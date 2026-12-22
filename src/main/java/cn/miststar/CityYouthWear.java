@@ -124,14 +124,14 @@ final class CityYouthWear {
         body = coat.bake();
     }
 
-    private static final class Detail {
+    static final class Detail {
         private final MeshDefinition mesh = new MeshDefinition();
         private final int atlas;
         private final List<float[]> scales = new ArrayList<>();
 
         Detail(int atlas) { this.atlas = atlas; }
 
-        private void box(int color, float x, float y, float z, float width, float height, float depth, float tilt) {
+        void box(int color, float x, float y, float z, float width, float height, float depth, float tilt) {
             // 与 city_youth.py 图集底部八种独立材质对应
             mesh.getRoot().addOrReplaceChild("piece" + scales.size(),
                     CubeListBuilder.create().texOffs(color*24, atlas-24).addBox(-2, -4, -2, 4, 8, 4),
@@ -139,7 +139,7 @@ final class CityYouthWear {
             scales.add(new float[]{width/4, height/8, depth/4});
         }
 
-        private ModelPart bake() {
+        ModelPart bake() {
             ModelPart part = LayerDefinition.create(mesh, atlas, atlas).bakeRoot();
             for (int i = 0; i < scales.size(); i++) {
                 ModelPart piece = part.getChild("piece" + i);

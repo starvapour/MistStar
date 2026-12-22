@@ -56,8 +56,8 @@ final class StasisTooltip {
             name.append(" (").append(Component.translatable(status.getString("Species"))).append(")");
         lines.add(Component.translatable("jar.miststar.profile",name).withStyle(ChatFormatting.AQUA));
         float health=Math.min(status.getFloat("Max"),status.getFloat("Health")+cycles);
-        var vitals=Component.translatable("jar.miststar.vitals",number(health),
-                number(status.getFloat("Max")),status.getInt("Armor")).withStyle(ChatFormatting.GRAY);
+        var vitals=Component.translatable("jar.miststar.vitals",Integer.toString(Math.round(health)),
+                Integer.toString(Math.round(status.getFloat("Max"))),status.getInt("Armor")).withStyle(ChatFormatting.GRAY);
         if (status.getFloat("Absorption")>0) vitals.append("   ").append(Component.translatable(
                 "jar.miststar.absorption",number(status.getFloat("Absorption"))).withStyle(ChatFormatting.GOLD));
         lines.add(vitals);

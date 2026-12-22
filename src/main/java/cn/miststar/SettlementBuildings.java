@@ -132,7 +132,9 @@ final class SettlementBuildings {
     }
 
     private void basin(int x,int y,int z) {
-        put(x,y,z,Shore.block(DishBasin.ID).defaultBlockState().setValue(DishBasin.CONTENTS,4));
+        var basin = Shore.block(DishBasin.ID);
+        var pos = put(x,y,z,basin.defaultBlockState().setValue(DishBasin.CONTENTS,4));
+        level.scheduleTick(pos,basin,DishBloom.INTERVAL);
     }
 
     private BlockPos berth() {

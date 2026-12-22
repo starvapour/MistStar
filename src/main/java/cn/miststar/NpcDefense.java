@@ -56,15 +56,20 @@ final class NpcDefense extends Goal {
         }
         // 援军按事发地点收拢，不再接力传播警报
         int radius = role.young() ? 32 : role == QIYUE_PRIEST ? 48 : npc.aquatic() ? 24 : role == QIYUE_FORAGER ? 16 : 0;
-        if (radius > 0) {
-            for (var ally : npc.level().getEntitiesOfClass(LanxingNpc.class, npc.getBoundingBox().inflate(radius))) {
-                if (ally == npc || !ally.isAlive() || ally.role().young() || npc.distanceToSqr(ally) > radius * radius) continue;
+        int range = npc.cityResident() ? Math.max(32, radius) : radius;
+        if (range > 0) {
+            for (var ally : npc.level().getEntitiesOfClass(LanxingNpc.class, npc.getBoundingBox().inflate(range))) {
+                if (ally == npc || !ally.isAlive() || ally.role().young()) continue;
+                double distance = npc.distanceToSqr(ally);
+                // 城内居民遇袭可向当值守卫求援，其他居民仍按各自的呼援范围响应
+                boolean patrol = npc.cityResident() && ally.cityResident() && ally.role() == QIYUE_GUARD && distance <= 1024;
+                if (!patrol && (radius == 0 || distance > radius * radius)) continue;
                 boolean respond = switch (role) {
                     case QIYUE_PRIEST -> ally.role().race.equals(role.race) || ally.role() == XIHAI_ATTENDANT;
                     case QIYUE_FORAGER -> ally.role() == QIYUE_SCOUT;
                     default -> npc.aquatic() ? ally.aquatic() && ally.isInWater() : role.race.equals(ally.role().race);
                 };
-                if (respond) ally.defense.engage(player, npc.position(), role.young());
+                if (patrol || respond) ally.defense.engage(player, npc.position(), role.young());
             }
         }
         return true;
@@ -172,6 +177,7 @@ final class NpcDefense extends Goal {
 
     private void disengage() {
         npc.getNavigation().stop();
+        if (npc.role() == QIYUE_GUARD) npc.aimGun(0);
         threat = null;
         shot = null;
         protecting = escaping = approaching = false;
@@ -191,7 +197,8 @@ final class NpcDefense extends Goal {
     private void defend() {
         var role = npc.role();
         double d = npc.distanceTo(threat);
-        npc.getLookControl().setLookAt(threat, 30, 30);
+        if (role == QIYUE_GUARD) npc.getLookControl().setLookAt(threat.getX(), threat.getY(.5), threat.getZ(), 30, 30);
+        else npc.getLookControl().setLookAt(threat, 30, 30);
         if (role.young() || role == QIYUE_PRIEST || escaping && (!protecting || npc.tickCount < nextHit)) {
             if (evadeAt > 0 && npc.tickCount >= evadeAt) {
                 if (!protecting) say("evade");
@@ -214,6 +221,7 @@ final class NpcDefense extends Goal {
             default -> 16;
         };
         if (d > reach || !npc.hasLineOfSight(threat)) {
+            if (role == QIYUE_GUARD && npc.aimTicks() > 0) npc.aimGun(0);
             if (!electric && npc.tickCount >= nextMove) {
                 nextMove = npc.tickCount + 10;
                 npc.getNavigation().moveTo(threat, 1.25);
@@ -223,8 +231,9 @@ final class NpcDefense extends Goal {
         if (role == QIYUE_SCOUT && d < 7) retreat();
         else npc.getNavigation().stop();
         if (npc.tickCount < nextHit || npc.aquatic() && !npc.isInWater()) return;
+        if (role == QIYUE_GUARD && !aim()) return;
         float scale = protecting ? 1.35F : 1;
-        int delay = role == XIHAI_ATTENDANT && !close ? 50 : 30;
+        int delay = role == QIYUE_GUARD ? 40 : role == XIHAI_ATTENDANT && !close ? 50 : 30;
         nextHit = npc.tickCount + (protecting ? delay * 7 / 10 : delay);
         npc.swing(InteractionHand.MAIN_HAND);
         switch (role) {
@@ -250,7 +259,7 @@ final class NpcDefense extends Goal {
                     threat.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1), npc);
                 }
             }
-            case QIYUE_SCOUT, QIYUE_FORAGER -> {
+            case QIYUE_GUARD, QIYUE_SCOUT, QIYUE_FORAGER -> {
                 shot = new NpcShot(npc, threat, scale);
                 if (role == QIYUE_FORAGER) camouflage();
             }
@@ -272,6 +281,21 @@ final class NpcDefense extends Goal {
                 if (flight.empty()) disengage();
             }
         }
+    }
+
+    private boolean aim() {
+        // 举枪前与扣动扳机前各核对一次射界，最后四刻保留枪托后坐动作
+        int remaining = npc.aimTicks();
+        if (remaining > 4) return false;
+        if (!NpcShot.clearLane(npc, threat)) {
+            if (remaining > 0) npc.aimGun(0);
+            nextHit = npc.tickCount + 5;
+            return false;
+        }
+        if (remaining > 0) return true;
+        npc.aimGun(16);
+        npc.playSound(SoundEvents.CROSSBOW_LOADING_END.value(), .65F, 1.4F);
+        return false;
     }
 
     private void slow(int duration, int strength) {

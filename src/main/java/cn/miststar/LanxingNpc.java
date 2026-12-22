@@ -40,7 +40,8 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     static final EntityDataAccessor<Long> BUBBLE_END = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<String> SITE = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> CITY_JOB = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.STRING);
-    private final NpcRole role;
+    private static final EntityDataAccessor<Long> AIM_END = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.LONG);
+    private NpcRole role;
     private UUID companion;
     private net.minecraft.resources.ResourceKey<Level> cityLevel;
     private Settlement settlement;
@@ -88,6 +89,17 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     }
 
     public NpcRole role() { return role; }
+
+    // 城内旧岗在读档时转为同尺寸的守卫，生成包与后续存档都使用守卫类型
+    @Override public EntityType<?> getType() {
+        return role == NpcRole.QIYUE_GUARD ? role.type.get() : super.getType();
+    }
+
+    void aimGun(int ticks) {
+        entityData.set(AIM_END, ticks == 0 ? 0L : level().getGameTime() + ticks);
+    }
+
+    int aimTicks() { return (int)Math.max(0, entityData.get(AIM_END) - level().getGameTime()); }
 
     static final float HOVER_BASE = .58F;
 
@@ -332,7 +344,12 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         if (tag.contains("Settlement")) bindHome(Settlement.valueOf(tag.getString("Settlement")),
                 BlockPos.of(tag.getLong("HomePos")), BlockPos.of(tag.getLong("Workstation")));
         else if (tag.contains("CityJob")) {
-            bindCity(tag.getString("CityJob"), BlockPos.of(tag.getLong("HomePos")));
+            String job = tag.getString("CityJob");
+            if (role == NpcRole.QIYUE_SENTINEL && job.equals("resident")) {
+                role = NpcRole.QIYUE_GUARD;
+                setPathfindingMalus(PathType.DANGER_POWDER_SNOW, PathType.DANGER_POWDER_SNOW.getMalus());
+            }
+            bindCity(job, BlockPos.of(tag.getLong("HomePos")));
             var city = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("CityLevel"));
             if (city != null) cityLevel = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, city);
         }
@@ -350,6 +367,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(EXPRESSION_END, 0L);
+        builder.define(AIM_END, 0L);
         builder.define(BUBBLE_TEXT, Component.empty());
         builder.define(SITE,"");
         builder.define(CITY_JOB,"");
@@ -432,7 +450,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         if (player instanceof ServerPlayer server) {
             navigation.stop();
             triggerExpression();
-            if (cityChild() || player.isShiftKeyDown()) social.service(server);
+            if (cityChild() || role == NpcRole.QIYUE_GUARD || player.isShiftKeyDown()) social.service(server);
             else if (refuses(server)) NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.refuse"));
             else {
                 setTradingPlayer(server);

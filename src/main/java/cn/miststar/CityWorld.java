@@ -160,7 +160,11 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
             var state=states[i];
             if(state==null) continue;
             cursor.set(x0+(i&15),low+(i>>8),z0+((i>>4)&15));
-            if(w.getBlockState(cursor)!=state) w.setBlock(cursor,state,2);
+            if(w.getBlockState(cursor)==state) continue;
+            w.setBlock(cursor,state,2);
+            // 生成区块写入不触发放置回调，给根泉和栽花石盆安排首次明暗检查
+            if(state.getBlock() instanceof DishBloom || state.getBlock() instanceof DishBasin && DishBasin.planted(state))
+                w.scheduleTick(cursor.immutable(),state.getBlock(),DishBloom.INTERVAL);
         }
     }
     // 远处坡度已由地形密度平滑衔接，现场只修复表层噪声、空洞和水线

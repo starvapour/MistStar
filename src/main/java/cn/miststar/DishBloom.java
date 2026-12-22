@@ -1,5 +1,7 @@
 package cn.miststar;
 
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -9,18 +11,20 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.phys.shapes.*;
 
 /** 第232、268章。整株仅花头占一格，茎根沿原水柱绘制。 */
 final class DishBloom extends WaterlilyBlock implements EntityBlock {
     static final String ID="dish_bloom";
-    static final int LIMIT=8,INTERVAL=4;
+    static final int LIMIT=8,INTERVAL=4,BRIGHTNESS=LightEngine.MAX_LEVEL;
+    private static final int THRESHOLD=9;
     static final BooleanProperty DIM=BooleanProperty.create("dim");
     static final IntegerProperty DEPTH=IntegerProperty.create("root_depth",1,LIMIT);
     private static final VoxelShape PICK=box(.9375,-1.9,.9375,15.0625,5,15.0625);
 
     DishBloom(){
-        super(Properties.ofFullCopy(Blocks.LILY_PAD).noCollission().randomTicks().lightLevel(s->s.getValue(DIM)?7:0));
+        super(Properties.ofFullCopy(Blocks.LILY_PAD).noCollission().randomTicks().lightLevel(s->s.getValue(DIM)?BRIGHTNESS:0));
         registerDefaultState(defaultBlockState().setValue(DIM,false).setValue(DEPTH,1));
     }
 
@@ -32,6 +36,55 @@ final class DishBloom extends WaterlilyBlock implements EntityBlock {
 
     static final class Anchor extends BlockEntity {
         Anchor(BlockPos p,BlockState s){super(Miststar.DISH_ROOT.get(),p,s);}
+
+        @Override public void onLoad(){
+            super.onLoad();
+            if(level instanceof ServerLevel w){
+                if(getBlockState().getValue(DIM))w.getChunkSource().getLightEngine().checkBlock(worldPosition);
+                if(!w.getBlockTicks().hasScheduledTick(worldPosition,getBlockState().getBlock()))
+                    w.scheduleTick(worldPosition,getBlockState().getBlock(),INTERVAL);
+            }
+        }
+    }
+
+    static boolean dim(Level w,BlockPos p){
+        if(w.getBrightness(LightLayer.SKY,p)-w.getSkyDarken()>=THRESHOLD)return false;
+        return w.getBrightness(LightLayer.BLOCK,p)<THRESHOLD || !LIGHT.get().external(w,p);
+    }
+
+    private static final ThreadLocal<LightCheck> LIGHT=ThreadLocal.withInitial(LightCheck::new);
+    private static final class LightCheck {
+        private static final Direction[] SIDES=Direction.values();
+        private final LongArrayList queue=new LongArrayList();
+        private final Long2IntOpenHashMap required=new Long2IntOpenHashMap();
+        private final BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos(),next=new BlockPos.MutableBlockPos();
+
+        // 从花处沿实际透光面反查至多六格，忽略自身和其他花的光，避免花簇反复明灭
+        boolean external(Level w,BlockPos p){
+            queue.clear();
+            required.clear();
+            queue.add(p.asLong());
+            required.put(p.asLong(),THRESHOLD);
+            for(int i=0;i<queue.size();i++){
+                long key=queue.getLong(i);
+                pos.set(key);
+                var here=w.getBlockState(pos);
+                int need=required.get(key)+Math.max(1,here.getLightBlock(w,pos));
+                if(need>LightEngine.MAX_LEVEL)continue;
+                for(var side:SIDES){
+                    next.setWithOffset(pos,side);
+                    long other=next.asLong();
+                    int seen=required.get(other);
+                    if(seen!=0 && seen<=need || !w.hasChunkAt(next) || w.getBrightness(LightLayer.BLOCK,next)<need)continue;
+                    var s=w.getBlockState(next);
+                    if(LightEngine.getLightBlockInto(w,s,next,here,pos,side.getOpposite(),need)>LightEngine.MAX_LEVEL)continue;
+                    if(!(s.getBlock() instanceof DishBloom || s.getBlock() instanceof DishBasin) && s.getLightEmission(w,next)>=need)return true;
+                    required.put(other,need);
+                    if(need<LightEngine.MAX_LEVEL)queue.add(other);
+                }
+            }
+            return false;
+        }
     }
 
     static boolean spaced(WorldGenLevel w,BlockPos p){
@@ -76,7 +129,7 @@ final class DishBloom extends WaterlilyBlock implements EntityBlock {
             w.destroyBlock(p,true);
             return;
         }
-        boolean dim=w.getMaxLocalRawBrightness(p)<9;
+        boolean dim=dim(w,p);
         if(dim!=s.getValue(DIM))w.setBlock(p,s.setValue(DIM,dim),UPDATE_CLIENTS);
         w.scheduleTick(p,this,INTERVAL);
     }

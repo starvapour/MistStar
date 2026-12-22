@@ -225,7 +225,7 @@ final class CreativeCatalog {
             "sea_jet_hunter", "sky_light_filter_volume", "phantom_plume_qiyi", "pinnacle_bird", "sky_cone_snail",
             // 四族居民
             "xinglan", "changming", "xihai_wanderer", "xihai_mechanic", "xihai_convoy", "xihai_attendant", "xihai_child",
-            "qiyue_priest", "qiyue_forager", "qiyue_scout", "qiyue_sentinel", "qiyue_apprentice", "qiyue_child",
+            "qiyue_priest", "qiyue_forager", "qiyue_scout", "qiyue_sentinel", "qiyue_guard", "qiyue_apprentice", "qiyue_child",
             "xinyu_resident", "xinyu_field", "xinyu_host", "xinyu_voyager", "xinyu_child",
             "hengguang_traveler", "hengguang_physician", "hengguang_guide", "hengguang_child",
             // 宇宙各星系与星海文明

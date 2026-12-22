@@ -250,7 +250,7 @@ final class AncestralCity {
                 if (s>0) npc(QIYUE_FORAGER,10,142);
             }
         }
-        npc(QIYUE_SENTINEL,3,176);
+        npc(QIYUE_GUARD,3,176);
         if (!main) npc(QIYUE_CHILD,10,144);
     }
 
@@ -366,7 +366,7 @@ final class AncestralCity {
         }
         statue(-14,91,0);
         p.job("pilgrim",-3,1,161);
-        npc(QIYUE_SENTINEL,-3,114);
+        npc(QIYUE_GUARD,-3,114);
         at(-22,160,Rotation.CLOCKWISE_180).inn();
         at(24,129,Rotation.NONE).home(true);
         site("roof",24,130,9);
@@ -669,8 +669,8 @@ final class AncestralCity {
         }
         fill(-3,1,-10,3,1,-10,POLISHED_DIORITE);
         fill(-2,2,-10,2,3,-10,CHISELED_TUFF_BRICKS);
-        npc(QIYUE_SENTINEL,-2,3);
-        npc(QIYUE_SENTINEL,2,6);
+        npc(QIYUE_GUARD,-2,3);
+        npc(QIYUE_GUARD,2,6);
         chest(10,-2,3,true);
     }
 

@@ -39,6 +39,9 @@ final class NpcSocial {
         if (!npc.cityJob().isEmpty() && (key.equals("greet") || key.startsWith("chat.")))
             return Component.translatable("npc.miststar.city." + npc.cityJob() + "." + key, args);
         String id = npc.landmark() == Landmark.LODGE ? "hunter" : npc.role().id;
+        if (npc.role() == QIYUE_GUARD && npc.cityResident() && (key.equals("greet") || key.startsWith("chat."))
+                && npc.level() instanceof ServerLevel world && CityWorld.at(world, npc.homePos()).equals(CityGrid.Kind.PORT.id))
+            id += ".port";
         return Component.translatable("npc.miststar." + id + "." + key, args);
     }
 

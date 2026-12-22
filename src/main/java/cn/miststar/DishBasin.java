@@ -24,8 +24,8 @@ final class DishBasin extends Block {
             box(1,0,5,15,4.5,11),box(2,0,3,14,4.5,13),box(3,0,2,13,4.5,14),box(5,0,1,11,4.5,15));
 
     DishBasin() {
-        super(Properties.of().strength(1.2f,4).sound(SoundType.STONE).noOcclusion()
-                .lightLevel(s->planted(s) && s.getValue(DIM)?7:0));
+        super(Properties.of().strength(1.2f,4).sound(SoundType.STONE).noOcclusion().randomTicks()
+                .lightLevel(s->planted(s) && s.getValue(DIM)?DishBloom.BRIGHTNESS:0));
         registerDefaultState(defaultBlockState().setValue(CONTENTS,0).setValue(DIM,false));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b) { b.add(CONTENTS,DIM); }
@@ -44,7 +44,7 @@ final class DishBasin extends Block {
                 && w.getBlockState(p).equals(s) && s.canSurvive(w,p);
     }
     static BlockState state(BlockState s,Level w,BlockPos p,int contents) {
-        return s.setValue(CONTENTS,contents).setValue(DIM,contents>1 && w.getMaxLocalRawBrightness(p)<9);
+        return s.setValue(CONTENTS,contents).setValue(DIM,contents>1 && DishBloom.dim(w,p));
     }
     static boolean change(ServerLevel w,BlockPos p,BlockState s,int contents,SoundEvent sound) {
         if (!w.setBlockAndUpdate(p,state(s,w,p,contents))) return false;
@@ -86,6 +86,10 @@ final class DishBasin extends Block {
     }
     @Override protected void onPlace(BlockState s,Level w,BlockPos p,BlockState old,boolean moving) {
         if (!w.isClientSide && !old.is(this) && planted(s)) w.scheduleTick(p,this,DishBloom.INTERVAL);
+    }
+    @Override protected boolean isRandomlyTicking(BlockState s) { return planted(s); }
+    @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
+        if (!w.getBlockTicks().hasScheduledTick(p,this)) tick(s,w,p,r);
     }
     @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
         if (!w.hasChunkAt(p) || !w.getBlockState(p).equals(s) || !planted(s)) return;

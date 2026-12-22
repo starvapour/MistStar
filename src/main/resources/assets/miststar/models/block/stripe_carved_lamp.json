@@ -1,8 +1,9 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
     "front": "miststar:block/stripe_carved_lamp",
     "side": "miststar:block/stripe_stripped_log",
-    "top": "miststar:block/stripe_end"
+    "top": "miststar:block/stripe_carved_lamp_top",
+    "bottom": "miststar:block/stripe_carved_lamp_bottom"
   }
 }

@@ -151,7 +151,7 @@ final class NpcIdleMotion {
                 });
                 ring(priest ? "drape_" : "hide_", 16, .03F, .4F);
             }
-            case QIYUE_FORAGER, QIYUE_SCOUT -> ring("panels", 12, .04F, 0);
+            case QIYUE_FORAGER, QIYUE_SCOUT, QIYUE_GUARD -> ring("panels", 12, .04F, 0);
             case QIYUE_APPRENTICE, QIYUE_CHILD -> {
                 for (int i = 0; i < 3; i++) fall("ponytail_" + i + "_", 5, i * .4F);
             }

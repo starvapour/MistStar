@@ -43,6 +43,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
             case QIYUE_PRIEST -> new Rig(QiyueMotionModel::createBodyLayer, QiyueMotionModel::new);
             case QIYUE_FORAGER -> new Rig(Qiyue_foragerMotionModel::createBodyLayer, Qiyue_foragerMotionModel::new);
             case QIYUE_SCOUT -> new Rig(Qiyue_scoutMotionModel::createBodyLayer, Qiyue_scoutMotionModel::new);
+            case QIYUE_GUARD -> new Rig(Qiyue_scoutMotionModel::createBodyLayer, Qiyue_scoutMotionModel::new);
             case QIYUE_SENTINEL -> new Rig(Qiyue_sentinelMotionModel::createBodyLayer, Qiyue_sentinelMotionModel::new);
             case QIYUE_APPRENTICE -> new Rig(Qiyue_apprenticeMotionModel::createBodyLayer, Qiyue_apprenticeMotionModel::new);
             case QIYUE_CHILD -> new Rig(Qiyue_apprenticeMotionModel::createBodyLayer, Qiyue_apprenticeMotionModel::new);

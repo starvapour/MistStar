@@ -17,6 +17,7 @@ final class CityYouth {
     private final ModelPart body, head, root;
     private final ModelPart neck;
     private CityYouthWear active;
+    private final GuardUniform guard;
 
     CityYouth(NpcMotion motion, NpcRole role) {
         this.motion = motion;
@@ -25,6 +26,7 @@ final class CityYouth {
         body = motion.bone("body");
         head = motion.bone("head");
         neck = role.race.equals("xinyu") ? null : motion.bone("neck");
+        guard = role == NpcRole.QIYUE_GUARD ? new GuardUniform(motion) : null;
         switch (role) {
             case XIHAI_CHILD -> youth("xihai_child", 1024);
             case XINYU_CHILD -> youth("xinyu_child", 256);
@@ -122,6 +124,7 @@ final class CityYouth {
         active = look(npc);
         // 同一实体类型轮流绘制城市职业与野外居民，每次都恢复独有道具的可见性
         switch (role) {
+            case QIYUE_GUARD -> guard.pose(npc, time, walk, speed);
             case XIHAI_CHILD -> student(time, walk, speed, still);
             case XINYU_CHILD -> floating(time, speed, still);
             case XIHAI_CONVOY -> {
@@ -142,15 +145,17 @@ final class CityYouth {
     }
 
     void render(PoseStack pose, VertexConsumer buffer, int light, int overlay, int tint) {
-        if (active == null) return;
+        if (active == null && guard == null) return;
         pose.pushPose();
         motion.root().translateAndRotate(pose);
         root.translateAndRotate(pose);
         body.translateAndRotate(pose);
-        active.body.render(pose, buffer, light, overlay, tint);
+        if (guard != null) guard.render(pose, buffer, light, overlay, tint);
+        else active.body.render(pose, buffer, light, overlay, tint);
         if (neck != null) neck.translateAndRotate(pose);
         head.translateAndRotate(pose);
-        active.head.render(pose, buffer, light, overlay, tint);
+        if (guard != null) guard.renderHead(pose, buffer, light, overlay, tint);
+        else active.head.render(pose, buffer, light, overlay, tint);
         pose.popPose();
     }
 }

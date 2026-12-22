@@ -125,15 +125,15 @@ final class CityResidents {
             // 内环只安排祭司与守卫，来客和家庭分布在祈愿门以外
             for (var turn : Rotation.values()) {
                 side = turn;
-                add(QIYUE_SENTINEL, -3, 170);
+                add(QIYUE_GUARD, -3, 170);
                 job("pilgrim", 2, 151);
                 add(QIYUE_FORAGER, -59, 144);
                 family(QIYUE_FORAGER, QIYUE_CHILD, 41, 144, 5, 0);
                 add(QIYUE_SCOUT, 2, 125);
                 add(QIYUE_PRIEST, 3, 86);
-                add(QIYUE_SENTINEL, -2, 62);
+                add(QIYUE_GUARD, -2, 62);
                 add(QIYUE_PRIEST, 2, 44);
-                add(QIYUE_SENTINEL, -2, 30);
+                add(QIYUE_GUARD, -2, 30);
                 add(QIYUE_PRIEST, 16, 77);
             }
             side = Rotation.NONE;
@@ -151,7 +151,7 @@ final class CityResidents {
             // 学院街的海图广场连到商街，码头两端的旅客各走一侧
             for (int s : new int[]{-1, 1}) {
                 family(XINYU_RESIDENT, XINYU_CHILD, s * 8, -22, s * 3, 4);
-                add(QIYUE_SCOUT, s * 12, -6);
+                add(QIYUE_GUARD, s * 12, -6);
                 add(XINYU_FIELD, s * 3, -31);
                 add(XINYU_RESIDENT, s * 4, 15);
                 add(QIYUE_FORAGER, s * 5, 30);
@@ -162,7 +162,7 @@ final class CityResidents {
                 add(XINYU_RESIDENT, s * 80, 54);
                 add(XINYU_VOYAGER, s * 106, 90);
                 add(XINYU_FIELD, s * 80, -78);
-                add(QIYUE_SCOUT, s * 2, -107);
+                add(QIYUE_GUARD, s * 2, -107);
                 add(XINYU_RESIDENT, s * 60, -12);
                 add(HENGGUANG_TRAVELER, s * 105, -12);
             }
@@ -174,12 +174,12 @@ final class CityResidents {
             add(QIYUE_SCOUT, -131, -43);
             add(XINYU_RESIDENT, -131, 16);
             job("fisher", -166, 74);
-            add(QIYUE_FORAGER, -153, 77);
+            add(QIYUE_GUARD, -153, 77);
             add(XINYU_VOYAGER, -114, 91);
             add(XINYU_VOYAGER, 115, 91);
             add(XINYU_RESIDENT, 129, 75);
             job("shipwright", 171, 77);
-            add(XINYU_VOYAGER, 163, 89);
+            add(QIYUE_GUARD, 163, 89);
             add(XINYU_RESIDENT, 126, 44);
             add(QIYUE_FORAGER, 126, -42);
             add(XINYU_RESIDENT, 126, -77);
@@ -258,7 +258,7 @@ final class CityResidents {
     }
 
     private static boolean guard(LanxingNpc npc) {
-        return npc.cityJob().isEmpty() && (npc.role() == QIYUE_SENTINEL || npc.role() == XIHAI_ATTENDANT || npc.role() == XIHAI_CONVOY);
+        return npc.cityJob().isEmpty() && (npc.role() == QIYUE_GUARD || npc.role() == XIHAI_ATTENDANT || npc.role() == XIHAI_CONVOY);
     }
 
     static LanxingNpc guardian(ServerLevel w, LanxingNpc child) {
