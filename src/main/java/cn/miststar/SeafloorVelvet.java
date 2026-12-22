@@ -1,5 +1,7 @@
 package cn.miststar;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import net.minecraft.core.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
@@ -43,6 +45,9 @@ final class SeafloorVelvet extends Block implements LiquidBlockContainer {
     @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) {
         return box(0,0,0,16,2,16);
     }
+    @Override protected boolean skipRendering(BlockState s,BlockState neighbor,Direction side) {
+        return side.getAxis().isHorizontal() && neighbor.is(this) || super.skipRendering(s,neighbor,side);
+    }
     @Override protected FluidState getFluidState(BlockState s) { return Fluids.WATER.getSource(false); }
     @Override public boolean canPlaceLiquid(Player player,BlockGetter w,BlockPos p,BlockState s,Fluid fluid) { return false; }
     @Override public boolean placeLiquid(LevelAccessor w,BlockPos p,BlockState s,FluidState fluid) { return false; }
@@ -56,10 +61,12 @@ final class SeafloorVelvet extends Block implements LiquidBlockContainer {
         w.scheduleTick(p,Fluids.WATER,Fluids.WATER.getTickDelay(w));
         return s;
     }
+    private static boolean free(LevelReader w,BlockPos p) {
+        return w.hasChunkAt(p) && !w.isOutsideBuildHeight(p) && w.getBlockState(p).is(Blocks.WATER)
+                && w.getFluidState(p).isSource() && bed(w.getBlockState(p.below()));
+    }
     static boolean place(LevelAccessor w,BlockPos p,int form) {
-        if (!w.hasChunkAt(p) || w.isOutsideBuildHeight(p) || !w.getBlockState(p).is(Blocks.WATER)
-                || !w.getFluidState(p).isSource() || !bed(w.getBlockState(p.below()))) return false;
-        return w.setBlock(p,mat(form),UPDATE_CLIENTS);
+        return free(w,p) && w.setBlock(p,mat(form),UPDATE_CLIENTS);
     }
     private static int healthy(LevelReader w,BlockPos p) {
         if (w.getBiome(p).is(DrapeWorm.ABYSS)) return 1;
@@ -78,17 +85,31 @@ final class SeafloorVelvet extends Block implements LiquidBlockContainer {
         return true;
     }
     static boolean patch(WorldGenLevel w,BlockPos p,RandomSource r) {
-        int n=0;
-        for (int i=0;i<12;i++) {
-            var at=i==0?p:p.offset(r.nextInt(7)-3,0,r.nextInt(7)-3);
-            if (!w.ensureCanWrite(at)) continue;
-            var q=w.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,at);
-            if (!w.ensureCanWrite(q) || q.getY()>w.getSeaLevel()-3 || !w.isWaterAt(q.above())) continue;
-            var b=w.getBiome(q);
-            if (!(b.is(SHELF) || b.is(DrapeWorm.ABYSS))) continue;
-            if (place(w,q,healthy(w,q)) && ++n==5) break;
+        return p.getY()<=w.getSeaLevel()-3 && spread(w,p,r);
+    }
+    static boolean spread(WorldGenLevel w,BlockPos p,RandomSource r) {
+        if (!w.hasChunkAt(p)) return false;
+        var habitat=w.getBiome(p).is(SHELF)?SHELF:DrapeWorm.ABYSS;
+        int size=7+r.nextInt(4);
+        var colony=new ArrayList<BlockPos>(size);
+        var edge=new ArrayList<BlockPos>();
+        var seen=new HashSet<BlockPos>();
+        edge.add(p);
+        seen.add(p);
+        // Expand along shared edges of one submerged rock shelf without jumping gaps
+        while (!edge.isEmpty() && colony.size()<size) {
+            var q=edge.remove(r.nextInt(edge.size()));
+            if (!w.ensureCanWrite(q) || !free(w,q) || !w.isWaterAt(q.above()) || !w.getBiome(q).is(habitat)) continue;
+            colony.add(q);
+            for (var side:Direction.Plane.HORIZONTAL) {
+                var next=q.relative(side);
+                if (p.distSqr(next)<=9 && seen.add(next)) edge.add(next);
+            }
         }
-        return n>0;
+        // Reject isolated pockets before the first write
+        if (colony.size()<4) return false;
+        for (var q:colony) w.setBlock(q,mat(healthy(w,q)),UPDATE_CLIENTS);
+        return true;
     }
     private static boolean collect(ServerLevel w,BlockPos p,Player player,String item) {
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)

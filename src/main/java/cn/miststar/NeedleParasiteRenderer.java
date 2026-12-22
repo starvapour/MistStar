@@ -26,7 +26,11 @@ final class NeedleParasiteRenderer extends EntityRenderer<NeedleParasite> {
         }
         float hurt=Math.max(0,e.hurtTime-partial)/10;
         pose.scale(1,1,1-.55f*hurt);
-        float pulse=preview || e.attached() && entityRenderDispatcher.distanceToSqr(e)<12*12?1:0;
+        float pulse=preview?1:0;
+        if (!preview && e.attached()) {
+            double d2=entityRenderDispatcher.distanceToSqr(e);
+            pulse=(float)Math.clamp((12*12-d2)/(12*12-10*10),0,1);
+        }
         NeedleTreeParasiteParts.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,
                 LivingEntityRenderer.getOverlayCoords(e,0),e.tickCount+partial,pulse);
         pose.popPose();

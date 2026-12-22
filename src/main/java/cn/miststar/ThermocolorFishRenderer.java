@@ -1,15 +1,22 @@
 package cn.miststar;
 
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.resources.ResourceLocation;
-import static cn.miststar.ThermocolorFishGeometry.*;
+import net.minecraft.util.Mth;
 
 final class ThermocolorFishRenderer extends EntityRenderer<ThermocolorFish> {
     private static final ResourceLocation[] SKINS=new ResourceLocation[9];
-    private final Quad[][] frames=new Quad[CYCLE][];
+    private static final float[] CENTERS={-12,-5,-4,-4,1.5f,5,7.5f,10,12.5f,12.5f};
+    private final ModelPart model=ThermocolorFishGeometry.bake();
+    private final ModelPart port=model.getChild("port"), star=model.getChild("star");
+    private final ModelPart shank=model.getChild("shank"), wrist=shank.getChild("wrist"), fork=wrist.getChild("fork");
+    private final ModelPart[] bands={model.getChild("head"),model.getChild("chest"),port,star,
+            model.getChild("saddle"),shank,wrist,fork,fork.getChild("upper"),fork.getChild("lower")};
+
     static {
         for (int i=0;i<SKINS.length;i++) SKINS[i]=ResourceLocation.parse("miststar:textures/entity/thermocolor_fish_"+i+".png");
     }
@@ -17,33 +24,30 @@ final class ThermocolorFishRenderer extends EntityRenderer<ThermocolorFish> {
     @Override public ResourceLocation getTextureLocation(ThermocolorFish fish) { return SKINS[fish.shade()]; }
     @Override public void render(ThermocolorFish fish,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (fish.isInvisible()) return;
+        float phase=((fish.tickCount+(fish.isAddedToLevel()?fish.getId():0))%36+partial)*(Mth.TWO_PI/36);
+        model.yRot=.045f*Mth.sin(phase);
+        shank.yRot=.17f*Mth.sin(phase-.7f);
+        wrist.yRot=.22f*Mth.sin(phase-1.4f);
+        fork.yRot=.29f*Mth.sin(phase-2.1f);
+        port.yRot=.45f+.15f*Mth.sin(phase);
+        port.zRot=-.32f-.24f*Mth.cos(phase);
+        star.yRot=-port.yRot;
+        star.zRot=-port.zRot;
+        // 两套贴图坐标共用同一骨架，受扰时仅切换波峰所在部位的色斑
+        float sweep=-15+3.6f*(fish.flashAge()+partial);
+        for (int i=0;i<bands.length;i++) {
+            boolean pulse=Math.abs(CENTERS[i]-sweep)<4;
+            bands[i].getChild("rest").visible=!pulse;
+            bands[i].getChild("flash").visible=pulse;
+        }
+        float scale=.59f*fish.getScale();
         pose.pushPose();
         pose.translate(0,fish.getBbHeight()*.5,0);
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
-        pose.scale(-1,-1,1);
-        pose.translate(0,0,-3.2f*SCALE/16);
-        int frame=fish.isAddedToLevel()?Math.floorMod(fish.tickCount+fish.getId(),CYCLE):0;
-        if (frames[frame]==null) frames[frame]=sample(frame).faces().toArray(Quad[]::new);
-        var out=buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(fish)));
-        int overlay=LivingEntityRenderer.getOverlayCoords(fish,0);
-        float sweep=-15+3.6f*(fish.flashAge()+partial);
-        for (var face:frames[frame]) {
-            // 色斑沿鱼体纵轴扫过，右半张图只改变遮罩限定的色斑
-            float z=(face.a().z()+face.b().z()+face.c().z()+face.d().z())*.25f;
-            float u=face.u()+(Math.abs(z-sweep)<4?ATLAS:0);
-            float v=face.v(),right=u+face.w()-.5f,bottom=v+face.h()-.5f;
-            var n=face.normal();
-            emit(pose.last(),out,face.a(),n,u+.5f,v+.5f,light,overlay);
-            emit(pose.last(),out,face.b(),n,right,v+.5f,light,overlay);
-            emit(pose.last(),out,face.c(),n,right,bottom,light,overlay);
-            emit(pose.last(),out,face.d(),n,face.c().equals(face.d())?right:u+.5f,bottom,light,overlay);
-        }
+        pose.scale(-scale,-scale,scale);
+        model.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(fish))),light,
+                LivingEntityRenderer.getOverlayCoords(fish,0));
         pose.popPose();
         super.render(fish,yaw,partial,pose,buffers,light);
-    }
-    private static void emit(PoseStack.Pose p,VertexConsumer out,Vec q,Vec n,float u,float v,int light,int overlay) {
-        float k=SCALE/16;
-        out.addVertex(p,q.x()*k,q.y()*k,q.z()*k).setColor(255,255,255,255).setUv(u/(2*ATLAS),v/ATLAS)
-                .setOverlay(overlay).setLight(light).setNormal(p,n.x(),n.y(),n.z());
     }
 }

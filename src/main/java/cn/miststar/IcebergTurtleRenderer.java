@@ -13,6 +13,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class IcebergTurtleRenderer extends EntityRenderer<IcebergTurtle> {
     private static final ResourceLocation SKIN=ResourceLocation.parse(IcebergTurtleMesh.TEXTURE);
+    private final IcebergTurtleMesh shell=new IcebergTurtleMesh();
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(IcebergTurtle.TYPE.get(),IcebergTurtleRenderer::new);
@@ -29,9 +30,10 @@ final class IcebergTurtleRenderer extends EntityRenderer<IcebergTurtle> {
         if (mob.isInvisible()) return;
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
-        pose.translate(0,.24,0);
+        float scale=mob.getScale();
+        pose.scale(-scale,-scale,scale);
         float paddle=mob.isInWater() || !mob.isAddedToLevel()?1:0;
-        IcebergTurtleMesh.render(pose.last(),buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,
+        shell.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,
                 LivingEntityRenderer.getOverlayCoords(mob,0),mob.tickCount+partial,paddle);
         pose.popPose();
         super.render(mob,yaw,partial,pose,buffers,light);

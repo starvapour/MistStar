@@ -2,94 +2,57 @@ package cn.miststar;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.joml.Vector3f;
 
-/** A single orientable annular band; front material and reverse material share a rim. No organs are inferred. */
-public final class BipolarEelGeometry {
-    private BipolarEelGeometry(){}
-    public static final int ATLAS=256, SECTORS=16, ACROSS=4;
-    public static final float SCALE=.044f,CYCLE=37f;
-    public static final String ID="bipolar_eel";
-    public enum Surface {SCALES, GRAIN, INNER_RIM, OUTER_RIM}
-    public record Vec(double x,double y,double z){
-        public Vec sub(Vec p){return new Vec(x-p.x,y-p.y,z-p.z);}
-        public Vec add(Vec p){return new Vec(x+p.x,y+p.y,z+p.z);}
-        public Vec scale(double s){return new Vec(x*s,y*s,z*s);}
-        public double dot(Vec p){return x*p.x+y*p.y+z*p.z;}
-        public Vec cross(Vec p){return new Vec(y*p.z-z*p.y,z*p.x-x*p.z,x*p.y-y*p.x);}
-        public double length(){return Math.sqrt(dot(this));}
-        public Vec normal(){return scale(1.0/length());}
-    }
-    public record UV(float u,float v){}
-    public record Quad(Surface surface,int a,int b,int c,int d,UV aUv,UV bUv,UV cUv,UV dUv){
-        public int vertex(int k){return switch(k){case 0->a;case 1->b;case 2->c;case 3->d;default->throw new IndexOutOfBoundsException(k);};}
-        public UV uv(int k){return switch(k){case 0->aUv;case 1->bUv;case 2->cUv;case 3->dUv;default->throw new IndexOutOfBoundsException(k);};}
-    }
-    public record Snapshot(List<Vec> positions,List<Vec> normals){}
-    public static int idx(int side,int i,int j){return side*SECTORS*(ACROSS+1)+Math.floorMod(i,SECTORS)*(ACROSS+1)+j;}
-    private static UV tex(int s,int j,Surface surface){
-        float u=(8f+240f*s/SECTORS)/ATLAS;
-        float v=switch(surface){
-            case SCALES -> 8f+76f*j/ACROSS;
-            case GRAIN -> 100f+76f*j/ACROSS;
-            case INNER_RIM -> 219f+17f*j/ACROSS;
-            case OUTER_RIM -> 191f+17f*j/ACROSS;
-        };
-        return new UV(u,v/ATLAS);
-    }
-    private static List<Quad> buildQuads(){
-        var faces=new ArrayList<Quad>();
-        for(int i=0;i<SECTORS;i++){
-            final int n=i+1;
-            for(int j=0;j<ACROSS;j++){
-                final int k=j+1;
-                var U=Surface.SCALES;var L=Surface.GRAIN;
-                faces.add(new Quad(U,idx(0,i,j),idx(0,i,k),idx(0,n,k),idx(0,n,j),tex(i,j,U),tex(i,k,U),tex(n,k,U),tex(n,j,U)));
-                faces.add(new Quad(L,idx(1,i,j),idx(1,n,j),idx(1,n,k),idx(1,i,k),tex(i,j,L),tex(n,j,L),tex(n,k,L),tex(i,k,L)));
-            }
-            var I=Surface.INNER_RIM;var O=Surface.OUTER_RIM;
-            faces.add(new Quad(I,idx(0,i,0),idx(0,n,0),idx(1,n,0),idx(1,i,0),tex(i,0,I),tex(n,0,I),tex(n,ACROSS,I),tex(i,ACROSS,I)));
-            faces.add(new Quad(O,idx(0,i,ACROSS),idx(1,i,ACROSS),idx(1,n,ACROSS),idx(0,n,ACROSS),tex(i,0,O),tex(i,ACROSS,O),tex(n,ACROSS,O),tex(n,0,O)));
-        }
-        return List.copyOf(faces);
-    }
-    public static final List<Quad> QUADS=buildQuads();
-    public static double smooth(float s){double v=Float.isFinite(s)?Math.clamp(s,0f,1f):0;return v*v*(3-2*v);}
-    // Turn each section around the ring's centre line. Inside and outside trade places
-    // while the animal stays horizontal. The offset rolls in a wave from front to back.
-    public static Snapshot frame(float age,float motion,float flip){
-        double tick=Float.isFinite(age)?(age%CYCLE)*2*Math.PI/CYCLE:0;
-        double soft=smooth(motion),f=smooth(flip);
-        var positions=new ArrayList<Vec>(2*SECTORS*(ACROSS+1));
-        for(int side=0;side<2;side++)for(int i=0;i<SECTORS;i++){
-            double t=i*2*Math.PI/SECTORS;
-            double x=Math.cos(t),z=Math.sin(t);
-            double width=3.28+.74*Math.sin(t+.34)+.44*Math.cos(t*3-.41);
-            double c=1+.075*Math.sin(t+.42)+.035*Math.cos(t*3+.9);
-            double bend=1.15*Math.sin(t*2+.32)+.76*Math.sin(t-.27);
-            bend+=soft*(.93*Math.sin(t*2-tick)+.42*Math.cos(t+tick));
-            double turn=Math.PI*f+.76*Math.sin(Math.PI*f)*z;
-            double sin=Math.sin(turn),cos=Math.cos(turn);
-            for(int j=0;j<=ACROSS;j++){
-                double u=2.0*j/ACROSS-1;
-                double radial=width*u;
-                double height=(side==0?-1:1)*(1.32-.38*Math.abs(u));
-                double r=radial*cos-height*sin;
-                double y=bend+radial*sin+height*cos;
-                positions.add(new Vec((16.6*c+r)*x,y,(11.1*c+r)*z));
+final class BipolarEelGeometry {
+    static final float SCALE=1f/32;
+    static final int CYCLE=37;
+    static final int TURN_CYCLE=4*CYCLE;
+
+    // Each right-angle bend has a shared mitre. The two skins stay joined at both rims.
+    private record Joint(int x,int z,int nx,int nz) {}
+    private static final Joint[] PATH={
+        new Joint(22,0,1,0),new Joint(22,8,1,1),new Joint(13,8,1,1),new Joint(13,16,1,1),
+        new Joint(0,16,0,1),new Joint(-12,16,-1,1),new Joint(-12,7,-1,1),new Joint(-22,7,-1,1),
+        new Joint(-22,0,-1,0),new Joint(-22,-8,-1,-1),new Joint(-14,-8,-1,-1),new Joint(-14,-15,-1,-1),
+        new Joint(0,-15,0,-1),new Joint(11,-15,1,-1),new Joint(11,-7,1,-1),new Joint(22,-7,1,-1)
+    };
+
+    record Snapshot(List<PelagicBoxes.Face> faces) {}
+
+    static Snapshot frame(float age,float motion,float flip) {
+        double tick=age%CYCLE*Math.PI*2/CYCLE;
+        double turn=Math.PI*flip*flip*(3-2*flip);
+        double wave=Math.sin(turn);
+        var corners=new Vector3f[PATH.length][4];
+        for (int i=0;i<PATH.length;i++) {
+            Joint p=PATH[i];
+            double phase=i*Math.PI*2/PATH.length;
+            double bend=(1-.95*wave)*motion*(2.2*Math.sin(2*phase-tick)+.85*Math.cos(phase+tick));
+            // The leading side turns first. The centre stays open even halfway through the roll.
+            double twist=turn+.51*wave*p.z/16;
+            double c=Math.cos(twist),s=Math.sin(twist);
+            double width=5.15+.32*Math.cos(phase*3-.4);
+            for (int j=0;j<4;j++) {
+                double radial=j%2==0?-width:width;
+                double height=j<2?-2:2;
+                double r=radial*c-height*s;
+                corners[i][j]=new Vector3f((float)(p.x+p.nx*r),(float)(bend+radial*s+height*c),(float)(p.z+p.nz*r));
             }
         }
-        var n=new Vec[positions.size()];
-        java.util.Arrays.fill(n,new Vec(0,0,0));
-        for(var q:QUADS){
-            var p=positions.get(q.a());var b=positions.get(q.b());var c2=positions.get(q.c());var d=positions.get(q.d());
-            Vec A=b.sub(p).cross(c2.sub(p)), B=c2.sub(p).cross(d.sub(p));
-            n[q.a()]=n[q.a()].add(A).add(B);
-            n[q.b()]=n[q.b()].add(A);
-            n[q.c()]=n[q.c()].add(A).add(B);
-            n[q.d()]=n[q.d()].add(B);
+        var ring=new PelagicBoxes(256);
+        int u=0;
+        for (int i=0;i<PATH.length;i++) {
+            int next=(i+1)%PATH.length;
+            int length=Math.abs(PATH[i].x-PATH[next].x)+Math.abs(PATH[i].z-PATH[next].z);
+            var a=corners[i];
+            var b=corners[next];
+            ring.quad(a[1],b[1],b[0],a[0],u,0,length,11,0);
+            ring.quad(a[2],b[2],b[3],a[3],u,12,length,11,0);
+            ring.quad(a[0],b[0],b[2],a[2],u,24,length,4,0);
+            ring.quad(a[3],b[3],b[1],a[1],u,28,length,4,0);
+            u+=length;
         }
-        var normals=new ArrayList<Vec>();
-        for(var p:n)normals.add(p.normal());
-        return new Snapshot(List.copyOf(positions),List.copyOf(normals));
+        return new Snapshot(ring.faces);
     }
 }

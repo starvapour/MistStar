@@ -10,19 +10,19 @@ import static cn.miststar.BranchstreamerGeometry.*;
 
 final class BranchstreamerRenderer extends EntityRenderer<Branchstreamer> {
     private static final ResourceLocation SKIN=ResourceLocation.parse("miststar:textures/entity/branchstreamer.png");
-    private static final int STEPS=24;
-    private static final float[][] FRAMES=new float[STEPS][];
-    private static final float[] UV;
+    private static final float[] UV=new float[mesh(0,1).size()*8];
+    private static final float[][] DRY=frames(1);
+    private static final float[][] RAIN=frames(1.45f);
 
-    static {
-        // 波动只改变顶点和法线，所有姿态共享一份纹理坐标
-        UV=new float[mesh(0,1).size()*8];
-        for (int i=0;i<STEPS;i++) {
-            float[] data=FRAMES[i]=new float[UV.length/8*15];
+    // 附枝、风雨与滑翔共用同一图集，关节在相邻刻之间插值
+    private static float[][] frames(float wind) {
+        float[][] frames=new float[PERIOD][];
+        for (int i=0;i<PERIOD;i++) {
+            float[] data=frames[i]=new float[UV.length/8*15];
             int j=0,k=0;
-            for (var face:mesh(121f*i/STEPS,1)) {
-                var n=face.b().p().minus(face.a().p()).cross(face.c().p().minus(face.a().p()));
-                if (n.length()>1e-8) n=n.normal();
+            for (var face:mesh(i,wind)) {
+                var a=face.a().p();
+                var n=face.b().p().minus(a).cross(face.c().p().minus(a)).normal();
                 data[j++]=(float)n.x();
                 data[j++]=(float)n.y();
                 data[j++]=(float)n.z();
@@ -30,11 +30,14 @@ final class BranchstreamerRenderer extends EntityRenderer<Branchstreamer> {
                     data[j++]=(float)point.p().x();
                     data[j++]=(float)point.p().y();
                     data[j++]=(float)point.p().z();
-                    UV[k++]=point.u();
-                    UV[k++]=point.v();
+                    if (i==0 && wind==1) {
+                        UV[k++]=point.u();
+                        UV[k++]=point.v();
+                    }
                 }
             }
         }
+        return frames;
     }
 
     BranchstreamerRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
@@ -42,23 +45,31 @@ final class BranchstreamerRenderer extends EntityRenderer<Branchstreamer> {
 
     @Override public void render(Branchstreamer mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (mob.isInvisible()) return;
-        float age=(mob.tickCount%121+partial+mob.getId()%121+121)%121;
-        float frame=age*STEPS/121;
-        int index=(int)frame%STEPS;
-        float t=frame-(int)frame;
-        var a=FRAMES[index];
-        var b=FRAMES[(index+1)%STEPS];
+        boolean live=mob.isAddedToLevel();
+        float age=Math.floorMod(mob.tickCount+(live?mob.getId()*17:0),PERIOD)+partial;
+        draw(age,mob.wet(),live && !mob.held(),yaw,pose,buffers,light,LivingEntityRenderer.getOverlayCoords(mob,0));
+        super.render(mob,yaw,partial,pose,buffers,light);
+    }
+
+    static void draw(float age,boolean wet,boolean gliding,float yaw,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
+        var frames=wet?RAIN:DRY;
+        int tick=Mth.floor(age);
+        int index=Math.floorMod(tick,PERIOD);
+        float t=age-tick;
+        var a=frames[index];
+        var b=frames[(index+1)%PERIOD];
         pose.pushPose();
-        pose.translate(0,mob.getBbHeight(),0);
+        pose.translate(0,.8,0);
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
-        float gust=mob.wet()?24:10;
-        float glide=mob.isAddedToLevel() && !mob.held()?42:0;
-        pose.mulPose(Axis.XP.rotationDegrees(glide+gust*Mth.sin(age*Mth.TWO_PI/121)));
+        if (gliding) {
+            pose.translate(0,-.4,0);
+            pose.mulPose(Axis.XP.rotationDegrees(42));
+            pose.translate(0,.4,0);
+        }
         float scale=SCALE/16;
         pose.scale(scale,-scale,scale);
         var m=pose.last();
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
-        int overlay=LivingEntityRenderer.getOverlayCoords(mob,0);
         for (int j=0,k=0;k<UV.length;) {
             float nx=Mth.lerp(t,a[j],b[j]),ny=Mth.lerp(t,a[j+1],b[j+1]),nz=Mth.lerp(t,a[j+2],b[j+2]);
             j+=3;
@@ -67,6 +78,5 @@ final class BranchstreamerRenderer extends EntityRenderer<Branchstreamer> {
                         .setColor(-1).setUv(UV[k],UV[k+1]).setOverlay(overlay).setLight(light).setNormal(m,nx,ny,nz);
         }
         pose.popPose();
-        super.render(mob,yaw,partial,pose,buffers,light);
     }
 }

@@ -1,126 +1,127 @@
 package cn.miststar;
+
 import java.util.ArrayList;
 import java.util.List;
+import static java.lang.Math.*;
 
-/** Pure visual ribbon animal; origin is the held end, +Y hangs downward. Neither tree nor biome is part of this mesh. */
+// 吸附盘为原点，局部 Y 轴朝下
 public final class BranchstreamerGeometry {
-    private BranchstreamerGeometry(){}
-    public static final int ATLAS=256, SPANS=27, CORE_RING=10, WEB_SPANS=24;
-    public static final float SCALE=.41f;
-    private static final double[] Q={0,.20,.43,.66,.86,1};
-    public record Vec(double x,double y,double z){
-        public Vec plus(Vec p){return new Vec(x+p.x,y+p.y,z+p.z);}
-        public Vec minus(Vec p){return new Vec(x-p.x,y-p.y,z-p.z);}
-        public Vec times(double a){return new Vec(x*a,y*a,z*a);}
-        public double dot(Vec v){return x*v.x+y*v.y+z*v.z;}
-        public Vec cross(Vec v){return new Vec(y*v.z-z*v.y,z*v.x-x*v.z,x*v.y-y*v.x);}
-        public double length(){return Math.sqrt(dot(this));}
-        public Vec normal(){var q=length();if(q<1e-8)throw new IllegalStateException("small tangent");return times(1/q);}
+    private BranchstreamerGeometry() {}
+
+    public static final int ATLAS=64,PERIOD=80;
+    public static final float SCALE=.5f;
+    private static final double[] LENGTH={2.1,3.3,3.2,3.4,3.3,3.2,2.9,2.0};
+    private static final double[] WIDTH={1.35,2.2,1.65,1.35,1.16,1.02,.87,.68};
+    private static final double[] DEPTH={1.15,1.54,1.26,1.1,1,.9,.78,.62};
+
+    public record Vec(double x,double y,double z) {
+        Vec plus(Vec b) { return new Vec(x+b.x,y+b.y,z+b.z); }
+        Vec minus(Vec b) { return new Vec(x-b.x,y-b.y,z-b.z); }
+        Vec times(double t) { return new Vec(x*t,y*t,z*t); }
+        Vec cross(Vec b) { return new Vec(y*b.z-z*b.y,z*b.x-x*b.z,x*b.y-y*b.x); }
+        Vec normal() { return times(1/sqrt(x*x+y*y+z*z)); }
     }
-    public record Frame(Vec t,Vec u,Vec v){}
-    public record Point(Vec p,float u,float v){}
-    public record Face(String kind, int side,Point a,Point b,Point c,Point d){}
-    static double clamp(float v){return Math.min(1,Math.max(0,v));}
-    static double phase(float age){return age*2*Math.PI/121;}
-    static double gustAt(double t){return t<.045?0:Math.pow((t-.045)/(.955),1.45);}
-    public static Vec rail(double t,float age,float wind){
-        var f=clamp(wind);var p=phase(age);var q=gustAt(t);
-        double x=.70*t*t+1.41*Math.sin(Math.PI*t)*t + 3.1*f*q*Math.sin(p+6.65*t)+1.28*f*t*Math.sin(Math.PI*t)*Math.sin(p+7.6*t);
-        double y=29.62*t-.62*f*q*(.52+.48*Math.cos(p-1.15*t));
-        double z=-.81*t*t+1.42*Math.sin(t*Math.PI)*t+2.64*f*q*Math.cos(p-5.77*t-.61);
-        return new Vec(x,y,z);
+    public record Point(Vec p,float u,float v) {}
+    public record Face(Point a,Point b,Point c,Point d) {}
+    private record Joint(Vec origin,Vec x,Vec y,Vec z) {
+        Vec point(double u,double v,double w) {
+            return origin.plus(x.times(u)).plus(y.times(v)).plus(z.times(w));
+        }
+        Joint move(double u,double v,double w) {
+            return new Joint(point(u,v,w),x,y,z);
+        }
+        Joint roll(double a) {
+            return new Joint(origin,x.times(cos(a)).plus(z.times(sin(a))),y,z.times(cos(a)).minus(x.times(sin(a))));
+        }
     }
-    public static Frame frame(double t,float age,float wind){
-        Vec axis=t<=1e-8?new Vec(0,1,0):rail(Math.min(t+.0005,1),age,wind).minus(rail(Math.max(0,t-.0005),age,wind)).normal();
-        Vec x=new Vec(1,0,0),u=x.minus(axis.times(x.dot(axis))).normal(), v=axis.cross(u).normal();
-        double angle=.22*t*Math.sin(3.77*t)+.43*clamp(wind)*gustAt(t)*Math.sin(phase(age)+4.29*t);
-        return new Frame(axis,u.times(Math.cos(angle)).plus(v.times(Math.sin(angle))),
-                          v.times(Math.cos(angle)).minus(u.times(Math.sin(angle))));
+    private record Tile(int u,int v,int w,int h) {
+        Point point(Vec p,boolean right,boolean bottom) {
+            float x=right?u+w-.01f:u+.01f;
+            float y=bottom?v+h-.01f:v+.01f;
+            return new Point(p,x/ATLAS,y/ATLAS);
+        }
+        Face quad(Vec a,Vec b,Vec c,Vec d,boolean mirror) {
+            return new Face(point(a,mirror,false),point(b,mirror,true),point(c,!mirror,true),point(d,!mirror,false));
+        }
     }
-    public static double coreRadius(double t){
-        if(t==1)return 0;
-        return Math.sqrt(Math.min(1,(1-t)/.092))*(.45+.304*Math.exp(-Math.pow((t-.23)/.18,2))-.25*t*t);
+    private record Skin(Tile front,Tile back,Tile side,Tile top,Tile bottom) {}
+
+    private static Skin skin(int v,int w,int h) {
+        return new Skin(new Tile(1,v,w,h),new Tile(5,v,w,h),new Tile(9,v,1,h),new Tile(11,v,w,1),new Tile(15,v,w,1));
     }
-    public static Vec spine(double t,int k,float age,float wind){
-        var p=rail(t,age,wind);var f=frame(t,age,wind);double a=2*Math.PI*(k%CORE_RING)/CORE_RING,r=coreRadius(t);
-        return p.plus(f.u.times(r*Math.cos(a))).plus(f.v.times(.64*r*Math.sin(a)));
+
+    private static void box(List<Face> faces,Joint j,double w,double h,double d,Skin skin,boolean mirror) {
+        var a=j.point(-w/2,-h/2,-d/2);
+        var b=j.point(-w/2, h/2,-d/2);
+        var c=j.point( w/2, h/2,-d/2);
+        var e=j.point( w/2,-h/2,-d/2);
+        var f=j.point(-w/2,-h/2, d/2);
+        var g=j.point(-w/2, h/2, d/2);
+        var k=j.point( w/2, h/2, d/2);
+        var l=j.point( w/2,-h/2, d/2);
+        faces.add(skin.front.quad(a,b,c,e,mirror));
+        faces.add(skin.back.quad(l,k,g,f,!mirror));
+        faces.add(skin.side.quad(f,g,b,a,false));
+        faces.add(skin.side.quad(e,c,k,l,false));
+        faces.add(skin.top.quad(f,a,e,l,mirror));
+        faces.add(skin.bottom.quad(b,g,k,c,mirror));
     }
-    public static Vec web(int side,double t,double q,int layer,float age,float wind){
-        var p=rail(t,age,wind);var f=frame(t,age,wind);
-        double m=Math.max(0,Math.min(1,(t-.09)/.875));
-        double s=(t<=.09||t>=.965)?0:Math.pow(Math.sin(Math.PI*m),.74);
-        double bias=1+.074*side*Math.sin(m*6.13+.21)+.063*Math.cos(m*11.23-.43*side);
-        // 两侧各三片膜翼共用中轴，在翼间收窄外缘并分别鼓起
-        double lobe=Math.pow(Math.abs(Math.sin(3*Math.PI*m)),.52);
-        double reach=(4.58-1.10*m)*s*bias*(.23+.77*lobe);
-        double x=side*(.62*coreRadius(t)+q*reach);
-        double bend=s*(.55*Math.sin(q*Math.PI)*(.66+.34*Math.cos(m*8.7+side*.41))+.42*q*q*Math.sin(6.52*m+side*.89));
-        bend+=s*q*lobe*(.66+.32*Math.sin(phase(age)+5*m+side));
-        bend+=layer*s*.102*Math.sin(Math.PI*q)*(.72+.28*Math.cos(m*7.19));
-        return p.plus(f.u.times(x)).plus(f.v.times(bend));
+
+    // 每片膜翼用三段折面兜风，靠身一段最宽，外两段逐级收短并向背面翻
+    private static void wing(List<Face> faces,Joint joint,int pair,int side,double phase,double wind) {
+        double pulse=phase*3-1.52*pair+.38*side;
+        double flex=wind*(.22*sin(pulse)+.12*sin(phase*5-2.3*pair+side));
+        double flare=(pair==0?.83:pair==1?1:.72);
+        int u=19+7*pair,v=side>0?1:12;
+        var hinge=joint.move(side*(pair==0?.46:.25),0,0);
+        for (int i=0;i<3;i++) {
+            double fold=i==0?.30+flex:i==1?-.18+1.45*flex:-.68+1.95*flex;
+            double span=(i==0?1.75:.92)*flare;
+            double height=(6-2*i)*(pair==0?.91:pair==1?1:.95);
+            var plane=hinge.roll(side*fold);
+            var center=plane.move(side*span/2,i*(pair==2?-.30:.32),0);
+            int offset=i==0?0:i+1;
+            int w=i==0?2:1;
+            var skin=new Skin(new Tile(u+offset,v+i,w,6-2*i),new Tile(u+offset+22,v+i,w,6-2*i),
+                    new Tile(u,25+i,1,6-2*i),new Tile(u+offset,33,w,1),new Tile(u+offset,35,w,1));
+            box(faces,center,span+.055,height,.42-.075*i,skin,side<0);
+            hinge=plane.move(side*span,0,0);
+        }
     }
-    public static Vec eyeCenter(int side,float age,float wind){
-        double t=.228;var f=frame(t,age,wind);
-        return rail(t,age,wind).plus(f.u.times(side*.402)).plus(f.v.times(.385));
-    }
-    static Point point(Vec v,double u,double y){return new Point(v,(float)(u/ATLAS),(float)(y/ATLAS));}
-    static Face poly(String m,int s,Vec a,Vec b,Vec c,Vec d,double u,double U,double v,double V){
-        // Collapse a repeated endpoint into one real triangle while keeping that endpoint on the UV island.
-        if(a.minus(b).length()<1e-7)return new Face(m,s,point(c,U,V),point(d,U,v),point(a,u,v),point(a,u,v));
-        if(b.minus(c).length()<1e-7)return new Face(m,s,point(a,u,v),point(b,u,V),point(d,U,v),point(d,U,v));
-        if(d.minus(a).length()<1e-7)return new Face(m,s,point(a,u,v),point(b,u,V),point(c,U,V),point(c,U,V));
-        return new Face(m,s,point(a,u,v),point(b,u,V),point(c,U,V),point(d,U,v));
-    }
-    static void core(List<Face> g,float age,float wind){
-        for(int j=0;j<SPANS;j++){
-            double a=j/(double)SPANS,b=(j+1)/(double)SPANS;
-            for(int k=0;k<CORE_RING;k++){
-                double c=8+45*k/(double)CORE_RING,d=8+45*(k+1)/(double)CORE_RING;
-                g.add(poly("spine",0,spine(a,k,age,wind),spine(a,k+1,age,wind),spine(b,k+1,age,wind),spine(b,k,age,wind),8+153*a,8+153*b,c,d));
+
+    public static List<Face> mesh(float age,float wind) {
+        var faces=new ArrayList<Face>(180);
+        double phase=2*PI*(age%PERIOD)/PERIOD;
+        var grip=new Joint(new Vec(0,0,0),new Vec(1,0,0),new Vec(0,1,0),new Vec(0,0,1));
+        box(faces,grip.move(0,.36,0),2.55,.72,1.86,skin(26,3,1),false);
+        box(faces,grip.move(0,.94,0),1.86,.62,1.46,skin(28,2,1),false);
+
+        var pivot=grip.point(0,1,0);
+        var previous=grip;
+        for (int i=0;i<LENGTH.length;i++) {
+            // 固定节长，让两股错相的波从吸附端一直传到尾尖
+            double t=(i+.5)/LENGTH.length;
+            double wave=2*phase-7*t+.35;
+            double bend=wind*(.29*sin(wave)+.09*t*sin(4*phase-9*t));
+            double sway=(.17+.4*(wind-1))*sin(phase)+.18*wind*cos(wave-.65);
+            double twist=wind*t*(1.22*sin(phase-3.1*t+1.4)+.35*sin(wave));
+            var y=new Vec(sin(bend)*cos(sway),cos(bend)*cos(sway),sin(sway));
+            var x=new Vec(cos(bend),-sin(bend),0);
+            var j=new Joint(pivot,x,y,x.cross(y)).roll(twist);
+            box(faces,j.move(0,LENGTH[i]/2,0),WIDTH[i],LENGTH[i]+.21,DEPTH[i],skin(1+3*i,i<3?2:1,3),false);
+            if (i==1) for (int s:new int[]{-1,1})
+                box(faces,j.move(s*.68,1.40,-.84),.73,.86,.44,skin(30,2,2),s<0);
+            if (i==2 || i==4 || i==6) {
+                var along=previous.y.plus(j.y).normal();
+                var outer=previous.x.plus(j.x);
+                var normal=outer.cross(along).normal();
+                var root=new Joint(pivot,along.cross(normal),along,normal);
+                wing(faces,root,i/2-1,-1,phase,wind);
+                wing(faces,root,i/2-1,1,phase,wind);
             }
+            previous=j;
+            pivot=j.point(0,LENGTH[i],0);
         }
-        var origin=rail(0,age,wind);
-        for(int k=0;k<CORE_RING;k++){
-            double a=8+45*k/(double)CORE_RING,b=8+45*(k+1)/(double)CORE_RING;
-            g.add(poly("spine",0,spine(0,k+1,age,wind),spine(0,k,age,wind),origin,origin,8.12,8.88,a,b));
-        }
-    }
-    static void membrane(List<Face> g,float age,float wind){
-        for(int s:new int[]{-1,1})for(int layer:new int[]{-1,1}){
-            int w=s<0?8:128;
-            for(int j=0;j<WEB_SPANS;j++){
-                double t=.09+(j/(double)WEB_SPANS)*.875,u=.09+((j+1)/(double)WEB_SPANS)*.875;
-                for(int k=0;k<Q.length-1;k++){
-                    double v=68+60*Q[k], V=68+60*Q[k+1],x=w+110*j/(double)WEB_SPANS,X=w+110*(j+1)/(double)WEB_SPANS;
-                    var a=web(s,t,Q[k],layer,age,wind);var b=web(s,t,Q[k+1],layer,age,wind);
-                    var c=web(s,u,Q[k+1],layer,age,wind);var d=web(s,u,Q[k],layer,age,wind);
-                    if(layer*s<0)g.add(poly("web",s,a,b,c,d,x,X,v,V));
-                    else g.add(poly("web",s,d,c,b,a,X,x,v,V));
-                }
-            }
-        }
-    }
-    static void eyes(List<Face> g,float age,float wind){
-        for(int s:new int[]{-1,1}){
-            var c=eyeCenter(s,age,wind);var F=frame(.228,age,wind);int u=s<0?167:206;
-            Vec[] pa=new Vec[8],pb=new Vec[8];
-            for(int j=0;j<5;j++){
-                var a=j*Math.PI/5;var b=(j+1)*Math.PI/5;
-                for(int k=0;k<8;k++){
-                    double v=k*2*Math.PI/8;
-                    pa[k]=c.plus(F.v.times(-.265*Math.cos(a))).plus(F.u.times(.29*Math.sin(a)*Math.cos(v))).plus(F.t.times(-.39*Math.sin(a)*Math.sin(v)));
-                    pb[k]=c.plus(F.v.times(-.265*Math.cos(b))).plus(F.u.times(.29*Math.sin(b)*Math.cos(v))).plus(F.t.times(-.39*Math.sin(b)*Math.sin(v)));
-                }
-                for(int k=0;k<8;k++){
-                    int q=(k+1)%8;
-                    g.add(poly("eye",s,pa[k],pa[q],pb[q],pb[k],u+30*j/5.0,u+30*(j+1)/5.0,8+35*k/8.0,8+35*(k+1)/8.0));
-                }
-            }
-        }
-    }
-    public static List<Face> mesh(float age,float wind){
-        var g=new ArrayList<Face>(840);
-        core(g,age,wind);membrane(g,age,wind);eyes(g,age,wind);
-        return List.copyOf(g);
+        return List.copyOf(faces);
     }
 }

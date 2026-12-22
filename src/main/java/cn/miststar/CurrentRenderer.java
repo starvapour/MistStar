@@ -49,11 +49,15 @@ final class CurrentRenderer extends EntityRenderer<CurrentAnimal> {
             }
             tube.render(pose,out,light,overlay);
         } else {
+            boolean live=mob.isAddedToLevel();
+            float cycle=age%FourarmCurrentSpinnerGeometry.CYCLE/FourarmCurrentSpinnerGeometry.CYCLE;
+            float tilt=live?age*.045f:cycle*(float)(Math.PI*2);
+            float fill=live?mob.fill():.5f-.5f*(float)Math.cos(tilt);
             pose.translate(0,.14,0);
-            pose.mulPose(Axis.YP.rotationDegrees(mob.isAddedToLevel()?mob.rotation(partial):0));
-            pose.mulPose(Axis.XP.rotationDegrees((float)Math.sin(age*.045)*5));
+            pose.mulPose(Axis.YP.rotationDegrees(live?mob.rotation(partial):cycle*360));
+            pose.mulPose(Axis.XP.rotationDegrees((float)Math.sin(tilt)*5));
             pose.scale(1,-1,1);
-            SPINNER.draw(pose,out,light,overlay,mob.fill());
+            SPINNER.draw(pose,out,light,overlay,fill);
         }
         pose.popPose();
         super.render(mob,yaw,partial,pose,buffers,light);

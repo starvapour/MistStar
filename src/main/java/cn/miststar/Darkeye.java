@@ -27,7 +27,7 @@ final class Darkeye extends PathfinderMob {
     static final float WIDTH=.9375f,HEIGHT=.53f;
     private static final ResourceLocation HOME=ResourceLocation.parse("miststar:tianhuang_barrens");
     private static final EntityDataAccessor<Integer> FRAME=SynchedEntityData.defineId(Darkeye.class,EntityDataSerializers.INT);
-    private static final DarkeyeVaultRunnerGeometry.V MOUTH=DarkeyePose.build(DarkeyePose.FIRE).outlet();
+    private static final Vec3 MOUTH=DarkeyePose.outlet();
     static DeferredHolder<EntityType<?>, EntityType<Darkeye>> TYPE;
     private int delay,preview=-1;
     private Vec3 retreat;
@@ -73,8 +73,11 @@ final class Darkeye extends PathfinderMob {
                 || w instanceof ServerLevelAccessor s && habitat(TYPE.get(),s,reason,blockPosition(),random);
     }
     int frame(){return entityData.get(FRAME);}
+    private int previewFrame=-1;
+    void previewFrame(int frame){previewFrame=frame;}
     void preview(int form){preview=form;}
     int pose(float partial){
+        if(previewFrame>=0)return previewFrame;
         int f=frame();
         if(preview>=0)f=switch(preview){
             case 1->DarkeyePose.RUN;
@@ -95,7 +98,7 @@ final class Darkeye extends PathfinderMob {
     }
     Vec3 nozzle(){
         // 模型前方是负 Z，尾端局部坐标按渲染器同一角度转回世界
-        return position().add(new Vec3(MOUTH.x(),MOUTH.y(),MOUTH.z()).scale(getScale()).yRot((float)Math.toRadians(180-heading)));
+        return position().add(MOUTH.scale(getScale()).yRot((float)Math.toRadians(180-heading)));
     }
     private void flee(){
         entityData.set(FRAME,DarkeyePose.AWAKE);

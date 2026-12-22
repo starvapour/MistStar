@@ -17,7 +17,7 @@ final class DishBloom extends WaterlilyBlock implements EntityBlock {
     static final int LIMIT=8,INTERVAL=4;
     static final BooleanProperty DIM=BooleanProperty.create("dim");
     static final IntegerProperty DEPTH=IntegerProperty.create("root_depth",1,LIMIT);
-    private static final VoxelShape PICK=box(5.5,-1.9,5.5,10.5,1,10.5);
+    private static final VoxelShape PICK=box(.9375,-1.9,.9375,15.0625,5,15.0625);
 
     DishBloom(){
         super(Properties.ofFullCopy(Blocks.LILY_PAD).noCollission().randomTicks().lightLevel(s->s.getValue(DIM)?7:0));

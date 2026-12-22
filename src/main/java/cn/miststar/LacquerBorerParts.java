@@ -2,27 +2,45 @@ package cn.miststar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import static cn.miststar.LacquerBorerGeometry.*;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import org.joml.Matrix4f;
 
-/** Optional ordinary-lit draw helper; arguments are visual only. No collision, AI or registration. */
-public final class LacquerBorerParts {
-    private LacquerBorerParts(){}
-    public static void draw(PoseStack stack,VertexConsumer into,float age,float expressive,int sceneLight,int overlay) {
-        var p=stack.last();var s=sample(age,expressive);
-        for(var f:s.mantle())quad(p,into,f,sceneLight,overlay);
-        for(var f:s.appendages())quad(p,into,f,sceneLight,overlay);
+final class LacquerBorerParts {
+    private static final LacquerBorerGeometry[] SEGMENTS=LacquerBorerGeometry.values();
+    private static final ModelPart[] PARTS=new ModelPart[SEGMENTS.length];
+
+    static {
+        var mesh=new MeshDefinition();
+        for (var s:SEGMENTS) {
+            var cube=CubeListBuilder.create().texOffs(s.u,s.v).addBox(s.x,s.y,s.z,s.w,s.h,s.d);
+            mesh.getRoot().addOrReplaceChild(s.name(),cube,PartPose.ZERO);
+        }
+        var root=LayerDefinition.create(mesh,64,64).bakeRoot();
+        for (var s:SEGMENTS) PARTS[s.ordinal()]=root.getChild(s.name());
     }
-    private static void quad(PoseStack.Pose p,VertexConsumer into,Quad f,int l,int o) {
-        var n=f.normal();
-        emit(p,into,f.a(),n,f.u()+.5f,f.v()+.5f,l,o);
-        emit(p,into,f.b(),n,f.u()+f.w()-.5f,f.v()+.5f,l,o);
-        emit(p,into,f.c(),n,f.u()+f.w()-.5f,f.v()+f.h()-.5f,l,o);
-        if(f.c().equals(f.d()))emit(p,into,f.c(),n,f.u()+f.w()-.5f,f.v()+f.h()-.5f,l,o);
-        else emit(p,into,f.d(),n,f.u()+.5f,f.v()+f.h()-.5f,l,o);
+
+    static void draw(PoseStack pose,VertexConsumer out,float age,float lift,int light,int overlay) {
+        draw(pose,out,age,lift,light,overlay,false);
     }
-    private static void emit(PoseStack.Pose p,VertexConsumer into,Vec q,Vec n,float u,float v,int l,int o){
-        float k=SCALE/16;
-        into.addVertex(p,q.x()*k,q.y()*k,q.z()*k).setColor(255,255,255,255).setUv(u/ATLAS,v/ATLAS)
-            .setOverlay(o).setLight(l).setNormal(p,n.x(),n.y(),n.z());
+
+    static void draw(PoseStack pose,VertexConsumer out,float age,float lift,int light,int overlay,boolean far) {
+        var matrix=new Matrix4f();
+        float k=LacquerBorerGeometry.SCALE/16;
+        pose.pushPose();
+        pose.scale(k,k,k);
+        for (var s:SEGMENTS) {
+            if (far && s.side!=0 && lift<.4f) continue;
+            s.position(matrix,age,lift);
+            pose.pushPose();
+            pose.mulPose(matrix);
+            pose.scale(16,16,16);
+            PARTS[s.ordinal()].render(pose,out,light,overlay);
+            pose.popPose();
+        }
+        pose.popPose();
     }
 }

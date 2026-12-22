@@ -46,7 +46,7 @@ final class DishBloomRenderer implements BlockEntityRenderer<DishBloom.Anchor> {
         for(int step=1;step<=depth;step++){
             pose.pushPose();
             pose.translate(0,-step,0);
-            if(step==1)pose.scale(1,1+water+.00075f,1);
+            if(step==1)pose.scale(1,1+water+.003125f,1);
             SpecimenModels.render(pose,buffers,STEM,LevelRenderer.getLightColor(w,p.below(step)));
             pose.popPose();
         }
@@ -61,7 +61,7 @@ final class DishBloomRenderer implements BlockEntityRenderer<DishBloom.Anchor> {
     static void preview(GuiGraphics g,int form){
         var pose=g.pose();
         pose.pushPose();
-        pose.translate(0,form==2?.491:.480,0);
+        pose.translate(0,form==2?.405:.291,0);
         SpecimenModels.render(g,form==2?ROOT:form==1?NIGHT:DAY);
         pose.popPose();
     }

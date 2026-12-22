@@ -16,7 +16,7 @@ final class DrapeRenderer extends EntityRenderer<DrapeWorm> {
     @Override public void render(DrapeWorm worm,float yaw,float partial,PoseStack pose,MultiBufferSource draw,int light) {
         if (worm.isInvisible()) return;
         var dir=worm.wall();
-        float time=worm.tickCount+partial+worm.getId();
+        float time=worm.tickCount+partial+(worm.isAddedToLevel()?worm.getId()%104:0);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-dir.toYRot()));
         pose.translate(0,.88,.2);

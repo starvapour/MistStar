@@ -225,6 +225,13 @@ final class RockplateGiantDrake extends PathfinderMob {
         super.tick();
         lower=net.minecraft.util.Mth.approach(lower,drinking()?1:0,.05f);
     }
-    float rise(float t) { return net.minecraft.util.Mth.lerp(t,prevRise,lift()*.05f); }
-    float sip(float t) { return net.minecraft.util.Mth.lerp(t,prevDrink,lower); }
+    private float previewRise=-1,previewSip;
+    float previewGait=-1;
+    void preview(float rise,float sip,float gait) {
+        previewRise=rise;
+        previewSip=sip;
+        previewGait=gait;
+    }
+    float rise(float t) { return previewRise>=0?previewRise:net.minecraft.util.Mth.lerp(t,prevRise,lift()*.05f); }
+    float sip(float t) { return previewRise>=0?previewSip:net.minecraft.util.Mth.lerp(t,prevDrink,lower); }
 }

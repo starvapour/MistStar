@@ -1,43 +1,45 @@
 package cn.miststar;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import static cn.miststar.BonecrackerBirdGeometry.*;
+// 碎骨鸟的肩翼、初级飞羽和凿嘴分件
+enum BonecrackerBirdParts implements RaptorRig.Part {
+    BODY(new RaptorRig.Box(0,0,-4,-4,-6,8,8,12),
+            new RaptorRig.Box(41,0,-3.5f,-3,-7.5f,7,6,2),
+            new RaptorRig.Box(60,0,-3,-2,5.5f,6,5,3)),
+    HEAD(new RaptorRig.Box(79,0,-3,-6,-5,6,6,6),
+            new RaptorRig.Box(104,0,-2.5f,-5.5f,0.5f,5,3,2),
+            new RaptorRig.Box(0,21,-2,-3.2f,-7.7f,4,2,3),
+            new RaptorRig.Box(15,21,-1,-2.8f,-10.55f,2,2,3),
+            new RaptorRig.Box(26,21,-1.5f,-1.2f,-8.4f,3,1,4)),
+    NECK(new RaptorRig.Box(41,21,-2.5f,-4.5f,-5,5,6,6)),
+    TAIL(new RaptorRig.Box(64,21,-2,-1,0,4,1,10),
+            new RaptorRig.Box(93,21,-3.5f,-0.65f,0,2,1,8),
+            new RaptorRig.Box(93,21,1.5f,-0.65f,0,2,1,8)),
+    WING_R(new RaptorRig.Box(0,34,-5.4f,-1,-1,6,2,6),
+            new RaptorRig.Box(25,34,-5,-0.6f,4.7f,5,1,2)),
+    TIP_R(new RaptorRig.Box(40,34,-5.35f,-0.8f,-0.55f,6,2,5),
+            new RaptorRig.Box(63,34,-9,-0.5f,-0.3f,4,1,2),
+            new RaptorRig.Box(76,34,-8,-0.45f,1.7f,3,1,2),
+            new RaptorRig.Box(76,34,-7,-0.37f,3.7f,3,1,2)),
+    LEG_R(new RaptorRig.Box(87,34,-1,-1,-1,2,3,3),
+            new RaptorRig.Box(98,34,-0.5f,1,-0.5f,1,3,1)),
+    FOOT_R(new RaptorRig.Box(103,34,-1.5f,-1,-1,3,1,2),
+            new RaptorRig.Box(114,34,-1.5f,-0.93f,-3,1,1,2),
+            new RaptorRig.Box(114,34,0.5f,-0.93f,-3,1,1,2),
+            new RaptorRig.Box(114,34,-0.5f,-0.96f,0.95f,1,1,2)),
+    WING_L(new RaptorRig.Box(0,43,-0.6f,-1,-1,6,2,6),
+            new RaptorRig.Box(25,34,0,-0.6f,4.7f,5,1,2)),
+    TIP_L(new RaptorRig.Box(25,43,-0.65f,-0.8f,-0.55f,6,2,5),
+            new RaptorRig.Box(48,43,5,-0.5f,-0.3f,4,1,2),
+            new RaptorRig.Box(61,43,5,-0.45f,1.7f,3,1,2),
+            new RaptorRig.Box(61,43,4,-0.37f,3.7f,3,1,2)),
+    LEG_L(new RaptorRig.Box(87,34,-1,-1,-1,2,3,3),
+            new RaptorRig.Box(98,34,-0.5f,1,-0.5f,1,3,1)),
+    FOOT_L(new RaptorRig.Box(103,34,-1.5f,-1,-1,3,1,2),
+            new RaptorRig.Box(114,34,-1.5f,-0.93f,-3,1,1,2),
+            new RaptorRig.Box(114,34,0.5f,-0.93f,-3,1,1,2),
+            new RaptorRig.Box(114,34,-0.5f,-0.96f,0.95f,1,1,2));
 
-public final class BonecrackerBirdParts {
-    private BonecrackerBirdParts(){}
-    // 啄食按相位共享网格，图鉴和成群渲染不逐帧重建顶点
-    private static final State[] POSES=new State[12];
-    public static void draw(PoseStack stack,VertexConsumer into,float age,boolean meal,boolean flying,int sceneLight,int overlay) {
-        int phase=meal?Math.min(11,Math.round(9+2*(float)Math.sin(age*1.55))):0;
-        if (POSES[phase]==null) POSES[phase]=sample(phase,phase/11f);
-        for (var unit:POSES[phase].parts()) {
-            int id=unit.id();
-            boolean wing=flying && (id>=12 && id<=18 || id>=36 && id<=42);
-            if (wing) {
-                int side=id<35?-1:1;
-                float x=side*2.43f*SCALE/16,y=-9.60f*SCALE/16,z=-4.46f*SCALE/16;
-                stack.pushPose();
-                stack.translate(x,y,z);
-                stack.mulPose(com.mojang.math.Axis.ZP.rotation(side*.56f*(float)Math.sin(age*.76)));
-                stack.mulPose(com.mojang.math.Axis.YP.rotation(side*1.13f));
-                stack.translate(-x,-y,-z);
-            }
-            for (var face:unit.mesh()) quad(stack.last(),into,face,sceneLight,overlay);
-            if (wing) stack.popPose();
-        }
-    }
-    private static void quad(PoseStack.Pose p,VertexConsumer into,Quad f,int l,int o) {
-        var n=f.normal();
-        emit(p,into,f.a(),n,f.u()+.5f,f.v()+.5f,l,o);
-        emit(p,into,f.b(),n,f.u()+f.w()-.5f,f.v()+.5f,l,o);
-        emit(p,into,f.c(),n,f.u()+f.w()-.5f,f.v()+f.h()-.5f,l,o);
-        if(f.c().equals(f.d()))emit(p,into,f.c(),n,f.u()+f.w()-.5f,f.v()+f.h()-.5f,l,o);
-        else emit(p,into,f.d(),n,f.u()+.5f,f.v()+f.h()-.5f,l,o);
-    }
-    private static void emit(PoseStack.Pose p,VertexConsumer into,Vec q,Vec n,float u,float v,int l,int o){
-        float k=SCALE/16;
-        into.addVertex(p,q.x()*k,q.y()*k,q.z()*k).setColor(255,255,255,255).setUv(u/ATLAS,v/ATLAS)
-            .setOverlay(o).setLight(l).setNormal(p,n.x(),n.y(),n.z());
-    }
+    private final RaptorRig.Box[] boxes;
+    BonecrackerBirdParts(RaptorRig.Box... boxes) { this.boxes=boxes; }
+    @Override public RaptorRig.Box[] boxes() { return boxes; }
 }

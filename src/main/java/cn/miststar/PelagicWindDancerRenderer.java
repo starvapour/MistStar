@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 
 final class PelagicWindDancerRenderer extends EntityRenderer<PelagicWindDancer> {
     private static final ResourceLocation SKIN=ResourceLocation.parse(PelagicWindDancerMesh.COLOR);
-    private static final ResourceLocation GLAND=ResourceLocation.parse(PelagicWindDancerMesh.WEAK_MASK);
     PelagicWindDancerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
         shadowRadius=.31f;
@@ -24,7 +23,7 @@ final class PelagicWindDancerRenderer extends EntityRenderer<PelagicWindDancer> 
         pose.mulPose(Axis.XP.rotationDegrees(-mob.getViewXRot(partial)));
         pose.mulPose(Axis.ZP.rotationDegrees(-mob.bank(partial)*29));
         PelagicWindDancerMesh.draw(pose.last(),buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,overlay,frame,false);
-        PelagicWindDancerMesh.draw(pose.last(),buffers.getBuffer(PelagicWindDancerMesh.weakType(GLAND)),light,overlay,frame,true);
+        PelagicWindDancerMesh.draw(pose.last(),buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,overlay,frame,true);
         pose.popPose();
         super.render(mob,yaw,partial,pose,buffers,light);
     }

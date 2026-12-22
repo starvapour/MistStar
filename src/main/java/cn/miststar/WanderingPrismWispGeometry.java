@@ -9,7 +9,8 @@ public final class WanderingPrismWispGeometry {
     private WanderingPrismWispGeometry(){}
     public static final int LENGTH_SEGMENTS=31, RADIAL_SEGMENTS=8, RIBBONS=3;
     public static final int VERTICES=(LENGTH_SEGMENTS+1)*(1+RIBBONS*RADIAL_SEGMENTS);
-    public static final double STUDY_SECONDS=9.2;
+    public static final int LOOP_TICKS=160;
+    public static final double STUDY_SECONDS=LOOP_TICKS/20.;
     public static final String MATERIAL="miststar:textures/entity/wandering_prism_wisp.png";
     public static final String OPTIONAL_DIM_MASK="miststar:textures/entity/wandering_prism_wisp_dim_mask.png";
     public record Position(double x,double y,double z) {}
@@ -41,25 +42,36 @@ public final class WanderingPrismWispGeometry {
     public static Mesh atSeconds(double seconds){
         if(!Double.isFinite(seconds))throw new IllegalArgumentException("nonfinite pose");
         double phase=TAU*(seconds%STUDY_SECONDS)/STUDY_SECONDS;
-        double quiet=.5+.5*Math.sin(phase-.56), scale=.78+.33*quiet, length=.88+.20*quiet;
+        // 两次收放的节奏不同，雾团展开时横向漫开，收拢时向上拉长
+        double swell=.5+.5*Math.cos(2*phase+.58*Math.sin(phase));
+        double length=7.27-1.68*swell;
+        double twist=.73+2.36*Math.sin(phase-.48);
+        double sweep=.84*Math.sin(phase)+.43*Math.sin(3*phase+.26);
         Position[] p=new Position[VERTICES];
         for(int i=0;i<=LENGTH_SEGMENTS;i++){
             double t=i/(double)LENGTH_SEGMENTS;
-            double ox=(.58+.23*Math.sin(phase+.23))*Math.sin(4.42*t-.95)+.24*Math.sin(phase+1.4*t)*t;
-            double oz=.36*Math.sin(4.33*t+.69)-.23*t+.12*Math.cos(phase+3*t);
-            double oy=(t*7.15-3.45)*length+.06*Math.sin(phase+8.0*t);
+            // 烟柱中线沿高度传递相位，顶部和底部先后改变弯曲方向
+            double taper=Math.pow(Math.max(.012,Math.sin(Math.PI*t)),.74);
+            double curl=6.3*t-2*phase;
+            double ox=.51*Math.sin(curl)+.25*Math.sin(10*t-3*phase)+.28*(t-.5)*Math.cos(phase);
+            double oz=.47*Math.cos(5.1*t-2*phase)+.23*Math.sin(8*t+phase);
+            double oy=(t-.5)*length+.14*taper*Math.sin(8*t-3*phase);
             p[idx(i,0,0)]=new Position(ox,oy,oz);
             for(int k=0;k<RIBBONS;k++){
-                double T=StrictMath.pow(Math.max(.012,Math.sin(Math.PI*t)),.74);
-                double arm=(1.70+.24*Math.sin(k*2.03))*T*(.85+.25*Math.sin(6.2*t+k*.81)+.11*Math.cos(13.3*t-k*2.2));
-                double env=scale*arm*(1+.21*Math.sin(phase-3.7*t+k*.66));
+                // 三层雾带共用中线，各自向外翻卷，波纹沿边缘爬升
+                double billow=curl+ORDER[k];
+                double ripple=14*t+1.8*k-4*phase;
+                double env=(1.36+.95*swell)*taper*(.91+.21*Math.sin(billow)+.1*Math.cos(ripple));
+                double angle=ORDER[k]+sweep+(t-.5)*twist+.52*Math.sin(billow);
+                double fold=.42+.6*Math.cos(2*phase-5*t+k);
+                double lift=.36*Math.cos(billow)+.15*Math.sin(ripple);
                 for(int j=1;j<=RADIAL_SEGMENTS;j++){
                     double r=j/(double)RADIAL_SEGMENTS;
-                    double theta=ORDER[k]+.99*t+.27*Math.sin(6.27*t+k*.54+phase)+.51*r+.21*Math.sin(t*8.3+k*1.4)*r*r;
-                    double r1=r*env*(1+.16*r*Math.sin(18.0*t+k*1.42+phase));
-                    double x=ox+Math.cos(theta)*r1;
-                    double z=oz+Math.sin(theta)*r1*.84;
-                    double y=oy+r1*(.37*Math.sin(5.6*t+k*1.9)+.16*r)+.083*r*Math.sin(16*t+k+phase);
+                    double theta=angle+r*fold+.19*r*r*Math.sin(ripple);
+                    double radius=r*env*(1+.09*r*Math.sin(ripple+2*r));
+                    double x=ox+Math.cos(theta)*radius;
+                    double z=oz+Math.sin(theta)*radius*.94;
+                    double y=oy+radius*(lift+.19*r*Math.sin(11*t+k-3*phase));
                     p[idx(i,k,j)]=new Position(x,y,z);
                 }
             }

@@ -20,8 +20,9 @@ final class CliffBubbleRenderer extends EntityRenderer<CliffBubble> {
             pose.translate(0,0,bubble.getBbWidth()*.5);
         } else pose.translate(0,0,.0185);
         pose.scale(-1,-1,1);
-        float press=live?bubble.pressure(partial):Math.max(0,(float)Math.sin((bubble.tickCount+partial)*.075));
-        CliffBubbleParts.renderShell(pose,buffers.getBuffer(CliffBubbleParts.shellRenderType(SKIN)),light,
+        float phase=Math.floorMod(bubble.tickCount,32)+partial;
+        float press=live?bubble.pressure(partial):phase<10?phase/10:(32-phase)/22;
+        CliffBubbleParts.renderShell(pose,buffers.getBuffer(RenderType.entityTranslucent(SKIN)),light,
                 LivingEntityRenderer.getOverlayCoords(bubble,0),press);
         pose.popPose();
         super.render(bubble,yaw,partial,pose,buffers,light);

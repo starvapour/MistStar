@@ -2,34 +2,31 @@ package cn.miststar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.joml.Vector3f;
-import static cn.miststar.CaveDrapeWormGeometry.*;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 
-/** Optional client drawing. The cave and water from the illustrations do not exist in the asset. */
-public final class CaveDrapeWormParts {
-    private CaveDrapeWormParts(){}
-    // 两种摆幅各26帧，复用顶点，避免每个个体每帧重算截面。
-    private static final java.util.Map<Integer,java.util.List<Face>> FRAMES=new java.util.HashMap<>();
-    private static java.util.List<Face> frame(float age,float sway) {
-        int k=Math.floorMod((int)(age/4),26)+(sway==1?26:0);
-        return FRAMES.computeIfAbsent(k,i->jointed(i%26*4,i>=26?1:.72f));
+final class CaveDrapeWormParts {
+    private CaveDrapeWormParts() {}
+    private static final ModelPart ROOT=CaveDrapeWormGeometry.bake();
+    private static final ModelPart[] STRIP=new ModelPart[8];
+    static {
+        for(int i=0;i<STRIP.length;i++) STRIP[i]=(i==0?ROOT:STRIP[i-1]).getChild("seg"+i);
     }
-    /** Supply an already oriented mounting frame with the held surface at local Z=0.
-        The selected sway is only an art parameter, not liquid movement or behavior.
-        Skin and held rim use ordinary provided light and the matte base texture. */
-    public static void render(PoseStack stack,VertexConsumer out,int light,int overlay,float age,float sway){
-        var p=stack.last();
-        for(var q:frame(age,sway)){
-            var c=q.b().p().minus(q.a().p()).cross(q.c().p().minus(q.a().p()));
-            if(c.len()<1e-8)continue;
-            var n=p.normal().transform(new Vector3f((float)c.x(),(float)c.y(),(float)c.z())).normalize();
-            vertex(p,out,q.a(),n,light,overlay);vertex(p,out,q.b(),n,light,overlay);
-            vertex(p,out,q.c(),n,light,overlay);vertex(p,out,q.d(),n,light,overlay);
+
+    static void render(PoseStack stack,VertexConsumer out,int light,int overlay,float age,float sway) {
+        // 贴壁端不动，先由短节引出壁面，再让水流沿滤带传到游离端
+        float phase=(age%104)*Mth.TWO_PI/104;
+        for(int i=1;i<STRIP.length;i++) {
+            ModelPart part=STRIP[i];
+            float wave=phase-.61f*i;
+            float flex=i==1?0:sway*(.55f+.07f*i);
+            part.xRot=(i==1?-.18f:i==2?.14f:0)+.033f*flex*Mth.cos(wave);
+            part.zRot=(i==1?.004f:0)+.133f*flex*Mth.sin(wave);
+            part.yRot=.021f+.129f*flex*Mth.sin(wave+1.23f);
         }
-    }
-    private static void vertex(PoseStack.Pose m,VertexConsumer o,Point p,Vector3f normal,int light,int overlay){
-        float k=SCALE/16;
-        o.addVertex(m.pose(),(float)p.p().x()*k,(float)p.p().y()*k,(float)p.p().z()*k)
-            .setColor(255,255,255,255).setUv(p.u(),p.v()).setOverlay(overlay).setLight(light).setNormal(normal.x(),normal.y(),normal.z());
+        stack.pushPose();
+        stack.scale(.42f,.42f,.42f);
+        ROOT.render(stack,out,light,overlay);
+        stack.popPose();
     }
 }

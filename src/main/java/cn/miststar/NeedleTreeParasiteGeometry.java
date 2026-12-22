@@ -1,66 +1,210 @@
 package cn.miststar;
-import java.util.ArrayList;
-import java.util.List;
 
-/** Independent attached soft-bodied visual. Z=0 is a supplied, neutral contact plane. No host dependence. */
+/** 树焟贴树面为局部 Z=0，三处肉瓣仅沿树皮法线起伏。 */
 public final class NeedleTreeParasiteGeometry {
-    private NeedleTreeParasiteGeometry(){}
-    public static final int ATLAS=256, SIDES=28, RINGS=10;
-    public static final int TOP_X=8, TOP_Y=8, BACK_X=138, BACK_Y=8, TILE_W=105, TILE_H=145;
-    public static final float SCALE=.36f;
-    public record Vec(double x,double y,double z){
-        public Vec plus(Vec q){return new Vec(x+q.x,y+q.y,z+q.z);}
-        public Vec minus(Vec q){return new Vec(x-q.x,y-q.y,z-q.z);}
-        public Vec times(double f){return new Vec(x*f,y*f,z*f);}
-        public double dot(Vec q){return x*q.x+y*q.y+z*q.z;}
-        public Vec cross(Vec o){return new Vec(y*o.z-z*o.y,z*o.x-x*o.z,x*o.y-y*o.x);}
-        public double length(){return Math.sqrt(dot(this));}
+    private NeedleTreeParasiteGeometry() {}
+    static final int ATLAS=32;
+    static final float SCALE=.36f/16;
+    record Layer(float base,float sin,float cos) {}
+    record Point(float x,float y,int layer,float u,float v) {}
+    record Face(Point a,Point b,Point c,Point d,int nx,int ny,int nz) {}
+    private static final int FRONT=0,SEAT=1,LEFT=2,RIGHT=3,TOP=4,BOTTOM=5;
+
+    private static Point point(int x,int y,int h,float u,float v) {
+        return new Point((-7.994f+17.528f*x/9)*SCALE,(-12.3795f+22.044f*y/11)*SCALE,h,u/ATLAS,v/ATLAS);
     }
-    public record Point(Vec p,float u,float v){}
-    public record Face(boolean seat, Point a,Point b,Point c,Point d){}
-    private static final double[] rings={0,.13,.244,.36,.465,.565,.670,.777,.866,.941,1};
-    static double cap(double x){return Math.max(0,Math.min(1,x));}
-    static double bump(double x,double y,double px,double py,double a,double b){
-        double u=(x-px)/a,v=(y-py)/b;return Math.exp(-u*u-v*v);
-    }
-    public static Vec shell(double r,int i,float age,float motion){
-        double a=(i%SIDES)*2*Math.PI/SIDES;
-        double l=1+.103*Math.sin(3*a+.73)+.08*Math.cos(5*a+.4)+.026*Math.sin(8*a-.4);
-        double x=8.42*l*r*Math.cos(a)+.82*r*r*Math.sin(a)+.69*(1-r);
-        double y=10.56*l*r*Math.sin(a)+.85*r*Math.cos(2*a-.71)-.55*(1-r);
-        // A broad continuous, matte, irregular mound. Shape and relative volume are visual interpretations.
-        double lobes=4.30+3.03*bump(x,y,-3.66,-3.92,3.87,4.18)
-                          +2.74*bump(x,y,3.19,1.82,4.09,3.1)
-                          +1.62*bump(x,y,-1.69,6.24,3.88,3.82)
-                          -.92*bump(x,y,.25,-1.25,2.18,3.08);
-        double phase=(age%68)*2*Math.PI/68;
-        double move=cap(motion)*(.37*Math.sin(phase+.105*x)+.11*Math.sin(.52*y-phase));
-        double taper=Math.pow(Math.max(0,1-r*r),.65);
-        // The authored depth progression can move by less than one model pixel; no spreading/contact change.
-        return new Vec(x,y,-(lobes+move)*taper);
-    }
-    static Point uv(Vec p,boolean back){
-        double x=(p.x+10.5)/21.0,y=(p.y+12.6)/25.2;
-        if(x<0||y<0||x>1||y>1)throw new IllegalStateException("UV island coverage");
-        double U=(back?BACK_X:TOP_X)+x*TILE_W,V=(back?BACK_Y:TOP_Y)+y*TILE_H;
-        return new Point(p,(float)(U/ATLAS),(float)(V/ATLAS));
-    }
-    public static List<Face> mesh(float age,float motion){
-        var out=new ArrayList<Face>((RINGS+1)*SIDES);
-        var p=new Vec[RINGS+1][SIDES];
-        for(int r=0;r<=RINGS;r++)for(int k=0;k<SIDES;k++)p[r][k]=shell(rings[r],k,age,motion);
-        for(int r=0;r<RINGS;r++)for(int i=0;i<SIDES;i++){
-            int j=(i+1)%SIDES;
-            // Clockwise when viewed relative to the +Z contact side, with a repeated triangle corner only at the pole.
-            Point rim=uv(p[r+1][j],false);
-            out.add(new Face(false,uv(p[r+1][i],false),uv(p[r][i],false),r==0?rim:uv(p[r][j],false),rim));
+
+    private static Face face(int side,int x,int y,int X,int Y,int z,int Z) {
+        float pad=.015625f;
+        if (side==FRONT || side==SEAT) {
+            boolean front=side==FRONT;
+            float u=(front?2*x:21+x)+pad,v=(front?2*y:y)+pad;
+            float U=(front?2*X:21+X)-pad,V=(front?2*Y:Y)-pad;
+            var a=point(x,y,z,u,v);
+            var b=point(x,Y,z,u,V);
+            var c=point(X,Y,z,U,V);
+            var d=point(X,y,z,U,v);
+            return front?new Face(a,b,c,d,0,0,-1):new Face(d,c,b,a,0,0,1);
         }
-        // Flat closed underside keeps real physical contact along its entire perimeter.
-        Vec root=new Vec(.69,-.55,0);
-        for(int i=0;i<SIDES;i++){
-            int j=(i+1)%SIDES;
-            out.add(new Face(true,uv(p[RINGS][i],true),uv(p[RINGS][j],true),uv(root,true),uv(root,true)));
+        float u=2*(x==X?y:x)+pad,U=2*(x==X?Y:X)-pad;
+        float v=24+z+pad,V=24+Z-pad;
+        var a=point(x,y,z,u,v);
+        var b=point(X,Y,z,U,v);
+        var c=point(X,Y,Z,U,V);
+        var d=point(x,y,Z,u,V);
+        return switch(side) {
+            case LEFT -> new Face(a,b,c,d,-1,0,0);
+            case RIGHT -> new Face(d,c,b,a,1,0,0);
+            case TOP -> new Face(d,c,b,a,0,-1,0);
+            default -> new Face(a,b,c,d,0,1,0);
+        };
+    }
+
+    private static final Layer[] LAYERS={
+        new Layer(0f,0f,0f),
+        new Layer(1.35f,0.04f,0f),
+        new Layer(2.68f,0.1f,0.05f),
+        new Layer(3.94f,0.08f,-0.16f),
+        new Layer(4.88f,-0.12f,-0.29f),
+        new Layer(5.7f,0.12f,-0.3f),
+        new Layer(6.508f,0.29f,0.13f)
+    };
+    static final Face[] FACES={
+        face(FRONT,3,0,5,1,1,1),
+        face(FRONT,2,1,3,2,1,1),
+        face(FRONT,3,1,6,2,2,2),
+        face(FRONT,1,2,2,3,2,2),
+        face(FRONT,2,2,5,3,3,3),
+        face(FRONT,5,2,6,3,2,2),
+        face(FRONT,6,2,7,3,1,1),
+        face(FRONT,1,3,2,6,3,3),
+        face(FRONT,2,3,5,4,5,5),
+        face(FRONT,5,3,6,4,3,3),
+        face(FRONT,6,3,7,4,2,2),
+        face(FRONT,7,3,8,4,1,1),
+        face(FRONT,0,4,1,6,1,1),
+        face(FRONT,2,4,4,5,5,5),
+        face(FRONT,4,4,5,5,3,3),
+        face(FRONT,5,4,6,5,2,2),
+        face(FRONT,6,4,8,8,6,6),
+        face(FRONT,2,5,3,6,3,3),
+        face(FRONT,3,5,5,6,2,2),
+        face(FRONT,5,5,6,7,6,6),
+        face(FRONT,8,5,9,7,1,1),
+        face(FRONT,1,6,2,10,2,2),
+        face(FRONT,2,6,3,7,1,1),
+        face(FRONT,3,6,4,7,2,2),
+        face(FRONT,4,6,5,7,3,3),
+        face(FRONT,0,7,1,8,1,1),
+        face(FRONT,2,7,3,8,2,2),
+        face(FRONT,3,7,5,9,4,4),
+        face(FRONT,5,7,6,9,3,3),
+        face(FRONT,8,7,9,8,2,2),
+        face(FRONT,2,8,3,10,4,4),
+        face(FRONT,6,8,8,9,2,2),
+        face(FRONT,3,9,4,10,4,4),
+        face(FRONT,4,9,6,10,2,2),
+        face(FRONT,7,9,8,10,1,1),
+        face(FRONT,2,10,3,11,1,1),
+        face(FRONT,4,10,6,11,1,1),
+        face(SEAT,3,0,5,10,0,0),
+        face(SEAT,2,1,3,11,0,0),
+        face(SEAT,5,1,6,11,0,0),
+        face(SEAT,1,2,2,10,0,0),
+        face(SEAT,6,2,7,9,0,0),
+        face(SEAT,7,3,8,10,0,0),
+        face(SEAT,0,4,1,6,0,0),
+        face(SEAT,8,5,9,8,0,0),
+        face(SEAT,0,7,1,8,0,0),
+        face(SEAT,4,10,5,11,0,0),
+        face(LEFT,3,0,3,1,0,1),
+        face(LEFT,2,1,2,2,0,1),
+        face(LEFT,3,1,3,2,1,2),
+        face(LEFT,1,2,1,3,0,2),
+        face(LEFT,2,2,2,3,2,3),
+        face(LEFT,1,3,1,4,0,3),
+        face(LEFT,2,3,2,5,3,5),
+        face(LEFT,0,4,0,6,0,1),
+        face(LEFT,1,4,1,6,1,3),
+        face(LEFT,6,4,6,5,2,6),
+        face(LEFT,5,5,5,6,2,6),
+        face(LEFT,1,6,1,7,0,2),
+        face(LEFT,3,6,3,7,1,2),
+        face(LEFT,4,6,4,7,2,3),
+        face(LEFT,5,6,5,7,3,6),
+        face(LEFT,0,7,0,8,0,1),
+        face(LEFT,1,7,1,8,1,2),
+        face(LEFT,3,7,3,8,2,4),
+        face(LEFT,6,7,6,8,3,6),
+        face(LEFT,1,8,1,10,0,2),
+        face(LEFT,2,8,2,10,2,4),
+        face(LEFT,7,9,7,10,0,1),
+        face(LEFT,2,10,2,11,0,1),
+        face(LEFT,4,10,4,11,0,1),
+        face(RIGHT,5,0,5,1,0,1),
+        face(RIGHT,6,1,6,2,0,2),
+        face(RIGHT,5,2,5,3,2,3),
+        face(RIGHT,6,2,6,3,1,2),
+        face(RIGHT,7,2,7,3,0,1),
+        face(RIGHT,5,3,5,4,3,5),
+        face(RIGHT,6,3,6,4,2,3),
+        face(RIGHT,7,3,7,4,1,2),
+        face(RIGHT,8,3,8,4,0,1),
+        face(RIGHT,4,4,4,5,3,5),
+        face(RIGHT,5,4,5,5,2,3),
+        face(RIGHT,8,4,8,5,0,6),
+        face(RIGHT,3,5,3,6,2,3),
+        face(RIGHT,8,5,8,7,1,6),
+        face(RIGHT,9,5,9,7,0,1),
+        face(RIGHT,2,6,2,7,1,2),
+        face(RIGHT,5,7,5,9,3,4),
+        face(RIGHT,8,7,8,8,2,6),
+        face(RIGHT,9,7,9,8,0,2),
+        face(RIGHT,6,8,6,9,2,3),
+        face(RIGHT,8,8,8,9,0,2),
+        face(RIGHT,4,9,4,10,2,4),
+        face(RIGHT,6,9,6,10,0,2),
+        face(RIGHT,8,9,8,10,0,1),
+        face(RIGHT,3,10,3,11,0,1),
+        face(RIGHT,6,10,6,11,0,1),
+        face(TOP,3,0,5,0,0,1),
+        face(TOP,2,1,3,1,0,1),
+        face(TOP,3,1,5,1,1,2),
+        face(TOP,5,1,6,1,0,2),
+        face(TOP,1,2,2,2,0,2),
+        face(TOP,2,2,3,2,1,3),
+        face(TOP,3,2,5,2,2,3),
+        face(TOP,6,2,7,2,0,1),
+        face(TOP,1,3,2,3,2,3),
+        face(TOP,2,3,5,3,3,5),
+        face(TOP,5,3,6,3,2,3),
+        face(TOP,6,3,7,3,1,2),
+        face(TOP,7,3,8,3,0,1),
+        face(TOP,0,4,1,4,0,1),
+        face(TOP,6,4,7,4,2,6),
+        face(TOP,7,4,8,4,1,6),
+        face(TOP,5,5,6,5,2,6),
+        face(TOP,8,5,9,5,0,1),
+        face(TOP,4,6,5,6,2,3),
+        face(TOP,0,7,1,7,0,1),
+        face(TOP,2,7,3,7,1,2),
+        face(TOP,3,7,4,7,2,4),
+        face(TOP,4,7,5,7,3,4),
+        face(TOP,8,7,9,7,1,2),
+        face(TOP,2,8,3,8,2,4),
+        face(BOTTOM,4,4,5,4,3,5),
+        face(BOTTOM,5,4,6,4,2,3),
+        face(BOTTOM,2,5,3,5,3,5),
+        face(BOTTOM,3,5,4,5,2,5),
+        face(BOTTOM,4,5,5,5,2,3),
+        face(BOTTOM,0,6,1,6,0,1),
+        face(BOTTOM,1,6,2,6,2,3),
+        face(BOTTOM,2,6,3,6,1,3),
+        face(BOTTOM,5,7,6,7,3,6),
+        face(BOTTOM,0,8,1,8,0,1),
+        face(BOTTOM,6,8,8,8,2,6),
+        face(BOTTOM,8,8,9,8,0,2),
+        face(BOTTOM,4,9,5,9,2,4),
+        face(BOTTOM,5,9,6,9,2,3),
+        face(BOTTOM,6,9,7,9,0,2),
+        face(BOTTOM,7,9,8,9,1,2),
+        face(BOTTOM,1,10,2,10,0,2),
+        face(BOTTOM,2,10,3,10,1,4),
+        face(BOTTOM,3,10,4,10,0,4),
+        face(BOTTOM,4,10,6,10,1,2),
+        face(BOTTOM,7,10,8,10,0,1),
+        face(BOTTOM,2,11,3,11,0,1),
+        face(BOTTOM,4,11,6,11,0,1)
+    };
+
+    static float[] depths(float age,float motion) {
+        double phase=age%68*(Math.PI*2/68);
+        float sin=motion*(float)Math.sin(phase),cos=motion*(float)Math.cos(phase);
+        float[] z=new float[LAYERS.length];
+        for (int i=1;i<z.length;i++) {
+            var layer=LAYERS[i];
+            z[i]=-(layer.base+layer.sin*sin+layer.cos*cos)*SCALE;
         }
-        return List.copyOf(out);
+        return z;
     }
 }

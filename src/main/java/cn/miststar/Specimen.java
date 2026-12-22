@@ -634,13 +634,11 @@ final class Specimen {
                 if (StormBell.ID.equals(key) && !manual) pitch=-8;
                 if (AncientDrillCrab.ID.equals(key) && !manual) pitch=-28;
                 if (SpringDrake.ID.equals(key) && !manual) pitch=-28;
-                if (CliffBubble.ID.equals(key) && !manual) pitch=-12;
                 if (MarineFurball.ID.equals(key) && !manual) pitch=-12;
                 if (GreenBeacon.ID.equals(key) && !manual) pitch=form==1?-18:-43;
                 if (Noctiluca.ID.equals(key) && !manual) pitch=form==1?-20:-43;
                 if (Baitfish.ID.equals(key) && !manual) pitch=-12;
                 if (AlgaRaft.ID.equals(key) && !manual) pitch=-46;
-                if (Knotfish.ID.equals(key) && !manual) pitch=-28;
                 if (CascadeBarMouth.ID.equals(key) && !manual) pitch=-16;
                 if (PrismaticReefShark.ID.equals(key) && !manual) pitch=-18;
                 if (VineAnemone.ID.equals(key) && !manual) pitch=-28;
@@ -707,9 +705,10 @@ final class Specimen {
                 case Bladefin.ID -> 5.6f;
                 case SeaDisc.ID -> 5.45f;
                 case SandFilter.ID -> 39f;
-                case DrapeWorm.ID -> 78f;
-                case DuskFirefly.ID -> 118f;
-                case NeedleParasite.ID -> 138f;
+                case DrapeWorm.ID -> 84f;
+                case DuskFirefly.ID -> 155f;
+                case NeedleParasite.ID -> 141f;
+                case Branchstreamer.ID -> 92f;
                 case ParachuteAnt.ID -> 196f;
                 case MirageBeast.ID -> 535f;
                 case LivingSpire.ID -> 64f;
@@ -725,7 +724,7 @@ final class Specimen {
                 case RainbowDrake.ID -> 11.5f;
                 case EmberMouse.ID -> 164f;
                 case Silkfoot.ID -> 535f;
-                case AmbushAnimal.GEL -> 30f;
+                case AmbushAnimal.GEL -> 28f;
                 case AmbushAnimal.NEEDLE -> 685f;
                 case CurrentAnimal.TUBE -> form==1?2.8f:10.6f;
                 case CurrentAnimal.SPIN -> 83f;
@@ -747,7 +746,7 @@ final class Specimen {
                 case RiffleGrappler.ID -> form==1?82f:350f;
                 case GreenVineSnake.ID -> 92f;
                 case ThermocolorFish.ID -> 94f;
-                case LuminousThreadworm.ID -> 660f;
+                case LuminousThreadworm.ID -> 725f;
                 case FruitMimicBug.ID -> form==0?74f:form<3?216f:form==3?214f:218f;
                 case CrookedTubeGnat.ID -> 400f;
                 case GlowdanceInsect.ID -> 228f;
@@ -822,7 +821,7 @@ final class Specimen {
                 case GoldscaleButterfly.ID -> 89f;
                 case PrismBeetle.ID -> 428f;
                 case MottledPlainVulture.ID -> 54f;
-                case LacquerBorer.ID -> 318f;
+                case LacquerBorer.ID -> 332f;
                 case BorderlandWisp.ID -> 72f;
                 case Waveblade.ID -> 27f;
                 case RotorwingGnat.ID -> 450f;
@@ -835,7 +834,7 @@ final class Specimen {
                 case EchoBasinWhale.ID -> form==1?25f:8.5f;
                 case AncientDrillCrab.ID -> 14f;
                 case SpringDrake.ID -> 23f;
-                case CliffBubble.ID -> 610f;
+                case CliffBubble.ID -> 655f;
                 case MarineFurball.ID -> 495f;
                 case GreenBeacon.ID -> form==1?108f:122f;
                 case Noctiluca.ID -> form==1?51f:88f;
@@ -863,7 +862,7 @@ final class Specimen {
                 case Lingting.ID -> form==2?39f:44f;
                 case TianyuanRecord.ID -> 41f;
                 case SeaChaffBug.ID -> 172f;
-                case Knotfish.ID -> 178f;
+                case Knotfish.ID -> form==0 ? 124f : 220f;
                 case CascadeBarMouth.ID -> 73f;
                 case PrismaticReefShark.ID -> 39f;
                 case VineAnemone.ID -> 75f;
@@ -884,9 +883,21 @@ final class Specimen {
                 case "volt_runner","bellhart" -> 29f;
                 default -> 54/Math.max(mob.getBbHeight(),mob.getBbWidth()*1.35f);
             };
-            if (!manual && (key.equals(RockbedAnimal.WORM) || key.equals("mudstripe_fish"))) {
-                angle=yaw=104+12*(float)Math.sin(time*.031);
-                pitch=-12;
+            if (!manual) {
+                // 细长或扁平的生物只在宽面附近摆动
+                float sway=12*(float)Math.sin(time*.031);
+                switch (key) {
+                    case RockbedAnimal.WORM, "mudstripe_fish" -> { angle=yaw=104+sway; pitch=-12; }
+                    case AmbushAnimal.GEL -> pitch=-13;
+                    case AbyssFish.EEL -> pitch=-38;
+                    case CliffBubble.ID -> { angle=yaw=35+sway; pitch=-16; }
+                    case Knotfish.ID -> { angle=yaw=(form==0?105:123)+sway; pitch=form==0?-24:-55; }
+                    case DrapeWorm.ID -> { angle=yaw=10+sway; pitch=-12; }
+                    case LuminousThreadworm.ID, NeedleParasite.ID -> { angle=yaw=158+sway; pitch=-18; }
+                    case LacquerBorer.ID -> { angle=yaw=118+sway; pitch=-26; }
+                    case DuskFirefly.ID -> { angle=yaw=158+sway; pitch=-20; }
+                    case Branchstreamer.ID -> { angle=yaw=155+sway; pitch=-16; }
+                }
             }
             if (mob instanceof RoamingReef && form==2 && !manual) angle=155;
             if (mob instanceof RefugeLink && !manual) angle=form==1?180:167;
@@ -1004,6 +1015,8 @@ final class Specimen {
             if (mob instanceof TianyuanRecord) center=.9375f*(float)Math.cos(Math.toRadians(pitch));
             if (mob instanceof SeaChaffBug) center=.117f*(float)Math.cos(Math.toRadians(pitch));
             if (mob instanceof SaltGrinder) center=.005f*(float)Math.cos(Math.toRadians(pitch));
+            if (mob instanceof LacquerBorer) center=.046f*(float)Math.cos(Math.toRadians(pitch));
+            if (mob instanceof Knotfish && form==1) center=-.012f;
             int viewY=mob instanceof Eversleeper ? (form==2?108:113) : mob instanceof Youhai ? 114 : framed?120:114;
             InventoryScreen.renderEntityInInventory(g,237,viewY,size*zoom,new Vector3f(0,center,0),rotation,null,mob);
         } else {
@@ -1056,7 +1069,7 @@ final class Specimen {
             if (key.equals(Thunderwood.ID)) pose.translate(0,-7,0);
             if (key.equals(Clearspace.ID)) pose.translate(0,-7,0);
             if (key.equals(DuskCarpet.ID)) scale=74;
-            if (key.equals(DishBloom.ID)) scale=form==2?1720:1080;
+            if (key.equals(DishBloom.ID)) scale=form==2?142:89;
             if (key.equals(WatermoonMat.ID)) scale=74;
             if (key.equals(SiphonAlgae.ID)) scale=86;
             if (key.equals(Bubblecap.ID)) scale=72;

@@ -13,8 +13,8 @@ final class LuminousThreadwormRenderer extends EntityRenderer<LuminousThreadworm
     @Override public ResourceLocation getTextureLocation(LuminousThreadworm worm) { return BASE; }
     @Override public void render(LuminousThreadworm worm,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (worm.isInvisible()) return;
-        float age=(worm.isAddedToLevel()?worm.tickCount:worm.level().getGameTime()%24000)+partial;
-        // Only thicken the subpixel filament at a distance. Preserve length, path and PDA geometry.
+        float age=worm.tickCount+partial;
+        // 远距离保留细线辨识度，图鉴使用实际尺寸
         double width=worm.isAddedToLevel()?Math.clamp(Math.sqrt(entityRenderDispatcher.distanceToSqr(worm))/3.2,1,2.5):1;
         var mesh=LuminousThreadwormGeometry.mesh(age,.72f,width);
         int overlay=LivingEntityRenderer.getOverlayCoords(worm,0);
@@ -22,7 +22,7 @@ final class LuminousThreadwormRenderer extends EntityRenderer<LuminousThreadworm
         pose.translate(0,worm.getBbHeight()*.5,0);
         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
         pose.scale(.16f,.16f,.16f);
-        LuminousThreadwormParts.renderBody(pose,buffers.getBuffer(RenderType.entityTranslucent(BASE)),light,overlay,mesh);
+        LuminousThreadwormParts.renderBody(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(BASE)),light,overlay,mesh);
         int dim=LightTexture.pack(Math.max(7,LightTexture.block(light)),LightTexture.sky(light));
         LuminousThreadwormParts.renderFaintSurface(pose,buffers.getBuffer(RenderType.entityTranslucent(MASK)),dim,overlay,mesh,true,.78f);
         pose.popPose();

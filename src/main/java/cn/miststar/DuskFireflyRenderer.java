@@ -22,16 +22,17 @@ final class DuskFireflyRenderer extends EntityRenderer<DuskFirefly> {
     // 以头部和腹端的接触点逐段转折，六对支点始终落在同一树皮表面
     private void chain(float seed,float age) {
         float u=0,v=0;
+        float phase=age*Mth.TWO_PI/DuskBarkFireflyGeometry.CYCLE;
         for (int i=0;i<COUNT;i++) {
-            float wave=age*.056f-i*.74f+seed;
-            float a=.12f*Mth.sin(seed)+.19f*Mth.sin(i*.97f+seed)+.055f*Mth.sin(wave);
+            float wave=phase-i*.74f+seed;
+            float a=.12f*Mth.sin(seed)+.19f*Mth.sin(i*.97f+seed)+.09f*Mth.sin(wave);
             float dx=UNIT*Mth.cos(a),dy=UNIT*Mth.sin(a);
             tilt[i]=a-Mth.HALF_PI;
             x[i]=u+4.05f*dx;
             y[i]=v+4.05f*dy;
-            u+=8.7f*dx;
-            v+=8.7f*dy;
-            feelers[i]=.5f+.5f*Mth.sin(age*.097f+i*1.67f+seed);
+            u+=DuskBarkFireflyGeometry.STEP*dx;
+            v+=DuskBarkFireflyGeometry.STEP*dy;
+            feelers[i]=.5f+.5f*Mth.sin(phase*2+i*1.67f+seed);
         }
         for (int i=0;i<COUNT;i++) {
             x[i]-=u*.5f;
@@ -54,11 +55,11 @@ final class DuskFireflyRenderer extends EntityRenderer<DuskFirefly> {
         if (band.isInvisible()) return;
         boolean preview=!band.isAddedToLevel();
         boolean far=!preview && entityRenderDispatcher.distanceToSqr(band)>9*9;
-        long clock=band.level().getGameTime();
+        long clock=preview?band.tickCount:band.level().getGameTime();
         long day=preview?12000:band.level().getDayTime();
         float glow=Mth.lerp(partial,DuskFirefly.glow(day,clock),DuskFirefly.glow(day,clock+1));
         float seed=preview?.55f:(band.getUUID().hashCode()&255)*Mth.TWO_PI/256;
-        chain(seed,preview?clock%24000+partial:band.tickCount+partial);
+        chain(seed,band.tickCount%DuskBarkFireflyGeometry.CYCLE+partial);
         pose.pushPose();
         if (preview || band.attached()) {
             pose.mulPose(Axis.YP.rotationDegrees(preview?-yaw:-band.face().toYRot()));

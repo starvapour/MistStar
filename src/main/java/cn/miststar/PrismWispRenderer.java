@@ -25,13 +25,17 @@ final class PrismWispRenderer extends EntityRenderer<PrismWisp> {
 
     @Override public void render(PrismWisp mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (mob.isInvisible()) return;
-        var mesh=WanderingPrismWispGeometry.atSeconds((mob.tickCount+partial)/20.+mob.getId()*.17);
+        int period=WanderingPrismWispGeometry.LOOP_TICKS;
+        int offset=mob.isAddedToLevel()?mob.getId()*37:0;
+        double age=(Math.floorMod(mob.tickCount+offset,period)+partial)/20.;
+        var mesh=WanderingPrismWispGeometry.atSeconds(age);
+        int glow=145+(int)(43*Math.sin(age*Math.PI*.75)+24*Math.sin(age*Math.PI*2));
         int overlay=LivingEntityRenderer.getOverlayCoords(mob,0);
         pose.pushPose();
         pose.translate(0,.82,0);
         pose.scale(.22f,.22f,.22f);
         draw(mesh,pose.last(),buffers.getBuffer(RenderType.entityTranslucent(SKIN)),light,overlay,255);
-        draw(mesh,pose.last(),buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW)),LightTexture.FULL_BRIGHT,overlay,132);
+        draw(mesh,pose.last(),buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW)),LightTexture.FULL_BRIGHT,overlay,glow);
         pose.popPose();
         super.render(mob,yaw,partial,pose,buffers,light);
     }

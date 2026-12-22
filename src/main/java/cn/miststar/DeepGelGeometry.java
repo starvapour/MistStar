@@ -1,74 +1,81 @@
 package cn.miststar;
 
-/** Closed, smoothly deformable specimen surface. No gameplay, optical shader or registration. */
-public final class DeepGelGeometry {
-    public static final int RINGS = 12, SLICES = 24;
-    public static final int VERTICES = 2 + (RINGS - 1) * SLICES;
-    public static final int TRIANGLES = 2 * SLICES * (RINGS - 1);
-    public static final double STUDY_LOOP_SECONDS = 8.0;
-    private static final double TAU = 2 * Math.PI;
+import java.util.ArrayList;
+import java.util.List;
 
+final class DeepGelGeometry {
     private DeepGelGeometry() {}
-    public record Vertex(double x,double y,double z,double nx,double ny,double nz) {}
-    /** Texture coordinates are per corner so the sole UV seam never splits geometry. */
-    public record Face(int a,int b,int c,double au,double av,double bu,double bv,double cu,double cv) {}
-    public record Mesh(Vertex[] vertices, Face[] faces) {}
-    @FunctionalInterface public interface SurfaceSink {
-        void vertex(Vertex p, double u, double v);
-    }
-    private static int at(int r,int j) {
-        if(r==0)return 0;
-        if(r==RINGS)return VERTICES-1;
-        return 1+(r-1)*SLICES+j%SLICES;
-    }
-    private static Face face(int r0,int j0,int r1,int j1,int r2,int j2) {
-        double a=j0/(double)SLICES,b=j1/(double)SLICES,c=j2/(double)SLICES;
-        if(r0==0 || r0==RINGS)a=(b+c)*.5;
-        if(r1==0 || r1==RINGS)b=(a+c)*.5;
-        if(r2==0 || r2==RINGS)c=(a+b)*.5;
-        return new Face(at(r0,j0),at(r1,j1),at(r2,j2),a,r0/(double)RINGS,b,r1/(double)RINGS,c,r2/(double)RINGS);
-    }
-    private static Face[] topology() {
-        var f=new Face[TRIANGLES];int k=0;
-        for(int r=0;r<RINGS;r++)for(int j=0;j<SLICES;j++) {
-            if(r!=0)f[k++]=face(r,j,r,j+1,r+1,j);
-            if(r!=RINGS-1)f[k++]=face(r,j+1,r+1,j+1,r+1,j);
-        }
-        return f;
-    }
-    private static final Face[] FACES=topology();
 
-    /** Units define art proportions only. A time argument drives a reversible visual study, not behavior. */
-    public static Mesh atSeconds(double seconds) {
-        if(!Double.isFinite(seconds)) throw new IllegalArgumentException("non-finite seconds");
-        final double time=TAU*(seconds%STUDY_LOOP_SECONDS)/STUDY_LOOP_SECONDS;
-        double[][] p=new double[VERTICES][3], n=new double[VERTICES][3];
-        for(int r=0;r<=RINGS;r++) for(int j=0;j<(r==0||r==RINGS?1:SLICES);j++) {
-            double a=0.5 * TAU*r/RINGS, b=TAU*j/SLICES;
-            double v=Math.sin(a), h=Math.cos(a);
-            double ripple=1 + .046*v*v*Math.cos(3*b+h*.55+time) + .019*v*Math.cos(2*b-time+h*1.7);
-            double squash=1+.095*Math.sin(time), counter=1/Math.sqrt(squash);
-            double drift=.108*(h*h-.22) + .13*h*Math.sin(time+.66);
-            p[at(r,j)]=new double[]{1.10*v*counter*ripple*Math.cos(b)+drift, .94*h*squash+.052*v*v*Math.cos(b-time), .99*v*counter*ripple*Math.sin(b)+.064*h*h*Math.sin(time)};
-        }
-        for(Face f:FACES) {
-            double[] a=p[f.a], b=p[f.b],c=p[f.c];
-            double x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2], u=c[0]-a[0], v=c[1]-a[1], w=c[2]-a[2];
-            for(int i:new int[]{f.a,f.b,f.c}) {n[i][0]+=y*w-z*v;n[i][1]+=z*u-x*w;n[i][2]+=x*v-y*u;}
-        }
-        var vertices=new Vertex[VERTICES];
-        for(int i=0;i<VERTICES;i++) {
-            double mag=Math.sqrt(n[i][0]*n[i][0]+n[i][1]*n[i][1]+n[i][2]*n[i][2]);
-            vertices[i]=new Vertex(p[i][0],p[i][1],p[i][2],n[i][0]/mag,n[i][1]/mag,n[i][2]/mag);
-        }
-        return new Mesh(vertices,FACES.clone());
+    // 只留下相邻体素之间的外膜，透明材质下不会透出内部隔板
+    private static final int[][] GRID={
+            {-22,-19,-15,-8,0,8,15,19,22},
+            {-20,-16,-10,0,10,16,20},
+            {-20,-17,-13,-7,0,7,13,17,20}
+    };
+    record Corner(int x,int y,int z,float u,float v) {}
+    record Panel(int axis,int sign,Corner a,Corner b,Corner c,Corner d) {}
+    static final List<Panel> SHELL=bake();
+
+    private static boolean filled(int[] p) {
+        int x=Math.min(p[0],7-p[0]),y=Math.min(p[1],5-p[1]),z=Math.min(p[2],7-p[2]);
+        return x>=0 && y>=0 && z>=0 && x+z>=2 && (y>0 || x>=2 && z>=2) && x+y+z>=4;
     }
-    /** Calls the sink in outward-facing triangles. Client layer/transform/lighting are the caller's responsibility. */
-    public static void emitTriangles(Mesh mesh, SurfaceSink sink) {
-        for(Face f:mesh.faces) {
-            sink.vertex(mesh.vertices[f.a],f.au,f.av);
-            sink.vertex(mesh.vertices[f.b],f.bu,f.bv);
-            sink.vertex(mesh.vertices[f.c],f.cu,f.cv);
+
+    private static Corner corner(int[] p,int axis,int sign) {
+        int u=GRID[axis==0?2:0][axis==0?p[2]:p[0]];
+        int v=axis==1?GRID[2][p[2]]:-GRID[1][p[1]];
+        return new Corner(p[0],p[1],p[2],((sign<0?32:96)+u)/128f,(21+42*axis+v)/128f);
+    }
+
+    private static void side(List<Panel> out,int[] p,int axis,int sign) {
+        p[axis]+=sign;
+        boolean exposed=!filled(p);
+        p[axis]-=sign;
+        if(!exposed)return;
+        int i=(axis+1)%3,j=(axis+2)%3;
+        if(sign>0)p[axis]++;
+        var a=corner(p,axis,sign);
+        p[i]++;
+        var b=corner(p,axis,sign);
+        p[j]++;
+        var c=corner(p,axis,sign);
+        p[i]--;
+        var d=corner(p,axis,sign);
+        p[j]--;
+        if(sign>0)p[axis]--;
+        out.add(sign>0?new Panel(axis,sign,a,b,c,d):new Panel(axis,sign,a,d,c,b));
+    }
+
+    private static List<Panel> bake() {
+        var out=new ArrayList<Panel>();
+        int[] p=new int[3];
+        for(p[0]=0;p[0]<8;p[0]++)for(p[1]=0;p[1]<6;p[1]++)for(p[2]=0;p[2]<8;p[2]++) {
+            if(!filled(p))continue;
+            for(int axis=0;axis<3;axis++) {
+                side(out,p,axis,-1);
+                side(out,p,axis,1);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    // 共用格线让每一对邻面始终严密接合，挤压时沿水平面扩张
+    static final class Pose {
+        private final float[][] lines={new float[9],new float[7],new float[9]};
+        float value(int axis,int index) { return lines[axis][index]; }
+
+        void animate(double cycle) {
+            double t=2*Math.PI*cycle;
+            double height=.96+.076*Math.sin(t);
+            double width=.961/Math.sqrt(height);
+            for(int a=0;a<3;a++) {
+                double scale=a==1?height:width;
+                for(int i=0;i<GRID[a].length;i++) {
+                    double offset=.53*Math.sin(t+1.2*a+.32*i);
+                    double ripple=.26*Math.cos(2*t-.92*i+.45*a);
+                    lines[a][i]=(float)((GRID[a][i]*scale+offset+ripple)/16);
+                }
+            }
         }
     }
 }

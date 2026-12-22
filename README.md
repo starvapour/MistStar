@@ -14,7 +14,6 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
-  <img src="https://img.shields.io/badge/Version-1.1-3B82F6?style=flat-square" alt="Version 1.1">
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — Anthropic Excluded">
@@ -68,7 +67,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) for **Minecraft Java 1.21.1** using **Java 21**. Recommended: `21.1.268` (minimum supported: `21.1.181`; other mods in a modpack may require a newer version).
-2. Drop `miststar-1.21.1-neoforge-1.1.jar` into your instance's `mods` folder. No library or dependency mods are required.
+2. Place the Mist Star JAR file in your instance's `mods` folder. The filename starts with `miststar-` and ends in `.jar`. No additional mods are required.
 3. For multiplayer, install the exact same version on both client and server. Creating a new world is recommended; always back up existing saves first. Do not mix mod loaders or migrate saves from older Forge builds.
 
 ## Main Menu Music

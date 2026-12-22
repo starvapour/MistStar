@@ -1,28 +1,24 @@
 package cn.miststar;
-import java.util.List;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.joml.Vector3f;
-import static cn.miststar.ConetoothCaveFishGeometry.*;
 
-/** Opaque body-only art adapter. No game entity registration, physics, bite behavior, capture or environmental rendering. */
-public final class ConetoothCaveFishParts {
-    private ConetoothCaveFishParts(){}
-    public static List<Face> visual(double frame,double amount){return mesh(pose(frame,amount));}
-    public static void draw(PoseStack stack,VertexConsumer out,List<Face> mesh,int light,int overlay){
-        var s=stack.last();
-        for(var f:mesh){
-            var n=f.b().p().sub(f.a().p()).cross(f.c().p().sub(f.a().p()));
-            if(n.len()<1e-8)continue;
-            var k=n.mul(1/n.len());
-            var v=s.normal().transform(new Vector3f((float)k.x(),(float)k.y(),(float)k.z())).normalize();
-            push(s,out,f.a(),v,light,overlay);push(s,out,f.b(),v,light,overlay);
-            push(s,out,f.c(),v,light,overlay);push(s,out,f.d(),v,light,overlay);
-        }
-    }
-    private static void push(PoseStack.Pose s,VertexConsumer out,Vtx p,Vector3f n,int light,int overlay){
-        float scale=VISUAL_SCALE/16;var q=p.p();
-        out.addVertex(s.pose(),(float)q.x()*scale,(float)q.y()*scale,(float)q.z()*scale).setColor(255,255,255,255)
-           .setUv(p.u(),p.v()).setOverlay(overlay).setLight(light).setNormal(n.x(),n.y(),n.z());
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+
+final class ConetoothCaveFishParts {
+    static void animate(ModelPart model,float phase,float speed) {
+        var mid=model.getChild("mid");
+        var peduncle=mid.getChild("peduncle");
+        var fork=peduncle.getChild("fork");
+        float stroke=1+.4f*speed;
+        model.yRot=.018f*stroke*Mth.sin(phase);
+        mid.yRot=.10f*stroke*Mth.sin(phase-.65f);
+        peduncle.yRot=.14f*stroke*Mth.sin(phase-1.25f);
+        fork.yRot=.2f*stroke*Mth.sin(phase-2.1f);
+        model.getChild("jaw").xRot=.11f+.045f*Mth.sin(phase-.8f)+.08f*speed;
+        var port=model.getChild("port");
+        var star=model.getChild("star");
+        port.yRot=.32f+.08f*Mth.sin(phase)+.18f*speed;
+        port.zRot=-.3f-.14f*Mth.cos(phase);
+        star.yRot=-port.yRot;
+        star.zRot=-port.zRot;
     }
 }

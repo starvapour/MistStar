@@ -388,15 +388,17 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
 
     static class Tower extends SeagrassBlock {
         static final String FRAGMENT="white_tower_coral_fragment";
+        private static final VoxelShape TOWER=box(2,0,2,14,16,14);
         static boolean soft(BlockState bed) {
             return bed.is(BlockTags.SAND) || bed.is(BlockTags.DIRT) || bed.is(Blocks.GRAVEL) || bed.is(Blocks.CLAY);
         }
         Tower() { super(Properties.ofFullCopy(Blocks.SEAGRASS).offsetType(OffsetType.NONE).strength(.6f).sound(SoundType.CORAL_BLOCK)); }
+        @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) { return TOWER; }
         @Override public boolean isValidBonemealTarget(LevelReader w,BlockPos p,BlockState s) { return false; }
     }
 
     static final class BrokenTower extends Tower {
-        private static final VoxelShape SHAPE=box(.5,0,3.25,15.75,5.25,12.5);
+        private static final VoxelShape SHAPE=box(2,0,3.5,13.75,4.5,12);
         @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) { return SHAPE; }
         @Override protected boolean mayPlaceOn(BlockState bed,BlockGetter world,BlockPos p) {
             return soft(bed) && super.mayPlaceOn(bed,world,p);

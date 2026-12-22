@@ -7,7 +7,8 @@ import net.minecraft.client.renderer.entity.*;
 import net.minecraft.resources.ResourceLocation;
 
 final class RockplateGiantDrakeRenderer extends EntityRenderer<RockplateGiantDrake> {
-    private static final ResourceLocation SKIN=ResourceLocation.parse(RockplateGiantDrakeGeometry.TEXTURE);
+    private static final ResourceLocation SKIN=ResourceLocation.parse("miststar:textures/entity/rockplate_giant_drake.png");
+    private final RockplateGiantDrakeParts model=new RockplateGiantDrakeParts();
     RockplateGiantDrakeRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
         shadowRadius=1.56f;
@@ -17,11 +18,11 @@ final class RockplateGiantDrakeRenderer extends EntityRenderer<RockplateGiantDra
         if (mob.isInvisible()) return;
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
-        pose.scale(-RockplateGiantDrakeGeometry.SX,-RockplateGiantDrakeGeometry.SY,RockplateGiantDrakeGeometry.SZ);
+        float size=mob.getScale();
+        pose.scale(-size,-size,size);
         int overlay=LivingEntityRenderer.getOverlayCoords(mob,0);
-        boolean walk=mob.isAddedToLevel() && mob.walkAnimation.speed(partial)>.025f;
-        RockplateGiantDrakeParts.draw(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),
-                mob.walkAnimation.position(partial)*8,mob.rise(partial),mob.sip(partial),walk,light,overlay);
+        model.animate(mob,partial);
+        model.root.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,overlay);
         pose.popPose();
         super.render(mob,yaw,partial,pose,buffers,light);
     }

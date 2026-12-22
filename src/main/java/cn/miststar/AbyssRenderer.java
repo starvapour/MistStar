@@ -40,7 +40,9 @@ final class AbyssRenderer<T extends Mob> extends EntityRenderer<T> {
                 TripleTubeFishParts.animate(fish,age/26f);
                 fish.render(pose,out,light,overlay);
             } else {
-                float flip=mob.isAddedToLevel()?animal.roll(partial):Math.clamp((float)Math.sin(age*.042)*2+.5f,0,1);
+                float phase=age%BipolarEelGeometry.TURN_CYCLE/BipolarEelGeometry.TURN_CYCLE;
+                float flip=mob.isAddedToLevel()?animal.roll(partial)
+                        :Math.clamp(.5f-(float)Math.cos(phase*2*Math.PI),0,1);
                 BipolarEelMesh.render(pose.last(),out,light,overlay,age,.65f,flip);
             }
         } else if (mob instanceof RockbedAnimal animal) {

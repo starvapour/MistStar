@@ -14,7 +14,6 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
-  <img src="https://img.shields.io/badge/Version-1.1-3B82F6?style=flat-square" alt="Version 1.1">
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — 排除 Anthropic">
@@ -68,7 +67,7 @@
 ## 安装
 
 1. 为 Minecraft Java 1.21.1 安装 [NeoForge](https://neoforged.net/)，使用 Java 21。推荐 `21.1.268`，最低支持 `21.1.181`（整合包内的其他模组可能要求更高版本）。
-2. 将 `miststar-1.21.1-neoforge-1.1.jar` 放入该实例的 `mods` 目录。岚星无需额外的前置模组。
+2. 将下载的岚星模组文件（以 `miststar-` 开头、以 `.jar` 结尾）放入该实例的 `mods` 目录。岚星无需额外的前置模组。
 3. 多人游戏请在客户端和服务端安装相同版本。建议新建世界，打开已有世界前先备份存档。请勿混用不同加载器的模组或直接迁入旧版存档。
 
 ## 主菜单音乐

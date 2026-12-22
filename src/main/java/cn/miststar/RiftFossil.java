@@ -27,8 +27,22 @@ final class RiftFossil extends Block implements SimpleWaterloggedBlock {
     };
 
     static final String COLONY="luminous_colony_fossil_exhibit";
-    private static final VoxelShape SLAB=Shapes.or(box(1,0,1,15,2,15),box(3,2,3,13,13.5,13));
+    private static final VoxelShape[] ROCK=rockShapes();
     private final boolean floor;
+
+    private static VoxelShape[] rockShapes() {
+        // 方块模型朝南，岩肩和晶面随四个朝向旋转
+        var shapes=new VoxelShape[4];
+        shapes[0]=Shapes.or(box(3.5,0,4.5,13,1.5,13.5),box(2.5,1.5,3,13.5,8,14.5),
+                box(3.5,8,4.5,12.5,10.5,12.5),box(4,10.5,8,11.5,12,11.5));
+        for (int i=1;i<4;i++) {
+            var turned=Shapes.empty();
+            for (var b:shapes[i-1].toAabbs())
+                turned=Shapes.or(turned,Shapes.box(1-b.maxZ,b.minY,b.minX,1-b.minZ,b.maxY,b.maxX));
+            shapes[i]=turned;
+        }
+        return shapes;
+    }
 
     private static Properties properties(boolean floor) {
         var rock=Properties.of().strength(1.2f).sound(SoundType.STONE).noOcclusion();
@@ -44,7 +58,7 @@ final class RiftFossil extends Block implements SimpleWaterloggedBlock {
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(FACE,WET); }
     @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) {
-        return floor?SLAB:SHAPES[s.getValue(FACE).get2DDataValue()];
+        return (floor?ROCK:SHAPES)[s.getValue(FACE).get2DDataValue()];
     }
     @Override protected boolean canSurvive(BlockState state,LevelReader level,BlockPos pos) {
         var face=floor?Direction.UP:state.getValue(FACE);

@@ -1,38 +1,45 @@
 package cn.miststar;
-import java.util.List;
-import org.joml.Vector3f;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import static cn.miststar.AbyssalLanternSquidGeometry.*;
 
-/** Optional client component. No entity, item, collision, status, AI, or visual-effect registration. */
-public final class AbyssalLanternSquidParts {
-    private AbyssalLanternSquidParts(){}
-    public static List<Face> pose(float age,float glassPose){return mesh(age,glassPose);}
-    /** Supply ordinary packed scene light. Use the same unscaled parent frame for both passes.
-        The spot atlas is strictly cutout and uses a tiny depth offset; no world illumination or fullbright. */
-    public static void renderBase(PoseStack stack,VertexConsumer out,int light,int overlay,List<Face> parts){
-        var p=stack.last();
-        for(var q:parts)write(p,out,q,light,overlay,null);
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+final class AbyssalLanternSquidParts {
+    private static final ResourceLocation SPOTS=ResourceLocation.parse("miststar:textures/entity/abyssal_lantern_squid_spots.png");
+    private final ModelPart body=AbyssalLanternSquidGeometry.bake(0);
+    private final ModelPart dots=AbyssalLanternSquidGeometry.bake(.018f);
+
+    private static void animate(ModelPart model,float phase,boolean cling,boolean jet) {
+        // 喷水收臂，贴玻璃时隔腕向前轻敲，吸盘的法线朝向腕束内部
+        for(int i=0;i<8;i++) {
+            float angle=(i+.5f)*Mth.TWO_PI/8;
+            float wave=Mth.sin(phase+i*.76f);
+            var arm=model.getChild("arm"+i);
+            arm.setPos(-3.22f*Mth.sin(angle),2.53f*Mth.cos(angle),-5.5f);
+            arm.zRot=angle;
+            arm.xRot=cling?.18f+.05f*wave:jet?.045f+.03f*wave:.16f+.086f*wave;
+            arm.yRot=.055f*Mth.sin(phase-angle);
+            var tip=arm.getChild("tip");
+            tip.xRot=cling?(i%2==0?.56f:.42f+.28f*wave):jet?-.05f:.12f*Mth.sin(phase+.9f*i-1);
+            tip.yRot=.08f*Mth.cos(phase+angle);
+        }
+        float beat=.12f+.21f*Mth.sin(phase*2);
+        model.getChild("fin1").zRot=beat;
+        model.getChild("fin-1").zRot=-beat;
     }
-    public static void renderSpots(PoseStack stack,VertexConsumer out,int light,int overlay,List<Face> parts,float morph){
-        var p=stack.last();var tint=spotsColor(morph);
-        var c=new Color(tint.red()+44,tint.green()+72,tint.blue()+87);
-        for(var q:parts)if(spotted(q))write(p,out,q,light,overlay,c);
-    }
-    private static void write(PoseStack.Pose s,VertexConsumer out,Face q,int light,int overlay,Color c){
-        var a=q.a().p();var v=q.b().p().minus(a).cross(q.c().p().minus(a));
-        if(v.mag()<1e-8)return;
-        var n=v.unit();
-        var normal=s.normal().transform(new Vector3f((float)n.x(),(float)n.y(),(float)n.z())).normalize();
-        var t=c==null?new Vec(0,0,0):n.mul(.05);
-        put(s,out,q.a(),normal,t,light,overlay,c);put(s,out,q.b(),normal,t,light,overlay,c);
-        put(s,out,q.c(),normal,t,light,overlay,c);put(s,out,q.d(),normal,t,light,overlay,c);
-    }
-    private static void put(PoseStack.Pose s,VertexConsumer out,Point p,Vector3f n,Vec t,int light,int overlay,Color c){
-        var v=p.p().plus(t);float k=SCALE/16f;
-        out.addVertex(s.pose(),(float)v.x()*k,(float)v.y()*k,(float)v.z()*k)
-          .setColor(c==null?255:c.red(),c==null?255:c.green(),c==null?255:c.blue(),255)
-          .setUv(p.u(),p.v()).setOverlay(overlay).setLight(light).setNormal(n.x(),n.y(),n.z());
+
+    void render(OceanSquid mob,float age,PoseStack pose,MultiBufferSource buffers,RenderType skin,int light,int overlay) {
+        float phase=age*Mth.TWO_PI/32;
+        boolean cling=mob.clinging(),jet=mob.chasing() || mob.escaping();
+        animate(body,phase,cling,jet);
+        animate(dots,phase,cling,jet);
+        pose.scale(.5f,.5f,.5f);
+        body.render(pose,buffers.getBuffer(skin),light,overlay);
+        float tint=cling?1:mob.chasing()?0:.27f+.2f*Mth.sin(phase);
+        int color=0xff0000ff | (int)(180-97*tint)<<16 | (int)(121+126*tint)<<8;
+        var glow=mob.escaping()?RenderType.entityCutoutNoCull(SPOTS):RenderType.entityTranslucentEmissive(SPOTS,false);
+        dots.render(pose,buffers.getBuffer(glow),light,overlay,color);
     }
 }
