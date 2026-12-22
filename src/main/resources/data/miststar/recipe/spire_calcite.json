@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:living_cavern_spire_observation"
+    }
+  ],
+  "result": {
+    "id": "minecraft:calcite",
+    "count": 2
+  }
+}

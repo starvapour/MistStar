@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:porcelain_fur_beast_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.gentle_silence"
+    },
+    "description": {
+      "translate": "advancement.miststar.gentle_silence.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

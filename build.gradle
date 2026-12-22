@@ -1,0 +1,46 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'cn.miststar'
+base.archivesName = 'miststar-1.21.1-neoforge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        miststar { sourceSet sourceSets.main }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from('LICENSE.md') { into 'META-INF' }
+}
+
+processResources {
+    def metadata = [mod_version: project.version, neo_version_min: neo_version_min]
+    inputs.properties metadata
+    filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+}
+
+tasks.register('startupTest', JavaExec) {
+    dependsOn testClasses
+    classpath = files(sourceSets.test.output.classesDirs, sourceSets.main.output.classesDirs)
+    mainClass = 'cn.miststar.StartupTest'
+    args layout.buildDirectory.get().asFile.absolutePath
+}
+check.dependsOn startupTest
+test { exclude '**/StartupTest.class' }

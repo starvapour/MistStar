@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:boat_lotus_pad"
+    },
+    "title": {
+      "translate": "advancement.miststar.ride_lotus"
+    },
+    "description": {
+      "translate": "advancement.miststar.ride_lotus.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

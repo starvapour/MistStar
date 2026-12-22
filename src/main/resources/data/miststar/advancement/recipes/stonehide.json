@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stonehide"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_stonehide",
+      "miststar:cooked_stonehide_from_smoking",
+      "miststar:cooked_stonehide_from_campfire_cooking"
+    ]
+  }
+}

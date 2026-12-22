@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sea_tree_silver_sac_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.silver_nursery"
+    },
+    "description": {
+      "translate": "advancement.miststar.silver_nursery.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

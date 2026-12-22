@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "miststar:block/sea_carved_lamp"
+    },
+    "facing=east": {
+      "model": "miststar:block/sea_carved_lamp",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/sea_carved_lamp",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/sea_carved_lamp",
+      "y": 270
+    }
+  }
+}

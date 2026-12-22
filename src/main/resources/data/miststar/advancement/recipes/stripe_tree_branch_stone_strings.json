@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stripe_log"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:stripe_tree_branch_stone_strings"
+    ]
+  }
+}

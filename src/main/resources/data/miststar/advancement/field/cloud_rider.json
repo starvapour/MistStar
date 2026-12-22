@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:canopy_star_wings"
+    },
+    "title": {
+      "translate": "advancement.miststar.cloud_rider"
+    },
+    "description": {
+      "translate": "advancement.miststar.cloud_rider.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

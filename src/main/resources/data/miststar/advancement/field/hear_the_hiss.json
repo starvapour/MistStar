@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sluicefish_scute"
+    },
+    "title": {
+      "translate": "advancement.miststar.hear_the_hiss"
+    },
+    "description": {
+      "translate": "advancement.miststar.hear_the_hiss.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

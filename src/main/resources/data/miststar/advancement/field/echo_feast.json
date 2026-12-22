@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:echo_basin_whale_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.echo_feast"
+    },
+    "description": {
+      "translate": "advancement.miststar.echo_feast.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

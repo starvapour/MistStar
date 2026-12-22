@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:rain_canopy_tree_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:rain_canopy_tree_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

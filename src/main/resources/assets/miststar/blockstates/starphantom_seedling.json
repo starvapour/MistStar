@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "miststar:block/starphantom_seedling_shoot"
+    },
+    "stage=1": {
+      "model": "miststar:block/starphantom_seedling"
+    }
+  }
+}

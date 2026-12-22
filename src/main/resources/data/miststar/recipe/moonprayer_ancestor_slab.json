@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:moonprayer_ancestor_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:moonprayer_ancestor_slab",
+    "count": 6
+  },
+  "category": "building",
+  "group": "wooden_slab"
+}

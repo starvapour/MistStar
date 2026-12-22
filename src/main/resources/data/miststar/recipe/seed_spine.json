@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:floating_thornfruit_seed_spine"
+    }
+  ],
+  "result": {
+    "id": "miststar:starphantom_seedling",
+    "count": 1
+  }
+}

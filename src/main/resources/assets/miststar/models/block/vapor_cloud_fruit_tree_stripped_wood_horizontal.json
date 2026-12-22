@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "miststar:block/vapor_cloud_fruit_tree_stripped_log",
+    "end": "miststar:block/vapor_cloud_fruit_tree_stripped_log"
+  }
+}

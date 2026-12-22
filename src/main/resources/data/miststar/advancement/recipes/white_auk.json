@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:white_auk"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_white_auk",
+      "miststar:cooked_white_auk_from_smoking",
+      "miststar:cooked_white_auk_from_campfire_cooking"
+    ]
+  }
+}

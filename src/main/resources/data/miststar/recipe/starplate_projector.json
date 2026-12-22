@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    " C "
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:starplate_shell_shard"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:starplate_projector",
+    "count": 1
+  }
+}

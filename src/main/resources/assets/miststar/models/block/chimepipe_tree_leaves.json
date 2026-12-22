@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "miststar:block/chimepipe_tree_leaves"
+  },
+  "render_type": "minecraft:cutout_mipped"
+}

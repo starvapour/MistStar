@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:floating_trileaf_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.catch_leaf"
+    },
+    "description": {
+      "translate": "advancement.miststar.catch_leaf.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

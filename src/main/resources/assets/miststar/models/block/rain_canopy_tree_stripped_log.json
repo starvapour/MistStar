@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/rain_canopy_tree_stripped_log",
+    "end": "miststar:block/rain_canopy_tree_cut"
+  }
+}

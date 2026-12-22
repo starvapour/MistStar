@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:tianyuan_sightwright_record"
+    },
+    "title": {
+      "translate": "advancement.miststar.before_the_last_dot"
+    },
+    "description": {
+      "translate": "advancement.miststar.before_the_last_dot.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

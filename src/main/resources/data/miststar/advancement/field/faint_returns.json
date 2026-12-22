@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:lingting_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.faint_returns"
+    },
+    "description": {
+      "translate": "advancement.miststar.faint_returns.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:thunderwood_tree_living_log",
+              "miststar:thunderwood_tree_living_wood",
+              "miststar:thunderwood_tree_living_stripped_log",
+              "miststar:thunderwood_tree_living_stripped_wood",
+              "miststar:thunderwood_tree_living_planks",
+              "miststar:thunderwood_tree_living_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:thunderwood_tree_living_stairs",
+      "miststar:thunderwood_tree_living_slab",
+      "miststar:thunderwood_tree_living_fence",
+      "miststar:thunderwood_tree_living_fence_gate",
+      "miststar:thunderwood_tree_living_button",
+      "miststar:thunderwood_tree_living_pressure_plate",
+      "miststar:thunderwood_tree_living_door",
+      "miststar:thunderwood_tree_living_trapdoor",
+      "miststar:thunderwood_tree_living_sign",
+      "miststar:thunderwood_tree_living_hanging_sign",
+      "miststar:thunderwood_tree_living_boat",
+      "miststar:thunderwood_tree_living_chest_boat",
+      "miststar:thunderwood_tree_living_wood",
+      "miststar:thunderwood_tree_living_stripped_wood",
+      "miststar:thunderwood_tree_living_planks"
+    ]
+  }
+}

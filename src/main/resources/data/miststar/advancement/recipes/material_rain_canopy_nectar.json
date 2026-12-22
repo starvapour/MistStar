@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:rain_canopy_nectar"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:bottle_nectar",
+      "miststar:nectar_cake"
+    ]
+  }
+}

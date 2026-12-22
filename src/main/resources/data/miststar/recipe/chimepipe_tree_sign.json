@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    " x "
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:chimepipe_tree_planks"
+    },
+    "x": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:chimepipe_tree_sign",
+    "count": 3
+  },
+  "category": "misc",
+  "group": "wooden_sign"
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:ember_mouse_red_fur"
+    },
+    {
+      "item": "miststar:ember_mouse_red_fur"
+    },
+    {
+      "item": "miststar:ember_mouse_red_fur"
+    },
+    {
+      "item": "miststar:ember_mouse_red_fur"
+    }
+  ],
+  "result": {
+    "id": "minecraft:red_wool",
+    "count": 1
+  }
+}

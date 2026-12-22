@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:prismatic_reef_shark_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.part_the_pack"
+    },
+    "description": {
+      "translate": "advancement.miststar.part_the_pack.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

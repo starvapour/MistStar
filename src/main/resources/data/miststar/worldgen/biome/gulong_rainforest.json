@@ -1,0 +1,297 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.95,
+  "downfall": 0.95,
+  "effects": {
+    "fog_color": 10935480,
+    "sky_color": 6864352,
+    "water_color": 2533514,
+    "water_fog_color": 404266,
+    "grass_color": 4896860,
+    "foliage_color": 3711817
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [
+      "miststar:lake_lava_underground",
+      "miststar:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:ore_emerald",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel",
+      "miststar:crust_basalt",
+      "miststar:crust_blackstone",
+      "miststar:deep_relic",
+      "miststar:scattered_relic"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "miststar:inverted_root_tree",
+      "miststar:glimmerstripe_tree",
+      "miststar:starphantom_tree",
+      "miststar:hostwood_tree",
+      "miststar:spire_tree",
+      "miststar:ghostface_tree_living",
+      "miststar:hollow_vine_flower",
+      "miststar:needlewood_tree",
+      "miststar:rain_canopy_tree",
+      "miststar:arcbamboo",
+      "miststar:line_leaf_grass",
+      "miststar:floating_trileaf",
+      "miststar:vapor_cloud_fruit",
+      "miststar:dish_bloom",
+      "miststar:cracklefruit"
+    ],
+    [
+      "miststar:settlement"
+    ]
+  ],
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "miststar:crooked_tube_gnat",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "miststar:astral_eyestalk",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:mistwing_luan",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:prism_dancer",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:rotorwing_gnat",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:roseband_kit",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:living_vine_octopod",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:tripod_mantid",
+        "weight": 2,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "miststar:groundshield_wing_beast",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:burrow_trap_beast",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:azure_crown_runner",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:giant_centipede",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:prismcoat_beast",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:hong_turtle",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:leafback",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:celestial_songbird",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:prism_beetle",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:woodland_plated_beast",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:wheelface_beast",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:fruit_mimic_bug",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:crimson_ring_dragonbird",
+        "weight": 4,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "miststar:taiji_bird",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "miststar:gilded_cliff_bird",
+        "weight": 3,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "miststar:mottled_plain_vulture",
+        "weight": 2,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "miststar:glide_ghost_mouse",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "miststar:silkbind_spider",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:forest_mouse",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "miststar:gilded_crown_turtle",
+        "weight": 4,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "miststar:leaper",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "miststar:silver_bream",
+        "weight": 7,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "miststar:mudstripe_fish",
+        "weight": 5,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ],
+    "underground_water_creature": [
+      {
+        "type": "miststar:cave_scavenger_beetle",
+        "weight": 5,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ]
+  }
+}

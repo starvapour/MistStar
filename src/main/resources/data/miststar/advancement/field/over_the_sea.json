@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cloud_bloom_parasol_seed"
+    },
+    "title": {
+      "translate": "advancement.miststar.over_the_sea"
+    },
+    "description": {
+      "translate": "advancement.miststar.over_the_sea.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

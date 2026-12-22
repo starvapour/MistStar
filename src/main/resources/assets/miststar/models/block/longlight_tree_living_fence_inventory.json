@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "miststar:block/longlight_tree_living_planks"
+  }
+}

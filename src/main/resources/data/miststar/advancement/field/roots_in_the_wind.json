@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:giant_sphere_alga_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.roots_in_the_wind"
+    },
+    "description": {
+      "translate": "advancement.miststar.roots_in_the_wind.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

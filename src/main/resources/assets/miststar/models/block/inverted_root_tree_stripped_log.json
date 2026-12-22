@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/inverted_root_tree_stripped_log",
+    "end": "miststar:block/inverted_root_tree_heartwood_end"
+  }
+}

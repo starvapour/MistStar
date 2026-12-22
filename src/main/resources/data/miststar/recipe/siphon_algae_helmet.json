@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "miststar:siphon_algae_laminate"
+    }
+  },
+  "result": {
+    "id": "miststar:siphon_algae_helmet",
+    "count": 1
+  }
+}

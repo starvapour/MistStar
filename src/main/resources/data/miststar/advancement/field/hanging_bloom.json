@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:arcbamboo_flower"
+    },
+    "title": {
+      "translate": "advancement.miststar.hanging_bloom"
+    },
+    "description": {
+      "translate": "advancement.miststar.hanging_bloom.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

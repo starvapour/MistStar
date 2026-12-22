@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/longlight_tree_living_bole",
+    "end": "miststar:block/longlight_tree_living_cut"
+  }
+}

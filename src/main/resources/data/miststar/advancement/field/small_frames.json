@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:shatterbone_squid_bone_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.small_frames"
+    },
+    "description": {
+      "translate": "advancement.miststar.small_frames.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

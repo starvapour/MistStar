@@ -1,0 +1,11 @@
+{
+  "type": "miststar:crystal_dye",
+  "category": "misc",
+  "ingredient": {
+    "item": "miststar:tianming_crystal_iris_shard"
+  },
+  "result": {
+    "id": "minecraft:purple_dye",
+    "count": 2
+  }
+}

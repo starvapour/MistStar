@@ -1,0 +1,22 @@
+{
+  "parent": "miststar:block/starplate_lit",
+  "display": {
+    "gui": {
+      "rotation": [
+        70,
+        25,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

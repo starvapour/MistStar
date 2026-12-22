@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bow",
+    "miststar:arcbamboo_bow",
+    "miststar:silverweb_bow",
+    "miststar:qiyue_longbow",
+    "miststar:thorn_blowpipe",
+    "miststar:bounce_sling",
+    "miststar:spinner_boomerang"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "miststar:crystal_dye",
+  "category": "misc",
+  "ingredient": {
+    "item": "miststar:tianming_crystal_brown_shard"
+  },
+  "result": {
+    "id": "minecraft:brown_dye",
+    "count": 2
+  }
+}

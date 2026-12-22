@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:driftform_soft_ripple_specimen_folio"
+    },
+    "title": {
+      "translate": "advancement.miststar.ripples_under_glass"
+    },
+    "description": {
+      "translate": "advancement.miststar.ripples_under_glass.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

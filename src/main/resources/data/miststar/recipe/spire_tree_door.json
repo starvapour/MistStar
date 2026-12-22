@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:spire_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:spire_tree_door",
+    "count": 3
+  },
+  "category": "redstone",
+  "group": "wooden_door"
+}

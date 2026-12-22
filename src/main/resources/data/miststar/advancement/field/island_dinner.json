@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:slice_sevenstripe"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sevenstripe_slice"
+    },
+    "title": {
+      "translate": "advancement.miststar.island_dinner"
+    },
+    "description": {
+      "translate": "advancement.miststar.island_dinner.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:needlewood_tree_log",
+              "miststar:needlewood_tree_wood",
+              "miststar:needlewood_tree_stripped_log",
+              "miststar:needlewood_tree_stripped_wood",
+              "miststar:needlewood_tree_planks",
+              "miststar:needlewood_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:needlewood_tree_stairs",
+      "miststar:needlewood_tree_slab",
+      "miststar:needlewood_tree_fence",
+      "miststar:needlewood_tree_fence_gate",
+      "miststar:needlewood_tree_button",
+      "miststar:needlewood_tree_pressure_plate",
+      "miststar:needlewood_tree_door",
+      "miststar:needlewood_tree_trapdoor",
+      "miststar:needlewood_tree_sign",
+      "miststar:needlewood_tree_hanging_sign",
+      "miststar:needlewood_tree_boat",
+      "miststar:needlewood_tree_chest_boat",
+      "miststar:needlewood_tree_wood",
+      "miststar:needlewood_tree_stripped_wood",
+      "miststar:needlewood_tree_planks"
+    ]
+  }
+}

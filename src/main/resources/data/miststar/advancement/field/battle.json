@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:red_coin"
+    },
+    "title": {
+      "translate": "advancement.miststar.battle"
+    },
+    "description": {
+      "translate": "advancement.miststar.battle.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "miststar:furball",
+          "nbt": "{Giant:1b}"
+        }
+      }
+    }
+  },
+  "parent": "miststar:field/root"
+}

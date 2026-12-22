@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "shell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ironbark_tree_bark_chip"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ironbark_shell_door"
+    ]
+  }
+}

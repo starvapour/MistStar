@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/strata_wing_drake_wing_observation"
+  }
+}

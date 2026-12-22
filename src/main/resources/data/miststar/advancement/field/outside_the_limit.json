@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:eraser_construct_neutral_folio"
+    },
+    "title": {
+      "translate": "advancement.miststar.outside_the_limit"
+    },
+    "description": {
+      "translate": "advancement.miststar.outside_the_limit.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

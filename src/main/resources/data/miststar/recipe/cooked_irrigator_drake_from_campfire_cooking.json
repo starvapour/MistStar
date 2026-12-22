@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "miststar:irrigator_drake_meat"
+  },
+  "result": {
+    "id": "miststar:cooked_irrigator_drake"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:luminous_colony_harvest"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:colony_dust",
+      "miststar:colony_frame",
+      "miststar:feed_glow",
+      "miststar:glow_post",
+      "miststar:glow_torch",
+      "miststar:jelly_eye",
+      "miststar:powder_post",
+      "miststar:powder_torch",
+      "miststar:reef_crystals",
+      "miststar:smelt_dye_cyan"
+    ]
+  }
+}

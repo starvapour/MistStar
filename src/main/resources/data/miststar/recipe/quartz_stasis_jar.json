@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CSC",
+    "GPG",
+    "GRG"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:quartz"
+    },
+    "S": {
+      "tag": "miststar:stasis_seals"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "minecraft:ender_pearl"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "miststar:quartz_stasis_jar",
+    "count": 1
+  }
+}

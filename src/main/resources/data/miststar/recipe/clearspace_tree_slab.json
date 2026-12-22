@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:clearspace_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:clearspace_tree_slab",
+    "count": 6
+  },
+  "category": "building",
+  "group": "wooden_slab"
+}

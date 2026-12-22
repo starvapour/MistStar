@@ -1,0 +1,1 @@
+{"variants":{"lit=false,lean=false":{"model":"miststar:block/curtain_anemone_day"},"lit=false,lean=true":{"model":"miststar:block/curtain_anemone_day_lean"},"lit=true,lean=false":{"model":"miststar:block/curtain_anemone_night"},"lit=true,lean=true":{"model":"miststar:block/curtain_anemone_night_lean"}}}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:furball_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_furball",
+      "miststar:cooked_furball_from_smoking",
+      "miststar:cooked_furball_from_campfire_cooking"
+    ]
+  }
+}

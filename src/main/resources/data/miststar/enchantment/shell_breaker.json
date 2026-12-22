@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.miststar.shell_breaker"
+  },
+  "supported_items": "#miststar:enchantable/field_weapon",
+  "weight": 4,
+  "max_level": 3,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:auk_egg"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:auk_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.sky"
+    },
+    "description": {
+      "translate": "advancement.miststar.sky.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

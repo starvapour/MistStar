@@ -1,0 +1,24 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {"recipe_id": "minecraft:ender_eye"}
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancement.miststar.star_end"
+    },
+    "description": {
+      "translate": "advancement.miststar.star_end.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:rain_canopy_nectar"
+    },
+    "title": {
+      "translate": "advancement.miststar.canopy_pool"
+    },
+    "description": {
+      "translate": "advancement.miststar.canopy_pool.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

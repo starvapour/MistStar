@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "miststar:block/sandcastle_tree_log"
+    },
+    "axis=x": {
+      "model": "miststar:block/sandcastle_tree_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "miststar:block/sandcastle_tree_log",
+      "x": 90
+    }
+  }
+}

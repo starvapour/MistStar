@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/river_dinner",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:primordial_vine_braided_trunk_reach_field_note"
+    },
+    "title": {
+      "translate": "advancement.miststar.river_tracing"
+    },
+    "description": {
+      "translate": "advancement.miststar.river_tracing.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

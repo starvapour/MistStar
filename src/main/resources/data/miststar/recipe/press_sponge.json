@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:sand_sponge_tissue"
+    },
+    {
+      "item": "miststar:sand_sponge_tissue"
+    },
+    {
+      "item": "miststar:sand_sponge_tissue"
+    },
+    {
+      "item": "miststar:sand_sponge_tissue"
+    },
+    {
+      "item": "minecraft:string"
+    }
+  ],
+  "result": {
+    "id": "minecraft:wet_sponge",
+    "count": 1
+  }
+}

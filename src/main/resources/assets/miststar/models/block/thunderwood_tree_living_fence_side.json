@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_side",
+  "textures": {
+    "texture": "miststar:block/thunderwood_tree_living_planks"
+  }
+}

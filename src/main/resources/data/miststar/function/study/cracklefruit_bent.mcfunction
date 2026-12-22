@@ -1,0 +1,16 @@
+setblock ~0 ~0 ~3 miststar:cracklefruit_branch_study_log[axis=y] keep
+setblock ~0 ~1 ~3 miststar:cracklefruit_branch_study_log[axis=y] keep
+setblock ~1 ~1 ~3 miststar:cracklefruit_branch_study_log[axis=x] keep
+setblock ~2 ~1 ~3 miststar:cracklefruit_branch_study_log[axis=x] keep
+setblock ~2 ~0 ~3 miststar:cracklefruit_branch_study_display keep
+setblock ~1 ~2 ~2 miststar:cracklefruit_branch_study_leaf keep
+setblock ~1 ~2 ~3 miststar:cracklefruit_branch_study_leaf keep
+setblock ~1 ~2 ~4 miststar:cracklefruit_branch_study_leaf keep
+setblock ~2 ~2 ~2 miststar:cracklefruit_branch_study_leaf keep
+setblock ~2 ~2 ~3 miststar:cracklefruit_branch_study_leaf keep
+setblock ~2 ~2 ~4 miststar:cracklefruit_branch_study_leaf keep
+setblock ~3 ~2 ~2 miststar:cracklefruit_branch_study_leaf keep
+setblock ~3 ~2 ~3 miststar:cracklefruit_branch_study_leaf keep
+setblock ~3 ~2 ~4 miststar:cracklefruit_branch_study_leaf keep
+setblock ~2 ~1 ~4 miststar:cracklefruit_branch_study_log[axis=z] keep
+setblock ~2 ~1 ~5 miststar:cracklefruit_branch_study_log[axis=z] keep

@@ -1,0 +1,2162 @@
+{
+  "schema": "miststar.tree_layouts.v1",
+  "species_id": "chimepipe_tree",
+  "version": "0.1.1",
+  "axes": "+x east, +y up, +z south; quarter turn: (-z,y,x); swap x/z log axis; rotate south>west>north>east>south",
+  "unit": "block",
+  "origin": "0,0,0 over ground at 0,-1,0",
+  "worldgen": false,
+  "registration": "Static layout reference only. One coordinate = one independent break target, including a complete 3-tube cluster. Never collapse other cells on removal.",
+  "templates": {
+    "fan": [
+      {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -2,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_tubes_rose",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_tubes_jade",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_tubes_amber",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 3,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": -1,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": -2,
+        "y": 3,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "z": 3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": -3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": -3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      }
+    ],
+    "fork": [
+      {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -3,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_tubes_rose",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -1,
+        "y": 3,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_tubes_amber",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": -3,
+        "y": 3,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": -4,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": -2,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": -1,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -3,
+        "y": 3,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -4,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -5,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -4,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": -4,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": -3,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_tubes_rose",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": -3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -4,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_tubes_jade",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 5,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": 3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "z": 3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 7,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 5,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 7,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 4,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 3,
+        "persistent": false,
+        "waterlogged": false
+      }
+    ],
+    "spiral": [
+      {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_tubes_rose",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_tubes_jade",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_tubes_amber",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -1,
+        "y": 5,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_tubes_rose",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 6,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -3,
+        "y": 6,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 6,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 6,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": -1,
+        "y": 6,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": -2,
+        "y": 6,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 6,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "z"
+      },
+      {
+        "x": -1,
+        "y": 6,
+        "z": 3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_tubes_jade",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 7,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 7,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 7,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 7,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 7,
+        "z": 3,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 8,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 8,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "x"
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 8,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 8,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": -2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 9,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 9,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -2,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_log",
+        "axis": "y"
+      },
+      {
+        "x": 1,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 3,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 9,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 9,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": 2,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "z": -1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": -1,
+        "y": 10,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 1,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 1,
+        "y": 10,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "z": 1,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      },
+      {
+        "x": 0,
+        "y": 11,
+        "z": 0,
+        "id": "miststar:chimepipe_tree_leaves",
+        "distance": 2,
+        "persistent": false,
+        "waterlogged": false
+      }
+    ]
+  }
+}

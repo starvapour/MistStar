@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  C",
+    " CS",
+    "C S"
+  ],
+  "key": {
+    "C": {
+      "item": "miststar:flowing_crystal_reclaimed_shell"
+    },
+    "S": {
+      "item": "miststar:starlight_stem"
+    }
+  },
+  "result": {
+    "id": "miststar:flowing_crystal_fishing_rod",
+    "count": 1
+  }
+}

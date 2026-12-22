@@ -1,0 +1,153 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.35,
+  "effects": {
+    "fog_color": 13023147,
+    "sky_color": 8100803,
+    "water_color": 2259856,
+    "water_fog_color": 599863,
+    "grass_color": 9864800,
+    "foliage_color": 8811855
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [
+      "miststar:lake_lava_underground",
+      "miststar:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:ore_emerald",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel",
+      "miststar:crust_basalt",
+      "miststar:crust_blackstone",
+      "miststar:deep_relic",
+      "miststar:scattered_relic"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "miststar:dragon_volcano",
+      "miststar:beach_edge_shrub",
+      "miststar:stone_fissure_moss"
+    ],
+    []
+  ],
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "miststar:blue_spine_drake",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:crimson_ring_dragonbird",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "miststar:bellhart",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:prismcoat_beast",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:fruit_mimic_bug",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:rock_lizard",
+        "weight": 5,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "miststar:ember_roller",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:ruststone_creature",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:wind_tube_knot",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "miststar:bone_ant",
+        "weight": 4,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "underground_water_creature": [
+      {
+        "type": "miststar:cave_scavenger_beetle",
+        "weight": 5,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ]
+  }
+}

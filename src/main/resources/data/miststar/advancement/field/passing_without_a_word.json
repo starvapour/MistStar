@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:pda"
+    },
+    "title": {
+      "translate": "advancement.miststar.passing_without_a_word"
+    },
+    "description": {
+      "translate": "advancement.miststar.passing_without_a_word.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

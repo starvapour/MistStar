@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:vapor_cloud_fruit_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:vapor_cloud_fruit_tree_boat",
+    "count": 1
+  },
+  "category": "misc",
+  "group": "boat"
+}

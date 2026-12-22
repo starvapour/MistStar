@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/volt_runner_hide_boots",
+    "layer1": "miststar:item/volt_runner_hide_boots_overlay"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trim_type": 0.1
+      },
+      "model": "miststar:item/volt_runner_hide_boots_quartz_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.2
+      },
+      "model": "miststar:item/volt_runner_hide_boots_iron_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.3
+      },
+      "model": "miststar:item/volt_runner_hide_boots_netherite_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.4
+      },
+      "model": "miststar:item/volt_runner_hide_boots_redstone_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.5
+      },
+      "model": "miststar:item/volt_runner_hide_boots_copper_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.6
+      },
+      "model": "miststar:item/volt_runner_hide_boots_gold_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.7
+      },
+      "model": "miststar:item/volt_runner_hide_boots_emerald_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.8
+      },
+      "model": "miststar:item/volt_runner_hide_boots_diamond_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.9
+      },
+      "model": "miststar:item/volt_runner_hide_boots_lapis_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 1.0
+      },
+      "model": "miststar:item/volt_runner_hide_boots_amethyst_trim"
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "miststar:block/cliff_shadow_tree_wood_edge",
+    "front": "miststar:block/cliff_shadow_tree_front",
+    "rear": "miststar:block/cliff_shadow_tree_rear",
+    "wood_edge": "miststar:block/cliff_shadow_tree_wood_edge",
+    "leaf_edge": "miststar:block/cliff_shadow_tree_leaf_edge",
+    "nap": "miststar:block/cliff_shadow_tree_nap"
+  },
+  "elements": [
+    {
+      "from": [
+        14.0,
+        0.0,
+        0.045
+      ],
+      "to": [
+        16.0,
+        2.0,
+        0.44
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.5,
+            3.5,
+            4.0,
+            4.0
+          ],
+          "texture": "#front"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            3.5,
+            3.5,
+            4.0
+          ],
+          "texture": "#rear"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            8.0,
+            14.0,
+            15.0
+          ],
+          "texture": "#leaf_edge"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            8.0,
+            14.0,
+            15.0
+          ],
+          "texture": "#leaf_edge"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            8.0,
+            14.0,
+            15.0
+          ],
+          "texture": "#leaf_edge"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            8.0,
+            14.0,
+            15.0
+          ],
+          "texture": "#leaf_edge"
+        }
+      }
+    },
+    {
+      "from": [
+        13.83,
+        0.14,
+        0.13585
+      ],
+      "to": [
+        14.04,
+        0.24,
+        0.23585
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        }
+      }
+    },
+    {
+      "from": [
+        13.885,
+        0.33,
+        0.19115
+      ],
+      "to": [
+        14.04,
+        0.43,
+        0.29115
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        }
+      }
+    },
+    {
+      "from": [
+        14.31,
+        1.96,
+        0.19115
+      ],
+      "to": [
+        14.438,
+        2.24,
+        0.29115
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        }
+      }
+    },
+    {
+      "from": [
+        14.5,
+        1.96,
+        0.24645
+      ],
+      "to": [
+        14.628,
+        2.185,
+        0.34645
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#nap"
+        }
+      }
+    }
+  ]
+}

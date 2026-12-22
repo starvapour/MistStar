@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/meadow_seagrass",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/meadow_seagrass",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/meadow_seagrass",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/meadow_seagrass",
+        "y": 270
+      }
+    ]
+  }
+}

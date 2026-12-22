@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/grey_ring_crane_observation"
+  }
+}

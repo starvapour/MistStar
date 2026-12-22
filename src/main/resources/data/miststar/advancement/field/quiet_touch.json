@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sand_sponge_tissue"
+    },
+    "title": {
+      "translate": "advancement.miststar.quiet_touch"
+    },
+    "description": {
+      "translate": "advancement.miststar.quiet_touch.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "flower": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_flower"
+      }
+    },
+    "creeper": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_creeper"
+      }
+    },
+    "skull": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_skull"
+      }
+    },
+    "mojang": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_mojang"
+      }
+    },
+    "globe": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_globe"
+      }
+    },
+    "piglin": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_piglin"
+      }
+    },
+    "guster": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_guster"
+      }
+    },
+    "flow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:draw_flow"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flower",
+      "creeper",
+      "skull",
+      "mojang",
+      "globe",
+      "piglin",
+      "guster",
+      "flow"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:flow_banner_pattern"
+    },
+    "title": {
+      "translate": "advancement.miststar.draw_banner"
+    },
+    "description": {
+      "translate": "advancement.miststar.draw_banner.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:glass_thread_host_log",
+              "miststar:glass_thread_host_wood",
+              "miststar:glass_thread_host_stripped_log",
+              "miststar:glass_thread_host_stripped_wood",
+              "miststar:glass_thread_host_planks",
+              "miststar:glass_thread_host_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:glass_thread_host_stairs",
+      "miststar:glass_thread_host_slab",
+      "miststar:glass_thread_host_fence",
+      "miststar:glass_thread_host_fence_gate",
+      "miststar:glass_thread_host_button",
+      "miststar:glass_thread_host_pressure_plate",
+      "miststar:glass_thread_host_door",
+      "miststar:glass_thread_host_trapdoor",
+      "miststar:glass_thread_host_sign",
+      "miststar:glass_thread_host_hanging_sign",
+      "miststar:glass_thread_host_boat",
+      "miststar:glass_thread_host_chest_boat",
+      "miststar:glass_thread_host_wood",
+      "miststar:glass_thread_host_stripped_wood",
+      "miststar:glass_thread_host_planks"
+    ]
+  }
+}

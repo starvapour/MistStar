@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:stripe_tree_cracked_boat_relic"
+    },
+    {
+      "item": "miststar:stripe_planks"
+    },
+    {
+      "item": "miststar:stripe_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:stripe_boat",
+    "count": 1
+  }
+}

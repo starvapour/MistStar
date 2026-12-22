@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "miststar:block/longlight_tree_living_log"
+    },
+    "axis=x": {
+      "model": "miststar:block/longlight_tree_living_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "miststar:block/longlight_tree_living_log",
+      "x": 90
+    }
+  }
+}

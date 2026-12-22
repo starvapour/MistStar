@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:hollow_gourd_sap"
+    },
+    "title": {
+      "translate": "advancement.miststar.sugar_rain"
+    },
+    "description": {
+      "translate": "advancement.miststar.sugar_rain.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

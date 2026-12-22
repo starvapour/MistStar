@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:silver_bream_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_silver_bream",
+      "miststar:cooked_silver_bream_from_smoking",
+      "miststar:cooked_silver_bream_from_campfire_cooking"
+    ]
+  }
+}

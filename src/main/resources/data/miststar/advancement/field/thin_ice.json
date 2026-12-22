@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ice_burrower_secretion"
+    },
+    "title": {
+      "translate": "advancement.miststar.thin_ice"
+    },
+    "description": {
+      "translate": "advancement.miststar.thin_ice.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

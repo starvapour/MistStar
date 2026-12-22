@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C",
+    "S"
+  ],
+  "key": {
+    "C": [
+      {
+        "item": "miststar:frostblood_crystal"
+      },
+      {
+        "item": "miststar:frostblood_insect_specimen"
+      },
+      {
+        "item": "miststar:ice_burrower_secretion"
+      },
+      {
+        "item": "miststar:glacier_shadow_beast_scute"
+      },
+      {
+        "item": "miststar:vapor_cloud_fruit_whole"
+      }
+    ],
+    "S": [
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "miststar:needlewood_tree_needle"
+      },
+      {
+        "item": "miststar:bonecracker_bird_pecked_bone"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:frost_dart",
+    "count": 8
+  }
+}

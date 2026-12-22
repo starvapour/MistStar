@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:spire_tree_stormfall_cinder"
+    }
+  ],
+  "result": {
+    "id": "miststar:spire_tree_stormfall_char_flake",
+    "count": 4
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "miststar:white_ridge"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:white_ridge_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.pack"
+    },
+    "description": {
+      "translate": "advancement.miststar.pack.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "miststar:block/flamefish_rift_fossil",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "miststar:block/flamefish_rift_fossil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/flamefish_rift_fossil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/flamefish_rift_fossil",
+      "y": 270
+    }
+  }
+}

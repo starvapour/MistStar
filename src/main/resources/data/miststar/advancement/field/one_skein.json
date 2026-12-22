@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:spire_skein_whole_specimen_study"
+    },
+    "title": {
+      "translate": "advancement.miststar.one_skein"
+    },
+    "description": {
+      "translate": "advancement.miststar.one_skein.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

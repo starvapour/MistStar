@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dusk_carpet_colony"
+    },
+    "title": {
+      "translate": "advancement.miststar.light_to_spare"
+    },
+    "description": {
+      "translate": "advancement.miststar.light_to_spare.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

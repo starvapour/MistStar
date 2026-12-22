@@ -1,0 +1,11 @@
+{
+  "type": "miststar:gangli",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "miststar:gangli",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "miststar:gangli"
+    }
+  }
+}

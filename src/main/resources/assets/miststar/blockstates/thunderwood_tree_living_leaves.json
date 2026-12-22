@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "forked=false": {
+      "model": "miststar:block/thunderwood_tree_living_leaves"
+    },
+    "forked=true": {
+      "model": "miststar:block/thunderwood_tree_living_leaves_forked"
+    }
+  }
+}

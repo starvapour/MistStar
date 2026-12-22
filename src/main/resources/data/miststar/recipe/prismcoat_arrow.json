@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:prismcoat_arrow",
+    "count": 4
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "AMA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:arrow"
+    },
+    "M": {
+      "item": "miststar:prismcoat_beast_observation"
+    }
+  }
+}

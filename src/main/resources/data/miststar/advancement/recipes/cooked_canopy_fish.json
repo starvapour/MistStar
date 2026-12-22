@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:canopy_fish_raw"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_canopy_fish",
+      "miststar:cooked_canopy_fish_from_smoking",
+      "miststar:cooked_canopy_fish_from_campfire_cooking"
+    ]
+  }
+}

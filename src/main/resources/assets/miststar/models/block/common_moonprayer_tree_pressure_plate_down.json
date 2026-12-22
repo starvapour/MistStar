@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_down",
+  "textures": {
+    "texture": "miststar:block/common_moonprayer_tree_planks"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ascending_cloud_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.back_from_the_vortex"
+    },
+    "description": {
+      "translate": "advancement.miststar.back_from_the_vortex.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

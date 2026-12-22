@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:chaka_creature_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.between_four_paws"
+    },
+    "description": {
+      "translate": "advancement.miststar.between_four_paws.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

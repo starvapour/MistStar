@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/longlight_tree_living_planks"
+  }
+}

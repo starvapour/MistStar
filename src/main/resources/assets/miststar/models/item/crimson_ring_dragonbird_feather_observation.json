@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/crimson_ring_dragonbird_feather_observation"
+  }
+}

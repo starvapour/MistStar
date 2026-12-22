@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "miststar:block/stasis_tree_stripped_log",
+    "end": "miststar:block/stasis_tree_stripped_log"
+  }
+}

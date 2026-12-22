@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:resin_grass_resin"
+    },
+    "title": {
+      "translate": "advancement.miststar.milk_leaf"
+    },
+    "description": {
+      "translate": "advancement.miststar.milk_leaf.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

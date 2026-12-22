@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:flutebeak_crane_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.heard_a_flute"
+    },
+    "description": {
+      "translate": "advancement.miststar.heard_a_flute.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

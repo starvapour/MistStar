@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:landing_glint"
+    },
+    "title": {
+      "translate": "advancement.miststar.follow_the_gas"
+    },
+    "description": {
+      "translate": "advancement.miststar.follow_the_gas.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

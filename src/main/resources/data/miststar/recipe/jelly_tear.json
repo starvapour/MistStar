@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:air_sac_jellyfish_fragment"
+    },
+    {
+      "item": "miststar:sea_salt_tree_crystals"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "result": {
+    "id": "minecraft:ghast_tear",
+    "count": 1
+  }
+}

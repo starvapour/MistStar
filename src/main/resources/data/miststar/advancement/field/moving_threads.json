@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:shadow_fox_ceremonial_garment"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:shadow_fox_ceremonial_garment"
+    },
+    "title": {
+      "translate": "advancement.miststar.moving_threads"
+    },
+    "description": {
+      "translate": "advancement.miststar.moving_threads.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

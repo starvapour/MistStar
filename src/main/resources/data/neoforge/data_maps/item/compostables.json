@@ -1,0 +1,25 @@
+{
+  "values": {
+    "miststar:canyon_sideways_sapling_observation": 0.3,
+    "miststar:line_leaf_grass": 0.3,
+    "miststar:anchorgrass": 0.3,
+    "miststar:ribbonweed": 0.3,
+    "miststar:indigo_mat_grass": 0.3,
+    "miststar:resin_grass": 0.3,
+    "miststar:rain_canopy_foliage": 0.3,
+    "miststar:dried_ribbonweed": 0.3,
+    "miststar:dried_anchorgrass": 0.3,
+    "miststar:dried_jawreed": 0.3,
+    "miststar:stripe_leaves": 0.3,
+    "miststar:stripe_sapling": 0.3,
+    "miststar:sea_sapling": 0.3,
+    "miststar:tall_grass": 0.5,
+    "miststar:dried_ribbonweed_block": 0.5,
+    "miststar:dried_anchorgrass_block": 0.5,
+    "miststar:dried_jawreed_block": 0.5,
+    "miststar:jawreed": 0.65,
+    "miststar:dish_bloom": 0.65,
+    "miststar:cloud_bloom_flower": 0.65,
+    "miststar:floating_trileaf_specimen": 0.65
+  }
+}

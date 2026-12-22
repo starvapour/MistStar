@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_inventory",
+  "textures": {
+    "texture": "miststar:block/longlight_tree_living_planks"
+  }
+}

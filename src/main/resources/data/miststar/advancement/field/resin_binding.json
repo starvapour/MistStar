@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:resin_grass_book_mould"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true,
+    "title": {
+      "translate": "advancement.miststar.resin_binding"
+    },
+    "description": {
+      "translate": "advancement.miststar.resin_binding.desc"
+    }
+  }
+}

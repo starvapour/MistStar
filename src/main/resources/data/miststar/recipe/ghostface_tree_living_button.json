@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:ghostface_tree_living_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:ghostface_tree_living_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:chimepipe_tree_tube"
+    },
+    "title": {
+      "translate": "advancement.miststar.wind_singer"
+    },
+    "description": {
+      "translate": "advancement.miststar.wind_singer.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ironbark_tree_cured_resin_sample"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true,
+    "title": {
+      "translate": "advancement.miststar.edge_of_a_drop"
+    },
+    "description": {
+      "translate": "advancement.miststar.edge_of_a_drop.desc"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:cavern_mantis_crab_shell"
+    },
+    "title": {
+      "translate": "advancement.miststar.under_the_ledge"
+    },
+    "description": {
+      "translate": "advancement.miststar.under_the_ledge.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

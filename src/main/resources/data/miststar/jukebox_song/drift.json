@@ -1,0 +1,8 @@
+{
+  "comparator_output": 6,
+  "description": {
+    "translate": "jukebox_song.miststar.drift"
+  },
+  "length_in_seconds": 178.6,
+  "sound_event": "miststar:music.drift"
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:glide_ghost_mouse_membrane"
+    },
+    "title": {
+      "translate": "advancement.miststar.silent_glide"
+    },
+    "description": {
+      "translate": "advancement.miststar.silent_glide.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

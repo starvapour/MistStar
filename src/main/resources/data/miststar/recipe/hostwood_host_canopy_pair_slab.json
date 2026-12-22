@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:hostwood_host_canopy_pair_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_slab",
+    "count": 6
+  },
+  "category": "building",
+  "group": "wooden_slab"
+}

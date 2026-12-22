@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "miststar:block/inverted_root_tree_run",
+      "y": 0
+    },
+    "facing=south": {
+      "model": "miststar:block/inverted_root_tree_run",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "miststar:block/inverted_root_tree_run",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "miststar:block/inverted_root_tree_run",
+      "y": 270
+    }
+  }
+}

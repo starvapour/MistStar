@@ -1,0 +1,31 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:rejoin_bone",
+        "ingredients": [
+          {
+            "items": "miststar:snowdisc_quadruped_disc_bone"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:snowdisc_quadruped_disc_bone"
+    },
+    "title": {
+      "translate": "advancement.miststar.round_to_long"
+    },
+    "description": {
+      "translate": "advancement.miststar.round_to_long.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

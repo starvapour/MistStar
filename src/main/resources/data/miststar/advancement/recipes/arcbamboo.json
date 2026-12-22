@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:arcbamboo"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:arc_block",
+      "miststar:arc_raft",
+      "miststar:forgewire_arcbamboo_raft",
+      "miststar:arc_stick",
+      "miststar:arc_scaffold"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "miststar:quills"
+    },
+    {
+      "tag": "miststar:resins"
+    },
+    {
+      "item": "minecraft:prismarine_shard"
+    }
+  ],
+  "result": {
+    "id": "minecraft:flow_banner_pattern",
+    "count": 1
+  }
+}

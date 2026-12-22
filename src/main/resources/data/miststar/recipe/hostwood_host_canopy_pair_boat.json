@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:hostwood_host_canopy_pair_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_boat",
+    "count": 1
+  },
+  "category": "misc",
+  "group": "boat"
+}

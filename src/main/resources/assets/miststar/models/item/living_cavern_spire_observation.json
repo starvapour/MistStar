@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/living_cavern_spire_observation"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "miststar:block/living_cavern_spire"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "miststar:block/living_cavern_spire_dented"
+    }
+  ]
+}

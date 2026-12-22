@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:cavern_mantis_crab_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_cavern_mantis_crab",
+      "miststar:cooked_cavern_mantis_crab_from_smoking",
+      "miststar:cooked_cavern_mantis_crab_from_campfire_cooking"
+    ]
+  }
+}

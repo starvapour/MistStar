@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "minecraft:block/cobblestone",
+    "top": "miststar:block/petal_cap",
+    "side": "miststar:block/petal_post"
+  }
+}

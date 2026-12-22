@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/seafloor_velvet_colony_droplet_observation"
+  }
+}

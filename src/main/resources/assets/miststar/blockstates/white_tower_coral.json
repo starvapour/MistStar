@@ -1,0 +1,86 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/white_tower_coral",
+        "y": 0,
+        "weight": 4
+      },
+      {
+        "model": "miststar:block/white_tower_coral",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "miststar:block/white_tower_coral",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "miststar:block/white_tower_coral",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "miststar:block/white_tower_coral_twin",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "miststar:block/white_tower_coral_twin",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "miststar:block/white_tower_coral_twin",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "miststar:block/white_tower_coral_twin",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "miststar:block/white_tower_coral_grove",
+        "y": 0,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_grove",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_grove",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_grove",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_crown",
+        "y": 0,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_crown",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_crown",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "miststar:block/white_tower_coral_crown",
+        "y": 270,
+        "weight": 2
+      }
+    ]
+  }
+}

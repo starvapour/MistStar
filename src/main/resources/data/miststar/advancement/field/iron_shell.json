@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ironbark_tree_bark_chip"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ironbark_tree_bark_chip"
+    },
+    "title": {
+      "translate": "advancement.miststar.iron_shell"
+    },
+    "description": {
+      "translate": "advancement.miststar.iron_shell.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

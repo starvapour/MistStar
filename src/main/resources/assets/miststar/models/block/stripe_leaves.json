@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "miststar:block/stripe_top",
+    "bottom": "miststar:block/stripe_leaves",
+    "side": "miststar:block/stripe_leaves"
+  },
+  "render_type": "minecraft:cutout_mipped"
+}

@@ -1,0 +1,54 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biomes": [
+              "miststar:polar_ice",
+              "miststar:tianzhu_mountain",
+              "miststar:snow_grove",
+              "miststar:northern_plains",
+              "miststar:prairie",
+              "miststar:moonlight_forest",
+              "miststar:indigo_glade",
+              "miststar:gulong_rainforest",
+              "miststar:qiumo_desert",
+              "miststar:tianhuang_barrens",
+              "miststar:xundi_rift",
+              "miststar:dragon_volcano",
+              "miststar:core_wasteland",
+              "miststar:star_isles",
+              "miststar:xiankong_mountain",
+              "miststar:rainbow_shelf",
+              "miststar:abyss",
+              "miststar:polar_sea",
+              "miststar:tianming_valley",
+              "miststar:wailing_gorge",
+              "miststar:river",
+              "miststar:deep_caverns",
+              "miststar:cloud_vault"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stripe_sapling"
+    },
+    "title": {
+      "translate": "advancement.miststar.orbit"
+    },
+    "description": {
+      "translate": "advancement.miststar.orbit.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "miststar:block/ghostface_tree_living_planks"
+  }
+}

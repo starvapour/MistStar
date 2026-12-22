@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:furball_hide"
+    },
+    "title": {
+      "translate": "advancement.miststar.reborn"
+    },
+    "description": {
+      "translate": "advancement.miststar.reborn.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "entity": {
+          "type": "miststar:furball",
+          "nbt": "{Giant:1b}"
+        },
+        "killing_blow": {
+          "direct_entity": {
+            "type": "miststar:furball",
+            "nbt": "{Giant:1b}"
+          }
+        }
+      }
+    }
+  },
+  "parent": "miststar:field/root"
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/fluff",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:prismatic_towel"
+    },
+    "title": {
+      "translate": "advancement.miststar.hitchhiker"
+    },
+    "description": {
+      "translate": "advancement.miststar.hitchhiker.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

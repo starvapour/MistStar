@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ironbark_tree_bark_chip"
+    }
+  },
+  "result": {
+    "id": "miststar:ironbark_shell_door",
+    "count": 3
+  }
+}

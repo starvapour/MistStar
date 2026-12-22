@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stasis_tree_amber"
+    },
+    "title": {
+      "translate": "advancement.miststar.held_in_time"
+    },
+    "description": {
+      "translate": "advancement.miststar.held_in_time.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

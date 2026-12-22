@@ -1,0 +1,28 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "discover"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:shadow_fox_fur"
+    },
+    "title": {
+      "translate": "advancement.miststar.new_litter"
+    },
+    "description": {
+      "translate": "advancement.miststar.new_litter.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

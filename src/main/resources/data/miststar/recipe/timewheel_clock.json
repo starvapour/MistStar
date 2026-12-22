@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CWC",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "W": {
+      "item": "miststar:timewheel_colony_observation"
+    }
+  },
+  "result": {
+    "id": "minecraft:clock",
+    "count": 1
+  }
+}

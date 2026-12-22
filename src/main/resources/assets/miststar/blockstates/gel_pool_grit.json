@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/gel_pool_grit",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gel_pool_grit",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gel_pool_grit",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gel_pool_grit",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cooked_leafback"
+    },
+    "title": {
+      "translate": "advancement.miststar.roast_break"
+    },
+    "description": {
+      "translate": "advancement.miststar.roast_break.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

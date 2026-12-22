@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:moonprayer_ancestor_boat"
+    },
+    {
+      "item": "minecraft:chest"
+    }
+  ],
+  "result": {
+    "id": "miststar:moonprayer_ancestor_chest_boat"
+  },
+  "category": "misc",
+  "group": "chest_boat"
+}

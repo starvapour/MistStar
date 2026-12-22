@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:cooked_canopy_fish"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cooked_canopy_fish"
+    },
+    "title": {
+      "translate": "advancement.miststar.canopy_supper"
+    },
+    "description": {
+      "translate": "advancement.miststar.canopy_supper.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

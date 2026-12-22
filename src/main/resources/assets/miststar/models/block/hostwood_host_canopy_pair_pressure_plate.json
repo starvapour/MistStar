@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_up",
+  "textures": {
+    "texture": "miststar:block/hostwood_host_canopy_pair_planks"
+  }
+}

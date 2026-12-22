@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "tag": "miststar:process_arcbamboo"
+    }
+  },
+  "result": {
+    "id": "minecraft:bamboo_block",
+    "count": 1
+  }
+}

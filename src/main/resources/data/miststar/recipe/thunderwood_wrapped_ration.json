@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:thunderwood_tree_living_planks"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "miststar:resins"
+    }
+  ],
+  "result": {
+    "id": "miststar:thunderwood_wrapped_ration",
+    "count": 3
+  }
+}

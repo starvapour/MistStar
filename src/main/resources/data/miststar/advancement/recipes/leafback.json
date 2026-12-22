@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:leafback"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_leafback",
+      "miststar:cooked_leafback_from_smoking",
+      "miststar:cooked_leafback_from_campfire_cooking"
+    ]
+  }
+}

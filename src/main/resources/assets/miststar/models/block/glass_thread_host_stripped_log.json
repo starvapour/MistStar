@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/glass_thread_host_stripped_log",
+    "end": "miststar:block/glass_thread_canopy_cross"
+  }
+}

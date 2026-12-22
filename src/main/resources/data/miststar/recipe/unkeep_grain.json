@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:hover_seed_lucky"
+    }
+  ],
+  "result": {
+    "id": "miststar:hover_seed_mature",
+    "count": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "ribbonweed": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:dried_ribbonweed_block"
+      }
+    },
+    "anchorgrass": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:dried_anchorgrass_block"
+      }
+    },
+    "jawreed": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:dried_jawreed_block"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ribbonweed",
+      "anchorgrass",
+      "jawreed"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:dried_ribbonweed_block"
+    },
+    "title": {
+      "translate": "advancement.miststar.dry_fuel"
+    },
+    "description": {
+      "translate": "advancement.miststar.dry_fuel.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

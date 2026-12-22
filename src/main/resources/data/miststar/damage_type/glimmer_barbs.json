@@ -1,0 +1,6 @@
+{
+  "effects": "poking",
+  "exhaustion": 0.1,
+  "message_id": "miststar.glimmer_barbs",
+  "scaling": "when_caused_by_living_non_player"
+}

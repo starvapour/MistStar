@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:shadow_fox_fur"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:shadow_wool",
+      "miststar:dye_gray",
+      "miststar:shadow_fox_ceremonial_garment"
+    ]
+  }
+}

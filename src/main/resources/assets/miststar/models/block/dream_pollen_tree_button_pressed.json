@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_pressed",
+  "textures": {
+    "texture": "miststar:block/dream_pollen_tree_planks"
+  }
+}

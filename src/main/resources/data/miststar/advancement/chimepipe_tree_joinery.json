@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:chimepipe_tree_log",
+              "miststar:chimepipe_tree_wood",
+              "miststar:chimepipe_tree_stripped_log",
+              "miststar:chimepipe_tree_stripped_wood",
+              "miststar:chimepipe_tree_planks",
+              "miststar:chimepipe_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:chimepipe_tree_stairs",
+      "miststar:chimepipe_tree_slab",
+      "miststar:chimepipe_tree_fence",
+      "miststar:chimepipe_tree_fence_gate",
+      "miststar:chimepipe_tree_button",
+      "miststar:chimepipe_tree_pressure_plate",
+      "miststar:chimepipe_tree_door",
+      "miststar:chimepipe_tree_trapdoor",
+      "miststar:chimepipe_tree_sign",
+      "miststar:chimepipe_tree_hanging_sign",
+      "miststar:chimepipe_tree_boat",
+      "miststar:chimepipe_tree_chest_boat",
+      "miststar:chimepipe_tree_wood",
+      "miststar:chimepipe_tree_stripped_wood",
+      "miststar:chimepipe_tree_planks"
+    ]
+  }
+}

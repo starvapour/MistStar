@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:dream_pollen_tree_log",
+              "miststar:dream_pollen_tree_wood",
+              "miststar:dream_pollen_tree_stripped_log",
+              "miststar:dream_pollen_tree_stripped_wood",
+              "miststar:dream_pollen_tree_planks",
+              "miststar:dream_pollen_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:dream_pollen_tree_stairs",
+      "miststar:dream_pollen_tree_slab",
+      "miststar:dream_pollen_tree_fence",
+      "miststar:dream_pollen_tree_fence_gate",
+      "miststar:dream_pollen_tree_button",
+      "miststar:dream_pollen_tree_pressure_plate",
+      "miststar:dream_pollen_tree_door",
+      "miststar:dream_pollen_tree_trapdoor",
+      "miststar:dream_pollen_tree_sign",
+      "miststar:dream_pollen_tree_hanging_sign",
+      "miststar:dream_pollen_tree_boat",
+      "miststar:dream_pollen_tree_chest_boat",
+      "miststar:dream_pollen_tree_wood",
+      "miststar:dream_pollen_tree_stripped_wood",
+      "miststar:dream_pollen_tree_planks"
+    ]
+  }
+}

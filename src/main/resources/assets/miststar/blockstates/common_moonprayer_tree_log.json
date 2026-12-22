@@ -1,0 +1,81 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "y",
+        "seep": "false"
+      },
+      "apply": {
+        "model": "miststar:block/common_moonprayer_tree_log"
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "miststar:block/common_moonprayer_tree_log",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "miststar:block/common_moonprayer_tree_log",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "band": "1"
+      },
+      "apply": {
+        "model": "miststar:block/heartbind_vine_band_01"
+      }
+    },
+    {
+      "when": {
+        "band": "2"
+      },
+      "apply": {
+        "model": "miststar:block/heartbind_vine_band_02"
+      }
+    },
+    {
+      "when": {
+        "band": "3"
+      },
+      "apply": {
+        "model": "miststar:block/heartbind_vine_band_03"
+      }
+    },
+    {
+      "when": {
+        "band": "4"
+      },
+      "apply": {
+        "model": "miststar:block/heartbind_vine_band_04"
+      }
+    },
+    {
+      "when": {
+        "band": "5"
+      },
+      "apply": {
+        "model": "miststar:block/heartbind_vine_band_05"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "seep": "true"
+      },
+      "apply": {
+        "model": "miststar:block/common_moonprayer_resin_seep"
+      }
+    }
+  ]
+}

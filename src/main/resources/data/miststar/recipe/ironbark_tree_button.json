@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:ironbark_tree_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:ironbark_tree_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

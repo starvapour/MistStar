@@ -1,0 +1,8 @@
+{
+  "comparator_output": 2,
+  "description": {
+    "translate": "jukebox_song.miststar.ember_march"
+  },
+  "length_in_seconds": 237.88,
+  "sound_event": "miststar:music.ember_march"
+}

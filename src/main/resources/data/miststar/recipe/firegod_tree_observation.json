@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:firegod_tree_leaves"
+    }
+  ],
+  "result": {
+    "id": "miststar:firegod_tree_observation",
+    "count": 1
+  }
+}

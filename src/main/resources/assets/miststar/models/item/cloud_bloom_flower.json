@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:block/cloud_bloom_flower"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "miststar:item/cloud_bloom_flower_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "miststar:item/cloud_bloom_flower_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "miststar:item/cloud_bloom_flower_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "miststar:item/cloud_bloom_flower_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "miststar:item/cloud_bloom_flower_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "miststar:item/cloud_bloom_flower_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "miststar:item/cloud_bloom_flower_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "miststar:item/cloud_bloom_flower_8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "miststar:item/cloud_bloom_flower_9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "miststar:item/cloud_bloom_flower_10"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "miststar:item/cloud_bloom_flower_11"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "miststar:item/cloud_bloom_flower_12"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "miststar:item/cloud_bloom_flower_13"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "miststar:item/cloud_bloom_flower_14"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "miststar:item/cloud_bloom_flower_15"
+    }
+  ]
+}

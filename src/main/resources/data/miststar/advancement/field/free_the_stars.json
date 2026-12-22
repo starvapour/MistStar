@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:starlit_whisker_drake_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.free_the_stars"
+    },
+    "description": {
+      "translate": "advancement.miststar.free_the_stars.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

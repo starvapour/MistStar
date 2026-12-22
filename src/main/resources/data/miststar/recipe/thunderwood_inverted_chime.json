@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "miststar:thunderwood_tree_living_planks"
+    },
+    {
+      "item": "miststar:thunderwood_tree_living_planks"
+    },
+    {
+      "tag": "miststar:bindings"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "result": {
+    "id": "miststar:thunderwood_inverted_chime",
+    "count": 1
+  }
+}

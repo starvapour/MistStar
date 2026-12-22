@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "lean=0": {
+      "model": "miststar:block/anchorgrass_tip"
+    },
+    "lean=1": {
+      "model": "miststar:block/anchorgrass_current",
+      "y": 0
+    },
+    "lean=2": {
+      "model": "miststar:block/anchorgrass_current",
+      "y": 90
+    },
+    "lean=3": {
+      "model": "miststar:block/anchorgrass_current",
+      "y": 180
+    },
+    "lean=4": {
+      "model": "miststar:block/anchorgrass_current",
+      "y": 270
+    }
+  }
+}

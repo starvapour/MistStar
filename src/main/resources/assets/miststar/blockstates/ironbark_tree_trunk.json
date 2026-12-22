@@ -1,0 +1,63 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_trunk"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_trunk",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_trunk",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_trunk",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "wrap": "1"
+      },
+      "apply": {
+        "model": "miststar:block/forgewire_vine_wrap_lower"
+      }
+    },
+    {
+      "when": {
+        "wrap": "2"
+      },
+      "apply": {
+        "model": "miststar:block/forgewire_vine_wrap_middle"
+      }
+    },
+    {
+      "when": {
+        "wrap": "3"
+      },
+      "apply": {
+        "model": "miststar:block/forgewire_vine_wrap_upper"
+      }
+    }
+  ]
+}

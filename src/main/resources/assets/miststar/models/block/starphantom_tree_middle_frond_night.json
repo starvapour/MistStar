@@ -1,0 +1,7 @@
+{
+  "parent": "miststar:block/starphantom_tree_middle_frond",
+  "textures": {
+    "fan_middle": "miststar:block/starphantom_tree_fan_middle_night"
+  },
+  "render_type": "minecraft:cutout"
+}

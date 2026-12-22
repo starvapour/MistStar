@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:hostwood_host_canopy_pair_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/sea_salt_wetend_2"
+    },
+    "facing=west": {
+      "model": "miststar:block/sea_salt_wetend_2",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/sea_salt_wetend_2",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/sea_salt_wetend_2",
+      "y": 270
+    }
+  }
+}

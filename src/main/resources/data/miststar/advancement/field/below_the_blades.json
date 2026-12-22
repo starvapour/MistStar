@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:tall_grass"
+    },
+    "title": {
+      "translate": "advancement.miststar.below_the_blades"
+    },
+    "description": {
+      "translate": "advancement.miststar.below_the_blades.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

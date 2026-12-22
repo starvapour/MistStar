@@ -1,0 +1,14 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "miststar:item/cloud_bloom_parasol_seed_body"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "miststar:item/cloud_bloom_parasol_seed"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:moonprayer_ancestor_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:moonprayer_ancestor_boat",
+    "count": 1
+  },
+  "category": "misc",
+  "group": "boat"
+}

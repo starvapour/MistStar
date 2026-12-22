@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:tianyuan_common_abyssfolk_seal"
+    },
+    "title": {
+      "translate": "advancement.miststar.steady_hands"
+    },
+    "description": {
+      "translate": "advancement.miststar.steady_hands.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

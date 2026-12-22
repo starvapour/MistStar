@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:ancient_drill_crab_carapace_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.spiral_grip"
+    },
+    "description": {
+      "translate": "advancement.miststar.spiral_grip.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "miststar:block/jawreed"
+    },
+    "tip=true,ripe=false": {
+      "model": "miststar:block/jawreed_tip"
+    },
+    "tip=true,ripe=true": {
+      "model": "miststar:block/jawreed_honey"
+    }
+  }
+}

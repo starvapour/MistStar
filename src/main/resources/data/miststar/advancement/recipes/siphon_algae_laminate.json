@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:siphon_algae_laminate"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:siphon_algae_helmet",
+      "miststar:siphon_algae_chestplate",
+      "miststar:siphon_algae_leggings",
+      "miststar:siphon_algae_boots"
+    ]
+  }
+}

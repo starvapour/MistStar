@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_down",
+  "textures": {
+    "texture": "miststar:block/ghostface_tree_living_planks"
+  }
+}

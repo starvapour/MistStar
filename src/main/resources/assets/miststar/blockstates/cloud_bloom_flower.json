@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "tone=0": {
+      "model": "miststar:block/cloud_bloom_flower"
+    },
+    "tone=1": {
+      "model": "miststar:block/cloud_bloom_flower_1"
+    },
+    "tone=2": {
+      "model": "miststar:block/cloud_bloom_flower_2"
+    },
+    "tone=3": {
+      "model": "miststar:block/cloud_bloom_flower_3"
+    },
+    "tone=4": {
+      "model": "miststar:block/cloud_bloom_flower_4"
+    },
+    "tone=5": {
+      "model": "miststar:block/cloud_bloom_flower_5"
+    },
+    "tone=6": {
+      "model": "miststar:block/cloud_bloom_flower_6"
+    },
+    "tone=7": {
+      "model": "miststar:block/cloud_bloom_flower_7"
+    },
+    "tone=8": {
+      "model": "miststar:block/cloud_bloom_flower_8"
+    },
+    "tone=9": {
+      "model": "miststar:block/cloud_bloom_flower_9"
+    },
+    "tone=10": {
+      "model": "miststar:block/cloud_bloom_flower_10"
+    },
+    "tone=11": {
+      "model": "miststar:block/cloud_bloom_flower_11"
+    },
+    "tone=12": {
+      "model": "miststar:block/cloud_bloom_flower_12"
+    },
+    "tone=13": {
+      "model": "miststar:block/cloud_bloom_flower_13"
+    },
+    "tone=14": {
+      "model": "miststar:block/cloud_bloom_flower_14"
+    },
+    "tone=15": {
+      "model": "miststar:block/cloud_bloom_flower_15"
+    }
+  }
+}

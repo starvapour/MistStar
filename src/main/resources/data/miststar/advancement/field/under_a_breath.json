@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:watermoon_surface_mat"
+    },
+    "title": {
+      "translate": "advancement.miststar.under_a_breath"
+    },
+    "description": {
+      "translate": "advancement.miststar.under_a_breath.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

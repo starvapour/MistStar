@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:xiankong_halo_grains"
+    },
+    "title": {
+      "translate": "advancement.miststar.ring_on_a_finger"
+    },
+    "description": {
+      "translate": "advancement.miststar.ring_on_a_finger.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

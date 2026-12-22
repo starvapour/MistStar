@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/moonprayer_ancestor_limb",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "miststar:block/moonprayer_ancestor_limb",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/moonprayer_ancestor_limb",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/moonprayer_ancestor_limb",
+      "y": 270
+    }
+  }
+}

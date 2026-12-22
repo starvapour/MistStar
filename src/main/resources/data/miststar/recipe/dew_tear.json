@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:cloud_dew"
+    },
+    {
+      "item": "miststar:rain_canopy_nectar"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "result": {
+    "id": "minecraft:ghast_tear",
+    "count": 1
+  }
+}

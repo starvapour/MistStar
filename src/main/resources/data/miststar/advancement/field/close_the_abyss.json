@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:cascade_bar_mouth_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.close_the_abyss"
+    },
+    "description": {
+      "translate": "advancement.miststar.close_the_abyss.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

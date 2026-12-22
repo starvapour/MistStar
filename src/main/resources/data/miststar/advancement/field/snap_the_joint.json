@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stasis_decomposer_fused_scrap"
+    },
+    "title": {
+      "translate": "advancement.miststar.snap_the_joint"
+    },
+    "description": {
+      "translate": "advancement.miststar.snap_the_joint.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

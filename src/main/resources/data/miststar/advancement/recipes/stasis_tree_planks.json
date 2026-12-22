@@ -1,0 +1,1 @@
+{"criteria":{"found":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"miststar:stasis_tree_log"}]}}},"rewards":{"recipes":["miststar:stasis_tree_planks"]}}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:parachute_ant_silk_canopy"
+    },
+    "title": {
+      "translate": "advancement.miststar.catch_the_wind"
+    },
+    "description": {
+      "translate": "advancement.miststar.catch_the_wind.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "miststar:block/moonprayer_ancestor_door_bottom",
+    "top": "miststar:block/moonprayer_ancestor_door_top"
+  }
+}

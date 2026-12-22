@@ -1,0 +1,11 @@
+{
+  "type": "miststar:shuanglin",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "miststar:shuanglin",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "miststar:shuanglin"
+    }
+  }
+}

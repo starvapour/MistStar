@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "tag": "miststar:turtle_plates"
+    }
+  },
+  "result": {
+    "id": "minecraft:turtle_helmet",
+    "count": 1
+  }
+}

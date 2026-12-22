@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:furball_hide"
+    },
+    "title": {
+      "translate": "advancement.miststar.fluff"
+    },
+    "description": {
+      "translate": "advancement.miststar.fluff.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "miststar:furball"
+        }
+      }
+    }
+  },
+  "parent": "miststar:field/root"
+}

@@ -1,0 +1,4953 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "thread": "miststar:block/alga_raft_patch_thread",
+    "fringe": "miststar:block/alga_raft_patch_algal_fringe",
+    "grass": "miststar:block/alga_raft_patch_grass_blade",
+    "particle": "#thread"
+  },
+  "elements": [
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        3,
+        2.72,
+        4
+      ],
+      "to": [
+        5,
+        3.39,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            4,
+            5,
+            5
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3,
+            11,
+            5,
+            12
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            11,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            4,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            11,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        4,
+        2.72,
+        5
+      ],
+      "to": [
+        6,
+        3.39,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            5,
+            6,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            4,
+            10,
+            6,
+            11
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            10,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            4,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        9,
+        2.72,
+        5
+      ],
+      "to": [
+        12,
+        3.39,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            5,
+            12,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9,
+            10,
+            12,
+            11
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            4,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        5,
+        2.72,
+        6
+      ],
+      "to": [
+        7,
+        3.39,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            6,
+            7,
+            15
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            5,
+            1,
+            7,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            9,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            5,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6,
+            12.61,
+            15,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            1,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        9,
+        2.72,
+        6
+      ],
+      "to": [
+        10,
+        3.39,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            6,
+            10,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9,
+            8,
+            10,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            8,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        11,
+        2.72,
+        6
+      ],
+      "to": [
+        13,
+        3.39,
+        7
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            6,
+            13,
+            7
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            11,
+            9,
+            13,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            3,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            11,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        0,
+        2.72,
+        7
+      ],
+      "to": [
+        2,
+        3.39,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            2,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            2,
+            9
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            14,
+            12.61,
+            16,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            0,
+            12.61,
+            2,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        3,
+        2.72,
+        7
+      ],
+      "to": [
+        5,
+        3.39,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            7,
+            5,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3,
+            8,
+            5,
+            9
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            11,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        8,
+        2.72,
+        7
+      ],
+      "to": [
+        9,
+        3.39,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            7,
+            9,
+            16
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            9,
+            9
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            7,
+            12.61,
+            16,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            0,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        1,
+        2.72,
+        8
+      ],
+      "to": [
+        2,
+        3.39,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            8,
+            2,
+            13
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            1,
+            3,
+            2,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            14,
+            12.61,
+            15,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            1,
+            12.61,
+            2,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            3,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        3,
+        2.72,
+        8
+      ],
+      "to": [
+        4,
+        3.39,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            8,
+            4,
+            14
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3,
+            2,
+            4,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            12,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3,
+            12.61,
+            4,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        7,
+        2.72,
+        8
+      ],
+      "to": [
+        8,
+        3.39,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7,
+            8,
+            8,
+            14
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            7,
+            2,
+            8,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        2,
+        2.72,
+        9
+      ],
+      "to": [
+        3,
+        3.39,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2,
+            12.61,
+            3,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        4,
+        2.72,
+        9
+      ],
+      "to": [
+        5,
+        3.39,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            9,
+            5,
+            13
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            4,
+            3,
+            5,
+            7
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            11,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            4,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            3,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        9,
+        2.72,
+        9
+      ],
+      "to": [
+        11,
+        3.39,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            9,
+            11,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9,
+            6,
+            11,
+            7
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            5,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        0,
+        2.72,
+        10
+      ],
+      "to": [
+        1,
+        3.39,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            10,
+            1,
+            12
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            0,
+            4,
+            1,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            15,
+            12.61,
+            16,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            0,
+            12.61,
+            1,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            4,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        10,
+        2.72,
+        10
+      ],
+      "to": [
+        11,
+        3.39,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10,
+            10,
+            11,
+            14
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            10,
+            2,
+            11,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        2,
+        2.72,
+        11
+      ],
+      "to": [
+        3,
+        3.39,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            11,
+            3,
+            14
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            3,
+            5
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2,
+            12.61,
+            3,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            11,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        9,
+        2.72,
+        11
+      ],
+      "to": [
+        10,
+        3.39,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            11,
+            10,
+            14
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9,
+            2,
+            10,
+            5
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            11,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        11,
+        2.72,
+        12
+      ],
+      "to": [
+        13,
+        3.39,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            12,
+            13,
+            13
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            11,
+            3,
+            13,
+            4
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            3,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            11,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            12,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            3,
+            12.61,
+            4,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        5,
+        2.72,
+        15
+      ],
+      "to": [
+        6,
+        3.39,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            15,
+            6,
+            16
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            5,
+            0,
+            6,
+            1
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            15,
+            12.61,
+            16,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            0,
+            12.61,
+            1,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "twined-short-strand-0",
+      "from": [
+        3.6,
+        3.25,
+        7.5
+      ],
+      "to": [
+        6.62,
+        3.92,
+        8.22
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.6,
+            7.5,
+            6.62,
+            8.22
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3.6,
+            7.78,
+            6.62,
+            8.5
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            9.38,
+            12.08,
+            12.4,
+            12.75
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3.6,
+            12.08,
+            6.62,
+            12.75
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            12.08,
+            8.22,
+            12.75
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            7.78,
+            12.08,
+            8.5,
+            12.75
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "twined-short-strand-1",
+      "from": [
+        5.3,
+        3.34,
+        10.0
+      ],
+      "to": [
+        6.18,
+        4.01,
+        13.28
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.3,
+            10.0,
+            6.18,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            5.3,
+            2.72,
+            6.18,
+            6.0
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            9.82,
+            11.99,
+            10.7,
+            12.66
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            5.3,
+            11.99,
+            6.18,
+            12.66
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10.0,
+            11.99,
+            13.28,
+            12.66
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2.72,
+            11.99,
+            6.0,
+            12.66
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        8,
+        2.72,
+        6
+      ],
+      "to": [
+        9,
+        3.39,
+        7
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            6,
+            9,
+            7
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            8,
+            9,
+            9,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "twined-short-strand-2",
+      "from": [
+        7.1,
+        3.28,
+        6.3
+      ],
+      "to": [
+        10.12,
+        3.95,
+        7.02
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.1,
+            6.3,
+            10.12,
+            7.02
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            7.1,
+            8.98,
+            10.12,
+            9.7
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            5.88,
+            12.05,
+            8.9,
+            12.72
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            7.1,
+            12.05,
+            10.12,
+            12.72
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6.3,
+            12.05,
+            7.02,
+            12.72
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            8.98,
+            12.05,
+            9.7,
+            12.72
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        9,
+        2.72,
+        10
+      ],
+      "to": [
+        10,
+        3.39,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            10,
+            10,
+            11
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9,
+            5,
+            10,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "twined-short-strand-3",
+      "from": [
+        8.6,
+        3.3,
+        9.35
+      ],
+      "to": [
+        9.48,
+        3.97,
+        12.63
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.6,
+            9.35,
+            9.48,
+            12.63
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            8.6,
+            3.37,
+            9.48,
+            6.65
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            6.52,
+            12.03,
+            7.4,
+            12.7
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            8.6,
+            12.03,
+            9.48,
+            12.7
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9.35,
+            12.03,
+            12.63,
+            12.7
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            3.37,
+            12.03,
+            6.65,
+            12.7
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        11,
+        2.72,
+        11
+      ],
+      "to": [
+        12,
+        3.39,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            11,
+            12,
+            12
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            11,
+            4,
+            12,
+            5
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            4,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            11,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            11,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            4,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "twined-short-strand-4",
+      "from": [
+        10.0,
+        3.07,
+        10.7
+      ],
+      "to": [
+        13.02,
+        3.74,
+        11.42
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.0,
+            10.7,
+            13.02,
+            11.42
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            4.58,
+            13.02,
+            5.3
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            2.98,
+            12.26,
+            6.0,
+            12.93
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            10.0,
+            12.26,
+            13.02,
+            12.93
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10.7,
+            12.26,
+            11.42,
+            12.93
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            4.58,
+            12.26,
+            5.3,
+            12.93
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        3,
+        2.72,
+        5
+      ],
+      "to": [
+        4,
+        3.39,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            5,
+            4,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3,
+            10,
+            4,
+            11
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            12,
+            12.61,
+            13,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3,
+            12.61,
+            4,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-algal-fringe-0",
+      "from": [
+        3.655,
+        3.21,
+        5.735
+      ],
+      "to": [
+        4.065,
+        3.63,
+        6.145
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.655,
+            5.735,
+            4.065,
+            6.145
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3.655,
+            9.855,
+            4.065,
+            10.265
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            11.935,
+            12.37,
+            12.345,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3.655,
+            12.37,
+            4.065,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            5.735,
+            12.37,
+            6.145,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            9.855,
+            12.37,
+            10.265,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "algal-fringe-0",
+      "from": [
+        1.61,
+        3.5,
+        4.14
+      ],
+      "to": [
+        6.11,
+        3.5,
+        7.74
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-algal-fringe-1",
+      "from": [
+        4.205,
+        3.21,
+        9.615
+      ],
+      "to": [
+        4.615,
+        3.63,
+        10.025
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.205,
+            9.615,
+            4.615,
+            10.025
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            4.205,
+            5.975,
+            4.615,
+            6.385
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            11.385,
+            12.37,
+            11.795,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            4.205,
+            12.37,
+            4.615,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9.615,
+            12.37,
+            10.025,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            5.975,
+            12.37,
+            6.385,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "algal-fringe-1",
+      "from": [
+        2.66,
+        3.5,
+        7.57
+      ],
+      "to": [
+        6.16,
+        3.5,
+        12.07
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-algal-fringe-2",
+      "from": [
+        9.705,
+        3.21,
+        7.135
+      ],
+      "to": [
+        10.115,
+        3.63,
+        7.545
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9.705,
+            7.135,
+            10.115,
+            7.545
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9.705,
+            8.455,
+            10.115,
+            8.865
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            5.885,
+            12.37,
+            6.295,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9.705,
+            12.37,
+            10.115,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            7.135,
+            12.37,
+            7.545,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            8.455,
+            12.37,
+            8.865,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "algal-fringe-2",
+      "from": [
+        7.66,
+        3.5,
+        5.34
+      ],
+      "to": [
+        12.16,
+        3.5,
+        9.34
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.91,
+          3.5,
+          7.34
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fringe-junction-algal-fringe-3",
+      "from": [
+        7.305,
+        3.21,
+        11.235
+      ],
+      "to": [
+        7.715,
+        3.63,
+        11.645
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.305,
+            11.235,
+            7.715,
+            11.645
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            7.305,
+            4.355,
+            7.715,
+            4.765
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            8.285,
+            12.37,
+            8.695,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            7.305,
+            12.37,
+            7.715,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            11.235,
+            12.37,
+            11.645,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            4.355,
+            12.37,
+            4.765,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "algal-fringe-3",
+      "from": [
+        5.26,
+        3.5,
+        9.44
+      ],
+      "to": [
+        9.76,
+        3.5,
+        13.44
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.51,
+          3.5,
+          11.44
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        11,
+        2.72,
+        10
+      ],
+      "to": [
+        12,
+        3.39,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            10,
+            12,
+            11
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            11,
+            5,
+            12,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            4,
+            12.61,
+            5,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            11,
+            12.61,
+            12,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-algal-fringe-4",
+      "from": [
+        10.875,
+        3.21,
+        10.785
+      ],
+      "to": [
+        11.285,
+        3.63,
+        11.195
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.875,
+            10.785,
+            11.285,
+            11.195
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            10.875,
+            4.805,
+            11.285,
+            5.215
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            4.715,
+            12.37,
+            5.125,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            10.875,
+            12.37,
+            11.285,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10.785,
+            12.37,
+            11.195,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            4.805,
+            12.37,
+            5.215,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "algal-fringe-4",
+      "from": [
+        9.33,
+        3.5,
+        9.565
+      ],
+      "to": [
+        12.83,
+        3.5,
+        12.415
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-edge-0",
+      "from": [
+        1.945,
+        3.21,
+        12.795
+      ],
+      "to": [
+        2.355,
+        3.63,
+        13.205
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.945,
+            12.795,
+            2.355,
+            13.205
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            1.945,
+            2.795,
+            2.355,
+            3.205
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13.645,
+            12.37,
+            14.055,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            1.945,
+            12.37,
+            2.355,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            12.795,
+            12.37,
+            13.205,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2.795,
+            12.37,
+            3.205,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-edge-0",
+      "from": [
+        0.25,
+        3.5,
+        11.16
+      ],
+      "to": [
+        4.05,
+        3.5,
+        14.84
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-edge-1",
+      "from": [
+        4.595,
+        3.21,
+        11.895
+      ],
+      "to": [
+        5.005,
+        3.63,
+        12.305
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.595,
+            11.895,
+            5.005,
+            12.305
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            4.595,
+            3.695,
+            5.005,
+            4.105
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            10.995,
+            12.37,
+            11.405,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            4.595,
+            12.37,
+            5.005,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            11.895,
+            12.37,
+            12.305,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            3.695,
+            12.37,
+            4.105,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-edge-1",
+      "from": [
+        2.7,
+        3.5,
+        10.3
+      ],
+      "to": [
+        6.9,
+        3.5,
+        13.9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.8,
+          3.5,
+          12.1
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-edge-2",
+      "from": [
+        0.965,
+        3.21,
+        11.315
+      ],
+      "to": [
+        1.375,
+        3.63,
+        11.725
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.965,
+            11.315,
+            1.375,
+            11.725
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            0.965,
+            4.275,
+            1.375,
+            4.685
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            14.625,
+            12.37,
+            15.035,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            0.965,
+            12.37,
+            1.375,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            11.315,
+            12.37,
+            11.725,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            4.275,
+            12.37,
+            4.685,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-edge-2",
+      "from": [
+        0.045,
+        3.5,
+        9.93
+      ],
+      "to": [
+        2.295,
+        3.5,
+        13.11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-edge-3",
+      "from": [
+        2.995,
+        3.21,
+        9.285
+      ],
+      "to": [
+        3.405,
+        3.63,
+        9.695
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.995,
+            9.285,
+            3.405,
+            9.695
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2.995,
+            6.305,
+            3.405,
+            6.715
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            12.595,
+            12.37,
+            13.005,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2.995,
+            12.37,
+            3.405,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9.285,
+            12.37,
+            9.695,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            6.305,
+            12.37,
+            6.715,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-edge-3",
+      "from": [
+        1.675,
+        3.5,
+        8.21
+      ],
+      "to": [
+        4.725,
+        3.5,
+        10.77
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.2,
+          3.5,
+          9.49
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-edge-4",
+      "from": [
+        3.515,
+        3.21,
+        8.375
+      ],
+      "to": [
+        3.925,
+        3.63,
+        8.785
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.515,
+            8.375,
+            3.925,
+            8.785
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            3.515,
+            7.215,
+            3.925,
+            7.625
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            12.075,
+            12.37,
+            12.485,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            3.515,
+            12.37,
+            3.925,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8.375,
+            12.37,
+            8.785,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            7.215,
+            12.37,
+            7.625,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-edge-4",
+      "from": [
+        1.97,
+        3.5,
+        6.98
+      ],
+      "to": [
+        5.47,
+        3.5,
+        10.18
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.72,
+          3.5,
+          8.58
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-edge-5",
+      "from": [
+        9.245,
+        3.21,
+        9.215
+      ],
+      "to": [
+        9.655,
+        3.63,
+        9.625
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9.245,
+            9.215,
+            9.655,
+            9.625
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9.245,
+            6.375,
+            9.655,
+            6.785
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            6.345,
+            12.37,
+            6.755,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9.245,
+            12.37,
+            9.655,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9.215,
+            12.37,
+            9.625,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            6.375,
+            12.37,
+            6.785,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-edge-5",
+      "from": [
+        8.1,
+        3.5,
+        7.85
+      ],
+      "to": [
+        10.8,
+        3.5,
+        10.99
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.45,
+          3.5,
+          9.42
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        1,
+        2.72,
+        6
+      ],
+      "to": [
+        2,
+        3.39,
+        7
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2,
+            10
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            14,
+            12.61,
+            15,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            1,
+            12.61,
+            2,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-0",
+      "from": [
+        1.695,
+        3.21,
+        6.575
+      ],
+      "to": [
+        2.105,
+        3.63,
+        6.985
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.695,
+            6.575,
+            2.105,
+            6.985
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            1.695,
+            9.015,
+            2.105,
+            9.425
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13.895,
+            12.37,
+            14.305,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            1.695,
+            12.37,
+            2.105,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            6.575,
+            12.37,
+            6.985,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            9.015,
+            12.37,
+            9.425,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-0",
+      "from": [
+        0.75,
+        3.5,
+        5.53
+      ],
+      "to": [
+        3.05,
+        3.5,
+        8.03
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        2,
+        2.72,
+        8
+      ],
+      "to": [
+        3,
+        3.39,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            8,
+            3,
+            9
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2,
+            7,
+            3,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2,
+            12.61,
+            3,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-1",
+      "from": [
+        2.535,
+        3.21,
+        8.495
+      ],
+      "to": [
+        2.945,
+        3.63,
+        8.905
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.535,
+            8.495,
+            2.945,
+            8.905
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2.535,
+            7.095,
+            2.945,
+            7.505
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13.055,
+            12.37,
+            13.465,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2.535,
+            12.37,
+            2.945,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8.495,
+            12.37,
+            8.905,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            7.095,
+            12.37,
+            7.505,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-1",
+      "from": [
+        1.39,
+        3.5,
+        7.45
+      ],
+      "to": [
+        4.09,
+        3.5,
+        9.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-2",
+      "from": [
+        1.695,
+        3.21,
+        9.895
+      ],
+      "to": [
+        2.105,
+        3.63,
+        10.305
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.695,
+            9.895,
+            2.105,
+            10.305
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            1.695,
+            5.695,
+            2.105,
+            6.105
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13.895,
+            12.37,
+            14.305,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            1.695,
+            12.37,
+            2.105,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            9.895,
+            12.37,
+            10.305,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            5.695,
+            12.37,
+            6.105,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-2",
+      "from": [
+        0.75,
+        3.5,
+        8.85
+      ],
+      "to": [
+        3.05,
+        3.5,
+        11.35
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        2,
+        2.72,
+        10
+      ],
+      "to": [
+        3,
+        3.39,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            10,
+            3,
+            11
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2,
+            5,
+            3,
+            6
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2,
+            12.61,
+            3,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10,
+            12.61,
+            11,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            5,
+            12.61,
+            6,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-3",
+      "from": [
+        2.535,
+        3.21,
+        10.495
+      ],
+      "to": [
+        2.945,
+        3.63,
+        10.905
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.535,
+            10.495,
+            2.945,
+            10.905
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            2.535,
+            5.095,
+            2.945,
+            5.505
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            13.055,
+            12.37,
+            13.465,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            2.535,
+            12.37,
+            2.945,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            10.495,
+            12.37,
+            10.905,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            5.095,
+            12.37,
+            5.505,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-3",
+      "from": [
+        1.39,
+        3.5,
+        9.45
+      ],
+      "to": [
+        4.09,
+        3.5,
+        11.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-4",
+      "from": [
+        5.145,
+        3.21,
+        12.895
+      ],
+      "to": [
+        5.555,
+        3.63,
+        13.305
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.145,
+            12.895,
+            5.555,
+            13.305
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            5.145,
+            2.695,
+            5.555,
+            3.105
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            10.445,
+            12.37,
+            10.855,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            5.145,
+            12.37,
+            5.555,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            12.895,
+            12.37,
+            13.305,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2.695,
+            12.37,
+            3.105,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-4",
+      "from": [
+        3.94,
+        3.5,
+        11.85
+      ],
+      "to": [
+        6.76,
+        3.5,
+        14.35
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-5",
+      "from": [
+        5.535,
+        3.21,
+        12.495
+      ],
+      "to": [
+        5.945,
+        3.63,
+        12.905
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.535,
+            12.495,
+            5.945,
+            12.905
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            5.535,
+            3.095,
+            5.945,
+            3.505
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            10.055,
+            12.37,
+            10.465,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            5.535,
+            12.37,
+            5.945,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            12.495,
+            12.37,
+            12.905,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            3.095,
+            12.37,
+            3.505,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-5",
+      "from": [
+        4.39,
+        3.5,
+        11.45
+      ],
+      "to": [
+        7.09,
+        3.5,
+        13.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "fringe-junction-fringe-at-weave-6",
+      "from": [
+        7.145,
+        3.21,
+        12.895
+      ],
+      "to": [
+        7.555,
+        3.63,
+        13.305
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.145,
+            12.895,
+            7.555,
+            13.305
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            7.145,
+            2.695,
+            7.555,
+            3.105
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            8.445,
+            12.37,
+            8.855,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            7.145,
+            12.37,
+            7.555,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            12.895,
+            12.37,
+            13.305,
+            12.79
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2.695,
+            12.37,
+            3.105,
+            12.79
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "fringe-at-weave-6",
+      "from": [
+        6.07,
+        3.5,
+        11.615
+      ],
+      "to": [
+        8.63,
+        3.5,
+        14.585
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "name": "floating-grass-0-proximal",
+      "from": [
+        5.82,
+        3.35,
+        9.25
+      ],
+      "to": [
+        8.44,
+        3.35,
+        11.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.13,
+          3.35,
+          9.25
+        ],
+        "axis": "x",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-0-taper",
+      "from": [
+        5.82,
+        4.383245,
+        11.744475
+      ],
+      "to": [
+        8.44,
+        4.383245,
+        14.344475
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "floating-grass-1-proximal",
+      "from": [
+        4.65,
+        3.35,
+        6.6
+      ],
+      "to": [
+        6.65,
+        3.35,
+        8.8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.65,
+          3.35,
+          7.7
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-1-taper",
+      "from": [
+        2.602241,
+        4.115367,
+        6.6
+      ],
+      "to": [
+        4.802241,
+        4.115367,
+        8.8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "floating-grass-2-proximal",
+      "from": [
+        3.35,
+        3.35,
+        8.32
+      ],
+      "to": [
+        5.45,
+        3.35,
+        9.82
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 180
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.4,
+          3.35,
+          9.82
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-2-taper",
+      "from": [
+        3.35,
+        3.924025,
+        6.234181
+      ],
+      "to": [
+        5.45,
+        3.924025,
+        8.434181
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        9,
+        2.72,
+        8
+      ],
+      "to": [
+        10,
+        3.39,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            8,
+            10,
+            9
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            9,
+            7,
+            10,
+            8
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            6,
+            12.61,
+            7,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            9,
+            12.61,
+            10,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            8,
+            12.61,
+            9,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            7,
+            12.61,
+            8,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "floating-grass-3-proximal",
+      "from": [
+        9.4,
+        3.35,
+        7.58
+      ],
+      "to": [
+        11.15,
+        3.35,
+        9.72
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.4,
+          3.35,
+          8.65
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-3-taper",
+      "from": [
+        11.016789,
+        4.019696,
+        7.58
+      ],
+      "to": [
+        13.216789,
+        4.019696,
+        9.72
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "floating-grass-4-proximal",
+      "from": [
+        6.3,
+        3.35,
+        9.48
+      ],
+      "to": [
+        8.3,
+        3.35,
+        11.36
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.3,
+          3.35,
+          10.42
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-4-taper",
+      "from": [
+        3.852241,
+        4.115367,
+        9.48
+      ],
+      "to": [
+        6.452241,
+        4.115367,
+        11.36
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "floating-grass-5-proximal",
+      "from": [
+        2.65,
+        3.35,
+        9.7
+      ],
+      "to": [
+        4.45,
+        3.35,
+        11.1
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 180
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.55,
+          3.35,
+          11.1
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-5-taper",
+      "from": [
+        2.65,
+        3.885757,
+        8.106569
+      ],
+      "to": [
+        4.45,
+        3.885757,
+        9.806569
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "rootless-algal-net",
+      "from": [
+        1,
+        2.72,
+        13
+      ],
+      "to": [
+        2,
+        3.39,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            13,
+            2,
+            14
+          ],
+          "texture": "#thread"
+        },
+        "down": {
+          "uv": [
+            1,
+            2,
+            2,
+            3
+          ],
+          "texture": "#thread"
+        },
+        "north": {
+          "uv": [
+            14,
+            12.61,
+            15,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "south": {
+          "uv": [
+            1,
+            12.61,
+            2,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "west": {
+          "uv": [
+            13,
+            12.61,
+            14,
+            13.28
+          ],
+          "texture": "#thread"
+        },
+        "east": {
+          "uv": [
+            2,
+            12.61,
+            3,
+            13.28
+          ],
+          "texture": "#thread"
+        }
+      }
+    },
+    {
+      "name": "floating-grass-6-proximal",
+      "from": [
+        1.81,
+        3.35,
+        12.12
+      ],
+      "to": [
+        3.09,
+        3.35,
+        14.22
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        }
+      },
+      "rotation": {
+        "origin": [
+          1.8100000000000005,
+          3.35,
+          13.17
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "floating-grass-6-taper",
+      "from": [
+        2.992566,
+        3.839835,
+        12.12
+      ],
+      "to": [
+        4.372566,
+        3.839835,
+        14.22
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#grass",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

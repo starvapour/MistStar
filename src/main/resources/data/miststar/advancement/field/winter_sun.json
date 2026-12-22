@@ -1,0 +1,37 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "chest": {
+              "items": "miststar:sunback_winter_cloak"
+            }
+          },
+          "location": {
+            "block": {
+              "blocks": "minecraft:powder_snow"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sunback_winter_cloak"
+    },
+    "title": {
+      "translate": "advancement.miststar.winter_sun"
+    },
+    "description": {
+      "translate": "advancement.miststar.winter_sun.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

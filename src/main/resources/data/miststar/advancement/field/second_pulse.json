@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:pulse_beast_spine"
+    },
+    "title": {
+      "translate": "advancement.miststar.second_pulse"
+    },
+    "description": {
+      "translate": "advancement.miststar.second_pulse.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/sandcastle_tree_summit"
+    },
+    "facing=west": {
+      "model": "miststar:block/sandcastle_tree_summit",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/sandcastle_tree_summit",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/sandcastle_tree_summit",
+      "y": 270
+    }
+  }
+}

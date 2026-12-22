@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ghostface_tree_living_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:ghostface_tree_living_boat",
+    "count": 1
+  },
+  "category": "misc",
+  "group": "boat"
+}

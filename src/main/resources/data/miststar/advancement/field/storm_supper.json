@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:bell_crown_drifter_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.storm_supper"
+    },
+    "description": {
+      "translate": "advancement.miststar.storm_supper.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

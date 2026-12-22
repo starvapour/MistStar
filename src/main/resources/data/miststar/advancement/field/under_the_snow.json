@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:snow_membrane_mucilage_sample"
+    },
+    "title": {
+      "translate": "advancement.miststar.under_the_snow"
+    },
+    "description": {
+      "translate": "advancement.miststar.under_the_snow.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ghost_mouse_glider"
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:thornfruit_jet_pack"
+    ]
+  }
+}

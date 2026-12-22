@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:highforest_shell_grove_chitin"
+    },
+    "title": {
+      "translate": "advancement.miststar.forest_above"
+    },
+    "description": {
+      "translate": "advancement.miststar.forest_above.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "miststar:block/cracklefruit"
+      }
+    },
+    {
+      "when": {
+        "hidden_bug": "true",
+        "hanging": "false"
+      },
+      "apply": {
+        "model": "miststar:block/mimic_feet"
+      }
+    },
+    {
+      "when": {
+        "hidden_bug": "false",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "miststar:block/cracklefruit_branch_study_stalk"
+      }
+    },
+    {
+      "when": {
+        "hidden_bug": "true",
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "miststar:block/mimic_clasp"
+      }
+    }
+  ]
+}

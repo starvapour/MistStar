@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:sea_tree"
+    },
+    "title": {
+      "translate": "advancement.miststar.sea"
+    },
+    "description": {
+      "translate": "advancement.miststar.sea.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:sea_tree"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "miststar:field/root"
+}

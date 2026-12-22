@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ridgeback_fish_raw"
+    },
+    "title": {
+      "translate": "advancement.miststar.lucky_seas"
+    },
+    "description": {
+      "translate": "advancement.miststar.lucky_seas.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

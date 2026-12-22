@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:roundback_lure_insect_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.familiar_scent"
+    },
+    "description": {
+      "translate": "advancement.miststar.familiar_scent.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

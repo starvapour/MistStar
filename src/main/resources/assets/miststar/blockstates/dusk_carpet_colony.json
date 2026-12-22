@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "mat=0": {
+      "model": "miststar:block/dusk_carpet_colony_patch"
+    },
+    "mat=1": {
+      "model": "miststar:block/dusk_carpet_colony_ridge"
+    },
+    "mat=2": {
+      "model": "miststar:block/dusk_carpet_colony_faded"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:stripe_log",
+              "miststar:stripe_wood",
+              "miststar:stripe_stripped_log",
+              "miststar:stripe_stripped_wood",
+              "miststar:stripe_planks",
+              "miststar:stripe_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:stripe_stairs",
+      "miststar:stripe_slab",
+      "miststar:stripe_fence",
+      "miststar:stripe_fence_gate",
+      "miststar:stripe_button",
+      "miststar:stripe_pressure_plate",
+      "miststar:stripe_door",
+      "miststar:stripe_trapdoor",
+      "miststar:stripe_sign",
+      "miststar:stripe_hanging_sign",
+      "miststar:stripe_boat",
+      "miststar:stripe_chest_boat",
+      "miststar:stripe_wood",
+      "miststar:stripe_stripped_wood",
+      "miststar:stripe_planks"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cracklefruit_spice"
+    },
+    "title": {
+      "translate": "advancement.miststar.hundred_pops"
+    },
+    "description": {
+      "translate": "advancement.miststar.hundred_pops.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

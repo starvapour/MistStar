@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "tag": "miststar:dye_smelt_black"
+  },
+  "experience": 0.1,
+  "cookingtime": 200,
+  "result": {
+    "id": "minecraft:black_dye"
+  }
+}

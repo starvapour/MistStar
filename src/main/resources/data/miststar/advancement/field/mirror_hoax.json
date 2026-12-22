@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stellar_echo_mote_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.mirror_hoax"
+    },
+    "description": {
+      "translate": "advancement.miststar.mirror_hoax.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

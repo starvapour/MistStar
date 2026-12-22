@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "side": "miststar:block/ghostface_tree_living_planks",
+    "top": "miststar:block/ghostface_tree_living_planks",
+    "bottom": "miststar:block/ghostface_tree_living_planks"
+  }
+}

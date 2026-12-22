@@ -1,0 +1,213 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "sea": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:sea_hanging_sign"
+      }
+    },
+    "stripe": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stripe_hanging_sign"
+      }
+    },
+    "cracklefruit_bearing_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:cracklefruit_bearing_tree_hanging_sign"
+      }
+    },
+    "glass_thread_host": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:glass_thread_host_hanging_sign"
+      }
+    },
+    "chimepipe_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:chimepipe_tree_hanging_sign"
+      }
+    },
+    "clearspace_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:clearspace_tree_hanging_sign"
+      }
+    },
+    "common_moonprayer_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:common_moonprayer_tree_hanging_sign"
+      }
+    },
+    "dawn_mist_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:dawn_mist_tree_hanging_sign"
+      }
+    },
+    "dream_pollen_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:dream_pollen_tree_hanging_sign"
+      }
+    },
+    "glimmerstripe_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:glimmerstripe_tree_hanging_sign"
+      }
+    },
+    "hostwood_host_canopy_pair": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:hostwood_host_canopy_pair_hanging_sign"
+      }
+    },
+    "inverted_root_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:inverted_root_tree_hanging_sign"
+      }
+    },
+    "ironbark_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ironbark_tree_hanging_sign"
+      }
+    },
+    "longlight_tree_living": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:longlight_tree_living_hanging_sign"
+      }
+    },
+    "moonprayer_ancestor": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:moonprayer_ancestor_hanging_sign"
+      }
+    },
+    "needlewood_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:needlewood_tree_hanging_sign"
+      }
+    },
+    "rain_canopy_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:rain_canopy_tree_hanging_sign"
+      }
+    },
+    "sandcastle_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:sandcastle_tree_hanging_sign"
+      }
+    },
+    "starphantom_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:starphantom_tree_hanging_sign"
+      }
+    },
+    "thawgrove_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:thawgrove_tree_hanging_sign"
+      }
+    },
+    "sea_salt_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:sea_salt_tree_hanging_sign"
+      }
+    },
+    "spire_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:spire_tree_hanging_sign"
+      }
+    },
+    "stasis_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stasis_tree_hanging_sign"
+      }
+    },
+    "ghostface_tree_living": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ghostface_tree_living_hanging_sign"
+      }
+    },
+    "vapor_cloud_fruit_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:vapor_cloud_fruit_tree_hanging_sign"
+      }
+    },
+    "firegod_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:firegod_tree_hanging_sign"
+      }
+    },
+    "thunderwood_tree_living": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:thunderwood_tree_living_hanging_sign"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sea",
+      "stripe",
+      "cracklefruit_bearing_tree",
+      "glass_thread_host",
+      "chimepipe_tree",
+      "clearspace_tree",
+      "common_moonprayer_tree",
+      "dawn_mist_tree",
+      "dream_pollen_tree",
+      "glimmerstripe_tree",
+      "hostwood_host_canopy_pair",
+      "inverted_root_tree",
+      "ironbark_tree",
+      "longlight_tree_living",
+      "moonprayer_ancestor",
+      "needlewood_tree",
+      "rain_canopy_tree",
+      "sandcastle_tree",
+      "starphantom_tree",
+      "thawgrove_tree",
+      "sea_salt_tree",
+      "spire_tree",
+      "stasis_tree",
+      "ghostface_tree_living",
+      "vapor_cloud_fruit_tree",
+      "firegod_tree",
+      "thunderwood_tree_living"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:sea_hanging_sign"
+    },
+    "title": {
+      "translate": "advancement.miststar.hanging_work"
+    },
+    "description": {
+      "translate": "advancement.miststar.hanging_work.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

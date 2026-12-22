@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dawn_mist_tree_dew"
+    },
+    "title": {
+      "translate": "advancement.miststar.first_dew"
+    },
+    "description": {
+      "translate": "advancement.miststar.first_dew.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

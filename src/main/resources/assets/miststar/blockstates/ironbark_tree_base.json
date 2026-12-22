@@ -1,0 +1,392 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_base",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "south",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "west",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "north",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "east",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "south",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "west",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "north",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "east",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "west",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "north",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "east",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "south",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_west",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "west",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "north",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "east",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "south",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_west",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "north",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "east",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "south",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "west",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "north",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "east",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "south",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "west",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "east",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "south",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_east",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "west",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "north",
+        "seal": "1"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_1_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cut": "east",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cut": "south",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_east",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cut": "west",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cut": "north",
+        "seal": "2"
+      },
+      "apply": {
+        "model": "miststar:block/ironbark_tree_seal_2_east",
+        "y": 180
+      }
+    }
+  ]
+}

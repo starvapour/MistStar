@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:dish_bloom_disc"
+    },
+    {
+      "tag": "miststar:bindings"
+    },
+    {
+      "item": "minecraft:cobblestone"
+    }
+  ],
+  "result": {
+    "id": "miststar:petal_post",
+    "count": 2
+  }
+}

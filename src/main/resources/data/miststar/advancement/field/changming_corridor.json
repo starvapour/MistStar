@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:pulsing_nerve"
+    },
+    "title": {
+      "translate": "advancement.miststar.changming_corridor"
+    },
+    "description": {
+      "translate": "advancement.miststar.changming_corridor.desc"
+    },
+    "hidden": false,
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

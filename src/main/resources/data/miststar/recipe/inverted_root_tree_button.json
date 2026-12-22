@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:inverted_root_tree_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:inverted_root_tree_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

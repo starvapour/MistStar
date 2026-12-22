@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/dried_ribbonweed_block",
+    "end": "miststar:block/dried_ribbonweed_block_top"
+  }
+}

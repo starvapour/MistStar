@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:snowdisc_quadruped_raw_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:snowdisc_quadruped_cooked_meat",
+      "miststar:snowdisc_quadruped_cooked_meat_from_smoking",
+      "miststar:snowdisc_quadruped_cooked_meat_from_campfire_cooking"
+    ]
+  }
+}

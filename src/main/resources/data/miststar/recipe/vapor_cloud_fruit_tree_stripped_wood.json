@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:vapor_cloud_fruit_tree_stripped_log"
+    }
+  },
+  "result": {
+    "id": "miststar:vapor_cloud_fruit_tree_stripped_wood",
+    "count": 3
+  },
+  "category": "building",
+  "group": "bark"
+}

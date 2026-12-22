@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:neural_helix_tree_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.changming_defeated"
+    },
+    "description": {
+      "translate": "advancement.miststar.changming_defeated.desc"
+    },
+    "hidden": false,
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

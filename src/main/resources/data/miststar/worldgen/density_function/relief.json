@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:min",
+  "argument1": {
+    "type": "minecraft:mul",
+    "argument1": 0.125,
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": "miststar:height",
+      "argument2": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": -64,
+        "to_y": 320,
+        "from_value": 64,
+        "to_value": -320
+      }
+    }
+  },
+  "argument2": {
+    "type": "miststar:geography",
+    "axis": "karst",
+    "fields": [
+      "miststar:geo_0",
+      "miststar:geo_1",
+      "miststar:geo_2",
+      "miststar:geo_3",
+      "miststar:geo_4",
+      "miststar:geo_5",
+      "miststar:geo_6",
+      "miststar:geo_7"
+    ]
+  }
+}

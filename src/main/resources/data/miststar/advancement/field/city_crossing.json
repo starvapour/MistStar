@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:blue_coin"
+    },
+    "title": {
+      "translate": "advancement.miststar.city_crossing"
+    },
+    "description": {
+      "translate": "advancement.miststar.city_crossing.desc"
+    },
+    "hidden": false,
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:sea_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:sea_stairs",
+    "count": 4
+  },
+  "category": "building",
+  "group": "wooden_stairs"
+}

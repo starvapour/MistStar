@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:tram_vine_pappus"
+    },
+    "title": {
+      "translate": "advancement.miststar.span_rift"
+    },
+    "description": {
+      "translate": "advancement.miststar.span_rift.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

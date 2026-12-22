@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/dried_anchorgrass_block",
+    "end": "miststar:block/dried_anchorgrass_block_top"
+  }
+}

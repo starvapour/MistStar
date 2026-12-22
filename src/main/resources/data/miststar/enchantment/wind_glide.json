@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.miststar.wind_glide"
+  },
+  "supported_items": "#miststar:enchantable/gliding",
+  "weight": 4,
+  "max_level": 3,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "chest",
+    "feet"
+  ],
+  "effects": {}
+}

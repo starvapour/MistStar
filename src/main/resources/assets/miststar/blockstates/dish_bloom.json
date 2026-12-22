@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "dim=true": {
+      "model": "miststar:block/dish_bloom_dim"
+    },
+    "dim=false": {
+      "model": "miststar:block/dish_bloom"
+    }
+  }
+}

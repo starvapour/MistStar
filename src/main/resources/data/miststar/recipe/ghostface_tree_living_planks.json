@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:ghostface_tree_living_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:ghostface_tree_living_planks",
+    "count": 4
+  }
+}

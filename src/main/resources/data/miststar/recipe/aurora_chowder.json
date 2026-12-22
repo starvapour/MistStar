@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:leaper_chowder"
+    },
+    {
+      "item": "miststar:aurora_fish_specimen"
+    }
+  ],
+  "result": {
+    "id": "miststar:leaper_chowder",
+    "components": {
+      "minecraft:item_name": "{\"translate\":\"item.miststar.aurora_chowder\"}",
+      "minecraft:custom_data": {
+        "MiststarAurora": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:flamefish_bucket"
+    },
+    "title": {
+      "translate": "advancement.miststar.school"
+    },
+    "description": {
+      "translate": "advancement.miststar.school.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:flamefish_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "miststar:field/sea"
+}

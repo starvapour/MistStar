@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:darkeye_vault_runner_observation"
+    }
+  ],
+  "result": {
+    "id": "minecraft:glowstone_dust",
+    "count": 1
+  }
+}

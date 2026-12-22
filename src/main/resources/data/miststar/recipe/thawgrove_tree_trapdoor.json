@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:thawgrove_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:thawgrove_tree_trapdoor",
+    "count": 2
+  },
+  "category": "redstone",
+  "group": "wooden_trapdoor"
+}

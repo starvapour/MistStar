@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C",
+    "S"
+  ],
+  "key": {
+    "C": [
+      {
+        "item": "miststar:footmaw_drake_venom_sac"
+      },
+      {
+        "item": "miststar:drumwing_toxic_wing"
+      },
+      {
+        "tag": "miststar:stinging_parts"
+      }
+    ],
+    "S": [
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "miststar:needlewood_tree_needle"
+      },
+      {
+        "item": "miststar:bonecracker_bird_pecked_bone"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:venom_dart",
+    "count": 8
+  }
+}

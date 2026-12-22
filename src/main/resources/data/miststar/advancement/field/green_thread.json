@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:prism_beetle_crystal"
+    },
+    "title": {
+      "translate": "advancement.miststar.green_thread"
+    },
+    "description": {
+      "translate": "advancement.miststar.green_thread.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

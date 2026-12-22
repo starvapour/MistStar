@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:firegod_tree_boat"
+    },
+    {
+      "item": "minecraft:chest"
+    }
+  ],
+  "result": {
+    "id": "miststar:firegod_tree_chest_boat"
+  },
+  "category": "misc",
+  "group": "chest_boat"
+}

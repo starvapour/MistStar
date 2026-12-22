@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"conditions":[{"condition":"minecraft:survives_explosion"},{"condition":"minecraft:block_state_property","block":"miststar:green_vine_fruit","properties":{"age":"2"}}],"entries":[{"type":"minecraft:item","name":"miststar:vinefruit_whole"}]}]}

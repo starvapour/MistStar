@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "panel=0": {
+      "model": "miststar:block/glass_thread_canopy_fan00"
+    },
+    "panel=1": {
+      "model": "miststar:block/glass_thread_canopy_fan10"
+    },
+    "panel=2": {
+      "model": "miststar:block/glass_thread_canopy_fan20"
+    },
+    "panel=3": {
+      "model": "miststar:block/glass_thread_canopy_fan30"
+    },
+    "panel=4": {
+      "model": "miststar:block/glass_thread_canopy_fan40"
+    },
+    "panel=5": {
+      "model": "miststar:block/glass_thread_canopy_veil00"
+    },
+    "panel=6": {
+      "model": "miststar:block/glass_thread_canopy_veil01"
+    },
+    "panel=7": {
+      "model": "miststar:block/glass_thread_canopy_veil10"
+    },
+    "panel=8": {
+      "model": "miststar:block/glass_thread_canopy_veil11"
+    },
+    "panel=9": {
+      "model": "miststar:block/glass_thread_canopy_veil20"
+    },
+    "panel=10": {
+      "model": "miststar:block/glass_thread_canopy_veil21"
+    },
+    "panel=11": {
+      "model": "miststar:block/glass_thread_canopy_veil30"
+    },
+    "panel=12": {
+      "model": "miststar:block/glass_thread_canopy_veil31"
+    },
+    "panel=13": {
+      "model": "miststar:block/glass_thread_canopy_veil40"
+    },
+    "panel=14": {
+      "model": "miststar:block/glass_thread_canopy_veil41"
+    }
+  }
+}

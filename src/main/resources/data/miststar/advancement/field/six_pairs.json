@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:millennium_bi_sea_silk"
+    },
+    "title": {
+      "translate": "advancement.miststar.six_pairs"
+    },
+    "description": {
+      "translate": "advancement.miststar.six_pairs.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ember_roller_scute"
+    },
+    "title": {
+      "translate": "advancement.miststar.watch_roller"
+    },
+    "description": {
+      "translate": "advancement.miststar.watch_roller.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

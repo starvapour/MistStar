@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:snowdisc_quadruped_disc_bone"
+    },
+    "title": {
+      "translate": "advancement.miststar.local_market"
+    },
+    "description": {
+      "translate": "advancement.miststar.local_market.desc"
+    },
+    "hidden": false,
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

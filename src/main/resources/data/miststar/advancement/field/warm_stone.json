@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:living_cavern_spire_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.warm_stone"
+    },
+    "description": {
+      "translate": "advancement.miststar.warm_stone.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

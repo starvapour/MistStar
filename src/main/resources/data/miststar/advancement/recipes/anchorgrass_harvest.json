@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:anchorgrass_harvest"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:anchorgrass_paper",
+      "miststar:braided_stems",
+      "miststar:dry_anchorgrass",
+      "miststar:dry_anchorgrass_from_campfire_cooking",
+      "miststar:dry_anchorgrass_from_smoking",
+      "miststar:sea_sapling"
+    ]
+  }
+}

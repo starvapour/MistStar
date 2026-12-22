@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:stasis_tree_log",
+              "miststar:stasis_tree_wood",
+              "miststar:stasis_tree_stripped_log",
+              "miststar:stasis_tree_stripped_wood",
+              "miststar:stasis_tree_planks",
+              "miststar:stasis_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:stasis_tree_stairs",
+      "miststar:stasis_tree_slab",
+      "miststar:stasis_tree_fence",
+      "miststar:stasis_tree_fence_gate",
+      "miststar:stasis_tree_button",
+      "miststar:stasis_tree_pressure_plate",
+      "miststar:stasis_tree_door",
+      "miststar:stasis_tree_trapdoor",
+      "miststar:stasis_tree_sign",
+      "miststar:stasis_tree_hanging_sign",
+      "miststar:stasis_tree_boat",
+      "miststar:stasis_tree_chest_boat",
+      "miststar:stasis_tree_wood",
+      "miststar:stasis_tree_stripped_wood",
+      "miststar:stasis_tree_planks"
+    ]
+  }
+}

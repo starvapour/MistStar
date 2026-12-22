@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "attached=false,facing=east,part=0": {
+      "model": "miststar:block/stormlink_vine_span_0",
+      "y": 0
+    },
+    "attached=false,facing=south,part=0": {
+      "model": "miststar:block/stormlink_vine_span_0",
+      "y": 90
+    },
+    "attached=false,facing=west,part=0": {
+      "model": "miststar:block/stormlink_vine_span_0",
+      "y": 180
+    },
+    "attached=false,facing=north,part=0": {
+      "model": "miststar:block/stormlink_vine_span_0",
+      "y": 270
+    },
+    "attached=false,facing=east,part=1": {
+      "model": "miststar:block/stormlink_vine_span_1",
+      "y": 0
+    },
+    "attached=false,facing=south,part=1": {
+      "model": "miststar:block/stormlink_vine_span_1",
+      "y": 90
+    },
+    "attached=false,facing=west,part=1": {
+      "model": "miststar:block/stormlink_vine_span_1",
+      "y": 180
+    },
+    "attached=false,facing=north,part=1": {
+      "model": "miststar:block/stormlink_vine_span_1",
+      "y": 270
+    },
+    "attached=false,facing=east,part=2": {
+      "model": "miststar:block/stormlink_vine_span_2",
+      "y": 0
+    },
+    "attached=false,facing=south,part=2": {
+      "model": "miststar:block/stormlink_vine_span_2",
+      "y": 90
+    },
+    "attached=false,facing=west,part=2": {
+      "model": "miststar:block/stormlink_vine_span_2",
+      "y": 180
+    },
+    "attached=false,facing=north,part=2": {
+      "model": "miststar:block/stormlink_vine_span_2",
+      "y": 270
+    },
+    "attached=true,facing=east,part=0": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_0",
+      "y": 0
+    },
+    "attached=true,facing=south,part=0": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_0",
+      "y": 90
+    },
+    "attached=true,facing=west,part=0": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_0",
+      "y": 180
+    },
+    "attached=true,facing=north,part=0": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_0",
+      "y": 270
+    },
+    "attached=true,facing=east,part=1": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_1",
+      "y": 0
+    },
+    "attached=true,facing=south,part=1": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_1",
+      "y": 90
+    },
+    "attached=true,facing=west,part=1": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_1",
+      "y": 180
+    },
+    "attached=true,facing=north,part=1": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_1",
+      "y": 270
+    },
+    "attached=true,facing=east,part=2": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_2",
+      "y": 0
+    },
+    "attached=true,facing=south,part=2": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_2",
+      "y": 90
+    },
+    "attached=true,facing=west,part=2": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_2",
+      "y": 180
+    },
+    "attached=true,facing=north,part=2": {
+      "model": "miststar:block/stormlink_thunderwood_grove_span_2",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "miststar:block/cracklefruit_branch_study_log_x"
+    },
+    "axis=y": {
+      "model": "miststar:block/cracklefruit_branch_study_log_y"
+    },
+    "axis=z": {
+      "model": "miststar:block/cracklefruit_branch_study_log_z"
+    }
+  }
+}

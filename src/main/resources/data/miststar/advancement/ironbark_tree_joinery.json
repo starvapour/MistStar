@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:ironbark_tree_log",
+              "miststar:ironbark_tree_wood",
+              "miststar:ironbark_tree_stripped_log",
+              "miststar:ironbark_tree_stripped_wood",
+              "miststar:ironbark_tree_planks",
+              "miststar:ironbark_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ironbark_tree_stairs",
+      "miststar:ironbark_tree_slab",
+      "miststar:ironbark_tree_fence",
+      "miststar:ironbark_tree_fence_gate",
+      "miststar:ironbark_tree_button",
+      "miststar:ironbark_tree_pressure_plate",
+      "miststar:ironbark_tree_door",
+      "miststar:ironbark_tree_trapdoor",
+      "miststar:ironbark_tree_sign",
+      "miststar:ironbark_tree_hanging_sign",
+      "miststar:ironbark_tree_boat",
+      "miststar:ironbark_tree_chest_boat",
+      "miststar:ironbark_tree_wood",
+      "miststar:ironbark_tree_stripped_wood",
+      "miststar:ironbark_tree_planks"
+    ]
+  }
+}

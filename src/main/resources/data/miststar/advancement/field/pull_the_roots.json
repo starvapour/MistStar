@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dune_hookvine_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.pull_the_roots"
+    },
+    "description": {
+      "translate": "advancement.miststar.pull_the_roots.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

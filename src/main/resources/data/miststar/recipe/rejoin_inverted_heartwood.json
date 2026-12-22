@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    }
+  ],
+  "result": {
+    "id": "miststar:inverted_root_tree_heartwood",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:flicker_mist_egg"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.first_spark"
+    },
+    "description": {
+      "translate": "advancement.miststar.first_spark.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

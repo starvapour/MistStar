@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:magnet_melt_folk_pulse"
+    },
+    "title": {
+      "translate": "advancement.miststar.a_slower_second"
+    },
+    "description": {
+      "translate": "advancement.miststar.a_slower_second.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

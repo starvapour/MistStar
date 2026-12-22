@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:giant_sphere_alga_specimen"
+    },
+    {
+      "item": "miststar:charged_mist"
+    }
+  ],
+  "result": {
+    "id": "minecraft:breeze_rod",
+    "count": 1
+  }
+}

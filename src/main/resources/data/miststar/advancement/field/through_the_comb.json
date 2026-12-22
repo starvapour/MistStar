@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cloud_weaver_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.through_the_comb"
+    },
+    "description": {
+      "translate": "advancement.miststar.through_the_comb.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

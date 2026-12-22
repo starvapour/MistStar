@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/white_ridge_hide_chestplate",
+    "layer1": "miststar:item/white_ridge_hide_chestplate_overlay",
+    "layer2": "minecraft:trims/items/chestplate_trim_quartz"
+  }
+}

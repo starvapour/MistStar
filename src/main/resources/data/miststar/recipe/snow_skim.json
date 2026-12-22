@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "WWW",
+    " M "
+  ],
+  "key": {
+    "A": {
+      "item": "miststar:dried_anchorgrass"
+    },
+    "W": {
+      "item": "miststar:thawgrove_tree_planks"
+    },
+    "M": {
+      "item": "miststar:snow_membrane_mucilage_sample"
+    }
+  },
+  "result": {
+    "id": "miststar:snow_skim",
+    "count": 1
+  }
+}

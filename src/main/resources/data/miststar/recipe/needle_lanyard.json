@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NS",
+    " C"
+  ],
+  "key": {
+    "N": {
+      "item": "miststar:needlewood_tree_needle"
+    },
+    "S": {
+      "item": "miststar:silkbind_spider_silk"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:needle_lanyard",
+    "count": 1
+  }
+}

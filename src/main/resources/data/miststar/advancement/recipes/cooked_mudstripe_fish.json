@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:raw_mudstripe_fish_sample"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_mudstripe_fish",
+      "miststar:cooked_mudstripe_fish_from_smoking",
+      "miststar:cooked_mudstripe_fish_from_campfire_cooking"
+    ]
+  }
+}

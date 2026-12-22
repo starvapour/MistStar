@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dream_pollen_tree_pollen"
+    },
+    "title": {
+      "translate": "advancement.miststar.island_dream"
+    },
+    "description": {
+      "translate": "advancement.miststar.island_dream.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

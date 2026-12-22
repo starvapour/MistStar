@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:strata_wing_drake_wing_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.catch_the_whistle"
+    },
+    "description": {
+      "translate": "advancement.miststar.catch_the_whistle.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:alga_gust"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:giant_sphere_alga_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.catch_current"
+    },
+    "description": {
+      "translate": "advancement.miststar.catch_current.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

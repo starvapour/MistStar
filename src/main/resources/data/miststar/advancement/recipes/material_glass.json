@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:glass"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:stasis_jar",
+      "miststar:iron_stasis_jar",
+      "miststar:gold_stasis_jar",
+      "miststar:netherite_stasis_jar",
+      "miststar:quartz_stasis_jar",
+      "miststar:emerald_stasis_jar",
+      "miststar:diamond_stasis_jar"
+    ]
+  }
+}

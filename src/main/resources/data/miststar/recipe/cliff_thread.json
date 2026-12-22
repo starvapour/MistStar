@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:cliff_shadow_tree_fiber_sample"
+    },
+    {
+      "item": "miststar:cliff_shadow_tree_fiber_sample"
+    }
+  ],
+  "result": {
+    "id": "minecraft:string",
+    "count": 1
+  }
+}

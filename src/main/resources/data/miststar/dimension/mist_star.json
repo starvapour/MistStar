@@ -1,0 +1,1110 @@
+{
+  "type": "miststar:mist_star",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "miststar:mist_star",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "miststar:polar_ice",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -1.0,
+              -0.62
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:tianzhu_mountain",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -1.0,
+              -0.62
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              -0.375
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:snow_grove",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.62,
+              -0.35
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:northern_plains",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              -0.1201
+            ],
+            "humidity": [
+              -1.0,
+              -0.1
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:northern_plains",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              -0.1201
+            ],
+            "humidity": [
+              -1.0,
+              -0.1
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:prairie",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.12,
+              0.3
+            ],
+            "humidity": [
+              -1.0,
+              -0.1
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:prairie",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.12,
+              0.3
+            ],
+            "humidity": [
+              -1.0,
+              -0.1
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:moonlight_forest",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              0.3
+            ],
+            "humidity": [
+              -0.1,
+              0.42
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:moonlight_forest",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              0.3
+            ],
+            "humidity": [
+              -0.1,
+              0.42
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:indigo_glade",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              0.3
+            ],
+            "humidity": [
+              0.42,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:indigo_glade",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              0.3
+            ],
+            "humidity": [
+              0.42,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:gulong_rainforest",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              1.0
+            ],
+            "humidity": [
+              0.22,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:gulong_rainforest",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              1.0
+            ],
+            "humidity": [
+              0.22,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:qiumo_desert",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              0.65
+            ],
+            "humidity": [
+              -1.0,
+              -0.45
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:qiumo_desert",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              0.65
+            ],
+            "humidity": [
+              -1.0,
+              -0.45
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:tianhuang_barrens",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              0.65
+            ],
+            "humidity": [
+              -0.45,
+              -0.05
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:tianhuang_barrens",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              0.65
+            ],
+            "humidity": [
+              -0.45,
+              -0.05
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:xundi_rift",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              0.65
+            ],
+            "humidity": [
+              -0.05,
+              0.22
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:xundi_rift",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.3,
+              0.65
+            ],
+            "humidity": [
+              -0.05,
+              0.22
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:dragon_volcano",
+          "parameters": {
+            "continentalness": [
+              -1.2,
+              1.06
+            ],
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              0.9401,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:core_wasteland",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.65,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.22
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:core_wasteland",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.65,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.22
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:star_isles",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              -0.11
+            ],
+            "temperature": [
+              -0.45,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.35,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:xiankong_mountain",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              -0.11
+            ],
+            "temperature": [
+              -0.45,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              -0.35
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:rainbow_shelf",
+          "parameters": {
+            "continentalness": [
+              -0.455,
+              -0.19
+            ],
+            "temperature": [
+              -0.45,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:abyss",
+          "parameters": {
+            "continentalness": [
+              -1.2,
+              -0.455
+            ],
+            "temperature": [
+              -0.45,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:polar_sea",
+          "parameters": {
+            "continentalness": [
+              -1.2,
+              -0.11
+            ],
+            "temperature": [
+              -1.0,
+              -0.45
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:tianming_valley",
+          "parameters": {
+            "continentalness": [
+              1.0601,
+              1.2
+            ],
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:wailing_gorge",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.65,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.22
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -0.05,
+              0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:river",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              -0.35,
+              0.6499
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -0.05,
+              0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:river",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.06
+            ],
+            "temperature": [
+              0.65,
+              1.0
+            ],
+            "humidity": [
+              0.2201,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              0.94
+            ],
+            "weirdness": [
+              -0.05,
+              0.05
+            ],
+            "depth": [
+              -0.79,
+              0.19
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:deep_caverns",
+          "parameters": {
+            "continentalness": [
+              -1.2,
+              1.2
+            ],
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              0.2,
+              1.0
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:cloud_vault",
+          "parameters": {
+            "continentalness": [
+              -1.2,
+              1.2
+            ],
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ],
+            "depth": [
+              -2.0,
+              -0.8
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:sacred_city",
+          "parameters": {
+            "temperature": 1.55,
+            "offset": 0,
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -2.0,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "miststar:qiyue_ancestral_land",
+          "parameters": {
+            "temperature": 1.69,
+            "offset": 0,
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -2.0,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "miststar:underground_great_wall",
+          "parameters": {
+            "temperature": 1.83,
+            "offset": 0,
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -2.0,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "miststar:xun_city",
+          "parameters": {
+            "temperature": 1.97,
+            "offset": 0,
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -2.0,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              2.0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

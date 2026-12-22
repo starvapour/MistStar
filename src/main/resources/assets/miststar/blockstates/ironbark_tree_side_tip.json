@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/ironbark_tree_side_tip"
+    },
+    "facing=west": {
+      "model": "miststar:block/ironbark_tree_side_tip",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/ironbark_tree_side_tip",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/ironbark_tree_side_tip",
+      "y": 270
+    }
+  }
+}

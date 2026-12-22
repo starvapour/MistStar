@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:whitestone_clam_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_whitestone_clam",
+      "miststar:cooked_whitestone_clam_from_smoking",
+      "miststar:cooked_whitestone_clam_from_campfire_cooking"
+    ]
+  }
+}

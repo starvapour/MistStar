@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:neural_helix_tree_observation"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true,
+    "title": {
+      "translate": "advancement.miststar.beneath_the_vault"
+    },
+    "description": {
+      "translate": "advancement.miststar.beneath_the_vault.desc"
+    }
+  }
+}

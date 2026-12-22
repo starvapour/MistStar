@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:xihai_gill_rebreather"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.cross_sea_bargain"
+    },
+    "description": {
+      "translate": "advancement.miststar.cross_sea_bargain.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:flowing_crystal_reclaimed_shell"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:flowing_crystal_sword",
+      "miststar:flowing_crystal_pickaxe",
+      "miststar:flowing_crystal_axe",
+      "miststar:flowing_crystal_shovel",
+      "miststar:flowing_crystal_hoe",
+      "miststar:flowing_crystal_helmet",
+      "miststar:flowing_crystal_chestplate",
+      "miststar:flowing_crystal_leggings",
+      "miststar:flowing_crystal_boots"
+    ]
+  }
+}

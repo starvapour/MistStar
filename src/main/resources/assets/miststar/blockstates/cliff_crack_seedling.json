@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "miststar:block/cliff_crack_seedling"
+    },
+    "facing=south": {
+      "model": "miststar:block/cliff_crack_seedling",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "miststar:block/cliff_crack_seedling",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "miststar:block/cliff_crack_seedling",
+      "y": 270
+    }
+  }
+}

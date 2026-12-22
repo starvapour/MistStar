@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:fractal_veil_dust_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.one_in_many"
+    },
+    "description": {
+      "translate": "advancement.miststar.one_in_many.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

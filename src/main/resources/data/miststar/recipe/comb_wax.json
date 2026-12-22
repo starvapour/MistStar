@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:eclipse_bee_hive_fragment"
+    },
+    {
+      "item": "miststar:eclipse_bee_hive_fragment"
+    }
+  ],
+  "result": {
+    "id": "minecraft:honeycomb",
+    "count": 1
+  }
+}

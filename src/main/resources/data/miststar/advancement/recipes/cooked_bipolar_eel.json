@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:bipolar_eel_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_bipolar_eel",
+      "miststar:cooked_bipolar_eel_from_smoking",
+      "miststar:cooked_bipolar_eel_from_campfire_cooking"
+    ]
+  }
+}

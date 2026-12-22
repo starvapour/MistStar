@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:inverted_root_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:inverted_root_tree_stairs",
+    "count": 4
+  },
+  "category": "building",
+  "group": "wooden_stairs"
+}

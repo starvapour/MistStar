@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "mottle=0": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_needles_0"
+    },
+    "mottle=1": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_needles_1"
+    },
+    "mottle=2": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_needles_2"
+    },
+    "mottle=3": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_needles_3"
+    }
+  }
+}

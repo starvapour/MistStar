@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:hollow_gourd_sap"
+    },
+    "title": {
+      "translate": "advancement.miststar.paper_wings"
+    },
+    "description": {
+      "translate": "advancement.miststar.paper_wings.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "subtab_key": "atlas.miststar.subtab4",
+  "races_key": "atlas.miststar.races",
+  "subtab_zh": "文明",
+  "subtab_en": "Civilization",
+  "branches": [
+    {
+      "id": "race_xihai",
+      "avatar": "textures/gui/npc_avatar/race_xihai.png",
+      "children": [
+        {
+          "id": "xihai_wanderer",
+          "avatar": "textures/gui/npc_avatar/xihai_wanderer.png"
+        },
+        {
+          "id": "xihai_mechanic",
+          "avatar": "textures/gui/npc_avatar/xihai_mechanic.png"
+        },
+        {
+          "id": "xihai_convoy",
+          "avatar": "textures/gui/npc_avatar/xihai_convoy.png"
+        },
+        {
+          "id": "xihai_attendant",
+          "avatar": "textures/gui/npc_avatar/xihai_attendant.png"
+        },
+        {
+          "id": "xihai_child",
+          "avatar": "textures/gui/npc_avatar/xihai_child.png"
+        }
+      ]
+    },
+    {
+      "id": "race_qiyue",
+      "avatar": "textures/gui/npc_avatar/race_qiyue.png",
+      "children": [
+        {
+          "id": "qiyue_priest",
+          "avatar": "textures/gui/npc_avatar/qiyue_priest.png"
+        },
+        {
+          "id": "qiyue_forager",
+          "avatar": "textures/gui/npc_avatar/qiyue_forager.png"
+        },
+        {
+          "id": "qiyue_scout",
+          "avatar": "textures/gui/npc_avatar/qiyue_scout.png"
+        },
+        {
+          "id": "qiyue_sentinel",
+          "avatar": "textures/gui/npc_avatar/qiyue_sentinel.png"
+        },
+        {
+          "id": "qiyue_apprentice",
+          "avatar": "textures/gui/npc_avatar/qiyue_apprentice.png"
+        }
+      ]
+    },
+    {
+      "id": "race_xinyu",
+      "avatar": "textures/gui/npc_avatar/race_xinyu.png",
+      "children": [
+        {
+          "id": "xinyu_resident",
+          "avatar": "textures/gui/npc_avatar/xinyu_resident.png"
+        },
+        {
+          "id": "xinyu_field",
+          "avatar": "textures/gui/npc_avatar/xinyu_field.png"
+        },
+        {
+          "id": "xinyu_host",
+          "avatar": "textures/gui/npc_avatar/xinyu_host.png"
+        },
+        {
+          "id": "xinyu_voyager",
+          "avatar": "textures/gui/npc_avatar/xinyu_voyager.png"
+        },
+        {
+          "id": "xinyu_child",
+          "avatar": "textures/gui/npc_avatar/xinyu_child.png"
+        }
+      ]
+    },
+    {
+      "id": "race_hengguang",
+      "avatar": "textures/gui/npc_avatar/race_hengguang.png",
+      "children": [
+        {
+          "id": "hengguang_traveler",
+          "avatar": "textures/gui/npc_avatar/hengguang_traveler.png"
+        },
+        {
+          "id": "hengguang_physician",
+          "avatar": "textures/gui/npc_avatar/hengguang_physician.png"
+        },
+        {
+          "id": "hengguang_guide",
+          "avatar": "textures/gui/npc_avatar/hengguang_guide.png"
+        },
+        {
+          "id": "hengguang_child",
+          "avatar": "textures/gui/npc_avatar/hengguang_child.png"
+        }
+      ]
+    }
+  ],
+  "related": {
+    "races": [
+      "race_xihai",
+      "race_qiyue",
+      "race_xinyu",
+      "race_hengguang"
+    ],
+    "race_xihai": [
+      "coins",
+      "grove",
+      "torch",
+      "marker",
+      "white_tower_coral"
+    ],
+    "race_qiyue": [
+      "coins",
+      "woods",
+      "common_moonprayer_tree",
+      "sunback",
+      "furball"
+    ],
+    "race_xinyu": [
+      "coins",
+      "xiankong_mountain",
+      "thunderwood_tree_living",
+      "eclipse_colony",
+      "furball"
+    ],
+    "race_hengguang": [
+      "coins",
+      "gulong_rainforest",
+      "indigo_glade",
+      "boat_lotus",
+      "rain_canopy"
+    ],
+    "xihai_wanderer": [
+      "race_xihai",
+      "grove",
+      "fish",
+      "white_tower_coral"
+    ],
+    "xihai_mechanic": [
+      "race_xihai",
+      "xihai_convoy",
+      "resin_grass",
+      "roost",
+      "living_timewheel"
+    ],
+    "xihai_convoy": [
+      "race_xihai",
+      "xihai_mechanic",
+      "luminous_colony",
+      "torch",
+      "marker"
+    ],
+    "xihai_attendant": [
+      "race_xihai",
+      "race_qiyue",
+      "woods",
+      "coins",
+      "record"
+    ],
+    "xihai_child": [
+      "race_xihai",
+      "xihai_wanderer",
+      "sacred_school"
+    ],
+    "qiyue_priest": [
+      "race_qiyue",
+      "common_moonprayer_tree",
+      "starplate_plant",
+      "coins"
+    ],
+    "qiyue_forager": [
+      "race_qiyue",
+      "qiyue_scout",
+      "bubblecap_mushroom_patch",
+      "heartbind_vine",
+      "adhesive_gourd"
+    ],
+    "qiyue_scout": [
+      "race_qiyue",
+      "qiyue_forager",
+      "ironbark_tree",
+      "furball"
+    ],
+    "qiyue_sentinel": [
+      "race_qiyue",
+      "snow_grove",
+      "sunback",
+      "snowdisc_quadruped",
+      "frostblood_insect"
+    ],
+    "qiyue_apprentice": [
+      "race_qiyue",
+      "xinyu_field",
+      "river",
+      "gilded_crown_turtle"
+    ],
+    "xinyu_resident": [
+      "race_xinyu",
+      "xiankong_mountain",
+      "thunderwood_tree_living",
+      "coins"
+    ],
+    "xinyu_field": [
+      "race_xinyu",
+      "qiyue_apprentice",
+      "river",
+      "flamefish_rift_fossil"
+    ],
+    "xinyu_host": [
+      "race_xinyu",
+      "furball",
+      "coins",
+      "prairie"
+    ],
+    "xinyu_voyager": [
+      "race_xinyu",
+      "star_isles",
+      "sea_salt_tree",
+      "eclipse_colony",
+      "forgewire_arcbamboo_raft"
+    ],
+    "xinyu_child": [
+      "race_xinyu",
+      "xinyu_resident",
+      "xun_lanes"
+    ],
+    "hengguang_traveler": [
+      "race_hengguang",
+      "hengguang_child",
+      "indigo_glade",
+      "cloud_bloom_flower",
+      "dish_bloom"
+    ],
+    "hengguang_physician": [
+      "race_hengguang",
+      "hengguang_child",
+      "gulong_rainforest",
+      "dawn_mist_tree",
+      "stasis_tree"
+    ],
+    "hengguang_guide": [
+      "race_hengguang",
+      "gulong_rainforest",
+      "boat_lotus",
+      "arcbamboo",
+      "rain_canopy"
+    ],
+    "hengguang_child": [
+      "race_hengguang",
+      "hengguang_traveler",
+      "hengguang_physician",
+      "cloud_bloom_flower"
+    ]
+  }
+}

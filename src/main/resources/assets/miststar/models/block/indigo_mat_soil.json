@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "miststar:block/indigo_mat_soil",
+    "side": "miststar:block/indigo_mat_side",
+    "bottom": "minecraft:block/dirt"
+  }
+}

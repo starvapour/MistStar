@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:spirit_tendril_butterfly_tendril"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:tendril_string",
+      "miststar:violet_light",
+      "miststar:smelt_dye_purple"
+    ]
+  }
+}

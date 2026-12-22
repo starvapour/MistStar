@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:coldflame_mistbird_feather"
+    },
+    "title": {
+      "translate": "advancement.miststar.changming_shared"
+    },
+    "description": {
+      "translate": "advancement.miststar.changming_shared.desc"
+    },
+    "hidden": false,
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

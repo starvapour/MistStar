@@ -1,0 +1,8 @@
+{
+  "comparator_output": 3,
+  "description": {
+    "translate": "jukebox_song.miststar.silicon_hymn"
+  },
+  "length_in_seconds": 204.76,
+  "sound_event": "miststar:music.silicon_hymn"
+}

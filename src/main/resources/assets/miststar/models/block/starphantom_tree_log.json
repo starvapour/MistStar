@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/starphantom_tree_bark",
+    "end": "miststar:block/starphantom_tree_endgrain"
+  }
+}

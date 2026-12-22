@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "miststar:dried_anchorgrass"
+    }
+  },
+  "result": {
+    "id": "miststar:dried_anchorgrass_block"
+  }
+}

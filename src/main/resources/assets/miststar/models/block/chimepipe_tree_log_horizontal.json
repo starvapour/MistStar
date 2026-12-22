@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "miststar:block/chimepipe_tree_log_top",
+    "side": "miststar:block/chimepipe_tree_log"
+  }
+}

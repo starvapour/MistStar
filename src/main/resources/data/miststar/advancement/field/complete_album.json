@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/fluff",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:figurine_furball"
+    },
+    "title": {
+      "translate": "advancement.miststar.complete_album"
+    },
+    "description": {
+      "translate": "advancement.miststar.complete_album.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

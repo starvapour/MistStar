@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:bladefin_pelagic_fish_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.overboard"
+    },
+    "description": {
+      "translate": "advancement.miststar.overboard.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

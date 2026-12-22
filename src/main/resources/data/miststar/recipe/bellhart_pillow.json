@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LWL",
+    " S "
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:bellhart_leather"
+    },
+    "W": {
+      "item": "minecraft:blue_wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "miststar:bellhart_pillow",
+    "count": 1
+  }
+}

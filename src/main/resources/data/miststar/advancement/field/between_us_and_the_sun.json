@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sky_light_filter_field_note"
+    },
+    "title": {
+      "translate": "advancement.miststar.between_us_and_the_sun"
+    },
+    "description": {
+      "translate": "advancement.miststar.between_us_and_the_sun.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

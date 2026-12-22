@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:gilded_cliff_bird_feather_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.golden_shade"
+    },
+    "description": {
+      "translate": "advancement.miststar.golden_shade.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/hostwood_host_canopy_pair_planks"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GEG",
+    "EHE",
+    "GEG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "E": {
+      "item": "minecraft:end_crystal"
+    },
+    "H": {
+      "item": "miststar:golden_confection"
+    }
+  },
+  "result": {
+    "id": "miststar:enchanted_confection",
+    "count": 1
+  }
+}

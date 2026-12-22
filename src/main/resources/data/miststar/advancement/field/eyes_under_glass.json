@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sky_cone_snail_shell"
+    },
+    "title": {
+      "translate": "advancement.miststar.eyes_under_glass"
+    },
+    "description": {
+      "translate": "advancement.miststar.eyes_under_glass.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

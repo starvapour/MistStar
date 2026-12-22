@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "LLL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:leaf_meal"
+    }
+  },
+  "result": {
+    "id": "miststar:leaf_bale",
+    "count": 1
+  }
+}

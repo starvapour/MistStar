@@ -1,0 +1,17 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:roost_hide_boots",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:roost_leather"
+    }
+  }
+}

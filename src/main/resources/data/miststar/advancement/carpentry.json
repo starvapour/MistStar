@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:sea_tree",
+              "miststar:sea_branch",
+              "miststar:sea_planks"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sea_planks",
+      "miststar:branch_planks",
+      "miststar:sea_sapling",
+      "miststar:sea_slab",
+      "miststar:sea_panel"
+    ]
+  }
+}

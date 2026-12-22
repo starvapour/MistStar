@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.miststar.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CocoonPlacement","DeckCollision","GrassFertilizer","StarPortal","ClosedGates","StarRespawn","CampGearDrop","MoonClimate","MoonPrecipitation","PolarSeaIce","SkyRay","SkyReach"],
+  "client": ["BossBars","SkyOverlay","CocoonFaces","CocoonPanorama","MenuPanorama","MenuMusicOptions"],
+  "injectors": {"defaultRequire": 1}
+}

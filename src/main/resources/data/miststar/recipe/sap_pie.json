@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "miststar:pie_fillings"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "tag": "miststar:baking_binders"
+    }
+  ],
+  "result": {
+    "id": "miststar:syrup_pie",
+    "count": 1
+  }
+}

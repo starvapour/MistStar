@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    },
+    {
+      "item": "miststar:inverted_root_tree_wood_sample"
+    }
+  ],
+  "result": {
+    "id": "miststar:inverted_root_tree_planks",
+    "count": 1
+  }
+}

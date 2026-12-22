@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=east,lit=true": {
+      "model": "miststar:block/starphantom_tree_side_frond_night",
+      "y": 0
+    },
+    "facing=east,lit=false": {
+      "model": "miststar:block/starphantom_tree_side_frond",
+      "y": 0
+    },
+    "facing=south,lit=true": {
+      "model": "miststar:block/starphantom_tree_side_frond_night",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "miststar:block/starphantom_tree_side_frond",
+      "y": 90
+    },
+    "facing=west,lit=true": {
+      "model": "miststar:block/starphantom_tree_side_frond_night",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "miststar:block/starphantom_tree_side_frond",
+      "y": 180
+    },
+    "facing=north,lit=true": {
+      "model": "miststar:block/starphantom_tree_side_frond_night",
+      "y": 270
+    },
+    "facing=north,lit=false": {
+      "model": "miststar:block/starphantom_tree_side_frond",
+      "y": 270
+    }
+  }
+}

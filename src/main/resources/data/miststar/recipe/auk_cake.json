@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "SXS",
+    "WWW"
+  ],
+  "key": {
+    "X": {
+      "item": "miststar:auk_egg"
+    },
+    "M": {
+      "item": "minecraft:milk_bucket"
+    },
+    "S": {
+      "item": "minecraft:sugar"
+    },
+    "W": {
+      "item": "miststar:leaf_meal"
+    }
+  },
+  "result": {
+    "id": "minecraft:cake",
+    "count": 1
+  }
+}

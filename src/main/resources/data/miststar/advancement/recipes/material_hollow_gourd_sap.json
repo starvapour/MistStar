@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:hollow_gourd_sap"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sap_ink",
+      "miststar:sap_sugar",
+      "miststar:sap_pie",
+      "miststar:nectar_cake"
+    ]
+  }
+}

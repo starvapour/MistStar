@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:roseband_kit_observation"
+    }
+  ],
+  "result": {
+    "id": "minecraft:string"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:astral_eyestalk_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.stars_in_scales"
+    },
+    "description": {
+      "translate": "advancement.miststar.stars_in_scales.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

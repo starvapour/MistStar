@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:flowing_crystal_fishing_rod"
+    },
+    "title": {
+      "translate": "advancement.miststar.cosmic_catch"
+    },
+    "description": {
+      "translate": "advancement.miststar.cosmic_catch.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

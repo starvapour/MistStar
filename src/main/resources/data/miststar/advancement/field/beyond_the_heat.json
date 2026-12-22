@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stellar_plasma_folk_codex"
+    },
+    "title": {
+      "translate": "advancement.miststar.beyond_the_heat"
+    },
+    "description": {
+      "translate": "advancement.miststar.beyond_the_heat.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

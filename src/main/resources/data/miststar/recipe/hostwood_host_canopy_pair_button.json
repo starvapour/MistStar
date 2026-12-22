@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:hostwood_host_canopy_pair_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

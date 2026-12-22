@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:dried_ribbonweed_block",
+    "miststar:dried_anchorgrass_block",
+    "miststar:dried_jawreed_block",
+    "miststar:common_moonprayer_tree_leaves",
+    "miststar:longlight_tree_living_leaves",
+    "miststar:moonprayer_ancestor_leaves",
+    "miststar:sandcastle_tree_leaves",
+    "miststar:sea_salt_tree_leaves",
+    "miststar:starphantom_tree_leaves",
+    "miststar:hostwood_host_canopy_pair_host_leaf",
+    "miststar:hostwood_host_canopy_pair_guest_leaf",
+    "miststar:vapor_cloud_fruit_tree_leaves",
+    "miststar:spire_tree_leaves",
+    "miststar:stasis_tree_leaves",
+    "miststar:ghostface_tree_living_leaves",
+    "miststar:firegod_tree_leaves",
+    "miststar:cracklefruit_bearing_tree_leaves",
+    "miststar:thunderwood_tree_living_leaves",
+    "miststar:thunderwood_mottled_standing_remains_needles",
+    "miststar:needlewood_tree_leaves",
+    "miststar:dawn_mist_tree_leaves",
+    "miststar:chimepipe_tree_leaves",
+    "miststar:dream_pollen_tree_white_leaves",
+    "miststar:dream_pollen_tree_gold_leaves"
+  ]
+}

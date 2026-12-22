@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:nectar_cake"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:rain_canopy_nectar"
+    },
+    "title": {
+      "translate": "advancement.miststar.sweet_table"
+    },
+    "description": {
+      "translate": "advancement.miststar.sweet_table.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

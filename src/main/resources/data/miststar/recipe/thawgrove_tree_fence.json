@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#x#",
+    "#x#"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:thawgrove_tree_planks"
+    },
+    "x": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:thawgrove_tree_fence",
+    "count": 3
+  },
+  "category": "misc",
+  "group": "wooden_fence"
+}

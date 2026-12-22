@@ -1,0 +1,192 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.7,
+  "downfall": 0.65,
+  "effects": {
+    "fog_color": 12049904,
+    "sky_color": 7518187,
+    "water_color": 2794168,
+    "water_fog_color": 404546,
+    "grass_color": 7912038,
+    "foliage_color": 6530642
+  },
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [
+      "miststar:lake_lava_underground",
+      "miststar:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:ore_emerald",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel",
+      "miststar:crust_basalt",
+      "miststar:crust_blackstone",
+      "miststar:deep_relic",
+      "miststar:scattered_relic"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "miststar:chimepipe_tree",
+      "miststar:dawn_mist_tree",
+      "miststar:jawreed",
+      "miststar:line_leaf_grass",
+      "miststar:dish_bloom",
+      "miststar:primordial_vine"
+    ],
+    [
+      "miststar:settlement"
+    ]
+  ],
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "miststar:goldscale_butterfly",
+        "weight": 1,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "miststar:twin_saw_serpent",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:fishing_beast",
+        "weight": 5,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "miststar:hong_turtle",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:whitestone_clam",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "miststar:cliff_bubble",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "miststar:cascade_bar_mouth",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:riffle_grappler",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:boat_lotus",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:gilded_crown_turtle",
+        "weight": 5,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "miststar:green_beacon_colony",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "miststar:leaper",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "miststar:baitfish",
+        "weight": 4,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "miststar:silver_bream",
+        "weight": 9,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "miststar:mudstripe_fish",
+        "weight": 5,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ],
+    "underground_water_creature": [
+      {
+        "type": "miststar:cave_scavenger_beetle",
+        "weight": 5,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ]
+  }
+}

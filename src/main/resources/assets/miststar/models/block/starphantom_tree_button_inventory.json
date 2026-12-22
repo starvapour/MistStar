@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_inventory",
+  "textures": {
+    "texture": "miststar:block/starphantom_tree_planks"
+  }
+}

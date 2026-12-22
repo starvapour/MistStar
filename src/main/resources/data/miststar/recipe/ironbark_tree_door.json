@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ironbark_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:ironbark_tree_door",
+    "count": 3
+  },
+  "category": "redstone",
+  "group": "wooden_door"
+}

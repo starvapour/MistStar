@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "miststar:block/moonprayer_ancestor_log"
+    },
+    "axis=x": {
+      "model": "miststar:block/moonprayer_ancestor_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "miststar:block/moonprayer_ancestor_log",
+      "x": 90
+    }
+  }
+}

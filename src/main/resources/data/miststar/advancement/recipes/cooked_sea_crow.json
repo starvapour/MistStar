@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:sea_crow_raw_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_sea_crow",
+      "miststar:cooked_sea_crow_from_smoking",
+      "miststar:cooked_sea_crow_from_campfire_cooking"
+    ]
+  }
+}

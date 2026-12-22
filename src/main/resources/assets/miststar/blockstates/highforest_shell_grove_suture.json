@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "new_shell=true,ripe=true": {
+      "model": "miststar:block/highforest_shell_grove_fresh"
+    },
+    "new_shell=true,ripe=false": {
+      "model": "miststar:block/highforest_shell_grove_fresh"
+    },
+    "new_shell=false,ripe=true": {
+      "model": "miststar:block/highforest_shell_grove_ripe"
+    },
+    "new_shell=false,ripe=false": {
+      "model": "miststar:block/highforest_shell_grove_suture"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ruststone_creature_shell_sample"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:dye_red",
+      "miststar:rust_iron",
+      "miststar:rust_iron_blasting",
+      "miststar:rust_sand"
+    ]
+  }
+}

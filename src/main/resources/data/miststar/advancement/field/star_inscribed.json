@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:star_enchanting_table"
+    },
+    "title": {
+      "translate": "advancement.miststar.star_inscribed"
+    },
+    "description": {
+      "translate": "advancement.miststar.star_inscribed.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "miststar:block/dawn_mist_tree_planks"
+  }
+}

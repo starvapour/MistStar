@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "miststar:quills"
+    },
+    {
+      "tag": "miststar:writing_inks"
+    }
+  ],
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "miststar:quills"
+    },
+    {
+      "tag": "miststar:resins"
+    },
+    {
+      "tag": "miststar:banner_flowers"
+    }
+  ],
+  "result": {
+    "id": "minecraft:flower_banner_pattern",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "miststar:block/sea_pressure_plate"
+    },
+    "powered=true": {
+      "model": "miststar:block/sea_pressure_plate_down"
+    }
+  }
+}

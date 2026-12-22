@@ -1,0 +1,747 @@
+{
+  "enabled": true,
+  "placementMultiplier": 1.0,
+  "quantityMultiplier": 1.0,
+  "discChance": 0.1,
+  "maxChests": 3,
+  "maxItems": 18,
+  "maxPerItem": 6,
+  "banned": [
+    "minecraft:bedrock",
+    "minecraft:command_block",
+    "minecraft:barrier",
+    "minecraft:dragon_egg",
+    "minecraft:elytra",
+    "minecraft:nether_star",
+    "miststar:debug_pda",
+    "miststar:myriad_of_beyond",
+    "miststar:purple_coin",
+    "miststar:red_coin",
+    "miststar:flowing_crystal_reclaimed_shell",
+    "miststar:canopy_pulse_wings",
+    "miststar:canopy_star_wings"
+  ],
+  "tiers": [
+    {
+      "minRolls": 1,
+      "maxRolls": 2,
+      "multiplier": 1.0
+    },
+    {
+      "minRolls": 2,
+      "maxRolls": 3,
+      "multiplier": 1.0
+    },
+    {
+      "minRolls": 2,
+      "maxRolls": 4,
+      "multiplier": 1.1
+    },
+    {
+      "minRolls": 3,
+      "maxRolls": 5,
+      "multiplier": 1.2
+    },
+    {
+      "minRolls": 4,
+      "maxRolls": 6,
+      "multiplier": 1.3
+    }
+  ],
+  "regions": {
+    "sacred_city": {
+      "pool": "tide",
+      "kind": "city",
+      "tier": 0,
+      "chance": 0.75,
+      "multiplier": 1.0,
+      "maxChests": 2,
+      "maxItems": 15
+    },
+    "qiyue_ancestral_land": {
+      "pool": "moon",
+      "kind": "city",
+      "tier": 0,
+      "chance": 0.75,
+      "multiplier": 1.0,
+      "maxChests": 2,
+      "maxItems": 15
+    },
+    "underground_great_wall": {
+      "pool": "vault",
+      "kind": "ruin",
+      "tier": 0,
+      "chance": 0.78,
+      "multiplier": 1.0,
+      "maxChests": 2,
+      "maxItems": 16
+    },
+    "xun_city": {
+      "pool": "port",
+      "kind": "city",
+      "tier": 0,
+      "chance": 0.72,
+      "multiplier": 1.0,
+      "maxChests": 2,
+      "maxItems": 15
+    },
+    "berth": {
+      "pool": "tide",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.76,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 8
+    },
+    "watch": {
+      "pool": "tide",
+      "kind": "public",
+      "tier": 1,
+      "chance": 0.52,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 5
+    },
+    "memorial": {
+      "pool": "moon",
+      "kind": "public",
+      "tier": 1,
+      "chance": 0.45,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 4
+    },
+    "altar": {
+      "pool": "moon",
+      "kind": "public",
+      "tier": 2,
+      "chance": 0.56,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 6
+    },
+    "camp": {
+      "pool": "field",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.68,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 7
+    },
+    "outpost": {
+      "pool": "snow",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.76,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 8
+    },
+    "loft": {
+      "pool": "ridge",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.73,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 8
+    },
+    "dock": {
+      "pool": "port",
+      "kind": "private",
+      "tier": 3,
+      "chance": 0.84,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 10
+    },
+    "tea": {
+      "pool": "field",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.64,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 6
+    },
+    "lab": {
+      "pool": "river",
+      "kind": "private",
+      "tier": 3,
+      "chance": 0.72,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 9
+    },
+    "clinic": {
+      "pool": "rain",
+      "kind": "public",
+      "tier": 2,
+      "chance": 0.62,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 6
+    },
+    "ferry": {
+      "pool": "river",
+      "kind": "public",
+      "tier": 1,
+      "chance": 0.58,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 4
+    },
+    "dye": {
+      "pool": "rain",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.67,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 7
+    },
+    "lodge": {
+      "pool": "snow",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.78,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 8
+    },
+    "dome": {
+      "pool": "ash",
+      "kind": "ruin",
+      "tier": 2,
+      "chance": 0.38,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 5
+    },
+    "archive": {
+      "pool": "sand",
+      "kind": "ruin",
+      "tier": 3,
+      "chance": 0.83,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 9
+    },
+    "tide": {
+      "pool": "tide",
+      "kind": "public",
+      "tier": 3,
+      "chance": 0.84,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 9
+    },
+    "shelter": {
+      "pool": "barren",
+      "kind": "ruin",
+      "tier": 1,
+      "chance": 0.44,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 4
+    },
+    "jade": {
+      "pool": "ice",
+      "kind": "ruin",
+      "tier": 2,
+      "chance": 0.57,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 6
+    },
+    "highland": {
+      "pool": "ridge",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.76,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 8
+    },
+    "stream": {
+      "pool": "river",
+      "kind": "private",
+      "tier": 2,
+      "chance": 0.7,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 7
+    },
+    "votive": {
+      "pool": "moon",
+      "kind": "public",
+      "tier": 1,
+      "chance": 0.36,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 4
+    },
+    "walk": {
+      "pool": "valley",
+      "kind": "ruin",
+      "tier": 1,
+      "chance": 0.028,
+      "multiplier": 1.0,
+      "maxChests": 1,
+      "maxItems": 3
+    }
+  },
+  "pools": {
+    "tide": [
+      "silver_fiber",
+      "dried_ribbonweed",
+      "dried_jawreed",
+      "dried_anchorgrass",
+      "cooked_leaper",
+      "cooked_flamefish",
+      "blue_coin",
+      "white_tower_coral_fragment"
+    ],
+    "moon": [
+      "heartbind_vine_segment",
+      "glimmerstripe_tree_resin",
+      "honey_crisp",
+      "silkbind_spider_silk",
+      "white_coin",
+      "moonprayer_tree_cured_resin",
+      "syrup_pie"
+    ],
+    "vault": [
+      "minecraft:flint",
+      "minecraft:charcoal",
+      "minecraft:clay_ball",
+      "cavern_mantis_crab_shell",
+      "resin_grass_resin",
+      "silkbind_spider_silk",
+      "minecraft:iron_nugget",
+      "minecraft:iron_ingot"
+    ],
+    "port": [
+      "dried_ribbonweed",
+      "sea_salt_tree_crystals",
+      "cooked_whitestone_clam",
+      "cooked_sea_crow",
+      "cooked_ridgeback_fish",
+      "silver_fiber",
+      "blue_coin",
+      "minecraft:iron_nugget",
+      "minecraft:iron_ingot"
+    ],
+    "field": [
+      "cooked_sunback",
+      "cooked_bellhart",
+      "honey_crisp",
+      "syrup_pie",
+      "white_coin"
+    ],
+    "river": [
+      "cooked_canopy_fish",
+      "cooked_silver_bream",
+      "cooked_whitestone_clam",
+      "glimmerstripe_tree_resin",
+      "minecraft:clay_ball",
+      "white_coin"
+    ],
+    "rain": [
+      "rain_canopy_nectar",
+      "cooked_leafback",
+      "cracklefruit_spice",
+      "resin_grass_resin",
+      "silkbind_spider_silk"
+    ],
+    "ridge": [
+      "moss_crawler_turf",
+      "wind_tube_knot_tube",
+      "minecraft:flint",
+      "minecraft:charcoal",
+      "thunderwood_tree_branch"
+    ],
+    "snow": [
+      "thawgrove_tree_leaf",
+      "cooked_snowfield_furball",
+      "minecraft:charcoal",
+      "minecraft:flint",
+      "cooked_polar_gull"
+    ],
+    "ash": [
+      "minecraft:flint",
+      "minecraft:charcoal",
+      "volcanic_sulfur_grass_leaf"
+    ],
+    "sand": [
+      "minecraft:clay_ball",
+      "minecraft:brick",
+      "minecraft:flint",
+      "dune_hookvine_fragment",
+      "minecraft:iron_nugget"
+    ],
+    "barren": [
+      "minecraft:flint",
+      "minecraft:clay_ball",
+      "minecraft:charcoal"
+    ],
+    "ice": [
+      "minecraft:flint",
+      "minecraft:charcoal",
+      "minecraft:clay_ball"
+    ],
+    "valley": [
+      "minecraft:flint",
+      "minecraft:clay_ball",
+      "tianming_crystal_azure_shard"
+    ]
+  },
+  "items": {
+    "silver_fiber": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 3,
+      "cap": 5
+    },
+    "dried_ribbonweed": {
+      "weight": 12,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 3,
+      "cap": 6
+    },
+    "dried_jawreed": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "dried_anchorgrass": {
+      "weight": 6,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "cooked_leaper": {
+      "weight": 9,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_flamefish": {
+      "weight": 5,
+      "chance": 0.8,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "blue_coin": {
+      "weight": 2,
+      "chance": 0.45,
+      "tier": 3,
+      "min": 1,
+      "max": 2,
+      "cap": 2
+    },
+    "white_coin": {
+      "weight": 2,
+      "chance": 0.5,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 2
+    },
+    "white_tower_coral_fragment": {
+      "weight": 3,
+      "chance": 0.6,
+      "tier": 4,
+      "min": 1,
+      "max": 1,
+      "cap": 1
+    },
+    "heartbind_vine_segment": {
+      "weight": 9,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "glimmerstripe_tree_resin": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "honey_crisp": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "silkbind_spider_silk": {
+      "weight": 5,
+      "chance": 0.8,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "moonprayer_tree_cured_resin": {
+      "weight": 2,
+      "chance": 0.6,
+      "tier": 4,
+      "min": 1,
+      "max": 1,
+      "cap": 1
+    },
+    "syrup_pie": {
+      "weight": 4,
+      "chance": 0.7,
+      "tier": 2,
+      "min": 1,
+      "max": 1,
+      "cap": 2
+    },
+    "resin_grass_resin": {
+      "weight": 6,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "sea_salt_tree_crystals": {
+      "weight": 6,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_whitestone_clam": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "cooked_sea_crow": {
+      "weight": 5,
+      "chance": 0.8,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_ridgeback_fish": {
+      "weight": 5,
+      "chance": 0.8,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_sunback": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "cooked_bellhart": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "cooked_canopy_fish": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "cooked_silver_bream": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "rain_canopy_nectar": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_leafback": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cracklefruit_spice": {
+      "weight": 5,
+      "chance": 0.85,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "moss_crawler_turf": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 1,
+      "cap": 2
+    },
+    "wind_tube_knot_tube": {
+      "weight": 6,
+      "chance": 0.7,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "thunderwood_tree_branch": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "thawgrove_tree_leaf": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_snowfield_furball": {
+      "weight": 9,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "cooked_polar_gull": {
+      "weight": 5,
+      "chance": 0.7,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "volcanic_sulfur_grass_leaf": {
+      "weight": 6,
+      "chance": 0.8,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 2
+    },
+    "dune_hookvine_fragment": {
+      "weight": 4,
+      "chance": 0.7,
+      "tier": 2,
+      "min": 1,
+      "max": 2,
+      "cap": 2
+    },
+    "tianming_crystal_azure_shard": {
+      "weight": 3,
+      "chance": 0.45,
+      "tier": 1,
+      "min": 1,
+      "max": 1,
+      "cap": 1
+    },
+    "cavern_mantis_crab_shell": {
+      "weight": 6,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "minecraft:flint": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 3
+    },
+    "minecraft:charcoal": {
+      "weight": 8,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 3,
+      "cap": 4
+    },
+    "minecraft:clay_ball": {
+      "weight": 7,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "minecraft:brick": {
+      "weight": 5,
+      "chance": 1,
+      "tier": 1,
+      "min": 1,
+      "max": 2,
+      "cap": 4
+    },
+    "minecraft:iron_nugget": {
+      "weight": 3,
+      "chance": 0.65,
+      "tier": 3,
+      "min": 1,
+      "max": 3,
+      "cap": 4
+    },
+    "minecraft:iron_ingot": {
+      "weight": 2,
+      "chance": 0.45,
+      "tier": 5,
+      "min": 1,
+      "max": 1,
+      "cap": 1
+    }
+  }
+}

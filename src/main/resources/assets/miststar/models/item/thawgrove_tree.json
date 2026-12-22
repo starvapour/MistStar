@@ -1,0 +1,473 @@
+{
+  "parent": "miststar:block/thawgrove_tree_piece_0_3_2",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "miststar:block/thawgrove_tree_piece_0_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "miststar:block/thawgrove_tree_piece_0_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "miststar:block/thawgrove_tree_piece_0_4_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_4_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_4_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_4_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_4_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "miststar:block/thawgrove_tree_piece_1_5_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 26
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 27
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_4_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 28
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_4_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 29
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_4_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 30
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_4_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 31
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_5_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 32
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_5_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 33
+      },
+      "model": "miststar:block/thawgrove_tree_piece_2_5_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 34
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 35
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 36
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 37
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 38
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 39
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 40
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 41
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 43
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_4_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 44
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_4_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 45
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_4_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 46
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_4_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 47
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_5_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 48
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_5_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 49
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_5_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50
+      },
+      "model": "miststar:block/thawgrove_tree_piece_3_5_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 51
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 52
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 53
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 54
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 55
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 56
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_4_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 57
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_4_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 58
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_4_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 59
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_4_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60
+      },
+      "model": "miststar:block/thawgrove_tree_piece_4_5_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 61
+      },
+      "model": "miststar:block/thawgrove_tree_piece_5_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 62
+      },
+      "model": "miststar:block/thawgrove_tree_piece_5_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 63
+      },
+      "model": "miststar:block/thawgrove_tree_piece_5_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 64
+      },
+      "model": "miststar:block/thawgrove_tree_piece_5_4_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 65
+      },
+      "model": "miststar:block/thawgrove_tree_piece_5_4_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 66
+      },
+      "model": "miststar:block/thawgrove_tree_piece_5_4_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 67
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v1_2_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 68
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v1_2_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 69
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v1_3_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 70
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v1_3_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 71
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v2_2_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 72
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v2_2_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 73
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v2_3_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 74
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v2_3_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 75
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v3_2_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 76
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v3_2_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 77
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v3_3_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 78
+      },
+      "model": "miststar:block/thawgrove_tree_piece_v3_3_1_2"
+    }
+  ]
+}

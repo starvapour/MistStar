@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DDD",
+    "DCD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "miststar:thorn_dart"
+    },
+    "C": [
+      {
+        "item": "miststar:frostblood_crystal"
+      },
+      {
+        "item": "miststar:frostblood_insect_specimen"
+      },
+      {
+        "item": "miststar:ice_burrower_secretion"
+      },
+      {
+        "item": "miststar:glacier_shadow_beast_scute"
+      },
+      {
+        "item": "miststar:vapor_cloud_fruit_whole"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:frost_dart",
+    "count": 8
+  }
+}

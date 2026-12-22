@@ -1,0 +1,11 @@
+{
+  "type": "miststar:qingshang",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "miststar:qingshang",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "miststar:qingshang"
+    }
+  }
+}

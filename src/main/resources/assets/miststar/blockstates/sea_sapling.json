@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "miststar:block/sea_sapling"
+    },
+    "stage=1": {
+      "model": "miststar:block/sea_shoot"
+    }
+  }
+}

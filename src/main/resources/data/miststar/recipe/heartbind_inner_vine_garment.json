@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "V": {
+      "item": "miststar:heartbind_vine_segment"
+    }
+  },
+  "pattern": [
+    "V V",
+    "VVV"
+  ],
+  "result": {
+    "id": "miststar:heartbind_inner_vine_garment",
+    "count": 1
+  }
+}

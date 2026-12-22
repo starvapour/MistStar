@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:leaf_meal"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:leaf_bread",
+      "miststar:leaf_bale",
+      "miststar:leaf_mud",
+      "miststar:nectar_cake"
+    ]
+  }
+}

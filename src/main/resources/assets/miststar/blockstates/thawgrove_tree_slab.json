@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "miststar:block/thawgrove_tree_slab"
+    },
+    "type=top": {
+      "model": "miststar:block/thawgrove_tree_slab_top"
+    },
+    "type=double": {
+      "model": "miststar:block/thawgrove_tree_planks"
+    }
+  }
+}

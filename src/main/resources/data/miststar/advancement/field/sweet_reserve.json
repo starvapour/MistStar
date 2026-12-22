@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:golden_confection"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:golden_confection"
+    },
+    "title": {
+      "translate": "advancement.miststar.sweet_reserve"
+    },
+    "description": {
+      "translate": "advancement.miststar.sweet_reserve.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

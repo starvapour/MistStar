@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stonehide_molt"
+    },
+    "title": {
+      "translate": "advancement.miststar.stonehide_scrub"
+    },
+    "description": {
+      "translate": "advancement.miststar.stonehide_scrub.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

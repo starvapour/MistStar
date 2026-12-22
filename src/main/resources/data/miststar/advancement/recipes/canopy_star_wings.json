@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:canopy_pulse_wings"
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:canopy_star_wings"
+    ]
+  }
+}

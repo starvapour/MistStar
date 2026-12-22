@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:tianyuan_ringeye_folk_reading"
+    },
+    "title": {
+      "translate": "advancement.miststar.sky_in_the_round"
+    },
+    "description": {
+      "translate": "advancement.miststar.sky_in_the_round.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

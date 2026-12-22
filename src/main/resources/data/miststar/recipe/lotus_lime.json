@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:boat_lotus_pad"
+    }
+  ],
+  "result": {
+    "id": "minecraft:lime_dye",
+    "count": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:foliage_mimic_insect_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.still_leaf"
+    },
+    "description": {
+      "translate": "advancement.miststar.still_leaf.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

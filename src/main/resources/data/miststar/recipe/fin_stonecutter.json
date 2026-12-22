@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "SSS"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:bladefin_pelagic_fish_observation"
+    },
+    "S": {
+      "item": "minecraft:stone"
+    }
+  },
+  "result": {
+    "id": "minecraft:stonecutter",
+    "count": 1
+  }
+}

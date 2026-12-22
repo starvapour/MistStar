@@ -1,0 +1,8 @@
+{
+  "comparator_output": 5,
+  "description": {
+    "translate": "jukebox_song.miststar.meteor_expanse"
+  },
+  "length_in_seconds": 206.68,
+  "sound_event": "miststar:music.meteor_expanse"
+}

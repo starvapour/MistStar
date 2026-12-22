@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-4.0"
+
+[[mods]]
+modId="miststar"
+version="${mod_version}"
+enumExtensions="META-INF/enumextensions.json"
+displayName="岚星 | Mist Star"
+authors="starvapour"
+logoFile="assets/miststar/textures/item/star_eye.png"
+logoBlur=false
+description="探索《星体意识》中的岚星，发现独特的生态、文明与星空。 Explore the wildlife, civilizations and skies of Mist Star."
+
+[[mixins]]
+config="miststar.mixins.json"
+
+[[dependencies.miststar]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version_min},21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.miststar]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

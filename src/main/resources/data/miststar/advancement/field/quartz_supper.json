@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:quartz_edge_butterfly_egg_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.quartz_supper"
+    },
+    "description": {
+      "translate": "advancement.miststar.quartz_supper.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

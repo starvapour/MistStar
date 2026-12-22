@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:whisperer_signal_crystal"
+    },
+    "title": {
+      "translate": "advancement.miststar.quiet_reply"
+    },
+    "description": {
+      "translate": "advancement.miststar.quiet_reply.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

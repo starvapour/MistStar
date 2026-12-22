@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:heartbind_vine_segment"
+    },
+    "title": {
+      "translate": "advancement.miststar.spiral_cut"
+    },
+    "description": {
+      "translate": "advancement.miststar.spiral_cut.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "miststar:block/roaming_reef_ash_bed",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "miststar:block/roaming_reef_ash_bed",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/roaming_reef_ash_bed",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/roaming_reef_ash_bed",
+      "y": 270
+    }
+  }
+}

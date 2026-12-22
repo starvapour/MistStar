@@ -1,0 +1,255 @@
+{
+  "schema": "miststar.preview.assembly.v1",
+  "species_id": "primordial_vine_branching_riverbed",
+  "axes": [
+    "+X east",
+    "+Y up",
+    "+Z south"
+  ],
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "cellSizeModelUnits": 16,
+  "reference_plane_y": 11,
+  "placements": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "id": "miststar:primordial_vine_branching_riverbed_fork",
+      "state": {},
+      "touches": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "x": -1,
+      "y": 0,
+      "z": 0,
+      "id": "miststar:primordial_vine_branching_riverbed_ne",
+      "state": {},
+      "touches": [
+        [
+          -1,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "x": -1,
+      "y": 0,
+      "z": -1,
+      "id": "miststar:primordial_vine_branching_riverbed_sw",
+      "state": {},
+      "touches": [
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          -2,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": -2,
+      "y": 0,
+      "z": -1,
+      "id": "miststar:primordial_vine_branching_riverbed_ne",
+      "state": {},
+      "touches": [
+        [
+          -2,
+          0,
+          -2
+        ],
+        [
+          -1,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": -2,
+      "y": 0,
+      "z": -2,
+      "id": "miststar:primordial_vine_branching_riverbed_fern",
+      "state": {},
+      "touches": [
+        [
+          -2,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "id": "miststar:primordial_vine_branching_riverbed_nw",
+      "state": {},
+      "touches": [
+        [
+          1,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": -1,
+      "id": "miststar:primordial_vine_branching_riverbed_se",
+      "state": {},
+      "touches": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": -1,
+      "id": "miststar:primordial_vine_branching_riverbed_ew",
+      "state": {},
+      "touches": [
+        [
+          3,
+          0,
+          -1
+        ],
+        [
+          1,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": -1,
+      "id": "miststar:primordial_vine_branching_riverbed_nw",
+      "state": {},
+      "touches": [
+        [
+          3,
+          0,
+          -2
+        ],
+        [
+          2,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": -2,
+      "id": "miststar:primordial_vine_branching_riverbed_jade",
+      "state": {},
+      "touches": [
+        [
+          3,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 1,
+      "id": "miststar:primordial_vine_branching_riverbed_ns",
+      "state": {},
+      "touches": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 2,
+      "id": "miststar:primordial_vine_branching_riverbed_ns",
+      "state": {},
+      "touches": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "id": "miststar:primordial_vine_branching_riverbed_moss",
+      "state": {},
+      "touches": [
+        [
+          0,
+          0,
+          2
+        ]
+      ]
+    }
+  ]
+}

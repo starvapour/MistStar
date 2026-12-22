@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:vapor_cloud_fruit_whole"
+    },
+    "title": {
+      "translate": "advancement.miststar.fruit_fog"
+    },
+    "description": {
+      "translate": "advancement.miststar.fruit_fog.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S",
+    "ST"
+  ],
+  "key": {
+    "S": [
+      {
+        "tag": "c:rods/wooden"
+      },
+      {
+        "item": "miststar:sea_branch"
+      }
+    ],
+    "T": {
+      "tag": "miststar:bindings"
+    }
+  },
+  "result": {
+    "id": "miststar:thorn_blowpipe",
+    "count": 1
+  }
+}

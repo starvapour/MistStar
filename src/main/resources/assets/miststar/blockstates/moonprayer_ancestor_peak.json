@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/moonprayer_ancestor_peak"
+    },
+    "facing=west": {
+      "model": "miststar:block/moonprayer_ancestor_peak",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/moonprayer_ancestor_peak",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/moonprayer_ancestor_peak",
+      "y": 270
+    }
+  }
+}

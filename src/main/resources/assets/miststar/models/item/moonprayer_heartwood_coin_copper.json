@@ -1,0 +1,27 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "gui_light": "front",
+    "parent": "miststar:item/moonprayer_heartwood_coin_copper_3d"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "miststar:item/moonprayer_heartwood_coin_copper"
+      }
+    }
+  },
+  "textures": {
+    "particle": "miststar:item/moonprayer_heartwood_coin_copper"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "miststar:item/moonprayer_heartwood_coin_copper_turned"
+    }
+  ]
+}

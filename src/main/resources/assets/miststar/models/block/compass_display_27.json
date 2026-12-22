@@ -1,0 +1,6 @@
+{
+  "parent": "miststar:block/compass_display",
+  "textures": {
+    "dial": "miststar:item/myriad_of_beyond_27"
+  }
+}

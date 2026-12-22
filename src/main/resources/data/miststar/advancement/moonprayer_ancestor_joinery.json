@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:moonprayer_ancestor_log",
+              "miststar:moonprayer_ancestor_wood",
+              "miststar:moonprayer_ancestor_stripped_log",
+              "miststar:moonprayer_ancestor_stripped_wood",
+              "miststar:moonprayer_ancestor_planks",
+              "miststar:moonprayer_ancestor_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:moonprayer_ancestor_stairs",
+      "miststar:moonprayer_ancestor_slab",
+      "miststar:moonprayer_ancestor_fence",
+      "miststar:moonprayer_ancestor_fence_gate",
+      "miststar:moonprayer_ancestor_button",
+      "miststar:moonprayer_ancestor_pressure_plate",
+      "miststar:moonprayer_ancestor_door",
+      "miststar:moonprayer_ancestor_trapdoor",
+      "miststar:moonprayer_ancestor_sign",
+      "miststar:moonprayer_ancestor_hanging_sign",
+      "miststar:moonprayer_ancestor_boat",
+      "miststar:moonprayer_ancestor_chest_boat",
+      "miststar:moonprayer_ancestor_wood",
+      "miststar:moonprayer_ancestor_stripped_wood",
+      "miststar:moonprayer_ancestor_planks"
+    ]
+  }
+}

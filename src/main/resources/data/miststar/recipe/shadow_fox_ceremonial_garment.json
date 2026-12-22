@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "B": {
+      "tag": "miststar:bindings"
+    },
+    "F": {
+      "item": "miststar:shadow_fox_fur"
+    }
+  },
+  "pattern": [
+    "W W",
+    "BFB",
+    "WWW"
+  ],
+  "result": {
+    "id": "miststar:shadow_fox_ceremonial_garment",
+    "count": 1
+  }
+}

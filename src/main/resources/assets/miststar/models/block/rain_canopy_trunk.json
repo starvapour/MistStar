@@ -1,0 +1,81 @@
+{
+  "textures": {
+    "bark": "miststar:block/rain_canopy_bark",
+    "cutwood": "miststar:block/rain_canopy_cutwood",
+    "crown_grain": "miststar:block/rain_canopy_crown_grain",
+    "leaf": "miststar:block/rain_canopy_leaf",
+    "bowl_wood": "miststar:block/rain_canopy_bowl_wood",
+    "rain_petal": "miststar:block/rain_canopy_rain_petal",
+    "particle": "miststar:block/rain_canopy_bark"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0,
+        4.0
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bark",
+          "uv": [
+            4,
+            0,
+            12.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#bark",
+          "uv": [
+            4.0,
+            0,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#bark",
+          "uv": [
+            4,
+            0,
+            12.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#bark",
+          "uv": [
+            4.0,
+            0,
+            12,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#cutwood",
+          "uv": [
+            4.0,
+            4.0,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#cutwood",
+          "uv": [
+            4.0,
+            4,
+            12,
+            12.0
+          ]
+        }
+      }
+    }
+  ]
+}

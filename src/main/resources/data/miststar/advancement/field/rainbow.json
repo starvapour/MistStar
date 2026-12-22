@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:air_sac_jellyfish_fragment"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:air_sac_jellyfish_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.rainbow"
+    },
+    "description": {
+      "translate": "advancement.miststar.rainbow.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

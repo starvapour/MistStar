@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:irrigator_drake_meat"
+    },
+    "title": {
+      "translate": "advancement.miststar.cliff_farmers"
+    },
+    "description": {
+      "translate": "advancement.miststar.cliff_farmers.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

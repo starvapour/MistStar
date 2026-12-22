@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:hollow_gourd_sap"
+    }
+  ],
+  "result": {
+    "id": "minecraft:sugar",
+    "count": 1
+  }
+}

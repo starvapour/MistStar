@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "miststar:block/glass_thread_host_slab"
+    },
+    "type=top": {
+      "model": "miststar:block/glass_thread_host_slab_top"
+    },
+    "type=double": {
+      "model": "miststar:block/glass_thread_host_planks"
+    }
+  }
+}

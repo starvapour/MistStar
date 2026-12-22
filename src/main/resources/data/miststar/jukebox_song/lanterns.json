@@ -1,0 +1,8 @@
+{
+  "comparator_output": 2,
+  "description": {
+    "translate": "jukebox_song.miststar.lanterns"
+  },
+  "length_in_seconds": 184.76,
+  "sound_event": "miststar:music.lanterns"
+}

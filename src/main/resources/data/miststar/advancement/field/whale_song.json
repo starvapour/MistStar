@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sigh_whale_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.whale_song"
+    },
+    "description": {
+      "translate": "advancement.miststar.whale_song.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

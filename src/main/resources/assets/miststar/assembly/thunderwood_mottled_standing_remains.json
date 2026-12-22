@@ -1,0 +1,1332 @@
+[
+  {
+    "x": -4,
+    "y": 0,
+    "z": -4,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "x"
+  },
+  {
+    "x": -3,
+    "y": 0,
+    "z": -4,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": -4,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": -3,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "z": -3,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 4,
+    "y": 0,
+    "z": -3,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 5,
+    "y": 0,
+    "z": -3,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": -2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -1,
+    "y": 0,
+    "z": -2,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": -2,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "z": -2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": -1,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": 1,
+    "y": 0,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": 2,
+    "y": 0,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "z": -1,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": 0,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -1,
+    "y": 0,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 2,
+    "y": 0,
+    "z": 0,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": 1,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": -1,
+    "y": 0,
+    "z": 1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "y"
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 1,
+    "y": 0,
+    "z": 1,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": -4,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -3,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "z"
+  },
+  {
+    "x": -1,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": 1,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": 2,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "z": 2,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -5,
+    "y": 0,
+    "z": 3,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -4,
+    "y": 0,
+    "z": 3,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": -1,
+    "y": 0,
+    "z": 3,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "z": 3,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": 4,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -1,
+    "y": 0,
+    "z": 4,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "z": 4,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "z"
+  },
+  {
+    "x": 4,
+    "y": 0,
+    "z": 4,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 5,
+    "y": 0,
+    "z": 4,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 0,
+    "z": 5,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": 1,
+    "y": 1,
+    "z": -1,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": -1,
+    "y": 1,
+    "z": 0,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 1,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "y"
+  },
+  {
+    "x": 1,
+    "y": 1,
+    "z": 0,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -1,
+    "y": 1,
+    "z": 1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "z"
+  },
+  {
+    "x": 0,
+    "y": 2,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "y"
+  },
+  {
+    "x": 0,
+    "y": 3,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "y"
+  },
+  {
+    "x": 2,
+    "y": 4,
+    "z": -1,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 4,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 4,
+    "y": 4,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 5,
+    "y": 4,
+    "z": -1,
+    "kind": "chipped_end"
+  },
+  {
+    "x": 0,
+    "y": 4,
+    "z": 0,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "y"
+  },
+  {
+    "x": 1,
+    "y": 4,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "x"
+  },
+  {
+    "x": 2,
+    "y": 4,
+    "z": 0,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 4,
+    "z": 1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -1,
+    "y": 4,
+    "z": 1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 4,
+    "z": 1,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": 0,
+    "y": 5,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "y"
+  },
+  {
+    "x": -3,
+    "y": 5,
+    "z": 1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 5,
+    "z": 1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": -4,
+    "y": 5,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": -3,
+    "y": 5,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -2,
+    "y": 5,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -4,
+    "y": 5,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 5,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 6,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -3,
+    "y": 6,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -2,
+    "y": 6,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": -1,
+    "y": 6,
+    "z": -1,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": -1,
+    "y": 6,
+    "z": 0,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 6,
+    "z": 0,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "y"
+  },
+  {
+    "x": -4,
+    "y": 6,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 6,
+    "z": 1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": -2,
+    "y": 6,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": -5,
+    "y": 6,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -4,
+    "y": 6,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 6,
+    "z": 2,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": -2,
+    "y": 6,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -1,
+    "y": 6,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -5,
+    "y": 6,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -4,
+    "y": 6,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": -3,
+    "y": 6,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -2,
+    "y": 6,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -4,
+    "y": 6,
+    "z": 4,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 6,
+    "z": 4,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -2,
+    "y": 6,
+    "z": 4,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -4,
+    "y": 7,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 7,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -2,
+    "y": 7,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -4,
+    "y": 7,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -3,
+    "y": 7,
+    "z": -2,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": -2,
+    "y": 7,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -3,
+    "y": 7,
+    "z": -1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -2,
+    "y": 7,
+    "z": -1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "y"
+  },
+  {
+    "x": 0,
+    "y": 7,
+    "z": 0,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": 1,
+    "y": 7,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "x"
+  },
+  {
+    "x": -3,
+    "y": 7,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 1,
+    "y": 7,
+    "z": 1,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": 2,
+    "y": 7,
+    "z": 1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 3,
+    "y": 7,
+    "z": 1,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": -3,
+    "y": 7,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": -2,
+    "y": 7,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 3,
+    "y": 7,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 4,
+    "y": 7,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -4,
+    "y": 7,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": -3,
+    "y": 7,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 3,
+    "y": 7,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 4,
+    "y": 7,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -4,
+    "y": 8,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -3,
+    "y": 8,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -2,
+    "y": 8,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -4,
+    "y": 8,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -3,
+    "y": 8,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -2,
+    "y": 8,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 0,
+    "y": 8,
+    "z": -2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 0,
+    "y": 8,
+    "z": -1,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "z"
+  },
+  {
+    "x": 1,
+    "y": 8,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 8,
+    "z": 0,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "y"
+  },
+  {
+    "x": 3,
+    "y": 8,
+    "z": 1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": 4,
+    "y": 8,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 5,
+    "y": 8,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 2,
+    "y": 8,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 3,
+    "y": 8,
+    "z": 2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "z"
+  },
+  {
+    "x": 4,
+    "y": 8,
+    "z": 2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 5,
+    "y": 8,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 2,
+    "y": 8,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 3,
+    "y": 8,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 4,
+    "y": 8,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 5,
+    "y": 8,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 4,
+    "y": 8,
+    "z": 4,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -1,
+    "y": 9,
+    "z": -4,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -2,
+    "y": 9,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -1,
+    "y": 9,
+    "z": -3,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "z"
+  },
+  {
+    "x": 0,
+    "y": 9,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -1,
+    "y": 9,
+    "z": -2,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 0,
+    "y": 9,
+    "z": -2,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": 1,
+    "y": 9,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "y"
+  },
+  {
+    "x": 2,
+    "y": 9,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 2,
+    "y": 9,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "z"
+  },
+  {
+    "x": 3,
+    "y": 9,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 4,
+    "y": 9,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 2,
+    "y": 9,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 3,
+    "y": 9,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 4,
+    "y": 9,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 5,
+    "y": 9,
+    "z": 2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 2,
+    "y": 9,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 3,
+    "y": 9,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 4,
+    "y": 9,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 5,
+    "y": 9,
+    "z": 3,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 4,
+    "y": 9,
+    "z": 4,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": -1,
+    "y": 10,
+    "z": -4,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 0,
+    "y": 10,
+    "z": -4,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": -2,
+    "y": 10,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -1,
+    "y": 10,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 0,
+    "y": 10,
+    "z": -3,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": -1,
+    "y": 10,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 0,
+    "y": 10,
+    "z": -2,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 1,
+    "y": 10,
+    "z": -1,
+    "kind": "log",
+    "mottle": 3,
+    "axis": "y"
+  },
+  {
+    "x": 2,
+    "y": 10,
+    "z": -1,
+    "kind": "log",
+    "mottle": 2,
+    "axis": "x"
+  },
+  {
+    "x": 3,
+    "y": 10,
+    "z": -1,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 1,
+    "y": 10,
+    "z": 0,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 2,
+    "y": 10,
+    "z": 0,
+    "kind": "log",
+    "mottle": 0,
+    "axis": "y"
+  },
+  {
+    "x": 3,
+    "y": 10,
+    "z": 0,
+    "kind": "log",
+    "mottle": 1,
+    "axis": "x"
+  },
+  {
+    "x": 4,
+    "y": 10,
+    "z": 0,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 2,
+    "y": 10,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 3,
+    "y": 10,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 1,
+    "y": 11,
+    "z": -1,
+    "kind": "needles",
+    "mottle": 3
+  },
+  {
+    "x": 2,
+    "y": 11,
+    "z": -1,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 3,
+    "y": 11,
+    "z": -1,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 4,
+    "y": 11,
+    "z": -1,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 1,
+    "y": 11,
+    "z": 0,
+    "kind": "needles",
+    "mottle": 2
+  },
+  {
+    "x": 2,
+    "y": 11,
+    "z": 0,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 3,
+    "y": 11,
+    "z": 0,
+    "kind": "needles",
+    "mottle": 0
+  },
+  {
+    "x": 2,
+    "y": 11,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 1
+  },
+  {
+    "x": 3,
+    "y": 11,
+    "z": 1,
+    "kind": "needles",
+    "mottle": 0
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:gilded_crown_turtle_shell"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:crown_helmet",
+      "miststar:smelt_dye_yellow",
+      "miststar:blend_green"
+    ]
+  }
+}

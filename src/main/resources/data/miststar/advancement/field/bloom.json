@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sea",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:jawreed"
+    },
+    "title": {
+      "translate": "advancement.miststar.bloom"
+    },
+    "description": {
+      "translate": "advancement.miststar.bloom.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

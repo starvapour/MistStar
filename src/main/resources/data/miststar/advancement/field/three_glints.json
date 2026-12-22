@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:glimmer_sheet_folk_glint_record"
+    },
+    "title": {
+      "translate": "advancement.miststar.three_glints"
+    },
+    "description": {
+      "translate": "advancement.miststar.three_glints.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

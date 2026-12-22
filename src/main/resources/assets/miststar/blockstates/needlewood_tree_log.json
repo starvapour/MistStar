@@ -1,0 +1,61 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "y"
+      },
+      "apply": {
+        "model": "miststar:block/needlewood_tree_log"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "thorny": "true"
+      },
+      "apply": {
+        "model": "miststar:block/needlewood_tree_thorns"
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "miststar:block/needlewood_tree_log_horizontal",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "thorny": "true"
+      },
+      "apply": {
+        "model": "miststar:block/needlewood_tree_thorns",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "miststar:block/needlewood_tree_log_horizontal",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "thorny": "true"
+      },
+      "apply": {
+        "model": "miststar:block/needlewood_tree_thorns",
+        "x": 90
+      }
+    }
+  ]
+}

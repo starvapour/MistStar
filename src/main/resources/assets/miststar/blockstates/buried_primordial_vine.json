@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/buried_primordial_vine_scoop"
+      },
+      {
+        "model": "miststar:block/buried_primordial_vine_drift"
+      }
+    ]
+  }
+}

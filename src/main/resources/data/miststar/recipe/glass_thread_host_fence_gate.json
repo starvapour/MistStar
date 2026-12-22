@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "x#x",
+    "x#x"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_thread_host_planks"
+    },
+    "x": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_thread_host_fence_gate",
+    "count": 1
+  },
+  "category": "redstone",
+  "group": "wooden_fence_gate"
+}

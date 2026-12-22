@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:thornfruit_jet_pack"
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:canopy_pulse_wings"
+    ]
+  }
+}

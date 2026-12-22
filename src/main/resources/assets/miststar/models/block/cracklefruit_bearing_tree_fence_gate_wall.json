@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_fence_gate_wall",
+  "textures": {
+    "texture": "miststar:block/cracklefruit_bearing_tree_planks"
+  }
+}

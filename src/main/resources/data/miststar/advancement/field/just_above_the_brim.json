@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:oronde_villager_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.just_above_the_brim"
+    },
+    "description": {
+      "translate": "advancement.miststar.just_above_the_brim.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/dream_pollen_tree_stripped_log",
+    "end": "miststar:block/dream_pollen_endgrain"
+  }
+}

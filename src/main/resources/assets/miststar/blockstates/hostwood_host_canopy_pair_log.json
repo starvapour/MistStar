@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "miststar:block/hostwood_host_canopy_pair_log_x"
+    },
+    "axis=y": {
+      "model": "miststar:block/hostwood_host_canopy_pair_log_y"
+    },
+    "axis=z": {
+      "model": "miststar:block/hostwood_host_canopy_pair_log_z"
+    }
+  }
+}

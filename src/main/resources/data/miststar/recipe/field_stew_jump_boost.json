@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "miststar:leaf_meal"
+    },
+    {
+      "tag": "miststar:soup_binders"
+    },
+    {
+      "item": "miststar:leaper"
+    }
+  ],
+  "result": {
+    "id": "minecraft:suspicious_stew",
+    "components": {
+      "minecraft:suspicious_stew_effects": [
+        {
+          "id": "minecraft:jump_boost",
+          "duration": 120
+        }
+      ]
+    }
+  }
+}

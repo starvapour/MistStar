@@ -1,0 +1,206 @@
+{
+  "parent": "miststar:block/compass_case",
+  "textures": {
+    "dial": "miststar:item/myriad_of_beyond"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:bearing": 0.030303030303030304
+      },
+      "model": "miststar:item/myriad_of_beyond_1"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.06060606060606061
+      },
+      "model": "miststar:item/myriad_of_beyond_2"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.09090909090909091
+      },
+      "model": "miststar:item/myriad_of_beyond_3"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.12121212121212122
+      },
+      "model": "miststar:item/myriad_of_beyond_4"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.15151515151515152
+      },
+      "model": "miststar:item/myriad_of_beyond_5"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.18181818181818182
+      },
+      "model": "miststar:item/myriad_of_beyond_6"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.21212121212121213
+      },
+      "model": "miststar:item/myriad_of_beyond_7"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.24242424242424243
+      },
+      "model": "miststar:item/myriad_of_beyond_8"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.2727272727272727
+      },
+      "model": "miststar:item/myriad_of_beyond_9"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.30303030303030304
+      },
+      "model": "miststar:item/myriad_of_beyond_10"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.3333333333333333
+      },
+      "model": "miststar:item/myriad_of_beyond_11"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.36363636363636365
+      },
+      "model": "miststar:item/myriad_of_beyond_12"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.3939393939393939
+      },
+      "model": "miststar:item/myriad_of_beyond_13"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.42424242424242425
+      },
+      "model": "miststar:item/myriad_of_beyond_14"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.45454545454545453
+      },
+      "model": "miststar:item/myriad_of_beyond_15"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.48484848484848486
+      },
+      "model": "miststar:item/myriad_of_beyond_16"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.5151515151515151
+      },
+      "model": "miststar:item/myriad_of_beyond_17"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.5454545454545454
+      },
+      "model": "miststar:item/myriad_of_beyond_18"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.5757575757575758
+      },
+      "model": "miststar:item/myriad_of_beyond_19"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.6060606060606061
+      },
+      "model": "miststar:item/myriad_of_beyond_20"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.6363636363636364
+      },
+      "model": "miststar:item/myriad_of_beyond_21"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.6666666666666666
+      },
+      "model": "miststar:item/myriad_of_beyond_22"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.696969696969697
+      },
+      "model": "miststar:item/myriad_of_beyond_23"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.7272727272727273
+      },
+      "model": "miststar:item/myriad_of_beyond_24"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.7575757575757576
+      },
+      "model": "miststar:item/myriad_of_beyond_25"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.7878787878787878
+      },
+      "model": "miststar:item/myriad_of_beyond_26"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.8181818181818182
+      },
+      "model": "miststar:item/myriad_of_beyond_27"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.8484848484848485
+      },
+      "model": "miststar:item/myriad_of_beyond_28"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.8787878787878788
+      },
+      "model": "miststar:item/myriad_of_beyond_29"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.9090909090909091
+      },
+      "model": "miststar:item/myriad_of_beyond_30"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.9393939393939394
+      },
+      "model": "miststar:item/myriad_of_beyond_31"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 0.9696969696969697
+      },
+      "model": "miststar:item/myriad_of_beyond_32"
+    },
+    {
+      "predicate": {
+        "miststar:bearing": 1
+      },
+      "model": "miststar:item/myriad_of_beyond_spin"
+    }
+  ]
+}

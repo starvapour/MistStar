@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "miststar:block/sea_carved_lamp",
+    "side": "miststar:block/sea_stripped_log",
+    "top": "miststar:block/heartwood"
+  }
+}

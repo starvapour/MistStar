@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:baitfish_bucket"
+    },
+    "title": {
+      "translate": "advancement.miststar.silver_cloud"
+    },
+    "description": {
+      "translate": "advancement.miststar.silver_cloud.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

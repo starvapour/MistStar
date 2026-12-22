@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=true": {
+      "model": "miststar:block/thunderwood_inverted_chime"
+    },
+    "powered=false": {
+      "model": "miststar:block/thunderwood_inverted_chime"
+    }
+  }
+}

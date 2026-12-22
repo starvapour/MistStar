@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:nightglow_butterfly_wing"
+    },
+    {
+      "tag": "miststar:bindings"
+    },
+    {
+      "item": "minecraft:cobblestone"
+    }
+  ],
+  "result": {
+    "id": "miststar:glow_post",
+    "count": 2
+  }
+}

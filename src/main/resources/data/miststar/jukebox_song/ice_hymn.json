@@ -1,0 +1,8 @@
+{
+  "comparator_output": 1,
+  "description": {
+    "translate": "jukebox_song.miststar.ice_hymn"
+  },
+  "length_in_seconds": 198.16,
+  "sound_event": "miststar:music.ice_hymn"
+}

@@ -1,0 +1,44 @@
+{
+  "variants": {
+    "facing=south,lean=true": {
+      "model": "miststar:block/mountain_bristle_lean",
+      "x": 0,
+      "y": 0
+    },
+    "facing=south,lean=false": {
+      "model": "miststar:block/mountain_bristle",
+      "x": 0,
+      "y": 0
+    },
+    "facing=west,lean=true": {
+      "model": "miststar:block/mountain_bristle_lean",
+      "x": 0,
+      "y": 90
+    },
+    "facing=west,lean=false": {
+      "model": "miststar:block/mountain_bristle",
+      "x": 0,
+      "y": 90
+    },
+    "facing=north,lean=true": {
+      "model": "miststar:block/mountain_bristle_lean",
+      "x": 0,
+      "y": 180
+    },
+    "facing=north,lean=false": {
+      "model": "miststar:block/mountain_bristle",
+      "x": 0,
+      "y": 180
+    },
+    "facing=east,lean=true": {
+      "model": "miststar:block/mountain_bristle_lean",
+      "x": 0,
+      "y": 270
+    },
+    "facing=east,lean=false": {
+      "model": "miststar:block/mountain_bristle",
+      "x": 0,
+      "y": 270
+    }
+  }
+}

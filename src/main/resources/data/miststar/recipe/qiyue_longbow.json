@@ -1,0 +1,24 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:qiyue_longbow",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " AS",
+    "G S",
+    " AS"
+  ],
+  "key": {
+    "A": {
+      "item": "miststar:common_moonprayer_tree_planks"
+    },
+    "G": {
+      "item": "miststar:forgewire_vine_segment"
+    },
+    "S": {
+      "item": "miststar:silk_spider_silk_sample"
+    }
+  }
+}

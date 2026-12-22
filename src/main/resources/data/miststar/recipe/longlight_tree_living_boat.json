@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:longlight_tree_living_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:longlight_tree_living_boat",
+    "count": 1
+  },
+  "category": "misc",
+  "group": "boat"
+}

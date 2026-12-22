@@ -1,0 +1,11 @@
+{
+  "type": "miststar:crystal_dye",
+  "category": "misc",
+  "ingredient": {
+    "item": "miststar:tianming_crystal_jade_shard"
+  },
+  "result": {
+    "id": "minecraft:cyan_dye",
+    "count": 2
+  }
+}

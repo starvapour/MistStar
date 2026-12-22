@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:silkfoot_bead_strand"
+    },
+    "title": {
+      "translate": "advancement.miststar.bead_curtain"
+    },
+    "description": {
+      "translate": "advancement.miststar.bead_curtain.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

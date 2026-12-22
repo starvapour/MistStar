@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:nightmare_drake_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.pulse_guard"
+    },
+    "description": {
+      "translate": "advancement.miststar.pulse_guard.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

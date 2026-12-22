@@ -1,0 +1,3839 @@
+package cn.miststar;
+
+import cn.miststar.AtlasTree.Node;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.level.ItemLike;
+import org.lwjgl.glfw.GLFW;
+
+// 服务端战斗判定与客户端星图读取同一棵目录树，目录本身不加载屏幕类
+final class AtlasTree {
+    private static final java.util.Set<String> FOLDED = java.util.Set.of(
+        "banner_art", "armor_trims", "crystal_dyeing", "dye_blending", "ink_making",
+        "lighting_craft", "brewing_craft",
+        "dye_red", "dye_orange", "dye_yellow", "dye_lime", "dye_green", "dye_cyan",
+        "dye_light_blue", "dye_blue", "dye_purple", "dye_magenta", "dye_pink",
+        "dye_brown", "dye_white", "dye_light_gray", "dye_gray", "dye_black"
+    );
+    static final class Node {
+        final String key,recipe;
+        final ItemLike icon;
+        final Node[] children;
+        final java.util.List<Node> sheets;
+
+        Node(String key,ItemLike icon,String recipe,Node... entries) {
+            this.key=key;
+            this.icon=icon;
+            this.recipe=recipe;
+            var branches=new java.util.ArrayList<Node>();
+            var pages=new java.util.ArrayList<Node>();
+            pages.add(this);
+            // 调查对象各自解锁，只有附属用途收进物种详情
+            if (Survey.SCANNABLE.contains(key) || FOLDED.contains(key)) collect(entries,branches,pages);
+            else java.util.Collections.addAll(branches,entries);
+            children=branches.toArray(Node[]::new);
+            sheets=java.util.List.copyOf(pages);
+        }
+
+        private static void collect(Node[] entries,java.util.List<Node> branches,java.util.List<Node> pages) {
+            for (var entry:entries) {
+                if (Survey.KEYS.contains(entry.key)) branches.add(entry);
+                else {
+                    pages.add(entry);
+                    collect(entry.children,branches,pages);
+                }
+            }
+        }
+    }
+    private static Node civilization() {
+        var directory=NpcDirectory.DATA;
+        var branches=new java.util.ArrayList<Node>();
+        for (var branch:directory.branches()) {
+            var children=new java.util.ArrayList<Node>();
+            for (var child:branch.children()) children.add(new Node(child.id(),null,null));
+            branches.add(new Node(branch.id(),null,null,children.toArray(Node[]::new)));
+        }
+        var races=new Node(NpcDirectory.RACES,null,null,branches.toArray(Node[]::new));
+        return new Node(directory.subtab_key().substring("atlas.miststar.".length()),Items.MAP,null,
+                races,CityAtlas.node(CityAtlas.PEOPLE),CityAtlas.node(CityAtlas.ROOT));
+    }
+
+    static final Node[] MAPS = {
+        new Node("land", Items.GRASS_BLOCK, null,
+            new Node("meadow", Wildlife.get("leaf_bale"), null,
+                new Node("tall_grass", Wildlife.get(TallGrass.ID), null),
+                new Node("line_leaf_grass", Wildlife.get("line_leaf_grass"), null,
+                    new Node("leaf_soup", Wildlife.get("leaf_soup"), "leaf_soup",
+                        new Node("leaper_chowder", Wildlife.get("leaper_chowder"), "leaper_chowder"),
+                        new Node("field_stew", Items.SUSPICIOUS_STEW, null,
+                            new Node("bitter_stew", Items.SUSPICIOUS_STEW, null))),
+                    new Node("select_grain", Wildlife.get("leaf_meal"), "select_grain",
+                        new Node("leaf_target", Items.TARGET, "leaf_target"))),
+                new Node("adhesive_gourd", Wildlife.get("adhesive_gourd"), null),
+                new Node("moss_crawler", Wildlife.get("moss_crawler_turf"), null),
+                new Node("crooked_tube_gnat", Wildlife.get(CrookedTubeGnat.DROP), null),
+                new Node("spiral_snail", Wildlife.get(SpiralSnail.PLATE), null),
+                new Node("footmaw_drake", Wildlife.get(FootmawDrake.DROP), null),
+                new Node("bellhart", Items.LIGHT_BLUE_WOOL, null,
+                    new Node("down", Items.SHEARS, null),
+                    new Node("leather", Wildlife.get("bellhart_leather"), null),
+                    new Node("roast_bellhart", Wildlife.get("cooked_bellhart"), "cooked_bellhart")),
+                new Node("pulse_beast", Wildlife.get(PulseBeast.DROP), null),
+                new Node("furball", Miststar.PELT.get(), null,
+                    new Node("rare_furball", Miststar.PRISM_FUR.get(), null,
+                        new Node("prismatic_towel", Miststar.TOWEL.get(), "prismatic_towel")),
+                    new Node("pelt", Items.LEATHER, "furball_leather"),
+                    new Node("roast", Miststar.ROAST.get(), "cooked_furball"),
+                    new Node("coins", Miststar.WHITE_COIN.get(), null),
+                    new Node("hidepaper", Items.PAPER, "furball_hide_paper")),
+                new Node("wind_tube_knot", Wildlife.get("wind_tube_knot_tube"), null,
+                    new Node("tube_gust", Items.BREEZE_ROD, "tube_gust"))),
+            new Node("northern_plains", Wildlife.get(TallGrass.ID), null,
+                new Node("sunback", Wildlife.get("sunback"), null,
+                    new Node("leather", Wildlife.get("sunback_leather"), null),
+                    new Node("roast_sunback", Wildlife.get("cooked_sunback"), "cooked_sunback")),
+                new Node("volt_runner", Items.IRON_HORSE_ARMOR, null),
+                new Node("iridescent_armored_drake", Wildlife.get(RainbowDrake.STONE), null),
+                new Node("steppe_carapace_runner", Wildlife.get(PlainsHunter.PLATE), null),
+                new Node("mistjaw_drake", Wildlife.get(MistjawDrake.CLAW), null,
+                    new Node("mistjaw_fossil_note", null, null)),
+                new Node("hollow_gourd", Wildlife.get("hollow_gourd_sap"), null,
+                    new Node("sap_ink", Items.INK_SAC, "sap_ink"),
+                    new Node("sap_sugar", Items.SUGAR, "sap_sugar"))),
+            new Node("woods", Miststar.STRIPE_SAPLING.get(), null,
+                new Node("stripe", Miststar.STRIPE_SAPLING.get(), null,
+                    new Node("seedling", Miststar.STRIPE_SAPLING.get(), null),
+                    new Node("lumber", Miststar.STRIPE_PLANKS.get(), "stripe_planks"),
+                    new Node("stripe_tree_branch_stone_strings", Wildlife.get(StoneStrings.ID), "stripe_tree_branch_stone_strings"),
+                    new Node("stripe_signs", Timber.STRIPE.items.get("hanging_sign").get(), "stripe_hanging_sign")),
+                new Node("canopy_fanback_giant", Wildlife.get(CanopyFanbackGiant.DROP), null),
+                new Node("stasis_tree", Wildlife.get(StasisTree.AMBER), null),
+                new Node("heartbind_vine", Wildlife.get(Heartbind.SEGMENT), null),
+                new Node("common_moonprayer_tree", Wildlife.get(Grove.SEED), null,
+                    new Node("moonprayer_tree_cured_resin", Wildlife.get(Heartbind.RESIN), null),
+                    new Node("moonprayer_heartwood_coin_copper", Wildlife.get(HeartwoodCoin.COPPER), "moonprayer_heartwood_coin_copper"),
+                    new Node("moonprayer_heartwood_coin_silver", Wildlife.get(HeartwoodCoin.SILVER), "moonprayer_heartwood_coin_silver"),
+                    new Node("moonprayer_heartwood_coin_gold", Wildlife.get(HeartwoodCoin.GOLD), "moonprayer_heartwood_coin_gold")),
+                new Node("longlight_tree_living", Wildlife.get(Grove.SAPLING), null,
+                    new Node("glowdance_insect", Wildlife.get(GlowdanceInsect.DROP), null)),
+                new Node("moonprayer_ancestor", Wildlife.get(Grove.LEAF), null),
+                new Node("glimmerstripe_tree", Wildlife.get("glimmerstripe_tree_resin"), null),
+                new Node("starphantom_tree", Wildlife.get("starphantom_silver_leaf_sample"), null,
+                    new Node("nightglow_butterfly", Wildlife.get("nightglow_butterfly_wing"), null,
+                        new Node("wing_post", Miststar.BEACON.get(), "wing_post"),
+                        new Node("wing_frame", Items.GLOW_ITEM_FRAME, "wing_frame"))),
+                new Node("ironbark_tree", Wildlife.get(Ironbark.CHIP), null,
+                    new Node("ironbark_tree_cured_resin_sample", Wildlife.get(Ironbark.RESIN), null),
+                    new Node("forgewire_vine", Wildlife.get(Forgewire.SEGMENT), null)),
+                new Node("leafback", Wildlife.get("bubble_cap"), null,
+                    new Node("stew", Items.MUSHROOM_STEW, "cap_stew"),
+                    new Node("roast_leafback", Wildlife.get("cooked_leafback"), "cooked_leafback"),
+                    new Node("leather", Wildlife.get("leafback_leather"), null)),
+                new Node("woodland_plated_beast", Wildlife.get(WoodlandPlatedBeast.DROP), null),
+                new Node("stonehide", Wildlife.get("stonehide"), null,
+                    new Node("roast_stonehide", Wildlife.get("cooked_stonehide"), "cooked_stonehide")),
+                new Node("white_ridge", Items.BONE, null),
+                new Node("night_cat", Items.BLACK_WOOL, null),
+                new Node("parachute_ant", Wildlife.get(ParachuteAnt.SILK), null,
+                    new Node("canopy_thread", Items.STRING, "canopy_thread")),
+                new Node("prism_beetle", Wildlife.get(PrismBeetle.DROP), null),
+                new Node("fruit_mimic_bug", Wildlife.get(FruitMimicBug.MEAT), null,
+                    new Node("roast_fruit_mimic_bug", Wildlife.get(FruitMimicBug.COOKED), "cooked_fruit_mimic_bug")),
+                new Node("bonecracker_bird", Wildlife.get(BonecrackerBird.DROP), null),
+                new Node("luminous_threadworm", Wildlife.get(LuminousThreadworm.DROP), null),
+                new Node("paired_arm_primate", Wildlife.get(PairedArm.DROP), null),
+                new Node("roundback_lure_insect", Wildlife.get(LureInsect.DROP), null),
+                new Node("forest_mouse", Wildlife.get("forest_mouse_meat"), null,
+                    new Node("roast_forest_mouse", Wildlife.get("cooked_forest_mouse"), "cooked_forest_mouse")),
+                new Node("glide_ghost_mouse", Wildlife.get("glide_ghost_mouse_membrane"), null,
+                    new Node("sewn_membrane", Items.PHANTOM_MEMBRANE, "sewn_membrane")),
+                new Node("starlit_whisker_drake", Wildlife.get(WhiskerDrake.DROP), null),
+                new Node("silk_spider", Wildlife.get(SilkSpider.DROP), null,
+                    new Node("coated_silk", Items.STRING, "coated_silk")),
+                new Node("silkbind_spider", Wildlife.get("silkbind_spider_silk"), null,
+                    new Node("silkbind_white_silk_curtain", Wildlife.get("silkbind_spider_silk"), null),
+                    new Node("cap_eye", Items.FERMENTED_SPIDER_EYE, "cap_eye"),
+                    new Node("spider_string", Items.STRING, "spider_string"))),
+            new Node("wetland", Wildlife.get("indigo_mat_grass"), null,
+                new Node("curtain_anemone", Wildlife.get(CurtainAnemone.FROND), null),
+                new Node("goldscale_butterfly", Wildlife.get(GoldscaleButterfly.DROP), null),
+                new Node("drumwing_butterfly", Wildlife.get(Drumwing.DROP), null),
+                new Node("porcelain_fur_beast", Wildlife.get(PorcelainFurBeast.DROP), null),
+                new Node("twin_saw_serpent", Wildlife.get(TwinSawSerpent.DROP), null),
+                new Node("dawn_mist_tree", Wildlife.get(DawnMist.SEED), null,
+                    new Node("dawn_mist_tree_planks", Wildlife.get(DawnMist.BOARD), "dawn_mist_tree_planks"),
+                    new Node("bottle_dew", Wildlife.get(DawnMist.DEW), "bottle_dew")),
+                new Node("indigo_mat_grass", Wildlife.get("indigo_mat_grass"), null,
+                    new Node("indigo_mat_soil", Wildlife.get("indigo_mat_soil"), null)),
+                new Node("floating_trileaf", Wildlife.get("floating_trileaf_specimen"), null)),
+            new Node("rainforest", Wildlife.get("rain_canopy_root"), null,
+                new Node("inverted_root_tree", Wildlife.get(InvertedRoot.SAMPLE), null,
+                    new Node("inverted_root_samples", Wildlife.get(InvertedRoot.BOARD), "inverted_root_samples"),
+                    new Node("inverted_root_tree_planks", Wildlife.get(InvertedRoot.BOARD), "inverted_root_tree_planks",
+                        new Node("inverted_root_tree_stairs", Wildlife.get(InvertedRoot.STAIRS), "inverted_root_tree_stairs")),
+                    new Node("inverted_root_tree_grip", Wildlife.get(InvertedRoot.GRIP), "inverted_root_tree_grip")),
+                new Node("hostwood_tree", Wildlife.get(Hostwood.SAMPLE), null,
+                    new Node("hostwood_host_canopy_pair_planks", Wildlife.get(Hostwood.BOARD), "hostwood_host_canopy_pair_planks"),
+                    new Node("hostwood_sticks", Items.STICK, "hostwood_sticks")),
+                new Node("spire_tree", Wildlife.get(SpireTree.CHIP), null),
+                new Node("hollow_vine_flower", Wildlife.get(HollowVine.LEAF), null),
+                new Node("ghostface_tree_living", Wildlife.get(Ghostface.BARK), null),
+                new Node("needlewood_tree", Wildlife.get(Needlewood.SEED), null,
+                    new Node("needlewood_tree_planks", Wildlife.get(Needlewood.ID+"_planks"), "needlewood_tree_planks"),
+                    new Node("needlewood_tree_needle", Wildlife.get(Needlewood.NEEDLE), null)),
+                new Node("dusk_bark_firefly", Wildlife.get(DuskFirefly.SAMPLE), null,
+                    new Node("dusk_dust", Items.GLOWSTONE_DUST, "dusk_dust")),
+                new Node("needle_tree_parasite", Wildlife.get(NeedleParasite.SPECIMEN), null),
+                new Node("rain_canopy_tree", Wildlife.get("rain_canopy_root"), null,
+                    new Node("canopy_fish", Wildlife.get("canopy_fish_bucket"), null,
+                        new Node("roast_canopy_fish", Wildlife.get("cooked_canopy_fish"), "cooked_canopy_fish"))),
+                new Node("arcbamboo", Wildlife.get("arcbamboo"), null,
+                    new Node("raft", Items.BAMBOO_RAFT, "arc_raft"),
+                    new Node("forgewire_arcbamboo_raft", Wildlife.get(SailRaft.ID), "forgewire_arcbamboo_raft"),
+                    new Node("scaffold", Items.SCAFFOLDING, "arc_scaffold"),
+                    new Node("arc_stick", Items.STICK, "arc_stick"),
+                    new Node("beam", Items.BAMBOO_BLOCK, "arc_block"),
+                    new Node("arc_sign", Items.BAMBOO_HANGING_SIGN, "minecraft:bamboo_hanging_sign")),
+                new Node("cracklefruit", Wildlife.get("cracklefruit_spice"), null,
+                    new Node("spiced_fish", Items.SUSPICIOUS_STEW, "spiced_fish")),
+                new Node("vapor_cloud_fruit", Wildlife.get("vapor_cloud_fruit_whole"), null),
+                new Node("rotorwing_gnat", Wildlife.get(RotorwingGnat.DROP), null),
+                new Node("prismcoat_beast", Wildlife.get(SpearBeast.TUFT), null),
+                new Node("roseband_kit", Wildlife.get(RosebandKit.DROP), null),
+                new Node("astral_eyestalk", Wildlife.get(AstralEyestalk.DROP), null),
+                new Node("wheelface_beast", Wildlife.get(WheelfaceBeast.DROP), null),
+                new Node("giant_centipede", Wildlife.get(GiantCentipede.DROP), null),
+                new Node("azure_crown_runner", Wildlife.get(AzureRunner.DROP), null),
+                new Node("burrow_trap_beast", Wildlife.get(BurrowTrap.DROP), null),
+                new Node("groundshield_wing_beast", Wildlife.get(Ironwing.DROP), null),
+                new Node("living_vine_octopod", Wildlife.get(LivingVine.DROP), null),
+                new Node("tripod_mantid", Wildlife.get(TripodMantid.LEG), null,
+                    new Node("mantid_striker", Items.FLINT_AND_STEEL, "mantid_striker"))),
+            new Node("qiumo_desert", Wildlife.get("sandcastle_tree_blossom"), null,
+                new Node("shadow_fox", Wildlife.get("shadow_fox_fur"), null,
+                    new Node("shadow_wool", Items.GRAY_WOOL, "shadow_wool")),
+                new Node("sandcastle_tree", Wildlife.get("sandcastle_tree_blossom"), null),
+                new Node("dune_pattern_grass", Wildlife.get("dune_pattern_grass_specimen"), null),
+                new Node("salt_crust", Wildlife.get(SaltFlat.ID), null,
+                    new Node("mirror_snake", Wildlife.get(MirrorSnake.SAMPLE), null,
+                        new Node("mirror_glass", Items.TINTED_GLASS, "mirror_glass")),
+                    new Node("salt_grinder_bug", Wildlife.get(SaltGrinder.CLAW), null,
+                        new Node("salt_white", Items.WHITE_DYE, "salt_white")))),
+            new Node("tianming_valley", Wildlife.get("tianming_crystal_azure"), null,
+                new Node("chimepipe_tree", Wildlife.get(Chimepipe.PIPE), null,
+                    new Node("chimepipe_tree_planks", Wildlife.get(Chimepipe.ID+"_planks"), "chimepipe_tree_planks")),
+                new Node("starplate_plant", Wildlife.get(Starplate.ID), null,
+                    new Node("starplate_projector", Wildlife.get(StarLamp.ID), "starplate_projector"))),
+            new Node("tianhuang_barrens", Wildlife.get(HookedVine.ID), null,
+                new Node("cliff_shadow_tree", Wildlife.get("cliff_shadow_tree_fiber_sample"), null,
+                    new Node("cliff_thread", Items.STRING, "cliff_thread")),
+                new Node("darkeye_vault_runner", Wildlife.get(Darkeye.DROP), null,
+                    new Node("flare_powder", Items.GLOWSTONE_DUST, "flare_powder")),
+                new Node("green_vine_snake", Wildlife.get(GreenVineSnake.DROP), null),
+                new Node("spire_skein_tree", Wildlife.get(SpireSkein.WHOLE), null),
+                new Node("green_vine_fruit", Wildlife.get(Vinefruit.WHOLE), null),
+                new Node("dune_hookvine", Wildlife.get(HookedVine.ID), null,
+                    new Node("hook_string", Items.STRING, "hook_string"))),
+            new Node("xundi_rift", Wildlife.get("stone_fissure_moss_sprig"), null,
+                new Node("mountain_bristle", Wildlife.get(MountainBristle.SEED), null),
+                new Node("canyon_sideways_sapling", Wildlife.get(CanyonSapling.SAMPLE), null),
+                new Node("tram_vine", Wildlife.get(TramVine.TUFT), null),
+                new Node("stone_fissure_moss", Wildlife.get("stone_fissure_moss_sprig"), null,
+                    new Node("sprig_cobble", Items.MOSSY_COBBLESTONE, "sprig_cobble"),
+                    new Node("sprig_bricks", Items.MOSSY_STONE_BRICKS, "sprig_bricks")),
+                new Node("rockplate_giant_drake", Wildlife.get(RockplateGiantDrake.DROP), null),
+                new Node("ruststone_creature", Wildlife.get(Ruststone.SHELL), null,
+                    new Node("rust_sand", Items.RED_SAND, "rust_sand"),
+                    new Node("rust_iron", Items.IRON_NUGGET, "rust_iron")),
+                new Node("bone_ant", Wildlife.get("bone_ant_nest_aggregate"), null,
+                    new Node("rejoin_bone", Items.BONE, "rejoin_bone"))),
+            new Node("dragon_volcano", Wildlife.get(Firegod.SHOOT), null,
+                new Node("firegod_tree", Wildlife.get(Firegod.SAMPLE), null),
+                new Node("volcanic_sulfur_grass", Wildlife.get("volcanic_sulfur_grass_leaf"), null)),
+            new Node("core_wasteland", Wildlife.get("cinder_red_mycelial_felt_tuft_observation"), null,
+                new Node("clearspace_tree", Wildlife.get(Clearspace.SEED), null,
+                    new Node("clearspace_tree_planks", Wildlife.get(Clearspace.BOARD), "clearspace_tree_planks")),
+                new Node("black_bounce_mimic", Wildlife.get(BounceMimic.SAMPLE), null,
+                    new Node("spring_pad", Items.SLIME_BLOCK, "spring_pad")),
+                new Node("light_platform", Wildlife.get(LightPlatform.ID), null,
+                    new Node("platform_shell", Wildlife.get(LightPlatform.SHELL), "platform_shell"),
+                    new Node("blue_shade", Items.TINTED_GLASS, "blue_shade")),
+                new Node("cinder_red_mycelial_felt", Wildlife.get("cinder_red_mycelial_felt_tuft_observation"), null),
+                new Node("borderland_wisp", Wildlife.get(BorderlandWisp.DROP), null),
+                new Node("emerald_glint_ant", Wildlife.get(GhostfireAnt.DROP), null),
+                new Node("ember_mouse", Wildlife.get(EmberMouse.FUR), null,
+                    new Node("ember_wool", Items.RED_WOOL, "ember_wool")),
+                new Node("silkfoot", Wildlife.get(Silkfoot.BEADS), null,
+                    new Node("beaded_ink", Items.GLOW_INK_SAC, "beaded_ink")),
+                new Node("spirit_tendril_butterfly", Wildlife.get(TendrilButterfly.TENDRIL), null,
+                    new Node("tendril_string", Items.STRING, "tendril_string"),
+                    new Node("violet_light", Items.GLOWSTONE, "violet_light")),
+                new Node("ember_roller", Wildlife.get("ember_roller_scute"), null,
+                    new Node("scute_rod", Items.BLAZE_ROD, "scute_rod"),
+                    new Node("scute_powder", Items.GUNPOWDER, "scute_powder")),
+                new Node("geothermal_drake", Wildlife.get("geothermal_drake_observation"), null,
+                    new Node("drake_rod", Items.BLAZE_ROD, "drake_rod"),
+                    new Node("drake_powder", Items.GUNPOWDER, "drake_powder"))),
+            new Node("snow_grove", Wildlife.get(ThawTree.LEAF), null,
+                new Node("thawgrove_tree", Wildlife.get(ThawTree.LEAF), null),
+                new Node("waveblade_insect", Wildlife.get(Waveblade.DROP), null),
+                new Node("ice_littoral_gel", Wildlife.get(IceLittoralGel.FILM), null),
+                new Node("jointclaw_monkey", Wildlife.get(JointclawMonkey.DROP), null),
+                new Node("snow_crystal_rabbit", Wildlife.get("snow_crystal_rabbit_snow_mucus"), null),
+                new Node("snowfield_furball", Wildlife.get(SnowPuff.TUFT), null,
+                    new Node("snowpuff_wool", Items.WHITE_WOOL, "snowpuff_wool"),
+                    new Node("roast_snowfield_furball", Wildlife.get(SnowPuff.COOKED), "cooked_snowfield_furball")),
+                new Node("snowdisc_quadruped", Wildlife.get(Whiplash.HIDE), null,
+                    new Node("roast_whiplash", Wildlife.get(Whiplash.COOKED), "snowdisc_quadruped_cooked_meat"),
+                    new Node("snowdisc_quadruped_disc_bone", Wildlife.get(Whiplash.DISC), "rejoin_bone"),
+                    new Node("leather", Wildlife.get(Whiplash.HIDE), null))),
+            new Node("polar_ice", Wildlife.get(FrostShade.SCUTE), null,
+                new Node("snow_membrane", Wildlife.get("snow_membrane_mucilage_sample"), null),
+                new Node("spiral_horn_drake", Wildlife.get(SpiralHornDrake.DROP), null),
+                new Node("glacier_shadow_beast", Wildlife.get(FrostShade.SCUTE), null,
+                    new Node("scute_ice", Items.ICE, "scute_ice")),
+                new Node("frostblood_insect", Wildlife.get(Frostblood.SAMPLE), null,
+                    new Node("frost_pack", Wildlife.get(Frostblood.CRYSTAL), "frost_pack"))),
+            new Node("tianzhu_mountain", Items.OBSIDIAN, null,
+                new Node("sky_pillar", Items.OBSIDIAN, null)),
+            new Node("deep_caverns", Wildlife.get(LivingSpire.SAMPLE), null,
+                new Node("neural_helix_tree", Wildlife.get(NeuralTree.SAMPLE), null),
+                new Node("cavern_mantis_crab", Wildlife.get(CavernMantisCrab.DROP), null,
+                    new Node("roast_cavern_mantis_crab", Wildlife.get(CavernMantisCrab.COOKED), "cooked_cavern_mantis_crab")),
+                new Node("spring_drake", Wildlife.get(SpringDrake.DROP), null),
+                new Node("living_cavern_spire", Wildlife.get(LivingSpire.SAMPLE), null,
+                    new Node("spire_calcite", Items.CALCITE, "spire_calcite")),
+                new Node("cave_scavenger_beetle", Wildlife.get("cave_scavenger_beetle_specimen"), null),
+                new Node("coldflame_mistbird", Wildlife.get(ColdflameMistbird.TRACE), null),
+                new Node("glow_eye_vulture", Wildlife.get(GlowEyeVulture.FEATHER), null,
+                    new Node("eyespots_ink", Items.GLOW_INK_SAC, "eyespots_ink")))),
+        new Node("waters", Items.WATER_BUCKET, null,
+            new Node("coast", Wildlife.get("sea_salt_tree_crystals"), null,
+                new Node("floating_thornfruit", Wildlife.get(Thornfruit.SEED), null),
+                new Node("dream_pollen_tree", Wildlife.get(DreamPollen.SEED), null,
+                    new Node("branchstreamer", Wildlife.get(Branchstreamer.DROP), null),
+                    new Node("dream_pollen_tree_planks", Wildlife.get(DreamPollen.ID+"_planks"), "dream_pollen_tree_planks"),
+                    new Node("dream_pollen_tree_pollen", Wildlife.get(DreamPollen.POLLEN), null)),
+                new Node("foliage_mimic_insect", Wildlife.get(FoliageMimicInsect.DROP), null),
+                new Node("glass_thread_vine", Wildlife.get(GlassThread.SAMPLE), null),
+                new Node("cliff_crack_seedling", Wildlife.get(CliffSeedling.SAMPLE), null),
+                new Node("sea_salt_tree", Wildlife.get("sea_salt_tree_crystals"), null,
+                    new Node("salt_planks", Wildlife.get("sea_salt_tree_planks"), "sea_salt_tree_planks")),
+                new Node("beach_edge_shrub", Wildlife.get("beach_edge_shrub_observation"), null),
+                new Node("marine_furball", Wildlife.get(MarineFurball.DROP), null),
+                new Node("shoal_sandfish", Wildlife.get(ShoalSandfish.DROP), null),
+                new Node("sevenstripe_fish", Wildlife.get("sevenstripe_fish"), null),
+                new Node("sand_sponge", Wildlife.get(SandSponge.TISSUE), null,
+                    new Node("press_sponge", Items.WET_SPONGE, "press_sponge"),
+                    new Node("foam_sponge", Items.SPONGE, "foam_sponge")),
+                new Node("skeletal_hand_insect", Wildlife.get(HandInsect.DROP), null),
+                new Node("rock_lizard", Wildlife.get(RockLizard.DROP), null),
+                new Node("sea_glow_swarm", Wildlife.get(SeaGlowSwarm.DROP), null),
+                new Node("trident_crab", Wildlife.get(TridentCrab.SHELL), null),
+                new Node("tidal_horseshoe", Wildlife.get(TidalHorseshoe.SHELL), null,
+                    new Node("tune_echo", Items.ECHO_SHARD, "tune_echo",
+                        new Node("mount_sensor", Items.SCULK_SENSOR, "mount_sensor"))),
+                new Node("cave_drape_worm", Wildlife.get(DrapeWorm.SAMPLE), null),
+                new Node("mirage_beast", Wildlife.get(MirageBeast.SKIN), null)),
+            new Node("xiankong_mountain", Items.LIGHTNING_ROD, null,
+                new Node("bubblecap_mushroom_patch", Wildlife.get(Bubblecap.ID), null),
+                new Node("thunderwood_tree_living", Wildlife.get(Thunderwood.LOG), null,
+                    new Node("thunderwood_tree_branch", Wildlife.get(ThunderRation.BRANCH), null),
+                    new Node("thunderwood_inverted_chime", Wildlife.get(ThunderChime.ID), "thunderwood_inverted_chime"),
+                    new Node("thunderwood_wrapped_ration", Wildlife.get(ThunderRation.SEALED), "thunderwood_wrapped_ration"),
+                    new Node("thunderwood_wrapped_ration_open", Wildlife.get(ThunderRation.OPEN), null),
+                    new Node("thunderwood_whiteclam_wood_treat", Wildlife.get(ThunderRation.BATON), "thunderwood_whiteclam_wood_treat")),
+                new Node("lacquer_borer", Wildlife.get(LacquerBorer.DROP), null),
+                new Node("stormlink_vine", Wildlife.get(Stormlink.SAMPLE), null),
+                new Node("xiankong_halo", Wildlife.get(HaloDrift.DROP), null),
+                new Node("wandering_prism_wisp", Wildlife.get(PrismWisp.DROP), null)),
+            new Node("shelf_sea", Wildlife.get("meadow_seagrass_dry_leaf"), null,
+                new Node("seafloor_velvet_colony", Wildlife.get(SeafloorVelvet.DROP), null),
+                new Node("alga_raft_patch", Wildlife.get(AlgaRaft.DROP), null),
+                new Node("meadow_seagrass", Wildlife.get("meadow_seagrass"), null,
+                    new Node("select_grain", Wildlife.get("leaf_meal"), "select_grain",
+                        new Node("leaf_target", Items.TARGET, "leaf_target"))),
+                new Node("ribbonweed", Wildlife.get("ribbonweed"), null,
+                    new Node("reef_cobble", Items.MOSSY_COBBLESTONE, "reef_cobble"),
+                    new Node("dry", Wildlife.get("dried_ribbonweed"), "dry_ribbonweed")),
+                new Node("resin_grass", Wildlife.get("resin_grass_resin"), null),
+                new Node("roaming_reef", Wildlife.get("roaming_reef_fragment"), null,
+                    new Node("roaming_reef_fossil_fragment", Wildlife.get(ReefStratum.CHIP), null)),
+                new Node("cleaner_suckerfish", Wildlife.get("cleaner_suckerfish_observation"), null),
+                new Node("aggregate_jellyfish", Wildlife.get("aggregate_jellyfish_colony_fragment"), null),
+                new Node("green_beacon_colony", Wildlife.get(GreenBeacon.DROP), null),
+                new Node("baitfish", Wildlife.get(Baitfish.DROP), null),
+                new Node("knotfish", Wildlife.get(Knotfish.DROP), null),
+                new Node("sluicefish", Wildlife.get(Sluicefish.DROP), null),
+                new Node("vine_anemone", Wildlife.get(VineAnemone.DROP), null),
+                new Node("thermocolor_fish", Wildlife.get(ThermocolorFish.DROP), null),
+                new Node("cannon_lobe_fish", Wildlife.get(CannonLobeFish.DROP), null),
+                new Node("cavitation_eel", Wildlife.get(CavitationEel.DROP), null),
+                new Node("ridgeback_fish", Wildlife.get(Ridgeback.RAW), null,
+                    new Node("roast_ridgeback_fish", Wildlife.get(Ridgeback.COOKED), "cooked_ridgeback_fish")),
+                new Node("air_sac_jellyfish", Wildlife.get("air_sac_jellyfish_fragment"), null,
+                    new Node("sewn_membrane", Items.PHANTOM_MEMBRANE, "sewn_membrane"),
+                    new Node("jelly_eye", Items.FERMENTED_SPIDER_EYE, "jelly_eye"),
+                    new Node("jelly_tear", Items.GHAST_TEAR, "jelly_tear")),
+                new Node("bell_crown_drifter", Wildlife.get(StormBell.THREAD), null,
+                    new Node("filament_lantern", Items.SEA_LANTERN, "filament_lantern"))),
+            new Node("ocean", Items.HEART_OF_THE_SEA, null,
+                new Node("grove", Miststar.TREE.get(), null,
+                    new Node("scaffold", Items.SCAFFOLDING, "arc_scaffold"),
+                    new Node("nursery", Miststar.SAPLING.get(), "sea_sapling"),
+                    new Node("sac", Miststar.SAC.get(), null,
+                        new Node("fiber", Miststar.FIBER.get(), null),
+                        new Node("sea_tree_silver_sac_fragment", Wildlife.get(SacFragment.ID), null),
+                        new Node("thread", Items.STRING, "fiber_string"),
+                        new Node("hide", Items.LEATHER, "leather")),
+                    new Node("craft", Miststar.PLANKS.get(), null,
+                        new Node("timber", Miststar.TREE.get(), null),
+                        new Node("branch", Miststar.BRANCH.get(), "branch_planks"),
+                        new Node("boards", Miststar.PLANKS.get(), "sea_planks"),
+                        new Node("sea_signs", Timber.SEA.items.get("hanging_sign").get(), "sea_hanging_sign"),
+                        new Node("slab", Miststar.SLAB.get(), "sea_slab"),
+                        new Node("panel", Miststar.PANEL.get(), "sea_panel"))),
+                new Node("fish", Miststar.RAW_FISH.get(), null),
+                new Node("anchorgrass", Wildlife.get("anchorgrass"), null,
+                    new Node("seapaper", Items.PAPER, "anchorgrass_paper"),
+                    new Node("dry", Wildlife.get("dried_anchorgrass"), "dry_anchorgrass")),
+                new Node("white_tower_coral", Wildlife.get("white_tower_coral"), null,
+                    new Node("reef_shards", Items.PRISMARINE_SHARD, "reef_shards")),
+                new Node("luminous_colony", Wildlife.get("luminous_colony_powder"), null,
+                    new Node("colony_dust", Items.GLOWSTONE_DUST, "colony_dust"),
+                    new Node("reef_crystals", Items.PRISMARINE_CRYSTALS, "reef_crystals"),
+                    new Node("current_rod", Items.BLAZE_ROD, "current_rod"),
+                    new Node("current_powder", Items.GUNPOWDER, "current_powder"),
+                    new Node("colony_frame", Items.GLOW_ITEM_FRAME, "colony_frame")),
+                new Node("roost", Wildlife.get("anchorgrass"), null,
+                    new Node("cloud_bloom_flower", Wildlife.get("cloud_bloom_flower"), null,
+                        new Node("bloom_honey", Items.HONEY_BOTTLE, "bloom_honey"),
+                        new Node("bloom_sugar", Items.SUGAR, "bloom_sugar"))),
+                new Node("bladefin_pelagic_fish", Wildlife.get(Bladefin.FINS), null,
+                    new Node("fin_stonecutter", Items.STONECUTTER, "fin_stonecutter")),
+                new Node("silt_disc_animal", Wildlife.get(SeaDisc.LINING), null,
+                    new Node("loosen_wool", Items.STRING, "loosen_wool")),
+                new Node("sand_filter_mollusk", Wildlife.get(SandFilter.MEMBRANE), null),
+                new Node("deep_gel_creature", Wildlife.get(AmbushAnimal.FILM), null),
+                new Node("prismatic_reef_shark", Wildlife.get(PrismaticReefShark.DROP), null),
+                new Node("silt_mimic", Wildlife.get(SiltMimic.DROP), null),
+                new Node("sea_whorl_swarm", Wildlife.get(SeaWhorlSwarm.DROP), null),
+                new Node("ancient_drill_crab", Wildlife.get(AncientDrillCrab.DROP), null),
+                new Node("noctiluca_microbe", Wildlife.get(Noctiluca.DROP), null),
+                new Node("abyssal_needle_swimmer", Wildlife.get(AmbushAnimal.REMAINS), null),
+                new Node("porous_tubeworm", Wildlife.get(CurrentAnimal.TISSUE), null,
+                    new Node("tubeworm_flakes", Wildlife.get(CurrentAnimal.FEED), "tubeworm_flakes")),
+                new Node("fourarm_current_spinner", Wildlife.get(CurrentAnimal.EDGE), null,
+                    new Node("spinner_shears", Items.SHEARS, "spinner_shears")),
+                new Node("radiant_sea_scorpion", Wildlife.get(RadiantScorpion.SHELL), null,
+                    new Node("timewheel_colony", Wildlife.get(Timewheel.LIVE), null,
+                        new Node("timewheel_clock", Items.CLOCK, "timewheel_clock"))),
+                new Node("triple_tube_fish", Wildlife.get("triple_tube_fish_specimen"), null),
+                new Node("conetooth_cave_fish", Wildlife.get(Conetooth.DROP), null),
+                new Node("bipolar_eel", Wildlife.get("bipolar_eel_small_bones"), null,
+                    new Node("roast_bipolar_eel", Wildlife.get("cooked_bipolar_eel"), "cooked_bipolar_eel")),
+                new Node("longbody_twistworm", Wildlife.get("longbody_twistworm_tissue_sample"), null),
+                new Node("rockbed_disc_starfish", Wildlife.get("rockbed_disc_starfish_observation"), null),
+                new Node("swellback_whale", Wildlife.get(SwellbackWhale.DROP), null),
+                new Node("sigh_whale", Wildlife.get("sigh_whale_observation"), null),
+                new Node("abyssal_lantern_squid", Wildlife.get("abyssal_lantern_squid_sucker_sample"), null),
+                new Node("shatterbone_squid", Wildlife.get("shatterbone_squid_bone_fragment"), null,
+                    new Node("rejoin_bone", Items.BONE, "rejoin_bone")),
+                new Node("ringfish", Wildlife.get(Ringfish.DROP), null),
+                new Node("aurora_fish", Wildlife.get("aurora_fish_specimen"), null)),
+            new Node("polar_sea", Wildlife.get(IceBurrower.DROP), null,
+                new Node("library_spirit", Wildlife.get(LibrarySpirit.DROP), null),
+                new Node("echo_basin_whale", Wildlife.get(EchoBasinWhale.DROP), null),
+                new Node("iceberg_turtle", Wildlife.get("iceberg_turtle_shell_sample"), null),
+                new Node("ice_burrower", Wildlife.get(IceBurrower.DROP), null,
+                    new Node("thaw_ice", Items.WATER_BUCKET, "thaw_ice"),
+                    new Node("bind_blue_ice", Items.BLUE_ICE, "bind_blue_ice"))),
+            new Node("wailing_gorge", Items.ECHO_SHARD, null),
+            new Node("river", Wildlife.get("jawreed"), null,
+                new Node("primordial_vine", Wildlife.get(PrimordialVine.NOTE), null),
+                new Node("boat_lotus", Wildlife.get("boat_lotus_pad"), null),
+                new Node("jawreed", Wildlife.get("jawreed"), null,
+                    new Node("sweet", Items.SUGAR, null),
+                    new Node("dry", Wildlife.get("dried_jawreed"), "dry_jawreed"),
+                    new Node("reedpaper", Items.PAPER, "jawreed_paper")),
+                new Node("dish_bloom", Wildlife.get("dish_bloom"), null,
+                    new Node("dish_bloom_stone_basin", Wildlife.get(DishBasin.ID), "dish_bloom_stone_basin"),
+                    new Node("disc_ink", Items.GLOW_INK_SAC, "disc_ink"),
+                    new Node("disc_dust", Items.GLOWSTONE_DUST, "disc_dust")),
+                new Node("leaper", Wildlife.get("leaper"), null,
+                    new Node("jump", Wildlife.get("leaper_bucket"), null),
+                    new Node("roast_leaper", Wildlife.get("cooked_leaper"), "cooked_leaper")),
+                new Node("cliff_bubble", Wildlife.get(CliffBubble.DROP), null),
+                new Node("cascade_bar_mouth", Wildlife.get(CascadeBarMouth.DROP), null),
+                new Node("riffle_grappler", Wildlife.get(RiffleGrappler.DROP), null),
+                new Node("hong_turtle", Wildlife.get(HongTurtle.DROP), null,
+                    new Node("roast_hong_turtle", Wildlife.get(HongTurtle.COOKED), "cooked_hong_turtle")),
+                new Node("fishing_beast", Wildlife.get(FishingBeast.DROP), null),
+                new Node("silver_bream", Wildlife.get("silver_bream_meat"), null,
+                    new Node("roast_silver_bream", Wildlife.get("cooked_silver_bream"), "cooked_silver_bream")),
+                new Node("mudstripe_fish", Wildlife.get("mudstripe_fish_roe_strand"), null,
+                    new Node("roast_mudstripe_fish", Wildlife.get("cooked_mudstripe_fish"), "cooked_mudstripe_fish")),
+                new Node("whitestone_clam", Wildlife.get("whitestone_clam_meat"), null,
+                    new Node("roast_whitestone_clam", Wildlife.get("cooked_whitestone_clam"), "cooked_whitestone_clam")),
+                new Node("gilded_crown_turtle", Wildlife.get("gilded_crown_turtle_shell"), null))),
+        new Node("aviary", Items.FEATHER, null,
+            new Node("low_sky", Wildlife.get("cloud_dew"), null,
+                new Node("crimson_ring_dragonbird", Wildlife.get(Dragonbird.DROP), null),
+                new Node("mottled_plain_vulture", Wildlife.get(MottledPlainVulture.DROP), null),
+                new Node("pelagic_wind_dancer", Wildlife.get(PelagicWindDancer.DROP), null),
+                new Node("longneck_raptor", Wildlife.get(LongneckRaptor.DROP), null),
+                new Node("irrigator_drake", Wildlife.get(IrrigatorDrake.MEAT), null,
+                    new Node("roast_irrigator_drake", Wildlife.get("cooked_irrigator_drake"), "cooked_irrigator_drake")),
+                new Node("blue_spine_drake", Wildlife.get(BlueSpineDrake.DROP), null),
+                new Node("flutebeak_crane", Wildlife.get(FlutebeakCrane.DROP), null),
+                new Node("grey_ring_crane", Wildlife.get(GreyRingCrane.DROP), null),
+                new Node("sea_crow", Wildlife.get(SeaCrow.DROP), null,
+                    new Node("roast_sea_crow", Wildlife.get(SeaCrow.COOKED), "cooked_sea_crow")),
+                new Node("white_auk", Wildlife.get("auk_egg"), null,
+                    new Node("wing", Wildlife.get("auk_feather"), "auk_brush"),
+                    new Node("roast_white_auk", Wildlife.get("cooked_white_auk"), "cooked_white_auk"),
+                    new Node("egg", Wildlife.get("auk_egg"), null),
+                    new Node("sap_pie", Wildlife.get("syrup_pie"), "sap_pie"),
+                    new Node("nectar_cake", Items.CAKE, "nectar_cake")),
+                new Node("celestial_songbird", Wildlife.get("celestial_songbird_feather"), null),
+                new Node("polar_gull", Wildlife.get("polar_gull_feather"), null,
+                    new Node("roast_polar_gull", Wildlife.get("cooked_polar_gull"), "cooked_polar_gull"),
+                    new Node("ice_gull", Items.SUSPICIOUS_STEW, "ice_gull")),
+                new Node("prism_dancer", Wildlife.get(PrismDancer.DROP), null),
+                new Node("strata_wing_drake", Wildlife.get(StrataWingDrake.DROP), null),
+                new Node("mistwing_luan", Wildlife.get(MistwingLuan.DROP), null),
+                new Node("gilded_cliff_bird", Wildlife.get(GildedCliffBird.DROP), null),
+                new Node("taiji_bird", Wildlife.get("taiji_bird_wing_observation"), null,
+                    new Node("taiji_dye", Items.BLACK_DYE, "taiji_dye")),
+                new Node("giant_sphere_alga", Wildlife.get("giant_sphere_alga_specimen"), null,
+                    new Node("alga_gust", Items.BREEZE_ROD, "alga_gust")),
+                new Node("living_flying_disc", Wildlife.get(LivingFlyingDisc.DROP), null),
+                new Node("pale_hover_orb", Wildlife.get(SkyReaper.REMAINS), null,
+                    new Node("polar_compass", Items.COMPASS, "polar_compass")),
+                new Node("shimmer_mote_colony", Wildlife.get(ShimmerMoteColony.DROP), null),
+                new Node("eclipse_bee", Wildlife.get(EclipseBee.SHELL), null,
+                    new Node("comb_wax", Items.HONEYCOMB, "comb_wax")),
+                new Node("eclipse_colony", Wildlife.get(EclipseColony.PLATE), null),
+                new Node("ascending_cloud", Wildlife.get(AscendingCloud.DROP), null),
+                new Node("cloud_swallow", Wildlife.get("cloud_dew"), null,
+                    new Node("dew_tear", Items.GHAST_TEAR, "dew_tear")),
+                new Node("thunder_shock", Wildlife.get("flicker_mist_egg"), null),
+                new Node("flicker_mist", Wildlife.get("charged_mist"), null,
+                    new Node("mote_pearl", Wildlife.get("flicker_mist_motes"), "mote_pearl"),
+                    new Node("mist_pearl", Items.ENDER_PEARL, "mist_pearl"))),
+            new Node("cloud_vault", Items.ELYTRA, null,
+                new Node("sea_jet_hunter", Wildlife.get(SeaJetHunter.DROP), null),
+                new Node("sky_light_filter_volume", Wildlife.get(SkyLightFilter.DROP), null),
+                new Node("phantom_plume_qiyi", Wildlife.get(PhantomPlumeQiyi.DROP), null),
+                new Node("pinnacle_bird", Wildlife.get(PinnacleBird.DROP), null),
+                new Node("sky_cone_snail", Wildlife.get(SkyConeSnail.DROP), null))),
+        new Node("cosmos", Items.NETHER_STAR, null,
+            new Node("past_cocoon", null, null,
+                new Node("space_lattice", null, null),
+                new Node("space_dissociation_enzyme", null, null),
+                new Node("universe_end", null, null),
+                new Node("endseer", Wildlife.get(Endseer.DROP), null)),
+            new Node("world_tianyuan", Wildlife.get(QuartzEdgeButterfly.DROP), null,
+                new Node("primordial_origin", Wildlife.get(PrimordialOrigin.DROP), null),
+                new Node("ancient_tianyuan_crystal_folk", Wildlife.get(TianyuanRecord.DROP), null),
+                new Node("tianyuan_nexus", null, null),
+                new Node("tianyuan_common_abyssfolk", Wildlife.get(Abyssfolk.DROP), null),
+                new Node("tianyuan_ringeye_folk", Wildlife.get(Ringeye.DROP), null),
+                new Node("tianyuan_sightwright", Wildlife.get(Sightwright.DROP), null),
+                new Node("tianyuan_star_envoy", Wildlife.get(StarEnvoy.DROP), null),
+                new Node("quartz_edge_butterfly", Wildlife.get(QuartzEdgeButterfly.DROP), null)),
+            new Node("world_shiji", Wildlife.get(HoverSeed.DROP), null,
+                new Node("crowned_refuge_folk", Wildlife.get(RefugeLink.DROP), null),
+                new Node("dull_sedge", Wildlife.get(DullSedge.ID), null),
+                new Node("magnet_grass", Wildlife.get("magnet_grass_observation"), null,
+                    new Node("static_thread", Items.STRING, "static_thread")),
+                new Node("hover_seed", Wildlife.get(HoverSeed.DROP), null),
+                new Node("stasis_decomposer_colony_dome", Wildlife.get(StasisDecomposer.DROP), null),
+                new Node("cloud_weaver", Wildlife.get(SkybridgeFlyer.FILM), null),
+                new Node("jixing_glider", Wildlife.get(SkybridgeFlyer.VANE), null)),
+            new Node("world_xistar", Wildlife.get(Highforest.BUD), null,
+                new Node("lingting", Wildlife.get(Lingting.DROP), null,
+                    new Node("xi_relics", null, null)),
+                new Node("highforest_shell_grove", Wildlife.get(Highforest.BUD), null),
+                new Node("hakun_sky_drifter", Wildlife.get("hakun_sky_drifter_observation"), null),
+                new Node("chaka_creature", Wildlife.get("chaka_creature_observation"), null),
+                new Node("shifting_hound", Wildlife.get("shifting_hound_observation"), null)),
+            new Node("world_tianshuo", Wildlife.get(DuskCarpet.ID), null,
+                new Node("dark_lantern", Wildlife.get(DarkLantern.DROP), null),
+                new Node("glimmer_sheet_folk", Wildlife.get(GlimmerSheet.DROP), null),
+                new Node("atmospheric_canopy_puff", null, null),
+                new Node("ocean_star_folk", Wildlife.get(OceanStarFolk.DROP), null),
+                new Node("dusk_carpet_colony", Wildlife.get(DuskCarpet.ID), null),
+                new Node("sea_chaff_bug", Wildlife.get(SeaChaffBug.DROP), null),
+                new Node("flute_beast", Wildlife.get(OceanStock.PORTION), null),
+                new Node("island_lizard", Wildlife.get(OceanStock.CUT), null)),
+            new Node("world_watermoon", Wildlife.get(WatermoonMat.ID), null,
+                new Node("watermoon_cloud_folk", Wildlife.get(CloudFolk.DROP), null),
+                new Node("watermoon_surface_mat", Wildlife.get(WatermoonMat.ID), null),
+                new Node("mercury_wing_butterfly", Wildlife.get(MercuryWing.DROP), null),
+                new Node("dormant_sentinel", null, null,
+                    new Node("sentinel_echo", null, null))),
+            new Node("world_horizon", Wildlife.get(SilverCrystalVortex.DROP), null,
+                new Node("horizon_579", Wildlife.get(HorizonFolk.DROP), null),
+                new Node("silver_crystal_vortex", Wildlife.get(SilverCrystalVortex.DROP), null,
+                    new Node("veilrealm_bark_sample", null, null)),
+                new Node("nightmare_drake", Wildlife.get(NightmareDrake.DROP), null),
+                new Node("living_mist_fen", Wildlife.get(MistFen.DROP), null)),
+            new Node("world_hong", Wildlife.get(IrisRecord.DROP), null,
+                new Node("iridescent_star_folk", Wildlife.get(IrisRecord.DROP), null),
+                new Node("driftform_soft_ripple_specimen", Wildlife.get(DriftLens.DROP), null)),
+            new Node("world_black_mountain", Wildlife.get(SiphonAlgae.ID), null,
+                new Node("black_mountain_folk", Wildlife.get(BlackMountainFolk.DROP), null),
+                new Node("siphon_algae", Wildlife.get(SiphonAlgae.ID), null,
+                    new Node("blackmountain_section_codex", null, null))),
+            new Node("world_yuxing", Wildlife.get(CryogenicBeast.FUR), null,
+                new Node("cryogenic_beast", Wildlife.get(CryogenicBeast.FUR), null),
+                new Node("cryogenic_flag_symbiont", Wildlife.get(FlagSymbiont.VEIL), null)),
+            new Node("world_moonclack", Wildlife.get(Moonclack.DROP), null,
+                new Node("moonclack_species", Wildlife.get(Moonclack.DROP), null),
+                new Node("star_gatherer", Wildlife.get(StarGatherer.DROP), null)),
+            new Node("world_fourth_sector", Wildlife.get(Eversleeper.DROP), null,
+                new Node("yixing_civilian_species", Wildlife.get(Yixing.DROP), null),
+                new Node("eversleeper", Wildlife.get(Eversleeper.DROP), null),
+                new Node("false_star_machine", null, null),
+                new Node("eraser_construct_neutral", Wildlife.get(Eraser.DROP), null)),
+            new Node("world_star_alliances", Wildlife.get(Whisperer.DROP), null,
+                new Node("crystal_whisperer_folk", Wildlife.get(Whisperer.DROP), null),
+                new Node("ironspine", Wildlife.get(Ironspine.DROP), null),
+                new Node("inkshade", Wildlife.get(Inkshade.DROP), null),
+                new Node("cranial_dome_folk", Wildlife.get(CranialDome.DROP), null),
+                new Node("oronde_villager", Wildlife.get(OrondeVillager.DROP), null),
+                new Node("youhai_folk", Wildlife.get(Youhai.DROP), null),
+                new Node("vinefolk", Wildlife.get(Vinefolk.DROP), null),
+                new Node("trifocal_folk", Wildlife.get(Trifocal.DROP), null),
+                new Node("millennium_bi", Wildlife.get(MillenniumBi.DROP), null),
+                new Node("clan_wake_record", Wildlife.get(WakeRecord.DROP), null),
+                new Node("ringworld_orb", Wildlife.get(RingworldOrb.DROP), null),
+                new Node("imitation_vessel", Wildlife.get(ImitationVessel.DROP), null)),
+            new Node("world_ultimate_realms", Wildlife.get(StarElf.DROP), null,
+                new Node("star_elf", Wildlife.get(StarElf.DROP), null),
+                new Node("stellar_plasma_folk", Wildlife.get(CrystalSoul.CODEX), null),
+                new Node("quasar_gel_folk", Wildlife.get(QuasarGel.DROP), null),
+                new Node("magnet_melt_folk", Wildlife.get(MeltLink.DROP), null),
+                new Node("light_excavator", Wildlife.get(LightExcavator.DROP), null),
+                new Node("soul_modulator", null, null),
+                new Node("dark_voice", null, null),
+                new Node("architect", null, null)),
+            new Node("world_galactic_core", Wildlife.get(OriginSpore.DROP), null,
+                new Node("origin_spore_drifting_cloud", Wildlife.get(OriginSpore.DROP), null,
+                    new Node("yikong_disc_observation_folio", null, null)),
+                new Node("stellar_migrant_avian", Wildlife.get("stellar_migrant_feather"), null),
+                new Node("stellar_aurora_drifter", Wildlife.get(AuroraDrifter.DROP), null),
+                new Node("string_flash_swarm", Wildlife.get(StringFlash.CHART), null),
+                new Node("fractal_veil_dust", Wildlife.get(FractalDust.SILK), null),
+                new Node("pulsar_tree", null, null),
+                new Node("stellar_spot", null, null),
+                new Node("attention_flyby_organism", null, null),
+                new Node("stellar_echo_mote", Wildlife.get(EchoMote.DROP), null),
+                new Node("velocity_fold_web", null, null)),
+            new Node("mist_star_orbit", Items.ENDER_EYE, null,
+                new Node("flowing_crystal", Wildlife.get(FlowingCrystal.SHARD), null),
+                new Node("celestial_demon", Wildlife.get("celestial_demon_observation"), null))),
+        civilization(),
+        new Node("conditions", Items.MILK_BUCKET, null,
+                new Node("status_frostbite", Items.POWDER_SNOW_BUCKET, null),
+                new Node("status_electric_shock", Items.LIGHTNING_ROD, null),
+                new Node("status_radiation", Wildlife.get(PinnacleBird.DROP), null),
+                new Node("status_blood_scent", Items.RED_DYE, null),
+                new Node("status_hooked_roots", Items.SHEARS, null),
+                new Node("status_rainforest_outcast", Wildlife.get(MistwingLuan.DROP), null),
+                new Node("status_plume_trance", Wildlife.get(PhantomPlumeQiyi.DROP), null),
+                new Node("status_abyssal_venom", Wildlife.get(AmbushAnimal.REMAINS), null),
+                new Node("status_gale_poise", null, null),
+                new Node("status_carapace_ward", null, null),
+                new Node("status_night_keen", null, null),
+                new Node("status_polar_insulation", null, null)),
+        new Node("cond_enchantments_overview", Items.ENCHANTED_BOOK, null,
+            new Node("realm_banes", Items.DIAMOND_SWORD, null,
+                new Node("enchantment_land_bane", null, null),
+                new Node("enchantment_sea_bane", null, null),
+                new Node("enchantment_sky_bane", null, null),
+                new Node("enchantment_cosmos_bane", null, null)),
+            new Node("specialized_inscriptions", Items.LAPIS_LAZULI, null,
+                new Node("enchantment_wind_glide", null, null),
+                new Node("enchantment_night_ward", null, null),
+                new Node("enchantment_shell_breaker", null, null),
+                new Node("enchantment_warm_vein", null, null),
+                new Node("enchantment_arc_grounding", null, null),
+                new Node("enchantment_swift_volley", null, null),
+                new Node("enchantment_mercy_edge", null, null))),
+        new Node("weather", Items.WIND_CHARGE, null,
+            new Node("weather_regional", Items.COMPASS, null,
+                new Node("weather_blizzard", Items.POWDER_SNOW_BUCKET, null),
+                new Node("weather_vortex", Items.LIGHTNING_ROD, null),
+                new Node("weather_sandstorm", Items.SAND, null),
+                new Node("weather_canopy_rain", Wildlife.get("rain_canopy_root"), null),
+                new Node("weather_tornado", Items.WIND_CHARGE, null),
+                new Node("weather_ocean_storm", Items.HEART_OF_THE_SEA, null),
+                new Node("weather_sea_fog", Items.OAK_BOAT, null),
+                new Node("weather_radiation", Wildlife.get("cinder_red_mycelial_felt_tuft_observation"), null),
+                new Node("weather_star_thunder", Items.WATER_BUCKET, null)),
+            new Node("weather_bio", Wildlife.get("cloud_dew"), null,
+                new Node("weather_dawn_fog", Wildlife.get(DawnMist.DEW), null),
+                new Node("weather_warmth", Wildlife.get(ThawTree.LEAF), null),
+                new Node("weather_cloud_rain", Wildlife.get("cloud_dew"), null),
+                new Node("weather_thunderhead", Wildlife.get("charged_mist"), null)),
+            new Node("weather_lunar", Items.FIRE_CHARGE, null,
+                new Node("weather_meteor", Items.PACKED_ICE, null),
+                new Node("weather_fire_rain", Items.FIRE_CHARGE, null),
+                new Node("weather_moon_storm", Items.LIGHTNING_ROD, null))),
+        new Node("planet", null, null,
+            new Node("sun", null, null),
+            new Node("star_eye", null, null),
+            new Node("shuanglin", null, null),
+            new Node("gangli", null, null),
+            new Node("qingshang", null, null),
+            new Node("nie", null, null),
+            new Node("chi", null, null),
+            new Node("cang", null, null),
+            new Node("jie", null, null),
+            new Node("qiong", null, null),
+            new Node("yu", null, null)),
+        new Node("terminal", Miststar.PDA.get(), "pda",
+            new Node("craft_combat_flight", Wildlife.get("flowing_crystal_chestplate"), null,
+                new Node("artisan_gear", Wildlife.get("flowing_crystal_chestplate"), null,
+                    new Node("sunback_winter_cloak", Wildlife.get(CrystalGear.COAT), "sunback_winter_cloak"),
+                    new Node("heartbind_inner_vine_garment", Wildlife.get(WovenGear.VINE), "heartbind_inner_vine_garment"),
+                    new Node("shadow_fox_ceremonial_garment", Wildlife.get(WovenGear.FOX), "shadow_fox_ceremonial_garment"),
+                    new Node("crown_helmet", Items.TURTLE_HELMET, "crown_helmet"),
+                    new Node("siphon_algae_laminate", Wildlife.get(SiphonAlgae.LAMINATE), "siphon_algae_laminate"),
+                    new Node("siphon_algae_chestplate", Wildlife.get("siphon_algae_chestplate"), "siphon_algae_chestplate"),
+                    new Node("flowing_crystal_chestplate", Wildlife.get("flowing_crystal_chestplate"), "flowing_crystal_chestplate"),
+                    new Node("flowing_crystal_sword", Wildlife.get("flowing_crystal_sword"), "flowing_crystal_sword"),
+                    new Node("ironbark_sword", Wildlife.get("ironbark_sword"), "ironbark_sword"),
+                    new Node("flowing_crystal_fishing_rod", Wildlife.get("flowing_crystal_fishing_rod"), "flowing_crystal_fishing_rod"),
+                    new Node("saddle", Items.SADDLE, null),
+                    new Node("pinnacle_bird_feather", Wildlife.get(PinnacleBird.DROP), null)),
+                new Node("hide_armor", Wildlife.get("bellhart_hide_chestplate"), null,
+                    new Node("snowdisc_hide_chestplate", Wildlife.get("snowdisc_hide_chestplate"), "snowdisc_hide_chestplate"),
+                    new Node("sunback_hide_chestplate", Wildlife.get("sunback_hide_chestplate"), "sunback_hide_chestplate"),
+                    new Node("leafback_hide_chestplate", Wildlife.get("leafback_hide_chestplate"), "leafback_hide_chestplate"),
+                    new Node("bellhart_hide_chestplate", Wildlife.get("bellhart_hide_chestplate"), "bellhart_hide_chestplate"),
+                    new Node("volt_runner_hide_chestplate", Wildlife.get("volt_runner_hide_chestplate"), "volt_runner_hide_chestplate"),
+                    new Node("white_ridge_hide_chestplate", Wildlife.get("white_ridge_hide_chestplate"), "white_ridge_hide_chestplate"),
+                    new Node("roost_hide_chestplate", Wildlife.get("roost_hide_chestplate"), "roost_hide_chestplate"),
+                    new Node("hong_turtle_hide_chestplate", Wildlife.get("hong_turtle_hide_chestplate"), "hong_turtle_hide_chestplate"),
+                    new Node("swellback_whale_hide_chestplate", Wildlife.get("swellback_whale_hide_chestplate"), "swellback_whale_hide_chestplate"),
+                    new Node("stonehide_hide_chestplate", Wildlife.get("stonehide_hide_chestplate"), "stonehide_hide_chestplate"),
+                    new Node("burrow_trap_hide_chestplate", Wildlife.get("burrow_trap_hide_chestplate"), "burrow_trap_hide_chestplate"),
+                    new Node("furball_hide_chestplate", Wildlife.get("furball_hide_chestplate"), "furball_hide_chestplate")),
+                new Node("field_archery", Wildlife.get(FieldArchery.SHORT), null,
+                    new Node("arcbamboo_bow", Wildlife.get("arcbamboo_bow"), "arcbamboo_bow"),
+                    new Node("silverweb_bow", Wildlife.get("silverweb_bow"), "silverweb_bow"),
+                    new Node("qiyue_longbow", Wildlife.get("qiyue_longbow"), "qiyue_longbow"),
+                    new Node("firegod_burst_arrow", Wildlife.get("firegod_burst_arrow"), "firegod_burst_arrow"),
+                    new Node("silkbind_arrow", Wildlife.get("silkbind_arrow"), "silkbind_arrow"),
+                    new Node("prismcoat_arrow", Wildlife.get("prismcoat_arrow"), "prismcoat_arrow"),
+                    new Node("echo_lure_arrow", Wildlife.get("echo_lure_arrow"), "echo_lure_arrow"),
+                    new Node("bell_crown_arrow", Wildlife.get("bell_crown_arrow"), "bell_crown_arrow")),
+                new Node("ranged_gear", Wildlife.get("thorn_blowpipe"), null,
+                    new Node("thorn_blowpipe", Wildlife.get("thorn_blowpipe"), "thorn_blowpipe"),
+                    new Node("thorn_dart", Wildlife.get("thorn_dart"), "thorn_dart"),
+                    new Node("venom_dart", Wildlife.get("venom_dart"), "venom_dart"),
+                    new Node("frost_dart", Wildlife.get("frost_dart"), "frost_dart"),
+                    new Node("bounce_sling", Wildlife.get("bounce_sling"), "bounce_sling"),
+                    new Node("spinner_boomerang", Wildlife.get("spinner_boomerang"), "spinner_boomerang")),
+                new Node("flight_gear", Wildlife.get("ghost_mouse_glider"), null,
+                    new Node("ghost_mouse_glider", Wildlife.get("ghost_mouse_glider"), "ghost_mouse_glider",
+                        new Node("thornfruit_jet_pack", Wildlife.get("thornfruit_jet_pack"), "thornfruit_jet_pack",
+                            new Node("canopy_pulse_wings", Wildlife.get("canopy_pulse_wings"), "canopy_pulse_wings",
+                                new Node("canopy_star_wings", Wildlife.get("canopy_star_wings"), "canopy_star_wings")))))),
+            new Node("craft_expedition", Wildlife.get("bellhart_pillow"), null,
+                new Node("camp_gear", Wildlife.get("bellhart_pillow"), null,
+                    new Node("stasis_jar", StasisJar.READY.get(), "stasis_jar"),
+                    new Node("bellhart_pillow", Wildlife.get("bellhart_pillow"), "bellhart_pillow"),
+                    new Node("thaw_caddy", Wildlife.get("thaw_caddy"), "thaw_caddy"),
+                    new Node("remedy_case", Wildlife.get("remedy_case"), "remedy_case"),
+                    new Node("sky_meter", Wildlife.get("sky_meter"), "sky_meter"),
+                    new Node("needle_lanyard", Wildlife.get("needle_lanyard"), "needle_lanyard")),
+                new Node("travel_gear", Wildlife.get("wake_fins"), null,
+                    new Node("wake_fins", Wildlife.get("wake_fins"), "wake_fins"),
+                    new Node("brachiation_grips", Wildlife.get("brachiation_grips"), "brachiation_grips"),
+                    new Node("snow_skim", Wildlife.get("snow_skim"), "snow_skim"),
+                    new Node("stone_mooring", Wildlife.get("stone_mooring"), "stone_mooring"),
+                    new Node("tail_feeler", Wildlife.get("tail_feeler"), "tail_feeler")),
+                new Node("brewing_craft", Items.BREWING_STAND, null,
+                    new Node("bottle_nectar", Items.HONEY_BOTTLE, "bottle_nectar"),
+                    new Node("hold_vapor", Items.DRAGON_BREATH, "hold_vapor"),
+                    new Node("gilded_light", Wildlife.get("gilded_lumen"), "gilded_light"),
+                    new Node("gilded_honey", Wildlife.get("golden_nectar"), "gilded_honey"),
+                    new Node("honey_crisp", Wildlife.get("honey_crisp"), "honey_crisp"),
+                    new Node("golden_confection", Wildlife.get("golden_confection"), "golden_confection"),
+                    new Node("enchanted_confection", Wildlife.get("enchanted_confection"), "enchanted_confection")),
+                new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
+                new Node("figurine_guide", Figurines.item(Figurines.KEYS.indexOf("furball")), null),
+                new Node("record", Miststar.DISC.get(), null)),
+            new Node("craft_industry", Miststar.TORCH.get(), null,
+                new Node("local_materials", Items.ENDER_EYE, null,
+                    new Node("braided_stems", Items.STRING, "braided_stems"),
+                    new Node("wash_quartz", Items.QUARTZ, "wash_quartz"),
+                    new Node("sew_elytra", Items.ELYTRA, "sew_elytra",
+                        new Node("fold_shell", Items.SHULKER_SHELL, "fold_shell")),
+                    new Node("inland_shards", Items.PRISMARINE_SHARD, "inland_shards",
+                        new Node("tide_heart", Items.HEART_OF_THE_SEA, "tide_heart",
+                            new Node("crown_conduit", Items.CONDUIT, "crown_conduit"))),
+                    new Node("crystal_star", Items.NETHER_STAR, "crystal_star"),
+                    new Node("porous_sand", Items.SOUL_SAND, "porous_sand",
+                        new Node("compact_soil", Items.SOUL_SOIL, "compact_soil")),
+                    new Node("pale_stone", Items.END_STONE, "pale_stone",
+                        new Node("violet_stone", Items.PURPUR_BLOCK, "violet_stone"),
+                        new Node("crystal_rod", Items.END_ROD, "crystal_rod")),
+                    new Node("deep_strata", Items.ANCIENT_DEBRIS, null,
+                        new Node("cave_drips", Items.POINTED_DRIPSTONE, null),
+                        new Node("press_rack", Items.NETHERRACK, "press_rack"),
+                        new Node("red_masonry", Items.RED_NETHER_BRICKS, "red_masonry"),
+                        new Node("first_upgrade", Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, "first_upgrade"))),
+                new Node("set_glue", Items.SLIME_BALL, "set_glue",
+                    new Node("woven_web", Items.COBWEB, "woven_web"),
+                    new Node("resin_candle", Items.CANDLE, "resin_candle"),
+                    new Node("resin_beehive", Items.BEEHIVE, "resin_beehive"),
+                    new Node("press_comb", Items.HONEYCOMB, "press_comb"),
+                    new Node("resin_honeycomb_block", Items.HONEYCOMB_BLOCK, "resin_honeycomb_block"),
+                    new Node("resin_waxed_copper_block", Items.WAXED_COPPER_BLOCK, "resin_waxed_copper_block")),
+                new Node("lighting_craft", Miststar.TORCH.get(), null,
+                    new Node("torch", Miststar.TORCH.get(), "powder_torch"),
+                    new Node("marker", Miststar.BEACON.get(), "powder_post"),
+                    new Node("post_bulb", Items.COPPER_BULB, "post_bulb"),
+                    new Node("sea_carved_lamp", Miststar.SEA_LAMP.get(), "sea_carved_lamp"),
+                    new Node("stripe_carved_lamp", Miststar.STRIPE_LAMP.get(), "stripe_carved_lamp"),
+                    new Node("petal_frame", Items.GLOW_ITEM_FRAME, "petal_frame"),
+                    new Node("petal_torch", Miststar.PETAL_TORCH.get(), "petal_torch"),
+                    new Node("petal_post", Miststar.PETAL_POST.get(), "petal_post")),
+                new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
+                    new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
+                    new Node("sliding_glass_trapdoor", SlidingGlass.GLASS_HATCH.get(), "sliding_glass_trapdoor"),
+                    new Node("flowing_crystal_door", SlidingGlass.CRYSTAL.get(), "flowing_crystal_door"),
+                    new Node("flowing_crystal_trapdoor", SlidingGlass.CRYSTAL_HATCH.get(), "flowing_crystal_trapdoor"))),
+            new Node("craft_arts", Items.RED_DYE, null,
+                new Node("dye_atlas", Items.RED_DYE, null,
+                    new Node("dye_red", Items.RED_DYE, "dye_red",
+                        new Node("parasite_red", Items.RED_DYE, "parasite_red")),
+                    new Node("dye_orange", Items.ORANGE_DYE, "dye_orange",
+                        new Node("smelt_dye_orange", Items.ORANGE_DYE, "smelt_dye_orange")),
+                    new Node("dye_yellow", Items.YELLOW_DYE, "dye_yellow",
+                        new Node("smelt_dye_yellow", Items.YELLOW_DYE, "smelt_dye_yellow")),
+                    new Node("dye_lime", Items.LIME_DYE, "dye_lime",
+                        new Node("lotus_lime", Items.LIME_DYE, "lotus_lime")),
+                    new Node("dye_green", Items.GREEN_DYE, "dye_green",
+                        new Node("smelt_dye_green", Items.GREEN_DYE, "smelt_dye_green")),
+                    new Node("dye_cyan", Items.CYAN_DYE, "smelt_dye_cyan"),
+                    new Node("dye_light_blue", Items.LIGHT_BLUE_DYE, "dye_light_blue"),
+                    new Node("dye_blue", Items.BLUE_DYE, "dye_blue",
+                        new Node("smelt_dye_blue", Items.BLUE_DYE, "smelt_dye_blue")),
+                    new Node("dye_purple", Items.PURPLE_DYE, "dye_purple",
+                        new Node("smelt_dye_purple", Items.PURPLE_DYE, "smelt_dye_purple")),
+                    new Node("dye_magenta", Items.MAGENTA_DYE, "dye_magenta"),
+                    new Node("dye_pink", Items.PINK_DYE, "dye_pink"),
+                    new Node("dye_brown", Items.BROWN_DYE, "dye_brown",
+                        new Node("cloud_fruit_brown", Items.BROWN_DYE, "cloud_fruit_brown")),
+                    new Node("dye_white", Items.WHITE_DYE, "dye_white",
+                        new Node("salt_white", Items.WHITE_DYE, "salt_white")),
+                    new Node("dye_light_gray", Items.LIGHT_GRAY_DYE, "dye_light_gray",
+                        new Node("smelt_dye_light_gray", Items.LIGHT_GRAY_DYE, "smelt_dye_light_gray")),
+                    new Node("dye_gray", Items.GRAY_DYE, "dye_gray",
+                        new Node("smelt_dye_gray", Items.GRAY_DYE, "smelt_dye_gray")),
+                    new Node("dye_black", Items.BLACK_DYE, "smelt_dye_black",
+                        new Node("taiji_dye", Items.BLACK_DYE, "taiji_dye"))),
+                new Node("crystal_dyeing", Wildlife.get("tianming_crystal_iris_shard"), null,
+                    new Node("crystal_dye_red", Items.RED_DYE, "crystal_dye_red"),
+                    new Node("crystal_dye_orange", Items.ORANGE_DYE, "crystal_dye_orange"),
+                    new Node("crystal_dye_yellow", Items.YELLOW_DYE, "crystal_dye_yellow"),
+                    new Node("crystal_dye_lime", Items.LIME_DYE, "crystal_dye_lime"),
+                    new Node("crystal_dye_green", Items.GREEN_DYE, "crystal_dye_green"),
+                    new Node("crystal_dye_cyan", Items.CYAN_DYE, "crystal_dye_cyan"),
+                    new Node("crystal_dye_light_blue", Items.LIGHT_BLUE_DYE, "crystal_dye_light_blue"),
+                    new Node("crystal_dye_blue", Items.BLUE_DYE, "crystal_dye_blue"),
+                    new Node("crystal_dye_purple", Items.PURPLE_DYE, "crystal_dye_purple"),
+                    new Node("crystal_dye_magenta", Items.MAGENTA_DYE, "crystal_dye_magenta"),
+                    new Node("crystal_dye_pink", Items.PINK_DYE, "crystal_dye_pink"),
+                    new Node("crystal_dye_brown", Items.BROWN_DYE, "crystal_dye_brown"),
+                    new Node("crystal_dye_white", Items.WHITE_DYE, "crystal_dye_white"),
+                    new Node("crystal_dye_light_gray", Items.LIGHT_GRAY_DYE, "crystal_dye_light_gray"),
+                    new Node("crystal_dye_gray", Items.GRAY_DYE, "crystal_dye_gray"),
+                    new Node("crystal_dye_black", Items.BLACK_DYE, "crystal_dye_black")),
+                new Node("bloom_dyeing", Wildlife.get("cloud_bloom_flower"), null),
+                new Node("dye_blending", Items.CAULDRON, null,
+                    new Node("blend_green", Items.GREEN_DYE, "blend_green"),
+                    new Node("blend_brown", Items.BROWN_DYE, "blend_brown")),
+                new Node("ink_making", Items.INK_SAC, null,
+                    new Node("line_leaf_ink_bottle", Wildlife.get(WritingDesk.INK), "line_leaf_ink_bottle"),
+                    new Node("resin_grass_book_mould", Wildlife.get(WritingDesk.MOULD), "resin_grass_book_mould",
+                        new Node("press_book", Items.BOOK, "press_book")),
+                    new Node("carbon_ink", Items.CHARCOAL, "carbon_ink"),
+                    new Node("sap_ink", Items.INK_SAC, "sap_ink"),
+                    new Node("disc_ink", Items.GLOW_INK_SAC, "disc_ink"),
+                    new Node("beaded_ink", Items.GLOW_INK_SAC, "beaded_ink"),
+                    new Node("eyespots_ink", Items.GLOW_INK_SAC, "eyespots_ink"),
+                    new Node("field_journal", Items.WRITABLE_BOOK, "field_journal")),
+                new Node("banner_art", Items.LOOM, null,
+                    new Node("draw_flower", Items.FLOWER_BANNER_PATTERN, "draw_flower"),
+                    new Node("draw_creeper", Items.CREEPER_BANNER_PATTERN, "draw_creeper"),
+                    new Node("draw_skull", Items.SKULL_BANNER_PATTERN, "draw_skull"),
+                    new Node("draw_mojang", Items.MOJANG_BANNER_PATTERN, "draw_mojang"),
+                    new Node("draw_globe", Items.GLOBE_BANNER_PATTERN, "draw_globe"),
+                    new Node("draw_piglin", Items.PIGLIN_BANNER_PATTERN, "draw_piglin"),
+                    new Node("draw_guster", Items.GUSTER_BANNER_PATTERN, "draw_guster"),
+                    new Node("draw_flow", Items.FLOW_BANNER_PATTERN, "draw_flow")),
+                new Node("armor_trims", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, null,
+                    new Node("etch_bolt", Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_bolt"),
+                    new Node("etch_coast", Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_coast"),
+                    new Node("etch_dune", Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_dune"),
+                    new Node("etch_eye", Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_eye"),
+                    new Node("etch_flow", Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_flow"),
+                    new Node("etch_host", Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_host"),
+                    new Node("etch_raiser", Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_raiser"),
+                    new Node("etch_rib", Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_rib"),
+                    new Node("etch_sentry", Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_sentry"),
+                    new Node("etch_shaper", Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_shaper"),
+                    new Node("etch_silence", Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_silence"),
+                    new Node("etch_snout", Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_snout"),
+                    new Node("etch_spire", Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_spire"),
+                    new Node("etch_tide", Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_tide"),
+                    new Node("etch_vex", Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_vex"),
+                    new Node("etch_ward", Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_ward"),
+                    new Node("etch_wayfinder", Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_wayfinder"),
+                    new Node("etch_wild", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_wild")))),
+        new Node("tech_tier2", null, null,
+            new Node("hyperkineton", null, null),
+            new Node("negaton", null, null),
+            new Node("cohesionon", null, null),
+            new Node("baseffecton", null, null),
+            new Node("polaron", null, null)),
+        new Node("tech_tier3", null, null,
+            new Node("void_ring", Wildlife.get("space_rift_ring"), null,
+                new Node("spacetime_anchor", Wildlife.get("past_cocoon_anchor"), null,
+                    new Node("past_cocoon_anchor", Wildlife.get("past_cocoon_anchor"), null)))),
+        new Node("tech_tier4", null, null,
+            new Node("omniscient_feather", null, null),
+            new Node("myriad_of_beyond", Miststar.COMPASS.get(), null))
+    };
+    static final java.util.Map<String,Integer> REALMS=new java.util.HashMap<>();
+    static final java.util.Map<String,java.util.Set<String>> LINKS=new java.util.LinkedHashMap<>();
+    static {
+        for (int tab=0;tab<4;tab++) classify(MAPS[tab],tab);
+        for (var entry:CityAtlas.ENTRIES.values()) {
+            if (!entry.parent().isEmpty()) link(entry.id(),entry.parent());
+            for (var target:entry.related()) link(entry.id(),target);
+        }
+        link("star_enchanting_table","cond_enchantments_overview","flowing_crystal");
+        link("dye_black","carbon_ink");
+        for (String id:StarEnchantments.IDS) link("star_enchanting_table","enchantment_"+id);
+        link("enchantment_land_bane","stonehide","steppe_carapace_runner");
+        link("enchantment_sea_bane","bipolar_eel","ancient_drill_crab");
+        link("enchantment_sky_bane","groundshield_wing_beast","thorn_blowpipe");
+        link("enchantment_cosmos_bane","flowing_crystal","celestial_demon");
+        link("enchantment_shell_breaker","stonehide","steppe_carapace_runner","ancient_drill_crab","waveblade_insect","status_carapace_ward");
+        link("enchantment_wind_glide","ghost_mouse_glider","thornfruit_jet_pack","canopy_pulse_wings","canopy_star_wings","status_gale_poise");
+        link("status_gale_poise","ghost_mouse_glider","thornfruit_jet_pack","canopy_pulse_wings","canopy_star_wings");
+        link("status_carapace_ward","stonehide","ancient_drill_crab");
+        link("enchantment_night_ward","night_cat","status_night_keen");
+        link("status_night_keen","night_cat");
+        link("enchantment_warm_vein","glacier_shadow_beast","status_frostbite","thaw_caddy");
+        link("glacier_shadow_beast","status_frostbite","thaw_caddy");
+        link("enchantment_arc_grounding","bipolar_eel","status_electric_shock","status_polar_insulation");
+        link("bipolar_eel","status_electric_shock","status_polar_insulation");
+        link("enchantment_swift_volley","thorn_blowpipe","bounce_sling","spinner_boomerang");
+        link("stasis_jar","enchantment_mercy_edge","stasis_tree");
+        link("enchantment_mercy_edge","thorn_blowpipe","bounce_sling","spinner_boomerang","flowing_crystal_sword");
+        link("sunback_winter_cloak","sunback");
+        link(WovenGear.VINE,Heartbind.ID);
+        link(WovenGear.FOX,ShadowFox.ID);
+        link("crown_helmet","gilded_crown_turtle");
+        link("saddle","volt_runner");
+        link(PinnacleBird.DROP,"pinnacle_bird");
+        link("ironbark_sword",Ironbark.ID);
+        link(SiphonAlgae.LAMINATE,SiphonAlgae.ID,"siphon_algae_chestplate");
+        link("siphon_algae_chestplate",SiphonAlgae.ID);
+        link(FlowingCrystal.ID,"flowing_crystal_sword","flowing_crystal_chestplate","flowing_crystal_fishing_rod");
+        link("ghost_mouse_glider","glide_ghost_mouse","thornfruit_jet_pack");
+        link("thornfruit_jet_pack",Thornfruit.ID,"canopy_pulse_wings");
+        link("canopy_pulse_wings","canopy_star_wings");
+        for (var hide:HideArmor.Hide.values())
+            link(hide.id(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE),
+                    Survey.source(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(hide.leather())));
+        link(FieldArchery.SHORT,"arcbamboo","silkbind_spider");
+        link(FieldArchery.SEA,"grove","cavitation_eel");
+        link(FieldArchery.LONG,"common_moonprayer_tree","forgewire_vine","silk_spider");
+        link(FieldArchery.FIRE,"firegod_tree");
+        link(FieldArchery.SILK,"silkbind_spider");
+        link(FieldArchery.SEEK,"prismcoat_beast");
+        link(FieldArchery.ECHO,"echo_basin_whale");
+        link(FieldArchery.ARC,"bell_crown_drifter");
+        link("sliding_glass_door","sliding_glass_trapdoor","flowing_crystal_door");
+        link("sliding_glass_trapdoor","flowing_crystal_trapdoor");
+        link("flowing_crystal_door","flowing_crystal_trapdoor",FlowingCrystal.ID);
+        link("flowing_crystal_trapdoor",FlowingCrystal.ID);
+    }
+
+    private static void classify(Node node,int tab) {
+        if (Survey.SCANNABLE.contains(node.key)) REALMS.putIfAbsent(node.key,tab);
+        for (var child:node.children) classify(child,tab);
+    }
+
+    private static void link(String from,String... targets) {
+        for (String to:targets) {
+            LINKS.computeIfAbsent(from,k->new java.util.LinkedHashSet<>()).add(to);
+            LINKS.computeIfAbsent(to,k->new java.util.LinkedHashSet<>()).add(from);
+        }
+    }
+}
+
+final class PdaScreen extends Screen {
+    private final Node[] maps=AtlasTree.MAPS;
+    private static final int WHITE = 0xFFEAF2F1;
+    private static final int DIM = 0xFFAAC2C9;
+    private static final int[] COLORS = {
+        0xFFB9E578, 0xFF64D9DD, 0xFFADC7FF, 0xFFE6AEFF, 0xFFFFD994,
+        0xFFFF8897, 0xFF91CFFF, 0xFF7BE8D0, 0xFFD5B3FF,
+        0xFFFFBC71, 0xFF6EE7FF, 0xFFFFD86B, 0xFF9ED4FF
+    };
+    private static final int[] TOP_COLORS = {0xFFB9E578, 0xFFFF8897, 0xFF7BE8D0, 0xFFD5B3FF, 0xFFFFBC71};
+    private static final java.util.Set<String> TECH_GUI_ICONS = java.util.Set.of(
+        "tech_tier2", "hyperkineton", "negaton", "cohesionon", "baseffecton", "polaron",
+        "tech_tier3", "tech_tier4"
+    );
+    private record Point(Node node,Point parent,int x,int y,int depth,String group) {}
+    private record Cluster(Node branch,int minX,int maxX,int minY,int maxY) {}
+    private static final class Chart {
+        final java.util.List<Point> points=new java.util.ArrayList<>();
+        final java.util.List<Cluster> clusters=new java.util.ArrayList<>();
+        final java.util.Map<String,Cluster> byGroup=new java.util.LinkedHashMap<>();
+        final java.util.Map<String,Point> byKey=new java.util.HashMap<>();
+        double x,y,zoom,tx,ty,tzoom;
+        boolean anim;
+        int low,high,minY,maxY;
+
+        private record LocalNode(Node node,int parentIdx,int x,int y,int depth) {}
+        private record Fan(Node branch,java.util.List<LocalNode> nodes,int minX,int maxX,int minY,int maxY) {}
+
+        Chart(Node root) {
+            var origin=new Point(root,null,0,0,0,root.key);
+            addPoint(origin);
+            if (root.key.equals("planet")) {
+                layoutPlanet(root,origin);
+                return;
+            }
+            if (root.key.equals("subtab4")) {
+                layoutCivilization(root,origin);
+                return;
+            }
+            if (root.key.equals("terminal")) {
+                layoutTier1(root,origin);
+                return;
+            }
+            // 每个群系/分类按「交错同心弧扇形」排布：每个子项独占独立夹角，外弧射线从内弧空隙穿过，二级子树独占扇区外延，纯斜线零交叉
+            var upper=new java.util.ArrayList<Fan>();
+            var lower=new java.util.ArrayList<Fan>();
+            int[] widths=new int[2];
+            for (var child:root.children) {
+                int s=widths[0]<=widths[1] ? 0 : 1;
+                int sign=s==0 ? -1 : 1;
+                var fan=buildFan(child,sign);
+                int w=Math.max(76,fan.maxX-fan.minX+56);
+                (s==0 ? upper : lower).add(fan);
+                widths[s]+=(widths[s]==0 ? 0 : 34)+w;
+            }
+            placeSide(upper,origin,-1,widths[0]);
+            placeSide(lower,origin,1,widths[1]);
+        }
+
+        private Fan buildFan(Node branch,int sign) {
+            return buildFan(branch,sign,1);
+        }
+
+        private Fan buildFan(Node branch,int sign,int startDepth) {
+            var list=new java.util.ArrayList<LocalNode>();
+            list.add(new LocalNode(branch,-1,0,0,startDepth));
+            int[] box={0,0,0,0};
+            int count=branch.children.length;
+            if (count>0) {
+                int totalSlots=0;
+                for (var ch:branch.children) totalSlots+=leafSpan(ch);
+                int layers=totalSlots<=6 ? 1 : totalSlots<=15 ? 2 : 3;
+                double span=totalSlots<=1 ? 0 : totalSlots<=6 ? Math.min(2.15,(totalSlots-1)*.48)
+                        : totalSlots<=15 ? Math.min(3.05,(totalSlots-1)*.24) : 3.22;
+                double dTheta=totalSlots<=1 ? 0 : span/(totalSlots-1);
+                double rChord=layers*dTheta>.01 ? 33./Math.sin(Math.min(1.4,layers*dTheta/2.)) : 66.;
+                double rRay=layers>1 && dTheta>.01 ? 26./Math.sin(Math.min(1.4,dTheta)) : 64.;
+                double r0=Math.max(66.,Math.max(rChord,rRay));
+                // 显字临界缩放下给较长的装备名称保留两侧边距
+                boolean gear=branch.key.equals("hide_armor") || branch.key.equals("field_archery")
+                        || branch.key.equals("sliding_doors") || branch.key.equals("artisan_gear");
+                if (gear) r0=Math.max(r0,205.);
+                if (branch.key.equals(NpcDirectory.RACES)) r0=Math.max(r0,294.);
+                double baseAngle=sign*Math.PI/2.;
+                int slot=0;
+                int leafIdx=0;
+                for (var ch:branch.children) {
+                    int w=leafSpan(ch);
+                    double midSlot=slot+(w-1)/2.;
+                    double theta=baseAngle+(midSlot-(totalSlots-1)/2.)*dTheta;
+                    int layer=ch.children.length>0 ? layers-1 : (leafIdx++%layers);
+                    double r=r0+layer*(gear?78.:56.);
+                    double tStart=baseAngle+(slot-(totalSlots-1)/2.)*dTheta;
+                    double tEnd=baseAngle+(slot+w-1-(totalSlots-1)/2.)*dTheta;
+                    addFanSubtree(list,ch,0,theta,r,tStart,tEnd,startDepth+1,box);
+                    slot+=w;
+                }
+            }
+            return new Fan(branch,list,box[0],box[1],box[2],box[3]);
+        }
+
+        private void addFanSubtree(java.util.List<LocalNode> list,Node n,int parentIdx,double theta,double r,
+                                   double tStart,double tEnd,int depth,int[] box) {
+            int x=(int)Math.round(Math.cos(theta)*r);
+            int y=(int)Math.round(Math.sin(theta)*r);
+            int idx=list.size();
+            list.add(new LocalNode(n,parentIdx,x,y,depth));
+            expand(box,x,y);
+            if (n.children.length==0) return;
+            int total=leafSpan(n);
+            double nextR=r+(Survey.previousFlight(n.children[0].key).isEmpty()?58.:80.);
+            if (n.children.length==1) {
+                addFanSubtree(list,n.children[0],idx,theta,nextR,tStart,tEnd,depth+1,box);
+                return;
+            }
+            double span=Math.max(tEnd-tStart,(total-1)*(62./nextR));
+            double cur=theta-span/2.;
+            for (var ch:n.children) {
+                int w=leafSpan(ch);
+                double slice=span*w/total;
+                double mid=cur+slice/2.;
+                addFanSubtree(list,ch,idx,mid,nextR,cur,cur+slice,depth+1,box);
+                cur+=slice;
+            }
+        }
+
+        private void placeSide(java.util.List<Fan> fans,Point origin,int sign,int totalW) {
+            int cursor=-totalW/2;
+            for (var fan:fans) {
+                int w=Math.max(76,fan.maxX-fan.minX+56);
+                int hubX=cursor+28-fan.minX;
+                int dip=sign<0 ? Math.max(0,fan.maxY) : Math.max(0,-fan.minY);
+                int hubY=sign*(72+dip);
+                var placed=new Point[fan.nodes.size()];
+                for (int i=0;i<fan.nodes.size();i++) {
+                    var ln=fan.nodes.get(i);
+                    var parent=ln.parentIdx<0 ? origin : placed[ln.parentIdx];
+                    String group=fan.branch.key;
+                    if (group.equals(NpcDirectory.RACES) && ln.depth>=2)
+                        group=ln.depth==2 ? ln.node.key : parent.group;
+                    placed[i]=new Point(ln.node,parent,hubX+ln.x,hubY+ln.y,ln.depth,group);
+                    addPoint(placed[i]);
+                }
+                var cl=new Cluster(fan.branch,hubX+fan.minX-30,hubX+fan.maxX+30,hubY+fan.minY-26,hubY+fan.maxY+28);
+                clusters.add(cl);
+                byGroup.put(fan.branch.key,cl);
+                cursor+=w+34;
+            }
+        }
+
+        private int leafSpan(Node n) {
+            if (n.children.length==0) return 1;
+            int total=0;
+            for (var ch:n.children) total+=leafSpan(ch);
+            return Math.max(1,total);
+        }
+
+        // 第一类科技四大中枢分上下两排排布，中枢向外放射二级子扇避免连线交叉
+        private void layoutTier1(Node root,Point origin) {
+            placeTier1Row(java.util.List.of(root.children[0],root.children[1]),origin,-1);
+            placeTier1Row(java.util.List.of(root.children[2],root.children[3]),origin,1);
+        }
+
+        private void placeTier1Row(java.util.List<Node> hubs,Point origin,int sign) {
+            var groups=new java.util.ArrayList<java.util.List<Fan>>();
+            int[] hubWidths=new int[hubs.size()];
+            int totalW=0;
+            for (int h=0;h<hubs.size();h++) {
+                var fans=new java.util.ArrayList<Fan>();
+                int wSum=0;
+                for (var sub:hubs.get(h).children) {
+                    var fan=buildFan(sub,sign,2);
+                    int w=fan.nodes.size()==1 ? 68 : Math.max(76,fan.maxX-fan.minX+52);
+                    wSum+=(fans.isEmpty()?0:28)+w;
+                    fans.add(fan);
+                }
+                groups.add(fans);
+                hubWidths[h]=wSum;
+                totalW+=(h==0?0:116)+wSum;
+            }
+            int rowCursor=-totalW/2;
+            int hubY=sign*96;
+            for (int h=0;h<hubs.size();h++) {
+                var hubNode=hubs.get(h);
+                var fans=groups.get(h);
+                int hubX=rowCursor+hubWidths[h]/2;
+                var hubPt=new Point(hubNode,origin,hubX,hubY,1,hubNode.key);
+                addPoint(hubPt);
+                int[] hubBox={hubX,hubX,hubY,hubY};
+                int cursor=rowCursor;
+                for (var fan:fans) {
+                    int w=fan.nodes.size()==1 ? 68 : Math.max(76,fan.maxX-fan.minX+52);
+                    int fx=fan.nodes.size()==1 ? cursor+w/2 : cursor+26-fan.minX;
+                    int dip=sign<0 ? Math.max(0,fan.maxY) : Math.max(0,-fan.minY);
+                    int fy=hubY+sign*(76+dip);
+                    var placed=new Point[fan.nodes.size()];
+                    for (int i=0;i<fan.nodes.size();i++) {
+                        var ln=fan.nodes.get(i);
+                        var parent=ln.parentIdx<0 ? hubPt : placed[ln.parentIdx];
+                        placed[i]=new Point(ln.node,parent,fx+ln.x,fy+ln.y,ln.depth,fan.branch.key);
+                        addPoint(placed[i]);
+                        expand(hubBox,placed[i].x,placed[i].y);
+                    }
+                    var cl=new Cluster(fan.branch,fx+fan.minX-30,fx+fan.maxX+30,fy+fan.minY-26,fy+fan.maxY+28);
+                    clusters.add(cl);
+                    byGroup.put(fan.branch.key,cl);
+                    cursor+=w+28;
+                }
+                var hubCl=new Cluster(hubNode,hubBox[0]-36,hubBox[1]+36,hubBox[2]-30,hubBox[3]+32);
+                clusters.add(hubCl);
+                byGroup.put(hubNode.key,hubCl);
+                rowCursor+=hubWidths[h]+116;
+            }
+        }
+
+        private void layoutCivilization(Node root,Point origin) {
+            var people=new java.util.ArrayList<Fan>();
+            int width=0;
+            for (var child:root.children) {
+                if (child.key.equals(CityAtlas.ROOT)) continue;
+                var fan=buildFan(child,-1);
+                width+=(people.isEmpty()?0:34)+Math.max(76,fan.maxX-fan.minX+56);
+                people.add(fan);
+            }
+            placeSide(people,origin,-1,width);
+            // 侧栏仍可聚焦单族。职业的书签和搜索结果沿用各自种族的分组键。
+            for (var race:byKey.get(NpcDirectory.RACES).node.children) {
+                Point anchor=byKey.get(race.key);
+                int[] bounds={anchor.x,anchor.x,anchor.y,anchor.y};
+                for (var child:race.children) {
+                    Point p=byKey.get(child.key);
+                    expand(bounds,p.x,p.y);
+                }
+                var cluster=new Cluster(race,bounds[0]-33,bounds[1]+33,bounds[2]-26,bounds[3]+28);
+                clusters.add(cluster);
+                byGroup.put(race.key,cluster);
+            }
+            var buildings=java.util.Arrays.stream(root.children).filter(n->n.key.equals(CityAtlas.ROOT)).findFirst().orElseThrow();
+            var hub=new Point(buildings,origin,0,84,1,buildings.key);
+            addPoint(hub);
+            addDistrict(buildings,0,84,35);
+            // 六组各自有独立的侧栏焦点，靠向中央的扇口留给上级连线
+            for (int i=0;i<buildings.children.length;i++) {
+                var area=buildings.children[i];
+                double angle=Math.PI*(1-(i+.5)/buildings.children.length);
+                int x=(int)Math.round(700*Math.cos(angle)),y=84+(int)Math.round(700*Math.sin(angle));
+                var center=new Point(area,hub,x,y,2,area.key);
+                addPoint(center);
+                int count=area.children.length;
+                for (int j=0;j<count;j++) {
+                    double a=angle+(j-(count-1)*.5)*5.06/Math.max(1,count-1);
+                    int r=j%2==0?94:151;
+                    addPoint(new Point(area.children[j],center,x+(int)Math.round(r*Math.cos(a)),
+                            y+(int)Math.round(r*Math.sin(a)),3,area.key));
+                }
+                addDistrict(area,x,y,179);
+            }
+        }
+
+        private void addDistrict(Node branch,int x,int y,int radius) {
+            var cl=new Cluster(branch,x-radius,x+radius,y-radius,y+radius);
+            clusters.add(cl);
+            byGroup.put(branch.key,cl);
+        }
+
+        private static void expand(int[] box,int x,int y) {
+            box[0]=Math.min(box[0],x);
+            box[1]=Math.max(box[1],x);
+            box[2]=Math.min(box[2],y);
+            box[3]=Math.max(box[3],y);
+        }
+
+        private void layoutPlanet(Node root,Point origin) {
+            var topRow=new java.util.ArrayList<Node>();
+            var botRow=new java.util.ArrayList<Node>();
+            for (var child:root.children) {
+                if (Planets.isPlanet(child.key)) botRow.add(child);
+                else topRow.add(child);
+            }
+            placeOrbitRow(topRow,origin,-62);
+            placeOrbitRow(botRow,origin,62);
+        }
+
+        private void placeOrbitRow(java.util.List<Node> row,Point origin,int y) {
+            int n=row.size();
+            for (int i=0;i<n;i++) {
+                int x=(int)Math.round((i-(n-1)/2.0)*74);
+                var node=row.get(i);
+                var pt=new Point(node,origin,x,y,1,node.key);
+                addPoint(pt);
+                var cl=new Cluster(node,x-36,x+36,y-30,y+30);
+                clusters.add(cl);
+                byGroup.put(node.key,cl);
+            }
+        }
+
+        private void addPoint(Point p) {
+            points.add(p);
+            byKey.put(p.node.key,p);
+            low=Math.min(low,p.x);
+            high=Math.max(high,p.x);
+            minY=Math.min(minY,p.y);
+            maxY=Math.max(maxY,p.y);
+        }
+    }
+
+    private record SearchEntry(int page,String groupKey,Node node,int sheetIndex,String sheetKey,
+                               AtlasSearch.Index titleIdx,AtlasSearch.Index sheetIdx,AtlasSearch.Index descIdx) {}
+    private record SearchHit(SearchEntry entry,int score) {}
+
+    private final Chart[] charts=java.util.Arrays.stream(maps).map(Chart::new).toArray(Chart[]::new);
+    private final Node[] civilizationMenu=java.util.Arrays.stream(maps[4].children).flatMap(branch ->
+            branch.key.equals(CityAtlas.PEOPLE) ? java.util.stream.Stream.of(branch)
+                    : java.util.stream.Stream.concat(java.util.stream.Stream.of(branch),java.util.Arrays.stream(branch.children)))
+            .toArray(Node[]::new);
+    private final Node[] tier1Menu=java.util.Arrays.stream(maps[9].children)
+            .flatMap(hub -> java.util.stream.Stream.concat(java.util.stream.Stream.of(hub),java.util.Arrays.stream(hub.children)))
+            .toArray(Node[]::new);
+    private Node[] sideGroups() { return page==4?civilizationMenu:page==9?tier1Menu:maps[page].children; }
+    private Chart chart() { return charts[page]; }
+    private int edge,extra;
+    private boolean isEco() { return page < 5; }
+    private boolean isCondition() { return page==5 || page==6; }
+    private boolean isCraft() { return page >= 9; }
+    private boolean hasSubTabs() { return isEco() || isCondition() || isCraft(); }
+    private int subBase() { return isEco()?0:isCondition()?5:9; }
+    private int subCount() { return isEco()?5:isCondition()?2:4; }
+    private int topTab() { return isEco() ? 0 : isCondition() ? 1 : isCraft() ? 4 : page-5; }
+    private int viewTop() { return hasSubTabs() ? 55 : 42; }
+    private int panelTop() { return selected==null ? top-extra/2 : top; }
+    private int sideLeft() { return 8-edge; }
+    private int sideW() { return Math.clamp((292+2*edge)/4,104,136); }
+    private int sideRight() { return sideLeft()+sideW(); }
+    private int graphLeft() { return sidebarOpen ? sideRight()+4 : 8-edge; }
+    private int graphRight() { return 300+edge; }
+    private int graphW() { return Math.max(80,graphRight()-graphLeft()); }
+    private int graphMidX() { return (graphLeft()+graphRight())/2; }
+    private int midY() { return (viewTop() + 185 + extra) / 2; }
+    private static final int BTN_MAIL=0, BTN_CODEX=1, BTN_SEARCH=2, BTN_RECENT=3;
+    private int toggleX() { return edge>=92 ? 8-edge : (!mailOpen && sidebarOpen ? sideRight()+6 : 8-edge+4); }
+    private int toggleY() { return edge>=92 ? 22 : viewTop()+4; }
+    private int mailTop() { return edge>=92 ? viewTop() : viewTop()+26; }
+    private boolean overTool(double x,double y,int slot) {
+        int tx=toggleX()+slot*22,ty=toggleY();
+        return x>=tx && x<tx+20 && y>=ty && y<ty+20;
+    }
+    private boolean overAnyTool(double x,double y) {
+        for (int i=0;i<4;i++) if (overTool(x,y,i)) return true;
+        return false;
+    }
+    private boolean insideGraph(double x,double y) { return !mailOpen && x>=graphLeft() && x<graphRight() && y>=viewTop() && y<185+extra; }
+    private boolean insideSide(double x,double y) { return !mailOpen && sidebarOpen && x>=sideLeft() && x<sideRight() && y>=viewTop()+20 && y<185+extra; }
+    private boolean pressing,moved,sidebarOpen;
+    private double pressX,pressY;
+    private boolean recentOpen,settingsOpen,restoreSearchFocus;
+    private int settingFocus=-1;
+    private boolean mailOpen;
+    private StarMail.Sender mailSender;
+    private int mailShown,mailScroll,mailContentH,mailSenderScroll;
+    private long mailNextAt,mailLastPopAt;
+    private int claimBtnX,claimBtnY,claimBtnW,claimBtnH;
+    private int claimSlotX,claimSlotY;
+    private boolean claimVisible;
+    private int savedSearchScroll;
+    private record ScanRow(int page,Point target) {}
+    private final java.util.List<ScanRow> scans=new java.util.ArrayList<>();
+    private java.util.List<String> scanKeys=java.util.List.of();
+    private EditBox searchBox;
+    private String query="";
+    private int sideScroll;
+    private String activeGroup="",highlightKey="";
+    private long lastFrameNs;
+    private java.util.List<SearchEntry> index;
+    private String indexedLang="";
+    private final java.util.List<SearchHit> searchHits=new java.util.ArrayList<>();
+
+    private void fit() {
+        var c=chart();
+        double z=Math.min(1,Math.min((graphW()-24.)/(c.high-c.low+84),(185.+extra-viewTop()-24.)/(c.maxY-c.minY+76)));
+        c.zoom=c.tzoom=Math.clamp(z,.18,1.2);
+        c.x=c.tx=-(c.high+c.low)*c.zoom/2;
+        c.y=c.ty=-(c.maxY+c.minY)*c.zoom/2-4*c.zoom;
+        c.anim=false;
+    }
+
+    private void fitSmooth() {
+        var c=chart();
+        double z=Math.min(1,Math.min((graphW()-24.)/(c.high-c.low+84),(185.+extra-viewTop()-24.)/(c.maxY-c.minY+76)));
+        c.tzoom=Math.clamp(z,.18,1.2);
+        c.tx=-(c.high+c.low)*c.tzoom/2;
+        c.ty=-(c.maxY+c.minY)*c.tzoom/2-4*c.tzoom;
+        c.anim=true;
+        activeGroup="";
+        highlightKey="";
+    }
+
+    private void focusCluster(Cluster cl) {
+        var c=chart();
+        double cw=Math.max(96,cl.maxX-cl.minX+24);
+        double ch=Math.max(80,cl.maxY-cl.minY+24);
+        var pt=c.byKey.get(cl.branch.key);
+        boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
+                || (page==9 && pt!=null && pt.depth==1);
+        double min=wideHub ? .18 : (page==9 && pt!=null && pt.depth==2 ? .52 : .78);
+        c.tzoom=Math.clamp(Math.min((graphW()-18.)/cw,(185.+extra-viewTop()-18.)/ch),min,1.15);
+        c.tx=-(cl.minX+cl.maxX)*c.tzoom/2;
+        c.ty=-(cl.minY+cl.maxY)*c.tzoom/2;
+        c.anim=true;
+        activeGroup=cl.branch.key;
+        highlightKey=cl.branch.key;
+    }
+
+    private void focusNode(Point pt) {
+        var c=chart();
+        c.tzoom=1.06;
+        c.tx=-pt.x*c.tzoom;
+        c.ty=-pt.y*c.tzoom;
+        c.anim=true;
+        activeGroup=pt.group;
+        highlightKey=pt.node.key;
+    }
+
+    private void stepCamera() {
+        long now=System.nanoTime();
+        double dt=lastFrameNs==0 ? 0.016 : Math.clamp((now-lastFrameNs)*1e-9,0.001,0.05);
+        lastFrameNs=now;
+        var c=chart();
+        if (!c.anim) return;
+        double f=1-Math.exp(-14*dt);
+        c.x+=(c.tx-c.x)*f;
+        c.y+=(c.ty-c.y)*f;
+        c.zoom+=(c.tzoom-c.zoom)*f;
+        if (Math.abs(c.tx-c.x)<.4 && Math.abs(c.ty-c.y)<.4 && Math.abs(c.tzoom-c.zoom)<.002) {
+            c.x=c.tx; c.y=c.ty; c.zoom=c.tzoom; c.anim=false;
+        }
+    }
+
+    private void constrain() {
+        var c=chart();
+        c.x=Math.clamp(c.x,-c.high*c.zoom-90,-c.low*c.zoom+90);
+        c.y=Math.clamp(c.y,-c.maxY*c.zoom-50,-c.minY*c.zoom+50);
+    }
+
+    private int page,ecoPage,conditionPage=5,craftPage=9;
+    private void setPage(int p) {
+        if (p<5) ecoPage=p;
+        else if (p<7) conditionPage=p;
+        else if (p>=9) craftPage=p;
+        if (page!=p) {
+            page=p;
+            if (!recentOpen && query.isEmpty()) sideScroll=0;
+            activeGroup="";
+            highlightKey="";
+            syncSearchBox();
+        }
+    }
+
+    private void syncSearchBox() {
+        if (searchBox==null) return;
+        boolean show=!settingsOpen && selected==null && !mailOpen && sidebarOpen && !recentOpen;
+        searchBox.visible=show;
+        searchBox.active=show;
+        if (!show) {
+            searchBox.setFocused(false);
+            if (getFocused()==searchBox) setFocused(null);
+        }
+        int clearW=query.isEmpty() ? 8 : 20;
+        searchBox.setPosition(left+sideLeft()+4,panelTop()+viewTop()+5);
+        searchBox.setWidth(Math.max(40,sideW()-clearW));
+    }
+
+    // 按服务端的扫描顺序查找有独立词条的图鉴节点
+    private void refreshScans() {
+        var keys=Survey.recentScans();
+        if (scanKeys.equals(keys)) return;
+        scanKeys=keys;
+        scans.clear();
+        for (var key:keys) {
+            for (int i=0;i<charts.length;i++) {
+                var pt=charts[i].byKey.get(key);
+                if (pt==null) continue;
+                scans.add(new ScanRow(i,pt));
+                break;
+            }
+        }
+    }
+
+    private void toggleSidebar(boolean open,boolean focusInput) {
+        toggleSidebar(open,focusInput,false);
+    }
+
+    private void toggleSidebar(boolean open,boolean focusInput,boolean recent) {
+        if (recentOpen!=recent) {
+            if (recent) {
+                savedSearchScroll=sideScroll;
+                sideScroll=0;
+                refreshScans();
+            } else sideScroll=savedSearchScroll;
+            recentOpen=recent;
+        }
+        boolean resized=sidebarOpen!=open;
+        sidebarOpen=open;
+        syncSearchBox();
+        if (open && focusInput && searchBox!=null) { searchBox.setFocused(true); setFocused(searchBox); }
+        if (!resized) return;
+        if (activeGroup.isEmpty()) fitSmooth();
+        else {
+            var cl=chart().byGroup.get(activeGroup);
+            if (cl!=null) focusCluster(cl);
+        }
+    }
+
+    private void ensureIndex() {
+        String lang=minecraft.getLanguageManager().getSelected();
+        if (index!=null && lang.equals(indexedLang)) return;
+        indexedLang=lang;
+        var list=new java.util.ArrayList<SearchEntry>();
+        for (int p=0;p<maps.length;p++) {
+            for (var pt:charts[p].points) {
+                if (pt.depth==0 && p>=7) continue;
+                var n=pt.node;
+                var titleIdx=AtlasSearch.title(n.key,searchTitle(n));
+                var descIdx=AtlasSearch.bilingual(n.key+".desc",text(n.key+".desc").getString());
+                list.add(new SearchEntry(p,pt.group,n,0,n.key,titleIdx,null,descIdx));
+                for (int s=1;s<n.sheets.size();s++) {
+                    var sub=n.sheets.get(s);
+                    var subIdx=new AtlasSearch.Index(searchTitle(sub));
+                    var subDesc=new AtlasSearch.Index(text(sub.key+".desc").getString());
+                    list.add(new SearchEntry(p,pt.group,n,s,sub.key,titleIdx,subIdx,subDesc));
+                }
+            }
+        }
+        index=list;
+    }
+
+    // 单件名称仍可检索，但同一套装备只返回一条记录
+    private String searchTitle(Node node) {
+        var title=new StringBuilder(text(node.key).getString());
+        for (String id:java.util.Objects.requireNonNullElse(Survey.recipePages(node.key),java.util.List.<String>of()))
+            title.append(' ').append(Wildlife.get(id).getDescription().getString()).append(' ').append(id.replace('_',' '));
+        return title.toString();
+    }
+
+    private void updateSearch(String next) {
+        query=next==null ? "" : next.trim();
+        sideScroll=0;
+        searchHits.clear();
+        syncSearchBox();
+        if (query.isEmpty()) return;
+        ensureIndex();
+        String qRaw=query.toLowerCase(java.util.Locale.ROOT);
+        String qNorm=AtlasSearch.normalize(query);
+        if (qNorm.isEmpty()) return;
+        var bestByNode=new java.util.LinkedHashMap<String,SearchHit>();
+        for (var e:index) {
+            if (CityAtlas.CHARACTERS.contains(e.node.key) && locked(e.node)) continue;
+            if ("yikong_disc_observation_folio".equals(e.sheetKey) && locked(e.node)) continue;
+            int score=0;
+            if (e.sheetIndex==0) {
+                int t=e.titleIdx.match(qRaw,qNorm);
+                if (t>0) score=t;
+                else {
+                    int d=e.descIdx.match(qRaw,qNorm);
+                    if (d>0) score=30+d;
+                }
+            } else {
+                int s=e.sheetIdx.match(qRaw,qNorm);
+                if (s>0) score=12+s;
+                else {
+                    int d=e.descIdx.match(qRaw,qNorm);
+                    if (d>0) score=40+d;
+                }
+            }
+            if (score==0) continue;
+            String uniq=e.page+":"+e.node.key;
+            var prev=bestByNode.get(uniq);
+            if (prev==null || score<prev.score) bestByNode.put(uniq,new SearchHit(e,score));
+        }
+        searchHits.addAll(bestByNode.values());
+        searchHits.sort(java.util.Comparator.comparingInt(SearchHit::score)
+                .thenComparingInt(h->locked(h.entry.node)?1:0)
+                .thenComparingInt(h->h.entry.page));
+    }
+
+    private int[] countBranch(Node root) {
+        int total=0,got=0;
+        var seen=new java.util.HashSet<String>();
+        var stack=new java.util.ArrayDeque<Node>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            var cur=stack.pop();
+            if (Survey.KEYS.contains(cur.key) && seen.add(cur.key)) {
+                total++;
+                if (known.contains(cur.key)) got++;
+            }
+            for (var ch:cur.children) stack.push(ch);
+        }
+        return new int[]{got,total};
+    }
+
+    private int countLeaves(Node root) {
+        if (root.children.length==0) return 0;
+        int n=0;
+        for (var ch:root.children) n+=1+countLeaves(ch);
+        return n;
+    }
+    private int left;
+    private int top;
+    private Node selected;
+    private static final java.util.Set<String> known=new java.util.HashSet<>();
+    private final Specimen preview=new Specimen();
+    private int scroll;
+    private int sheet;
+    private int recipePart,recipeTicks,jarFinish;
+    private boolean pinned,readingRecipe;
+    private record Visit(int page,Node entry,int sheet,int scroll,int linkIndex,int recipePart,boolean pinned) {}
+
+    private void resetRecipe() {
+        recipePart=recipeTicks=jarFinish=0;
+        pinned=readingRecipe=false;
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (selected==null || settingsOpen || pinned || readingRecipe) return;
+        var parts=Survey.recipePages(selected.sheets.get(sheet).key);
+        if (parts!=null && ++recipeTicks>=80) {
+            recipePart=(recipePart+1)%parts.size();
+            if (recipePart==0 && parts.getFirst().equals(StasisJar.ID))
+                jarFinish=(jarFinish+1)%StasisJar.Metal.values().length;
+            recipeTicks=0;
+        }
+    }
+
+    private void openEntry(Node node) {
+        openEntry(node,0);
+    }
+
+    private void openEntry(Node node,int targetSheet) {
+        if (locked(node)) return;
+        selected=node;
+        linkIndex=0;
+        sheet=Math.clamp(targetSheet,0,Math.max(0,node.sheets.size()-1));
+        resetRecipe();
+        scroll=0;
+        preview.reset();
+        changming.reset();
+        portraits.reset();
+        xiRelics.reset();
+        barkStudy.reset();
+        syncSearchBox();
+    }
+
+    private void turn(int index) {
+        if (index<0 || index>=selected.sheets.size() || index==sheet) return;
+        sheet=index;
+        resetRecipe();
+        linkIndex=0;
+        if (xiPage()) xiRelics.reset();
+        if (barkPage()) barkStudy.reset();
+        if (sentinelEchoPage()) preview.reset();
+        scroll=0;
+    }
+    private final java.util.Deque<Visit> history=new java.util.ArrayDeque<>();
+
+    private record Link(int page,Node entry,int sheet) {
+        String key() { return entry.sheets.get(sheet).key; }
+    }
+
+    // 附页按自身键索引，跳转毛球币时仍由毛球节点管理解锁和翻页
+    private final java.util.Map<String,Link> destinations=destinations();
+    private java.util.Map<String,Link> destinations() {
+        var result=new java.util.HashMap<String,Link>();
+        for (int i=0;i<charts.length;i++) for (var point:charts[i].points) {
+            var node=point.node;
+            for (int j=0;j<node.sheets.size();j++) result.putIfAbsent(node.sheets.get(j).key,new Link(i,node,j));
+        }
+        return result;
+    }
+
+    private int linkIndex;
+    private Node linkSource;
+    private final java.util.List<Link> links=new java.util.ArrayList<>();
+
+    private Link related() {
+        var current=selected.sheets.get(sheet);
+        if (linkSource!=current) {
+            linkSource=current;
+            links.clear();
+            var legacy=destinations.get(legacyRelated());
+            if (legacy!=null) links.add(legacy);
+            for (String id:NpcDirectory.LINKS.getOrDefault(current.key,java.util.Set.of())) {
+                var target=destinations.get(id);
+                if (target!=null && !links.contains(target)) links.add(target);
+            }
+            for (String id:AtlasTree.LINKS.getOrDefault(current.key,java.util.Set.of())) {
+                var target=destinations.get(id);
+                if (target!=null && !links.contains(target)) links.add(target);
+            }
+        }
+        return links.isEmpty()?null:links.get(linkIndex);
+    }
+
+    private String legacyRelated() {
+        return switch (selected.key) {
+            case "thunder_shock" -> "flicker_mist";
+            case "flicker_mist" -> "thunder_shock";
+            case "canopy_fish" -> "rain_canopy_tree";
+            case "rain_canopy_tree" -> "canopy_fish";
+            case "cloud_bloom_flower" -> "roost";
+            case "roost" -> "white_auk";
+            case "white_auk" -> "roost";
+            case "leaper" -> "jawreed";
+            case "jawreed" -> "leaper";
+            case "grove" -> "fish";
+            case "fish" -> "grove";
+            case "longlight_tree_living" -> "glowdance_insect";
+            case "glowdance_insect" -> "longlight_tree_living";
+            case "xiankong_halo" -> "starphantom_tree";
+            case "starphantom_tree" -> "nightglow_butterfly";
+            case "nightglow_butterfly" -> "starphantom_tree";
+            case "thawgrove_tree" -> "snow_crystal_rabbit";
+            case "snow_crystal_rabbit" -> "thawgrove_tree";
+            case "glide_ghost_mouse" -> "cave_scavenger_beetle";
+            case "cave_scavenger_beetle" -> "glide_ghost_mouse";
+            case "adhesive_gourd" -> "ember_roller";
+            case "ember_roller" -> "adhesive_gourd";
+            case "sand_sponge" -> "tidal_horseshoe";
+            case "tidal_horseshoe" -> "sand_sponge";
+            case "common_moonprayer_tree" -> "moonprayer_ancestor";
+            case "moonprayer_ancestor" -> "common_moonprayer_tree";
+            case "ridgeback_fish" -> "air_sac_jellyfish";
+            case "air_sac_jellyfish" -> "white_auk";
+            case "clearspace_tree" -> "black_bounce_mimic";
+            case "black_bounce_mimic" -> "clearspace_tree";
+            case "light_platform" -> "ember_mouse";
+            case "ember_mouse" -> "light_platform";
+            case "cave_drape_worm" -> "mirage_beast";
+            case "mirage_beast" -> "cave_drape_worm";
+            case "living_cavern_spire" -> "cave_scavenger_beetle";
+            case "glacier_shadow_beast" -> "snowfield_furball";
+            case "snowfield_furball" -> "glacier_shadow_beast";
+            case "roaming_reef" -> "cleaner_suckerfish";
+            case "cleaner_suckerfish" -> "roaming_reef";
+            case "porous_tubeworm" -> "fourarm_current_spinner";
+            case "fourarm_current_spinner" -> "porous_tubeworm";
+            case "heartbind_vine" -> "steppe_carapace_runner";
+            case "steppe_carapace_runner" -> "heartbind_vine";
+            case "eclipse_bee" -> "eclipse_colony";
+            case "eclipse_colony" -> "eclipse_bee";
+            case "xiankong_mountain" -> "weather_vortex";
+            case "weather_blizzard" -> "glacier_shadow_beast";
+            case "weather_vortex" -> "bell_crown_drifter";
+            case "weather_canopy_rain" -> "rain_canopy_tree";
+            case "weather_radiation" -> "clearspace_tree";
+            case "weather_dawn_fog" -> "dawn_mist_tree";
+            case "dawn_mist_tree" -> "weather_dawn_fog";
+            case "weather_warmth" -> "thawgrove_tree";
+            case "weather_cloud_rain" -> "cloud_swallow";
+            case "weather_thunderhead" -> "thunder_shock";
+            case "weather_meteor" -> "shuanglin";
+            case "weather_fire_rain" -> "gangli";
+            case "weather_moon_storm" -> "qingshang";
+            case "needlewood_tree" -> "needle_tree_parasite";
+            case "needle_tree_parasite" -> "needlewood_tree";
+            case "ironbark_tree" -> "forgewire_vine";
+            case "forgewire_vine" -> "ironbark_tree";
+            case "omniscient_feather" -> "hyperkineton";
+            case "hyperkineton" -> "omniscient_feather";
+            case "void_ring" -> "spacetime_anchor";
+            case "spacetime_anchor" -> "past_cocoon_anchor";
+            case "past_cocoon_anchor" -> "past_cocoon";
+            case "past_cocoon" -> "void_ring";
+            case "mist_star_orbit" -> "flowing_crystal";
+            case "flowing_crystal" -> "past_cocoon_anchor";
+            case "world_tianyuan" -> "tianyuan_nexus";
+            case "world_shiji" -> "crowned_refuge_folk";
+            case "world_xistar" -> "lingting";
+            case "world_tianshuo" -> "ocean_star_folk";
+            case "world_watermoon" -> "watermoon_cloud_folk";
+            case "world_horizon" -> "silver_crystal_vortex";
+            case "world_hong" -> "iridescent_star_folk";
+            case "siphon_algae", "dark_lantern" -> "flowing_crystal_fishing_rod";
+            case "world_black_mountain" -> "siphon_algae";
+            case "world_yuxing" -> "cryogenic_beast";
+            case "world_moonclack" -> "star_gatherer";
+            case "world_fourth_sector" -> "eversleeper";
+            case "world_star_alliances" -> "crystal_whisperer_folk";
+            case "world_ultimate_realms" -> "star_elf";
+            case "world_galactic_core" -> "origin_spore_drifting_cloud";
+            case "myriad_of_beyond" -> "land";
+            case "dye_atlas" -> "crystal_dyeing";
+            case "crystal_dyeing" -> "tianming_valley";
+            case "tianming_valley" -> "crystal_dyeing";
+            case "northern_plains" -> "tall_grass";
+            case "tall_grass" -> "northern_plains";
+            case "dragon_volcano" -> "volcanic_sulfur_grass";
+            case "volcanic_sulfur_grass" -> "dragon_volcano";
+            case "wailing_gorge" -> "weather_radiation";
+            case "bloom_dyeing" -> "cloud_bloom_flower";
+            case "dye_blending" -> "dye_atlas";
+            case "ink_making" -> "banner_art";
+            case "line_leaf_ink_bottle" -> "line_leaf_grass";
+            case "resin_grass_book_mould" -> "resin_grass";
+            case "press_book" -> "field_journal";
+            default -> "";
+        };
+    }
+
+    private void follow(Link target) {
+        if (locked(target.entry)) return;
+        var last=history.peek();
+        if (last!=null && last.entry==target.entry && last.sheet==target.sheet) { back(); return; }
+        if (selected!=null) history.push(new Visit(page,selected,sheet,scroll,linkIndex,recipePart,pinned));
+        setPage(target.page);
+        openEntry(target.entry,target.sheet);
+    }
+
+    private static Component unlockHint(Node node) {
+        if (node.key.equals("xinglan")) return Component.translatable("pda.miststar.read_xinglan");
+        if (NpcDirectory.isRace(node.key)) return Component.translatable("pda.miststar.meet_people");
+        if (CityAtlas.CHARACTERS.contains(node.key)) return Component.translatable("pda.miststar.read_name");
+        var scene=SiphonSky.sceneFor(node.key);
+        if (!scene.isEmpty()) return Component.translatable("atlas.miststar.scan_cocoon_scene",
+                Component.translatable("sky.miststar."+scene));
+        if (node.key.startsWith("status_")) return text("experience_status");
+        if (node.key.startsWith("enchantment_")) return text("obtain_enchantment");
+        if (node.key.equals("star_enchanting_table")) return text("obtain_table");
+        var previous=Survey.previousFlight(node.key);
+        if (!previous.isEmpty()) return Component.translatable("atlas.miststar.craft_previous_wings",text(previous));
+        if (CityAtlas.PLACES.contains(node.key)) return Component.translatable(
+                node.key.startsWith("site_") || node.key.startsWith("landmark_")?"pda.miststar.visit_site":"pda.miststar.visit_city");
+        if (Survey.PLACES.contains(node.key)) return text(node.key.equals("low_sky")?"visit_low_sky":"visit");
+        return text(Survey.SKY.contains(node.key)?"aim_sky":"aim");
+    }
+
+    private static boolean locked(Node n) {
+        return Survey.KEYS.contains(n.key) && !known.contains(n.key);
+    }
+
+    static void update(boolean replace,java.util.Collection<String> ids) {
+        boolean knewSpore=known.contains(OriginSpore.ID);
+        if (replace) known.clear();
+        for (String id : ids) if (Survey.KEYS.contains(id)) {
+            if (known.add(id) && !replace) ScannerView.discovered(id);
+        }
+        if (Minecraft.getInstance().screen instanceof PdaScreen screen) {
+            screen.history.removeIf(v->locked(v.entry));
+            boolean namesChanged=replace || !java.util.Collections.disjoint(ids,CityAtlas.CHARACTERS);
+            if (namesChanged) screen.index=null;
+            if ((namesChanged || knewSpore!=known.contains(OriginSpore.ID)) && !screen.query.isEmpty())
+                screen.updateSearch(screen.query);
+            if (screen.selected!=null && locked(screen.selected)) {
+                screen.history.clear();
+                screen.selected=null;
+            }
+        }
+    }
+
+    private PdaScreen() { super(Component.translatable("item.miststar.pda")); }
+
+    // 持久书签随当前存档的玩家数据走，连续开关在本次连接内立即生效
+    private static final java.util.Map<Connection,Survey.Bookmark> bookmarks=new java.util.WeakHashMap<>();
+    private Connection session;
+
+    private static Connection connection() {
+        var listener=Minecraft.getInstance().getConnection();
+        return listener==null?null:listener.getConnection();
+    }
+
+    static void receiveBookmark(Survey.Bookmark bookmark) {
+        var session=connection();
+        if (session!=null) bookmarks.putIfAbsent(session,bookmark);
+    }
+
+    static void open() {
+        var screen=new PdaScreen();
+        Minecraft.getInstance().setScreen(screen);
+        if (Minecraft.getInstance().screen!=screen) return;
+        screen.session=connection();
+        var bookmark=bookmarks.get(screen.session);
+        if (bookmark!=null) screen.restore(bookmark.data());
+    }
+
+    @Override public void removed() {
+        if (session!=null && session==connection() && session.isConnected()) {
+            var bookmark=new Survey.Bookmark(location());
+            bookmarks.put(session,bookmark);
+            Survey.remember(bookmark);
+        }
+        super.removed();
+    }
+
+    CompoundTag location() {
+        var data=new CompoundTag();
+        data.putString("page",maps[page].key);
+        data.putString("eco",maps[ecoPage].key);
+        data.putString("condition",maps[conditionPage].key);
+        data.putString("craft",maps[craftPage].key);
+        data.putString("group",activeGroup);
+        data.putString("focus",highlightKey);
+        data.putBoolean("sidebar",sidebarOpen);
+        data.putBoolean("recent",recentOpen);
+        data.putInt("sideScroll",sideScroll);
+        var c=chart();
+        data.putDouble("x",c.anim?c.tx:c.x);
+        data.putDouble("y",c.anim?c.ty:c.y);
+        data.putDouble("zoom",c.anim?c.tzoom:c.zoom);
+        if (selected!=null && !locked(selected)) {
+            data.putString("entry",selected.key);
+            String key=selected.sheets.get(sheet).key;
+            data.putString("sheet",key);
+            data.putInt("scroll",scroll);
+            var parts=Survey.recipePages(key);
+            if (parts!=null && recipePart<parts.size()) {
+                data.putString("part",parts.get(recipePart));
+                data.putBoolean("pinned",pinned);
+            }
+            var target=related();
+            if (target!=null) data.putString("link",target.key());
+        }
+        return data;
+    }
+
+    private int pageIndex(String key,int first,int end) {
+        for (int i=first;i<end;i++) if (maps[i].key.equals(key)) return i;
+        return first;
+    }
+
+    void restore(CompoundTag data) {
+        if (data.getString("page").isEmpty()) return;
+        selected=null;
+        history.clear();
+        activeGroup="";
+        highlightKey="";
+        ecoPage=pageIndex(data.getString("eco"),0,5);
+        conditionPage=pageIndex(data.getString("condition"),5,7);
+        craftPage=pageIndex(data.getString("craft"),9,maps.length);
+        setPage(pageIndex(data.getString("page"),0,maps.length));
+        sidebarOpen=data.getBoolean("sidebar");
+        recentOpen=sidebarOpen && data.getBoolean("recent");
+        if (recentOpen) refreshScans();
+        sideScroll=Math.clamp(data.getInt("sideScroll"),0,sideMaxScroll());
+        syncSearchBox();
+        var c=chart();
+        if (c.byGroup.containsKey(data.getString("group"))) activeGroup=data.getString("group");
+        if (c.byKey.containsKey(data.getString("focus"))) highlightKey=data.getString("focus");
+        double x=data.getDouble("x"),y=data.getDouble("y"),zoom=data.getDouble("zoom");
+        if (Double.isFinite(x) && Double.isFinite(y) && zoom>=.16 && zoom<=1.8) {
+            c.x=x;
+            c.y=y;
+            c.zoom=zoom;
+            c.anim=false;
+            constrain();
+            c.tx=c.x;
+            c.ty=c.y;
+            c.tzoom=c.zoom;
+        } else if (c.byGroup.containsKey(activeGroup)) focusCluster(c.byGroup.get(activeGroup));
+        else fit();
+        var pt=c.byKey.get(data.getString("entry"));
+        if (pt==null || locked(pt.node)) return;
+        String key=data.getString("sheet");
+        for (int i=0;i<pt.node.sheets.size();i++) if (pt.node.sheets.get(i).key.equals(key)) {
+            openEntry(pt.node,i);
+            scroll=Math.max(0,data.getInt("scroll"));
+            var parts=Survey.recipePages(key);
+            int part=parts==null?-1:parts.indexOf(data.getString("part"));
+            if (part>=0) {
+                recipePart=part;
+                pinned=data.getBoolean("pinned");
+            }
+            related();
+            for (int j=0;j<links.size();j++)
+                if (links.get(j)!=null && links.get(j).key().equals(data.getString("link"))) linkIndex=j;
+            return;
+        }
+    }
+
+    static PdaScreen forAlbum() {
+        return Minecraft.getInstance().screen instanceof PdaScreen pda ? pda : new PdaScreen();
+    }
+
+    record AlbumEntry(int tab,String branch,String key) {}
+
+    // 图鉴沿用生态页原有的子页和分支，物品注册名仅在这里换算成 PDA 词条
+    java.util.Map<String,AlbumEntry> albumEntries() {
+        var entries=new java.util.LinkedHashMap<String,AlbumEntry>();
+        for (int tab=0;tab<5;tab++) {
+            for (var branch:maps[tab].children) collectAlbum(entries,branch,tab,branch.key);
+        }
+        return entries;
+    }
+
+    private static void collectAlbum(java.util.Map<String,AlbumEntry> entries,Node node,int tab,String branch) {
+        for (var sheet:node.sheets) {
+            String id=sheet.key.equals("fish") ? "flamefish" : sheet.key;
+            entries.putIfAbsent(id,new AlbumEntry(tab,branch,sheet.key));
+        }
+        for (var child:node.children) collectAlbum(entries,child,tab,
+                node.key.equals(NpcDirectory.RACES)?child.key:branch);
+    }
+
+    @Override
+    protected void init() {
+        left = (width - 308) / 2;
+        top = (height - 230) / 2;
+        edge=Math.max(0,left-8);
+        extra=2*Math.max(0,top-6);
+        int current=page;
+        for (page=0;page<maps.length;page++) fit();
+        page=current;
+        searchBox=new EditBox(font,left+sideLeft()+4,panelTop()+viewTop()+5,Math.max(40,sideW()-8),12,text("search_hint"));
+        searchBox.setBordered(false);
+        searchBox.setTextColor(WHITE);
+        searchBox.setTextColorUneditable(DIM);
+        searchBox.setMaxLength(32);
+        searchBox.setHint(text("search_hint"));
+        searchBox.setValue(query);
+        searchBox.setResponder(this::updateSearch);
+        addWidget(searchBox);
+        syncSearchBox();
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+
+    private static net.minecraft.network.chat.MutableComponent text(String key) {
+        if (CityAtlas.CHARACTERS.contains(key) && !known.contains(key))
+            return Component.translatable("pda.miststar.unnamed");
+        return Component.translatable("atlas.miststar." + key);
+    }
+
+    private int topTabAt(double x, double y) {
+        if (y < 22 || y >= 38) return -1;
+        for (int i=0;i<TOP_COLORS.length;i++) if (x>=8+i*292/TOP_COLORS.length && x<7+(i+1)*292/TOP_COLORS.length) return i;
+        return -1;
+    }
+
+    private int subTabAt(double x, double y) {
+        if (!hasSubTabs() || y < 40 || y >= 53) return -1;
+        int count=subCount();
+        for (int i=0;i<count;i++) if (x>=8+i*292/count && x<7+(i+1)*292/count) return i;
+        return -1;
+    }
+
+    private Point pointAt(double x,double y) {
+        if (!insideGraph(x,y) || overAnyTool(x,y)) return null;
+        var c=chart();
+        double px=(x-graphMidX()-c.x)/c.zoom,py=(y-midY()-c.y)/c.zoom;
+        Point best=null;
+        double bestD=Double.MAX_VALUE;
+        for (var point:c.points) {
+            double dx=Math.abs(px-point.x),dy=Math.abs(py-point.y);
+            if (dy<=19 && dx+dy*.577<=23) {
+                double d=dx*dx+dy*dy;
+                if (d<bestD) { bestD=d; best=point; }
+            }
+        }
+        return best;
+    }
+
+    private Node nodeAt(double x,double y) {
+        var pt=pointAt(x,y);
+        return pt==null ? null : pt.node;
+    }
+
+    private boolean back() {
+        if (!history.isEmpty()) {
+            var previous=history.pop();
+            setPage(previous.page);
+            selected=previous.entry;
+            sheet=previous.sheet;
+            resetRecipe();
+            recipePart=previous.recipePart;
+            pinned=previous.pinned;
+            linkIndex=previous.linkIndex;
+            scroll=previous.scroll;
+            preview.reset();
+            xiRelics.reset();
+            barkStudy.reset();
+            syncSearchBox();
+        } else if (selected != null) {
+            selected = null;
+            syncSearchBox();
+        } else if (mailOpen) {
+            mailOpen = false;
+            syncSearchBox();
+        } else if (recentOpen) toggleSidebar(false,false);
+        else return false;
+        return true;
+    }
+
+    private int sideMaxScroll() {
+        int viewH=Math.max(1,185+extra-(viewTop()+20));
+        int contentH;
+        if (recentOpen) contentH=scans.size()*20;
+        else if (!query.isEmpty()) contentH=14+searchHits.size()*23;
+        else contentH=18+sideGroups().length*19;
+        return Math.max(0,contentH-viewH);
+    }
+
+    private void openMail(boolean open) {
+        if (mailOpen==open) return;
+        mailOpen=open;
+        if (open) {
+            selected=null;
+            sidebarOpen=false;
+            recentOpen=false;
+            mailSender=null;
+            mailScroll=0;
+            mailSenderScroll=0;
+            mailShown=0;
+            mailNextAt=0;
+            claimVisible=false;
+        }
+        syncSearchBox();
+    }
+
+    private void selectMailSender(StarMail.Sender sender) {
+        var all=StarMail.visibleMessages(sender);
+        if (all.isEmpty()) return;
+        mailSender=sender;
+        claimVisible=false;
+        mailLastPopAt=0;
+        int already=StarMail.initiallyReadCount(sender);
+        long now=System.currentTimeMillis();
+        if (already>=all.size()) {
+            mailShown=all.size();
+            mailNextAt=0;
+        } else {
+            mailShown=Math.min(all.size(),already+1);
+            mailLastPopAt=now;
+            mailNextAt=mailShown<all.size() ? now+1600L : 0L;
+            playMailTick();
+        }
+        StarMail.reportProgress(sender,mailShown);
+        mailScroll=Integer.MAX_VALUE;
+    }
+
+    private void advanceMailMessage() {
+        if (mailSender==null) return;
+        var all=StarMail.visibleMessages(mailSender);
+        if (mailShown>=all.size()) return;
+        long now=System.currentTimeMillis();
+        mailShown++;
+        mailLastPopAt=now;
+        mailNextAt=mailShown<all.size() ? now+1600L : 0L;
+        playMailTick();
+        StarMail.reportProgress(mailSender,mailShown);
+        mailScroll=Integer.MAX_VALUE;
+    }
+
+    private void stepMail() {
+        if (!mailOpen || mailSender==null) return;
+        var all=StarMail.visibleMessages(mailSender);
+        if (mailShown>=all.size()) {
+            mailNextAt=0;
+            return;
+        }
+        long now=System.currentTimeMillis();
+        if (mailNextAt==0) mailNextAt=now+1600L;
+        if (now>=mailNextAt) advanceMailMessage();
+    }
+
+    private void playMailTick() {
+        if (minecraft!=null && minecraft.getSoundManager()!=null) {
+            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(),1.35F,0.28F));
+        }
+    }
+
+    @Override public boolean mouseClicked(double x,double y,int button) {
+        double rx=x-left,ry=y-panelTop();
+        if (button==0 && overGear(rx,ry)) {
+            toggleSettings();
+            return true;
+        }
+        if (settingsOpen) {
+            int slot=settingAt(rx,ry);
+            if (button==1) toggleSettings();
+            else if (button==0 && slot>=0) {
+                settingFocus=-1;
+                chooseSetting(slot);
+            }
+            return true;
+        }
+        if (button==0 && selected!=null) {
+            if (directoryPage()) {
+                var destination=districtTarget(rx,ry);
+                if (destination!=null && destination.entry!=selected) {
+                    follow(destination);
+                    return true;
+                }
+            }
+            var parts=Survey.recipePages(selected.sheets.get(sheet).key);
+            int part=parts==null?-1:partAt(rx,ry,parts.size());
+            if (part>=0) {
+                pinned=part!=recipePart || !pinned;
+                recipePart=part;
+                recipeTicks=0;
+                return true;
+            }
+        }
+        if (button==0 && xiPage() && xiRelics.press(rx,ry)) {
+            if (ry<78) scroll=0;
+            return true;
+        }
+        if (button==0 && barkPage() && barkStudy.press(rx,ry)) return true;
+        if (button==0 && !xiPage() && !characterPage() && hasPreview() && preview.change(selected.key,rx,ry)) {
+            if (selected.key.equals("rare_furball")) scroll=0;
+            return true;
+        }
+        pressing=false;
+        if (selected==null && button==0) {
+            if (overTool(rx,ry,BTN_MAIL)) {
+                openMail(!mailOpen);
+                return true;
+            }
+            if (overTool(rx,ry,BTN_CODEX)) {
+                FigurineAlbumMenu.open();
+                playMailTick();
+                return true;
+            }
+            if (overTool(rx,ry,BTN_RECENT)) {
+                if (mailOpen) openMail(false);
+                toggleSidebar(!recentOpen,false,!recentOpen);
+                return true;
+            }
+            if (overTool(rx,ry,BTN_SEARCH)) {
+                if (mailOpen) openMail(false);
+                toggleSidebar(!sidebarOpen || recentOpen,false);
+                return true;
+            }
+        }
+        if (selected==null && mailOpen) {
+            int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
+            int senderW=Math.clamp((mx2-mx1)/3,98,128);
+            int sx2=mx1+senderW,rx1=sx2+4;
+            var senders=StarMail.senders();
+            int sTop=my1+20,sBot=my2-2;
+            int sMax=Math.max(0,senders.size()*MAIL_CARD_H-Math.max(1,sBot-sTop));
+            mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
+            int row=(int)((ry-sTop+mailSenderScroll)/MAIL_CARD_H);
+            if (button==0 && rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot && row>=0 && row<senders.size()) {
+                selectMailSender(senders.get(row));
+                return true;
+            }
+            if (button==0 && claimVisible && rx>=claimBtnX && rx<claimBtnX+claimBtnW && ry>=claimBtnY && ry<claimBtnY+claimBtnH) {
+                StarMail.claimRing();
+                playMailTick();
+                return true;
+            }
+            if (button==0 && mailSender!=null && rx>=rx1 && rx<mx2 && ry>=my1+22 && ry<my2) {
+                advanceMailMessage();
+                return true;
+            }
+            if (button==1 || button==0 && rx>=10-edge && rx<106-edge && ry>=188+extra && ry<212+extra) {
+                openMail(false);
+                return true;
+            }
+        }
+        if (selected==null && !mailOpen && sidebarOpen && !recentOpen && searchBox!=null) {
+            int vt=viewTop();
+            // 点击搜索框右侧清除按钮
+            if (!query.isEmpty() && button==0 && rx>=sideRight()-15 && rx<sideRight() && ry>=vt && ry<vt+18) {
+                searchBox.setValue("");
+                searchBox.setFocused(true);
+                return true;
+            }
+            if (rx>=sideLeft() && rx<sideRight() && ry>=vt && ry<vt+18) {
+                searchBox.setFocused(true);
+                setFocused(searchBox);
+                return searchBox.mouseClicked(x,y,button);
+            } else {
+                searchBox.setFocused(false);
+                if (getFocused()==searchBox) setFocused(null);
+            }
+        }
+        if (selected==null && insideSide(rx,ry) && button==0) {
+            int listTop=viewTop()+20;
+            int localY=(int)ry-listTop+sideScroll;
+            if (recentOpen) {
+                int idx=localY/20;
+                if (idx<scans.size()) {
+                    var row=scans.get(idx);
+                    setPage(row.page);
+                    focusNode(row.target);
+                    if (!locked(row.target.node)) openEntry(row.target.node);
+                }
+            } else if (!query.isEmpty()) {
+                int idx=(localY-14)/23;
+                if (localY>=14 && idx>=0 && idx<searchHits.size()) {
+                    var hit=searchHits.get(idx).entry;
+                    boolean same=page==hit.page && hit.node.key.equals(highlightKey);
+                    setPage(hit.page);
+                    var pt=charts[hit.page].byKey.get(hit.node.key);
+                    if (same && !locked(hit.node)) openEntry(hit.node,hit.sheetIndex);
+                    else if (pt!=null) focusNode(pt);
+                    return true;
+                }
+            } else {
+                if (localY>=0 && localY<18) { fitSmooth(); return true; }
+                int idx=(localY-18)/19;
+                var branches=sideGroups();
+                if (idx>=0 && idx<branches.length) {
+                    var branch=branches[idx];
+                    if (branch.key.equals(activeGroup) && !locked(branch)) openEntry(branch);
+                    else {
+                        var cl=chart().byGroup.get(branch.key);
+                        if (cl!=null) focusCluster(cl);
+                    }
+                    return true;
+                }
+            }
+            return true;
+        }
+        x=rx;
+        y=ry;
+        if (selected==null && insideGraph(x,y)) {
+            if (button==2) { fitSmooth(); return true; }
+            if (button==0) {
+                chart().anim=false;
+                pressing=true;
+                moved=false;
+                pressX=x;
+                pressY=y;
+                return true;
+            }
+        }
+        if (selected==null && y>=185+extra) {
+            y-=extra;
+            if (button==0 && y>=189 && y<209 && x>=239+edge && x<299+edge) { fitSmooth(); return true; }
+        } else if (selected==null && y>=185) return false;
+        if (button==1 || button==0 && x>=9 && x<106 && y>=188 && y<212) return back();
+        if (button!=0) return false;
+        if (y>=212 && y<228) {
+            if (x>=9 && x<152) {
+                onClose();
+                ScannerView.enter();
+            } else if (x>=155 && x<298) {
+                minecraft.player.connection.sendCommand("miststar_travel");
+                onClose();
+            } else return false;
+            return true;
+        }
+        if (hasPages() && y>=164 && y<186) {
+            int index=pageAt(x);
+            if (index>=0) turn(index);
+            return true;
+        }
+        int topTarget = topTabAt(x,y);
+        if (topTarget>=0) {
+            history.clear();
+            mailOpen=false;
+            setPage(topTarget==0 ? ecoPage : topTarget==1 ? conditionPage : topTarget==4 ? craftPage : topTarget+5);
+            selected=null;
+            syncSearchBox();
+            return true;
+        }
+        int subTarget = subTabAt(x,y);
+        if (subTarget>=0) {
+            history.clear();
+            mailOpen=false;
+            setPage(subBase()+subTarget);
+            selected=null;
+            syncSearchBox();
+            return true;
+        }
+        if (selected!=null && x>=108 && x<298 && y>=190 && y<209) {
+            var link=related();
+            if (links.size()>1 && (x<126 || x>=280))
+                linkIndex=Math.floorMod(linkIndex+(x<126?-1:1),links.size());
+            else if (link!=null) follow(link);
+            return true;
+        }
+        return true;
+    }
+
+    @Override public boolean mouseReleased(double x,double y,int button) {
+        if (button!=0 || !pressing) return super.mouseReleased(x,y,button);
+        pressing=false;
+        if (!moved && selected==null) {
+            var node=nodeAt(x-left,y-panelTop());
+            if (node!=null && !locked(node)) {
+                openEntry(node);
+            }
+        }
+        return true;
+    }
+
+    private final XiRelics xiRelics=new XiRelics();
+    private boolean xiPage() {
+        return selected!=null && Lingting.ID.equals(selected.key) && !locked(selected)
+                && XiRelics.PAGE.equals(selected.sheets.get(sheet).key);
+    }
+
+    private final BarkStudy barkStudy=new BarkStudy();
+    private boolean barkPage() {
+        return selected!=null && SilverCrystalVortex.ID.equals(selected.key)
+                && BarkStudy.PAGE.equals(selected.sheets.get(sheet).key);
+    }
+
+    private boolean sentinelEchoPage() {
+        return selected!=null && DormantSentinel.ID.equals(selected.key)
+                && SentinelEcho.PAGE.equals(selected.sheets.get(sheet).key);
+    }
+
+    private boolean hasPreview() {
+        if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
+        if (directoryPage()) return false;
+        if (selected!=null && sheet==0 && Specimen.hasNpcPreview(selected.key)) return true;
+        return selected!=null && sheet==0 && !Survey.COCOON.contains(selected.key) && !StellarSpot.ID.equals(selected.key) && !Flyby.ID.equals(selected.key)
+                && (Survey.SCANNABLE.contains(selected.key) || selected.key.equals("planet"));
+    }
+
+    private boolean overPreview(double x,double y) {
+        return hasPreview() && x-left>=178 && x-left<297 && y-top>=59 && y-top<(xiPage() || barkPage() || sentinelEchoPage()?164:167);
+    }
+
+    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
+        if (settingsOpen) return true;
+        if (pressing && button==0 && selected==null) {
+            if (Math.hypot(x-left-pressX,y-panelTop()-pressY)>2) moved=true;
+            if (moved) {
+                chart().anim=false;
+                chart().x+=dx;
+                chart().y+=dy;
+                constrain();
+            }
+            return true;
+        }
+        if (button==0 && overPreview(x,y)) {
+            if (xiPage()) xiRelics.rotate(dx,dy);
+            else if (changmingPage()) changming.drag(dx,dy);
+            else if (characterPage()) portraits.drag(dx,dy);
+            else if (barkPage()) barkStudy.rotate(dx,dy); else preview.drag(dx,dy);
+            return true;
+        }
+        return super.mouseDragged(x,y,button,dx,dy);
+    }
+
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
+        if (settingsOpen) return true;
+        if (selected==null) {
+            double rx=x-left,ry=y-panelTop();
+            if (overAnyTool(rx,ry)) return true;
+            if (mailOpen) {
+                int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
+                int senderW=Math.clamp((mx2-mx1)/3,98,128);
+                int sx2=mx1+senderW,sTop=my1+20,sBot=my2-2;
+                if (rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot) {
+                    int sMax=Math.max(0,StarMail.senders().size()*MAIL_CARD_H-Math.max(1,sBot-sTop));
+                    mailSenderScroll=Math.clamp(mailSenderScroll-(int)Math.signum(dy)*18,0,sMax);
+                    return true;
+                }
+                int viewH=Math.max(1,my2-(my1+24));
+                int max=Math.max(0,mailContentH-viewH);
+                mailScroll=Math.clamp(mailScroll-(int)Math.signum(dy)*20,0,max);
+                return true;
+            }
+            if (insideSide(rx,ry)) {
+                sideScroll=Math.clamp(sideScroll-(int)Math.signum(dy)*(recentOpen?20:22),0,sideMaxScroll());
+                return true;
+            }
+            if (!insideGraph(rx,ry)) return false;
+            var c=chart();
+            c.anim=false;
+            double old=c.zoom;
+            c.zoom=Math.clamp(old*Math.pow(1.2,dy),.16,1.8);
+            // 以光标为缩放中心
+            c.x+=(rx-graphMidX()-c.x)*(1-c.zoom/old);
+            c.y+=(ry-midY()-c.y)*(1-c.zoom/old);
+            constrain();
+            return true;
+        }
+        if (overPreview(x,y)) {
+            if (xiPage()) xiRelics.zoom(dy);
+            else if (changmingPage()) changming.zoom(dy);
+            else if (characterPage()) portraits.zoom(dy);
+            else if (barkPage()) barkStudy.zoom(dy); else preview.zoom(dy);
+        }
+        else if (hasPages() && y-top>=164 && y-top<186) turn(sheet-(int)Math.signum(dy));
+        else scroll-=(int)Math.signum(dy);
+        return true;
+    }
+
+    @Override public boolean charTyped(char codePoint,int modifiers) {
+        if (settingsOpen) return true;
+        if (selected==null && sidebarOpen && searchBox!=null && searchBox.isFocused())
+            return searchBox.charTyped(codePoint,modifiers);
+        return super.charTyped(codePoint,modifiers);
+    }
+
+    @Override public boolean keyPressed(int key,int scan,int modifiers) {
+        if (settingsOpen) {
+            switch (key) {
+                case GLFW.GLFW_KEY_ESCAPE,GLFW.GLFW_KEY_BACKSPACE -> toggleSettings();
+                case GLFW.GLFW_KEY_UP,GLFW.GLFW_KEY_DOWN,GLFW.GLFW_KEY_TAB -> {
+                    boolean prev=key==GLFW.GLFW_KEY_UP || key==GLFW.GLFW_KEY_TAB && (modifiers&GLFW.GLFW_MOD_SHIFT)!=0;
+                    settingFocus=settingFocus<0 ? (prev?2:0) : Math.floorMod(settingFocus+(prev?-1:1),3);
+                }
+                case GLFW.GLFW_KEY_ENTER,GLFW.GLFW_KEY_KP_ENTER,GLFW.GLFW_KEY_SPACE -> {
+                    if (settingFocus>=0) chooseSetting(settingFocus);
+                }
+            }
+            return true;
+        }
+        if (selected==null && mailOpen && key==GLFW.GLFW_KEY_ESCAPE) {
+            openMail(false);
+            return true;
+        }
+        if (selected==null && !mailOpen && searchBox!=null) {
+            if ((key==GLFW.GLFW_KEY_SLASH || key==GLFW.GLFW_KEY_F && (modifiers&GLFW.GLFW_MOD_CONTROL)!=0)
+                    && (!sidebarOpen || !searchBox.isFocused())) {
+                toggleSidebar(true,true);
+                return true;
+            }
+            if (sidebarOpen && searchBox.isFocused()) {
+                if (key==GLFW.GLFW_KEY_ESCAPE) {
+                    if (!query.isEmpty()) searchBox.setValue("");
+                    else toggleSidebar(false,false);
+                    return true;
+                }
+                if (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER) {
+                    if (!searchHits.isEmpty()) {
+                        var hit=searchHits.getFirst().entry;
+                        setPage(hit.page);
+                        var pt=charts[hit.page].byKey.get(hit.node.key);
+                        if (!locked(hit.node) && hit.node.key.equals(highlightKey)) openEntry(hit.node,hit.sheetIndex);
+                        else if (pt!=null) focusNode(pt);
+                    }
+                    return true;
+                }
+                if (searchBox.keyPressed(key,scan,modifiers)) return true;
+                if (key!=GLFW.GLFW_KEY_TAB) return true;
+            }
+        }
+        if (minecraft.options.keyInventory.matches(key,scan) && (selected!=null || !searchBox.isFocused())) {
+            onClose();
+            return true;
+        }
+        if ((key==GLFW.GLFW_KEY_ESCAPE || key==GLFW.GLFW_KEY_BACKSPACE) && back()) return true;
+        if (hasPages()) {
+            switch (key) {
+                case GLFW.GLFW_KEY_LEFT,GLFW.GLFW_KEY_PAGE_UP -> { turn(sheet-1); return true; }
+                case GLFW.GLFW_KEY_RIGHT,GLFW.GLFW_KEY_PAGE_DOWN -> { turn(sheet+1); return true; }
+                case GLFW.GLFW_KEY_HOME -> { turn(0); return true; }
+                case GLFW.GLFW_KEY_END -> { turn(selected.sheets.size()-1); return true; }
+            }
+        }
+        if (key==GLFW.GLFW_KEY_LEFT || key==GLFW.GLFW_KEY_RIGHT) {
+            history.clear();
+            setPage(Math.floorMod(page+(key==GLFW.GLFW_KEY_LEFT ? -1 : 1),maps.length));
+            selected=null;
+            syncSearchBox();
+            return true;
+        }
+        return super.keyPressed(key,scan,modifiers);
+    }
+
+    static void hex(GuiGraphics g,int x,int y,int r,int color) {
+        int h = Math.round(r*.86F);
+        for (int dy=-h;dy<=h;dy++) {
+            int dx=r-Math.round(Math.abs(dy)*.57735F);
+            g.fill(x-dx,y+dy,x+dx+1,y+dy+1,color);
+        }
+    }
+
+    private void icon(GuiGraphics g,Node node,int x,int y) {
+        var avatar=NpcDirectory.AVATARS.get(node.key);
+        if (avatar!=null) g.blit(Cocoon.id(avatar),x,y,0,0,16,16,16,16);
+        else if (CityAtlas.CHARACTERS.contains(node.key)) {
+            var portrait=switch (node.key) {
+                case "xinglan" -> XINGLAN_AVATAR;
+                case "daoxue" -> DAOXUE_AVATAR;
+                case "xiaoji" -> XIAOJI_AVATAR;
+                default -> CHANGMING_AVATAR;
+            };
+            g.blit(portrait,x,y,0,0,16,16,16,16);
+        }
+        else if (node.key.equals(NpcDirectory.RACES)) {
+            int i=0;
+            for (var branch:NpcDirectory.DATA.branches()) {
+                g.blit(Cocoon.id(branch.avatar()),x+i%2*8,y+i/2*8,8,8,0,0,16,16,16,16);
+                i++;
+            }
+        } else if (node.key.startsWith("status_")) {
+            var id=node.key.substring("status_".length());
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/mob_effect/"+id+".png"),x,y,0,0,16,16,16,16);
+        } else if (node.key.startsWith("enchantment_")) {
+            var id=node.key.substring("enchantment_".length());
+            g.blit(Cocoon.id("textures/enchantment/"+id+".png"),x,y,0,0,16,16,16,16);
+        } else if (node.key.equals("omniscient_feather")) {
+            int frame=(int)((System.currentTimeMillis()/100)%80);
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/item/debug_pda.png"),x,y,0,frame*16,16,16,16,1280);
+        } else if (SentinelEcho.PAGE.equals(node.key) || XiRelics.PAGE.equals(node.key) || BarkStudy.PAGE.equals(node.key) || node.key.equals("mistjaw_fossil_note") || node.key.equals("blackmountain_section_codex") || node.key.equals("yikong_disc_observation_folio") || TECH_GUI_ICONS.contains(node.key) || node.key.equals("silkbind_white_silk_curtain") || node.key.equals(Highforest.ID) || node.key.equals(StarGatherer.ID) || node.key.equals(Inkshade.ID) || node.key.equals(OrondeVillager.ID) || node.key.equals(CranialDome.ID) || node.key.equals(Lingting.ID) || node.key.equals(TianyuanRecord.ID) || node.key.equals(SeaChaffBug.ID) || node.key.equals(IceLittoralGel.ID) || node.key.equals(HoverSeed.ID) || node.key.equals(DullSedge.ID) || node.key.equals(StasisDecomposer.ID) || node.key.equals(QuasarGel.ID) || node.key.equals(Vinefolk.ID) || node.key.equals(Yixing.ID) || node.key.equals(RefugeLink.ID) || node.key.equals(CloudFolk.ID) || node.key.equals(HorizonFolk.ID) || node.key.equals(Endseer.ID) || node.key.equals(OceanStarFolk.ID) || node.key.equals(StarEnvoy.ID) || node.key.equals(StarElf.ID) || node.key.equals(QuartzEdgeButterfly.ID) || node.key.equals(LibrarySpirit.ID) || node.key.equals(CanyonSapling.ID) || node.key.equals(Sluicefish.ID) || node.key.equals(FootmawDrake.ID) || node.key.equals(Darkeye.ID) || node.key.equals(AstralEyestalk.ID) || node.key.equals(WoodlandPlatedBeast.ID) || node.key.equals(ShimmerMoteColony.ID) || node.key.equals(SilkSpider.ID) || node.key.equals(PorcelainFurBeast.ID) || node.key.equals(FlutebeakCrane.ID) || node.key.equals(PulseBeast.ID) || node.key.equals(WheelfaceBeast.ID) || node.key.equals(LivingFlyingDisc.ID) || node.key.equals(SeaJetHunter.ID) || node.key.equals(PrismBeetle.ID) || node.key.equals(SeaCrow.ID) || node.key.equals(PrismDancer.ID) || node.key.equals(StrataWingDrake.ID) || node.key.equals(MistwingLuan.ID) || node.key.equals(CanopyFanbackGiant.ID) || node.key.equals(SkyLightFilter.ID) || node.key.equals(PhantomPlumeQiyi.ID) || node.key.equals(AscendingCloud.ID) || node.key.equals(SilverCrystalVortex.ID) || node.key.equals(SkybridgeFlyer.WEAVER) || node.key.equals(SkybridgeFlyer.GLIDER) || node.key.equals(CryogenicBeast.ID) || node.key.equals(FlagSymbiont.ID) || node.key.equals(NightmareDrake.ID) || node.key.equals(EchoMote.ID) || node.key.equals(FractalDust.ID) || node.key.equals(MistFen.ID) || node.key.equals(GlimmerSheet.ID) || node.key.equals(Abyssfolk.ID) || node.key.equals(MillenniumBi.ID) || node.key.equals(Ringeye.ID) || node.key.equals(Moonclack.ID) || node.key.equals(MeltLink.ID) || node.key.equals(CrystalSoul.ID) || node.key.equals(StringFlash.ID) || node.key.equals(Eraser.ID) || node.key.equals(LightExcavator.ID) || node.key.equals(ImitationVessel.ID) || node.key.equals(Sightwright.ID) || node.key.equals(Trifocal.ID) || node.key.equals(Ironspine.ID) || node.key.equals(IrisRecord.ID) || node.key.equals(RingworldOrb.ID) || node.key.equals(DriftLens.ID) || node.key.equals(WakeRecord.ID) || node.key.equals(BlackMountainFolk.ID) || node.key.equals(Youhai.ID) || node.key.equals(Eversleeper.ID) || node.key.equals(ColdflameMistbird.ID) || node.key.equals(DarkLantern.ID) || node.key.equals(PrimordialOrigin.ID) || node.key.equals(GoldscaleButterfly.ID) || node.key.equals(SeaGlowSwarm.ID) || node.key.equals(GildedCliffBird.ID) || node.key.equals(LongneckRaptor.ID) || node.key.equals(Dragonbird.ID) || node.key.equals(Noctiluca.ID) || node.key.equals(AlgaRaft.ID) || node.key.equals(CrookedTubeGnat.ID) || node.key.equals(GreyRingCrane.ID) || node.key.equals(CavernMantisCrab.ID) || node.key.equals(RotorwingGnat.ID) || node.key.equals(Cocoon.ID) || node.key.equals(StellarSpot.ID) || node.key.equals(Flyby.ID) || Survey.COCOON.contains(node.key))
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),x,y,0,0,16,16,16,16);
+        else if (node.key.equals(Starplate.ID)) Specimen.starplateIcon(g,x,y);
+        else if (node.icon==null) Specimen.sky(g,node.key,x,y,16);
+        else g.renderItem(node.icon.asItem().getDefaultInstance(),x,y);
+    }
+
+    private void miniIcon(GuiGraphics g,Node node,int x,int y,float scale) {
+        g.pose().pushPose();
+        g.pose().translate(x,y,0);
+        g.pose().scale(scale,scale,1);
+        if (locked(node)) g.drawCenteredString(font,"?",8,4,0xff88939d);
+        else if (Wildlife.SPECIES.containsKey(node.key))
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),0,0,0,0,16,16,16,16);
+        else icon(g,node,0,0);
+        g.pose().popPose();
+    }
+
+    private void badge(GuiGraphics g,Point pt,boolean hot,boolean target,float nodeScale) {
+        var node=pt.node;
+        int r = pt.depth==0 ? 19 : pt.depth==1 ? 16 : 14;
+        int accent = COLORS[page];
+        if (target) {
+            int pulse=(int)(120+80*Math.sin(System.currentTimeMillis()*.008));
+            hex(g,0,0,r+4,(pulse<<24)|(accent&0xFFFFFF));
+        }
+        if (hot) hex(g,0,0,r+2,0x704E858C);
+        hex(g,0,0,r,hot || target ? WHITE : accent);
+        hex(g,0,0,r-1,hot ? 0xFF29566A : 0xFF0A2032);
+        if (node.children.length>0) {
+            hex(g,0,0,r-3,0xFF386378);
+            hex(g,0,0,r-4,0xFF102E43);
+        }
+        if (locked(node)) {
+            hex(g,0,0,r,0xff485560);
+            hex(g,0,0,r-1,0xff202932);
+            g.drawCenteredString(font,"?",0,-4,0xff98a5ad);
+        } else if (Wildlife.SPECIES.containsKey(node.key))
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),-8,-8,0,0,16,16,16,16);
+        else icon(g,node,-8,-8);
+        boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key);
+        boolean showLabel=major || hot || target || chart().zoom>=(page==9 && pt.depth==2 ? .34 : .52);
+        if (!showLabel) return;
+        var label = text(node.key);
+        // 一级群系与选中节点保持清晰屏幕字号，低缩放时也能直接认出群系
+        float maxW=major ? 82f : 62f;
+        float base=Math.min(1f,maxW/Math.max(1,font.width(label)));
+        float scale=major ? Math.max(base,.82f/Math.max(.35f,nodeScale)) : base;
+        g.pose().pushPose();
+        g.pose().translate(0,r+1,0);
+        g.pose().scale(scale,scale,1);
+        int w=font.width(label)/2+3;
+        g.fill(-w,-1,w,9,major ? 0xF00B2233 : 0xE6091724);
+        if (major && node.key.equals(activeGroup)) g.fill(-w,8,w,9,accent);
+        g.drawCenteredString(font,label,0,0,locked(node) ? 0xff88939d : (hot || target || major) ? accent : WHITE);
+        g.pose().popPose();
+    }
+
+    private void drawSearchField(GuiGraphics g,int mx,int my,int sx,int se,int vt,int accent) {
+        boolean focused=searchBox!=null && searchBox.isFocused();
+        g.fill(sx,vt,se,vt+18,0xFF0D2333);
+        g.hLine(sx,se-1,vt,focused ? accent : 0xFF2E566A);
+        g.hLine(sx,se-1,vt+17,focused ? accent : 0xFF2E566A);
+        g.vLine(sx,vt,vt+17,focused ? accent : 0xFF2E566A);
+        g.vLine(se-1,vt,vt+17,focused ? accent : 0xFF2E566A);
+        if (!query.isEmpty()) {
+            boolean hotX=mx>=se-15 && mx<se && my>=vt && my<vt+18;
+            g.drawCenteredString(font,"×",se-8,vt+5,hotX ? WHITE : accent);
+        }
+    }
+
+    private void drawSidebar(GuiGraphics g,int mx,int my) {
+        int sx=sideLeft(),sw=sideW(),se=sideRight(),vt=viewTop(),bot=185+extra;
+        int accent=COLORS[page];
+        g.fill(sx,vt,se,bot,0xE8081826);
+        g.vLine(se,vt,bot-1,0xFF284D60);
+        if (recentOpen) {
+            refreshScans();
+            var title=Component.translatable("atlas.miststar.recent_count",scans.size());
+            g.fill(sx,vt,se,vt+18,0xFF0D2333);
+            g.drawCenteredString(font,title,sx+sw/2,vt+5,accent);
+        } else drawSearchField(g,mx,my,sx,se,vt,accent);
+        int listTop=vt+20;
+        sideScroll=Math.clamp(sideScroll,0,sideMaxScroll());
+        g.enableScissor(left+sx,panelTop()+listTop,left+se,panelTop()+bot);
+        if (recentOpen) {
+            if (scans.isEmpty()) g.drawWordWrap(font,text("recent_empty"),sx+5,listTop+5,sw-10,DIM);
+            int y=listTop-sideScroll;
+            for (var row:scans) {
+                if (y+20>listTop && y<bot) {
+                    var node=row.target.node;
+                    boolean hot=insideSide(mx,my) && my>=y && my<y+20;
+                    if (hot) g.fill(sx+1,y,se-3,y+19,0xFF1F4558);
+                    g.fill(sx+1,y+2,sx+3,y+17,COLORS[row.page]);
+                    miniIcon(g,node,sx+5,y+3,.82f);
+                    var label=text(node.key);
+                    float scale=Math.min(1f,(sw-26f)/Math.max(1,font.width(label)));
+                    g.pose().pushPose();
+                    g.pose().translate(sx+22,y+10-4*scale,0);
+                    g.pose().scale(scale,scale,1);
+                    g.drawString(font,label,0,0,hot?COLORS[row.page]:WHITE,false);
+                    g.pose().popPose();
+                }
+                y+=20;
+            }
+        } else if (!query.isEmpty()) {
+            int y=listTop-sideScroll;
+            g.drawString(font,Component.translatable("atlas.miststar.search_count",searchHits.size()),sx+4,y+2,DIM,false);
+            y+=14;
+            if (searchHits.isEmpty()) {
+                g.drawWordWrap(font,text("search_empty"),sx+5,y+6,sw-10,DIM);
+            }
+            for (var hit:searchHits) {
+                var e=hit.entry;
+                if (y+22>=listTop && y<bot) {
+                    boolean hot=mx>=sx && mx<se && my>=Math.max(listTop,y) && my<Math.min(bot,y+22);
+                    boolean active=page==e.page && e.node.key.equals(highlightKey);
+                    int rowAccent=COLORS[e.page];
+                    if (active || hot) g.fill(sx+1,y,se-3,y+21,active ? 0xFF1F4558 : 0xFF143142);
+                    if (active) g.fill(sx+1,y,sx+3,y+21,rowAccent);
+                    miniIcon(g,e.node,sx+4,y+4,.75f);
+                    var mainLabel=e.sheetIndex==0 ? text(e.node.key)
+                            : text(e.node.key).append(" · ").append(text(e.sheetKey));
+                    float s1=Math.min(.92f,(sw-24f)/Math.max(1,font.width(mainLabel)));
+                    g.pose().pushPose();
+                    g.pose().translate(sx+19,y+2,0);
+                    g.pose().scale(s1,s1,1);
+                    g.drawString(font,mainLabel,0,0,locked(e.node) ? 0xff88939d : active ? rowAccent : WHITE,false);
+                    g.pose().popPose();
+                    var loc=(e.page==4 || e.page==9) ? hierarchyPath(e.page,charts[e.page].byKey.get(e.node.key))
+                            : e.groupKey.equals(e.node.key) ? text(maps[e.page].key)
+                            : text(maps[e.page].key).append(" · ").append(text(e.groupKey));
+                    float s2=Math.min(.75f,(sw-24f)/Math.max(1,font.width(loc)));
+                    g.pose().pushPose();
+                    g.pose().translate(sx+19,y+12,0);
+                    g.pose().scale(s2,s2,1);
+                    g.drawString(font,loc,0,0,DIM,false);
+                    g.pose().popPose();
+                }
+                y+=23;
+            }
+        } else {
+            int y=listTop-sideScroll;
+            // 首行：全图总览
+            boolean allHot=mx>=sx && mx<se && my>=Math.max(listTop,y) && my<Math.min(bot,y+17);
+            boolean allActive=activeGroup.isEmpty();
+            if (allActive || allHot) g.fill(sx+1,y,se-3,y+17,allActive ? 0xFF1E4354 : 0xFF143142);
+            if (allActive) g.fill(sx+1,y,sx+3,y+17,accent);
+            var totalCounts=countBranch(maps[page]);
+            String totalStr=totalCounts[1]>0 ? totalCounts[0]+"/"+totalCounts[1] : String.valueOf(countLeaves(maps[page]));
+            int tw=font.width(totalStr);
+            g.drawString(font,totalStr,se-tw-5,y+4,DIM,false);
+            var allLabel=text("all_map");
+            float s0=Math.min(.95f,(sw-tw-14f)/Math.max(1,font.width(allLabel)));
+            g.pose().pushPose();
+            g.pose().translate(sx+6,y+4,0);
+            g.pose().scale(s0,s0,1);
+            g.drawString(font,allLabel,0,0,allActive ? accent : WHITE,false);
+            g.pose().popPose();
+            y+=18;
+            // 各群系/分类分支列表
+            for (var branch:sideGroups()) {
+                if (y+18>=listTop && y<bot) {
+                    boolean hot=mx>=sx && mx<se && my>=Math.max(listTop,y) && my<Math.min(bot,y+18);
+                    boolean active=branch.key.equals(activeGroup);
+                    if (active || hot) g.fill(sx+1,y,se-3,y+18,active ? 0xFF214A5E : 0xFF143142);
+                    if (active) g.fill(sx+1,y,sx+3,y+18,accent);
+                    int indent=(page==4 || page==9) && chart().byKey.get(branch.key).depth==2 ? 8 : 0;
+                    miniIcon(g,branch,sx+4+indent,y+3,.75f);
+                    var cnt=countBranch(branch);
+                    String badgeStr=cnt[1]>0 ? cnt[0]+"/"+cnt[1] : (branch.children.length>0 ? String.valueOf(countLeaves(branch)) : "");
+                    int bw=badgeStr.isEmpty() ? 0 : font.width(badgeStr)+4;
+                    if (!badgeStr.isEmpty())
+                        g.drawString(font,badgeStr,se-bw-2,y+5,cnt[1]>0 && cnt[0]==cnt[1] ? accent : DIM,false);
+                    var name=text(branch.key);
+                    float sn=Math.min(.92f,(sw-22f-bw-indent)/Math.max(1,font.width(name)));
+                    g.pose().pushPose();
+                    g.pose().translate(sx+18+indent,y+5,0);
+                    g.pose().scale(sn,sn,1);
+                    g.drawString(font,name,0,0,locked(branch) ? 0xff88939d : active ? accent : WHITE,false);
+                    g.pose().popPose();
+                }
+                y+=19;
+            }
+        }
+        g.disableScissor();
+        int maxS=sideMaxScroll();
+        if (maxS>0) {
+            int trackH=bot-listTop;
+            int thumbH=Math.max(16,trackH*trackH/(trackH+maxS));
+            int thumbY=listTop+(trackH-thumbH)*sideScroll/maxS;
+            g.fill(se-2,listTop,se,bot,0xFF132C3C);
+            g.fill(se-2,thumbY,se,thumbY+thumbH,accent);
+        }
+    }
+
+    private Component hierarchyPath(int tab,Point point) {
+        var path=text(maps[tab].key);
+        Point d1=null,d2=null;
+        for (Point cur=point.parent;cur!=null;cur=cur.parent) {
+            if (cur.depth==1) d1=cur;
+            else if (cur.depth==2) d2=cur;
+        }
+        if (d1!=null) path.append(" · ").append(text(d1.node.key));
+        if (d2!=null) path.append(" · ").append(text(d2.node.key));
+        return path;
+    }
+
+    private void drawHoverCard(GuiGraphics g,Point pt,int mx,int my) {
+        var node=pt.node;
+        int accent=COLORS[page];
+        var titleComp=text(node.key);
+        var subComp=pt.depth==0 ? text("all_map")
+                : (page==4 || page==9) ? hierarchyPath(page,pt)
+                : pt.depth==1 ? text(maps[page].key)
+                : text(maps[page].key).append(" · ").append(text(pt.group));
+        Component hintComp;
+        if (locked(node)) hintComp=unlockHint(node);
+        else if (node.sheets.size()>1) hintComp=Component.translatable("atlas.miststar.click_sheets",node.sheets.size()-1);
+        else hintComp=text("click_detail");
+        int w=Math.max(110,Math.max(font.width(titleComp)+28,Math.max(font.width(subComp)+14,font.width(hintComp)+14)));
+        if (locked(node) && !SiphonSky.sceneFor(node.key).isEmpty())
+            w=Math.min(w,Math.max(graphW()-4,font.width(titleComp)+28));
+        int h=38;
+        int x=mx+12,y=my-h-6;
+        if (x+w>graphRight()) x=mx-w-10;
+        if (x<graphLeft()) x=graphLeft()+2;
+        if (y<viewTop()+2) y=my+12;
+        g.fill(x,y,x+w,y+h,0xF2081926);
+        g.hLine(x,x+w-1,y,accent);
+        g.hLine(x,x+w-1,y+h-1,0xFF2B596E);
+        g.vLine(x,y,y+h-1,0xFF2B596E);
+        g.vLine(x+w-1,y,y+h-1,0xFF2B596E);
+        miniIcon(g,node,x+5,y+5,1f);
+        g.drawString(font,titleComp,x+24,y+5,locked(node) ? 0xff98a5ad : WHITE,false);
+        float ss=Math.min(.82f,(w-28f)/Math.max(1,font.width(subComp)));
+        g.pose().pushPose();
+        g.pose().translate(x+24,y+16,0);
+        g.pose().scale(ss,ss,1);
+        g.drawString(font,subComp,0,0,accent,false);
+        g.pose().popPose();
+        float sh=Math.min(.82f,(w-10f)/Math.max(1,font.width(hintComp)));
+        g.pose().pushPose();
+        g.pose().translate(x+5,y+27,0);
+        g.pose().scale(sh,sh,1);
+        g.drawString(font,hintComp,0,0,DIM,false);
+        g.pose().popPose();
+    }
+
+    private static final ResourceLocation MAIL_ICON=ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/pda_mail.png");
+    private static final ResourceLocation CODEX_ICON=ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/pda_codex.png");
+    private static final ResourceLocation SEARCH_ICON=ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/pda_search.png");
+    private static final ResourceLocation RECENT_ICON=ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/pda_recent.png");
+    private static final ResourceLocation XINGLAN_AVATAR=ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/avatar_xinglan.png");
+    private static final ResourceLocation ARTIST_AVATAR=ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/avatar_furball.png");
+    private static final ResourceLocation DAOXUE_AVATAR=Cocoon.id("textures/gui/avatar_daoxue.png");
+    private static final ResourceLocation ECHO_AVATAR=Cocoon.id("textures/gui/avatar_coldflame.png");
+    private static final ResourceLocation CHANGMING_AVATAR=Cocoon.id("textures/gui/avatar_changming.png");
+    private static final ResourceLocation XIAOJI_AVATAR=Cocoon.id("textures/gui/avatar_xiaoji.png");
+    private static ResourceLocation mailAvatar(StarMail.Sender sender) {
+        return switch (sender) {
+            case ARTIST -> StarMail.artistPortrait() ? DAOXUE_AVATAR : ARTIST_AVATAR;
+            case CHANGMING -> StarMail.changmingPortrait() ? CHANGMING_AVATAR : ECHO_AVATAR;
+            case XIAOJI -> XIAOJI_AVATAR;
+            default -> XINGLAN_AVATAR;
+        };
+    }
+
+    private static final int MAIL_CARD_H = 34;
+
+    private void drawUnreadDot(GuiGraphics g,int x,int y) {
+        g.fill(x,y+1,x+6,y+5,0xFF7A0D18);
+        g.fill(x+1,y,x+5,y+6,0xFF7A0D18);
+        g.fill(x+1,y+1,x+5,y+5,0xFFFF2B3A);
+        g.fill(x+2,y+1,x+3,y+2,0xFFFFB8C0);
+    }
+
+    private void drawToolButton(GuiGraphics g,int mx,int my,int slot) {
+        int tx=toggleX()+slot*22,ty=toggleY();
+        int accent=COLORS[page];
+        boolean hot=overTool(mx,my,slot);
+        boolean active=switch (slot) {
+            case BTN_MAIL -> mailOpen;
+            case BTN_SEARCH -> !mailOpen && sidebarOpen && !recentOpen;
+            case BTN_RECENT -> !mailOpen && sidebarOpen && recentOpen;
+            default -> false;
+        };
+        g.fill(tx,ty,tx+20,ty+20,active ? 0xFF214A5E : hot ? 0xFF1A3A4C : 0xFF132835);
+        int border=active || hot ? accent : 0xFF2E566A;
+        g.hLine(tx,tx+19,ty,border);
+        g.hLine(tx,tx+19,ty+19,border);
+        g.vLine(tx,ty,ty+19,border);
+        g.vLine(tx+19,ty,ty+19,border);
+        if (active) g.fill(tx,ty+18,tx+20,ty+20,accent);
+        var icon=switch (slot) {
+            case BTN_MAIL -> MAIL_ICON;
+            case BTN_CODEX -> CODEX_ICON;
+            case BTN_SEARCH -> SEARCH_ICON;
+            default -> RECENT_ICON;
+        };
+        g.blit(icon,tx+2,ty+2,0,0,16,16,16,16);
+        if (slot==BTN_MAIL && StarMail.hasUnread()) drawUnreadDot(g,tx+14,ty+1);
+    }
+
+    private void drawToolButtons(GuiGraphics g,int mx,int my) {
+        for (int i=0;i<4;i++) drawToolButton(g,mx,my,i);
+    }
+
+    private static final int MAIL_HEADER = 0xFF8BE2F7;
+    private static final int XINGLAN_ACCENT = 0xFF66D4F5;
+    private static final int XINGLAN_NAME = 0xFF9CDDF2;
+    private static final int ARTIST_ACCENT = 0xFFE3D2F2;
+    private static final int ARTIST_NAME = 0xFFD2C4E3;
+    private static final int DAOXUE_ACCENT = 0xFFFF9DB4;
+    private static final int DAOXUE_NAME = 0xFFFAB8C8;
+    private static final int ECHO_ACCENT = 0xFF53A8D8;
+    private static final int ECHO_NAME = 0xFF8CCCEB;
+    private static final int CHANGMING_ACCENT = 0xFF7CE8D8;
+    private static final int CHANGMING_NAME = 0xFFDDF7F5;
+    private static final int SKYPLAYER_ACCENT = 0xFF7BA4F0;
+    private static final int SKYPLAYER_NAME = 0xFFC4DAFF;
+    private static final int XIAOJI_ACCENT = 0xFFB19BFF;
+    private static final int XIAOJI_NAME = 0xFFE3D9FF;
+    private static final int REVEAL_GOLD = 0xFFF2C86B;
+
+    private static int senderAccent(StarMail.Sender sender) {
+        return switch (sender) {
+            case ARTIST -> StarMail.artistPortrait() ? DAOXUE_ACCENT : ARTIST_ACCENT;
+            case CHANGMING -> StarMail.changmingPortrait() ? CHANGMING_ACCENT : ECHO_ACCENT;
+            case XIAOJI -> StarMail.xiaojiPortrait() ? XIAOJI_ACCENT : SKYPLAYER_ACCENT;
+            default -> XINGLAN_ACCENT;
+        };
+    }
+
+    private static int messageAccent(StarMail.Sender sender, StarMail.Message m, int idx) {
+        if (m.revealsName()) return REVEAL_GOLD;
+        return switch (sender) {
+            case ARTIST -> idx<StarMail.FIGURINE_MESSAGES.size() ? ARTIST_ACCENT : DAOXUE_ACCENT;
+            case CHANGMING -> m.senderKey().equals("mail.miststar.sender.echo") ? ECHO_ACCENT : CHANGMING_ACCENT;
+            case XIAOJI -> idx<StarMail.XIAOJI_REVEAL_INDEX ? SKYPLAYER_ACCENT : XIAOJI_ACCENT;
+            default -> XINGLAN_ACCENT;
+        };
+    }
+
+    private static int messageNameColor(StarMail.Sender sender, StarMail.Message m, int idx) {
+        if (m.revealsName()) return REVEAL_GOLD;
+        return switch (sender) {
+            case ARTIST -> idx<StarMail.FIGURINE_MESSAGES.size() ? ARTIST_NAME : DAOXUE_NAME;
+            case CHANGMING -> m.senderKey().equals("mail.miststar.sender.echo") ? ECHO_NAME : CHANGMING_NAME;
+            case XIAOJI -> idx<StarMail.XIAOJI_REVEAL_INDEX ? SKYPLAYER_NAME : XIAOJI_NAME;
+            default -> XINGLAN_NAME;
+        };
+    }
+
+    private void drawMailView(GuiGraphics g,int mx,int my) {
+        stepMail();
+        claimVisible=false;
+        int accent=COLORS[page];
+        int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
+        int senderW=Math.clamp((mx2-mx1)/3,98,128);
+        int sx2=mx1+senderW,rx1=sx2+4;
+
+        // 左侧发信人栏
+        g.fill(mx1,my1,sx2,my2,0xEE0B1B28);
+        g.hLine(mx1,sx2-1,my1,0xFF28485B);
+        g.hLine(mx1,sx2-1,my2-1,0xFF28485B);
+        g.vLine(mx1,my1,my2-1,0xFF28485B);
+        g.vLine(sx2-1,my1,my2-1,0xFF28485B);
+        g.fill(mx1+1,my1+1,sx2-1,my1+18,0xFF122838);
+        g.hLine(mx1+1,sx2-2,my1+18,0xFF234254);
+        g.drawString(font,Component.translatable("mail.miststar.inbox"),mx1+6,my1+5,MAIL_HEADER,false);
+
+        var senders=StarMail.senders();
+        int sTop=my1+20,sBot=my2-2,sViewH=Math.max(1,sBot-sTop);
+        int sTotalH=senders.size()*MAIL_CARD_H;
+        int sMax=Math.max(0,sTotalH-sViewH);
+        mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
+        int cardRight=sMax>0 ? sx2-6 : sx2-2;
+        g.enableScissor(left+mx1+1,panelTop()+sTop,left+sx2-1,panelTop()+sBot);
+        for (int row=0;row<senders.size();row++) {
+            var sender=senders.get(row);
+            int cy=sTop+row*MAIL_CARD_H-mailSenderScroll;
+            if (cy+MAIL_CARD_H<sTop || cy>sBot) continue;
+            boolean hot=mx>=mx1 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
+            boolean active=sender==mailSender,unread=StarMail.hasUnread(sender);
+            boolean daoxueCard=sender==StarMail.Sender.ARTIST && StarMail.artistPortrait();
+            boolean changmingCard=sender==StarMail.Sender.CHANGMING && StarMail.changmingPortrait();
+            boolean xiaojiCard=sender==StarMail.Sender.XIAOJI;
+            boolean xiaojiPost=xiaojiCard && StarMail.xiaojiPortrait();
+            int cardAccent=senderAccent(sender);
+            int cardBg=active ? (daoxueCard ? 0xFF332035 : changmingCard ? 0xFF14353C : xiaojiPost ? 0xFF281F44 : xiaojiCard ? 0xFF1A2847 : 0xFF193C50)
+                    : hot ? (daoxueCard ? 0xFF261A2B : changmingCard ? 0xFF112A30 : xiaojiPost ? 0xFF201A36 : xiaojiCard ? 0xFF16213B : 0xFF143143) : 0xFF0F2433;
+            g.fill(mx1+2,cy,cardRight,cy+MAIL_CARD_H,cardBg);
+            int cb=active ? cardAccent : hot ? (daoxueCard ? 0xFF9C5E77 : changmingCard ? 0xFF479D96 : xiaojiPost ? 0xFF7D69B8 : xiaojiCard ? 0xFF5679BD : 0xFF478CA0) : 0xFF234152;
+            g.hLine(mx1+2,cardRight-1,cy,cb);
+            g.hLine(mx1+2,cardRight-1,cy+MAIL_CARD_H-1,cb);
+            g.vLine(mx1+2,cy,cy+MAIL_CARD_H-1,cb);
+            g.vLine(cardRight-1,cy,cy+MAIL_CARD_H-1,cb);
+            int ax=mx1+6,ay=cy+(MAIL_CARD_H-16)/2;
+            g.fill(ax-1,ay-1,ax+17,ay+17,daoxueCard ? 0xFF6B3E57 : changmingCard ? 0xFF2E6B70 : xiaojiPost ? 0xFF5D4C94 : xiaojiCard ? 0xFF3E5A94 : 0xFF2E5B70);
+            g.fill(ax,ay,ax+16,ay+16,0xFF0B1924);
+            g.blit(mailAvatar(sender),ax,ay,0,0,16,16,16,16);
+            if (unread) drawUnreadDot(g,ax+12,ay-2);
+            String senderName=Component.translatable(StarMail.senderNameKey(sender)).getString();
+            int nameX=ax+21,nameW=Math.max(24,cardRight-nameX-3);
+            var nameLines=wrapText(senderName,nameW);
+            int maxLines=Math.min(2,nameLines.size());
+            int nameY=maxLines==1 ? cy+8 : cy+4;
+            for (int i=0;i<maxLines;i++) {
+                g.drawString(font,nameLines.get(i),nameX,nameY+i*9,active ? WHITE : 0xFFD9EEF5,false);
+            }
+            var sub=Component.translatable(unread ? "mail.miststar.unread" : "mail.miststar.read");
+            g.pose().pushPose();
+            g.pose().translate(nameX,cy+MAIL_CARD_H-9,0);
+            g.pose().scale(0.8F,0.8F,1F);
+            g.drawString(font,sub,0,0,unread ? 0xFFFF8892 : DIM,false);
+            g.pose().popPose();
+        }
+        g.disableScissor();
+        if (sMax>0) {
+            int barX=sx2-4,thumbH=Math.max(12,sViewH*sViewH/sTotalH);
+            int thumbY=sTop+mailSenderScroll*(sViewH-thumbH)/sMax;
+            g.fill(barX,sTop,barX+2,sBot,0xFF1A3444);
+            g.fill(barX,thumbY,barX+2,thumbY+thumbH,MAIL_HEADER);
+        }
+        if (senders.isEmpty()) {
+            var empty=wrapText(Component.translatable("mail.miststar.empty").getString(),senderW-12);
+            for (int i=0;i<empty.size();i++) g.drawString(font,empty.get(i),mx1+6,my1+26+i*10,DIM,false);
+        }
+
+        // 右侧消息栏
+        g.fill(rx1,my1,mx2,my2,0xEE0B1B28);
+        g.hLine(rx1,mx2-1,my1,0xFF28485B);
+        g.hLine(rx1,mx2-1,my2-1,0xFF28485B);
+        g.vLine(rx1,my1,my2-1,0xFF28485B);
+        g.vLine(mx2-1,my1,my2-1,0xFF28485B);
+        g.fill(rx1+1,my1+1,mx2-1,my1+21,0xFF122838);
+        g.hLine(rx1+1,mx2-2,my1+21,0xFF234254);
+
+        ItemStack hoverItem=ItemStack.EMPTY;
+        if (mailSender==null) {
+            var prompt=Component.translatable(StarMail.hasSender() ? "mail.miststar.pick_sender" : "mail.miststar.empty");
+            g.drawCenteredString(font,prompt,(rx1+mx2)/2,(my1+22+my2)/2-4,DIM);
+        } else {
+            int chatAccent=senderAccent(mailSender);
+            g.blit(mailAvatar(mailSender),rx1+5,my1+3,0,0,16,16,16,16);
+            var titleComp=Component.translatable(StarMail.senderNameKey(mailSender));
+            g.drawString(font,titleComp,rx1+25,my1+7,chatAccent,false);
+            var all=StarMail.visibleMessages(mailSender);
+            int shown=Math.min(mailShown,all.size());
+            if (shown<all.size()) {
+                var typing=Component.translatable("mail.miststar.typing");
+                int typingX=rx1+25+font.width(titleComp)+4;
+                int availW=mx2-typingX-6;
+                if (availW>16) {
+                    float s=Math.min(0.88F,(float)availW/Math.max(1,font.width(typing)));
+                    g.pose().pushPose();
+                    g.pose().translate(typingX,my1+7+(1F-s)*4F,0);
+                    g.pose().scale(s,s,1F);
+                    g.drawString(font,typing,0,0,0xFF8EA5B3,false);
+                    g.pose().popPose();
+                }
+            }
+
+            int listTop=my1+24,listBot=my2-3,viewH=Math.max(1,listBot-listTop);
+            int pad=8,avatarCol=22;
+            int bubbleW=Math.max(54,mx2-rx1-pad*2-avatarCol-8);
+            int textW=bubbleW-14;
+            var bubbles=new java.util.ArrayList<java.util.List<String>>(shown);
+            int totalH=4;
+            boolean showAttach=false;
+            for (int i=0;i<shown;i++) {
+                var m=all.get(i);
+                if (m.batchStart() && !StarMail.batchTime(m.batch()).isEmpty()) totalH+=15;
+                var lines=wrapText(Component.translatable(m.key()).getString(),textW);
+                bubbles.add(lines);
+                totalH+=10+lines.size()*10+16;
+                if (m.attachment()) showAttach=true;
+            }
+            if (showAttach) totalH+=42;
+            mailContentH=totalH;
+            int maxScroll=Math.max(0,mailContentH-viewH);
+            if (mailScroll>maxScroll) mailScroll=maxScroll;
+
+            g.enableScissor(left+rx1+2,panelTop()+listTop,left+mx2-2,panelTop()+listBot);
+            int y=listTop+4-mailScroll;
+            long now=System.currentTimeMillis();
+            for (int i=0;i<shown;i++) {
+                var m=all.get(i);
+                if (m.batchStart()) {
+                    String stamp=StarMail.batchTime(m.batch());
+                    if (!stamp.isEmpty()) {
+                        if (y+13>=listTop && y<=listBot) {
+                            float ts=0.78F;
+                            int tw=Math.round(font.width(stamp)*ts);
+                            int cx=(rx1+mx2)/2;
+                            int pillX=cx-tw/2-5,pillW=tw+10;
+                            g.fill(pillX,y+1,pillX+pillW,y+12,0xAA102535);
+                            g.pose().pushPose();
+                            g.pose().translate(cx-tw/2F,y+3.2F,0);
+                            g.pose().scale(ts,ts,1F);
+                            g.drawString(font,stamp,0,0,0xFF8DA6B5,false);
+                            g.pose().popPose();
+                        }
+                        y+=15;
+                    }
+                }
+                var lines=bubbles.get(i);
+                int bh=lines.size()*10+10;
+                int rowH=10+bh;
+                int offsetY=0;
+                if (i==shown-1 && now-mailLastPopAt<240L) {
+                    float t=1F-(now-mailLastPopAt)/240F;
+                    offsetY=Math.round(t*6F);
+                }
+                int ax=rx1+pad,ay=y+offsetY;
+                int bx=ax+avatarCol,by=ay+10;
+                if (ay+rowH>=listTop && ay<=listBot) {
+                    boolean isArtistPre=mailSender==StarMail.Sender.ARTIST && i<StarMail.FIGURINE_MESSAGES.size();
+                    boolean isDaoxue=mailSender==StarMail.Sender.ARTIST && !isArtistPre;
+                    boolean isEchoPre=m.senderKey().equals("mail.miststar.sender.echo");
+                    boolean isChangming=mailSender==StarMail.Sender.CHANGMING && !isEchoPre;
+                    boolean isSkyPre=mailSender==StarMail.Sender.XIAOJI && i<StarMail.XIAOJI_REVEAL_INDEX;
+                    boolean isXiaoji=mailSender==StarMail.Sender.XIAOJI && !isSkyPre;
+                    int frameCol=isDaoxue ? 0xFF6B3E57 : isArtistPre ? 0xFF474E6B : isChangming ? 0xFF2E6B70 : isEchoPre ? 0xFF244F6E : isXiaoji ? 0xFF5B4A91 : isSkyPre ? 0xFF3A568C : 0xFF285266;
+                    int bubbleBg=isDaoxue ? 0xFF241B2D : isArtistPre ? 0xFF192235 : isChangming ? 0xFF0E2429 : isEchoPre ? 0xFF0D2030 : isXiaoji ? 0xFF1C1732 : isSkyPre ? 0xFF131D34 : 0xFF132D3F;
+                    int bubbleBorder=isDaoxue ? 0xFF5D3852 : isArtistPre ? 0xFF3E4B68 : isChangming ? 0xFF2A616B : isEchoPre ? 0xFF244C69 : isXiaoji ? 0xFF4F4180 : isSkyPre ? 0xFF344F85 : 0xFF28556B;
+                    ResourceLocation msgAvatar=isArtistPre ? ARTIST_AVATAR : isEchoPre ? ECHO_AVATAR : mailAvatar(mailSender);
+                    g.fill(ax-1,ay,ax+17,ay+18,frameCol);
+                    g.fill(ax,ay+1,ax+16,ay+17,0xFF0A1722);
+                    g.blit(msgAvatar,ax,ay+1,0,0,16,16,16,16);
+                    var senderComp=Component.translatable(m.senderKey());
+                    g.pose().pushPose();
+                    g.pose().translate(bx,ay+1,0);
+                    g.pose().scale(0.82F,0.82F,1F);
+                    g.drawString(font,senderComp,0,0,messageNameColor(mailSender,m,i),false);
+                    g.pose().popPose();
+                    g.fill(bx,by,bx+bubbleW,by+bh,bubbleBg);
+                    g.hLine(bx,bx+bubbleW-1,by,bubbleBorder);
+                    g.hLine(bx,bx+bubbleW-1,by+bh-1,bubbleBorder);
+                    g.vLine(bx,by,by+bh-1,bubbleBorder);
+                    g.vLine(bx+bubbleW-1,by,by+bh-1,bubbleBorder);
+                    g.fill(bx,by,bx+2,by+bh,messageAccent(mailSender,m,i));
+                    for (int li=0;li<lines.size();li++) {
+                        g.drawString(font,lines.get(li),bx+7,by+5+li*10,WHITE,false);
+                    }
+                }
+                y+=rowH+6;
+            }
+            if (showAttach) {
+                int bx=rx1+pad+avatarCol,by=y,bh=34;
+                if (by+bh>=listTop && by<=listBot) {
+                    g.fill(bx,by,bx+bubbleW,by+bh,0xFF183142);
+                    g.hLine(bx,bx+bubbleW-1,by,0xFFD8B878);
+                    g.hLine(bx,bx+bubbleW-1,by+bh-1,0xFFD8B878);
+                    g.vLine(bx,by,by+bh-1,0xFFD8B878);
+                    g.vLine(bx+bubbleW-1,by,by+bh-1,0xFFD8B878);
+                    ItemStack ringStack=new ItemStack(Wildlife.get(RiftRing.ID));
+                    claimSlotX=bx+7;
+                    claimSlotY=by+7;
+                    slot(g,ringStack,claimSlotX,claimSlotY,0xFFD8B878);
+                    if (mx>=claimSlotX && mx<claimSlotX+19 && my>=claimSlotY && my<claimSlotY+19 && my>=listTop && my<listBot)
+                        hoverItem=ringStack;
+                    g.drawString(font,ringStack.getHoverName(),bx+31,by+7,0xFFFFE9A8,false);
+                    var sub=Component.translatable("mail.miststar.attachment_hint");
+                    g.pose().pushPose();
+                    g.pose().translate(bx+31,by+19,0);
+                    g.pose().scale(0.82F,0.82F,1F);
+                    g.drawString(font,sub,0,0,0xFF9AD9E8,false);
+                    g.pose().popPose();
+                    claimBtnW=42;
+                    claimBtnH=18;
+                    claimBtnX=bx+bubbleW-claimBtnW-7;
+                    claimBtnY=by+8;
+                    claimVisible=claimBtnY+claimBtnH>=listTop && claimBtnY<=listBot;
+                    boolean chot=claimVisible && mx>=claimBtnX && mx<claimBtnX+claimBtnW && my>=claimBtnY && my<claimBtnY+claimBtnH;
+                    g.fill(claimBtnX,claimBtnY,claimBtnX+claimBtnW,claimBtnY+claimBtnH,chot ? 0xFF337887 : 0xFF1E5263);
+                    g.hLine(claimBtnX,claimBtnX+claimBtnW-1,claimBtnY,0xFFF0D088);
+                    g.hLine(claimBtnX,claimBtnX+claimBtnW-1,claimBtnY+claimBtnH-1,0xFFF0D088);
+                    g.vLine(claimBtnX,claimBtnY,claimBtnY+claimBtnH-1,0xFFF0D088);
+                    g.vLine(claimBtnX+claimBtnW-1,claimBtnY,claimBtnY+claimBtnH-1,0xFFF0D088);
+                    g.drawCenteredString(font,Component.translatable("mail.miststar.claim"),claimBtnX+claimBtnW/2,claimBtnY+5,WHITE);
+                }
+            }
+            g.disableScissor();
+
+            if (maxScroll>0) {
+                int barX=mx2-5,barH=listBot-listTop;
+                int thumbH=Math.max(14,barH*viewH/mailContentH);
+                int thumbY=listTop+mailScroll*(barH-thumbH)/maxScroll;
+                g.fill(barX,listTop,barX+2,listBot,0xFF1A3444);
+                g.fill(barX,thumbY,barX+2,thumbY+thumbH,chatAccent);
+            }
+        }
+
+        drawToolButtons(g,mx,my);
+        int line=196+extra;
+        boolean bhot=mx>=10-edge && mx<106-edge && my>=188+extra && my<212+extra;
+        g.fill(10-edge,line-6,101-edge,line+12,bhot ? 0xFF28616C : 0xFF244254);
+        g.drawCenteredString(font,text("back"),55-edge,line,accent);
+        Component tip=overTool(mx,my,BTN_MAIL) ? text("toggle_mail")
+                : overTool(mx,my,BTN_CODEX) ? text("toggle_codex")
+                : overTool(mx,my,BTN_SEARCH) ? text("toggle_search")
+                : overTool(mx,my,BTN_RECENT) ? text("toggle_recent")
+                : Component.translatable("mail.miststar.footer_hint");
+        g.drawString(font,tip,112-edge,line,DIM,false);
+        if (!hoverItem.isEmpty()) {
+            g.pose().pushPose();
+            g.pose().translate(-left,-panelTop(),0);
+            g.renderTooltip(font,hoverItem,mx+left,my+panelTop());
+            g.pose().popPose();
+        }
+    }
+
+    private void graph(GuiGraphics g,int mx,int my) {
+        stepCamera();
+        int accent=COLORS[page];
+        boolean mailHot=overTool(mx,my,BTN_MAIL),codexHot=overTool(mx,my,BTN_CODEX),
+                searchHot=overTool(mx,my,BTN_SEARCH),recentHot=overTool(mx,my,BTN_RECENT);
+        Point hoverPt=pointAt(mx,my);
+        Node hover=hoverPt==null ? null : hoverPt.node;
+        var c=chart();
+        int vt=viewTop(),gl=graphLeft(),gr=graphRight(),bot=185+extra;
+        if (sidebarOpen) drawSidebar(g,mx,my);
+        g.enableScissor(left+gl,panelTop()+vt,left+gr,panelTop()+bot);
+        int ox=(int)Math.round(graphMidX()+c.x),oy=(int)Math.round(midY()+c.y);
+        for (int y=vt+Math.floorMod(oy-vt,16);y<bot;y+=16)
+            for (int x=gl+Math.floorMod(ox-gl+((oy-y)/16%2)*14,28);x<gr;x+=28)
+                g.fill(x,y,x+1,y+1,0x60567886);
+        // 仅在选中或悬停某群系时淡淡浮现其外框，常态保持纯粹星图质感
+        if (!maps[page].key.equals("planet")) {
+            for (var cl:c.clusters) {
+                boolean act=cl.branch.key.equals(activeGroup) || (hoverPt!=null && cl.branch.key.equals(hoverPt.group));
+                if (!act) continue;
+                int x1=ox+(int)Math.round(cl.minX*c.zoom),x2=ox+(int)Math.round(cl.maxX*c.zoom);
+                int y1=oy+(int)Math.round(cl.minY*c.zoom),y2=oy+(int)Math.round(cl.maxY*c.zoom);
+                if (x2<gl || x1>gr || y2<vt || y1>bot) continue;
+                g.fill(x1,y1,x2,y2,0x24245B73);
+                int border=0x77000000|(accent&0xFFFFFF);
+                g.hLine(x1,x2-1,y1,border);
+                g.hLine(x1,x2-1,y2-1,border);
+                g.vLine(x1,y1,y2-1,border);
+                g.vLine(x2-1,y1,y2-1,border);
+            }
+        }
+        // 纯斜线星图连线：先画常规连线，再画高亮连线
+        for (int pass=0;pass<2;pass++) {
+            for (var p:c.points) {
+                var q=p.parent;
+                if (q==null) continue;
+                boolean hotLine=hover==p.node || hover==q.node
+                        || (p.group.equals(activeGroup) && p.depth<=1)
+                        || (page==9 && (q.node.key.equals(activeGroup) || p.node.key.equals(activeGroup)));
+                if ((pass==1)!=hotLine) continue;
+                int x=ox+(int)Math.round(q.x*c.zoom),y=oy+(int)Math.round(q.y*c.zoom);
+                int tx=ox+(int)Math.round(p.x*c.zoom),ty=oy+(int)Math.round(p.y*c.zoom);
+                int color=hotLine ? accent : locked(p.node)?0xff364955:0xff497788;
+                if (Math.max(x,tx)<gl || Math.min(x,tx)>gr || Math.max(y,ty)<vt || Math.min(y,ty)>bot) continue;
+                int n=Math.max(Math.abs(tx-x),Math.abs(ty-y));
+                for (int i=0;i<n;i++) {
+                    double t=(double)i/n;
+                    int px=x+(tx-x)*i/n;
+                    int py=p.depth==1 ? y+(int)Math.round((ty-y)*(t*t*(3-2*t)*.28+.72*t)) : y+(ty-y)*i/n;
+                    if (insideGraph(px,py)) g.fill(px,py,px+1,py+1,color);
+                }
+                if (c.zoom>.52) hex(g,(tx+x)/2,(ty+y)/2,2,color);
+            }
+        }
+        // 先画普通节点，最后画一级群系与高亮/悬停节点保证文字不被遮挡
+        for (int pass=0;pass<2;pass++) {
+            for (var p:c.points) {
+                boolean topPass=p.depth<=1 || p.node==hover || p.node.key.equals(highlightKey);
+                if ((pass==1)!=topPass) continue;
+                double x=ox+p.x*c.zoom,y=oy+p.y*c.zoom;
+                if (x<gl-90 || x>gr+90 || y<vt-60 || y>bot+60) continue;
+                g.pose().pushPose();
+                g.pose().translate(x,y,0);
+                float scale=(float)Math.min(c.zoom*1.32,Math.max(.72,c.zoom));
+                g.pose().scale(scale,scale,1);
+                badge(g,p,p.node==hover,p.node.key.equals(highlightKey),scale);
+                g.pose().popPose();
+            }
+        }
+        g.disableScissor();
+        drawToolButtons(g,mx,my);
+        if (hoverPt!=null) drawHoverCard(g,hoverPt,mx,my);
+        int line=196+extra;
+        var tip=mailHot?text("toggle_mail"):codexHot?text("toggle_codex"):searchHot?text("toggle_search"):recentHot?text("toggle_recent"):hover==null ? text("pan") : text(hover.key);
+        Component caption=tip;
+        int available=(edge>32?189:223)+2*edge;
+        if (hover!=null && locked(hover)) {
+            var hint=unlockHint(hover);
+            tip.append(" · ").append(hint);
+            if (font.width(tip)>available && !SiphonSky.sceneFor(hover.key).isEmpty()) caption=hint;
+        }
+        float scale=Math.min(1f,available/(float)Math.max(1,font.width(caption)));
+        g.pose().pushPose();
+        g.pose().translate(12-edge,line+4*(1-scale),0);
+        g.pose().scale(scale,scale,1);
+        g.drawString(font,caption,0,0,hover==null?DIM:accent,false);
+        g.pose().popPose();
+        boolean hot=mx>=239+edge && mx<299+edge && my>=189+extra && my<209+extra;
+        g.fill(239+edge,line-6,299+edge,line+12,hot?0xff28616c:0xff163c50);
+        g.drawCenteredString(font,text("fit"),269+edge,line,accent);
+        if (edge>32) g.drawString(font,Math.round(c.zoom*100)+"%",205+edge,line,DIM,false);
+    }
+
+    private void slot(GuiGraphics g, ItemStack stack, int x, int y, int border) {
+        g.fill(x, y, x+19, y+19, border);
+        g.fill(x+1, y+1, x+18, y+18, 0xFF091522);
+        if (!stack.isEmpty()) {
+            g.renderItem(stack, x+1, y+1);
+            g.renderItemDecorations(font, stack, x+1, y+1);
+        }
+    }
+
+    private boolean hasPages() { return selected!=null && selected.sheets.size()>1; }
+
+    private int firstSheet() {
+        return Math.clamp(sheet-4,0,Math.max(0,selected.sheets.size()-10));
+    }
+
+    private int stripLeft() { return 132-10*Math.min(10,selected.sheets.size()); }
+
+    private int pageAt(double x) {
+        if (x>=12 && x<31) return sheet-1;
+        if (x>=277 && x<296) return sheet+1;
+        int offset=(int)Math.floor((x-stripLeft())/20);
+        return offset>=0 && offset<10 && firstSheet()+offset<selected.sheets.size() ? firstSheet()+offset : -1;
+    }
+
+    private void pageStrip(GuiGraphics g,int mx,int my,int accent) {
+        int count=selected.sheets.size();
+        int over=my>=164 && my<186 ? pageAt(mx) : -1;
+        g.fill(10,164,298,186,0xff081622);
+        for (int i=firstSheet();i<Math.min(count,firstSheet()+10);i++) {
+            int x=stripLeft()+(i-firstSheet())*20;
+            if (i==sheet || i==over) {
+                g.fill(x,165,x+19,185,i==sheet?0xff265165:0xff193a50);
+                g.fill(x,183,x+19,185,i==sheet?accent:DIM);
+            }
+            var item=selected.sheets.get(i);
+            if (i==0 && Wildlife.SPECIES.containsKey(item.key))
+                g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+item.key+".png"),x+1,166,0,0,16,16,16,16);
+            else icon(g,item,x+1,166);
+        }
+        for (int step:new int[]{-1,1}) {
+            int x=step<0?12:277;
+            boolean enabled=sheet+step>=0 && sheet+step<count;
+            g.fill(x,166,x+19,184,!enabled?0xff101f2b:over==sheet+step?0xff316173:0xff1b3949);
+            g.drawCenteredString(font,step<0?"‹":"›",x+9,171,enabled?accent:0xff526470);
+        }
+        g.drawCenteredString(font,(sheet+1)+" / "+count,254,171,WHITE);
+        if (over>=0 && over<count) {
+            var hint=text(over==0?"overview":selected.sheets.get(over).key);
+            if (mx<31 || mx>=277) hint=text(mx<31?"prev_sheet":"next_sheet").append(" · ").append(hint);
+            g.pose().pushPose();
+            g.pose().translate(-left,-top,0);
+            g.renderTooltip(font,hint,mx+left,my+top);
+            g.pose().popPose();
+        }
+    }
+
+    private static boolean isCjkBreakable(char c) {
+        return c >= 0x2E80 && c != '\u3000';
+    }
+
+    private static boolean isNoLineStart(char c) {
+        return "。，、；：？！）》】」』”’·.,;:?!)]}%".indexOf(c) >= 0;
+    }
+
+    private static boolean isNoLineEnd(char c) {
+        return "（《【「『“‘([".indexOf(c) >= 0;
+    }
+
+    private java.util.List<String> wrapText(String text,int maxWidth) {
+        var out=new java.util.ArrayList<String>();
+        for (String para:text.split("\n",-1)) {
+            if (para.isEmpty()) { out.add(""); continue; }
+            var tokens=new java.util.ArrayList<String>();
+            int i=0,n=para.length();
+            while (i<n && para.charAt(i)=='\u3000') i++;
+            if (i>0) tokens.add(para.substring(0,i));
+            while (i<n) {
+                char c=para.charAt(i);
+                if (c==' ') {
+                    int s=i;
+                    while (i<n && para.charAt(i)==' ') i++;
+                    tokens.add(para.substring(s,i));
+                } else if (isCjkBreakable(c)) {
+                    int s=i++;
+                    if (isNoLineEnd(c) && i<n && para.charAt(i)!=' ') {
+                        if (isCjkBreakable(para.charAt(i))) i++;
+                        else while (i<n && para.charAt(i)!=' ' && !isCjkBreakable(para.charAt(i))) i++;
+                    }
+                    while (i<n && isNoLineStart(para.charAt(i))) i++;
+                    tokens.add(para.substring(s,i));
+                } else {
+                    int s=i++;
+                    while (i<n && para.charAt(i)!=' ' && !isCjkBreakable(para.charAt(i))) {
+                        char nc=para.charAt(i++);
+                        if (nc=='\u2014') break;
+                    }
+                    while (i<n && isNoLineStart(para.charAt(i))) i++;
+                    tokens.add(para.substring(s,i));
+                }
+            }
+            var cur=new StringBuilder();
+            for (String tok:tokens) {
+                boolean isSpace=tok.charAt(0)==' ';
+                if (isSpace && cur.isEmpty()) continue;
+                if (font.width(cur.toString()+tok)<=maxWidth) {
+                    cur.append(tok);
+                } else if (!cur.isEmpty()) {
+                    out.add(cur.toString().stripTrailing());
+                    cur.setLength(0);
+                    if (!isSpace) {
+                        if (font.width(tok)<=maxWidth) cur.append(tok);
+                        else {
+                            for (int k=0;k<tok.length();k++) {
+                                String ch=String.valueOf(tok.charAt(k));
+                                if (!cur.isEmpty() && font.width(cur+ch)>maxWidth) {
+                                    out.add(cur.toString());
+                                    cur.setLength(0);
+                                }
+                                cur.append(ch);
+                            }
+                        }
+                    }
+                } else {
+                    for (int k=0;k<tok.length();k++) {
+                        String ch=String.valueOf(tok.charAt(k));
+                        if (!cur.isEmpty() && font.width(cur+ch)>maxWidth) {
+                            out.add(cur.toString());
+                            cur.setLength(0);
+                        }
+                        cur.append(ch);
+                    }
+                }
+            }
+            if (!cur.isEmpty()) out.add(cur.toString().stripTrailing());
+        }
+        return out;
+    }
+
+    private static int partAt(double x,double y,int count) {
+        if (y<59 || y>=78) return -1;
+        double dx=x-(230-11*count);
+        return dx>=0 && dx<22*count && dx%22<19?(int)(dx/22):-1;
+    }
+
+    private void partStrip(GuiGraphics g,java.util.List<String> parts,int mx,int my,int accent) {
+        int over=partAt(mx,my,parts.size());
+        for (int i=0;i<parts.size();i++) {
+            int x=230-11*parts.size()+22*i;
+            slot(g,new ItemStack(Wildlife.get(parts.get(i))),x,59,i==recipePart?accent:i==over?WHITE:0xff36576a);
+            if (i==recipePart) {
+                int width=pinned?19:19*recipeTicks/80;
+                g.fill(x,79,x+width,81,pinned?WHITE:accent);
+            }
+        }
+        if (over>=0) {
+            var hint=text(pinned && over==recipePart?"gear_resume":"gear_hold").withStyle(net.minecraft.ChatFormatting.AQUA);
+            g.pose().pushPose();
+            g.pose().translate(-left,-top,0);
+            g.renderComponentTooltip(font,java.util.List.of(Wildlife.get(parts.get(over)).getDescription(),hint),mx+left,my+top);
+            g.pose().popPose();
+        }
+    }
+
+    private final CityAtlasPortrait changming=new CityAtlasPortrait();
+    private final CityPortrait portraits=new CityPortrait();
+    private boolean changmingPage() { return selected!=null && CityAtlas.CHANGMING.equals(selected.key); }
+    private boolean characterPage() { return selected!=null && CityAtlas.CHARACTERS.contains(selected.key); }
+    private boolean directoryPage() {
+        return selected!=null && !characterPage() && (selected.key.equals(NpcDirectory.RACES)
+                || CityAtlas.ENTRIES.containsKey(selected.key));
+    }
+
+    private Node district() {
+        return selected.children.length!=0 ? selected : destinations.get(CityAtlas.ENTRIES.get(selected.key).parent()).entry;
+    }
+
+    private Link districtTarget(double x,double y) {
+        var group=district();
+        if (x>=179 && x<296 && y>=59 && y<74) return destinations.get(group.key);
+        if (x<185 || x>=290 || y<76 || y>=160) return null;
+        int i=group.key.equals(NpcDirectory.RACES) ? (int)((y-76)/21) : (int)((y-76)/21)*5+(int)((x-185)/21);
+        return i<group.children.length ? destinations.get(group.children[i].key):null;
+    }
+
+    private void districtLabel(GuiGraphics g,Component name,int y,int color) {
+        float scale=Math.min(1,108f/Math.max(1,font.width(name)));
+        g.pose().pushPose();
+        g.pose().translate(237,y,0);
+        g.pose().scale(scale,scale,1);
+        g.drawCenteredString(font,name,0,0,color);
+        g.pose().popPose();
+    }
+
+    // 记录按城区归档，选中建筑后仍能从同一列回到上级或查阅已发现的邻项
+    private void drawDistrict(GuiGraphics g,int mx,int my,int accent) {
+        var group=district();
+        var hover=districtTarget(mx,my);
+        g.fill(179,59,296,183,0xff0c1c28);
+        g.fill(179,59,296,74,0xff23475b);
+        districtLabel(g,text(group.key),62,hover!=null && hover.entry==group?WHITE:accent);
+        int count=0;
+        boolean races=group.key.equals(NpcDirectory.RACES);
+        for (int i=0;i<group.children.length;i++) {
+            var site=group.children[i];
+            int x=races?185:185+i%5*21,y=races?76+i*21:76+i/5*21;
+            int width=races?105:20;
+            boolean dark=locked(site);
+            g.fill(x,y,x+width,y+20,hover!=null && hover.entry==site?WHITE:site==selected?accent:0xff335369);
+            g.fill(x+1,y+1,x+width-1,y+19,dark?0xff18242d:0xff162f43);
+            if (races) g.drawString(font,text(site.key),x+24,y+6,dark?DIM:WHITE,false);
+            if (dark) g.drawCenteredString(font,"?",x+10,y+6,DIM);
+            else {
+                icon(g,site,x+2,y+2);
+                count++;
+            }
+        }
+        if (hover==null) {
+            districtLabel(g,Component.translatable("pda.miststar.site_count",count,group.children.length),166,accent);
+        } else {
+            districtLabel(g,text(hover.key()),161,WHITE);
+            if (locked(hover.entry)) districtLabel(g,unlockHint(hover.entry),172,DIM);
+        }
+    }
+
+    private void detailTitle(GuiGraphics g,Component title,int y,int color,boolean withRecipe) {
+        float scale=Math.min(1f,(withRecipe?128f:252f)/Math.max(1,font.width(title)));
+        g.pose().pushPose();
+        g.pose().translate(39,y+4*(1-scale),0);
+        g.pose().scale(scale,scale,1);
+        g.drawString(font,title,0,0,color,false);
+        g.pose().popPose();
+    }
+
+    private void detail(GuiGraphics g, int mx, int my) {
+        int accent = COLORS[page];
+        var current=selected.sheets.get(sheet);
+        boolean paged=hasPages();
+        boolean model=hasPreview();
+        boolean district=directoryPage();
+        var skyPlate=!model && !district && sheet==0 && current.recipe==null && !locked(selected)
+                ? preview.skyPlate(current.key) : null;
+        // 标题跟随标本形态，配方矩阵与产物仍绘制实物
+        String plate=model && !characterPage() ? preview.formIcon(current.key) : null;
+        if (plate==null) plate=switch (current.key) {
+            case Forgewire.ID -> "forgewire_vine";
+            case "cloud_bloom_flower" -> "cloud_bloom_indigo_planter";
+            case DawnMist.ID -> "dawn_mist_dew";
+            default -> null;
+        };
+        int iconY=paged?60:64;
+        if (plate!=null)
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/field/"+plate+".png"),17,iconY,0,0,16,16,16,16);
+        else if (current.key.equals("leafback"))
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/leafback.png"),17,iconY,0,0,16,16,16,16);
+        else icon(g,current,17,iconY);
+        var title=text(current.key);
+        if (sheet>0) {
+            detailTitle(g,text(selected.key),58,DIM,current.recipe!=null);
+            detailTitle(g,title,69,accent,current.recipe!=null);
+        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district);
+        int wrap=model || district || skyPlate!=null ? 155 : current.recipe==null ? 267 : 144;
+        var bodyText=text(current.key+".desc");
+        if (xiPage()) bodyText.append("\n\n").append(xiRelics.text());
+        if (model && current.key.equals("rare_furball"))
+            bodyText.append("\n").append(text("rare_furball.form."+preview.rareForm()));
+        var description=bodyText.getString().replaceAll("(?m)^(?=\\S)","　　");
+        var lines=wrapText(description,wrap);
+        int visible=paged?9:10;
+        int textY=paged?81:89;
+        scroll=Math.clamp(scroll,0,Math.max(0,lines.size()-visible));
+        for (int i=0;i<visible && i+scroll<lines.size();i++)
+            g.drawString(font,lines.get(i+scroll),18,textY+i*9,WHITE,false);
+        if (lines.size()>visible) {
+            int x=21+wrap;
+            int height=visible*9;
+            g.fill(x,textY,x+2,textY+height,0xff284455);
+            g.fill(x,textY+scroll*height/lines.size(),x+2,textY+(scroll+visible)*height/lines.size(),accent);
+        }
+        if (xiPage()) xiRelics.draw(g,left,top);
+        else if (barkPage()) barkStudy.draw(g,left,top);
+        else if (district) drawDistrict(g,mx,my,accent);
+        else if (changmingPage()) changming.draw(g,left,top);
+        else if (characterPage()) portraits.draw(g,left,top,current.key);
+        else if (model) preview.draw(g,current.key,left,top);
+        else if (skyPlate!=null) Specimen.drawSkyPlate(g,skyPlate);
+        if (paged) pageStrip(g,mx,my,accent);
+        g.fill(10, 190, 101, 209, 0xFF244254);
+        g.drawCenteredString(font, text("back"), 55, 196, accent);
+        var link=related();
+        if (link!=null) {
+            boolean many=links.size()>1;
+            boolean hover=mx>=(many?126:108) && mx<(many?280:298) && my>=190 && my<209;
+            boolean blocked=locked(link.entry);
+            g.fill(108,190,298,209,blocked ? 0xff25333d : hover ? 0xff28616c : 0xff164248);
+            var label=text(blocked ? "related_locked" : "related").append(text(link.key()));
+            if (many) {
+                label.append(" "+(linkIndex+1)+"/"+links.size());
+                g.drawCenteredString(font,"<",117,196,accent);
+                g.drawCenteredString(font,">",289,196,accent);
+            }
+            float scale=Math.min(1f,(many?150f:186f)/font.width(label));
+            g.pose().pushPose();
+            g.pose().translate(203,200-4*scale,0);
+            g.pose().scale(scale,scale,1);
+            g.drawCenteredString(font,label,0,0,blocked ? DIM : accent);
+            g.pose().popPose();
+        }
+        if (current.recipe == null) return;
+
+        // 用当前世界同步的配方显示实际材料、替代选项和产出数量
+        var parts=Survey.recipePages(current.key);
+        if (current.key.equals(StasisJar.ID)) {
+            var material=StasisJar.Metal.values()[jarFinish];
+            parts=java.util.List.of(material.id,material.spentId);
+        }
+        readingRecipe=parts!=null && mx>=170 && mx<295 && my>=56 && my<164;
+        if (parts!=null) partStrip(g,parts,mx,my,accent);
+        var recipeKey=parts==null?current.recipe:parts.get(recipePart);
+        var id = recipeKey.contains(":") ? ResourceLocation.parse(recipeKey)
+                : ResourceLocation.fromNamespaceAndPath("miststar", recipeKey);
+        var holder = minecraft.level.getRecipeManager().byKey(id);
+        if (holder.isEmpty()) {
+            g.drawWordWrap(font, text("missing"), 176, 99, 114, DIM);
+            return;
+        }
+        var recipe = holder.get().value();
+        int cols = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
+        var ingredients = recipe.getIngredients();
+        if (parts==null)
+            g.drawString(font, text(recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe ? "heat" : recipe instanceof ShapedRecipe ? "shaped" : "mix"), 174, 69, DIM, false);
+        ItemStack tooltip = ItemStack.EMPTY;
+        for (int i = 0; i < 9; i++) {
+            int x = 174 + i%3*20;
+            int y = 89 + i/3*20;
+            int index = i/3*cols+i%3;
+            var stack = ItemStack.EMPTY;
+            if (i%3 < cols && index < ingredients.size()) {
+                var choices = PlanetEcology.guideChoices(minecraft.level,ingredients.get(index).getItems());
+                if (choices.length > 0) stack = choices[(minecraft.player.tickCount/35) % choices.length];
+                if (index==0 && Whiplash.DISC.equals(current.key)) {
+                    for (var choice:choices) if (choice.is(Wildlife.get(Whiplash.DISC))) {
+                        stack=choice;
+                        break;
+                    }
+                }
+            }
+            slot(g, stack, x, y, 0xFF36576A);
+            if (mx >= x && mx < x+19 && my >= y && my < y+19) tooltip = stack;
+        }
+        g.fill(240, 117, 253, 120, accent);
+        for (int i = 0; i < 6; i++) g.fill(250+i, 113+i, 251+i, 124-i, accent);
+        var output = recipe.getResultItem(minecraft.level.registryAccess());
+        slot(g, output, 266, 109, accent);
+        g.drawCenteredString(font, text("output"), 275, 137, accent);
+        if (parts!=null) {
+            var name=wrapText(output.getHoverName().getString(),116);
+            float scale=Math.min(1f,2f/Math.max(1,name.size()));
+            g.pose().pushPose();
+            g.pose().translate(230,155-name.size()*4.5f*scale,0);
+            g.pose().scale(scale,scale,1);
+            for (int i=0;i<name.size();i++) g.drawCenteredString(font,name.get(i),0,i*9,WHITE);
+            g.pose().popPose();
+        }
+        if (mx >= 266 && mx < 285 && my >= 109 && my < 128) tooltip = output;
+        if (!tooltip.isEmpty()) {
+            g.pose().pushPose();
+            g.pose().translate(-left, -top, 0);
+            g.renderTooltip(font, tooltip, mx+left, my+top);
+            g.pose().popPose();
+        }
+    }
+
+    // 设置页保留星图、信箱和详情的当前位置，隐藏搜索框，避免输入落在后面的页面
+    private void toggleSettings() {
+        if (!settingsOpen) restoreSearchFocus=searchBox!=null && searchBox.isFocused();
+        settingsOpen=!settingsOpen;
+        settingFocus=-1;
+        pressing=false;
+        syncSearchBox();
+        if (!settingsOpen && restoreSearchFocus && searchBox!=null && searchBox.visible) {
+            setFocused(searchBox);
+            searchBox.setFocused(true);
+        }
+        playMailTick();
+    }
+
+    private void chooseSetting(int slot) {
+        if (slot==2) {
+            toggleSettings();
+            return;
+        }
+        if (slot==0) BiomeHud.toggle();
+        else ModelPreferences.toggle();
+        playMailTick();
+    }
+
+    private int gearX() {return 282+(selected==null?edge:0);}
+    private boolean overGear(double x,double y) {
+        return x>=gearX() && x<gearX()+18 && y>=3 && y<21;
+    }
+
+    private void drawGear(GuiGraphics g,int mx,int my) {
+        int x=gearX();
+        boolean hot=overGear(mx,my);
+        int tint=hot?WHITE:COLORS[1];
+        g.fill(x,3,x+18,21,hot || settingsOpen?tint:0xFF2E566A);
+        g.fill(x+1,4,x+17,20,hot?0xFF287879:settingsOpen?0xFF185353:0xFF153444);
+        // 八枚轮齿和中空轴孔用整数像素绘制
+        g.fill(x+7,5,x+11,19,tint);
+        g.fill(x+2,10,x+16,14,tint);
+        g.fill(x+4,8,x+14,16,tint);
+        g.fill(x+5,7,x+13,17,tint);
+        for (int dx=3;dx<=12;dx+=9) {
+            g.fill(x+dx,6,x+dx+3,9,tint);
+            g.fill(x+dx,15,x+dx+3,18,tint);
+        }
+        g.fill(x+6,10,x+12,14,0xFF091724);
+        g.fill(x+7,9,x+11,15,0xFF091724);
+        g.fill(x+8,11,x+10,13,COLORS[1]);
+    }
+
+    private int settingsY() {return 38+(selected==null?extra/2:0);}
+
+    private int settingAt(double x,double y) {
+        y-=settingsY();
+        if (x>=24 && x<284) {
+            if (y>=20 && y<70) return 0;
+            if (y>=76 && y<126) return 1;
+        }
+        return x>=100 && x<208 && y>=138 && y<158 ? 2 : -1;
+    }
+
+    private void drawSettings(GuiGraphics g,int mx,int my) {
+        int y=settingsY(),hover=settingAt(mx,my);
+        g.drawCenteredString(font,Component.translatable("pda.miststar.settings"),154,y,COLORS[1]);
+        for (int i=0;i<2;i++) {
+            int top=y+20+56*i;
+            boolean on=i==0 ? Miststar.BIOME_HUD.get() : !ModelPreferences.animated();
+            int accent=on?COLORS[1]:DIM;
+            g.fill(24,top,284,top+50,hover==i?0xFF214A5E:0xFF132E3F);
+            g.fill(24,top,26,top+50,hover==i?WHITE:accent);
+            if (settingFocus==i) g.renderOutline(24,top,260,50,WHITE);
+            var name=Component.translatable(i==0?"pda.miststar.biome":"pda.miststar.disable_model_animations");
+            var hint=Component.translatable(i==0?"pda.miststar.environment_hint":"pda.miststar.animations_hint");
+            g.drawString(font,name,35,top+8,WHITE,false);
+            g.drawWordWrap(font,hint,35,top+21,238,DIM);
+            var value=Component.translatable(on?"options.on":"options.off");
+            g.drawString(font,value,242-font.width(value),top+8,accent,false);
+            g.fill(248,top+6,274,top+19,on?0xFF21797C:0xFF0B1B28);
+            int knob=on?262:250;
+            g.fill(knob,top+8,knob+10,top+17,accent);
+        }
+        g.fill(100,y+138,208,y+158,hover==2?0xFF287879:0xFF153444);
+        if (settingFocus==2) g.renderOutline(100,y+138,108,20,WHITE);
+        g.drawCenteredString(font,Component.translatable("gui.back"),154,y+144,hover==2?WHITE:COLORS[1]);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        super.render(g, mouseX, mouseY, delta);
+        int mx = mouseX-left;
+        int my = mouseY-panelTop();
+        int side=selected==null?edge:0,more=selected==null?extra:0;
+        g.pose().pushPose();
+        g.pose().translate(left,panelTop(),0);
+        g.fill(-side,0,308+side,230+more,0xFF496171);
+        g.fill(1-side,1,307+side,229+more,0xFF091724);
+        g.fillGradient(8-side,settingsOpen?23:viewTop(),300+side,(settingsOpen?222:185)+more,0xFF112E40,0xFF0A1D2D);
+        g.drawString(font, title, 12, 9, WHITE, false);
+        var credit = Component.literal("——").append(text("source"));
+        int start = 12+font.width(title);
+        float scale = Math.min(.8F,(Math.min(296,gearX()-4)-start)/(float)Math.max(1,font.width(credit)));
+        g.pose().pushPose();
+        g.pose().translate(start,9+font.lineHeight*(1-scale),0);
+        g.pose().scale(scale,scale,1);
+        g.drawString(font,credit,0,0,DIM,false);
+        g.pose().popPose();
+        drawGear(g,mx,my);
+        if (settingsOpen) {
+            drawSettings(g,mx,my);
+            g.pose().popPose();
+            return;
+        }
+        g.pose().pushPose();
+        g.pose().translate(0,more,0);
+        my-=more;
+        g.hLine(10, 297, 211, 0xFF294757);
+        boolean home = Transit.home(minecraft.level);
+        String route = home ? "home" : minecraft.level.dimension()==Transit.STAR ? "return" : "depart";
+        footer(g,mx,my,9,152,text("scan").append("  "+known.size()+"/"+Survey.KEYS.size()));
+        footer(g,mx,my,155,298,text(route));
+        g.pose().popPose();
+        my+=more;
+        int activeTop = topTab();
+        for (int i = 0; i < TOP_COLORS.length; i++) {
+            int x=8+i*292/TOP_COLORS.length, end=7+(i+1)*292/TOP_COLORS.length;
+            int color = i == 0 ? COLORS[ecoPage] : i == 4 ? COLORS[craftPage] : TOP_COLORS[i];
+            boolean active = i == activeTop || topTabAt(mx, my) == i;
+            g.fill(x, 22, end, 38, active ? 0xFF244254 : 0xFF132835);
+            if (activeTop == i) g.fill(x, 36, end, 38, color);
+            g.drawCenteredString(font, text("tab"+i), (x+end)/2, 26, active ? color : DIM);
+        }
+        if (hasSubTabs()) {
+            int base=subBase();
+            int count=subCount();
+            String prefix = isEco() ? "subtab" : isCondition() ? "cond_subtab" : "craft_subtab";
+            for (int i = 0; i < count; i++) {
+                int x=8+i*292/count, end=7+(i+1)*292/count;
+                int targetPage = base + i;
+                boolean active = targetPage == page || subTabAt(mx, my) == i;
+                g.fill(x, 40, end, 53, active ? 0xFF1C3848 : 0xFF0E202C);
+                if (page == targetPage) g.fill(x, 52, end, 53, COLORS[targetPage]);
+                g.drawCenteredString(font, text(prefix+i), (x+end)/2, 42, active ? COLORS[targetPage] : DIM);
+            }
+        }
+        if (maps[page].key.equals("waters") && selected!=null && related()==null) {
+            int count = minecraft.player.getInventory().countItem(Miststar.FIBER.get());
+            var stock = Component.translatable("pda.miststar.stock", count);
+            g.drawString(font, stock, 294-font.width(stock), 196, COLORS[page], false);
+        }
+        if (selected == null) {
+            if (mailOpen) drawMailView(g, mx, my);
+            else graph(g, mx, my);
+        } else detail(g, mx, my);
+        g.pose().popPose();
+        if (selected == null && !mailOpen && sidebarOpen && !recentOpen && searchBox != null) searchBox.render(g, mouseX, mouseY, delta);
+        if (overGear(mx,my)) g.renderTooltip(font,Component.translatable("pda.miststar.settings"),mouseX,mouseY);
+        else if (selected!=null && mx>=10 && mx<101 && my>=190 && my<209 && !minecraft.options.keyInventory.isUnbound())
+            g.renderTooltip(font,Component.translatable("atlas.miststar.bookmark_close",
+                    minecraft.options.keyInventory.getTranslatedKeyMessage()),mouseX,mouseY);
+    }
+
+    private void footer(GuiGraphics g,int mx,int my,int x,int end,Component label) {
+        boolean hot=mx>=x && mx<end && my>=212 && my<228;
+        g.fill(x,212,end,228,hot?0xff287879:0xff153444);
+        float scale=Math.min(1f,(end-x-6f)/font.width(label));
+        g.pose().pushPose();
+        g.pose().translate((x+end)/2f,220-4*scale,0);
+        g.pose().scale(scale,scale,1);
+        g.drawCenteredString(font,label,0,0,hot?WHITE:COLORS[1]);
+        g.pose().popPose();
+    }
+}

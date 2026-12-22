@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MSM",
+    "GLG",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "miststar:glide_ghost_mouse_membrane"
+    },
+    "S": {
+      "tag": "miststar:silk_materials"
+    },
+    "G": [
+      {
+        "item": "miststar:cloud_bloom_flower"
+      },
+      {
+        "item": "miststar:hollow_gourd_sap"
+      }
+    ],
+    "L": {
+      "tag": "c:leathers"
+    }
+  },
+  "result": {
+    "id": "miststar:ghost_mouse_glider",
+    "count": 1
+  }
+}

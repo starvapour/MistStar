@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sea_jet_hunter_feather"
+    },
+    "title": {
+      "translate": "advancement.miststar.above_the_squall"
+    },
+    "description": {
+      "translate": "advancement.miststar.above_the_squall.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

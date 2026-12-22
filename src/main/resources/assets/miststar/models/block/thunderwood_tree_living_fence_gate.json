@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_fence_gate",
+  "textures": {
+    "texture": "miststar:block/thunderwood_tree_living_planks"
+  }
+}

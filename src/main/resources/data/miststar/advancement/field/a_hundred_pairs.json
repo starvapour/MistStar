@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:canopy_fanback_giant_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.a_hundred_pairs"
+    },
+    "description": {
+      "translate": "advancement.miststar.a_hundred_pairs.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

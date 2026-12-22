@@ -1,0 +1,8 @@
+{
+  "comparator_output": 12,
+  "description": {
+    "translate": "jukebox_song.miststar.falling"
+  },
+  "length_in_seconds": 218.56,
+  "sound_event": "miststar:music.falling"
+}

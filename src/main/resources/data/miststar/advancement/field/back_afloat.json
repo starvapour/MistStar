@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:mend_stripe_boat"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:stripe_tree_cracked_boat_relic"
+    },
+    "title": {
+      "translate": "advancement.miststar.back_afloat"
+    },
+    "description": {
+      "translate": "advancement.miststar.back_afloat.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

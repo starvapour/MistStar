@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "miststar:block/common_moonprayer_tree_planks"
+  }
+}

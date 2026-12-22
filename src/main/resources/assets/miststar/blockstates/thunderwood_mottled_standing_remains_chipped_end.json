@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_chipped_end",
+      "y": 0
+    },
+    "facing=south": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_chipped_end",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_chipped_end",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_chipped_end",
+      "y": 270
+    }
+  }
+}

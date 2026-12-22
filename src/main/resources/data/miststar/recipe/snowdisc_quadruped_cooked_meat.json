@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "miststar:snowdisc_quadruped_raw_meat"
+  },
+  "result": {
+    "id": "miststar:snowdisc_quadruped_cooked_meat"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "miststar:block/glow_torch"
+    },
+    "facing=north": {
+      "model": "miststar:block/glow_torch_wall",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "miststar:block/glow_torch_wall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/glow_torch_wall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/glow_torch_wall",
+      "y": 270
+    }
+  }
+}

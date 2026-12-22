@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ice_gull"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:polar_gull_meat"
+    },
+    "title": {
+      "translate": "advancement.miststar.snow_meal"
+    },
+    "description": {
+      "translate": "advancement.miststar.snow_meal.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

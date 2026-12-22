@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:seafloor_velvet_colony_droplet_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.carry_the_reef"
+    },
+    "description": {
+      "translate": "advancement.miststar.carry_the_reef.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glimmerstripe_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:glimmerstripe_tree_slab",
+    "count": 6
+  },
+  "category": "building",
+  "group": "wooden_slab"
+}

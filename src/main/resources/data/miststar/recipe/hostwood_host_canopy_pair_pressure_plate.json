@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:hostwood_host_canopy_pair_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_pressure_plate",
+    "count": 1
+  },
+  "category": "redstone",
+  "group": "wooden_pressure_plate"
+}

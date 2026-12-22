@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:cliff_bubble_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.living_foothold"
+    },
+    "description": {
+      "translate": "advancement.miststar.living_foothold.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

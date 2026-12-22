@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"miststar:block/common_moonprayer_tree_f_15_x"},"facing=east":{"model":"miststar:block/common_moonprayer_tree_f_15_x","y":90},"facing=south":{"model":"miststar:block/common_moonprayer_tree_f_15_x","y":180},"facing=west":{"model":"miststar:block/common_moonprayer_tree_f_15_x","y":270}}}

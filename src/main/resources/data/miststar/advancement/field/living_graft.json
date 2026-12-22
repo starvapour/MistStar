@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:hostwood_tree_branch_sample"
+    },
+    "title": {
+      "translate": "advancement.miststar.living_graft"
+    },
+    "description": {
+      "translate": "advancement.miststar.living_graft.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

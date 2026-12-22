@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cave_drape_worm_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.sound_over_light"
+    },
+    "description": {
+      "translate": "advancement.miststar.sound_over_light.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

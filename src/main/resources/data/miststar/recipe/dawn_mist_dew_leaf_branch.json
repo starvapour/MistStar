@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:dawn_mist_tree_planks"
+    },
+    {
+      "item": "miststar:dawn_mist_tree_leaves"
+    },
+    {
+      "item": "miststar:dawn_mist_tree_dew"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "result": {
+    "id": "miststar:dawn_mist_dew_leaf_branch",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "miststar:mixed_hide_armor",
+  "pattern": [
+    "L L",
+    "LLL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "tag": "c:leathers"
+    }
+  },
+  "result": {
+    "id": "minecraft:leather_chestplate"
+  }
+}

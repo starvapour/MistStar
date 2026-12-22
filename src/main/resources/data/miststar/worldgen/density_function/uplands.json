@@ -1,0 +1,476 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:mul",
+              "argument1": 12.499999999999998,
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": "miststar:heat",
+                "argument2": -0.26
+              }
+            },
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": 1,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1,
+              "argument2": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:mul",
+                  "argument1": 3.846153846153846,
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": "miststar:moisture",
+                    "argument2": 0.18
+                  }
+                },
+                "min": 0,
+                "max": 1
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 76,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": 13,
+                "argument2": "miststar:folds"
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": 4,
+                "argument2": "miststar:grain"
+              }
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:mul",
+              "argument1": 3.846153846153846,
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": "miststar:moisture",
+                "argument2": 0.18
+              }
+            },
+            "min": 0,
+            "max": 1
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:add",
+                "argument1": 1,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -1,
+                  "argument2": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:mul",
+                      "argument1": 5.0,
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": "miststar:moisture",
+                        "argument2": -0.32
+                      }
+                    },
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 86,
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": {
+                    "type": "minecraft:mul",
+                    "argument1": 23,
+                    "argument2": "miststar:folds"
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": 8,
+                    "argument2": "miststar:grain"
+                  }
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:mul",
+                  "argument1": 5.0,
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": "miststar:moisture",
+                    "argument2": -0.32
+                  }
+                },
+                "min": 0,
+                "max": 1
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 67,
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": {
+                    "type": "minecraft:mul",
+                    "argument1": 9,
+                    "argument2": "miststar:folds"
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": 3,
+                    "argument2": "miststar:grain"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:clamp",
+        "input": {
+          "type": "minecraft:mul",
+          "argument1": 12.499999999999998,
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": "miststar:heat",
+            "argument2": -0.26
+          }
+        },
+        "min": 0,
+        "max": 1
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": 1,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1,
+              "argument2": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:mul",
+                  "argument1": 13.333333333333332,
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": "miststar:moisture",
+                    "argument2": -0.185
+                  }
+                },
+                "min": 0,
+                "max": 1
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:add",
+                "argument1": 1,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -1,
+                  "argument2": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:mul",
+                      "argument1": 11.111111111111114,
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": "miststar:heat",
+                        "argument2": -0.6
+                      }
+                    },
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:add",
+                    "argument1": 1,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": -1,
+                      "argument2": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:mul",
+                          "argument1": 11.111111111111114,
+                          "argument2": {
+                            "type": "minecraft:add",
+                            "argument1": "miststar:moisture",
+                            "argument2": 0.49
+                          }
+                        },
+                        "min": 0,
+                        "max": 1
+                      }
+                    }
+                  },
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": 74,
+                    "argument2": {
+                      "type": "minecraft:add",
+                      "argument1": {
+                        "type": "minecraft:mul",
+                        "argument1": 12,
+                        "argument2": {
+                          "type": "minecraft:abs",
+                          "argument": "miststar:folds"
+                        }
+                      },
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": 11,
+                        "argument2": {
+                          "type": "minecraft:abs",
+                          "argument": "miststar:grain"
+                        }
+                      }
+                    }
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:mul",
+                      "argument1": 11.111111111111114,
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": "miststar:moisture",
+                        "argument2": 0.49
+                      }
+                    },
+                    "min": 0,
+                    "max": 1
+                  },
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:add",
+                        "argument1": 1,
+                        "argument2": {
+                          "type": "minecraft:mul",
+                          "argument1": -1,
+                          "argument2": {
+                            "type": "minecraft:clamp",
+                            "input": {
+                              "type": "minecraft:mul",
+                              "argument1": 10.0,
+                              "argument2": {
+                                "type": "minecraft:add",
+                                "argument1": "miststar:moisture",
+                                "argument2": 0.09
+                              }
+                            },
+                            "min": 0,
+                            "max": 1
+                          }
+                        }
+                      },
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": 72,
+                        "argument2": {
+                          "type": "minecraft:add",
+                          "argument1": {
+                            "type": "minecraft:mul",
+                            "argument1": 18,
+                            "argument2": {
+                              "type": "minecraft:clamp",
+                              "input": {
+                                "type": "minecraft:mul",
+                                "argument1": 3.4482758620689653,
+                                "argument2": {
+                                  "type": "minecraft:add",
+                                  "argument1": "miststar:folds",
+                                  "argument2": 0.23
+                                }
+                              },
+                              "min": 0,
+                              "max": 1
+                            }
+                          },
+                          "argument2": {
+                            "type": "minecraft:mul",
+                            "argument1": 6,
+                            "argument2": "miststar:grain"
+                          }
+                        }
+                      }
+                    },
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:mul",
+                          "argument1": 10.0,
+                          "argument2": {
+                            "type": "minecraft:add",
+                            "argument1": "miststar:moisture",
+                            "argument2": 0.09
+                          }
+                        },
+                        "min": 0,
+                        "max": 1
+                      },
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": {
+                          "type": "minecraft:add",
+                          "argument1": 65,
+                          "argument2": {
+                            "type": "minecraft:mul",
+                            "argument1": 48,
+                            "argument2": "miststar:fault"
+                          }
+                        },
+                        "argument2": {
+                          "type": "minecraft:mul",
+                          "argument1": 5,
+                          "argument2": "miststar:grain"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:mul",
+                  "argument1": 11.111111111111114,
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": "miststar:heat",
+                    "argument2": -0.6
+                  }
+                },
+                "min": 0,
+                "max": 1
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 75,
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": {
+                    "type": "minecraft:mul",
+                    "argument1": 21,
+                    "argument2": {
+                      "type": "minecraft:abs",
+                      "argument": "miststar:folds"
+                    }
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": 8,
+                    "argument2": "miststar:grain"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:mul",
+              "argument1": 13.333333333333332,
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": "miststar:moisture",
+                "argument2": -0.185
+              }
+            },
+            "min": 0,
+            "max": 1
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 86,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": 23,
+                "argument2": "miststar:folds"
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": 8,
+                "argument2": "miststar:grain"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

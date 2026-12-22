@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:frostblood_crystal"
+    },
+    "title": {
+      "translate": "advancement.miststar.cold_table"
+    },
+    "description": {
+      "translate": "advancement.miststar.cold_table.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

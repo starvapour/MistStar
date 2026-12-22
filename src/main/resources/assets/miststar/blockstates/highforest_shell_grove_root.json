@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "heart=true": {
+      "model": "miststar:block/highforest_shell_grove_root"
+    },
+    "heart=false": {
+      "model": "miststar:block/highforest_shell_grove_root"
+    }
+  }
+}

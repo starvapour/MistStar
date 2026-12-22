@@ -1,0 +1,150 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "bolt": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_bolt"
+      }
+    },
+    "coast": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_coast"
+      }
+    },
+    "dune": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_dune"
+      }
+    },
+    "eye": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_eye"
+      }
+    },
+    "flow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_flow"
+      }
+    },
+    "host": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_host"
+      }
+    },
+    "raiser": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_raiser"
+      }
+    },
+    "rib": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_rib"
+      }
+    },
+    "sentry": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_sentry"
+      }
+    },
+    "shaper": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_shaper"
+      }
+    },
+    "silence": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_silence"
+      }
+    },
+    "snout": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_snout"
+      }
+    },
+    "spire": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_spire"
+      }
+    },
+    "tide": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_tide"
+      }
+    },
+    "vex": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_vex"
+      }
+    },
+    "ward": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_ward"
+      }
+    },
+    "wayfinder": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_wayfinder"
+      }
+    },
+    "wild": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:etch_wild"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bolt",
+      "coast",
+      "dune",
+      "eye",
+      "flow",
+      "host",
+      "raiser",
+      "rib",
+      "sentry",
+      "shaper",
+      "silence",
+      "snout",
+      "spire",
+      "tide",
+      "vex",
+      "ward",
+      "wayfinder",
+      "wild"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:flow_armor_trim_smithing_template"
+    },
+    "title": {
+      "translate": "advancement.miststar.etch_trim"
+    },
+    "description": {
+      "translate": "advancement.miststar.etch_trim.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

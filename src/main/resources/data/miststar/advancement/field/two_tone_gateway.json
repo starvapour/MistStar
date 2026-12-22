@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:star_elf_palette"
+    },
+    "title": {
+      "translate": "advancement.miststar.two_tone_gateway"
+    },
+    "description": {
+      "translate": "advancement.miststar.two_tone_gateway.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

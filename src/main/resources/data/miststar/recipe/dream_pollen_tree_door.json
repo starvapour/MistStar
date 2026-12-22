@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:dream_pollen_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:dream_pollen_tree_door",
+    "count": 3
+  },
+  "category": "redstone",
+  "group": "wooden_door"
+}

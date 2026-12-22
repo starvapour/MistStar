@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:qiyue_lunar_mirror"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.under_silver_pupils"
+    },
+    "description": {
+      "translate": "advancement.miststar.under_silver_pupils.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

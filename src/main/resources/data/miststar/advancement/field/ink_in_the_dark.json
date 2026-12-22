@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:inkshade_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.ink_in_the_dark"
+    },
+    "description": {
+      "translate": "advancement.miststar.ink_in_the_dark.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

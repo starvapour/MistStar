@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:volt_runner_leather"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:standard_leather",
+      "miststar:hide_leather_boots",
+      "miststar:hide_leather_helmet",
+      "miststar:hide_leather_leggings",
+      "miststar:hide_leather_chestplate",
+      "miststar:hide_leather_horse_armor",
+      "miststar:hide_item_frame",
+      "miststar:hide_book"
+    ]
+  }
+}

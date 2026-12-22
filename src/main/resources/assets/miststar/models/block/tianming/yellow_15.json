@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "miststar:models/block/tianming/15.obj",
+  "automatic_culling": false,
+  "textures": {
+    "particle": "miststar:block/tianming_crystal_yellow",
+    "prism": "miststar:block/tianming_crystal_yellow"
+  }
+}

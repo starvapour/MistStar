@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:clearspace_tree_log",
+              "miststar:clearspace_tree_wood",
+              "miststar:clearspace_tree_stripped_log",
+              "miststar:clearspace_tree_stripped_wood",
+              "miststar:clearspace_tree_planks",
+              "miststar:clearspace_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:clearspace_tree_stairs",
+      "miststar:clearspace_tree_slab",
+      "miststar:clearspace_tree_fence",
+      "miststar:clearspace_tree_fence_gate",
+      "miststar:clearspace_tree_button",
+      "miststar:clearspace_tree_pressure_plate",
+      "miststar:clearspace_tree_door",
+      "miststar:clearspace_tree_trapdoor",
+      "miststar:clearspace_tree_sign",
+      "miststar:clearspace_tree_hanging_sign",
+      "miststar:clearspace_tree_boat",
+      "miststar:clearspace_tree_chest_boat",
+      "miststar:clearspace_tree_wood",
+      "miststar:clearspace_tree_stripped_wood",
+      "miststar:clearspace_tree_planks"
+    ]
+  }
+}

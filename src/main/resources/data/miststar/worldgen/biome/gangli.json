@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9315092,
+    "fog_color": 14896153,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "miststar:ground_fire"
+    ]
+  ],
+  "spawners": {},
+  "spawn_costs": {}
+}

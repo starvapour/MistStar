@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "part=0,along_z=false": {
+      "model": "miststar:block/jawreed_arch_0",
+      "y": 0
+    },
+    "part=0,along_z=true": {
+      "model": "miststar:block/jawreed_arch_0",
+      "y": 90
+    },
+    "part=1,along_z=false": {
+      "model": "miststar:block/jawreed_arch_1",
+      "y": 0
+    },
+    "part=1,along_z=true": {
+      "model": "miststar:block/jawreed_arch_1",
+      "y": 90
+    },
+    "part=2,along_z=false": {
+      "model": "miststar:block/jawreed_arch_2",
+      "y": 0
+    },
+    "part=2,along_z=true": {
+      "model": "miststar:block/jawreed_arch_2",
+      "y": 90
+    },
+    "part=3,along_z=false": {
+      "model": "miststar:block/jawreed_arch_3",
+      "y": 0
+    },
+    "part=3,along_z=true": {
+      "model": "miststar:block/jawreed_arch_3",
+      "y": 90
+    },
+    "part=4,along_z=false,ripe=false": {
+      "model": "miststar:block/jawreed_arch_4",
+      "y": 0
+    },
+    "part=4,along_z=true,ripe=false": {
+      "model": "miststar:block/jawreed_arch_4",
+      "y": 90
+    },
+    "part=4,along_z=false,ripe=true": {
+      "model": "miststar:block/jawreed_arch_4_honey",
+      "y": 0
+    },
+    "part=4,along_z=true,ripe=true": {
+      "model": "miststar:block/jawreed_arch_4_honey",
+      "y": 90
+    },
+    "part=5,along_z=false": {
+      "model": "miststar:block/jawreed_arch_5",
+      "y": 0
+    },
+    "part=5,along_z=true": {
+      "model": "miststar:block/jawreed_arch_5",
+      "y": 90
+    },
+    "part=6,along_z=false": {
+      "model": "miststar:block/jawreed_arch_6",
+      "y": 0
+    },
+    "part=6,along_z=true": {
+      "model": "miststar:block/jawreed_arch_6",
+      "y": 90
+    },
+    "part=7,along_z=false": {
+      "model": "miststar:block/jawreed_arch_7",
+      "y": 0
+    },
+    "part=7,along_z=true": {
+      "model": "miststar:block/jawreed_arch_7",
+      "y": 90
+    },
+    "part=8,along_z=false": {
+      "model": "miststar:block/jawreed_arch_8",
+      "y": 0
+    },
+    "part=8,along_z=true": {
+      "model": "miststar:block/jawreed_arch_8",
+      "y": 90
+    },
+    "part=9,along_z=false": {
+      "model": "miststar:block/jawreed_arch_9",
+      "y": 0
+    },
+    "part=9,along_z=true": {
+      "model": "miststar:block/jawreed_arch_9",
+      "y": 90
+    },
+    "part=10,along_z=false": {
+      "model": "miststar:block/jawreed_arch_10",
+      "y": 0
+    },
+    "part=10,along_z=true": {
+      "model": "miststar:block/jawreed_arch_10",
+      "y": 90
+    }
+  }
+}

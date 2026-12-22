@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FLF",
+    "BSB",
+    "BBB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:forgewire_vine_segment"
+    },
+    "L": {
+      "item": "miststar:dawn_mist_tree_leaves"
+    },
+    "B": {
+      "tag": "miststar:process_arcbamboo"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:forgewire_arcbamboo_raft",
+    "count": 1
+  }
+}

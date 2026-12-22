@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:dried_jawreed_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:dried_jawreed",
+    "count": 9
+  }
+}

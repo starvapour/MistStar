@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:common_moonprayer_tree_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:common_moonprayer_tree_planks",
+    "count": 4
+  }
+}

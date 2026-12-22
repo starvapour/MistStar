@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:trident_crab_shell_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.sand_cast"
+    },
+    "description": {
+      "translate": "advancement.miststar.sand_cast.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

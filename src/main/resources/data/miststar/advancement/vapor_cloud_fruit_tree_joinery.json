@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:vapor_cloud_fruit_tree_log",
+              "miststar:vapor_cloud_fruit_tree_wood",
+              "miststar:vapor_cloud_fruit_tree_stripped_log",
+              "miststar:vapor_cloud_fruit_tree_stripped_wood",
+              "miststar:vapor_cloud_fruit_tree_planks",
+              "miststar:vapor_cloud_fruit_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:vapor_cloud_fruit_tree_stairs",
+      "miststar:vapor_cloud_fruit_tree_slab",
+      "miststar:vapor_cloud_fruit_tree_fence",
+      "miststar:vapor_cloud_fruit_tree_fence_gate",
+      "miststar:vapor_cloud_fruit_tree_button",
+      "miststar:vapor_cloud_fruit_tree_pressure_plate",
+      "miststar:vapor_cloud_fruit_tree_door",
+      "miststar:vapor_cloud_fruit_tree_trapdoor",
+      "miststar:vapor_cloud_fruit_tree_sign",
+      "miststar:vapor_cloud_fruit_tree_hanging_sign",
+      "miststar:vapor_cloud_fruit_tree_boat",
+      "miststar:vapor_cloud_fruit_tree_chest_boat",
+      "miststar:vapor_cloud_fruit_tree_wood",
+      "miststar:vapor_cloud_fruit_tree_stripped_wood",
+      "miststar:vapor_cloud_fruit_tree_planks"
+    ]
+  }
+}

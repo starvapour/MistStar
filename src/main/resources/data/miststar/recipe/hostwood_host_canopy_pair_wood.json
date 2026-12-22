@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:hostwood_host_canopy_pair_log"
+    }
+  },
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_wood",
+    "count": 3
+  },
+  "category": "building",
+  "group": "bark"
+}

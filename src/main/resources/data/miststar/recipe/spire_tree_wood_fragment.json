@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:spire_tree_stormfall_split"
+    }
+  ],
+  "result": {
+    "id": "miststar:spire_tree_wood_fragment",
+    "count": 4
+  }
+}

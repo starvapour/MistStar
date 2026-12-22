@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:white_tower_coral_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.return_tower"
+    },
+    "description": {
+      "translate": "advancement.miststar.return_tower.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

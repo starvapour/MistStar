@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X X",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "miststar:flowing_crystal_reclaimed_shell"
+    }
+  },
+  "result": {
+    "id": "miststar:flowing_crystal_chestplate"
+  }
+}

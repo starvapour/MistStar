@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:dawn_mist_tree_boat"
+    },
+    {
+      "item": "minecraft:chest"
+    }
+  ],
+  "result": {
+    "id": "miststar:dawn_mist_tree_chest_boat"
+  },
+  "category": "misc",
+  "group": "chest_boat"
+}

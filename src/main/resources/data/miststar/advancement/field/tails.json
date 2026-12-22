@@ -1,0 +1,28 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "miststar:night_cat"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:night_cat_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.tails"
+    },
+    "description": {
+      "translate": "advancement.miststar.tails.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

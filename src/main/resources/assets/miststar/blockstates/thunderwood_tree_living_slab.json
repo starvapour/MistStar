@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "miststar:block/thunderwood_tree_living_slab"
+    },
+    "type=top": {
+      "model": "miststar:block/thunderwood_tree_living_slab_top"
+    },
+    "type=double": {
+      "model": "miststar:block/thunderwood_tree_living_planks"
+    }
+  }
+}

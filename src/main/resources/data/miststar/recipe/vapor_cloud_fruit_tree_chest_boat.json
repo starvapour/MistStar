@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:vapor_cloud_fruit_tree_boat"
+    },
+    {
+      "item": "minecraft:chest"
+    }
+  ],
+  "result": {
+    "id": "miststar:vapor_cloud_fruit_tree_chest_boat"
+  },
+  "category": "misc",
+  "group": "chest_boat"
+}

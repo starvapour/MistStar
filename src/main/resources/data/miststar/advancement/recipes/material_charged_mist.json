@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:charged_mist"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:etch_bolt",
+      "miststar:etch_coast",
+      "miststar:etch_dune",
+      "miststar:etch_eye",
+      "miststar:etch_flow",
+      "miststar:etch_host",
+      "miststar:etch_raiser",
+      "miststar:etch_rib",
+      "miststar:etch_sentry",
+      "miststar:etch_shaper",
+      "miststar:etch_silence",
+      "miststar:etch_snout",
+      "miststar:etch_spire",
+      "miststar:etch_tide",
+      "miststar:etch_vex",
+      "miststar:etch_ward",
+      "miststar:etch_wayfinder",
+      "miststar:etch_wild",
+      "miststar:hold_vapor",
+      "miststar:alga_gust",
+      "miststar:mist_pearl",
+      "miststar:current_rod",
+      "miststar:current_powder"
+    ]
+  }
+}

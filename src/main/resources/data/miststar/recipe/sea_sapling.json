@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:sea_branch"
+    },
+    {
+      "tag": "miststar:seaweeds"
+    }
+  ],
+  "result": {
+    "id": "miststar:sea_sapling"
+  }
+}

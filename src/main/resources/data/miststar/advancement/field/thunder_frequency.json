@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:xinyu_magnet_glider"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.thunder_frequency"
+    },
+    "description": {
+      "translate": "advancement.miststar.thunder_frequency.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

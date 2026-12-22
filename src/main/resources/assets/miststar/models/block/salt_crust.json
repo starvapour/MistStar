@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "miststar:block/salt_crust_side",
+    "bottom": "miststar:block/salt_crust_side",
+    "top": "miststar:block/salt_crust_top"
+  }
+}

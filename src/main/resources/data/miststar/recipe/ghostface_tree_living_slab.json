@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ghostface_tree_living_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:ghostface_tree_living_slab",
+    "count": 6
+  },
+  "category": "building",
+  "group": "wooden_slab"
+}

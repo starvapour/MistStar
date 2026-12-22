@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/dune_hookvine"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "miststar:block/dune_hookvine"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "miststar:block/dune_hookvine_recurved_surface"
+    }
+  ]
+}

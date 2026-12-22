@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:needlewood_tree_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:needlewood_tree_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dish_bloom_stone_basin"
+    },
+    "title": {
+      "translate": "advancement.miststar.hope_in_stone"
+    },
+    "description": {
+      "translate": "advancement.miststar.hope_in_stone.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

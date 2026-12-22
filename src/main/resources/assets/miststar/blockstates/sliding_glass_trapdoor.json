@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,half=bottom,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_right",
+      "y": 0
+    },
+    "facing=east,half=bottom,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_right",
+      "y": 90
+    },
+    "facing=south,half=bottom,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_right",
+      "y": 180
+    },
+    "facing=west,half=bottom,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_right",
+      "y": 270
+    },
+    "facing=north,half=bottom,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_left",
+      "y": 0
+    },
+    "facing=east,half=bottom,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_left",
+      "y": 90
+    },
+    "facing=south,half=bottom,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_left",
+      "y": 180
+    },
+    "facing=west,half=bottom,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_bottom_left",
+      "y": 270
+    },
+    "facing=north,half=top,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_right",
+      "y": 0
+    },
+    "facing=east,half=top,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_right",
+      "y": 90
+    },
+    "facing=south,half=top,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_right",
+      "y": 180
+    },
+    "facing=west,half=top,right=true": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_right",
+      "y": 270
+    },
+    "facing=north,half=top,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_left",
+      "y": 0
+    },
+    "facing=east,half=top,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_left",
+      "y": 90
+    },
+    "facing=south,half=top,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_left",
+      "y": 180
+    },
+    "facing=west,half=top,right=false": {
+      "model": "miststar:block/sliding_glass_trapdoor_top_left",
+      "y": 270
+    }
+  }
+}

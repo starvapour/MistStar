@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:select_grain"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:meadow_seagrass"
+    },
+    "title": {
+      "translate": "advancement.miststar.first_grain"
+    },
+    "description": {
+      "translate": "advancement.miststar.first_grain.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

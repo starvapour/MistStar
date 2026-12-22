@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FFF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:prismatic_furball_fur"
+    }
+  },
+  "result": {
+    "id": "miststar:prismatic_towel",
+    "count": 1
+  }
+}

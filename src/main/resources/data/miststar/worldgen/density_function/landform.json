@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:mul",
+              "argument1": 17.241379310344826,
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": "miststar:geo_continents",
+                "argument2": 0.136
+              }
+            },
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "argument2": "miststar:coast"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:clamp",
+        "input": {
+          "type": "minecraft:mul",
+          "argument1": 17.241379310344826,
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": "miststar:geo_continents",
+            "argument2": 0.136
+          }
+        },
+        "min": 0,
+        "max": 1
+      },
+      "argument2": "miststar:inland"
+    }
+  }
+}

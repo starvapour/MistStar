@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:roseband_kit_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.beyond_the_scent"
+    },
+    "description": {
+      "translate": "advancement.miststar.beyond_the_scent.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

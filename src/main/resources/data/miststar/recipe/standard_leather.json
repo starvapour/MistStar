@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "miststar:species_leather"
+    }
+  ],
+  "result": {
+    "id": "minecraft:leather"
+  }
+}

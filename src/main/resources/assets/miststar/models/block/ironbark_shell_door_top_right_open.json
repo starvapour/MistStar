@@ -1,0 +1,290 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#surface",
+    "surface": "miststar:block/ironbark_shell_door_top"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            16,
+            0,
+            0,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            1,
+            16,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1,
+            0,
+            0,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            15,
+            0,
+            16,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        3,
+        10,
+        4
+      ],
+      "faces": {
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            6,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            6,
+            0,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            1,
+            4,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            15,
+            4,
+            16
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1,
+            6,
+            0,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            15,
+            6,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        12
+      ],
+      "to": [
+        3,
+        10,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            6,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            16,
+            6,
+            12,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            1,
+            16,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            15,
+            16,
+            16
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1,
+            6,
+            0,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            15,
+            6,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        8,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            16,
+            8,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            1,
+            16,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1,
+            8,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            15,
+            8,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

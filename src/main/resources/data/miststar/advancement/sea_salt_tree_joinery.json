@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:sea_salt_tree_log",
+              "miststar:sea_salt_tree_wood",
+              "miststar:sea_salt_tree_stripped_log",
+              "miststar:sea_salt_tree_stripped_wood",
+              "miststar:sea_salt_tree_planks",
+              "miststar:sea_salt_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sea_salt_tree_stairs",
+      "miststar:sea_salt_tree_slab",
+      "miststar:sea_salt_tree_fence",
+      "miststar:sea_salt_tree_fence_gate",
+      "miststar:sea_salt_tree_button",
+      "miststar:sea_salt_tree_pressure_plate",
+      "miststar:sea_salt_tree_door",
+      "miststar:sea_salt_tree_trapdoor",
+      "miststar:sea_salt_tree_sign",
+      "miststar:sea_salt_tree_hanging_sign",
+      "miststar:sea_salt_tree_boat",
+      "miststar:sea_salt_tree_chest_boat",
+      "miststar:sea_salt_tree_wood",
+      "miststar:sea_salt_tree_stripped_wood",
+      "miststar:sea_salt_tree_planks"
+    ]
+  }
+}

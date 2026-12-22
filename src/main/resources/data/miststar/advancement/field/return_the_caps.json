@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:bubblecap_mushroom_patch"
+    },
+    "title": {
+      "translate": "advancement.miststar.return_the_caps"
+    },
+    "description": {
+      "translate": "advancement.miststar.return_the_caps.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

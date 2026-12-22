@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_up",
+  "textures": {
+    "texture": "miststar:block/vapor_cloud_fruit_tree_planks"
+  }
+}

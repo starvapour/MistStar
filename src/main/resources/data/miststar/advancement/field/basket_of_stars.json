@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:celestial_demon_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.basket_of_stars"
+    },
+    "description": {
+      "translate": "advancement.miststar.basket_of_stars.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

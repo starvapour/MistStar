@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": [
+      {
+        "item": "miststar:spire_tree_log"
+      },
+      {
+        "item": "miststar:spire_tree_stormfall_log"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:spire_tree_wood",
+    "count": 3
+  },
+  "category": "building",
+  "group": "bark"
+}

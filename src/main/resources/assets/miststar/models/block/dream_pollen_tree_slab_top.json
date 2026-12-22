@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "side": "miststar:block/dream_pollen_tree_planks",
+    "top": "miststar:block/dream_pollen_tree_planks",
+    "bottom": "miststar:block/dream_pollen_tree_planks"
+  }
+}

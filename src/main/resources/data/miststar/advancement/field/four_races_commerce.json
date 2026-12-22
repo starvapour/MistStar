@@ -1,0 +1,32 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "xihai": {
+      "trigger": "minecraft:impossible"
+    },
+    "qiyue": {
+      "trigger": "minecraft:impossible"
+    },
+    "xinyu": {
+      "trigger": "minecraft:impossible"
+    },
+    "hengguang": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:purple_coin"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.four_races_commerce"
+    },
+    "description": {
+      "translate": "advancement.miststar.four_races_commerce.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

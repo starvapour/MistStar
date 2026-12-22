@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:origin_spore_filament"
+    },
+    "title": {
+      "translate": "advancement.miststar.a_thread_adrift"
+    },
+    "description": {
+      "translate": "advancement.miststar.a_thread_adrift.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

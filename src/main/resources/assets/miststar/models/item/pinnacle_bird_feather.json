@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/pinnacle_bird_feather"
+  }
+}

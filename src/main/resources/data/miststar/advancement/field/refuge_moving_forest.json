@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:refuge_moon_dial"
+    },
+    "title": {
+      "translate": "advancement.miststar.refuge_moving_forest"
+    },
+    "description": {
+      "translate": "advancement.miststar.refuge_moving_forest.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

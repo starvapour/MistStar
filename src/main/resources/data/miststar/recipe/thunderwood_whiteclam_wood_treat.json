@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:thunderwood_tree_living_planks"
+    },
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "miststar:sea_salt_tree_crystals"
+    },
+    {
+      "tag": "miststar:resins"
+    }
+  ],
+  "result": {
+    "id": "miststar:thunderwood_whiteclam_wood_treat",
+    "count": 1
+  }
+}

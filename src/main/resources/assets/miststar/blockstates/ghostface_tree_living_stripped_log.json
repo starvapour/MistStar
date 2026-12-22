@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "miststar:block/ghostface_tree_living_stripped_log"
+    },
+    "axis=x": {
+      "model": "miststar:block/ghostface_tree_living_stripped_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "miststar:block/ghostface_tree_living_stripped_log_horizontal",
+      "x": 90
+    }
+  }
+}

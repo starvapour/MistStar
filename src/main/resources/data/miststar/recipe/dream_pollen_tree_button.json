@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:dream_pollen_tree_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:dream_pollen_tree_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

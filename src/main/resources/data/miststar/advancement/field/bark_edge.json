@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ironbark_sword"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ironbark_sword"
+    },
+    "title": {
+      "translate": "advancement.miststar.bark_edge"
+    },
+    "description": {
+      "translate": "advancement.miststar.bark_edge.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

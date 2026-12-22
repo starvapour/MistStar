@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:sea_tree",
+              "miststar:sea_wood",
+              "miststar:sea_stripped_log",
+              "miststar:sea_stripped_wood",
+              "miststar:sea_planks",
+              "miststar:sea_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sea_stairs",
+      "miststar:sea_slab",
+      "miststar:sea_fence",
+      "miststar:sea_fence_gate",
+      "miststar:sea_button",
+      "miststar:sea_pressure_plate",
+      "miststar:sea_door",
+      "miststar:sea_trapdoor",
+      "miststar:sea_sign",
+      "miststar:sea_hanging_sign",
+      "miststar:sea_boat",
+      "miststar:sea_chest_boat",
+      "miststar:sea_wood",
+      "miststar:sea_stripped_wood",
+      "miststar:sea_planks"
+    ]
+  }
+}

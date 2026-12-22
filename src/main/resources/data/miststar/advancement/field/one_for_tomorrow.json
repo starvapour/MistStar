@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sea_chaff_bug_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.one_for_tomorrow"
+    },
+    "description": {
+      "translate": "advancement.miststar.one_for_tomorrow.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

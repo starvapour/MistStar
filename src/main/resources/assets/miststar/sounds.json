@@ -1,0 +1,603 @@
+{
+  "music.ice_hymn": {
+    "sounds": [
+      {
+        "name": "miststar:music/ice_hymn",
+        "stream": true
+      }
+    ]
+  },
+  "music.ember_march": {
+    "sounds": [
+      {
+        "name": "miststar:music/ember_march",
+        "stream": true
+      }
+    ]
+  },
+  "music.storm_whisper": {
+    "sounds": [
+      {
+        "name": "miststar:music/storm_whisper",
+        "stream": true
+      }
+    ]
+  },
+  "music.stellar_escapement": {
+    "sounds": [
+      {
+        "name": "miststar:music/stellar_escapement",
+        "stream": true
+      }
+    ]
+  },
+  "music.meteor_expanse": {
+    "sounds": [
+      {
+        "name": "miststar:music/meteor_expanse",
+        "stream": true
+      }
+    ]
+  },
+  "music.drift": {
+    "sounds": [
+      {
+        "name": "miststar:music/drift",
+        "stream": true
+      }
+    ]
+  },
+  "music.prayer": {
+    "sounds": [
+      {
+        "name": "miststar:music/prayer",
+        "stream": true
+      }
+    ]
+  },
+  "music.forest_echo": {
+    "sounds": [
+      {
+        "name": "miststar:music/forest_echo",
+        "stream": true
+      }
+    ]
+  },
+  "music.meteor": {
+    "sounds": [
+      {
+        "name": "miststar:music/meteor",
+        "stream": true
+      }
+    ]
+  },
+  "music.glade": {
+    "sounds": [
+      {
+        "name": "miststar:music/glade",
+        "stream": true
+      }
+    ]
+  },
+  "music.silverleaf": {
+    "sounds": [
+      {
+        "name": "miststar:music/silverleaf",
+        "stream": true
+      }
+    ]
+  },
+  "music.falling": {
+    "sounds": [
+      {
+        "name": "miststar:music/falling",
+        "stream": true
+      }
+    ]
+  },
+  "music.ripples": {
+    "sounds": [
+      {
+        "name": "miststar:music/ripples",
+        "stream": true
+      }
+    ]
+  },
+  "music.weightless": {
+    "sounds": [
+      {
+        "name": "miststar:music/weightless",
+        "stream": true
+      }
+    ]
+  },
+  "music.wilds": {
+    "sounds": [
+      {
+        "name": "miststar:music/wilds",
+        "stream": true
+      }
+    ]
+  },
+  "music.tide": {
+    "sounds": [
+      {
+        "name": "miststar:music/tide",
+        "stream": true
+      }
+    ]
+  },
+  "music.lanterns": {
+    "sounds": [
+      {
+        "name": "miststar:music/lanterns",
+        "stream": true
+      }
+    ]
+  },
+  "music.silicon_hymn": {
+    "sounds": [
+      {
+        "name": "miststar:music/silicon_hymn",
+        "stream": true
+      }
+    ]
+  },
+  "music.frost_gate": {
+    "sounds": [
+      {
+        "name": "miststar:music/frost_gate",
+        "stream": true
+      }
+    ]
+  },
+  "mist_music": {
+    "sounds": [
+      {
+        "name": "miststar:music/drift",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/prayer",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/forest_echo",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/meteor",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/glade",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/silverleaf",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/falling",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/ripples",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/weightless",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/wilds",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/tide",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/lanterns",
+        "stream": true
+      }
+    ]
+  },
+  "genesis": {
+    "sounds": [
+      {
+        "name": "miststar:records/genesis",
+        "stream": true
+      }
+    ]
+  },
+  "above": {
+    "sounds": [
+      {
+        "name": "miststar:records/above",
+        "stream": true
+      }
+    ]
+  },
+  "memories": {
+    "sounds": [
+      {
+        "name": "miststar:records/memories",
+        "stream": true
+      }
+    ]
+  },
+  "pinnacle_jet": {
+    "subtitle": "subtitle.miststar.pinnacle_jet",
+    "sounds": [
+      {
+        "name": "miststar:pinnacle_jet",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "cocoon_rupture": {
+    "subtitle": "subtitle.miststar.cocoon_rupture",
+    "sounds": [
+      "miststar:cocoon/rupture"
+    ]
+  },
+  "chimepipe": {
+    "subtitle": "subtitles.miststar.chimepipe",
+    "sounds": [
+      "miststar:wild/chimepipe1",
+      "miststar:wild/chimepipe2"
+    ]
+  },
+  "geiger": {
+    "subtitle": "subtitles.miststar.geiger",
+    "sounds": [
+      "miststar:wild/geiger1",
+      "miststar:wild/geiger2"
+    ]
+  },
+  "hookvine_roll": {
+    "subtitle": "subtitles.miststar.hookvine_roll",
+    "sounds": [
+      "miststar:wild/hookvine_roll1",
+      "miststar:wild/hookvine_roll2"
+    ]
+  },
+  "scan": {
+    "subtitle": "subtitles.miststar.scan",
+    "sounds": [
+      "miststar:wild/scan1",
+      "miststar:wild/scan2"
+    ]
+  },
+  "scan_done": {
+    "subtitle": "subtitles.miststar.scan_done",
+    "sounds": [
+      "miststar:wild/scan_done1",
+      "miststar:wild/scan_done2"
+    ]
+  },
+  "mail_arrived": {
+    "subtitle": "subtitles.miststar.mail_arrived",
+    "sounds": [
+      "miststar:wild/mail_arrived1",
+      "miststar:wild/mail_arrived2"
+    ]
+  },
+  "truck": {
+    "subtitle": "subtitles.miststar.truck",
+    "sounds": [
+      "miststar:wild/truck1",
+      "miststar:wild/truck2"
+    ]
+  },
+  "wormhole": {
+    "subtitle": "subtitles.miststar.wormhole",
+    "sounds": [
+      "miststar:wild/wormhole1",
+      "miststar:wild/wormhole2"
+    ]
+  },
+  "sunback": {
+    "subtitle": "subtitles.miststar.sunback",
+    "sounds": [
+      "miststar:wild/sunback1",
+      "miststar:wild/sunback2"
+    ]
+  },
+  "leafback": {
+    "subtitle": "subtitles.miststar.leafback",
+    "sounds": [
+      "miststar:wild/leafback1",
+      "miststar:wild/leafback2"
+    ]
+  },
+  "stonehide": {
+    "subtitle": "subtitles.miststar.stonehide",
+    "sounds": [
+      "miststar:wild/stonehide1",
+      "miststar:wild/stonehide2"
+    ]
+  },
+  "bellhart": {
+    "subtitle": "subtitles.miststar.bellhart",
+    "sounds": [
+      "miststar:wild/bellhart1",
+      "miststar:wild/bellhart2"
+    ]
+  },
+  "polar_gull": {
+    "subtitle": "subtitles.miststar.polar_gull",
+    "sounds": [
+      "miststar:wild/polar_gull1",
+      "miststar:wild/polar_gull2"
+    ]
+  },
+  "white_auk": {
+    "subtitle": "subtitles.miststar.white_auk",
+    "sounds": [
+      "miststar:wild/white_auk1",
+      "miststar:wild/white_auk2"
+    ]
+  },
+  "volt_runner": {
+    "subtitle": "subtitles.miststar.volt_runner",
+    "sounds": [
+      "miststar:wild/volt_runner1",
+      "miststar:wild/volt_runner2"
+    ]
+  },
+  "white_ridge": {
+    "subtitle": "subtitles.miststar.white_ridge",
+    "sounds": [
+      "miststar:wild/white_ridge1",
+      "miststar:wild/white_ridge2"
+    ]
+  },
+  "night_cat": {
+    "subtitle": "subtitles.miststar.night_cat",
+    "sounds": [
+      "miststar:wild/night_cat1",
+      "miststar:wild/night_cat2"
+    ]
+  },
+  "furball": {
+    "subtitle": "subtitles.miststar.furball",
+    "sounds": [
+      "miststar:wild/furball1",
+      "miststar:wild/furball2"
+    ]
+  },
+  "giant": {
+    "subtitle": "subtitles.miststar.giant",
+    "sounds": [
+      "miststar:wild/giant1",
+      "miststar:wild/giant2"
+    ]
+  },
+  "roost": {
+    "subtitle": "subtitles.miststar.roost",
+    "sounds": [
+      "miststar:wild/roost1",
+      "miststar:wild/roost2"
+    ]
+  },
+  "refill": {
+    "subtitle": "subtitles.miststar.refill",
+    "sounds": [
+      "miststar:wild/refill1",
+      "miststar:wild/refill2"
+    ]
+  },
+  "jet": {
+    "subtitle": "subtitles.miststar.jet",
+    "sounds": [
+      "miststar:wild/jet1",
+      "miststar:wild/jet2"
+    ]
+  },
+  "shock": {
+    "subtitle": "subtitles.miststar.shock",
+    "sounds": [
+      "miststar:wild/shock1",
+      "miststar:wild/shock2"
+    ]
+  },
+  "hooves": {
+    "subtitle": "subtitles.miststar.hooves",
+    "sounds": [
+      "miststar:wild/hooves1",
+      "miststar:wild/hooves2"
+    ]
+  },
+  "leap": {
+    "subtitle": "subtitles.miststar.leap",
+    "sounds": [
+      "miststar:wild/leap1",
+      "miststar:wild/leap2"
+    ]
+  },
+  "alarm": {
+    "subtitle": "subtitles.miststar.alarm",
+    "sounds": [
+      "miststar:wild/alarm1",
+      "miststar:wild/alarm2"
+    ]
+  },
+  "canopy": {
+    "subtitle": "subtitles.miststar.canopy",
+    "sounds": [
+      "miststar:wild/canopy1",
+      "miststar:wild/canopy2"
+    ]
+  },
+  "grove": {
+    "subtitle": "subtitles.miststar.grove",
+    "sounds": [
+      "miststar:wild/grove1",
+      "miststar:wild/grove2"
+    ]
+  },
+  "meadow": {
+    "subtitle": "subtitles.miststar.meadow",
+    "sounds": [
+      "miststar:wild/meadow1",
+      "miststar:wild/meadow2"
+    ]
+  },
+  "shore": {
+    "subtitle": "subtitles.miststar.shore",
+    "sounds": [
+      "miststar:wild/shore1",
+      "miststar:wild/shore2"
+    ]
+  },
+  "sunback_hurt": {
+    "subtitle": "subtitles.miststar.sunback_hurt",
+    "sounds": [
+      "miststar:wild/sunback_hurt1",
+      "miststar:wild/sunback_hurt2"
+    ]
+  },
+  "sunback_death": {
+    "subtitle": "subtitles.miststar.sunback_death",
+    "sounds": [
+      "miststar:wild/sunback_death1",
+      "miststar:wild/sunback_death2"
+    ]
+  },
+  "leafback_hurt": {
+    "subtitle": "subtitles.miststar.leafback_hurt",
+    "sounds": [
+      "miststar:wild/leafback_hurt1",
+      "miststar:wild/leafback_hurt2"
+    ]
+  },
+  "leafback_death": {
+    "subtitle": "subtitles.miststar.leafback_death",
+    "sounds": [
+      "miststar:wild/leafback_death1",
+      "miststar:wild/leafback_death2"
+    ]
+  },
+  "stonehide_hurt": {
+    "subtitle": "subtitles.miststar.stonehide_hurt",
+    "sounds": [
+      "miststar:wild/stonehide_hurt1",
+      "miststar:wild/stonehide_hurt2"
+    ]
+  },
+  "stonehide_death": {
+    "subtitle": "subtitles.miststar.stonehide_death",
+    "sounds": [
+      "miststar:wild/stonehide_death1",
+      "miststar:wild/stonehide_death2"
+    ]
+  },
+  "bellhart_hurt": {
+    "subtitle": "subtitles.miststar.bellhart_hurt",
+    "sounds": [
+      "miststar:wild/bellhart_hurt1",
+      "miststar:wild/bellhart_hurt2"
+    ]
+  },
+  "bellhart_death": {
+    "subtitle": "subtitles.miststar.bellhart_death",
+    "sounds": [
+      "miststar:wild/bellhart_death1",
+      "miststar:wild/bellhart_death2"
+    ]
+  },
+  "white_auk_hurt": {
+    "subtitle": "subtitles.miststar.white_auk_hurt",
+    "sounds": [
+      "miststar:wild/white_auk_hurt1",
+      "miststar:wild/white_auk_hurt2"
+    ]
+  },
+  "white_auk_death": {
+    "subtitle": "subtitles.miststar.white_auk_death",
+    "sounds": [
+      "miststar:wild/white_auk_death1",
+      "miststar:wild/white_auk_death2"
+    ]
+  },
+  "volt_runner_hurt": {
+    "subtitle": "subtitles.miststar.volt_runner_hurt",
+    "sounds": [
+      "miststar:wild/volt_runner_hurt1",
+      "miststar:wild/volt_runner_hurt2"
+    ]
+  },
+  "volt_runner_death": {
+    "subtitle": "subtitles.miststar.volt_runner_death",
+    "sounds": [
+      "miststar:wild/volt_runner_death1",
+      "miststar:wild/volt_runner_death2"
+    ]
+  },
+  "white_ridge_hurt": {
+    "subtitle": "subtitles.miststar.white_ridge_hurt",
+    "sounds": [
+      "miststar:wild/white_ridge_hurt1",
+      "miststar:wild/white_ridge_hurt2"
+    ]
+  },
+  "white_ridge_death": {
+    "subtitle": "subtitles.miststar.white_ridge_death",
+    "sounds": [
+      "miststar:wild/white_ridge_death1",
+      "miststar:wild/white_ridge_death2"
+    ]
+  },
+  "night_cat_hurt": {
+    "subtitle": "subtitles.miststar.night_cat_hurt",
+    "sounds": [
+      "miststar:wild/night_cat_hurt1",
+      "miststar:wild/night_cat_hurt2"
+    ]
+  },
+  "night_cat_death": {
+    "subtitle": "subtitles.miststar.night_cat_death",
+    "sounds": [
+      "miststar:wild/night_cat_death1",
+      "miststar:wild/night_cat_death2"
+    ]
+  },
+  "furball_hurt": {
+    "subtitle": "subtitles.miststar.furball_hurt",
+    "sounds": [
+      "miststar:wild/furball_hurt1",
+      "miststar:wild/furball_hurt2"
+    ]
+  },
+  "furball_death": {
+    "subtitle": "subtitles.miststar.furball_death",
+    "sounds": [
+      "miststar:wild/furball_death1",
+      "miststar:wild/furball_death2"
+    ]
+  },
+  "giant_hurt": {
+    "subtitle": "subtitles.miststar.giant_hurt",
+    "sounds": [
+      "miststar:wild/giant_hurt1",
+      "miststar:wild/giant_hurt2"
+    ]
+  },
+  "giant_death": {
+    "subtitle": "subtitles.miststar.giant_death",
+    "sounds": [
+      "miststar:wild/giant_death1",
+      "miststar:wild/giant_death2"
+    ]
+  },
+  "star_eye": {
+    "sounds": [
+      {
+        "name": "miststar:records/star_eye",
+        "stream": true
+      }
+    ]
+  }
+}

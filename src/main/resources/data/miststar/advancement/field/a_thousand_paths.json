@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:string_flash_field_note"
+    },
+    "title": {
+      "translate": "advancement.miststar.a_thousand_paths"
+    },
+    "description": {
+      "translate": "advancement.miststar.a_thousand_paths.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

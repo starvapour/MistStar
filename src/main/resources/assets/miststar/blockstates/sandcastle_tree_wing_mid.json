@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/sandcastle_tree_wing_mid"
+    },
+    "facing=west": {
+      "model": "miststar:block/sandcastle_tree_wing_mid",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/sandcastle_tree_wing_mid",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/sandcastle_tree_wing_mid",
+      "y": 270
+    }
+  }
+}

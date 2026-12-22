@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:trifocal_ruler"
+    },
+    "title": {
+      "translate": "advancement.miststar.third_eye"
+    },
+    "description": {
+      "translate": "advancement.miststar.third_eye.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

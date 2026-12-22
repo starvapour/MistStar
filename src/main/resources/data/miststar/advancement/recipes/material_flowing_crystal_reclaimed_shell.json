@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:flowing_crystal_reclaimed_shell"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:crystal_dye_red",
+      "miststar:crystal_dye_orange",
+      "miststar:crystal_dye_yellow",
+      "miststar:crystal_dye_lime",
+      "miststar:crystal_dye_green",
+      "miststar:crystal_dye_cyan",
+      "miststar:crystal_dye_light_blue",
+      "miststar:crystal_dye_blue",
+      "miststar:crystal_dye_purple",
+      "miststar:crystal_dye_magenta",
+      "miststar:crystal_dye_pink",
+      "miststar:crystal_dye_brown",
+      "miststar:crystal_dye_white",
+      "miststar:crystal_dye_light_gray",
+      "miststar:crystal_dye_gray",
+      "miststar:crystal_dye_black"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:mountain_bristle_seedling"
+    },
+    "title": {
+      "translate": "advancement.miststar.bristle_rain"
+    },
+    "description": {
+      "translate": "advancement.miststar.bristle_rain.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

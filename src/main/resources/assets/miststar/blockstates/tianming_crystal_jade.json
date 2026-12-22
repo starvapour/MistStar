@@ -1,0 +1,964 @@
+{
+  "variants": {
+    "facing=up,form=0,section=0": {
+      "model": "miststar:block/tianming/jade_0",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=0": {
+      "model": "miststar:block/tianming/jade_0",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=0": {
+      "model": "miststar:block/tianming/jade_0",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=0": {
+      "model": "miststar:block/tianming/jade_0",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=0": {
+      "model": "miststar:block/tianming/jade_0",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=0": {
+      "model": "miststar:block/tianming/jade_0",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=1": {
+      "model": "miststar:block/tianming/jade_1",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=1": {
+      "model": "miststar:block/tianming/jade_1",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=1": {
+      "model": "miststar:block/tianming/jade_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=1": {
+      "model": "miststar:block/tianming/jade_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=1": {
+      "model": "miststar:block/tianming/jade_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=1": {
+      "model": "miststar:block/tianming/jade_1",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=2": {
+      "model": "miststar:block/tianming/jade_2",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=2": {
+      "model": "miststar:block/tianming/jade_2",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=2": {
+      "model": "miststar:block/tianming/jade_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=2": {
+      "model": "miststar:block/tianming/jade_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=2": {
+      "model": "miststar:block/tianming/jade_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=2": {
+      "model": "miststar:block/tianming/jade_2",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=3": {
+      "model": "miststar:block/tianming/jade_3",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=3": {
+      "model": "miststar:block/tianming/jade_3",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=3": {
+      "model": "miststar:block/tianming/jade_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=3": {
+      "model": "miststar:block/tianming/jade_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=3": {
+      "model": "miststar:block/tianming/jade_3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=3": {
+      "model": "miststar:block/tianming/jade_3",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=4": {
+      "model": "miststar:block/tianming/jade_4",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=4": {
+      "model": "miststar:block/tianming/jade_4",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=4": {
+      "model": "miststar:block/tianming/jade_4",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=4": {
+      "model": "miststar:block/tianming/jade_4",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=4": {
+      "model": "miststar:block/tianming/jade_4",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=4": {
+      "model": "miststar:block/tianming/jade_4",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=5": {
+      "model": "miststar:block/tianming/jade_5",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=5": {
+      "model": "miststar:block/tianming/jade_5",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=5": {
+      "model": "miststar:block/tianming/jade_5",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=5": {
+      "model": "miststar:block/tianming/jade_5",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=5": {
+      "model": "miststar:block/tianming/jade_5",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=5": {
+      "model": "miststar:block/tianming/jade_5",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=6": {
+      "model": "miststar:block/tianming/jade_6",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=6": {
+      "model": "miststar:block/tianming/jade_6",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=6": {
+      "model": "miststar:block/tianming/jade_6",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=6": {
+      "model": "miststar:block/tianming/jade_6",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=6": {
+      "model": "miststar:block/tianming/jade_6",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=6": {
+      "model": "miststar:block/tianming/jade_6",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=0,section=7": {
+      "model": "miststar:block/tianming/jade_7",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=0,section=7": {
+      "model": "miststar:block/tianming/jade_7",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=0,section=7": {
+      "model": "miststar:block/tianming/jade_7",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=0,section=7": {
+      "model": "miststar:block/tianming/jade_7",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=0,section=7": {
+      "model": "miststar:block/tianming/jade_7",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=0,section=7": {
+      "model": "miststar:block/tianming/jade_7",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=0": {
+      "model": "miststar:block/tianming/jade_8",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=0": {
+      "model": "miststar:block/tianming/jade_8",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=0": {
+      "model": "miststar:block/tianming/jade_8",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=0": {
+      "model": "miststar:block/tianming/jade_8",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=0": {
+      "model": "miststar:block/tianming/jade_8",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=0": {
+      "model": "miststar:block/tianming/jade_8",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=1": {
+      "model": "miststar:block/tianming/jade_9",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=1": {
+      "model": "miststar:block/tianming/jade_9",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=1": {
+      "model": "miststar:block/tianming/jade_9",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=1": {
+      "model": "miststar:block/tianming/jade_9",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=1": {
+      "model": "miststar:block/tianming/jade_9",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=1": {
+      "model": "miststar:block/tianming/jade_9",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=2": {
+      "model": "miststar:block/tianming/jade_10",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=2": {
+      "model": "miststar:block/tianming/jade_10",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=2": {
+      "model": "miststar:block/tianming/jade_10",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=2": {
+      "model": "miststar:block/tianming/jade_10",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=2": {
+      "model": "miststar:block/tianming/jade_10",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=2": {
+      "model": "miststar:block/tianming/jade_10",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=3": {
+      "model": "miststar:block/tianming/jade_11",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=3": {
+      "model": "miststar:block/tianming/jade_11",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=3": {
+      "model": "miststar:block/tianming/jade_11",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=3": {
+      "model": "miststar:block/tianming/jade_11",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=3": {
+      "model": "miststar:block/tianming/jade_11",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=3": {
+      "model": "miststar:block/tianming/jade_11",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=4": {
+      "model": "miststar:block/tianming/jade_12",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=4": {
+      "model": "miststar:block/tianming/jade_12",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=4": {
+      "model": "miststar:block/tianming/jade_12",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=4": {
+      "model": "miststar:block/tianming/jade_12",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=4": {
+      "model": "miststar:block/tianming/jade_12",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=4": {
+      "model": "miststar:block/tianming/jade_12",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=5": {
+      "model": "miststar:block/tianming/jade_13",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=5": {
+      "model": "miststar:block/tianming/jade_13",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=5": {
+      "model": "miststar:block/tianming/jade_13",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=5": {
+      "model": "miststar:block/tianming/jade_13",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=5": {
+      "model": "miststar:block/tianming/jade_13",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=5": {
+      "model": "miststar:block/tianming/jade_13",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=6": {
+      "model": "miststar:block/tianming/jade_14",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=6": {
+      "model": "miststar:block/tianming/jade_14",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=6": {
+      "model": "miststar:block/tianming/jade_14",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=6": {
+      "model": "miststar:block/tianming/jade_14",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=6": {
+      "model": "miststar:block/tianming/jade_14",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=6": {
+      "model": "miststar:block/tianming/jade_14",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=1,section=7": {
+      "model": "miststar:block/tianming/jade_15",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=1,section=7": {
+      "model": "miststar:block/tianming/jade_15",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=1,section=7": {
+      "model": "miststar:block/tianming/jade_15",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=1,section=7": {
+      "model": "miststar:block/tianming/jade_15",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=1,section=7": {
+      "model": "miststar:block/tianming/jade_15",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=1,section=7": {
+      "model": "miststar:block/tianming/jade_15",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=0": {
+      "model": "miststar:block/tianming/jade_16",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=0": {
+      "model": "miststar:block/tianming/jade_16",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=0": {
+      "model": "miststar:block/tianming/jade_16",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=0": {
+      "model": "miststar:block/tianming/jade_16",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=0": {
+      "model": "miststar:block/tianming/jade_16",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=0": {
+      "model": "miststar:block/tianming/jade_16",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=1": {
+      "model": "miststar:block/tianming/jade_17",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=1": {
+      "model": "miststar:block/tianming/jade_17",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=1": {
+      "model": "miststar:block/tianming/jade_17",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=1": {
+      "model": "miststar:block/tianming/jade_17",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=1": {
+      "model": "miststar:block/tianming/jade_17",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=1": {
+      "model": "miststar:block/tianming/jade_17",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=2": {
+      "model": "miststar:block/tianming/jade_18",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=2": {
+      "model": "miststar:block/tianming/jade_18",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=2": {
+      "model": "miststar:block/tianming/jade_18",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=2": {
+      "model": "miststar:block/tianming/jade_18",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=2": {
+      "model": "miststar:block/tianming/jade_18",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=2": {
+      "model": "miststar:block/tianming/jade_18",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=3": {
+      "model": "miststar:block/tianming/jade_19",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=3": {
+      "model": "miststar:block/tianming/jade_19",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=3": {
+      "model": "miststar:block/tianming/jade_19",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=3": {
+      "model": "miststar:block/tianming/jade_19",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=3": {
+      "model": "miststar:block/tianming/jade_19",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=3": {
+      "model": "miststar:block/tianming/jade_19",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=4": {
+      "model": "miststar:block/tianming/jade_20",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=4": {
+      "model": "miststar:block/tianming/jade_20",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=4": {
+      "model": "miststar:block/tianming/jade_20",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=4": {
+      "model": "miststar:block/tianming/jade_20",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=4": {
+      "model": "miststar:block/tianming/jade_20",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=4": {
+      "model": "miststar:block/tianming/jade_20",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=5": {
+      "model": "miststar:block/tianming/jade_21",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=5": {
+      "model": "miststar:block/tianming/jade_21",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=5": {
+      "model": "miststar:block/tianming/jade_21",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=5": {
+      "model": "miststar:block/tianming/jade_21",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=5": {
+      "model": "miststar:block/tianming/jade_21",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=5": {
+      "model": "miststar:block/tianming/jade_21",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=6": {
+      "model": "miststar:block/tianming/jade_22",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=6": {
+      "model": "miststar:block/tianming/jade_22",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=6": {
+      "model": "miststar:block/tianming/jade_22",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=6": {
+      "model": "miststar:block/tianming/jade_22",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=6": {
+      "model": "miststar:block/tianming/jade_22",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=6": {
+      "model": "miststar:block/tianming/jade_22",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=2,section=7": {
+      "model": "miststar:block/tianming/jade_23",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=2,section=7": {
+      "model": "miststar:block/tianming/jade_23",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=2,section=7": {
+      "model": "miststar:block/tianming/jade_23",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=2,section=7": {
+      "model": "miststar:block/tianming/jade_23",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=2,section=7": {
+      "model": "miststar:block/tianming/jade_23",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=2,section=7": {
+      "model": "miststar:block/tianming/jade_23",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=0": {
+      "model": "miststar:block/tianming/jade_24",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=0": {
+      "model": "miststar:block/tianming/jade_24",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=0": {
+      "model": "miststar:block/tianming/jade_24",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=0": {
+      "model": "miststar:block/tianming/jade_24",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=0": {
+      "model": "miststar:block/tianming/jade_24",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=0": {
+      "model": "miststar:block/tianming/jade_24",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=1": {
+      "model": "miststar:block/tianming/jade_25",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=1": {
+      "model": "miststar:block/tianming/jade_25",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=1": {
+      "model": "miststar:block/tianming/jade_25",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=1": {
+      "model": "miststar:block/tianming/jade_25",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=1": {
+      "model": "miststar:block/tianming/jade_25",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=1": {
+      "model": "miststar:block/tianming/jade_25",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=2": {
+      "model": "miststar:block/tianming/jade_26",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=2": {
+      "model": "miststar:block/tianming/jade_26",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=2": {
+      "model": "miststar:block/tianming/jade_26",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=2": {
+      "model": "miststar:block/tianming/jade_26",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=2": {
+      "model": "miststar:block/tianming/jade_26",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=2": {
+      "model": "miststar:block/tianming/jade_26",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=3": {
+      "model": "miststar:block/tianming/jade_27",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=3": {
+      "model": "miststar:block/tianming/jade_27",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=3": {
+      "model": "miststar:block/tianming/jade_27",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=3": {
+      "model": "miststar:block/tianming/jade_27",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=3": {
+      "model": "miststar:block/tianming/jade_27",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=3": {
+      "model": "miststar:block/tianming/jade_27",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=4": {
+      "model": "miststar:block/tianming/jade_28",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=4": {
+      "model": "miststar:block/tianming/jade_28",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=4": {
+      "model": "miststar:block/tianming/jade_28",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=4": {
+      "model": "miststar:block/tianming/jade_28",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=4": {
+      "model": "miststar:block/tianming/jade_28",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=4": {
+      "model": "miststar:block/tianming/jade_28",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=5": {
+      "model": "miststar:block/tianming/jade_29",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=5": {
+      "model": "miststar:block/tianming/jade_29",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=5": {
+      "model": "miststar:block/tianming/jade_29",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=5": {
+      "model": "miststar:block/tianming/jade_29",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=5": {
+      "model": "miststar:block/tianming/jade_29",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=5": {
+      "model": "miststar:block/tianming/jade_29",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=6": {
+      "model": "miststar:block/tianming/jade_30",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=6": {
+      "model": "miststar:block/tianming/jade_30",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=6": {
+      "model": "miststar:block/tianming/jade_30",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=6": {
+      "model": "miststar:block/tianming/jade_30",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=6": {
+      "model": "miststar:block/tianming/jade_30",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=6": {
+      "model": "miststar:block/tianming/jade_30",
+      "x": 180,
+      "y": 0
+    },
+    "facing=up,form=3,section=7": {
+      "model": "miststar:block/tianming/jade_31",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,form=3,section=7": {
+      "model": "miststar:block/tianming/jade_31",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east,form=3,section=7": {
+      "model": "miststar:block/tianming/jade_31",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,form=3,section=7": {
+      "model": "miststar:block/tianming/jade_31",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,form=3,section=7": {
+      "model": "miststar:block/tianming/jade_31",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,form=3,section=7": {
+      "model": "miststar:block/tianming/jade_31",
+      "x": 180,
+      "y": 0
+    }
+  }
+}

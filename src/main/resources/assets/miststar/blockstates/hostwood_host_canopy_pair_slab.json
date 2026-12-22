@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "miststar:block/hostwood_host_canopy_pair_slab"
+    },
+    "type=top": {
+      "model": "miststar:block/hostwood_host_canopy_pair_slab_top"
+    },
+    "type=double": {
+      "model": "miststar:block/hostwood_host_canopy_pair_planks"
+    }
+  }
+}

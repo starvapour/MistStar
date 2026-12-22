@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:thawgrove_tree_log",
+              "miststar:thawgrove_tree_wood",
+              "miststar:thawgrove_tree_stripped_log",
+              "miststar:thawgrove_tree_stripped_wood",
+              "miststar:thawgrove_tree_planks",
+              "miststar:thawgrove_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:thawgrove_tree_stairs",
+      "miststar:thawgrove_tree_slab",
+      "miststar:thawgrove_tree_fence",
+      "miststar:thawgrove_tree_fence_gate",
+      "miststar:thawgrove_tree_button",
+      "miststar:thawgrove_tree_pressure_plate",
+      "miststar:thawgrove_tree_door",
+      "miststar:thawgrove_tree_trapdoor",
+      "miststar:thawgrove_tree_sign",
+      "miststar:thawgrove_tree_hanging_sign",
+      "miststar:thawgrove_tree_boat",
+      "miststar:thawgrove_tree_chest_boat",
+      "miststar:thawgrove_tree_wood",
+      "miststar:thawgrove_tree_stripped_wood",
+      "miststar:thawgrove_tree_planks"
+    ]
+  }
+}

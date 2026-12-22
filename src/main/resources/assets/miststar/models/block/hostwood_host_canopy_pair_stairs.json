@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "side": "miststar:block/hostwood_host_canopy_pair_planks",
+    "top": "miststar:block/hostwood_host_canopy_pair_planks",
+    "bottom": "miststar:block/hostwood_host_canopy_pair_planks"
+  }
+}

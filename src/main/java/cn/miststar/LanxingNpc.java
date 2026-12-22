@@ -1,0 +1,472 @@
+package cn.miststar;
+
+import java.util.EnumSet;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidType;
+
+public class LanxingNpc extends PathfinderMob implements Merchant {
+    private static final EntityDataAccessor<Long> EXPRESSION_END =
+            SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.LONG);
+    static final EntityDataAccessor<Component> BUBBLE_TEXT = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.COMPONENT);
+    static final EntityDataAccessor<Integer> BUBBLE_LISTENER = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Long> BUBBLE_END = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<String> SITE = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> CITY_JOB = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.STRING);
+    private final NpcRole role;
+    private UUID companion;
+    private net.minecraft.resources.ResourceKey<Level> cityLevel;
+    private Settlement settlement;
+    private BlockPos homePos, workstation;
+    private boolean wildEncounter, traded, retained;
+    private long arrival;
+    private Player customer;
+    final NpcLedger ledger = new NpcLedger(this);
+    final NpcSocial social;
+    final NpcDefense defense = new NpcDefense(this);
+    CityResidents.Routine routine;
+    private int xp;
+
+    public LanxingNpc(EntityType<? extends LanxingNpc> type, Level level, NpcRole role) {
+        super(type, level);
+        this.role = role;
+        social = new NpcSocial(this);
+        // Mob 在父构造中创建默认导航并调用 registerGoals，此时身份尚未赋值
+        if (role.aquatic) swimNavigation();
+        if (role == NpcRole.QIYUE_SENTINEL) setPathfindingMalus(PathType.DANGER_POWDER_SNOW, 0);
+        if (level.isClientSide) return;
+        goalSelector.addGoal(0, defense);
+        goalSelector.addGoal(1, new TradeGoal());
+        goalSelector.addGoal(1, new ReturnHome());
+        goalSelector.addGoal(1, new FollowCompanion());
+        if (role.aquatic) {
+            goalSelector.addGoal(4, new RandomSwimmingGoal(this, .9, 60) {
+                @Override protected Vec3 getPosition() {
+                    Vec3 target = super.getPosition();
+                    if (target == null || random.nextInt(3) == 0) return target;
+                    // 多数巡游贴近海床，深水中保留悬游
+                    BlockPos feet = BlockPos.containing(target);
+                    for (int i = 0; i < 6 && level.isWaterAt(feet.below()); i++) feet = feet.below();
+                    return Vec3.atBottomCenterOf(feet);
+                }
+            });
+        } else {
+            goalSelector.addGoal(0, new FloatGoal(this) {
+                @Override public boolean canUse() { return !aquatic() && super.canUse(); }
+            });
+            if (!role.young()) goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, .8));
+        }
+        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+    }
+
+    public NpcRole role() { return role; }
+
+    private void swimNavigation() {
+        setPathfindingMalus(PathType.WATER, 0);
+        navigation = new WaterBoundPathNavigation(this, level());
+        moveControl = new SmoothSwimmingMoveControl(this, 55, 12, .14F, 0, false);
+    }
+
+    // 圣城执法者在海床执勤，原耀月林纪念设施的同族侍从仍使用陆地导航
+    boolean aquatic() { return role.aquatic || role == NpcRole.XIHAI_ATTENDANT && cityResident(); }
+
+    public boolean cityResident() { return !entityData.get(CITY_JOB).isEmpty(); }
+
+    public String cityJob() {
+        String name = entityData.get(CITY_JOB);
+        return name.equals("resident") ? "" : name;
+    }
+
+    public void bindCity(String job, BlockPos feet) {
+        bindHome(null, feet, feet);
+        cityLevel = level().dimension();
+        entityData.set(CITY_JOB, job.isEmpty() ? "resident" : job);
+        if (!level().isClientSide && routine == null) {
+            if (role == NpcRole.XIHAI_ATTENDANT) swimNavigation();
+            routine = new CityResidents.Routine(this);
+            goalSelector.addGoal(2, routine);
+        }
+    }
+
+    boolean cityChild() { return role.young() && (cityResident() || role == NpcRole.XIHAI_CHILD || role == NpcRole.XINYU_CHILD); }
+
+    public BlockPos homePos() { return homePos; }
+    public BlockPos workstation() { return workstation; }
+    public Settlement settlement() { return settlement; }
+    Landmark landmark() {
+        var name = entityData.get(SITE);
+        return name.isEmpty() ? null : Landmark.valueOf(name);
+    }
+
+    void bindSite(Landmark site,BlockPos home,BlockPos station) {
+        bindHome(null,home,station);
+        entityData.set(SITE,site.name());
+    }
+
+    @Override protected Component getTypeName() {
+        if (!cityJob().isEmpty()) return Component.translatable("npc.miststar.city."+cityJob()+".title");
+        if (cityResident() && role == NpcRole.QIYUE_APPRENTICE) return Component.translatable("npc.miststar.city.child.title");
+        return landmark()==Landmark.LODGE ? Component.translatable("npc.miststar.hunter.title") : super.getTypeName();
+    }
+    public boolean isWildEncounter() { return wildEncounter; }
+    public boolean hasTraded() { return traded; }
+    UUID groupId() { return companion != null && companion.compareTo(getUUID()) < 0 ? companion : getUUID(); }
+
+    public void bindHome(Settlement site, BlockPos home, BlockPos station) {
+        entityData.set(SITE,"");
+        entityData.set(CITY_JOB,"");
+        settlement = site;
+        homePos = home.immutable();
+        workstation = station.immutable();
+        restrictTo(homePos, 16);
+        setPersistenceRequired();
+    }
+
+    void beginEncounter() {
+        wildEncounter = true;
+        arrival = level().getGameTime();
+        // 由巡旅计时统一处理离场，避免原版随机清退拆散编队
+        setPersistenceRequired();
+    }
+
+    public void markTraded() {
+        traded = true;
+        retainGroup();
+    }
+
+    private void retainGroup() {
+        retained = true;
+        setPersistenceRequired();
+        LanxingNpc other = companion();
+        if (other != null) {
+            other.retained = true;
+            other.setPersistenceRequired();
+        }
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (isAlive() && level() instanceof ServerLevel world) {
+            if (customer != null && (!customer.isAlive() || customer.isRemoved() || customer.level() != world
+                    || distanceToSqr(customer) > 64)) setTradingPlayer(null);
+            if (routine != null) routine.update(world);
+            defense.tick(world);
+            if (routine == null || routine.social()) social.tick(world);
+            ledger.restock(world.getDayTime());
+        }
+        if (!wildEncounter || retained || !(level() instanceof ServerLevel server) || tickCount % 20 != 0) return;
+        LanxingNpc other = companion();
+        if (hasCustomName() || traded || other != null && (other.hasCustomName() || other.retained)) {
+            retainGroup();
+            return;
+        }
+        if (server.getGameTime() - arrival < 48000 && server.players().stream().anyMatch(p ->
+                p.isAlive() && !p.isSpectator() && (distanceToSqr(p) <= 128 * 128
+                        || other != null && other.distanceToSqr(p) <= 128 * 128))) return;
+        if (other != null) other.discard();
+        discard();
+    }
+
+    private final class ReturnHome extends Goal {
+        private int nextCheck;
+        ReturnHome() { setFlags(EnumSet.of(Flag.MOVE)); }
+        @Override public boolean canUse() {
+            if (homePos == null || routine != null || tickCount < nextCheck || customer != null) return false;
+            nextCheck = tickCount + 60;
+            double distance = homePos.distSqr(blockPosition());
+            return distance > 16 * 16 || distance > 4 && (level().isNight()
+                    || LocalWeather.obscured((ServerLevel)level(), blockPosition()));
+        }
+        @Override public void start() {
+            navigation.moveTo(homePos.getX() + .5, homePos.getY(), homePos.getZ() + .5, 1);
+        }
+        @Override public boolean canContinueToUse() {
+            return customer == null && !navigation.isDone() && homePos.distSqr(blockPosition()) > 4;
+        }
+        @Override public void stop() { navigation.stop(); }
+    }
+
+    @Override public boolean canDrownInFluidType(FluidType fluid) {
+        if (aquatic() && fluid == Fluids.WATER.getFluidType()) return false;
+        return super.canDrownInFluidType(fluid);
+    }
+
+    @Override public void travel(Vec3 input) {
+        if (aquatic() && isEffectiveAi() && isInWater()) {
+            moveRelative(getSpeed(), input);
+            move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(.9));
+        } else super.travel(input);
+    }
+
+    public boolean hasCompanion() { return companion != null; }
+    UUID companionId() { return companion; }
+
+    void restoreCityFamily(UUID id, UUID relative) {
+        setUUID(id);
+        companion = relative;
+    }
+
+    public void pairWith(LanxingNpc other) {
+        companion = other.getUUID();
+        other.companion = getUUID();
+    }
+
+    public LanxingNpc companion() {
+        if (companion != null && level() instanceof ServerLevel server
+                && server.getEntity(companion) instanceof LanxingNpc other && other.isAlive()
+                && getUUID().equals(other.companion)) return other;
+        return null;
+    }
+
+    private final class FollowCompanion extends Goal {
+        private LanxingNpc leader;
+        private int repath;
+
+        FollowCompanion() { setFlags(EnumSet.of(Flag.MOVE)); }
+
+        @Override public boolean canUse() {
+            if (!hasCompanion() || routine != null && !routine.social()) return false;
+            LanxingNpc other = companion();
+            if (other == null || other.role.young() || distanceToSqr(other) < 16) return false;
+            // 成年搭档由 UUID 确定领队，避免双方同时向对方旧位置折返
+            if (!role.young() && getUUID().compareTo(other.getUUID()) < 0) return false;
+            leader = other;
+            return true;
+        }
+
+        @Override public boolean canContinueToUse() {
+            return (routine == null || routine.social()) && leader == companion() && distanceToSqr(leader) > 2.25;
+        }
+
+        @Override public void tick() {
+            if (--repath > 0) return;
+            repath = adjustedTickDelay(10);
+            navigation.moveTo(leader, 1.15);
+        }
+
+        @Override public void stop() {
+            navigation.stop();
+            leader = null;
+            repath = 0;
+        }
+    }
+
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (companion != null) tag.putUUID("Companion", companion);
+        if (homePos != null) {
+            if (cityResident()) {
+                tag.putString("CityJob", entityData.get(CITY_JOB));
+                tag.putString("CityLevel",cityLevel.location().toString());
+            }
+            else if (settlement != null) tag.putString("Settlement", settlement.name());
+            else tag.putString("Landmark",entityData.get(SITE));
+            tag.putLong("HomePos", homePos.asLong());
+            tag.putLong("Workstation", workstation.asLong());
+        }
+        tag.putBoolean("WildEncounter", wildEncounter);
+        tag.putLong("Arrival", arrival);
+        tag.putBoolean("Traded", traded);
+        tag.putBoolean("Retained", retained);
+        tag.putInt("Xp", xp);
+        ledger.save(tag);
+        defense.flight.save(tag);
+    }
+
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        companion = tag.hasUUID("Companion") ? tag.getUUID("Companion") : null;
+        if (tag.contains("Settlement")) bindHome(Settlement.valueOf(tag.getString("Settlement")),
+                BlockPos.of(tag.getLong("HomePos")), BlockPos.of(tag.getLong("Workstation")));
+        else if (tag.contains("CityJob")) {
+            bindCity(tag.getString("CityJob"), BlockPos.of(tag.getLong("HomePos")));
+            var city = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("CityLevel"));
+            if (city != null) cityLevel = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, city);
+        }
+        else if (tag.contains("Landmark")) bindSite(Landmark.valueOf(tag.getString("Landmark")),
+                BlockPos.of(tag.getLong("HomePos")),BlockPos.of(tag.getLong("Workstation")));
+        wildEncounter = tag.getBoolean("WildEncounter");
+        arrival = tag.getLong("Arrival");
+        traded = tag.getBoolean("Traded");
+        retained = tag.getBoolean("Retained");
+        xp = tag.getInt("Xp");
+        ledger.load(tag);
+        defense.flight.load(tag);
+    }
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EXPRESSION_END, 0L);
+        builder.define(BUBBLE_TEXT, Component.empty());
+        builder.define(SITE,"");
+        builder.define(CITY_JOB,"");
+        builder.define(BUBBLE_LISTENER, 0);
+        builder.define(BUBBLE_END, 0L);
+    }
+
+    public int expressionTicks() {
+        return (int)Math.max(0, Math.min(100, entityData.get(EXPRESSION_END) - level().getGameTime()));
+    }
+
+    public void triggerExpression() {
+        if (!isClientSide()) entityData.set(EXPRESSION_END, level().getGameTime() + 100);
+    }
+
+    private final class TradeGoal extends Goal {
+        TradeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return customer != null; }
+        @Override public void start() { navigation.stop(); }
+        @Override public void tick() { getLookControl().setLookAt(customer, 30, 30); }
+    }
+
+    public int tier() { return ledger.tier(); }
+    boolean refuses(ServerPlayer player) { return ledger.refuses(player); }
+    void befriend(ServerPlayer player) { ledger.befriend(player); }
+    void bellBonus(ServerPlayer player) { ledger.bonus(player); }
+
+    private Component line(String key) {
+        if (!cityJob().isEmpty() && key.startsWith("trade_"))
+            return Component.translatable("npc.miststar.city."+cityJob()+"."+key);
+        if (landmark()==Landmark.LODGE) return Component.translatable("npc.miststar.hunter."+key);
+        return Component.translatable("npc.miststar." + role.id + "." + key);
+    }
+
+    @Override public boolean hurt(DamageSource source, float amount) {
+        boolean damaged = super.hurt(source, amount);
+        if (!damaged || !(level() instanceof ServerLevel server)) return damaged;
+        if (!role.id.startsWith("xinyu_")) triggerExpression();
+        if (!defense.hurt(source)) NpcBubble.say(this, line("hurt"), null);
+        LanxingNpc other = companion();
+        if (source.getEntity() instanceof ServerPlayer player) {
+            if (homePos != null && !player.isCreative() && !player.isSpectator()
+                    && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) CityProperty.assault(player, this);
+            ledger.boycott(player);
+            String race = role.id.substring(0, role.id.indexOf('_') + 1);
+            for (var npc : server.getEntitiesOfClass(LanxingNpc.class, getBoundingBox().inflate(32),
+                    n -> n != this && distanceToSqr(n) <= 1024 && (n == other || n.role.id.startsWith(race))))
+                npc.ledger.boycott(player);
+        }
+        return true;
+    }
+
+    @Override public void die(DamageSource source) {
+        boolean resident = !dead && isAddedToLevel() && cityResident();
+        super.die(source);
+        // 等待 NeoForge 处理死亡取消。卸载、跨维度转移、巡旅离场和调试清理均不登记。
+        if (resident && dead && level() instanceof ServerLevel server) {
+            ServerLevel home = server.getServer().getLevel(cityLevel);
+            if (home != null) CityRepopulation.died(home, this);
+        }
+    }
+
+    @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || customer != null) return super.mobInteract(player, hand);
+        if (player instanceof ServerPlayer server) {
+            navigation.stop();
+            triggerExpression();
+            if (cityChild() || player.isShiftKeyDown()) social.service(server);
+            else if (refuses(server)) NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.refuse"));
+            else {
+                setTradingPlayer(server);
+                openTradingScreen(server, getDisplayName(), tier());
+                if (server.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu) {
+                    NpcBubble.say(this, line("trade_open"), server);
+                    if (ledger.offers.stream().anyMatch(o -> o.getSpecialPriceDiff() < 0))
+                        NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.discount"));
+                    onOpenTrade(server);
+                } else setTradingPlayer(null);
+            }
+        }
+        return InteractionResult.sidedSuccess(isClientSide());
+    }
+
+    public void onOpenTrade(ServerPlayer player) { Survey.discoverNpc(player, role); }
+    public void onScan(ServerPlayer player) { Survey.discoverNpc(player, role); }
+
+    @Override public void setTradingPlayer(Player player) {
+        customer = player;
+        if (player instanceof ServerPlayer server) ledger.price(server);
+        else ledger.offers.forEach(MerchantOffer::resetSpecialPriceDiff);
+    }
+    @Override public Player getTradingPlayer() { return customer; }
+    @Override public MerchantOffers getOffers() { return ledger.stock(); }
+    @Override public void overrideOffers(MerchantOffers value) { ledger.offers = value; }
+    @Override public void notifyTrade(MerchantOffer offer) {
+        offer.increaseUses();
+        markTraded();
+        triggerExpression();
+        if (customer instanceof ServerPlayer player) {
+            recordCommerce(player);
+            if (landmark()!=null && !NpcTrades.exchange(offer)) Wildlife.award(player,"local_market");
+            if (!NpcTrades.exchange(offer)) {
+                befriend(player);
+                if (homePos != null) CityProperty.trade(player, this);
+            }
+            NpcBubble.say(this, line("trade_done"), player);
+            if (offer.shouldRewardExp()) net.minecraft.world.entity.ExperienceOrb.award(
+                    player.serverLevel(), position(), 3 + random.nextInt(4));
+        }
+    }
+    private void recordCommerce(ServerPlayer player) {
+        // 各族成交分别计入原版进度，开窗和免费服务不累计通商次数
+        var commerce = player.server.getAdvancements().get(
+                net.minecraft.resources.ResourceLocation.parse("miststar:field/four_races_commerce"));
+        if (commerce != null) player.getAdvancements().award(commerce, role.race);
+        switch (role.race) {
+            case "xihai" -> {
+                if (player.isUnderWater()) Wildlife.award(player, "cross_sea_bargain");
+            }
+            case "qiyue" -> {
+                if (player.level().getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition())) <= 5)
+                    Wildlife.award(player, "under_silver_pupils");
+            }
+            case "xinyu" -> {
+                if (NpcTravel.nearThunderwood(player.serverLevel(), player.blockPosition()))
+                    Wildlife.award(player, "thunder_frequency");
+            }
+            case "hengguang" -> Wildlife.award(player, "living_hair_guide");
+        }
+    }
+    @Override public void notifyTradeUpdated(ItemStack stack) {}
+    @Override public int getVillagerXp() { return xp; }
+    // 原版结果槽扣款后通过 overrideXp 统一结算经验
+    @Override public void overrideXp(int value) {
+        int previous = tier();
+        xp = value;
+        if (tier() > previous && customer instanceof ServerPlayer player) {
+            ledger.price(player);
+            player.sendMerchantOffers(player.containerMenu.containerId, getOffers(), tier(), xp, true, true);
+        }
+    }
+    @Override public boolean canRestock() { return true; }
+    @Override public boolean showProgressBar() { return true; }
+    @Override public SoundEvent getNotifyTradeSound() { return SoundEvents.VILLAGER_YES; }
+    @Override public boolean isClientSide() { return level().isClientSide; }
+}

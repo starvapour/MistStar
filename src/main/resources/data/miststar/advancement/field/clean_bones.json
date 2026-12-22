@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:bonecracker_bird_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.clean_bones"
+    },
+    "description": {
+      "translate": "advancement.miststar.clean_bones.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

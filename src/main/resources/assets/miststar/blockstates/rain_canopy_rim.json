@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "miststar:block/rain_canopy_rim"
+    },
+    "facing=east": {
+      "model": "miststar:block/rain_canopy_rim",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/rain_canopy_rim",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/rain_canopy_rim",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "miststar:block/starplate_projector_off"
+    },
+    "lit=true": {
+      "model": "miststar:block/starplate_projector"
+    }
+  }
+}

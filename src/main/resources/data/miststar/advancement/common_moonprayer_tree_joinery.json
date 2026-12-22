@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:common_moonprayer_tree_log",
+              "miststar:common_moonprayer_tree_wood",
+              "miststar:common_moonprayer_tree_stripped_log",
+              "miststar:common_moonprayer_tree_stripped_wood",
+              "miststar:common_moonprayer_tree_planks",
+              "miststar:common_moonprayer_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:common_moonprayer_tree_stairs",
+      "miststar:common_moonprayer_tree_slab",
+      "miststar:common_moonprayer_tree_fence",
+      "miststar:common_moonprayer_tree_fence_gate",
+      "miststar:common_moonprayer_tree_button",
+      "miststar:common_moonprayer_tree_pressure_plate",
+      "miststar:common_moonprayer_tree_door",
+      "miststar:common_moonprayer_tree_trapdoor",
+      "miststar:common_moonprayer_tree_sign",
+      "miststar:common_moonprayer_tree_hanging_sign",
+      "miststar:common_moonprayer_tree_boat",
+      "miststar:common_moonprayer_tree_chest_boat",
+      "miststar:common_moonprayer_tree_wood",
+      "miststar:common_moonprayer_tree_stripped_wood",
+      "miststar:common_moonprayer_tree_planks"
+    ]
+  }
+}

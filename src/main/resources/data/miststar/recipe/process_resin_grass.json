@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:resin_grass_harvest"
+    },
+    {
+      "item": "miststar:resin_grass_harvest"
+    }
+  ],
+  "result": {
+    "id": "miststar:resin_grass_resin",
+    "count": 1
+  }
+}

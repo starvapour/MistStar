@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:inverted_root_tree_heartwood",
+              "miststar:inverted_root_tree_wood",
+              "miststar:inverted_root_tree_stripped_log",
+              "miststar:inverted_root_tree_stripped_wood",
+              "miststar:inverted_root_tree_planks",
+              "miststar:inverted_root_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:inverted_root_tree_stairs",
+      "miststar:inverted_root_tree_slab",
+      "miststar:inverted_root_tree_fence",
+      "miststar:inverted_root_tree_fence_gate",
+      "miststar:inverted_root_tree_button",
+      "miststar:inverted_root_tree_pressure_plate",
+      "miststar:inverted_root_tree_door",
+      "miststar:inverted_root_tree_trapdoor",
+      "miststar:inverted_root_tree_sign",
+      "miststar:inverted_root_tree_hanging_sign",
+      "miststar:inverted_root_tree_boat",
+      "miststar:inverted_root_tree_chest_boat",
+      "miststar:inverted_root_tree_wood",
+      "miststar:inverted_root_tree_stripped_wood",
+      "miststar:inverted_root_tree_planks"
+    ]
+  }
+}

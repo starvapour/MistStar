@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:bubble_cap"
+    },
+    {
+      "item": "miststar:bubble_cap"
+    },
+    {
+      "item": "miststar:bubble_cap"
+    },
+    {
+      "item": "miststar:bubble_cap"
+    },
+    {
+      "item": "miststar:glide_ghost_mouse_membrane"
+    },
+    {
+      "item": "minecraft:string"
+    }
+  ],
+  "result": {
+    "id": "minecraft:wet_sponge",
+    "count": 1
+  }
+}

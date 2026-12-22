@@ -1,0 +1,1 @@
+{"variants":{"contact=false":[{"model":"miststar:block/magnet_grass_rill","weight":1},{"model":"miststar:block/magnet_grass_fan","weight":1}],"contact=true":[{"model":"miststar:block/magnet_grass_rill_contact","weight":1},{"model":"miststar:block/magnet_grass_fan_contact","weight":1}]}}

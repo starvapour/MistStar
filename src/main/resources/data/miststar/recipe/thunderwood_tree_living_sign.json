@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    " x "
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:thunderwood_tree_living_planks"
+    },
+    "x": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:thunderwood_tree_living_sign",
+    "count": 3
+  },
+  "category": "misc",
+  "group": "wooden_sign"
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:goldscale_butterfly_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.gilded_procession"
+    },
+    "description": {
+      "translate": "advancement.miststar.gilded_procession.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

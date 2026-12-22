@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    " x "
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glimmerstripe_tree_planks"
+    },
+    "x": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:glimmerstripe_tree_sign",
+    "count": 3
+  },
+  "category": "misc",
+  "group": "wooden_sign"
+}

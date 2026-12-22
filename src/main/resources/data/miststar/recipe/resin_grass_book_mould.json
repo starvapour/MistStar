@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "miststar:resin_grass_resin"
+    }
+  },
+  "result": {
+    "id": "miststar:resin_grass_book_mould",
+    "count": 1
+  }
+}

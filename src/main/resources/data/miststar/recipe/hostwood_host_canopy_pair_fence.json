@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#x#",
+    "#x#"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:hostwood_host_canopy_pair_planks"
+    },
+    "x": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_fence",
+    "count": 3
+  },
+  "category": "misc",
+  "group": "wooden_fence"
+}

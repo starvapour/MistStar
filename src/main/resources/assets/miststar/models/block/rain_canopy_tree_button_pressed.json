@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_pressed",
+  "textures": {
+    "texture": "miststar:block/rain_canopy_tree_planks"
+  }
+}

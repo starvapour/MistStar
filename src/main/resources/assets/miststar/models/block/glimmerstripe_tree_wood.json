@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/glimmerstripe_tree_bark",
+    "end": "miststar:block/glimmerstripe_tree_bark"
+  }
+}

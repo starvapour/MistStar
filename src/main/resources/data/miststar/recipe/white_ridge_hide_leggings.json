@@ -1,0 +1,18 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:white_ridge_hide_leggings",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "L L",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:white_ridge_leather"
+    }
+  }
+}

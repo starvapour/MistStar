@@ -1,0 +1,38 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "sea": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:sea_carved_lamp"
+      }
+    },
+    "stripe": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stripe_carved_lamp"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sea",
+      "stripe"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:sea_carved_lamp"
+    },
+    "title": {
+      "translate": "advancement.miststar.lamp_carver"
+    },
+    "description": {
+      "translate": "advancement.miststar.lamp_carver.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

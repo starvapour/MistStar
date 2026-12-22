@@ -1,0 +1,191 @@
+{
+  "parent": "miststar:block/tianming/azure_0",
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.03125
+      },
+      "model": "miststar:block/tianming/azure_1"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.0625
+      },
+      "model": "miststar:block/tianming/azure_2"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.09375
+      },
+      "model": "miststar:block/tianming/azure_3"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.125
+      },
+      "model": "miststar:block/tianming/azure_4"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.15625
+      },
+      "model": "miststar:block/tianming/azure_5"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.1875
+      },
+      "model": "miststar:block/tianming/azure_6"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.21875
+      },
+      "model": "miststar:block/tianming/azure_7"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.25
+      },
+      "model": "miststar:block/tianming/azure_8"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.28125
+      },
+      "model": "miststar:block/tianming/azure_9"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.3125
+      },
+      "model": "miststar:block/tianming/azure_10"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.34375
+      },
+      "model": "miststar:block/tianming/azure_11"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.375
+      },
+      "model": "miststar:block/tianming/azure_12"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.40625
+      },
+      "model": "miststar:block/tianming/azure_13"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.4375
+      },
+      "model": "miststar:block/tianming/azure_14"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.46875
+      },
+      "model": "miststar:block/tianming/azure_15"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.5
+      },
+      "model": "miststar:block/tianming/azure_16"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.53125
+      },
+      "model": "miststar:block/tianming/azure_17"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.5625
+      },
+      "model": "miststar:block/tianming/azure_18"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.59375
+      },
+      "model": "miststar:block/tianming/azure_19"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.625
+      },
+      "model": "miststar:block/tianming/azure_20"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.65625
+      },
+      "model": "miststar:block/tianming/azure_21"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.6875
+      },
+      "model": "miststar:block/tianming/azure_22"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.71875
+      },
+      "model": "miststar:block/tianming/azure_23"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.75
+      },
+      "model": "miststar:block/tianming/azure_24"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.78125
+      },
+      "model": "miststar:block/tianming/azure_25"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.8125
+      },
+      "model": "miststar:block/tianming/azure_26"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.84375
+      },
+      "model": "miststar:block/tianming/azure_27"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.875
+      },
+      "model": "miststar:block/tianming/azure_28"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.90625
+      },
+      "model": "miststar:block/tianming/azure_29"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.9375
+      },
+      "model": "miststar:block/tianming/azure_30"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.96875
+      },
+      "model": "miststar:block/tianming/azure_31"
+    }
+  ]
+}

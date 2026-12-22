@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:sea_whorl_swarm_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.still_the_wheel"
+    },
+    "description": {
+      "translate": "advancement.miststar.still_the_wheel.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

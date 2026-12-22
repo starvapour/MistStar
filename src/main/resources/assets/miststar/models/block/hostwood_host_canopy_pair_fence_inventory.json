@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "miststar:block/hostwood_host_canopy_pair_planks"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "miststar:block/line_leaf_ink_bottle",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "miststar:block/line_leaf_ink_bottle",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/line_leaf_ink_bottle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/line_leaf_ink_bottle",
+      "y": 270
+    }
+  }
+}

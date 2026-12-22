@@ -1,0 +1,8 @@
+{
+  "comparator_output": 4,
+  "description": {
+    "translate": "jukebox_song.miststar.frost_gate"
+  },
+  "length_in_seconds": 163.32,
+  "sound_event": "miststar:music.frost_gate"
+}

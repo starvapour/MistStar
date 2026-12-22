@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:marine_furball_flesh"
+    },
+    "title": {
+      "translate": "advancement.miststar.know_your_catch"
+    },
+    "description": {
+      "translate": "advancement.miststar.know_your_catch.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

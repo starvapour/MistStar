@@ -1,0 +1,11 @@
+{
+  "type": "miststar:crystal_dye",
+  "category": "misc",
+  "ingredient": {
+    "item": "miststar:tianming_crystal_magenta_shard"
+  },
+  "result": {
+    "id": "minecraft:magenta_dye",
+    "count": 2
+  }
+}

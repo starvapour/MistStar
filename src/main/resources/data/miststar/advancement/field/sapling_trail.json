@@ -1,0 +1,86 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "cracklefruit_bearing_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "miststar:cracklefruit_bearing_tree_sapling"
+          }
+        ]
+      }
+    },
+    "chimepipe_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "miststar:chimepipe_tree_sapling"
+          }
+        ]
+      }
+    },
+    "inverted_root_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "miststar:inverted_root_tree_sapling"
+          }
+        ]
+      }
+    },
+    "ironbark_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "miststar:ironbark_tree_sapling"
+          }
+        ]
+      }
+    },
+    "thawgrove_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "miststar:thawgrove_tree_sapling"
+          }
+        ]
+      }
+    },
+    "vapor_cloud_fruit_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "miststar:vapor_cloud_fruit_tree_sapling"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:chimepipe_tree_sapling"
+    },
+    "title": {
+      "translate": "advancement.miststar.sapling_trail"
+    },
+    "description": {
+      "translate": "advancement.miststar.sapling_trail.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

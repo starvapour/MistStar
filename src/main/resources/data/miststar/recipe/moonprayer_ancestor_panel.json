@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " # ",
+    "#G#",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:moonprayer_ancestor_planks"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "category": "building",
+  "result": {
+    "id": "miststar:moonprayer_ancestor_panel",
+    "count": 4
+  }
+}

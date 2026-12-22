@@ -1,0 +1,57 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FWF",
+    "SKS",
+    "AJA"
+  ],
+  "key": {
+    "J": {
+      "item": "miststar:thornfruit_jet_pack"
+    },
+    "W": {
+      "item": "miststar:canopy_fanback_giant_observation"
+    },
+    "S": {
+      "item": "miststar:strata_wing_drake_wing_observation"
+    },
+    "K": [
+      {
+        "item": "miststar:sky_light_filter_gas_disk"
+      },
+      {
+        "item": "miststar:pale_hover_orb_observation"
+      }
+    ],
+    "A": [
+      {
+        "item": "miststar:eclipse_bee_sky_hive_plate"
+      },
+      {
+        "item": "miststar:air_sac_jellyfish_fragment"
+      }
+    ],
+    "F": [
+      {
+        "item": "miststar:pinnacle_bird_feather"
+      },
+      {
+        "item": "miststar:gilded_cliff_bird_feather_observation"
+      },
+      {
+        "item": "miststar:sea_jet_hunter_feather"
+      },
+      {
+        "item": "miststar:flutebeak_crane_observation"
+      },
+      {
+        "item": "miststar:taiji_bird_wing_observation"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:canopy_pulse_wings",
+    "count": 1
+  }
+}

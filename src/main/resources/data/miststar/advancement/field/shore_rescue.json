@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ice_littoral_gel_film"
+    },
+    "title": {
+      "translate": "advancement.miststar.shore_rescue"
+    },
+    "description": {
+      "translate": "advancement.miststar.shore_rescue.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

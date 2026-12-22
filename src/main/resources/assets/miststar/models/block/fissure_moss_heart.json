@@ -1,0 +1,2263 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "rock": "miststar:block/stone_fissure_moss_stone",
+    "root": "miststar:block/stone_fissure_moss_root",
+    "particle": "#rock"
+  },
+  "elements": [
+    {
+      "__comment": "Continuous stone foot; fissure stops at a real stone floor at y=4",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#rock",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rock",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "__comment": "Backed fissure: solid rear stone from z=11 through the rear face",
+      "from": [
+        0,
+        4,
+        11
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            5,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            11,
+            0,
+            16,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 0, height band 0",
+      "from": [
+        0,
+        4,
+        0
+      ],
+      "to": [
+        8.3,
+        7,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.699999999999999,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            8.3,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            4.15,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8.3,
+            4.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            11.85,
+            8.3,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 0, height band 0",
+      "from": [
+        10.45,
+        4,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9,
+            5.550000000000001,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            10.45,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            4.15,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.45,
+            0,
+            16,
+            4.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            10.45,
+            11.85,
+            16,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 0, height band 1",
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        7.3,
+        10,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.7,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            7.3,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            4.15,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            7.3,
+            4.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            11.85,
+            7.3,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 0, height band 1",
+      "from": [
+        9.75,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            6.25,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            9.75,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            4.15,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            9.75,
+            0,
+            16,
+            4.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            9.75,
+            11.85,
+            16,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 0, height band 2",
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        6.4,
+        13,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.6,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            6.4,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            4.15,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6.4,
+            4.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            11.85,
+            6.4,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 0, height band 2",
+      "from": [
+        8.8,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            7.199999999999999,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            8.8,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            4.15,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            8.8,
+            0,
+            16,
+            4.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            8.8,
+            11.85,
+            16,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 0, height band 3",
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        6.9,
+        16,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.1,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6.9,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4.15,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6.9,
+            4.15
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            11.85,
+            6.9,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 0, height band 3",
+      "from": [
+        9.3,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        4.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6.699999999999999,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            9.3,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            11.85,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4.15,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            9.3,
+            0,
+            16,
+            4.15
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            9.3,
+            11.85,
+            16,
+            16
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 1, height band 0",
+      "from": [
+        0,
+        4,
+        4.15
+      ],
+      "to": [
+        8.1,
+        7,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.9,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            8.1,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            9,
+            11.85,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            9,
+            8.15,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.15,
+            8.1,
+            8.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.85,
+            8.1,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 1, height band 0",
+      "from": [
+        10.07,
+        4,
+        4.15
+      ],
+      "to": [
+        16,
+        7,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9,
+            5.93,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            10.07,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            9,
+            11.85,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            9,
+            8.15,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.07,
+            4.15,
+            16,
+            8.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            10.07,
+            7.85,
+            16,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 1, height band 1",
+      "from": [
+        0,
+        7,
+        4.15
+      ],
+      "to": [
+        7.55,
+        10,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.45,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            7.55,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            6,
+            11.85,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            6,
+            8.15,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.15,
+            7.55,
+            8.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.85,
+            7.55,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 1, height band 1",
+      "from": [
+        9.98,
+        7,
+        4.15
+      ],
+      "to": [
+        16,
+        10,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            6.02,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            9.98,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            6,
+            11.85,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            6,
+            8.15,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            9.98,
+            4.15,
+            16,
+            8.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            9.98,
+            7.85,
+            16,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 1, height band 2",
+      "from": [
+        0,
+        10,
+        4.15
+      ],
+      "to": [
+        7.9,
+        13,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.1,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            7.9,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            3,
+            11.85,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            3,
+            8.15,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.15,
+            7.9,
+            8.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.85,
+            7.9,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 1, height band 2",
+      "from": [
+        10.45,
+        10,
+        4.15
+      ],
+      "to": [
+        16,
+        13,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            5.550000000000001,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            10.45,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            3,
+            11.85,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            3,
+            8.15,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.45,
+            4.15,
+            16,
+            8.15
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            10.45,
+            7.85,
+            16,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 1, height band 3",
+      "from": [
+        0,
+        13,
+        4.15
+      ],
+      "to": [
+        8.1,
+        16,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.9,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8.1,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            0,
+            11.85,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            0,
+            8.15,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.15,
+            8.1,
+            8.15
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.85,
+            8.1,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 1, height band 3",
+      "from": [
+        10.38,
+        13,
+        4.15
+      ],
+      "to": [
+        16,
+        16,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5.619999999999999,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            10.38,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            7.85,
+            0,
+            11.85,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            4.15,
+            0,
+            8.15,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.38,
+            4.15,
+            16,
+            8.15
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            10.38,
+            7.85,
+            16,
+            11.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 2, height band 0",
+      "from": [
+        0,
+        4,
+        8.15
+      ],
+      "to": [
+        8.6,
+        7,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.4,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            8.6,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            9,
+            7.85,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            9,
+            11,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            8.15,
+            8.6,
+            11
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            8.6,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 2, height band 0",
+      "from": [
+        9.53,
+        4,
+        8.15
+      ],
+      "to": [
+        16,
+        7,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9,
+            6.470000000000001,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            9.53,
+            9,
+            16,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            9,
+            7.85,
+            12
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            9,
+            11,
+            12
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            9.53,
+            8.15,
+            16,
+            11
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            9.53,
+            5,
+            16,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 2, height band 1",
+      "from": [
+        0,
+        7,
+        8.15
+      ],
+      "to": [
+        8.2,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.800000000000001,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            8.2,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            6,
+            7.85,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            6,
+            11,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            8.15,
+            8.2,
+            11
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            8.2,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 2, height band 1",
+      "from": [
+        10.17,
+        7,
+        8.15
+      ],
+      "to": [
+        16,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            5.83,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            10.17,
+            6,
+            16,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            6,
+            7.85,
+            9
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            6,
+            11,
+            9
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.17,
+            8.15,
+            16,
+            11
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            10.17,
+            5,
+            16,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 2, height band 2",
+      "from": [
+        0,
+        10,
+        8.15
+      ],
+      "to": [
+        8.55,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.449999999999999,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            8.55,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            3,
+            7.85,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            3,
+            11,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            8.15,
+            8.55,
+            11
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            8.55,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 2, height band 2",
+      "from": [
+        10.62,
+        10,
+        8.15
+      ],
+      "to": [
+        16,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            5.380000000000001,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            10.62,
+            3,
+            16,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            3,
+            7.85,
+            6
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            3,
+            11,
+            6
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.62,
+            8.15,
+            16,
+            11
+          ],
+          "texture": "#rock"
+        },
+        "down": {
+          "uv": [
+            10.62,
+            5,
+            16,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported left fracture shoulder, depth band 2, height band 3",
+      "from": [
+        0,
+        13,
+        8.15
+      ],
+      "to": [
+        8.9,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.1,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8.9,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            7.85,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            0,
+            11,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            8.15,
+            8.9,
+            11
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            8.9,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "Supported right fracture shoulder, depth band 2, height band 3",
+      "from": [
+        10.79,
+        13,
+        8.15
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5.210000000000001,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "south": {
+          "uv": [
+            10.79,
+            0,
+            16,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            7.85,
+            3
+          ],
+          "texture": "#rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            8.15,
+            0,
+            11,
+            3
+          ],
+          "texture": "#rock"
+        },
+        "up": {
+          "uv": [
+            10.79,
+            8.15,
+            16,
+            11
+          ],
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            10.79,
+            5,
+            16,
+            7.85
+          ],
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "__comment": "A sparse bridge lies against fracture shoulders near the mouth; it does not fill the notch",
+      "from": [
+        6.1,
+        7.5,
+        0.026
+      ],
+      "to": [
+        10.24,
+        13.5,
+        0.026
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "Near-side inner wall, attached to the first real fracture step",
+      "from": [
+        7.32,
+        7.15,
+        0.18
+      ],
+      "to": [
+        7.32,
+        9.94,
+        4.0
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 90,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 90,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "Right wall recurved root under the lip",
+      "from": [
+        8.78,
+        10.1,
+        0.026
+      ],
+      "to": [
+        8.78,
+        12.89,
+        3.95
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 270,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 270,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "Second-depth band: root margins hold against this narrower seam",
+      "from": [
+        7.57,
+        7.18,
+        4.16
+      ],
+      "to": [
+        7.57,
+        9.94,
+        8.04
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 90,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 90,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "The root turns inward on the fractured shoulder",
+      "from": [
+        7.94,
+        10.03,
+        4.21
+      ],
+      "to": [
+        7.94,
+        12.98,
+        8.12
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 270,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 270,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "Deepest root stroke before the unbroken back",
+      "from": [
+        8.58,
+        10.01,
+        8.22
+      ],
+      "to": [
+        8.58,
+        12.95,
+        10.96
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "Cross binding near the floor, no tunnel through the block",
+      "from": [
+        8.05,
+        4.025,
+        0.11
+      ],
+      "to": [
+        10.53,
+        4.025,
+        4.12
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 270,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 270,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "Thin substrate grip in the second depth band",
+      "from": [
+        8.07,
+        4.026,
+        4.19
+      ],
+      "to": [
+        10.05,
+        4.026,
+        8.14
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 90,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#root",
+          "rotation": 90,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "__comment": "A few small ends reach the very edge of the upper split, never a full green mat",
+      "from": [
+        6.92,
+        15.985,
+        0.19
+      ],
+      "to": [
+        9.28,
+        15.985,
+        4.12
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ],
+          "texture": "#root",
+          "rotation": 180,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ],
+          "texture": "#root",
+          "rotation": 180,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "miststar:block/cracklefruit"
+      }
+    },
+    {
+      "apply": {
+        "model": "miststar:block/cracklefruit_branch_study_stalk"
+      }
+    }
+  ]
+}

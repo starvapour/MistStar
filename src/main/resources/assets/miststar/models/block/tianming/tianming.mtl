@@ -1,0 +1,12 @@
+newmtl stone
+Ka 0 0 0
+Kd 1 1 1
+map_Kd #prism
+newmtl bright
+Ka 0.38 0.38 0.38
+Kd 1 1 1
+map_Kd #prism
+newmtl edge
+Ka 0.68 0.68 0.68
+Kd 1 1 1
+map_Kd #prism

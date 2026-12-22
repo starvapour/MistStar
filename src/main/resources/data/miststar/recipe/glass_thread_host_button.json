@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:glass_thread_host_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:glass_thread_host_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

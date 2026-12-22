@@ -1,0 +1,38 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "flowing_crystal_door": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:flowing_crystal_door"
+      }
+    },
+    "flowing_crystal_trapdoor": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:flowing_crystal_trapdoor"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flowing_crystal_door",
+      "flowing_crystal_trapdoor"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:flowing_crystal_door"
+    },
+    "title": {
+      "translate": "advancement.miststar.light_slide"
+    },
+    "description": {
+      "translate": "advancement.miststar.light_slide.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "category": "redstone",
+  "result": {
+    "id": "miststar:sliding_glass_trapdoor",
+    "count": 2
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "NGN"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:rail"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  }
+}

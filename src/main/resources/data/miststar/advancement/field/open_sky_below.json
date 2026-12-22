@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:silt_disc_animal_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.open_sky_below"
+    },
+    "description": {
+      "translate": "advancement.miststar.open_sky_below.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

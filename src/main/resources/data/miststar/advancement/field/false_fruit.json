@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:fruit_mimic_bug_meat"
+    },
+    "title": {
+      "translate": "advancement.miststar.false_fruit"
+    },
+    "description": {
+      "translate": "advancement.miststar.false_fruit.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

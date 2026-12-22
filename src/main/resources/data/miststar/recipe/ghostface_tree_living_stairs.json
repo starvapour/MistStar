@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ghostface_tree_living_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:ghostface_tree_living_stairs",
+    "count": 4
+  },
+  "category": "building",
+  "group": "wooden_stairs"
+}

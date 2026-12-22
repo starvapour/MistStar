@@ -1,0 +1,23 @@
+{
+  "music.menu": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "miststar:music/stellar_escapement",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/weightless",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/meteor",
+        "stream": true
+      },
+      {
+        "name": "miststar:music/meteor_expanse",
+        "stream": true
+      }
+    ]
+  }
+}

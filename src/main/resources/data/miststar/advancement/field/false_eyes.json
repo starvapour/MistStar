@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:glow_eye_vulture_feather"
+    },
+    "title": {
+      "translate": "advancement.miststar.false_eyes"
+    },
+    "description": {
+      "translate": "advancement.miststar.false_eyes.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

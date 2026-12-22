@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:vinefolk_signal_powder"
+    },
+    "title": {
+      "translate": "advancement.miststar.soil_for_the_voyage"
+    },
+    "description": {
+      "translate": "advancement.miststar.soil_for_the_voyage.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

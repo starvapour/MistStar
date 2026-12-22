@@ -1,0 +1,68 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:resin_grass_resin"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:draw_flower",
+      "miststar:draw_creeper",
+      "miststar:draw_skull",
+      "miststar:draw_mojang",
+      "miststar:draw_globe",
+      "miststar:draw_piglin",
+      "miststar:draw_guster",
+      "miststar:draw_flow",
+      "miststar:press_comb",
+      "miststar:set_glue",
+      "miststar:carbon_ink",
+      "miststar:resin_candle",
+      "miststar:resin_honeycomb_block",
+      "miststar:resin_beehive",
+      "miststar:resin_waxed_copper_block",
+      "miststar:resin_waxed_chiseled_copper",
+      "miststar:resin_waxed_copper_bulb",
+      "miststar:resin_waxed_copper_door",
+      "miststar:resin_waxed_copper_grate",
+      "miststar:resin_waxed_copper_trapdoor",
+      "miststar:resin_waxed_cut_copper",
+      "miststar:resin_waxed_cut_copper_slab",
+      "miststar:resin_waxed_cut_copper_stairs",
+      "miststar:resin_waxed_exposed_copper",
+      "miststar:resin_waxed_exposed_chiseled_copper",
+      "miststar:resin_waxed_exposed_copper_bulb",
+      "miststar:resin_waxed_exposed_copper_door",
+      "miststar:resin_waxed_exposed_copper_grate",
+      "miststar:resin_waxed_exposed_copper_trapdoor",
+      "miststar:resin_waxed_exposed_cut_copper",
+      "miststar:resin_waxed_exposed_cut_copper_slab",
+      "miststar:resin_waxed_exposed_cut_copper_stairs",
+      "miststar:resin_waxed_weathered_copper",
+      "miststar:resin_waxed_weathered_chiseled_copper",
+      "miststar:resin_waxed_weathered_copper_bulb",
+      "miststar:resin_waxed_weathered_copper_door",
+      "miststar:resin_waxed_weathered_copper_grate",
+      "miststar:resin_waxed_weathered_copper_trapdoor",
+      "miststar:resin_waxed_weathered_cut_copper",
+      "miststar:resin_waxed_weathered_cut_copper_slab",
+      "miststar:resin_waxed_weathered_cut_copper_stairs",
+      "miststar:resin_waxed_oxidized_copper",
+      "miststar:resin_waxed_oxidized_chiseled_copper",
+      "miststar:resin_waxed_oxidized_copper_bulb",
+      "miststar:resin_waxed_oxidized_copper_door",
+      "miststar:resin_waxed_oxidized_copper_grate",
+      "miststar:resin_waxed_oxidized_copper_trapdoor",
+      "miststar:resin_waxed_oxidized_cut_copper",
+      "miststar:resin_waxed_oxidized_cut_copper_slab",
+      "miststar:resin_waxed_oxidized_cut_copper_stairs"
+    ]
+  }
+}

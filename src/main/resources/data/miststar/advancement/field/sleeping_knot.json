@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:knotfish_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.sleeping_knot"
+    },
+    "description": {
+      "translate": "advancement.miststar.sleeping_knot.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_thread_host_stripped_log"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_thread_host_stripped_wood",
+    "count": 3
+  },
+  "category": "building",
+  "group": "bark"
+}

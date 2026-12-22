@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:quasar_gel_folk_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.last_beacon"
+    },
+    "description": {
+      "translate": "advancement.miststar.last_beacon.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

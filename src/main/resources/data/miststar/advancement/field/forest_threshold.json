@@ -1,0 +1,32 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "cracklefruit_bearing_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:cracklefruit_bearing_tree_door"
+      }
+    },
+    "glass_thread_host": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:glass_thread_host_door"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:glass_thread_host_door"
+    },
+    "title": {
+      "translate": "advancement.miststar.forest_threshold"
+    },
+    "description": {
+      "translate": "advancement.miststar.forest_threshold.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

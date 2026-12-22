@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "side": "miststar:block/stasis_tree_planks",
+    "top": "miststar:block/stasis_tree_planks",
+    "bottom": "miststar:block/stasis_tree_planks"
+  }
+}

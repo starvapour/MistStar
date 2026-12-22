@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/vapor_cloud_fruit_tree_boat"
+  }
+}

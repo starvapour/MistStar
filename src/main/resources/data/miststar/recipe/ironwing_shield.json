@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PWP",
+    "PPP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "W": {
+      "item": "miststar:groundshield_wing_beast_wing_observation"
+    }
+  },
+  "result": {
+    "id": "minecraft:shield",
+    "count": 1
+  }
+}

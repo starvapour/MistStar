@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "miststar:block/longlight_tree_living_pressure_plate"
+    },
+    "powered=true": {
+      "model": "miststar:block/longlight_tree_living_pressure_plate_down"
+    }
+  }
+}

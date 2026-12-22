@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AMA",
+    "FGF",
+    "T T"
+  ],
+  "key": {
+    "A": {
+      "item": "miststar:air_sac_jellyfish_fragment"
+    },
+    "M": [
+      {
+        "item": "miststar:magnet_grass_observation"
+      },
+      {
+        "item": "miststar:charged_mist"
+      }
+    ],
+    "F": [
+      {
+        "item": "miststar:blue_spine_drake_tail_feather"
+      },
+      {
+        "item": "miststar:auk_feather"
+      }
+    ],
+    "G": {
+      "item": "miststar:ghost_mouse_glider"
+    },
+    "T": {
+      "item": "miststar:floating_thornfruit_seed_spine"
+    }
+  },
+  "result": {
+    "id": "miststar:thornfruit_jet_pack",
+    "count": 1
+  }
+}

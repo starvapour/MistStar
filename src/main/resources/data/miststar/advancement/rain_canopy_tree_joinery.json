@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:rain_canopy_tree_log",
+              "miststar:rain_canopy_tree_wood",
+              "miststar:rain_canopy_tree_stripped_log",
+              "miststar:rain_canopy_tree_stripped_wood",
+              "miststar:rain_canopy_tree_planks",
+              "miststar:rain_canopy_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:rain_canopy_tree_stairs",
+      "miststar:rain_canopy_tree_slab",
+      "miststar:rain_canopy_tree_fence",
+      "miststar:rain_canopy_tree_fence_gate",
+      "miststar:rain_canopy_tree_button",
+      "miststar:rain_canopy_tree_pressure_plate",
+      "miststar:rain_canopy_tree_door",
+      "miststar:rain_canopy_tree_trapdoor",
+      "miststar:rain_canopy_tree_sign",
+      "miststar:rain_canopy_tree_hanging_sign",
+      "miststar:rain_canopy_tree_boat",
+      "miststar:rain_canopy_tree_chest_boat",
+      "miststar:rain_canopy_tree_wood",
+      "miststar:rain_canopy_tree_stripped_wood",
+      "miststar:rain_canopy_tree_planks"
+    ]
+  }
+}

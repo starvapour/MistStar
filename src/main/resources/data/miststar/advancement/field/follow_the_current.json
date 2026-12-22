@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:porous_tubeworm_exuded_fluid"
+    },
+    "title": {
+      "translate": "advancement.miststar.follow_the_current"
+    },
+    "description": {
+      "translate": "advancement.miststar.follow_the_current.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

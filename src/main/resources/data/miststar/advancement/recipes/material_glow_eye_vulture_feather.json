@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:glow_eye_vulture_feather"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:auk_arrow",
+      "miststar:auk_brush",
+      "miststar:auk_book",
+      "miststar:field_journal",
+      "miststar:eyespots_ink"
+    ]
+  }
+}

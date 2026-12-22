@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:silt_mimic_tissue"
+    },
+    "title": {
+      "translate": "advancement.miststar.tear_the_veil"
+    },
+    "description": {
+      "translate": "advancement.miststar.tear_the_veil.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

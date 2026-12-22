@@ -1,0 +1,916 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "shell": "miststar:block/ironbark_tree_shell",
+    "crown": "miststar:block/ironbark_tree_crown_hint",
+    "particle": "#shell"
+  },
+  "elements": [
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        0.0,
+        5.89,
+        6.07
+      ],
+      "to": [
+        1.3333333333333333,
+        9.709999999999999,
+        9.93
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        1.3333333333333333,
+        6.2205317545491745,
+        6.295386045473144
+      ],
+      "to": [
+        2.6666666666666665,
+        9.950377336359917,
+        10.099039534104858
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        2.6666666666666665,
+        6.547411621701986,
+        6.502512653964478
+      ],
+      "to": [
+        4.0,
+        10.194406560116196,
+        10.254384490473358
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        4.0,
+        6.8672835682603175,
+        6.674599659483406
+      ],
+      "to": [
+        5.333333333333333,
+        10.445443704466955,
+        10.383449744612555
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        5.333333333333333,
+        7.177359301074905,
+        6.797705596283615
+      ],
+      "to": [
+        6.666666666666667,
+        10.706277062561458,
+        10.475779197212711
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6.0,
+            16,
+            8.0
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            6.0,
+            16,
+            8.0
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            6.0,
+            16,
+            8.0
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            6.0,
+            16,
+            8.0
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            6.0,
+            16,
+            8.0
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            6.0,
+            16,
+            8.0
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        6.666666666666667,
+        7.475644157973676,
+        6.861857153504746
+      ],
+      "to": [
+        8.0,
+        10.978901296571777,
+        10.523892865128559
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            9.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            9.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            9.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            9.5
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            9.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            9.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        8.0,
+        7.761098703428221,
+        6.861857153504746
+      ],
+      "to": [
+        9.333333333333334,
+        11.264355842026323,
+        10.523892865128559
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9.0,
+            16,
+            11.0
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            9.0,
+            16,
+            11.0
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            9.0,
+            16,
+            11.0
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            9.0,
+            16,
+            11.0
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            9.0,
+            16,
+            11.0
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            9.0,
+            16,
+            11.0
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        9.333333333333334,
+        8.033722937438542,
+        6.797705596283615
+      ],
+      "to": [
+        10.666666666666666,
+        11.562640698925096,
+        10.475779197212711
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            12.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            12.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            12.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            12.5
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            12.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            10.5,
+            16,
+            12.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        10.666666666666666,
+        8.294556295533045,
+        6.674599659483406
+      ],
+      "to": [
+        12.0,
+        11.872716431739683,
+        10.383449744612555
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        12.0,
+        8.545593439883804,
+        6.502512653964478
+      ],
+      "to": [
+        13.333333333333334,
+        12.192588378298014,
+        10.254384490473358
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        13.333333333333334,
+        8.789622663640083,
+        6.295386045473144
+      ],
+      "to": [
+        14.666666666666666,
+        12.519468245450826,
+        10.099039534104858
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            5.0
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Continuing top branch shell",
+      "from": [
+        14.666666666666666,
+        9.03,
+        6.07
+      ],
+      "to": [
+        16.0,
+        12.85,
+        9.93
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            6.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "__comment": "Sparse crown cue, leaf morphology not established",
+      "from": [
+        0.5,
+        11.87,
+        0.8
+      ],
+      "to": [
+        15.5,
+        11.87,
+        15.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#crown"
+        }
+      }
+    },
+    {
+      "__comment": "Sparse crown cue, leaf morphology not established",
+      "from": [
+        0.7,
+        8.0,
+        7.85
+      ],
+      "to": [
+        15.3,
+        14.9,
+        7.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#crown"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#crown"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      }
+    }
+  ]
+}

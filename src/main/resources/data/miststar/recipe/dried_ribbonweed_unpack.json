@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:dried_ribbonweed_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:dried_ribbonweed",
+    "count": 9
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:darkeye_vault_runner_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.turn_away"
+    },
+    "description": {
+      "translate": "advancement.miststar.turn_away.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

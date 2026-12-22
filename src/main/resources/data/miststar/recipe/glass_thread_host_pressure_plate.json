@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_thread_host_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_thread_host_pressure_plate",
+    "count": 1
+  },
+  "category": "redstone",
+  "group": "wooden_pressure_plate"
+}

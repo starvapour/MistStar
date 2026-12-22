@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:spire_tree_wood_fragment"
+    },
+    "title": {
+      "translate": "advancement.miststar.spire_clipping"
+    },
+    "description": {
+      "translate": "advancement.miststar.spire_clipping.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:porous_tubeworm_pet_feed"
+    },
+    "title": {
+      "translate": "advancement.miststar.cat_supper"
+    },
+    "description": {
+      "translate": "advancement.miststar.cat_supper.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

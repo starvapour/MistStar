@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:bubble_cap"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cap_eye",
+      "miststar:sap_pie",
+      "miststar:nectar_cake",
+      "miststar:porous_sand",
+      "miststar:dye_purple"
+    ]
+  }
+}

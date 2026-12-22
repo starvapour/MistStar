@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:ridgeback_fish_algae_nursery_juvenile"
+    },
+    "title": {
+      "translate": "advancement.miststar.floating_nursery"
+    },
+    "description": {
+      "translate": "advancement.miststar.floating_nursery.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

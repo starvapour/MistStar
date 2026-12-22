@@ -1,0 +1,9 @@
+{
+  "vertex": "miststar:cocoon_sky/rupture",
+  "fragment": "miststar:plume_trance",
+  "samplers": [],
+  "uniforms": [
+    {"name":"Area","type":"float","count":4,"values":[0,0,1,1]},
+    {"name":"Vision","type":"float","count":3,"values":[1,0,1]}
+  ]
+}

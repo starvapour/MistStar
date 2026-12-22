@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:forest_mouse_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_forest_mouse",
+      "miststar:cooked_forest_mouse_from_smoking",
+      "miststar:cooked_forest_mouse_from_campfire_cooking"
+    ]
+  }
+}

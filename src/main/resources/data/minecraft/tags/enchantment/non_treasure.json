@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#miststar:exclusive_set/realm_bane",
+    "miststar:wind_glide",
+    "miststar:night_ward",
+    "miststar:shell_breaker",
+    "miststar:warm_vein",
+    "miststar:arc_grounding",
+    "miststar:swift_volley",
+    "miststar:mercy_edge"
+  ]
+}

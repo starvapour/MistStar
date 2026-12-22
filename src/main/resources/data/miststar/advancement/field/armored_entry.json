@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ironbark_shell_door"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ironbark_shell_door"
+    },
+    "title": {
+      "translate": "advancement.miststar.armored_entry"
+    },
+    "description": {
+      "translate": "advancement.miststar.armored_entry.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

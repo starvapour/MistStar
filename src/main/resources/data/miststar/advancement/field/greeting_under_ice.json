@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:youhai_sounding_card"
+    },
+    "title": {
+      "translate": "advancement.miststar.greeting_under_ice"
+    },
+    "description": {
+      "translate": "advancement.miststar.greeting_under_ice.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:fruit_mimic_bug_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_fruit_mimic_bug",
+      "miststar:cooked_fruit_mimic_bug_from_smoking",
+      "miststar:cooked_fruit_mimic_bug_from_campfire_cooking"
+    ]
+  }
+}

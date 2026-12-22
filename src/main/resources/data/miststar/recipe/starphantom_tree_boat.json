@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:starphantom_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:starphantom_tree_boat",
+    "count": 1
+  },
+  "category": "misc",
+  "group": "boat"
+}

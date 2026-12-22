@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:jawreed"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:dry_jawreed",
+      "miststar:dry_jawreed_from_smoking",
+      "miststar:dry_jawreed_from_campfire_cooking",
+      "miststar:jawreed_paper"
+    ]
+  }
+}

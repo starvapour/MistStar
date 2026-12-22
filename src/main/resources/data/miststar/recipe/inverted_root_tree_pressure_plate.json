@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:inverted_root_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:inverted_root_tree_pressure_plate",
+    "count": 1
+  },
+  "category": "redstone",
+  "group": "wooden_pressure_plate"
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:radiant_sea_scorpion_shell_fragment"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.shell_last_light"
+    },
+    "description": {
+      "translate": "advancement.miststar.shell_last_light.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

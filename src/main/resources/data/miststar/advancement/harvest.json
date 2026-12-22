@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "sac": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:silver_sac",
+              "miststar:silver_fiber"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:string",
+      "miststar:fiber_string",
+      "miststar:leather",
+      "miststar:glow_post",
+      "miststar:glow_torch"
+    ]
+  }
+}

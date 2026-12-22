@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:silver_fiber"
+    }
+  ],
+  "result": {
+    "id": "minecraft:string"
+  }
+}

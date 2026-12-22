@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "miststar:block/longlight_tree_living_slab"
+    },
+    "type=top": {
+      "model": "miststar:block/longlight_tree_living_slab_top"
+    },
+    "type=double": {
+      "model": "miststar:block/longlight_tree_living_planks"
+    }
+  }
+}

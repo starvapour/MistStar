@@ -1,0 +1,805 @@
+[
+  {
+    "id": "architecture",
+    "parent": "",
+    "icon": "minecraft:stone_bricks",
+    "related": []
+  },
+  {
+    "id": "sacred_city",
+    "parent": "architecture",
+    "icon": "miststar:sea_carved_lamp",
+    "related": [
+      "race_xihai",
+      "ocean",
+      "xihai_wanderer"
+    ]
+  },
+  {
+    "id": "qiyue_ancestral_land",
+    "parent": "architecture",
+    "icon": "miststar:common_moonprayer_tree_leaves",
+    "related": [
+      "race_qiyue",
+      "moonprayer_ancestor",
+      "qiyue_priest"
+    ]
+  },
+  {
+    "id": "underground_great_wall",
+    "parent": "architecture",
+    "icon": "miststar:inverted_root_tree_grip",
+    "related": [
+      "inverted_root_tree",
+      "deep_caverns",
+      "neural_helix_tree",
+      "changming"
+    ]
+  },
+  {
+    "id": "xun_city",
+    "parent": "architecture",
+    "icon": "miststar:sea_chest_boat",
+    "related": [
+      "xinyu_field",
+      "qiyue_apprentice",
+      "xinyu_voyager"
+    ]
+  },
+  {
+    "id": "field_settlements",
+    "parent": "architecture",
+    "icon": "miststar:stripe_carved_lamp",
+    "related": [
+      "coins"
+    ]
+  },
+  {
+    "id": "field_landmarks",
+    "parent": "architecture",
+    "icon": "minecraft:chiseled_tuff",
+    "related": []
+  },
+  {
+    "id": "sacred_gate",
+    "parent": "sacred_city",
+    "icon": "minecraft:bone_block",
+    "related": [
+      "sacred_balance"
+    ]
+  },
+  {
+    "id": "sacred_balance",
+    "parent": "sacred_city",
+    "icon": "minecraft:gold_nugget",
+    "related": [
+      "sacred_ward"
+    ]
+  },
+  {
+    "id": "sacred_sun",
+    "parent": "sacred_city",
+    "icon": "minecraft:sea_lantern",
+    "related": [
+      "xihai_mechanic"
+    ]
+  },
+  {
+    "id": "sacred_library",
+    "parent": "sacred_city",
+    "icon": "minecraft:quartz_pillar",
+    "related": [
+      "library_spirit",
+      "sacred_stacks"
+    ]
+  },
+  {
+    "id": "sacred_stacks",
+    "parent": "sacred_city",
+    "icon": "minecraft:chiseled_bookshelf",
+    "related": [
+      "library_spirit"
+    ]
+  },
+  {
+    "id": "sacred_school",
+    "parent": "sacred_city",
+    "icon": "minecraft:lectern",
+    "related": [
+      "sacred_library",
+      "xihai_child"
+    ]
+  },
+  {
+    "id": "sacred_dorm",
+    "parent": "sacred_city",
+    "icon": "miststar:sea_trapdoor",
+    "related": [
+      "sacred_school"
+    ]
+  },
+  {
+    "id": "sacred_lab",
+    "parent": "sacred_city",
+    "icon": "minecraft:glass_bottle",
+    "related": [
+      "xihai_mechanic"
+    ]
+  },
+  {
+    "id": "sacred_ward",
+    "parent": "sacred_city",
+    "icon": "minecraft:iron_bars",
+    "related": [
+      "sacred_gate"
+    ]
+  },
+  {
+    "id": "sacred_harbor",
+    "parent": "sacred_city",
+    "icon": "miststar:xihai_gill_rebreather",
+    "related": [
+      "xihai_convoy",
+      "coins"
+    ]
+  },
+  {
+    "id": "sacred_market",
+    "parent": "sacred_city",
+    "icon": "miststar:blue_coin",
+    "related": [
+      "coins"
+    ]
+  },
+  {
+    "id": "sacred_homes",
+    "parent": "sacred_city",
+    "icon": "miststar:sea_door",
+    "related": [
+      "sacred_market"
+    ]
+  },
+  {
+    "id": "sacred_garden",
+    "parent": "sacred_city",
+    "icon": "miststar:sea_branch",
+    "related": [
+      "grove"
+    ]
+  },
+  {
+    "id": "sacred_fold",
+    "parent": "sacred_city",
+    "icon": "miststar:silver_fiber",
+    "related": [
+      "landmark_tide"
+    ]
+  },
+  {
+    "id": "ancestral_gate",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:stone_brick_wall",
+    "related": [
+      "ancestral_procession"
+    ]
+  },
+  {
+    "id": "ancestral_procession",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:chiseled_quartz_block",
+    "related": [
+      "ancestral_square",
+      "stone_fissure_moss"
+    ]
+  },
+  {
+    "id": "ancestral_roof",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:common_moonprayer_tree_door",
+    "related": []
+  },
+  {
+    "id": "ancestral_market",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:loom",
+    "related": [
+      "qiyue_forager"
+    ]
+  },
+  {
+    "id": "ancestral_inn",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:lantern",
+    "related": [
+      "ancestral_wishes"
+    ]
+  },
+  {
+    "id": "ancestral_wishes",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:common_moonprayer_tree_hanging_sign",
+    "related": [
+      "landmark_votive"
+    ]
+  },
+  {
+    "id": "ancestral_court",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:common_moonprayer_tree_fence",
+    "related": [
+      "qiyue_priest"
+    ]
+  },
+  {
+    "id": "ancestral_hall",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:quartz_stairs",
+    "related": [
+      "ancestral_court"
+    ]
+  },
+  {
+    "id": "ancestral_watch",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:shield",
+    "related": [
+      "ancestral_wishes"
+    ]
+  },
+  {
+    "id": "ancestral_nursery",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:common_moonprayer_tree_seed",
+    "related": [
+      "common_moonprayer_tree",
+      "moonprayer_ancestor"
+    ]
+  },
+  {
+    "id": "ancestral_pools",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:dish_bloom",
+    "related": [
+      "dish_bloom"
+    ]
+  },
+  {
+    "id": "ancestral_altar",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:moonprayer_tree_cured_resin",
+    "related": [
+      "ancestral_tree"
+    ]
+  },
+  {
+    "id": "ancestral_tree",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:moonprayer_ancestor_log",
+    "related": [
+      "moonprayer_ancestor"
+    ]
+  },
+  {
+    "id": "ancestral_residence",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:chiseled_bookshelf",
+    "related": [
+      "ancestral_court"
+    ]
+  },
+  {
+    "id": "ancestral_reserve",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:common_moonprayer_tree_sign",
+    "related": [
+      "ancestral_ruin"
+    ]
+  },
+  {
+    "id": "ancestral_square",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:polished_diorite",
+    "related": [
+      "ancestral_procession"
+    ]
+  },
+  {
+    "id": "ancestral_ruin",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:calcite",
+    "related": [
+      "ancestral_memorial"
+    ]
+  },
+  {
+    "id": "ancestral_memorial",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:moonprayer_ancestor_planks",
+    "related": [
+      "ancestral_tree",
+      "site_memorial"
+    ]
+  },
+  {
+    "id": "ancestral_tombs",
+    "parent": "qiyue_ancestral_land",
+    "icon": "minecraft:polished_deepslate",
+    "related": [
+      "tianming_valley"
+    ]
+  },
+  {
+    "id": "wall_downroot",
+    "parent": "underground_great_wall",
+    "icon": "miststar:inverted_root_tree_heartwood",
+    "related": [
+      "inverted_root_tree"
+    ]
+  },
+  {
+    "id": "wall_crossing",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:deepslate_brick_stairs",
+    "related": [
+      "wall_postern"
+    ]
+  },
+  {
+    "id": "wall_artery",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:cracked_stone_bricks",
+    "related": [
+      "wall_fibres"
+    ]
+  },
+  {
+    "id": "wall_helix",
+    "parent": "underground_great_wall",
+    "icon": "miststar:neural_helix_tree_observation",
+    "related": [
+      "neural_helix_tree",
+      "changming"
+    ]
+  },
+  {
+    "id": "wall_synapse",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:amethyst_shard",
+    "related": [
+      "wall_helix"
+    ]
+  },
+  {
+    "id": "wall_roost",
+    "parent": "underground_great_wall",
+    "icon": "miststar:coldflame_mistbird_feather",
+    "related": [
+      "coldflame_mistbird",
+      "changming"
+    ]
+  },
+  {
+    "id": "wall_serum",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:cauldron",
+    "related": [
+      "wall_fibres"
+    ]
+  },
+  {
+    "id": "wall_fibres",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:string",
+    "related": [
+      "wall_synapse"
+    ]
+  },
+  {
+    "id": "wall_fracture",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:cracked_deepslate_bricks",
+    "related": []
+  },
+  {
+    "id": "wall_karst",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:pointed_dripstone",
+    "related": [
+      "deep_caverns"
+    ]
+  },
+  {
+    "id": "wall_camp",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:cartography_table",
+    "related": []
+  },
+  {
+    "id": "wall_postern",
+    "parent": "underground_great_wall",
+    "icon": "minecraft:lever",
+    "related": [
+      "wall_crossing"
+    ]
+  },
+  {
+    "id": "characters",
+    "parent": "",
+    "icon": "minecraft:writable_book",
+    "related": []
+  },
+  {
+    "id": "xinglan",
+    "parent": "characters",
+    "icon": "minecraft:spyglass",
+    "related": [
+      "planet",
+      "void_ring",
+      "past_cocoon",
+      "flowing_crystal_fishing_rod",
+      "figurine_guide"
+    ]
+  },
+  {
+    "id": "daoxue",
+    "parent": "characters",
+    "icon": "minecraft:painting",
+    "related": [
+      "furball",
+      "figurine_guide"
+    ]
+  },
+  {
+    "id": "xiaoji",
+    "parent": "characters",
+    "icon": "minecraft:compass",
+    "related": [
+      "race_hengguang",
+      "cloud_vault",
+      "sky_light_filter_volume",
+      "past_cocoon"
+    ]
+  },
+  {
+    "id": "changming",
+    "parent": "characters",
+    "icon": "miststar:coldflame_mistbird_feather",
+    "related": [
+      "race_hengguang",
+      "coldflame_mistbird",
+      "neural_helix_tree",
+      "figurine_guide"
+    ]
+  },
+  {
+    "id": "xun_harbor",
+    "parent": "xun_city",
+    "icon": "minecraft:chain",
+    "related": [
+      "xun_canal",
+      "coins"
+    ]
+  },
+  {
+    "id": "xun_weavery",
+    "parent": "xun_city",
+    "icon": "miststar:silver_sac",
+    "related": [
+      "xun_riverwheel"
+    ]
+  },
+  {
+    "id": "xun_shipyard",
+    "parent": "xun_city",
+    "icon": "minecraft:anvil",
+    "related": [
+      "xinyu_voyager"
+    ]
+  },
+  {
+    "id": "xun_warehouses",
+    "parent": "xun_city",
+    "icon": "minecraft:barrel",
+    "related": []
+  },
+  {
+    "id": "xun_canal",
+    "parent": "xun_city",
+    "icon": "miststar:stripe_boat",
+    "related": [
+      "xun_harbor"
+    ]
+  },
+  {
+    "id": "xun_market",
+    "parent": "xun_city",
+    "icon": "miststar:white_coin",
+    "related": [
+      "coins"
+    ]
+  },
+  {
+    "id": "xun_fishmarket",
+    "parent": "xun_city",
+    "icon": "minecraft:water_bucket",
+    "related": [
+      "xun_tavern"
+    ]
+  },
+  {
+    "id": "xun_inn",
+    "parent": "xun_city",
+    "icon": "miststar:stripe_door",
+    "related": []
+  },
+  {
+    "id": "xun_tavern",
+    "parent": "xun_city",
+    "icon": "minecraft:bowl",
+    "related": [
+      "xun_market"
+    ]
+  },
+  {
+    "id": "xun_lanes",
+    "parent": "xun_city",
+    "icon": "miststar:stripe_stairs",
+    "related": [
+      "xinyu_child"
+    ]
+  },
+  {
+    "id": "xun_academy",
+    "parent": "xun_city",
+    "icon": "minecraft:book",
+    "related": [
+      "xinyu_field",
+      "qiyue_apprentice"
+    ]
+  },
+  {
+    "id": "xun_riverwheel",
+    "parent": "xun_city",
+    "icon": "minecraft:copper_ingot",
+    "related": [
+      "xun_academy"
+    ]
+  },
+  {
+    "id": "xun_observatory",
+    "parent": "xun_city",
+    "icon": "minecraft:spyglass",
+    "related": [
+      "site_lab",
+      "xinyu_field"
+    ]
+  },
+  {
+    "id": "xun_gardens",
+    "parent": "xun_city",
+    "icon": "minecraft:stone_hoe",
+    "related": [
+      "hengguang_traveler"
+    ]
+  },
+  {
+    "id": "xun_hunt",
+    "parent": "xun_city",
+    "icon": "miststar:qiyue_longbow",
+    "related": [
+      "qiyue_sentinel",
+      "qiyue_longbow"
+    ]
+  },
+  {
+    "id": "site_berth",
+    "parent": "field_settlements",
+    "icon": "miststar:sea_planks",
+    "related": [
+      "xihai_mechanic",
+      "xihai_convoy",
+      "ocean"
+    ]
+  },
+  {
+    "id": "site_watch",
+    "parent": "field_settlements",
+    "icon": "miststar:white_tower_coral",
+    "related": [
+      "white_tower_coral",
+      "xihai_wanderer"
+    ]
+  },
+  {
+    "id": "site_memorial",
+    "parent": "field_settlements",
+    "icon": "minecraft:polished_andesite",
+    "related": [
+      "xihai_attendant",
+      "ancestral_memorial"
+    ]
+  },
+  {
+    "id": "site_altar",
+    "parent": "field_settlements",
+    "icon": "miststar:stripe_carved_lamp",
+    "related": [
+      "qiyue_priest",
+      "ancestral_altar"
+    ]
+  },
+  {
+    "id": "site_camp",
+    "parent": "field_settlements",
+    "icon": "minecraft:campfire",
+    "related": [
+      "qiyue_forager",
+      "qiyue_scout",
+      "meadow"
+    ]
+  },
+  {
+    "id": "site_outpost",
+    "parent": "field_settlements",
+    "icon": "minecraft:bone_block",
+    "related": [
+      "qiyue_sentinel",
+      "snow_grove"
+    ]
+  },
+  {
+    "id": "site_loft",
+    "parent": "field_settlements",
+    "icon": "miststar:thunderwood_inverted_chime",
+    "related": [
+      "xinyu_resident",
+      "xiankong_mountain"
+    ]
+  },
+  {
+    "id": "site_dock",
+    "parent": "field_settlements",
+    "icon": "miststar:sea_salt_tree_sign",
+    "related": [
+      "xinyu_voyager",
+      "coast"
+    ]
+  },
+  {
+    "id": "site_tea",
+    "parent": "field_settlements",
+    "icon": "minecraft:pink_wool",
+    "related": [
+      "xinyu_host",
+      "furball"
+    ]
+  },
+  {
+    "id": "site_lab",
+    "parent": "field_settlements",
+    "icon": "minecraft:glass_bottle",
+    "related": [
+      "xinyu_field",
+      "qiyue_apprentice",
+      "xun_observatory"
+    ]
+  },
+  {
+    "id": "site_clinic",
+    "parent": "field_settlements",
+    "icon": "miststar:dish_bloom_stone_basin",
+    "related": [
+      "hengguang_physician",
+      "hengguang_child",
+      "rainforest"
+    ]
+  },
+  {
+    "id": "site_ferry",
+    "parent": "field_settlements",
+    "icon": "miststar:boat_lotus_pad",
+    "related": [
+      "hengguang_guide",
+      "boat_lotus",
+      "river"
+    ]
+  },
+  {
+    "id": "site_dye",
+    "parent": "field_settlements",
+    "icon": "minecraft:cauldron",
+    "related": [
+      "hengguang_traveler",
+      "indigo_mat_soil",
+      "wetland"
+    ]
+  },
+  {
+    "id": "landmark_lodge",
+    "parent": "field_landmarks",
+    "icon": "miststar:thawgrove_tree_door",
+    "related": [
+      "snow_grove",
+      "qiyue_sentinel"
+    ]
+  },
+  {
+    "id": "landmark_dome",
+    "parent": "field_landmarks",
+    "icon": "minecraft:tuff_bricks",
+    "related": [
+      "core_wasteland"
+    ]
+  },
+  {
+    "id": "landmark_archive",
+    "parent": "field_landmarks",
+    "icon": "minecraft:cut_sandstone",
+    "related": [
+      "qiumo_desert",
+      "sacred_stacks"
+    ]
+  },
+  {
+    "id": "landmark_tide",
+    "parent": "field_landmarks",
+    "icon": "miststar:silver_sac",
+    "related": [
+      "xihai_wanderer",
+      "sacred_fold",
+      "ocean"
+    ]
+  },
+  {
+    "id": "landmark_shelter",
+    "parent": "field_landmarks",
+    "icon": "minecraft:cobblestone",
+    "related": [
+      "tianhuang_barrens"
+    ]
+  },
+  {
+    "id": "landmark_jade",
+    "parent": "field_landmarks",
+    "icon": "minecraft:packed_ice",
+    "related": [
+      "tianzhu_mountain",
+      "dish_bloom"
+    ]
+  },
+  {
+    "id": "landmark_highland",
+    "parent": "field_landmarks",
+    "icon": "minecraft:andesite",
+    "related": [
+      "xiankong_mountain",
+      "xinyu_resident"
+    ]
+  },
+  {
+    "id": "landmark_stream",
+    "parent": "field_landmarks",
+    "icon": "miststar:dish_bloom_stone_basin",
+    "related": [
+      "woods",
+      "dish_bloom"
+    ]
+  },
+  {
+    "id": "landmark_votive",
+    "parent": "field_landmarks",
+    "icon": "minecraft:paper",
+    "related": [
+      "woods",
+      "ancestral_wishes"
+    ]
+  },
+  {
+    "id": "landmark_walk",
+    "parent": "field_landmarks",
+    "icon": "minecraft:cracked_stone_bricks",
+    "related": [
+      "tianming_valley"
+    ]
+  }
+]

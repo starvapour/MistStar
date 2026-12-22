@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_thread_host_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_thread_host_slab",
+    "count": 6
+  },
+  "category": "building",
+  "group": "wooden_slab"
+}

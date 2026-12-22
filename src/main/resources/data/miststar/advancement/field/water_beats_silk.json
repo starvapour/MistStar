@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:silk_spider_silk_sample"
+    },
+    "title": {
+      "translate": "advancement.miststar.water_beats_silk"
+    },
+    "description": {
+      "translate": "advancement.miststar.water_beats_silk.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

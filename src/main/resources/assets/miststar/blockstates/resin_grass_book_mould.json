@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "miststar:block/resin_grass_book_mould",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "miststar:block/resin_grass_book_mould",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "miststar:block/resin_grass_book_mould",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "miststar:block/resin_grass_book_mould",
+      "y": 270
+    }
+  }
+}

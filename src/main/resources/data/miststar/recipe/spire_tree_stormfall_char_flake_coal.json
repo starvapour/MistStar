@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    }
+  ],
+  "result": {
+    "id": "minecraft:charcoal",
+    "count": 1
+  }
+}

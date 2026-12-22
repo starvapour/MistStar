@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:longbody_twistworm_tissue_sample"
+    },
+    "title": {
+      "translate": "advancement.miststar.stalemate"
+    },
+    "description": {
+      "translate": "advancement.miststar.stalemate.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

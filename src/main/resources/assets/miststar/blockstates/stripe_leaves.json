@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "tier=0": {
+      "model": "miststar:block/stripe_leaves"
+    },
+    "tier=1": {
+      "model": "miststar:block/stripe_leaves_1"
+    },
+    "tier=2": {
+      "model": "miststar:block/stripe_leaves_2"
+    }
+  }
+}

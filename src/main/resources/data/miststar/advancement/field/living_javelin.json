@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:prismcoat_beast_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.living_javelin"
+    },
+    "description": {
+      "translate": "advancement.miststar.living_javelin.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

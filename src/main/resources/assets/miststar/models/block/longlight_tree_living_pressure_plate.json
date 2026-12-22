@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_up",
+  "textures": {
+    "texture": "miststar:block/longlight_tree_living_planks"
+  }
+}

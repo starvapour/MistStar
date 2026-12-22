@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:sevenstripe_fish"
+    }
+  ],
+  "result": {
+    "id": "miststar:sevenstripe_slice",
+    "count": 2
+  }
+}

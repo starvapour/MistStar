@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:thunderwood_tree_living_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:thunderwood_tree_living_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

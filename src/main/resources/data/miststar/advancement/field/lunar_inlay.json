@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:moonprayer_ancestor_panel"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:moonprayer_ancestor_panel"
+    },
+    "title": {
+      "translate": "advancement.miststar.lunar_inlay"
+    },
+    "description": {
+      "translate": "advancement.miststar.lunar_inlay.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

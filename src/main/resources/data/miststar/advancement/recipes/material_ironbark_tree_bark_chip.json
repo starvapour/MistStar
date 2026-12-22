@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ironbark_tree_bark_chip"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ironbark_sword",
+      "miststar:ironbark_pickaxe",
+      "miststar:ironbark_axe",
+      "miststar:ironbark_shovel",
+      "miststar:ironbark_hoe"
+    ]
+  }
+}

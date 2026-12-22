@@ -1,0 +1,191 @@
+{
+  "parent": "miststar:block/tianming/red_0",
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.03125
+      },
+      "model": "miststar:block/tianming/red_1"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.0625
+      },
+      "model": "miststar:block/tianming/red_2"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.09375
+      },
+      "model": "miststar:block/tianming/red_3"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.125
+      },
+      "model": "miststar:block/tianming/red_4"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.15625
+      },
+      "model": "miststar:block/tianming/red_5"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.1875
+      },
+      "model": "miststar:block/tianming/red_6"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.21875
+      },
+      "model": "miststar:block/tianming/red_7"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.25
+      },
+      "model": "miststar:block/tianming/red_8"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.28125
+      },
+      "model": "miststar:block/tianming/red_9"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.3125
+      },
+      "model": "miststar:block/tianming/red_10"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.34375
+      },
+      "model": "miststar:block/tianming/red_11"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.375
+      },
+      "model": "miststar:block/tianming/red_12"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.40625
+      },
+      "model": "miststar:block/tianming/red_13"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.4375
+      },
+      "model": "miststar:block/tianming/red_14"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.46875
+      },
+      "model": "miststar:block/tianming/red_15"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.5
+      },
+      "model": "miststar:block/tianming/red_16"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.53125
+      },
+      "model": "miststar:block/tianming/red_17"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.5625
+      },
+      "model": "miststar:block/tianming/red_18"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.59375
+      },
+      "model": "miststar:block/tianming/red_19"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.625
+      },
+      "model": "miststar:block/tianming/red_20"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.65625
+      },
+      "model": "miststar:block/tianming/red_21"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.6875
+      },
+      "model": "miststar:block/tianming/red_22"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.71875
+      },
+      "model": "miststar:block/tianming/red_23"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.75
+      },
+      "model": "miststar:block/tianming/red_24"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.78125
+      },
+      "model": "miststar:block/tianming/red_25"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.8125
+      },
+      "model": "miststar:block/tianming/red_26"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.84375
+      },
+      "model": "miststar:block/tianming/red_27"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.875
+      },
+      "model": "miststar:block/tianming/red_28"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.90625
+      },
+      "model": "miststar:block/tianming/red_29"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.9375
+      },
+      "model": "miststar:block/tianming/red_30"
+    },
+    {
+      "predicate": {
+        "miststar:prism_cut": 0.96875
+      },
+      "model": "miststar:block/tianming/red_31"
+    }
+  ]
+}

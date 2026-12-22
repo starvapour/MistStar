@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:ghostface_tree_living_log",
+              "miststar:ghostface_tree_living_wood",
+              "miststar:ghostface_tree_living_stripped_log",
+              "miststar:ghostface_tree_living_stripped_wood",
+              "miststar:ghostface_tree_living_planks",
+              "miststar:ghostface_tree_living_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ghostface_tree_living_stairs",
+      "miststar:ghostface_tree_living_slab",
+      "miststar:ghostface_tree_living_fence",
+      "miststar:ghostface_tree_living_fence_gate",
+      "miststar:ghostface_tree_living_button",
+      "miststar:ghostface_tree_living_pressure_plate",
+      "miststar:ghostface_tree_living_door",
+      "miststar:ghostface_tree_living_trapdoor",
+      "miststar:ghostface_tree_living_sign",
+      "miststar:ghostface_tree_living_hanging_sign",
+      "miststar:ghostface_tree_living_boat",
+      "miststar:ghostface_tree_living_chest_boat",
+      "miststar:ghostface_tree_living_wood",
+      "miststar:ghostface_tree_living_stripped_wood",
+      "miststar:ghostface_tree_living_planks"
+    ]
+  }
+}

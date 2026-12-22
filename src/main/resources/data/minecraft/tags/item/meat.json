@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:sunback",
+    "miststar:cooked_sunback",
+    "miststar:leafback",
+    "miststar:cooked_leafback",
+    "miststar:stonehide",
+    "miststar:cooked_stonehide",
+    "miststar:bellhart",
+    "miststar:cooked_bellhart",
+    "miststar:white_auk",
+    "miststar:cooked_white_auk",
+    "miststar:cooked_furball",
+    "miststar:cavern_mantis_crab_meat",
+    "miststar:cooked_cavern_mantis_crab",
+    "miststar:hong_turtle_meat",
+    "miststar:cooked_hong_turtle",
+    "miststar:furball_meat",
+    "miststar:forest_mouse_meat",
+    "miststar:cooked_forest_mouse",
+    "miststar:fruit_mimic_bug_meat",
+    "miststar:cooked_fruit_mimic_bug",
+    "miststar:polar_gull_meat",
+    "miststar:cooked_polar_gull",
+    "miststar:sea_crow_raw_meat",
+    "miststar:cooked_sea_crow"
+  ]
+}

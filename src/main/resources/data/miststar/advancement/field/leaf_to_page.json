@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:line_leaf_ink_bottle"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true,
+    "title": {
+      "translate": "advancement.miststar.leaf_to_page"
+    },
+    "description": {
+      "translate": "advancement.miststar.leaf_to_page.desc"
+    }
+  }
+}

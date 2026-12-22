@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ocean_star_gesture_sheet"
+    },
+    "title": {
+      "translate": "advancement.miststar.silent_answer"
+    },
+    "description": {
+      "translate": "advancement.miststar.silent_answer.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:glass_thread_vine_filament"
+    },
+    "title": {
+      "translate": "advancement.miststar.graft_trunk"
+    },
+    "description": {
+      "translate": "advancement.miststar.graft_trunk.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

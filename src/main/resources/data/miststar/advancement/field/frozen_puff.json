@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:snowfield_furball_tuft"
+    },
+    "title": {
+      "translate": "advancement.miststar.frozen_puff"
+    },
+    "description": {
+      "translate": "advancement.miststar.frozen_puff.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

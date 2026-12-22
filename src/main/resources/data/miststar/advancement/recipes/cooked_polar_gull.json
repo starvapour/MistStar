@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:polar_gull_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_polar_gull",
+      "miststar:cooked_polar_gull_from_smoking",
+      "miststar:cooked_polar_gull_from_campfire_cooking"
+    ]
+  }
+}

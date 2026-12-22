@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "miststar:block/sea_salt_tree_slab"
+    },
+    "type=top": {
+      "model": "miststar:block/sea_salt_tree_slab_top"
+    },
+    "type=double": {
+      "model": "miststar:block/sea_salt_tree_planks"
+    }
+  }
+}

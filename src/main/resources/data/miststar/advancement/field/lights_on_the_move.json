@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:shimmer_mote_colony_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.lights_on_the_move"
+    },
+    "description": {
+      "translate": "advancement.miststar.lights_on_the_move.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

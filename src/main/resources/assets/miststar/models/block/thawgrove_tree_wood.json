@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/thawgrove_tree_bark",
+    "end": "miststar:block/thawgrove_tree_bark"
+  }
+}

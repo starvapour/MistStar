@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:volt_runner_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.miststar.ride"
+    },
+    "description": {
+      "translate": "advancement.miststar.ride.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

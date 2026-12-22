@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:hengguang_silk_tether"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.living_hair_guide"
+    },
+    "description": {
+      "translate": "advancement.miststar.living_hair_guide.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

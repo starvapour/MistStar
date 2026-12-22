@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:inverted_root_tree_stripped_log"
+    }
+  },
+  "result": {
+    "id": "miststar:inverted_root_tree_stripped_wood",
+    "count": 3
+  },
+  "category": "building",
+  "group": "bark"
+}

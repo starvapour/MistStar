@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WFW",
+    "DCD",
+    "VPV"
+  ],
+  "key": {
+    "P": {
+      "item": "miststar:canopy_pulse_wings"
+    },
+    "C": {
+      "item": "miststar:flowing_crystal_reclaimed_shell"
+    },
+    "F": {
+      "item": "miststar:flowing_crystal_reclaimed_shell"
+    },
+    "W": [
+      {
+        "item": "miststar:stellar_migrant_feather"
+      },
+      {
+        "item": "miststar:hakun_sky_drifter_observation"
+      },
+      {
+        "item": "miststar:jixing_glider_observation"
+      }
+    ],
+    "D": [
+      {
+        "item": "miststar:celestial_demon_observation"
+      },
+      {
+        "item": "miststar:quartz_edge_butterfly_observation"
+      }
+    ],
+    "V": [
+      {
+        "item": "miststar:silver_crystal_vortex_observation"
+      },
+      {
+        "item": "miststar:mercury_wing_butterfly_observation"
+      },
+      {
+        "item": "miststar:quasar_gel_folk_observation"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:canopy_star_wings",
+    "count": 1
+  }
+}

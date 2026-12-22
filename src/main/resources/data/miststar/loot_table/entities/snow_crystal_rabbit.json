@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:snow_crystal_rabbit_snow_mucus"
+        }
+      ]
+    }
+  ]
+}

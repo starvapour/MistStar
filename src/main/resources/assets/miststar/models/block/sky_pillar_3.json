@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "miststar:block/sky_pillar_cap",
+    "down": "minecraft:block/obsidian",
+    "north": "miststar:block/sky_pillar_north_3",
+    "south": "miststar:block/sky_pillar_south_3",
+    "east": "miststar:block/sky_pillar_east_3",
+    "west": "miststar:block/sky_pillar_east_3",
+    "particle": "miststar:block/sky_pillar_east_3"
+  }
+}

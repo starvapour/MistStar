@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:irrigator_drake_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_irrigator_drake",
+      "miststar:cooked_irrigator_drake_from_smoking",
+      "miststar:cooked_irrigator_drake_from_campfire_cooking"
+    ]
+  }
+}

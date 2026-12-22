@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:leaf_bale"
+    }
+  ],
+  "result": {
+    "id": "miststar:leaf_meal",
+    "count": 9
+  }
+}

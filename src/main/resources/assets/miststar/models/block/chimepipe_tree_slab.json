@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "side": "miststar:block/chimepipe_tree_planks",
+    "top": "miststar:block/chimepipe_tree_planks",
+    "bottom": "miststar:block/chimepipe_tree_planks"
+  }
+}

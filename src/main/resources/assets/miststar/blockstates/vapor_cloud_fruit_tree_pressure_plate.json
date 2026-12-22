@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "miststar:block/vapor_cloud_fruit_tree_pressure_plate"
+    },
+    "powered=true": {
+      "model": "miststar:block/vapor_cloud_fruit_tree_pressure_plate_down"
+    }
+  }
+}

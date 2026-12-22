@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:skeletal_hand_insect_adhesion_trace"
+    },
+    "title": {
+      "translate": "advancement.miststar.loosen_the_grip"
+    },
+    "description": {
+      "translate": "advancement.miststar.loosen_the_grip.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

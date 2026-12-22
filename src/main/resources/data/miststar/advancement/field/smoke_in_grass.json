@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:mistjaw_drake_claw"
+    },
+    "title": {
+      "translate": "advancement.miststar.smoke_in_grass"
+    },
+    "description": {
+      "translate": "advancement.miststar.smoke_in_grass.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

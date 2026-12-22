@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_thread_host_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_thread_host_door",
+    "count": 3
+  },
+  "category": "redstone",
+  "group": "wooden_door"
+}

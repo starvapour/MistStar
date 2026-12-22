@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:giant_sphere_alga"
+    },
+    "title": {
+      "translate": "advancement.miststar.skip_sphere"
+    },
+    "description": {
+      "translate": "advancement.miststar.skip_sphere.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

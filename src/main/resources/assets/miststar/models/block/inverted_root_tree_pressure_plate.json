@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_up",
+  "textures": {
+    "texture": "miststar:block/inverted_root_tree_planks"
+  }
+}

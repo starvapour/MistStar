@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:white_tower_coral_fragment"
+    },
+    {
+      "item": "miststar:white_tower_coral_fragment"
+    },
+    {
+      "tag": "miststar:resins"
+    },
+    {
+      "item": "minecraft:lapis_lazuli"
+    }
+  ],
+  "result": {
+    "id": "minecraft:prismarine_shard",
+    "count": 4
+  }
+}

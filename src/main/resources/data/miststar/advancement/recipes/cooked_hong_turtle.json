@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:hong_turtle_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_hong_turtle",
+      "miststar:cooked_hong_turtle_from_smoking",
+      "miststar:cooked_hong_turtle_from_campfire_cooking"
+    ]
+  }
+}

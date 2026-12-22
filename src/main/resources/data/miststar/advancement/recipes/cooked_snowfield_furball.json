@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:snowfield_furball_meat"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_snowfield_furball",
+      "miststar:cooked_snowfield_furball_from_smoking",
+      "miststar:cooked_snowfield_furball_from_campfire_cooking"
+    ]
+  }
+}

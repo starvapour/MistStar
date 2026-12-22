@@ -1,0 +1,15 @@
+{
+  "type": "miststar:mixed_hide_armor",
+  "pattern": [
+    "L L",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "tag": "c:leathers"
+    }
+  },
+  "result": {
+    "id": "minecraft:leather_boots"
+  }
+}

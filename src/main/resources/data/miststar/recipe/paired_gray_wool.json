@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:paired_arm_primate_gray_hair"
+    },
+    {
+      "item": "miststar:paired_arm_primate_gray_hair"
+    },
+    {
+      "item": "miststar:paired_arm_primate_gray_hair"
+    },
+    {
+      "item": "miststar:paired_arm_primate_gray_hair"
+    }
+  ],
+  "result": {
+    "id": "minecraft:gray_wool",
+    "count": 1
+  }
+}

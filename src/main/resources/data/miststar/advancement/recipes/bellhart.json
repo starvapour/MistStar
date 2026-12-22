@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:bellhart"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_bellhart",
+      "miststar:cooked_bellhart_from_smoking",
+      "miststar:cooked_bellhart_from_campfire_cooking"
+    ]
+  }
+}

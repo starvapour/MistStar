@@ -1,0 +1,17 @@
+{
+  "category": "redstone",
+  "result": {
+    "id": "miststar:flowing_crystal_trapdoor",
+    "count": 2
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "miststar:flowing_crystal_reclaimed_shell"
+    }
+  }
+}

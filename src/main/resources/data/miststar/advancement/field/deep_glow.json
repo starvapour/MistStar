@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:luminous_colony_powder"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:luminous_colony_powder"
+    },
+    "title": {
+      "translate": "advancement.miststar.deep_glow"
+    },
+    "description": {
+      "translate": "advancement.miststar.deep_glow.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "boards": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:thunderwood_tree_living_planks"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:thunderwood_wrapped_ration"
+    ]
+  }
+}

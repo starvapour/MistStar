@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sea_salt_tree_crystals"
+    },
+    "title": {
+      "translate": "advancement.miststar.salt_bark"
+    },
+    "description": {
+      "translate": "advancement.miststar.salt_bark.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

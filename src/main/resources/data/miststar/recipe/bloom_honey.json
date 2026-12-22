@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "id": "minecraft:honey_bottle",
+    "count": 1
+  }
+}

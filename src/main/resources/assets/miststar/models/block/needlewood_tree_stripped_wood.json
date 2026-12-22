@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/needlewood_tree_stripped_log",
+    "end": "miststar:block/needlewood_tree_stripped_log"
+  }
+}

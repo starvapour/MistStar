@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:spire_tree_log",
+              "miststar:spire_tree_wood",
+              "miststar:spire_tree_stripped_log",
+              "miststar:spire_tree_stripped_wood",
+              "miststar:spire_tree_stormfall_log",
+              "miststar:spire_tree_planks",
+              "miststar:spire_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:spire_tree_stairs",
+      "miststar:spire_tree_slab",
+      "miststar:spire_tree_fence",
+      "miststar:spire_tree_fence_gate",
+      "miststar:spire_tree_button",
+      "miststar:spire_tree_pressure_plate",
+      "miststar:spire_tree_door",
+      "miststar:spire_tree_trapdoor",
+      "miststar:spire_tree_sign",
+      "miststar:spire_tree_hanging_sign",
+      "miststar:spire_tree_boat",
+      "miststar:spire_tree_chest_boat",
+      "miststar:spire_tree_wood",
+      "miststar:spire_tree_stripped_wood",
+      "miststar:spire_tree_planks"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:endseer_chimes"
+    },
+    "title": {
+      "translate": "advancement.miststar.answer_the_chimes"
+    },
+    "description": {
+      "translate": "advancement.miststar.answer_the_chimes.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

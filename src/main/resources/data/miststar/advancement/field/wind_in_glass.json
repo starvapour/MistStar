@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dune_hookvine"
+    },
+    "title": {
+      "translate": "advancement.miststar.wind_in_glass"
+    },
+    "description": {
+      "translate": "advancement.miststar.wind_in_glass.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

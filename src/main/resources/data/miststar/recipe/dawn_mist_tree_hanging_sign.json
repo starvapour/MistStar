@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "c c",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:dawn_mist_tree_stripped_log"
+    },
+    "c": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "id": "miststar:dawn_mist_tree_hanging_sign",
+    "count": 6
+  },
+  "category": "misc",
+  "group": "hanging_sign"
+}

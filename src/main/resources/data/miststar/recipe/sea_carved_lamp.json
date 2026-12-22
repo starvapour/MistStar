@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L",
+    "T"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:sea_stripped_log"
+    },
+    "T": {
+      "tag": "miststar:lamp_cores"
+    }
+  },
+  "result": {
+    "id": "miststar:sea_carved_lamp",
+    "count": 1
+  }
+}

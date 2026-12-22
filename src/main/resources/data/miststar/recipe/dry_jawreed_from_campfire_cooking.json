@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "miststar:jawreed"
+  },
+  "result": {
+    "id": "miststar:dried_jawreed"
+  }
+}

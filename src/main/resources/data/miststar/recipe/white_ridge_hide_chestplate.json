@@ -1,0 +1,18 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:white_ridge_hide_chestplate",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "LLL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:white_ridge_leather"
+    }
+  }
+}

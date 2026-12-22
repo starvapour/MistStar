@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:firegod_tree_log",
+              "miststar:firegod_tree_wood",
+              "miststar:firegod_tree_stripped_log",
+              "miststar:firegod_tree_stripped_wood",
+              "miststar:firegod_tree_planks",
+              "miststar:firegod_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:firegod_tree_stairs",
+      "miststar:firegod_tree_slab",
+      "miststar:firegod_tree_fence",
+      "miststar:firegod_tree_fence_gate",
+      "miststar:firegod_tree_button",
+      "miststar:firegod_tree_pressure_plate",
+      "miststar:firegod_tree_door",
+      "miststar:firegod_tree_trapdoor",
+      "miststar:firegod_tree_sign",
+      "miststar:firegod_tree_hanging_sign",
+      "miststar:firegod_tree_boat",
+      "miststar:firegod_tree_chest_boat",
+      "miststar:firegod_tree_wood",
+      "miststar:firegod_tree_stripped_wood",
+      "miststar:firegod_tree_planks"
+    ]
+  }
+}

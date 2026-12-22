@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:cracklefruit_bearing_tree_log",
+              "miststar:cracklefruit_bearing_tree_wood",
+              "miststar:cracklefruit_bearing_tree_stripped_log",
+              "miststar:cracklefruit_bearing_tree_stripped_wood",
+              "miststar:cracklefruit_bearing_tree_planks",
+              "miststar:cracklefruit_bearing_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cracklefruit_bearing_tree_stairs",
+      "miststar:cracklefruit_bearing_tree_slab",
+      "miststar:cracklefruit_bearing_tree_fence",
+      "miststar:cracklefruit_bearing_tree_fence_gate",
+      "miststar:cracklefruit_bearing_tree_button",
+      "miststar:cracklefruit_bearing_tree_pressure_plate",
+      "miststar:cracklefruit_bearing_tree_door",
+      "miststar:cracklefruit_bearing_tree_trapdoor",
+      "miststar:cracklefruit_bearing_tree_sign",
+      "miststar:cracklefruit_bearing_tree_hanging_sign",
+      "miststar:cracklefruit_bearing_tree_boat",
+      "miststar:cracklefruit_bearing_tree_chest_boat",
+      "miststar:cracklefruit_bearing_tree_wood",
+      "miststar:cracklefruit_bearing_tree_stripped_wood",
+      "miststar:cracklefruit_bearing_tree_planks"
+    ]
+  }
+}

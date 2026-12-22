@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "miststar:process_luminous_colony"
+    }
+  ],
+  "result": {
+    "id": "minecraft:glowstone_dust",
+    "count": 1
+  }
+}

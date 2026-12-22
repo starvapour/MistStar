@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:paired_arm_primate_gray_hair"
+    },
+    "title": {
+      "translate": "advancement.miststar.hand_over_hand"
+    },
+    "description": {
+      "translate": "advancement.miststar.hand_over_hand.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

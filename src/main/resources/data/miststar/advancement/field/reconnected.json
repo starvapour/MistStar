@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:stormlink_vine_segment_sample"
+    },
+    "title": {
+      "translate": "advancement.miststar.reconnected"
+    },
+    "description": {
+      "translate": "advancement.miststar.reconnected.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/land"
+}

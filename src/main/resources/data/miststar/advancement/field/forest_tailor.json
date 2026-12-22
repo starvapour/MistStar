@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:needlewood_tree_needle"
+    },
+    "title": {
+      "translate": "advancement.miststar.forest_tailor"
+    },
+    "description": {
+      "translate": "advancement.miststar.forest_tailor.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

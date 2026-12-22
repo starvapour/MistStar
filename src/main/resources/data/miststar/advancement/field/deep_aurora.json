@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:aurora_fish_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.deep_aurora"
+    },
+    "description": {
+      "translate": "advancement.miststar.deep_aurora.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

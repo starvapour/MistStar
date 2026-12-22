@@ -1,0 +1,11 @@
+{
+  "type": "miststar:crystal_dye",
+  "category": "misc",
+  "ingredient": {
+    "item": "miststar:tianming_crystal_azure_shard"
+  },
+  "result": {
+    "id": "minecraft:blue_dye",
+    "count": 2
+  }
+}

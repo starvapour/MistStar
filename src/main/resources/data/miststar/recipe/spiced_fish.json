@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "miststar:cracklefruit_spice"
+    },
+    {
+      "item": "miststar:cooked_flamefish"
+    }
+  ],
+  "result": {
+    "id": "minecraft:suspicious_stew",
+    "components": {
+      "minecraft:suspicious_stew_effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "duration": 80
+        }
+      ]
+    }
+  }
+}

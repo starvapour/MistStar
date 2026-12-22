@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "miststar:block/common_moonprayer_tree_bark",
+    "down": "miststar:block/common_moonprayer_tree_cut",
+    "up": "miststar:block/common_moonprayer_tree_cut",
+    "north": "miststar:block/common_moonprayer_tree_bark",
+    "east": "miststar:block/common_moonprayer_tree_bark",
+    "west": "miststar:block/common_moonprayer_tree_bark",
+    "south": "miststar:block/common_moonprayer_resin_seep"
+  }
+}

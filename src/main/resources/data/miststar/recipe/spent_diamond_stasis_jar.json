@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:spent_diamond_stasis_jar"
+    },
+    {
+      "tag": "miststar:stasis_seals"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "result": {
+    "id": "miststar:diamond_stasis_jar",
+    "count": 1
+  }
+}

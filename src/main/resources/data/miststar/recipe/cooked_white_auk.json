@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "miststar:white_auk"
+  },
+  "result": {
+    "id": "miststar:cooked_white_auk"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "miststar:block/starphantom_tree_leaves"
+    },
+    "lit=true": {
+      "model": "miststar:block/starphantom_tree_leaves_night"
+    }
+  }
+}

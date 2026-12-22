@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/stripe_log",
+    "end": "miststar:block/stripe_log"
+  }
+}

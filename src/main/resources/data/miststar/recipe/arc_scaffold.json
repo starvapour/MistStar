@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XSX",
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "tag": "miststar:scaffold_poles"
+    },
+    "S": {
+      "tag": "miststar:bindings"
+    }
+  },
+  "result": {
+    "id": "minecraft:scaffolding",
+    "count": 6
+  }
+}

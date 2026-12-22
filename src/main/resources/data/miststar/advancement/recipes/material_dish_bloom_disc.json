@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:dish_bloom_disc"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:gilded_light",
+      "miststar:disc_ink",
+      "miststar:disc_dust",
+      "miststar:petal_frame",
+      "miststar:petal_post",
+      "miststar:petal_torch",
+      "miststar:smelt_dye_cyan"
+    ]
+  }
+}

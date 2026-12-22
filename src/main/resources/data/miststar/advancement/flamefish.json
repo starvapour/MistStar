@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "fish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:flamefish"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_flamefish",
+      "miststar:cooked_flamefish_from_smoking",
+      "miststar:cooked_flamefish_from_campfire_cooking"
+    ]
+  }
+}

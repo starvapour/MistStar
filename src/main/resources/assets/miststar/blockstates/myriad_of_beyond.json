@@ -1,0 +1,786 @@
+{
+  "variants": {
+    "bearing=0,facing=up": {
+      "model": "miststar:block/compass_display_1"
+    },
+    "bearing=16,facing=north": {
+      "model": "miststar:block/compass_display_1",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=16,facing=east": {
+      "model": "miststar:block/compass_display_1",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=16,facing=south": {
+      "model": "miststar:block/compass_display_1",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=16,facing=west": {
+      "model": "miststar:block/compass_display_1",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=1,facing=up": {
+      "model": "miststar:block/compass_display_2"
+    },
+    "bearing=17,facing=north": {
+      "model": "miststar:block/compass_display_2",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=17,facing=east": {
+      "model": "miststar:block/compass_display_2",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=17,facing=south": {
+      "model": "miststar:block/compass_display_2",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=17,facing=west": {
+      "model": "miststar:block/compass_display_2",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=2,facing=up": {
+      "model": "miststar:block/compass_display_3"
+    },
+    "bearing=18,facing=north": {
+      "model": "miststar:block/compass_display_3",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=18,facing=east": {
+      "model": "miststar:block/compass_display_3",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=18,facing=south": {
+      "model": "miststar:block/compass_display_3",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=18,facing=west": {
+      "model": "miststar:block/compass_display_3",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=3,facing=up": {
+      "model": "miststar:block/compass_display_4"
+    },
+    "bearing=19,facing=north": {
+      "model": "miststar:block/compass_display_4",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=19,facing=east": {
+      "model": "miststar:block/compass_display_4",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=19,facing=south": {
+      "model": "miststar:block/compass_display_4",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=19,facing=west": {
+      "model": "miststar:block/compass_display_4",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=4,facing=up": {
+      "model": "miststar:block/compass_display_5"
+    },
+    "bearing=20,facing=north": {
+      "model": "miststar:block/compass_display_5",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=20,facing=east": {
+      "model": "miststar:block/compass_display_5",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=20,facing=south": {
+      "model": "miststar:block/compass_display_5",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=20,facing=west": {
+      "model": "miststar:block/compass_display_5",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=5,facing=up": {
+      "model": "miststar:block/compass_display_6"
+    },
+    "bearing=21,facing=north": {
+      "model": "miststar:block/compass_display_6",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=21,facing=east": {
+      "model": "miststar:block/compass_display_6",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=21,facing=south": {
+      "model": "miststar:block/compass_display_6",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=21,facing=west": {
+      "model": "miststar:block/compass_display_6",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=6,facing=up": {
+      "model": "miststar:block/compass_display_7"
+    },
+    "bearing=22,facing=north": {
+      "model": "miststar:block/compass_display_7",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=22,facing=east": {
+      "model": "miststar:block/compass_display_7",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=22,facing=south": {
+      "model": "miststar:block/compass_display_7",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=22,facing=west": {
+      "model": "miststar:block/compass_display_7",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=7,facing=up": {
+      "model": "miststar:block/compass_display_8"
+    },
+    "bearing=23,facing=north": {
+      "model": "miststar:block/compass_display_8",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=23,facing=east": {
+      "model": "miststar:block/compass_display_8",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=23,facing=south": {
+      "model": "miststar:block/compass_display_8",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=23,facing=west": {
+      "model": "miststar:block/compass_display_8",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=8,facing=up": {
+      "model": "miststar:block/compass_display_9"
+    },
+    "bearing=24,facing=north": {
+      "model": "miststar:block/compass_display_9",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=24,facing=east": {
+      "model": "miststar:block/compass_display_9",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=24,facing=south": {
+      "model": "miststar:block/compass_display_9",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=24,facing=west": {
+      "model": "miststar:block/compass_display_9",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=9,facing=up": {
+      "model": "miststar:block/compass_display_10"
+    },
+    "bearing=25,facing=north": {
+      "model": "miststar:block/compass_display_10",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=25,facing=east": {
+      "model": "miststar:block/compass_display_10",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=25,facing=south": {
+      "model": "miststar:block/compass_display_10",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=25,facing=west": {
+      "model": "miststar:block/compass_display_10",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=10,facing=up": {
+      "model": "miststar:block/compass_display_11"
+    },
+    "bearing=26,facing=north": {
+      "model": "miststar:block/compass_display_11",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=26,facing=east": {
+      "model": "miststar:block/compass_display_11",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=26,facing=south": {
+      "model": "miststar:block/compass_display_11",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=26,facing=west": {
+      "model": "miststar:block/compass_display_11",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=11,facing=up": {
+      "model": "miststar:block/compass_display_12"
+    },
+    "bearing=27,facing=north": {
+      "model": "miststar:block/compass_display_12",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=27,facing=east": {
+      "model": "miststar:block/compass_display_12",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=27,facing=south": {
+      "model": "miststar:block/compass_display_12",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=27,facing=west": {
+      "model": "miststar:block/compass_display_12",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=12,facing=up": {
+      "model": "miststar:block/compass_display_13"
+    },
+    "bearing=28,facing=north": {
+      "model": "miststar:block/compass_display_13",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=28,facing=east": {
+      "model": "miststar:block/compass_display_13",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=28,facing=south": {
+      "model": "miststar:block/compass_display_13",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=28,facing=west": {
+      "model": "miststar:block/compass_display_13",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=13,facing=up": {
+      "model": "miststar:block/compass_display_14"
+    },
+    "bearing=29,facing=north": {
+      "model": "miststar:block/compass_display_14",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=29,facing=east": {
+      "model": "miststar:block/compass_display_14",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=29,facing=south": {
+      "model": "miststar:block/compass_display_14",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=29,facing=west": {
+      "model": "miststar:block/compass_display_14",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=14,facing=up": {
+      "model": "miststar:block/compass_display_15"
+    },
+    "bearing=30,facing=north": {
+      "model": "miststar:block/compass_display_15",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=30,facing=east": {
+      "model": "miststar:block/compass_display_15",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=30,facing=south": {
+      "model": "miststar:block/compass_display_15",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=30,facing=west": {
+      "model": "miststar:block/compass_display_15",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=15,facing=up": {
+      "model": "miststar:block/compass_display_16"
+    },
+    "bearing=31,facing=north": {
+      "model": "miststar:block/compass_display_16",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=31,facing=east": {
+      "model": "miststar:block/compass_display_16",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=31,facing=south": {
+      "model": "miststar:block/compass_display_16",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=31,facing=west": {
+      "model": "miststar:block/compass_display_16",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=16,facing=up": {
+      "model": "miststar:block/compass_display_17"
+    },
+    "bearing=0,facing=north": {
+      "model": "miststar:block/compass_display_17",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=0,facing=east": {
+      "model": "miststar:block/compass_display_17",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=0,facing=south": {
+      "model": "miststar:block/compass_display_17",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=0,facing=west": {
+      "model": "miststar:block/compass_display_17",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=17,facing=up": {
+      "model": "miststar:block/compass_display_18"
+    },
+    "bearing=1,facing=north": {
+      "model": "miststar:block/compass_display_18",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=1,facing=east": {
+      "model": "miststar:block/compass_display_18",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=1,facing=south": {
+      "model": "miststar:block/compass_display_18",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=1,facing=west": {
+      "model": "miststar:block/compass_display_18",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=18,facing=up": {
+      "model": "miststar:block/compass_display_19"
+    },
+    "bearing=2,facing=north": {
+      "model": "miststar:block/compass_display_19",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=2,facing=east": {
+      "model": "miststar:block/compass_display_19",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=2,facing=south": {
+      "model": "miststar:block/compass_display_19",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=2,facing=west": {
+      "model": "miststar:block/compass_display_19",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=19,facing=up": {
+      "model": "miststar:block/compass_display_20"
+    },
+    "bearing=3,facing=north": {
+      "model": "miststar:block/compass_display_20",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=3,facing=east": {
+      "model": "miststar:block/compass_display_20",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=3,facing=south": {
+      "model": "miststar:block/compass_display_20",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=3,facing=west": {
+      "model": "miststar:block/compass_display_20",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=20,facing=up": {
+      "model": "miststar:block/compass_display_21"
+    },
+    "bearing=4,facing=north": {
+      "model": "miststar:block/compass_display_21",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=4,facing=east": {
+      "model": "miststar:block/compass_display_21",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=4,facing=south": {
+      "model": "miststar:block/compass_display_21",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=4,facing=west": {
+      "model": "miststar:block/compass_display_21",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=21,facing=up": {
+      "model": "miststar:block/compass_display_22"
+    },
+    "bearing=5,facing=north": {
+      "model": "miststar:block/compass_display_22",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=5,facing=east": {
+      "model": "miststar:block/compass_display_22",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=5,facing=south": {
+      "model": "miststar:block/compass_display_22",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=5,facing=west": {
+      "model": "miststar:block/compass_display_22",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=22,facing=up": {
+      "model": "miststar:block/compass_display_23"
+    },
+    "bearing=6,facing=north": {
+      "model": "miststar:block/compass_display_23",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=6,facing=east": {
+      "model": "miststar:block/compass_display_23",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=6,facing=south": {
+      "model": "miststar:block/compass_display_23",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=6,facing=west": {
+      "model": "miststar:block/compass_display_23",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=23,facing=up": {
+      "model": "miststar:block/compass_display_24"
+    },
+    "bearing=7,facing=north": {
+      "model": "miststar:block/compass_display_24",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=7,facing=east": {
+      "model": "miststar:block/compass_display_24",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=7,facing=south": {
+      "model": "miststar:block/compass_display_24",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=7,facing=west": {
+      "model": "miststar:block/compass_display_24",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=24,facing=up": {
+      "model": "miststar:block/compass_display_25"
+    },
+    "bearing=8,facing=north": {
+      "model": "miststar:block/compass_display_25",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=8,facing=east": {
+      "model": "miststar:block/compass_display_25",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=8,facing=south": {
+      "model": "miststar:block/compass_display_25",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=8,facing=west": {
+      "model": "miststar:block/compass_display_25",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=25,facing=up": {
+      "model": "miststar:block/compass_display_26"
+    },
+    "bearing=9,facing=north": {
+      "model": "miststar:block/compass_display_26",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=9,facing=east": {
+      "model": "miststar:block/compass_display_26",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=9,facing=south": {
+      "model": "miststar:block/compass_display_26",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=9,facing=west": {
+      "model": "miststar:block/compass_display_26",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=26,facing=up": {
+      "model": "miststar:block/compass_display_27"
+    },
+    "bearing=10,facing=north": {
+      "model": "miststar:block/compass_display_27",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=10,facing=east": {
+      "model": "miststar:block/compass_display_27",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=10,facing=south": {
+      "model": "miststar:block/compass_display_27",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=10,facing=west": {
+      "model": "miststar:block/compass_display_27",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=27,facing=up": {
+      "model": "miststar:block/compass_display_28"
+    },
+    "bearing=11,facing=north": {
+      "model": "miststar:block/compass_display_28",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=11,facing=east": {
+      "model": "miststar:block/compass_display_28",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=11,facing=south": {
+      "model": "miststar:block/compass_display_28",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=11,facing=west": {
+      "model": "miststar:block/compass_display_28",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=28,facing=up": {
+      "model": "miststar:block/compass_display_29"
+    },
+    "bearing=12,facing=north": {
+      "model": "miststar:block/compass_display_29",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=12,facing=east": {
+      "model": "miststar:block/compass_display_29",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=12,facing=south": {
+      "model": "miststar:block/compass_display_29",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=12,facing=west": {
+      "model": "miststar:block/compass_display_29",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=29,facing=up": {
+      "model": "miststar:block/compass_display_30"
+    },
+    "bearing=13,facing=north": {
+      "model": "miststar:block/compass_display_30",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=13,facing=east": {
+      "model": "miststar:block/compass_display_30",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=13,facing=south": {
+      "model": "miststar:block/compass_display_30",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=13,facing=west": {
+      "model": "miststar:block/compass_display_30",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=30,facing=up": {
+      "model": "miststar:block/compass_display_31"
+    },
+    "bearing=14,facing=north": {
+      "model": "miststar:block/compass_display_31",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=14,facing=east": {
+      "model": "miststar:block/compass_display_31",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=14,facing=south": {
+      "model": "miststar:block/compass_display_31",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=14,facing=west": {
+      "model": "miststar:block/compass_display_31",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=31,facing=up": {
+      "model": "miststar:block/compass_display_32"
+    },
+    "bearing=15,facing=north": {
+      "model": "miststar:block/compass_display_32",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=15,facing=east": {
+      "model": "miststar:block/compass_display_32",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=15,facing=south": {
+      "model": "miststar:block/compass_display_32",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=15,facing=west": {
+      "model": "miststar:block/compass_display_32",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=32,facing=up": {
+      "model": "miststar:block/compass_display_spin"
+    },
+    "bearing=32,facing=north": {
+      "model": "miststar:block/compass_display_spin",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=32,facing=east": {
+      "model": "miststar:block/compass_display_spin",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=32,facing=south": {
+      "model": "miststar:block/compass_display_spin",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=32,facing=west": {
+      "model": "miststar:block/compass_display_spin",
+      "x": 90,
+      "y": 270
+    },
+    "bearing=33,facing=up": {
+      "model": "miststar:block/compass_display"
+    },
+    "bearing=33,facing=north": {
+      "model": "miststar:block/compass_display",
+      "x": 90,
+      "y": 0
+    },
+    "bearing=33,facing=east": {
+      "model": "miststar:block/compass_display",
+      "x": 90,
+      "y": 90
+    },
+    "bearing=33,facing=south": {
+      "model": "miststar:block/compass_display",
+      "x": 90,
+      "y": 180
+    },
+    "bearing=33,facing=west": {
+      "model": "miststar:block/compass_display",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "miststar:process_light_platform"
+    }
+  ],
+  "result": {
+    "id": "miststar:light_platform_shell_fragment",
+    "count": 1
+  }
+}

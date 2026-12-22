@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "miststar:block/hostwood_host_canopy_pair_door_bottom",
+    "top": "miststar:block/hostwood_host_canopy_pair_door_top"
+  }
+}

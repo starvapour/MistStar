@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {"layer0": "miststar:item/snow_crystal_rabbit_snow_mucus"}
+}

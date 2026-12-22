@@ -1,0 +1,18 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:stonehide_hide_chestplate",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "LLL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:stonehide_molt"
+    }
+  }
+}

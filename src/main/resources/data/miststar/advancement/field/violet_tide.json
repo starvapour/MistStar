@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:spirit_tendril_butterfly_tendril"
+    },
+    "title": {
+      "translate": "advancement.miststar.violet_tide"
+    },
+    "description": {
+      "translate": "advancement.miststar.violet_tide.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

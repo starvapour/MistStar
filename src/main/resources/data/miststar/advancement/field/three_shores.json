@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:volcanic_sulfur_grass_leaf"
+    },
+    "title": {
+      "translate": "advancement.miststar.three_shores"
+    },
+    "description": {
+      "translate": "advancement.miststar.three_shores.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

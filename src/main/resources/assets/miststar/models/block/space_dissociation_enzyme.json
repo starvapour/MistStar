@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "particle": "miststar:block/space_dissociation_enzyme",
+    "flow": "miststar:block/space_dissociation_enzyme_flow"
+  }
+}

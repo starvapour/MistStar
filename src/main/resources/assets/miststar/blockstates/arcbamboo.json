@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "miststar:block/arcbamboo"
+    },
+    "tip=true,ripe=false": {
+      "model": "miststar:block/arcbamboo_tip"
+    },
+    "tip=true,ripe=true": {
+      "model": "miststar:block/arcbamboo_flower"
+    }
+  }
+}

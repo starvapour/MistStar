@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "miststar:past_cocoon"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:past_cocoon_anchor"
+    },
+    "title": {
+      "translate": "advancement.miststar.beyond_orbit"
+    },
+    "description": {
+      "translate": "advancement.miststar.beyond_orbit.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

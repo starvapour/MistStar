@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:xinglan_spawn_egg"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true,
+    "title": {
+      "translate": "advancement.miststar.xinglan_defeated"
+    },
+    "description": {
+      "translate": "advancement.miststar.xinglan_defeated.desc"
+    }
+  }
+}

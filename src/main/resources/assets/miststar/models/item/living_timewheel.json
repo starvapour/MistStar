@@ -1,0 +1,386 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/living_timewheel"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:day_phase": 0.015625
+      },
+      "model": "miststar:item/living_timewheel_1"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.03125
+      },
+      "model": "miststar:item/living_timewheel_2"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.046875
+      },
+      "model": "miststar:item/living_timewheel_3"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.0625
+      },
+      "model": "miststar:item/living_timewheel_4"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.078125
+      },
+      "model": "miststar:item/living_timewheel_5"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.09375
+      },
+      "model": "miststar:item/living_timewheel_6"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.109375
+      },
+      "model": "miststar:item/living_timewheel_7"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.125
+      },
+      "model": "miststar:item/living_timewheel_8"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.140625
+      },
+      "model": "miststar:item/living_timewheel_9"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.15625
+      },
+      "model": "miststar:item/living_timewheel_10"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.171875
+      },
+      "model": "miststar:item/living_timewheel_11"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.1875
+      },
+      "model": "miststar:item/living_timewheel_12"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.203125
+      },
+      "model": "miststar:item/living_timewheel_13"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.21875
+      },
+      "model": "miststar:item/living_timewheel_14"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.234375
+      },
+      "model": "miststar:item/living_timewheel_15"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.25
+      },
+      "model": "miststar:item/living_timewheel_16"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.265625
+      },
+      "model": "miststar:item/living_timewheel_17"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.28125
+      },
+      "model": "miststar:item/living_timewheel_18"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.296875
+      },
+      "model": "miststar:item/living_timewheel_19"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.3125
+      },
+      "model": "miststar:item/living_timewheel_20"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.328125
+      },
+      "model": "miststar:item/living_timewheel_21"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.34375
+      },
+      "model": "miststar:item/living_timewheel_22"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.359375
+      },
+      "model": "miststar:item/living_timewheel_23"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.375
+      },
+      "model": "miststar:item/living_timewheel_24"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.390625
+      },
+      "model": "miststar:item/living_timewheel_25"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.40625
+      },
+      "model": "miststar:item/living_timewheel_26"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.421875
+      },
+      "model": "miststar:item/living_timewheel_27"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.4375
+      },
+      "model": "miststar:item/living_timewheel_28"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.453125
+      },
+      "model": "miststar:item/living_timewheel_29"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.46875
+      },
+      "model": "miststar:item/living_timewheel_30"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.484375
+      },
+      "model": "miststar:item/living_timewheel_31"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.5
+      },
+      "model": "miststar:item/living_timewheel_32"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.515625
+      },
+      "model": "miststar:item/living_timewheel_33"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.53125
+      },
+      "model": "miststar:item/living_timewheel_34"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.546875
+      },
+      "model": "miststar:item/living_timewheel_35"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.5625
+      },
+      "model": "miststar:item/living_timewheel_36"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.578125
+      },
+      "model": "miststar:item/living_timewheel_37"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.59375
+      },
+      "model": "miststar:item/living_timewheel_38"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.609375
+      },
+      "model": "miststar:item/living_timewheel_39"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.625
+      },
+      "model": "miststar:item/living_timewheel_40"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.640625
+      },
+      "model": "miststar:item/living_timewheel_41"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.65625
+      },
+      "model": "miststar:item/living_timewheel_42"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.671875
+      },
+      "model": "miststar:item/living_timewheel_43"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.6875
+      },
+      "model": "miststar:item/living_timewheel_44"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.703125
+      },
+      "model": "miststar:item/living_timewheel_45"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.71875
+      },
+      "model": "miststar:item/living_timewheel_46"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.734375
+      },
+      "model": "miststar:item/living_timewheel_47"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.75
+      },
+      "model": "miststar:item/living_timewheel_48"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.765625
+      },
+      "model": "miststar:item/living_timewheel_49"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.78125
+      },
+      "model": "miststar:item/living_timewheel_50"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.796875
+      },
+      "model": "miststar:item/living_timewheel_51"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.8125
+      },
+      "model": "miststar:item/living_timewheel_52"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.828125
+      },
+      "model": "miststar:item/living_timewheel_53"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.84375
+      },
+      "model": "miststar:item/living_timewheel_54"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.859375
+      },
+      "model": "miststar:item/living_timewheel_55"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.875
+      },
+      "model": "miststar:item/living_timewheel_56"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.890625
+      },
+      "model": "miststar:item/living_timewheel_57"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.90625
+      },
+      "model": "miststar:item/living_timewheel_58"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.921875
+      },
+      "model": "miststar:item/living_timewheel_59"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.9375
+      },
+      "model": "miststar:item/living_timewheel_60"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.953125
+      },
+      "model": "miststar:item/living_timewheel_61"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.96875
+      },
+      "model": "miststar:item/living_timewheel_62"
+    },
+    {
+      "predicate": {
+        "miststar:day_phase": 0.984375
+      },
+      "model": "miststar:item/living_timewheel_63"
+    }
+  ]
+}

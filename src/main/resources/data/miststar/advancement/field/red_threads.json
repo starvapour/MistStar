@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cinder_red_mycelial_felt_tuft_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.red_threads"
+    },
+    "description": {
+      "translate": "advancement.miststar.red_threads.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

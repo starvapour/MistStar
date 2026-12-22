@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "miststar:block/sea_tree",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "miststar:block/sea_tree",
+      "x": 90
+    },
+    "axis=y,section=stem": {
+      "model": "miststar:block/sea_tree"
+    },
+    "axis=y,section=root": {
+      "model": "miststar:block/sea_root"
+    },
+    "axis=y,section=crown": {
+      "model": "miststar:block/sea_crown"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:figurine_changming"
+    },
+    "title": {
+      "translate": "advancement.miststar.changming_figure"
+    },
+    "description": {
+      "translate": "advancement.miststar.changming_figure.desc"
+    },
+    "hidden": false,
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

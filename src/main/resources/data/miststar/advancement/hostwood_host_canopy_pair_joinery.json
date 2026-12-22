@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:hostwood_host_canopy_pair_log",
+              "miststar:hostwood_host_canopy_pair_wood",
+              "miststar:hostwood_host_canopy_pair_stripped_log",
+              "miststar:hostwood_host_canopy_pair_stripped_wood",
+              "miststar:hostwood_host_canopy_pair_planks",
+              "miststar:hostwood_host_canopy_pair_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:hostwood_host_canopy_pair_stairs",
+      "miststar:hostwood_host_canopy_pair_slab",
+      "miststar:hostwood_host_canopy_pair_fence",
+      "miststar:hostwood_host_canopy_pair_fence_gate",
+      "miststar:hostwood_host_canopy_pair_button",
+      "miststar:hostwood_host_canopy_pair_pressure_plate",
+      "miststar:hostwood_host_canopy_pair_door",
+      "miststar:hostwood_host_canopy_pair_trapdoor",
+      "miststar:hostwood_host_canopy_pair_sign",
+      "miststar:hostwood_host_canopy_pair_hanging_sign",
+      "miststar:hostwood_host_canopy_pair_boat",
+      "miststar:hostwood_host_canopy_pair_chest_boat",
+      "miststar:hostwood_host_canopy_pair_wood",
+      "miststar:hostwood_host_canopy_pair_stripped_wood",
+      "miststar:hostwood_host_canopy_pair_planks"
+    ]
+  }
+}

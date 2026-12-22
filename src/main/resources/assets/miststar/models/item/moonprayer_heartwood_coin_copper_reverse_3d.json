@@ -1,0 +1,6 @@
+{
+  "parent": "miststar:item/moonprayer_heartwood_coin_reverse",
+  "textures": {
+    "face": "miststar:item/moonprayer_heartwood_coin_copper_face"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:yixing_greeting_chip"
+    },
+    "title": {
+      "translate": "advancement.miststar.return_the_greeting"
+    },
+    "description": {
+      "translate": "advancement.miststar.return_the_greeting.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

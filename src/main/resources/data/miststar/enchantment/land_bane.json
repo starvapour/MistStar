@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.miststar.land_bane"
+  },
+  "supported_items": "#miststar:enchantable/field_weapon",
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {},
+  "exclusive_set": "#miststar:exclusive_set/realm_bane"
+}

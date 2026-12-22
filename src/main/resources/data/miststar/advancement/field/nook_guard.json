@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:longneck_raptor_feather"
+    },
+    "title": {
+      "translate": "advancement.miststar.nook_guard"
+    },
+    "description": {
+      "translate": "advancement.miststar.nook_guard.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

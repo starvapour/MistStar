@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:clamp",
+    "input": {
+      "type": "minecraft:mul",
+      "argument1": 4.081632653061225,
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:abs",
+          "argument": {
+            "type": "minecraft:add",
+            "argument1": "miststar:folds",
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": 0.09,
+              "argument2": "miststar:grain"
+            }
+          }
+        },
+        "argument2": -0.045
+      }
+    },
+    "min": 0,
+    "max": 1
+  }
+}

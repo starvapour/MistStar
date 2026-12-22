@@ -1,0 +1,334 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "sky": "0"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_plant",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "sky": "1|2|3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_lit",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "sky": "1"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_1",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "sky": "2"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_2",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "sky": "3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_3",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "sky": "0"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_plant",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "sky": "1|2|3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_lit",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "sky": "1"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_1",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "sky": "2"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_2",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "sky": "3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_3",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sky": "0"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_plant",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sky": "1|2|3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_lit",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sky": "1"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_1",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sky": "2"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_2",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sky": "3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_3",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sky": "0"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_plant",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sky": "1|2|3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_lit",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sky": "1"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sky": "2"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sky": "3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sky": "0"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_plant",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sky": "1|2|3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_lit",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sky": "1"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sky": "2"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sky": "3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sky": "0"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_plant",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sky": "1|2|3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_lit",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sky": "1"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sky": "2"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sky": "3"
+      },
+      "apply": {
+        "model": "miststar:block/starplate_map_3",
+        "x": 90,
+        "y": 270
+      }
+    }
+  ]
+}

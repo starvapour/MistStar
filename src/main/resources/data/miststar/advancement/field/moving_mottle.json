@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:prismatic_deadthorn_leaf"
+    },
+    "title": {
+      "translate": "advancement.miststar.moving_mottle"
+    },
+    "description": {
+      "translate": "advancement.miststar.moving_mottle.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

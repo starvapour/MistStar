@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:jawreed_arch",
+              "properties": {
+                "part": "0"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:jawreed_arch",
+              "properties": {
+                "part": "1"
+              }
+            }
+          ]
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:jawreed"
+        }
+      ]
+    }
+  ]
+}

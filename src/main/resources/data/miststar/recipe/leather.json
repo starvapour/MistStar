@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "miststar:silk_materials"
+    },
+    {
+      "tag": "miststar:silk_materials"
+    },
+    {
+      "tag": "miststar:silk_materials"
+    },
+    {
+      "tag": "miststar:silk_materials"
+    }
+  ],
+  "result": {
+    "id": "minecraft:leather"
+  }
+}

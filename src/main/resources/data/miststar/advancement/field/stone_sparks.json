@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:luminous_colony_fossil_exhibit"
+    },
+    "title": {
+      "translate": "advancement.miststar.stone_sparks"
+    },
+    "description": {
+      "translate": "advancement.miststar.stone_sparks.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

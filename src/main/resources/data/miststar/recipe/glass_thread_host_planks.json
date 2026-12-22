@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:glass_thread_host_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:glass_thread_host_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "miststar:block/rain_canopy_tree_planks"
+  }
+}

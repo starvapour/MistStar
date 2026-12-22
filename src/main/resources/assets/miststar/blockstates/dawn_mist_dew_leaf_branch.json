@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "wet=true": {
+      "model": "miststar:block/dawn_mist_dew_leaf_branch"
+    },
+    "wet=false": {
+      "model": "miststar:block/dawn_mist_dew_leaf_branch_dry"
+    }
+  }
+}

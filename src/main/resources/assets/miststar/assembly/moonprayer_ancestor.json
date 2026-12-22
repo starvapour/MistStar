@@ -1,0 +1,3023 @@
+{
+  "templates": {
+    "ancestor": [
+      {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_foot",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_hub",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 7,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 11,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_bole",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 12,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_shaft_leaf_socket",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 13,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_shaft_leaf_socket",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_fork",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_inner_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_inner_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 17,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_inner_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_fork",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_inner_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_inner_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 21,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_fork",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_inner_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 23,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_peak",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 2,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_brace_riser",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 1,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_brace_bend",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 1,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_brace_riser",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 0,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_brace_bend",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 0,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_brace_toe",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": -4,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": -4,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": -5,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "south"
+      },
+      {
+        "x": -5,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 18,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 18,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 18,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 18,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": -4,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 21,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 21,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_brace_riser",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_brace_bend",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_brace_riser",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_brace_bend",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_brace_toe",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": -5,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -5,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 18,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 18,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 18,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 18,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 21,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 21,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": 4,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 4,
+        "y": 14,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": 4,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": 5,
+        "y": 14,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "north"
+      },
+      {
+        "x": 5,
+        "y": 15,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 18,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 18,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 18,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 18,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "west"
+      },
+      {
+        "x": 4,
+        "y": 18,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "north"
+      },
+      {
+        "x": 4,
+        "y": 19,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 21,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 21,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_brace_riser",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_brace_bend",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_brace_riser",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_brace_bend",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_brace_toe",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 14,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 14,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 14,
+        "z": 5,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": 5,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 18,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 18,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 18,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 18,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_trunk_leaf",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 18,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 19,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 21,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_limb",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 21,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_canopy_bough",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_outer_crown",
+        "facing": "east"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -4,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": -5,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 15,
+        "z": 5,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": -5,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 15,
+        "z": 5,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": -5,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 15,
+        "z": 5,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 15,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 4,
+        "y": 15,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -4,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 16,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 16,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 16,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 16,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 16,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 4,
+        "y": 16,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 4,
+        "y": 16,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 4,
+        "y": 16,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -4,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -4,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 19,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 19,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": -4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 19,
+        "z": 4,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 19,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 4,
+        "y": 19,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 4,
+        "y": 19,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -3,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 20,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 20,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 20,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 20,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 20,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 20,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 20,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 20,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -3,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -3,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -3,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 22,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 22,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": -3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "z": 3,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 2,
+        "y": 22,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 2,
+        "y": 22,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 22,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 3,
+        "y": 22,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 3,
+        "y": 22,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 3,
+        "y": 22,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 3,
+        "y": 22,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 23,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -2,
+        "y": 23,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -2,
+        "y": 23,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -2,
+        "y": 23,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -2,
+        "y": 23,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 23,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": -1,
+        "y": 23,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": -1,
+        "y": 23,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": -1,
+        "y": 23,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": -1,
+        "y": 23,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 23,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 0,
+        "y": 23,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 0,
+        "y": 23,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 0,
+        "y": 23,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 23,
+        "z": -2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 1,
+        "y": 23,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 1,
+        "y": 23,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      },
+      {
+        "x": 1,
+        "y": 23,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "east"
+      },
+      {
+        "x": 1,
+        "y": 23,
+        "z": 2,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 23,
+        "z": -1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "north"
+      },
+      {
+        "x": 2,
+        "y": 23,
+        "z": 0,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "west"
+      },
+      {
+        "x": 2,
+        "y": 23,
+        "z": 1,
+        "id": "miststar:moonprayer_ancestor_spray",
+        "facing": "south"
+      }
+    ]
+  }
+}

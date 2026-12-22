@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XX"
+  ],
+  "key": {
+    "X": {
+      "tag": "miststar:cord_stems"
+    }
+  },
+  "result": {
+    "id": "minecraft:string",
+    "count": 1
+  }
+}

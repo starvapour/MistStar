@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "axis=x,mottle=0": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_0",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,mottle=0": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_0"
+    },
+    "axis=z,mottle=0": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_0",
+      "x": 90
+    },
+    "axis=x,mottle=1": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_1",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,mottle=1": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_1"
+    },
+    "axis=z,mottle=1": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_1",
+      "x": 90
+    },
+    "axis=x,mottle=2": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_2",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,mottle=2": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_2"
+    },
+    "axis=z,mottle=2": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_2",
+      "x": 90
+    },
+    "axis=x,mottle=3": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_3",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,mottle=3": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_3"
+    },
+    "axis=z,mottle=3": {
+      "model": "miststar:block/thunderwood_mottled_standing_remains_log_3",
+      "x": 90
+    }
+  }
+}

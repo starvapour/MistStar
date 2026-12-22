@@ -1,0 +1,17 @@
+{
+  "category": "equipment",
+  "result": {
+    "id": "miststar:snowdisc_hide_helmet",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:snowdisc_quadruped_leather"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dull_sedge_soup"
+    },
+    "title": {
+      "translate": "advancement.miststar.sedge_broth"
+    },
+    "description": {
+      "translate": "advancement.miststar.sedge_broth.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:dusk_bark_firefly_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.afterglow"
+    },
+    "description": {
+      "translate": "advancement.miststar.afterglow.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

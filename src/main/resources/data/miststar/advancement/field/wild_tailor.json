@@ -1,0 +1,264 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "snowdisc": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:snowdisc_hide_helmet"
+          },
+          {
+            "items": "miststar:snowdisc_hide_chestplate"
+          },
+          {
+            "items": "miststar:snowdisc_hide_leggings"
+          },
+          {
+            "items": "miststar:snowdisc_hide_boots"
+          }
+        ]
+      }
+    },
+    "sunback": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:sunback_hide_helmet"
+          },
+          {
+            "items": "miststar:sunback_hide_chestplate"
+          },
+          {
+            "items": "miststar:sunback_hide_leggings"
+          },
+          {
+            "items": "miststar:sunback_hide_boots"
+          }
+        ]
+      }
+    },
+    "leafback": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:leafback_hide_helmet"
+          },
+          {
+            "items": "miststar:leafback_hide_chestplate"
+          },
+          {
+            "items": "miststar:leafback_hide_leggings"
+          },
+          {
+            "items": "miststar:leafback_hide_boots"
+          }
+        ]
+      }
+    },
+    "bellhart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:bellhart_hide_helmet"
+          },
+          {
+            "items": "miststar:bellhart_hide_chestplate"
+          },
+          {
+            "items": "miststar:bellhart_hide_leggings"
+          },
+          {
+            "items": "miststar:bellhart_hide_boots"
+          }
+        ]
+      }
+    },
+    "volt_runner": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:volt_runner_hide_helmet"
+          },
+          {
+            "items": "miststar:volt_runner_hide_chestplate"
+          },
+          {
+            "items": "miststar:volt_runner_hide_leggings"
+          },
+          {
+            "items": "miststar:volt_runner_hide_boots"
+          }
+        ]
+      }
+    },
+    "white_ridge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:white_ridge_hide_helmet"
+          },
+          {
+            "items": "miststar:white_ridge_hide_chestplate"
+          },
+          {
+            "items": "miststar:white_ridge_hide_leggings"
+          },
+          {
+            "items": "miststar:white_ridge_hide_boots"
+          }
+        ]
+      }
+    },
+    "roost": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:roost_hide_helmet"
+          },
+          {
+            "items": "miststar:roost_hide_chestplate"
+          },
+          {
+            "items": "miststar:roost_hide_leggings"
+          },
+          {
+            "items": "miststar:roost_hide_boots"
+          }
+        ]
+      }
+    },
+    "hong_turtle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:hong_turtle_hide_helmet"
+          },
+          {
+            "items": "miststar:hong_turtle_hide_chestplate"
+          },
+          {
+            "items": "miststar:hong_turtle_hide_leggings"
+          },
+          {
+            "items": "miststar:hong_turtle_hide_boots"
+          }
+        ]
+      }
+    },
+    "swellback_whale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:swellback_whale_hide_helmet"
+          },
+          {
+            "items": "miststar:swellback_whale_hide_chestplate"
+          },
+          {
+            "items": "miststar:swellback_whale_hide_leggings"
+          },
+          {
+            "items": "miststar:swellback_whale_hide_boots"
+          }
+        ]
+      }
+    },
+    "stonehide": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stonehide_hide_helmet"
+          },
+          {
+            "items": "miststar:stonehide_hide_chestplate"
+          },
+          {
+            "items": "miststar:stonehide_hide_leggings"
+          },
+          {
+            "items": "miststar:stonehide_hide_boots"
+          }
+        ]
+      }
+    },
+    "burrow_trap": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:burrow_trap_hide_helmet"
+          },
+          {
+            "items": "miststar:burrow_trap_hide_chestplate"
+          },
+          {
+            "items": "miststar:burrow_trap_hide_leggings"
+          },
+          {
+            "items": "miststar:burrow_trap_hide_boots"
+          }
+        ]
+      }
+    },
+    "furball": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:furball_hide_helmet"
+          },
+          {
+            "items": "miststar:furball_hide_chestplate"
+          },
+          {
+            "items": "miststar:furball_hide_leggings"
+          },
+          {
+            "items": "miststar:furball_hide_boots"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snowdisc",
+      "sunback",
+      "leafback",
+      "bellhart",
+      "volt_runner",
+      "white_ridge",
+      "roost",
+      "hong_turtle",
+      "swellback_whale",
+      "stonehide",
+      "burrow_trap",
+      "furball"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:bellhart_hide_chestplate"
+    },
+    "title": {
+      "translate": "advancement.miststar.wild_tailor"
+    },
+    "description": {
+      "translate": "advancement.miststar.wild_tailor.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

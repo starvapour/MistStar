@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:pale_hover_orb_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.washed_away"
+    },
+    "description": {
+      "translate": "advancement.miststar.washed_away.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

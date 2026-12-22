@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:iridescent_armored_drake_memory_stone"
+    },
+    "title": {
+      "translate": "advancement.miststar.seven_bands"
+    },
+    "description": {
+      "translate": "advancement.miststar.seven_bands.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

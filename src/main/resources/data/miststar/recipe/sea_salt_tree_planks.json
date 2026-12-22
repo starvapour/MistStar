@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:sea_salt_tree_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:sea_salt_tree_planks",
+    "count": 4
+  }
+}

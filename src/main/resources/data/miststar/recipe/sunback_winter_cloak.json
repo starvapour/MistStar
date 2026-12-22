@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LBL",
+    "LLL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:sunback_leather"
+    },
+    "B": {
+      "tag": "miststar:bindings"
+    }
+  },
+  "result": {
+    "id": "miststar:sunback_winter_cloak",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "miststar:cavern_mantis_crab_meat"
+  },
+  "result": {
+    "id": "miststar:cooked_cavern_mantis_crab"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:phantom_plume_qiyi_feather_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.fleeting_plumes"
+    },
+    "description": {
+      "translate": "advancement.miststar.fleeting_plumes.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

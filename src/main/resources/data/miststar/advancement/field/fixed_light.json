@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:green_beacon_individual_study_folio"
+    },
+    "title": {
+      "translate": "advancement.miststar.fixed_light"
+    },
+    "description": {
+      "translate": "advancement.miststar.fixed_light.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

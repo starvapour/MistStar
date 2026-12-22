@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ribbonweed"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:dry_ribbonweed",
+      "miststar:dry_ribbonweed_from_smoking",
+      "miststar:dry_ribbonweed_from_campfire_cooking"
+    ]
+  }
+}

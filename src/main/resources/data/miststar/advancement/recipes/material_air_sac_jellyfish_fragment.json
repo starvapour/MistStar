@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:air_sac_jellyfish_fragment"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:jelly_eye",
+      "miststar:jelly_tear",
+      "miststar:sewn_membrane",
+      "miststar:porous_sand"
+    ]
+  }
+}

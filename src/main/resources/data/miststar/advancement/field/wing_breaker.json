@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:thorn_blowpipe"
+    },
+    "title": {
+      "translate": "advancement.miststar.wing_breaker"
+    },
+    "description": {
+      "translate": "advancement.miststar.wing_breaker.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

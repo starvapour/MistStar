@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:heartbind_inner_vine_garment"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:heartbind_inner_vine_garment"
+    },
+    "title": {
+      "translate": "advancement.miststar.woven_sprout"
+    },
+    "description": {
+      "translate": "advancement.miststar.woven_sprout.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:land_bane",
+    "miststar:sea_bane",
+    "miststar:sky_bane",
+    "miststar:cosmos_bane"
+  ]
+}

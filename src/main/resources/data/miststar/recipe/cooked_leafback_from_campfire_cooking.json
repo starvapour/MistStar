@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "miststar:leafback"
+  },
+  "result": {
+    "id": "miststar:cooked_leafback"
+  }
+}

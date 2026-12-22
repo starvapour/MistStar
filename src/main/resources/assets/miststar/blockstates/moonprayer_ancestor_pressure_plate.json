@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "miststar:block/moonprayer_ancestor_pressure_plate"
+    },
+    "powered=true": {
+      "model": "miststar:block/moonprayer_ancestor_pressure_plate_down"
+    }
+  }
+}

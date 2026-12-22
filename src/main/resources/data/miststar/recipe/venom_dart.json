@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DDD",
+    "DCD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "miststar:thorn_dart"
+    },
+    "C": [
+      {
+        "item": "miststar:footmaw_drake_venom_sac"
+      },
+      {
+        "item": "miststar:drumwing_toxic_wing"
+      },
+      {
+        "tag": "miststar:stinging_parts"
+      }
+    ]
+  },
+  "result": {
+    "id": "miststar:venom_dart",
+    "count": 8
+  }
+}

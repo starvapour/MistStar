@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:hold_vapor"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:vapor_cloud_fruit_whole"
+    },
+    "title": {
+      "translate": "advancement.miststar.fog_keeper"
+    },
+    "description": {
+      "translate": "advancement.miststar.fog_keeper.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

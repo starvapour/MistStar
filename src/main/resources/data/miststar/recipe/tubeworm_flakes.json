@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:porous_tubeworm_tissue"
+    }
+  ],
+  "result": {
+    "id": "miststar:porous_tubeworm_pet_feed",
+    "count": 2
+  }
+}

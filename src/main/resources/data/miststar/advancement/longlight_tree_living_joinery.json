@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:longlight_tree_living_log",
+              "miststar:longlight_tree_living_wood",
+              "miststar:longlight_tree_living_stripped_log",
+              "miststar:longlight_tree_living_stripped_wood",
+              "miststar:longlight_tree_living_planks",
+              "miststar:longlight_tree_living_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:longlight_tree_living_stairs",
+      "miststar:longlight_tree_living_slab",
+      "miststar:longlight_tree_living_fence",
+      "miststar:longlight_tree_living_fence_gate",
+      "miststar:longlight_tree_living_button",
+      "miststar:longlight_tree_living_pressure_plate",
+      "miststar:longlight_tree_living_door",
+      "miststar:longlight_tree_living_trapdoor",
+      "miststar:longlight_tree_living_sign",
+      "miststar:longlight_tree_living_hanging_sign",
+      "miststar:longlight_tree_living_boat",
+      "miststar:longlight_tree_living_chest_boat",
+      "miststar:longlight_tree_living_wood",
+      "miststar:longlight_tree_living_stripped_wood",
+      "miststar:longlight_tree_living_planks"
+    ]
+  }
+}

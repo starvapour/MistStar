@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "miststar:cracklefruit_bearing_tree_logs"
+    }
+  ],
+  "result": {
+    "id": "miststar:cracklefruit_bearing_tree_planks",
+    "count": 4
+  }
+}

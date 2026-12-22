@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/sea_salt_buttress",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "miststar:block/sea_salt_buttress",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/sea_salt_buttress",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/sea_salt_buttress",
+      "y": 270
+    }
+  }
+}

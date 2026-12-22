@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bowl"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:leaf_soup",
+      "miststar:leaper_chowder",
+      "miststar:field_stew_saturation",
+      "miststar:field_stew_night_vision",
+      "miststar:field_stew_fire_resistance",
+      "miststar:field_stew_blindness",
+      "miststar:field_stew_weakness",
+      "miststar:field_stew_regeneration",
+      "miststar:field_stew_jump_boost",
+      "miststar:field_stew_wither",
+      "miststar:field_stew_poison"
+    ]
+  }
+}

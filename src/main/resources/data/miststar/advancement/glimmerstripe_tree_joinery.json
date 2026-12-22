@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "miststar:glimmerstripe_tree_log",
+              "miststar:glimmerstripe_tree_wood",
+              "miststar:glimmerstripe_tree_stripped_log",
+              "miststar:glimmerstripe_tree_stripped_wood",
+              "miststar:glimmerstripe_tree_planks",
+              "miststar:glimmerstripe_tree_boat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:glimmerstripe_tree_stairs",
+      "miststar:glimmerstripe_tree_slab",
+      "miststar:glimmerstripe_tree_fence",
+      "miststar:glimmerstripe_tree_fence_gate",
+      "miststar:glimmerstripe_tree_button",
+      "miststar:glimmerstripe_tree_pressure_plate",
+      "miststar:glimmerstripe_tree_door",
+      "miststar:glimmerstripe_tree_trapdoor",
+      "miststar:glimmerstripe_tree_sign",
+      "miststar:glimmerstripe_tree_hanging_sign",
+      "miststar:glimmerstripe_tree_boat",
+      "miststar:glimmerstripe_tree_chest_boat",
+      "miststar:glimmerstripe_tree_wood",
+      "miststar:glimmerstripe_tree_stripped_wood",
+      "miststar:glimmerstripe_tree_planks"
+    ]
+  }
+}

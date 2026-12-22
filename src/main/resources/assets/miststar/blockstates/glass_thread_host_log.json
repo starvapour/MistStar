@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "axis=x,grain=false": {
+      "model": "miststar:block/glass_thread_canopy_x0"
+    },
+    "axis=x,grain=true": {
+      "model": "miststar:block/glass_thread_canopy_x1"
+    },
+    "axis=y,grain=false": {
+      "model": "miststar:block/glass_thread_canopy_y0"
+    },
+    "axis=y,grain=true": {
+      "model": "miststar:block/glass_thread_canopy_y1"
+    },
+    "axis=z,grain=false": {
+      "model": "miststar:block/glass_thread_canopy_z0"
+    },
+    "axis=z,grain=true": {
+      "model": "miststar:block/glass_thread_canopy_z1"
+    }
+  }
+}

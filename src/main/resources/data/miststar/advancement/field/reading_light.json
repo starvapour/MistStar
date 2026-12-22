@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:library_spirit_lamp_strip"
+    },
+    "title": {
+      "translate": "advancement.miststar.reading_light"
+    },
+    "description": {
+      "translate": "advancement.miststar.reading_light.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "miststar:block/thunderwood_tree_living_planks"
+  }
+}

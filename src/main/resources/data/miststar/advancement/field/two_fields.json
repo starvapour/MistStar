@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ancient_tianyuan_folk_codex"
+    },
+    "title": {
+      "translate": "advancement.miststar.two_fields"
+    },
+    "description": {
+      "translate": "advancement.miststar.two_fields.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

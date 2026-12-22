@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:moonprayer_tree_cured_resin"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true,
+    "title": {
+      "translate": "advancement.miststar.moon_in_the_bark"
+    },
+    "description": {
+      "translate": "advancement.miststar.moon_in_the_bark.desc"
+    }
+  }
+}

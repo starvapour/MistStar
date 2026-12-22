@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:moonprayer_ancestor_planks"
+    }
+  ],
+  "result": {
+    "id": "miststar:moonprayer_ancestor_button"
+  },
+  "category": "redstone",
+  "group": "wooden_button"
+}

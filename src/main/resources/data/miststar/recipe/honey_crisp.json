@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LHL"
+  ],
+  "key": {
+    "L": {
+      "item": "miststar:leaf_meal"
+    },
+    "H": {
+      "item": "minecraft:honey_bottle"
+    }
+  },
+  "result": {
+    "id": "miststar:honey_crisp",
+    "count": 8
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:cooked_leaper"
+    },
+    {
+      "item": "miststar:leaf_meal"
+    },
+    {
+      "tag": "miststar:grain_grasses"
+    },
+    {
+      "tag": "miststar:soup_binders"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "miststar:leaper_chowder",
+    "count": 1
+  }
+}

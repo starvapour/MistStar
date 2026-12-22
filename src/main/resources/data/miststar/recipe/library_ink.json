@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:ink_sac"
+    },
+    {
+      "item": "miststar:library_spirit_lamp_strip"
+    }
+  ],
+  "result": {
+    "id": "minecraft:glow_ink_sac",
+    "count": 1
+  }
+}

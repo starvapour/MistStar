@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ghostface_tree_living_sap"
+    },
+    "title": {
+      "translate": "advancement.miststar.ghostface_remedy"
+    },
+    "description": {
+      "translate": "advancement.miststar.ghostface_remedy.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

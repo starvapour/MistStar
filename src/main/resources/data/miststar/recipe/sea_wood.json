@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:sea_tree"
+    }
+  },
+  "result": {
+    "id": "miststar:sea_wood",
+    "count": 3
+  },
+  "category": "building",
+  "group": "bark"
+}

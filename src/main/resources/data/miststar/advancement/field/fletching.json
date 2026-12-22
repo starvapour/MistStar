@@ -1,0 +1,59 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "firegod_burst_arrow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:firegod_burst_arrow"
+      }
+    },
+    "silkbind_arrow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:silkbind_arrow"
+      }
+    },
+    "prismcoat_arrow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:prismcoat_arrow"
+      }
+    },
+    "echo_lure_arrow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:echo_lure_arrow"
+      }
+    },
+    "bell_crown_arrow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:bell_crown_arrow"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "firegod_burst_arrow",
+      "silkbind_arrow",
+      "prismcoat_arrow",
+      "echo_lure_arrow",
+      "bell_crown_arrow"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:bell_crown_arrow"
+    },
+    "title": {
+      "translate": "advancement.miststar.fletching"
+    },
+    "description": {
+      "translate": "advancement.miststar.fletching.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/white_ridge_hide_helmet",
+    "layer1": "miststar:item/white_ridge_hide_helmet_overlay"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trim_type": 0.1
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_quartz_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.2
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_iron_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.3
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_netherite_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.4
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_redstone_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.5
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_copper_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.6
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_gold_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.7
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_emerald_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.8
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_diamond_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 0.9
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_lapis_trim"
+    },
+    {
+      "predicate": {
+        "trim_type": 1.0
+      },
+      "model": "miststar:item/white_ridge_hide_helmet_amethyst_trim"
+    }
+  ]
+}

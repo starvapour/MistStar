@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {"layer0": "miststar:item/rockbed_disc_starfish_observation"}
+}

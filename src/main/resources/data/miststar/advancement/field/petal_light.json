@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:petal_torch"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:petal_torch"
+    },
+    "title": {
+      "translate": "advancement.miststar.petal_light"
+    },
+    "description": {
+      "translate": "advancement.miststar.petal_light.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

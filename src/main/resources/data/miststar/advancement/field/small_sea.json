@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:moonprayer_heartwood_coin_copper"
+    },
+    "title": {
+      "translate": "advancement.miststar.small_sea"
+    },
+    "description": {
+      "translate": "advancement.miststar.small_sea.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

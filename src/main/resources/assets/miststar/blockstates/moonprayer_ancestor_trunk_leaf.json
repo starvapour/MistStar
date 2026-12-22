@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "miststar:block/moonprayer_ancestor_trunk_leaf"
+    },
+    "facing=west": {
+      "model": "miststar:block/moonprayer_ancestor_trunk_leaf",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/moonprayer_ancestor_trunk_leaf",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/moonprayer_ancestor_trunk_leaf",
+      "y": 270
+    }
+  }
+}

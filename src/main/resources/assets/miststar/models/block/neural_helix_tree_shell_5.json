@@ -1,0 +1,106 @@
+{
+  "textures": {
+    "shell": "miststar:block/neural_helix_tree_lit",
+    "particle": "#shell"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#shell",
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 11,
+            "sky_light": 0,
+            "ambient_occlusion": false
+          }
+        },
+        "north": {
+          "texture": "#shell",
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 11,
+            "sky_light": 0,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#shell",
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 11,
+            "sky_light": 0,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#shell",
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "neoforge_data": {
+            "block_light": 11,
+            "sky_light": 0,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#shell",
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 11,
+            "sky_light": 0,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#shell",
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 11,
+            "sky_light": 0,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    }
+  ]
+}

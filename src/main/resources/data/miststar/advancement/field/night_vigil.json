@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:night_cat_thread"
+    },
+    "title": {
+      "translate": "advancement.miststar.night_vigil"
+    },
+    "description": {
+      "translate": "advancement.miststar.night_vigil.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

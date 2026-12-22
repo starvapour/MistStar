@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,powered=true": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings_ring",
+      "y": 0
+    },
+    "facing=north,powered=false": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings",
+      "y": 0
+    },
+    "facing=east,powered=true": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings_ring",
+      "y": 90
+    },
+    "facing=east,powered=false": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings",
+      "y": 90
+    },
+    "facing=south,powered=true": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings_ring",
+      "y": 180
+    },
+    "facing=south,powered=false": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings",
+      "y": 180
+    },
+    "facing=west,powered=true": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings_ring",
+      "y": 270
+    },
+    "facing=west,powered=false": {
+      "model": "miststar:block/stripe_tree_branch_stone_strings",
+      "y": 270
+    }
+  }
+}

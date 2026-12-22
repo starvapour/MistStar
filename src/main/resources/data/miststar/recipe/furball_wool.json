@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FF",
+    "FF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:furball_fur"
+    }
+  },
+  "result": {
+    "id": "minecraft:white_wool",
+    "count": 1
+  }
+}

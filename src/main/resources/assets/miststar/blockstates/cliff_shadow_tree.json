@@ -1,0 +1,228 @@
+{
+  "variants": {
+    "facing=south,panel=0": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_0",
+      "y": 0
+    },
+    "facing=south,panel=1": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_0",
+      "y": 0
+    },
+    "facing=south,panel=2": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_1",
+      "y": 0
+    },
+    "facing=south,panel=3": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_1",
+      "y": 0
+    },
+    "facing=south,panel=4": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_1",
+      "y": 0
+    },
+    "facing=south,panel=5": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_1",
+      "y": 0
+    },
+    "facing=south,panel=6": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_2",
+      "y": 0
+    },
+    "facing=south,panel=7": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_2",
+      "y": 0
+    },
+    "facing=south,panel=8": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_2",
+      "y": 0
+    },
+    "facing=south,panel=9": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_2",
+      "y": 0
+    },
+    "facing=south,panel=10": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_3",
+      "y": 0
+    },
+    "facing=south,panel=11": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_3",
+      "y": 0
+    },
+    "facing=south,panel=12": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_3",
+      "y": 0
+    },
+    "facing=south,panel=13": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_3",
+      "y": 0
+    },
+    "facing=west,panel=0": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_0",
+      "y": 90
+    },
+    "facing=west,panel=1": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_0",
+      "y": 90
+    },
+    "facing=west,panel=2": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_1",
+      "y": 90
+    },
+    "facing=west,panel=3": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_1",
+      "y": 90
+    },
+    "facing=west,panel=4": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_1",
+      "y": 90
+    },
+    "facing=west,panel=5": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_1",
+      "y": 90
+    },
+    "facing=west,panel=6": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_2",
+      "y": 90
+    },
+    "facing=west,panel=7": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_2",
+      "y": 90
+    },
+    "facing=west,panel=8": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_2",
+      "y": 90
+    },
+    "facing=west,panel=9": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_2",
+      "y": 90
+    },
+    "facing=west,panel=10": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_3",
+      "y": 90
+    },
+    "facing=west,panel=11": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_3",
+      "y": 90
+    },
+    "facing=west,panel=12": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_3",
+      "y": 90
+    },
+    "facing=west,panel=13": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_3",
+      "y": 90
+    },
+    "facing=north,panel=0": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_0",
+      "y": 180
+    },
+    "facing=north,panel=1": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_0",
+      "y": 180
+    },
+    "facing=north,panel=2": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_1",
+      "y": 180
+    },
+    "facing=north,panel=3": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_1",
+      "y": 180
+    },
+    "facing=north,panel=4": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_1",
+      "y": 180
+    },
+    "facing=north,panel=5": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_1",
+      "y": 180
+    },
+    "facing=north,panel=6": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_2",
+      "y": 180
+    },
+    "facing=north,panel=7": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_2",
+      "y": 180
+    },
+    "facing=north,panel=8": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_2",
+      "y": 180
+    },
+    "facing=north,panel=9": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_2",
+      "y": 180
+    },
+    "facing=north,panel=10": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_3",
+      "y": 180
+    },
+    "facing=north,panel=11": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_3",
+      "y": 180
+    },
+    "facing=north,panel=12": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_3",
+      "y": 180
+    },
+    "facing=north,panel=13": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_3",
+      "y": 180
+    },
+    "facing=east,panel=0": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_0",
+      "y": 270
+    },
+    "facing=east,panel=1": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_0",
+      "y": 270
+    },
+    "facing=east,panel=2": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_1",
+      "y": 270
+    },
+    "facing=east,panel=3": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_1",
+      "y": 270
+    },
+    "facing=east,panel=4": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_1",
+      "y": 270
+    },
+    "facing=east,panel=5": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_1",
+      "y": 270
+    },
+    "facing=east,panel=6": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_2",
+      "y": 270
+    },
+    "facing=east,panel=7": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_2",
+      "y": 270
+    },
+    "facing=east,panel=8": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_2",
+      "y": 270
+    },
+    "facing=east,panel=9": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_2",
+      "y": 270
+    },
+    "facing=east,panel=10": {
+      "model": "miststar:block/cliff_shadow_tree_panel_0_3",
+      "y": 270
+    },
+    "facing=east,panel=11": {
+      "model": "miststar:block/cliff_shadow_tree_panel_1_3",
+      "y": 270
+    },
+    "facing=east,panel=12": {
+      "model": "miststar:block/cliff_shadow_tree_panel_2_3",
+      "y": 270
+    },
+    "facing=east,panel=13": {
+      "model": "miststar:block/cliff_shadow_tree_panel_3_3",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "c c",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_thread_host_stripped_log"
+    },
+    "c": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_thread_host_hanging_sign",
+    "count": 6
+  },
+  "category": "misc",
+  "group": "hanging_sign"
+}

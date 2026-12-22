@@ -1,0 +1,8 @@
+{
+  "comparator_output": 1,
+  "description": {
+    "translate": "jukebox_song.miststar.tide"
+  },
+  "length_in_seconds": 143.16,
+  "sound_event": "miststar:music.tide"
+}

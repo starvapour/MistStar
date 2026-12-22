@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "miststar:block/hostwood_host_canopy_pair_stripped_log",
+    "end": "miststar:block/hostwood_host_canopy_pair_stripped_log"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "join": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "miststar:pda"
+    ],
+    "recipes": [
+      "miststar:pda"
+    ]
+  }
+}

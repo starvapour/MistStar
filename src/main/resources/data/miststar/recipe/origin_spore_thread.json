@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:origin_spore_filament"
+    }
+  ],
+  "result": {
+    "id": "minecraft:string"
+  }
+}

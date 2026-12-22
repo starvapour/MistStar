@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:celestial_songbird_feather"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:auk_arrow",
+      "miststar:auk_brush",
+      "miststar:auk_book",
+      "miststar:field_journal"
+    ]
+  }
+}

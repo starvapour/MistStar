@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:honey_bottle"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:gilded_honey",
+      "miststar:sap_pie",
+      "miststar:nectar_cake",
+      "miststar:honey_crisp",
+      "miststar:golden_confection"
+    ]
+  }
+}

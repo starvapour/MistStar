@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:baitfish_raw",
+    "miststar:ridgeback_fish_raw",
+    "miststar:cooked_ridgeback_fish",
+    "miststar:bipolar_eel_meat",
+    "miststar:cooked_bipolar_eel",
+    "miststar:sevenstripe_fish",
+    "miststar:flamefish",
+    "miststar:leaper",
+    "miststar:cooked_flamefish",
+    "miststar:cooked_leaper",
+    "miststar:cooked_canopy_fish",
+    "miststar:cooked_silver_bream",
+    "miststar:cooked_mudstripe_fish",
+    "miststar:canopy_fish_raw",
+    "miststar:silver_bream_meat",
+    "miststar:raw_mudstripe_fish_sample"
+  ]
+}

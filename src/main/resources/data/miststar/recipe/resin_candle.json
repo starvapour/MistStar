@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "H"
+  ],
+  "key": {
+    "S": {
+      "tag": "miststar:bindings"
+    },
+    "H": {
+      "tag": "miststar:coatings"
+    }
+  },
+  "result": {
+    "id": "minecraft:candle",
+    "count": 1
+  }
+}

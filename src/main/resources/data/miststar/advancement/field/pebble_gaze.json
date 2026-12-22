@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ruststone_creature_shell_sample"
+    },
+    "title": {
+      "translate": "advancement.miststar.pebble_gaze"
+    },
+    "description": {
+      "translate": "advancement.miststar.pebble_gaze.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

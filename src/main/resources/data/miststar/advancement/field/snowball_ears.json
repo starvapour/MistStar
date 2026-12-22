@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/root",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:snow_crystal_rabbit_snow_mucus"
+    },
+    "title": {
+      "translate": "advancement.miststar.snowball_ears"
+    },
+    "description": {
+      "translate": "advancement.miststar.snowball_ears.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

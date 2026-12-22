@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "fixed=false": {
+      "model": "miststar:block/stone_fissure_moss"
+    },
+    "fixed=true": {
+      "model": "miststar:block/fissure_moss_heart"
+    }
+  }
+}

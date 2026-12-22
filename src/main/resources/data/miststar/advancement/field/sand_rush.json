@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "miststar:shoal_sandfish_bucket"
+    },
+    "title": {
+      "translate": "advancement.miststar.sand_rush"
+    },
+    "description": {
+      "translate": "advancement.miststar.sand_rush.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "miststar:field/sea"
+}

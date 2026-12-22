@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:leaper"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_leaper",
+      "miststar:cooked_leaper_from_smoking",
+      "miststar:cooked_leaper_from_campfire_cooking"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/land",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:mirror_snake_specimen"
+    },
+    "title": {
+      "translate": "advancement.miststar.sky_in_salt"
+    },
+    "description": {
+      "translate": "advancement.miststar.sky_in_salt.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

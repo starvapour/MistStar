@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:sunback"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_sunback",
+      "miststar:cooked_sunback_from_smoking",
+      "miststar:cooked_sunback_from_campfire_cooking"
+    ]
+  }
+}

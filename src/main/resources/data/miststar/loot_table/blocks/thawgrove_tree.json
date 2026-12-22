@@ -1,0 +1,1502 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "items": "minecraft:shears"
+          }
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "0"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "1"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "2"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "6"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "7"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "8"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "9"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "10"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "11"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "12"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "13"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "14"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "22"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "23"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "24"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "25"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "26"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "27"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "28"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "29"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "30"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "31"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "32"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "39"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "40"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "41"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "42"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "43"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "44"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "45"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "46"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "47"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "48"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "49"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "51"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "52"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "53"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "54"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "55"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "56"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "57"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "58"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "59"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "60"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "61"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "62"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "63"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "64"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "65"
+              }
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:thawgrove_tree_leaf"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "3"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "4"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "5"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "7"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "8"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "11"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "12"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "15"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "16"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "17"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "18"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "19"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "20"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "21"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "23"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "24"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "27"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "28"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "30"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "33"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "34"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "35"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "36"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "37"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "38"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "39"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "40"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "43"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "50"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "52"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "53"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "54"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "56"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "66"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "67"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "68"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "69"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "70"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "71"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "72"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "73"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "74"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "75"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "76"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "77"
+              }
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:thawgrove_tree_log"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:match_tool",
+              "predicate": {
+                "predicates": {
+                  "minecraft:enchantments": [
+                    {
+                      "enchantments": "minecraft:silk_touch",
+                      "levels": {
+                        "min": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:match_tool",
+                "predicate": {
+                  "items": "minecraft:shears"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "0"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "1"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "2"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "6"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "7"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "8"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "9"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "10"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "11"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "12"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "13"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "14"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "22"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "23"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "24"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "25"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "26"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "27"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "28"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "29"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "30"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "31"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "32"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "39"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "40"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "41"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "42"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "43"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "44"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "45"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "46"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "47"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "48"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "49"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "51"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "52"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "53"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "54"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "55"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "56"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "57"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "58"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "59"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "60"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "61"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "62"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "63"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "64"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "65"
+              }
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:thawgrove_tree_leaf"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "0"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "1"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "2"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "6"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "7"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "8"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "9"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "10"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "11"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "12"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "13"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "14"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "22"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "23"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "24"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "25"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "26"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "27"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "28"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "29"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "30"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "31"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "32"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "39"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "40"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "41"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "42"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "43"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "44"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "45"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "46"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "47"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "48"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "49"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "51"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "52"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "53"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "54"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "55"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "56"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "57"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "58"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "59"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "60"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "61"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "62"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "63"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "64"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:thawgrove_tree",
+              "properties": {
+                "part": "65"
+              }
+            }
+          ]
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:any_of",
+            "terms": [
+              {
+                "condition": "minecraft:match_tool",
+                "predicate": {
+                  "items": "minecraft:shears"
+                }
+              },
+              {
+                "condition": "minecraft:match_tool",
+                "predicate": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "minecraft:silk_touch",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:thawgrove_tree_sapling",
+          "conditions": [
+            {
+              "condition": "minecraft:survives_explosion"
+            },
+            {
+              "condition": "minecraft:table_bonus",
+              "enchantment": "minecraft:fortune",
+              "chances": [
+                0.05,
+                0.0625,
+                0.08333333333333333,
+                0.1
+              ]
+            }
+          ],
+          "functions": []
+        }
+      ]
+    }
+  ]
+}

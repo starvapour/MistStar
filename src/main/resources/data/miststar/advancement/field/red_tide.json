@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:crimson_ring_dragonbird_feather_observation"
+    },
+    "title": {
+      "translate": "advancement.miststar.red_tide"
+    },
+    "description": {
+      "translate": "advancement.miststar.red_tide.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

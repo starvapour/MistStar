@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/sky",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:eclipse_bee_sky_hive_plate"
+    },
+    "title": {
+      "translate": "advancement.miststar.cloud_passage"
+    },
+    "description": {
+      "translate": "advancement.miststar.cloud_passage.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

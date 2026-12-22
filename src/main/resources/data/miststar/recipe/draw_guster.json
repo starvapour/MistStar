@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "miststar:quills"
+    },
+    {
+      "tag": "miststar:resins"
+    },
+    {
+      "item": "minecraft:wind_charge"
+    }
+  ],
+  "result": {
+    "id": "minecraft:guster_banner_pattern",
+    "count": 1
+  }
+}

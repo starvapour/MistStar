@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:highforest_shell_grove_chitin"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:crown_helmet",
+      "miststar:crown_conduit",
+      "miststar:fold_shell"
+    ]
+  }
+}

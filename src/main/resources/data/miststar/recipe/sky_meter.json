@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SG",
+    "PC"
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:starplate_shell_shard"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "miststar:light_platform_shell_fragment"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:sky_meter",
+    "count": 1
+  }
+}

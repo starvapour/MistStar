@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ridgeback_fish_raw"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cooked_ridgeback_fish",
+      "miststar:cooked_ridgeback_fish_from_smoking",
+      "miststar:cooked_ridgeback_fish_from_campfire_cooking"
+    ]
+  }
+}
