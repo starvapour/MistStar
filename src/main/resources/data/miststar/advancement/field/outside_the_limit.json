@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:cosmos/group_visitors",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"
@@ -15,7 +15,7 @@
     "description": {
       "translate": "advancement.miststar.outside_the_limit.desc"
     },
-    "frame": "task",
+    "frame": "challenge",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true

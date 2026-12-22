@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:craft/group_gear",
   "criteria": {
     "bolt": {
       "trigger": "minecraft:recipe_crafted",
@@ -142,7 +142,7 @@
     "description": {
       "translate": "advancement.miststar.etch_trim.desc"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true

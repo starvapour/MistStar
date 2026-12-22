@@ -26,5 +26,5 @@
       }
     }
   },
-  "parent": "miststar:field/root"
+  "parent": "miststar:land/group_forest"
 }

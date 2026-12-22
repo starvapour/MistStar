@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:cosmos/group_cocoon",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.cocoon_all_scenes.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:space_rift_ring"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.cocoon_all_scenes"
+    }
+  }
+}

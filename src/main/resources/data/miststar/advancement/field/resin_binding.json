@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:ocean/group_shore",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

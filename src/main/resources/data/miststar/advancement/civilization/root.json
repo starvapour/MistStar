@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/moonprayer_ancestor_planks.png",
+    "description": {
+      "translate": "advancement.miststar.civilization.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:purple_coin"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.civilization.root"
+    }
+  }
+}

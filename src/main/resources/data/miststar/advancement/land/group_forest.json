@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:land/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.land.group_forest.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:furball_fur"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.land.group_forest"
+    }
+  }
+}

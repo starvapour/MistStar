@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/dawn_mist_tree_planks.png",
+    "description": {
+      "translate": "advancement.miststar.sky.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:auk_egg"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.sky.root"
+    }
+  }
+}

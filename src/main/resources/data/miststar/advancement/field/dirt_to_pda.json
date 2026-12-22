@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "craft": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:pda"
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.dirt_to_pda.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:pda"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.dirt_to_pda"
+    }
+  }
+}

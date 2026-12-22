@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:civilization/group_cities",
   "criteria": {
     "xihai": {
       "trigger": "minecraft:impossible"
@@ -18,7 +18,7 @@
     "icon": {
       "id": "miststar:purple_coin"
     },
-    "frame": "task",
+    "frame": "challenge",
     "hidden": false,
     "title": {
       "translate": "advancement.miststar.four_races_commerce"

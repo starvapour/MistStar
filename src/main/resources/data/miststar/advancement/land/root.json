@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/needlewood_tree_planks.png",
+    "description": {
+      "translate": "advancement.miststar.land.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:stripe_log"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.land.root"
+    }
+  }
+}

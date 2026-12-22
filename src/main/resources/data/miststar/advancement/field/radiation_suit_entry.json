@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_weather",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.radiation_suit_entry.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:siphon_algae_helmet"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.radiation_suit_entry"
+    }
+  }
+}

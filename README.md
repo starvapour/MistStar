@@ -33,7 +33,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 | Dimensions & World | Wildlife & Codex | Blocks & Craft | Gameplay & Audio |
 | --- | --- | --- | --- |
-| **Multiple custom dimensions** (Mist Star, three moons, Cocoon of Ages & more) | **340+ entities** (including **270+** custom spawn eggs) | **1,100+ blocks** & architectural pieces | **400+** visible exploration & action advancements |
+| **Multiple custom dimensions** (Mist Star, three moons, Cocoon of Ages & more) | **340+ entities** (including **270+** custom spawn eggs) | **1,100+ blocks** & architectural pieces | **340+** curated exploration & interaction advancements |
 | **30+ biomes** spanning oceans, continents, skies, cities & off-world realms | **950+** bilingual PDA codex entries | **950+** crafting & processing recipes | **15+** spatially localized weather systems |
 | **80+** bespoke landforms & natural features | **340+** collectible animated 3D display models | **25+** complete original alien wood families | **20+** music discs · **120+** soundtrack & ambient tracks |
 | Orbital **three-moon astronomy** & dynamic panoramic skies | **10+** original status effects & **10+** custom enchantments | Star Table, Flowing Crystal craft, Stasis Jars & Space-Cleaving Ring | Dynamic biome soundscape, four-race cities, characters & multi-phase bosses |
@@ -60,7 +60,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 ### ⚒️ Independent Survival Progression, Gear & Collectibles
 - **Alien Materials & Technology**: Over 25 distinct wood families, Flowing Crystal and Crystal Pigment crafting, custom enchantments (**Mercy**, **Shell Breaker**, **Arc Grounding**, **Wind Glide**, **Warm Vein**, **Night Ward**, and more), radiation-shielding Siphon Algae armor, gliding and flight wings, blowpipes and ranged tools, and the Space-Cleaving Ring — supporting independent forest and ocean progression paths.
-- **Display Models & Advancements**: Collect over 340 animated 3D figurine models to decorate your base, and track your journey through over 400 advancements visible from day one.
+- **Display Models & Advancements**: Collect over 340 animated 3D figurine models to decorate your base, and track your journey through over 340 curated advancements organized into seven clear tabs.
 
 ---
 

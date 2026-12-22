@@ -472,8 +472,6 @@ final class Survey {
             miss(p);
         } else if (now.started-start.started>=DURATION) {
             scans.remove(p);
-            if (start.key.equals(DarkLantern.ID) && p.serverLevel().getEntity(start.entity) instanceof DarkLantern lantern
-                    && lantern.isAlive()) Wildlife.award(p,"one_rhythm");
             if (start.key.equals(RoamingReef.ID) && p.serverLevel().getEntity(start.entity) instanceof RoamingReef reef
                     && reef.stage()==RoamingReef.FRESH) Wildlife.award(p,"before_the_jets");
             if ((start.key.equals("giant_sphere_alga") || start.key.equals("floating_trileaf"))
@@ -513,8 +511,6 @@ final class Survey {
             if (start.key.equals(DuskFirefly.ID) && p.serverLevel().getEntity(start.entity) instanceof DuskFirefly band
                     && band.attached() && DuskFirefly.glow(p.level().getDayTime(),p.level().getGameTime())>0)
                 Wildlife.award(p,"afterglow");
-            if (start.key.equals(Ruststone.ID) && p.serverLevel().getEntity(start.entity) instanceof Ruststone rock
-                    && rock.giant()) Wildlife.award(p,"snow_boulder");
             if (start.key.equals(MistjawDrake.ID) && p.serverLevel().getEntity(start.entity) instanceof MistjawDrake drake
                     && MistjawDrake.prey(drake.getTarget())) Wildlife.award(p,"smoke_in_grass");
             if (start.key.equals(Frostblood.ID) && p.serverLevel().getEntity(start.entity) instanceof Frostblood insects
@@ -533,18 +529,12 @@ final class Survey {
                     && bell.mode()==StormBell.CHARGING) Wildlife.award(p,"storm_supper");
             if (start.key.equals(MirrorSnake.ID) && p.serverLevel().getEntity(start.entity) instanceof MirrorSnake snake
                     && snake.mode()==MirrorSnake.BURIED) Wildlife.award(p,"sky_in_salt");
-            if (start.key.equals(SaltGrinder.ID) && p.serverLevel().getEntity(start.entity) instanceof SaltGrinder bug
-                    && bug.state()!=SaltGrinder.WALK) Wildlife.award(p,"salt_mill");
             if (start.key.equals(GlowEyeVulture.ID) && p.serverLevel().getEntity(start.entity) instanceof GlowEyeVulture bird
                     && bird.showing()) Wildlife.award(p,"false_eyes");
             if (start.key.equals(SpearBeast.ID) && p.serverLevel().getEntity(start.entity) instanceof SpearBeast drake
                     && drake.action()!=SpearBeast.WATCH) Wildlife.award(p,"living_javelin");
             if (start.key.equals(CanopyFanbackGiant.ID) && p.serverLevel().getEntity(start.entity) instanceof CanopyFanbackGiant giant && giant.isFlying()) Wildlife.award(p,"a_hundred_pairs");
             if (start.key.equals(AscendingCloud.ID) && p.serverLevel().getEntity(start.entity) instanceof AscendingCloud body && body.reversing()) Wildlife.award(p,"back_from_the_vortex");
-            if (start.key.equals(GiantCentipede.ID) && p.serverLevel().getEntity(start.entity) instanceof GiantCentipede drake
-                    && (drake.mode()==GiantCentipede.RISE || drake.isInWater())) Wildlife.award(p,"black_on_the_rocks");
-            if (start.key.equals(AzureRunner.ID) && p.serverLevel().getEntity(start.entity) instanceof AzureRunner drake
-                    && drake.young()) Wildlife.award(p,"little_blue_crown");
             if (start.key.equals(BurrowTrap.ID) && p.serverLevel().getEntity(start.entity) instanceof BurrowTrap drake
                     && !drake.open() && p.isShiftKeyDown()) Wildlife.award(p,"read_the_ground");
             if (start.key.equals(Ironwing.ID) && p.serverLevel().getEntity(start.entity) instanceof Ironwing drake
@@ -553,8 +543,6 @@ final class Survey {
                     && drake.motion()>=0) Wildlife.award(p,"hand_over_hand");
             if (start.key.equals(TendrilButterfly.ID) && p.serverLevel().getEntity(start.entity) instanceof TendrilButterfly butterfly
                     && butterfly.form()!=0) Wildlife.award(p,"violet_tide");
-            if (start.key.equals(BounceMimic.ID) && p.serverLevel().getEntity(start.entity) instanceof BounceMimic mimic
-                    && mimic.waiting()) Wildlife.award(p,"spot_the_leaf");
             if (start.key.equals(CavernMantisCrab.ID) && p.serverLevel().getEntity(start.entity) instanceof CavernMantisCrab small
                     && small.isBaby() && p.isUnderWater() && CavernMantisCrab.nursery(p.serverLevel(),small.blockPosition()))
                 Wildlife.award(p,"under_the_ledge");
@@ -573,13 +561,9 @@ final class Survey {
                     && fen.mode()==MistFen.PAUSE && fen.joined()) Wildlife.award(p,"fen_standstill");
             if (start.key.equals("gilded_crown_turtle") && p.serverLevel().getEntity(start.entity) instanceof CrownTurtle crown
                     && crown.closeSchool() && crown.isInWater()) Wildlife.award(p,"crowns_together");
-            if (start.key.equals(LacquerBorer.ID) && p.serverLevel().getEntity(start.entity) instanceof LacquerBorer borer
-                    && borer.onDeadwood()) Wildlife.award(p,"moving_mottle");
             if (start.key.equals(MillenniumBi.ID) && p.serverLevel().getEntity(start.entity) instanceof MillenniumBi bi) bi.acknowledge(p);
             if (start.key.equals(LivingSpire.ID) && p.serverLevel().getEntity(start.entity) instanceof LivingSpire spire
                     && spire.phase()!=LivingSpire.STONE) Wildlife.award(p,"warm_stone");
-            if (start.key.equals("hollow_gourd") && p.serverLevel().getEntity(start.entity) instanceof Wingseed seed && seed.landed())
-                Wildlife.award(p,"paper_wings");
             if (start.key.equals(EchoMote.ID) && p.serverLevel().getEntity(start.entity) instanceof EchoMote mote)
                 mote.respond(p,start.started);
             Component note=start.key.equals(FractalDust.ID) && p.serverLevel().getEntity(start.entity) instanceof FractalDust dust
@@ -778,22 +762,6 @@ final class Survey {
         records(player).putBoolean(key,true);
         FieldAwards.collected(player,key);
         if (key.startsWith("enchantment_")) FieldAwards.inscribed(player);
-        if (key.endsWith("_squid") && known(player).containsAll(List.of("shatterbone_squid","abyssal_lantern_squid")))
-            Wildlife.award(player,"two_inks");
-        if (key.equals(FlowingCrystal.ID)) Wildlife.award(player,"falling_light");
-        if (key.equals(ThawTree.ID)) Wildlife.award(player,"winter_shelter");
-        if (key.equals("snow_crystal_rabbit")) Wildlife.award(player,"snowball_ears");
-        if (key.equals("wind_tube_knot")) Wildlife.award(player,"wind_music");
-        if (key.equals("gilded_crown_turtle")) Wildlife.award(player,"golden_crossing");
-        if (key.equals("glide_ghost_mouse")) Wildlife.award(player,"silent_glide");
-        if (key.equals("cave_scavenger_beetle")) Wildlife.award(player,"cave_supper");
-        if (key.equals("taiji_bird")) Wildlife.award(player,"two_paths");
-        if (key.equals(GhostfireAnt.ID)) Wildlife.award(player,"a_light_at_your_feet");
-        if (key.equals("bone_ant")) Wildlife.award(player,"little_mason");
-        if (key.equals("aurora_fish")) Wildlife.award(player,"deep_aurora");
-        if (key.equals("aggregate_jellyfish")) Wildlife.award(player,"many_bells");
-        if (key.equals("sigh_whale")) Wildlife.award(player,"whale_song");
-        if (key.equals("geothermal_drake")) Wildlife.award(player,"watch_drake");
         if (key.equals(CoastalFlora.FELT)) Wildlife.award(player,"red_velvet");
         if (CoastalFlora.SAMPLES.containsKey(key) && known(player).containsAll(CoastalFlora.SAMPLES.keySet()))
             Wildlife.award(player,"three_shores");
@@ -1374,7 +1342,8 @@ final class Survey {
                     unlock(p,scene.entry());
                     recordScan(p,scene.entry());
                 }
-                Wildlife.award(p,scene.achievement());
+                Wildlife.award(p,"cocoon_first_view");
+                if (SiphonSky.scannedCount(known(p))>=6) Wildlife.award(p,"cocoon_all_scenes");
             }
         }
         boolean fresh=SCANNABLE.contains(key) && !known(p).contains(key);

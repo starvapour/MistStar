@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/land",
+  "parent": "miststar:craft/group_wood",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

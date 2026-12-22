@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:sky/group_canopy",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

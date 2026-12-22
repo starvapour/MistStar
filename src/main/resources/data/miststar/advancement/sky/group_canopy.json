@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:sky/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.sky.group_canopy.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:auk_egg"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.sky.group_canopy"
+    }
+  }
+}

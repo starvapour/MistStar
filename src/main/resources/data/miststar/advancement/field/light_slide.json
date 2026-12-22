@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:craft/group_wood",
   "criteria": {
     "flowing_crystal_door": {
       "trigger": "minecraft:recipe_crafted",

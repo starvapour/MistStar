@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_stasis",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.stasis_quartz_lamp.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:quartz_stasis_jar"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.stasis_quartz_lamp"
+    }
+  }
+}

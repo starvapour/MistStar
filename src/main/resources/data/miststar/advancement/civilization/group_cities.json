@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:civilization/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.civilization.group_cities.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:white_coin"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.civilization.group_cities"
+    }
+  }
+}

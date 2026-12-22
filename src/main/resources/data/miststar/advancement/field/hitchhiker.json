@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/fluff",
+  "parent": "miststar:field/group_voyage",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"
@@ -15,7 +15,7 @@
     "description": {
       "translate": "advancement.miststar.hitchhiker.desc"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true

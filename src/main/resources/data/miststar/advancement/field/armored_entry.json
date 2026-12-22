@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/land",
+  "parent": "miststar:craft/group_wood",
   "criteria": {
     "discover": {
       "trigger": "minecraft:recipe_crafted",
@@ -18,7 +18,7 @@
     "description": {
       "translate": "advancement.miststar.armored_entry.desc"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true

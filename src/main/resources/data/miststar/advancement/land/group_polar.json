@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:land/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.land.group_polar.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:snowfield_furball_tuft"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.land.group_polar"
+    }
+  }
+}

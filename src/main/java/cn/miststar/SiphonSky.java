@@ -28,6 +28,12 @@ record SiphonSky(String entry,String achievement) {
         return SCANS.get(CocoonTide.SCENES[CocoonTide.visible(day)]);
     }
 
+    static int scannedCount(java.util.Set<String> known) {
+        var distinct=new java.util.HashSet<String>();
+        for (var scan:SCANS.values()) if (!scan.entry.isEmpty() && known.contains(scan.entry)) distinct.add(scan.entry);
+        return distinct.size();
+    }
+
     static String sceneFor(String key) {
         for (String scene:CocoonTide.SCENES) {
             var scan=SCANS.get(scene);

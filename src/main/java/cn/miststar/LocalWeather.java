@@ -233,9 +233,15 @@ final class LocalWeather {
         for (var kind:WeatherSample.KINDS) {
             float intensity=s.get(kind);
             if (intensity<=0) continue;
-            if (kind==RADIATION && SiphonArmor.complete(p)) {
-                p.removeEffect(Radiation.EFFECT);
-                continue;
+            if (kind==BLIZZARD || kind==VORTEX || kind==SANDSTORM || kind==TORNADO || kind==OCEAN_STORM || kind==METEOR || kind==FIRE_RAIN || kind==MOON_STORM)
+                Wildlife.award(p,"extreme_weather");
+            if (kind==RADIATION) {
+                if (SiphonArmor.complete(p)) {
+                    p.removeEffect(Radiation.EFFECT);
+                    Wildlife.award(p,"radiation_suit_entry");
+                    continue;
+                }
+                Wildlife.award(p,"radiation_enjoy");
             }
             if (p.tickCount%kind.interval.get()!=0) continue;
             var id=ResourceLocation.tryParse(kind.effect.get());

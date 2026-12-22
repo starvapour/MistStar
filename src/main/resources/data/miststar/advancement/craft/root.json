@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/stripe_planks.png",
+    "description": {
+      "translate": "advancement.miststar.craft.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:star_enchanting_table"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.craft.root"
+    }
+  }
+}

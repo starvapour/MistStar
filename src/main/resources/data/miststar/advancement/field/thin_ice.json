@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/land",
+  "parent": "miststar:land/group_polar",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

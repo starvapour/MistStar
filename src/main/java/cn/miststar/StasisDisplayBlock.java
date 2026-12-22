@@ -56,7 +56,14 @@ final class StasisDisplayBlock extends Block implements EntityBlock {
     }
     @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block block,BlockPos from,boolean moving) {
         if (level.isClientSide || this!=StasisJar.Metal.QUARTZ.block.get()) return;
-        if (state.getValue(LIT)!=level.hasNeighborSignal(pos)) level.setBlock(pos,state.cycle(LIT),UPDATE_CLIENTS);
+        boolean powered=level.hasNeighborSignal(pos);
+        if (state.getValue(LIT)!=powered) {
+            level.setBlock(pos,state.cycle(LIT),UPDATE_CLIENTS);
+            if (powered) {
+                var near=level.getNearestPlayer(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,16,false);
+                if (near!=null && !near.isSpectator()) Wildlife.award(near,"stasis_quartz_lamp");
+            }
+        }
     }
     @Override protected BlockState rotate(BlockState state,Rotation rotation) {
         return state.setValue(HORIZONTAL_FACING,rotation.rotate(state.getValue(HORIZONTAL_FACING)));
@@ -72,7 +79,10 @@ final class StasisDisplayBlock extends Block implements EntityBlock {
         return new StasisDisplay(pos,state);
     }
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack) {
-        if (!level.isClientSide) level.sendBlockUpdated(pos,state,state,UPDATE_CLIENTS);
+        if (!level.isClientSide) {
+            level.sendBlockUpdated(pos,state,state,UPDATE_CLIENTS);
+            if (state.getValue(LIT) && placer instanceof Player p && !p.isSpectator()) Wildlife.award(p,"stasis_quartz_lamp");
+        }
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {

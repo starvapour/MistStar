@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:craft/group_gear",
   "criteria": {
     "snowdisc": {
       "trigger": "minecraft:inventory_changed",
@@ -256,7 +256,7 @@
     "description": {
       "translate": "advancement.miststar.wild_tailor.desc"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true

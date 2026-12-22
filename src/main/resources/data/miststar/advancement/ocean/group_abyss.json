@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:ocean/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.ocean.group_abyss.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:silver_sac"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.ocean.group_abyss"
+    }
+  }
+}

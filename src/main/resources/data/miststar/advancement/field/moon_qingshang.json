@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "miststar:qingshang"
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.moon_qingshang.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.moon_qingshang"
+    }
+  }
+}

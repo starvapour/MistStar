@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:civilization/group_bosses",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"
@@ -9,7 +9,7 @@
     "icon": {
       "id": "miststar:space_lattice"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true,

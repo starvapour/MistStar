@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_weather",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.radiation_enjoy.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:cinder_red_mycelial_felt"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.radiation_enjoy"
+    }
+  }
+}

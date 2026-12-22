@@ -173,6 +173,8 @@ final class StasisJar extends BlockItem {
         p.getCooldowns().addCooldown(full.getItem(),8);
         effect(level,mob.position(),true);
         Wildlife.award(p,"still_moment");
+        if (mob instanceof Changming || mob instanceof Xinglan) Wildlife.award(p,"stasis_boss_jar");
+        if ((material==Metal.DIAMOND || material==Metal.NETHERITE) && mob.getHealth()>5f) Wildlife.award(p,"stasis_high_hp");
         return InteractionResult.CONSUME;
     }
 
@@ -316,7 +318,10 @@ final class StasisJar extends BlockItem {
             tag.put("Pos",pos);
             living.load(tag);
             if (!living.isAlive()) return deny(player,"missing");
+            float beforeHeal=living.getHealth();
             StasisCare.restore(living,data);
+            if (metal(stack)==Metal.EMERALD && beforeHeal<living.getMaxHealth() && living.getHealth()>=living.getMaxHealth())
+                Wildlife.award(player,"stasis_emerald_cure");
             if (living instanceof Mob m) m.setPersistenceRequired();
             actor=living;
         }
@@ -331,6 +336,7 @@ final class StasisJar extends BlockItem {
         if (actor instanceof LivingEntity mob) StasisBosses.released(w,mob);
         if (!w.addFreshEntity(actor)) return deny(player,"blocked");
         archive.release(token);
+        if (metal(stack)==Metal.GOLD && seals(stack)>1) Wildlife.award(player,"stasis_gold_reuse");
         player.setItemInHand(hand,emptied(stack,true));
         effect(w,actor.position(),false);
         return InteractionResult.CONSUME;

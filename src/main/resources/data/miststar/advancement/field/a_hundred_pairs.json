@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/land",
+  "parent": "miststar:sky/group_vault",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

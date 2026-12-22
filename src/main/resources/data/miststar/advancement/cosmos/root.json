@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/starphantom_tree_planks.png",
+    "description": {
+      "translate": "advancement.miststar.cosmos.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:space_lattice"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.cosmos.root"
+    }
+  }
+}

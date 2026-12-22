@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/sea_salt_tree_planks.png",
+    "description": {
+      "translate": "advancement.miststar.ocean.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:sea_tree"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.ocean.root"
+    }
+  }
+}

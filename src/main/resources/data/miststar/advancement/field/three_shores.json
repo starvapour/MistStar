@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:field/group_world",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

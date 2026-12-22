@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:cosmos/group_visitors",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

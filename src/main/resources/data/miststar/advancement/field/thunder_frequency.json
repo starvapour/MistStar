@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:civilization/group_cities",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

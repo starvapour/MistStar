@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "miststar:shuanglin"
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.moon_shuanglin.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "minecraft:packed_ice"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.moon_shuanglin"
+    }
+  }
+}

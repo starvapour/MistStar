@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:land/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.land.group_barren.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:cinder_red_mycelial_felt"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.land.group_barren"
+    }
+  }
+}

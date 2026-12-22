@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.craft.group_stasis.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:emerald_stasis_jar"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.craft.group_stasis"
+    }
+  }
+}

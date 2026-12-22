@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:cosmos/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancement.miststar.cosmos.group_visitors.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:space_rift_ring"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.miststar.cosmos.group_visitors"
+    }
+  }
+}

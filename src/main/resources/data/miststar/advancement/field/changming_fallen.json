@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:civilization/group_bosses",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"
@@ -16,7 +16,7 @@
       "translate": "advancement.miststar.changming_fallen.desc"
     },
     "hidden": false,
-    "frame": "task",
+    "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true
   }

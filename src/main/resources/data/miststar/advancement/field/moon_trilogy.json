@@ -1,0 +1,38 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "shuanglin": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "miststar:shuanglin"
+      }
+    },
+    "gangli": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "miststar:gangli"
+      }
+    },
+    "qingshang": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "miststar:qingshang"
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.miststar.moon_trilogy.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "miststar:prismatic_towel"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.miststar.moon_trilogy"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:craft/group_gear",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"
@@ -15,7 +15,7 @@
     "description": {
       "translate": "advancement.miststar.star_inscribed.desc"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true

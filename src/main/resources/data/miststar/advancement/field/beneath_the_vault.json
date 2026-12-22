@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:civilization/group_bosses",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"
@@ -9,7 +9,7 @@
     "icon": {
       "id": "miststar:neural_helix_tree_observation"
     },
-    "frame": "task",
+    "frame": "challenge",
     "hidden": false,
     "show_toast": true,
     "announce_to_chat": true,

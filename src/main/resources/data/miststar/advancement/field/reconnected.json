@@ -19,5 +19,5 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "miststar:field/land"
+  "parent": "miststar:land/group_flora"
 }

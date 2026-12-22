@@ -1,26 +1,23 @@
 {
+  "criteria": {
+    "arrive": {
+      "trigger": "minecraft:tick"
+    }
+  },
   "display": {
-    "icon": {
-      "id": "miststar:pda",
-      "components": {
-        "minecraft:custom_model_data": 1
-      }
-    },
-    "title": {
-      "translate": "advancement.miststar.root"
-    },
+    "announce_to_chat": false,
+    "background": "miststar:textures/block/sea_planks.png",
     "description": {
-      "translate": "advancement.miststar.root.desc"
+      "translate": "advancement.miststar.field.root.desc"
     },
     "frame": "task",
     "hidden": false,
+    "icon": {
+      "id": "miststar:pda"
+    },
     "show_toast": false,
-    "announce_to_chat": false,
-    "background": "miststar:textures/block/sea_planks.png"
-  },
-  "criteria": {
-    "discover": {
-      "trigger": "minecraft:tick"
+    "title": {
+      "translate": "advancement.miststar.field.root"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/land",
+  "parent": "miststar:civilization/group_bosses",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

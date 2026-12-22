@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:field/root",
+  "parent": "miststar:land/group_barren",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

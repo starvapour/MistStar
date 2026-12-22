@@ -37,6 +37,7 @@ final class StasisCare {
         int slot=inventory.findSlotMatchingItem(result);
         transfer(result,player.serverLevel());
         if (slot>=0) inventory.getItem(slot).set(DataComponents.CUSTOM_DATA,result.get(DataComponents.CUSTOM_DATA));
+        Wildlife.award(player,"stasis_transfer");
     }
 
     static void transfer(ItemStack result,ServerLevel level) {
