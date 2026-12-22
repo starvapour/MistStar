@@ -714,6 +714,7 @@ final class AtlasTree {
                     new Node("siphon_algae_chestplate", Wildlife.get("siphon_algae_chestplate"), "siphon_algae_chestplate"),
                     new Node("flowing_crystal_chestplate", Wildlife.get("flowing_crystal_chestplate"), "flowing_crystal_chestplate"),
                     new Node("flowing_crystal_sword", Wildlife.get("flowing_crystal_sword"), "flowing_crystal_sword"),
+                    new Node("ironbark_chestplate", Wildlife.get("ironbark_chestplate"), "ironbark_chestplate"),
                     new Node("ironbark_sword", Wildlife.get("ironbark_sword"), "ironbark_sword"),
                     new Node("flowing_crystal_fishing_rod", Wildlife.get("flowing_crystal_fishing_rod"), "flowing_crystal_fishing_rod"),
                     new Node("saddle", Items.SADDLE, null),
@@ -779,6 +780,9 @@ final class AtlasTree {
                 new Node("record", Miststar.DISC.get(), null)),
             new Node("craft_industry", Miststar.TORCH.get(), null,
                 new Node("local_materials", Items.ENDER_EYE, null,
+                    new Node("ironbark_blank", Wildlife.get(Ironbark.BLANK), "ironbark_blank",
+                        new Node("ironbark_ingot", Wildlife.get(Ironbark.INGOT), "ironbark_ingot",
+                            new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"))),
                     new Node("braided_stems", Items.STRING, "braided_stems"),
                     new Node("wash_quartz", Items.QUARTZ, "wash_quartz"),
                     new Node("sew_elytra", Items.ELYTRA, "sew_elytra",
@@ -956,6 +960,11 @@ final class AtlasTree {
         link("saddle","volt_runner");
         link(PinnacleBird.DROP,"pinnacle_bird");
         link("ironbark_sword",Ironbark.ID);
+        link("ironbark_chestplate",Ironbark.ID);
+        link("ironbark_blank",Ironbark.ID);
+        link("ironbark_ingot","ironbark_sword");
+        link("ironbark_ingot","ironbark_chestplate");
+        link("ironbark_furnace",Ironbark.ID);
         link(SiphonAlgae.LAMINATE,SiphonAlgae.ID,"siphon_algae_chestplate");
         link("siphon_algae_chestplate",SiphonAlgae.ID);
         link(FlowingCrystal.ID,"flowing_crystal_sword","flowing_crystal_chestplate","flowing_crystal_fishing_rod");
@@ -1821,7 +1830,8 @@ final class PdaScreen extends Screen {
     }
 
     private static Component unlockHint(Node node) {
-        if (node.key.equals("xinglan")) return Component.translatable("pda.miststar.read_xinglan");
+        if (node.key.equals(Xinglan.ID)) return Component.translatable("pda.miststar.read_xinglan");
+        if (node.key.equals(Changming.ID)) return Component.translatable("pda.miststar.read_changming");
         if (NpcDirectory.isRace(node.key)) return Component.translatable("pda.miststar.meet_people");
         if (CityAtlas.CHARACTERS.contains(node.key)) return Component.translatable("pda.miststar.read_name");
         var scene=SiphonSky.sceneFor(node.key);

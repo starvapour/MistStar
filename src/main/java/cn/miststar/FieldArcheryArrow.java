@@ -114,8 +114,37 @@ final class FieldArcheryArrow extends AbstractArrow {
         }
     }
 
+    // 直击仍由箭本身处理，防止爆炸再打一次或绕过盾牌、护甲和慈悲。
+    private void burst(ServerLevel world,Vec3 at,Entity direct) {
+        var blast=new ExplosionDamageCalculator() {
+            private boolean affected(Entity target) {
+                return target instanceof LivingEntity && target!=direct && target!=getOwner() && canHitEntity(target);
+            }
+            @Override public boolean shouldDamageEntity(Explosion explosion,Entity target) { return affected(target); }
+            @Override public float getKnockbackMultiplier(Entity target) { return affected(target)?.45f:0; }
+            @Override public float getEntityDamageAmount(Explosion explosion,Entity target) {
+                // 去掉原版保底的一点伤害，完全挡住冲击的墙后不会受伤。
+                return Math.max(0,super.getEntityDamageAmount(explosion,target)-1)*.25f;
+            }
+        };
+        // 不破坏地形时原版选用小粒子分支，两条分支都指定 TNT 的爆炸烟团。
+        world.explode(this,null,blast,at.x,at.y,at.z,4f,false,Level.ExplosionInteraction.NONE,
+                ParticleTypes.EXPLOSION_EMITTER,ParticleTypes.EXPLOSION_EMITTER,SoundEvents.GENERIC_EXPLODE);
+        discard();
+    }
+
+    @Override protected void onHitEntity(EntityHitResult hit) {
+        super.onHitEntity(hit);
+        if (level() instanceof ServerLevel world && head().equals(FieldArchery.FIRE))
+            burst(world,hit.getLocation(),hit.getEntity());
+    }
+
     @Override protected void onHitBlock(BlockHitResult hit) {
         super.onHitBlock(hit);
+        if (level() instanceof ServerLevel server && head().equals(FieldArchery.FIRE)) {
+            burst(server,hit.getLocation().relative(hit.getDirection(),.05),null);
+            return;
+        }
         if (!(level() instanceof ServerLevel world) || !head().equals(FieldArchery.ECHO)) return;
         var at=hit.getLocation().relative(hit.getDirection(),.2);
         playSound(SoundEvents.NOTE_BLOCK_FLUTE.value(),1.1f,.7f);
@@ -131,10 +160,6 @@ final class FieldArcheryArrow extends AbstractArrow {
         super.doPostHurtEffects(victim);
         if (!(level() instanceof ServerLevel world)) return;
         switch (head()) {
-            case FieldArchery.FIRE -> {
-                world.sendParticles(ParticleTypes.EXPLOSION,victim.getX(),victim.getY(.5),victim.getZ(),1,0,0,0,0);
-                playSound(SoundEvents.GENERIC_EXPLODE.value(),.6f,1.5f);
-            }
             case FieldArchery.SILK -> {
                 if (!victim.isOnFire() && !isOnFire()) {
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,60,2),getOwner());

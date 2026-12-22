@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import java.util.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,12 +17,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -31,7 +34,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class StasisJar extends BlockItem {
     static final String ID="stasis_jar",EMPTY="spent_stasis_jar",FULL="filled_stasis_jar";
-    private static final String SEALS="StasisSeals";
+    private static final String SEALS="StasisSeals",UNLOCKED="StasisUnlocked";
     private static final int GOLD_SEALS=4;
     enum Metal {
         COPPER(""),IRON("iron_"),QUARTZ("quartz_"),GOLD("gold_"),
@@ -87,6 +90,16 @@ final class StasisJar extends BlockItem {
 
     static boolean filled(Item item) {return item instanceof StasisJar jar && jar.occupied;}
 
+    // 解锁只属于当前罐壳。没有显式解锁的满罐（包括旧罐）都处于锁定状态。
+    static boolean locked(ItemStack stack) {
+        return filled(stack.getItem()) && !preview(stack).getBoolean(UNLOCKED);
+    }
+
+    private static Component lockStatus(boolean locked) {
+        return Component.translatable(locked?"jar.miststar.locked":"jar.miststar.unlocked")
+                .withStyle(locked?ChatFormatting.GOLD:ChatFormatting.GREEN);
+    }
+
     private static boolean ready(ItemStack stack) {
         return stack.getItem() instanceof StasisJar jar && !jar.occupied && (jar.metal==Metal.NETHERITE || stack.is(jar.metal.ready.get()));
     }
@@ -106,6 +119,7 @@ final class StasisJar extends BlockItem {
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
         if (occupied) {
             lines.add(metal.ready.get().getDescription());
+            lines.add(lockStatus(locked(stack)));
             var view=preview(stack);
             StasisTooltip.append(view,lines,StasisCare.cycles(view,context.level()));
         } else lines.add(ready(stack)?text("ready",metal.limit()):text("spent"));
@@ -115,7 +129,10 @@ final class StasisJar extends BlockItem {
             case EMERALD -> lines.add(text("emerald"));
             case NETHERITE -> lines.add(text("netherite"));
         }
-        if (occupied) lines.add(text("release"));
+        if (occupied) {
+            lines.add(text("toggle"));
+            if (!locked(stack)) lines.add(text("release"));
+        }
         lines.add(text(occupied?"display":"place"));
     }
 
@@ -233,7 +250,10 @@ final class StasisJar extends BlockItem {
         var target=metal(destination);
         var out=new ItemStack(target.filled.get());
         out.set(DataComponents.CUSTOM_DATA,source.get(DataComponents.CUSTOM_DATA));
-        if (preview(source).contains(SEALS)) CustomData.update(DataComponents.CUSTOM_DATA,out,tag->tag.remove(SEALS));
+        CustomData.update(DataComponents.CUSTOM_DATA,out,tag->{
+            tag.remove(SEALS);
+            tag.remove(UNLOCKED);
+        });
         if (target==Metal.GOLD) setSeals(out,Math.max(1,seals(destination)));
         out.set(DataComponents.ITEM_NAME,source.get(DataComponents.ITEM_NAME));
         copyLabel(destination,out);
@@ -243,6 +263,7 @@ final class StasisJar extends BlockItem {
     static ItemStack packed(LivingEntity mob,CompoundTag data,Metal material) {
         var full=new ItemStack(material.filled.get());
         var view=data.copy();
+        view.remove(UNLOCKED);
         for (var key:PRIVATE_FIELDS) view.remove(key);
         view.putInt("StasisPhase",mob.getId());
         if (!(mob instanceof Player)) {
@@ -301,6 +322,7 @@ final class StasisJar extends BlockItem {
         var stack=player.getItemInHand(hand);
         var view=preview(stack);
         if (!filled(stack.getItem()) || !view.hasUUID("StasisToken")) return deny(player,"missing");
+        if (locked(stack)) return deny(player,"unlock_first");
         var token=view.getUUID("StasisToken");
         var w=player.serverLevel();
         var archive=StasisArchive.get(w);
@@ -350,6 +372,30 @@ final class StasisJar extends BlockItem {
         if (occupied && level instanceof ServerLevel server) StasisCare.transfer(stack,server);
     }
 
+    @Override public InteractionResultHolder<ItemStack> use(Level level,Player p,InteractionHand hand) {
+        var stack=p.getItemInHand(hand);
+        if (!occupied || !p.isSecondaryUseActive() || p.isSpectator() || !preview(stack).hasUUID("StasisToken"))
+            return InteractionResultHolder.pass(stack);
+        // 方块放置失败或实体未接管交互时也可能调用 use，只有真正对空气使用才切换。
+        if (p.pick(p.blockInteractionRange(),1,false).getType()!=HitResult.Type.MISS)
+            return InteractionResultHolder.pass(stack);
+        var start=p.getEyePosition();
+        double reach=p.entityInteractionRange();
+        var ray=p.getLookAngle().scale(reach);
+        if (ProjectileUtil.getEntityHitResult(p,start,start.add(ray),p.getBoundingBox().expandTowards(ray).inflate(1),
+                e->e.isPickable() && !e.isSpectator(),reach*reach)!=null) return InteractionResultHolder.pass(stack);
+        if (!level.isClientSide) {
+            boolean unlock=locked(stack);
+            CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{
+                if (unlock) tag.putBoolean(UNLOCKED,true);
+                else tag.remove(UNLOCKED);
+            });
+            p.displayClientMessage(lockStatus(!unlock),true);
+            p.getCooldowns().addCooldown(this,8);
+        }
+        return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
+    }
+
     @Override public InteractionResult useOn(UseOnContext context) {
         var p=context.getPlayer();
         if (p==null) return InteractionResult.PASS;
@@ -359,6 +405,7 @@ final class StasisJar extends BlockItem {
             if (result.consumesAction() && p.hasInfiniteMaterials()) p.setItemInHand(context.getHand(),stack.copyWithCount(stack.getCount()-1));
             return result;
         }
+        if (context.getLevel().isClientSide && locked(context.getItemInHand())) return InteractionResult.FAIL;
         var pos=context.getClickedPos();
         if (!context.getLevel().getBlockState(pos).canBeReplaced()) pos=pos.relative(context.getClickedFace());
         if (!p.mayUseItemAt(pos,context.getClickedFace(),context.getItemInHand())) return InteractionResult.FAIL;

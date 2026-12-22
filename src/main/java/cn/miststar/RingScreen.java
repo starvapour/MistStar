@@ -25,6 +25,7 @@ public final class RingScreen extends AbstractContainerScreen<RiftRing.Socket> {
     @SubscribeEvent public static void setup(RegisterMenuScreensEvent e) {
         e.register(RiftRing.menu(),RingScreen::new);
         e.register(Miststar.TOWEL_MENU.get(),TowelScreen::new);
+        e.register(Miststar.REMEDY_MENU.get(),net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
     }
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) {

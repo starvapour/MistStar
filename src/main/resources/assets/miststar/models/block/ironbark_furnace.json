@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "miststar:block/ironbark_furnace_front",
+    "side": "miststar:block/ironbark_furnace_side",
+    "top": "miststar:block/ironbark_furnace_top"
+  }
+}

@@ -501,7 +501,7 @@ final class AncestralCity {
                 int x=s*(24+6*i);
                 int z=65+p.random.nextInt(2);
                 var grass=TallGrass.stem(Direction.SOUTH);
-                fill(x,0,z,x+2,0,z,DIRT);
+                fill(x,0,z,x+2,0,z,GRASS_BLOCK);
                 fill(x,1,z,x+2,1,z,grass);
                 fill(x,2,z,x+2,2,z,grass.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
             }

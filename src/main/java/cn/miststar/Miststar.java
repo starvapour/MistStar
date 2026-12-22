@@ -121,6 +121,8 @@ public final class Miststar {
     static final DeferredHolder<Item, Item> PRISM_FUR=ITEMS.register("prismatic_furball_fur",()->new Item(new Item.Properties()));
     static final DeferredHolder<Item, Item> TOWEL=ITEMS.register("prismatic_towel",PrismaticTowel::new);
     private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
+    static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.ChestMenu>> REMEDY_MENU=MENUS.register("remedy_case",
+            ()->new net.minecraft.world.inventory.MenuType<>(RemedyMenu::new,net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<TowelMenu>> TOWEL_MENU=MENUS.register("prismatic_towel",
             ()->new net.minecraft.world.inventory.MenuType<>(TowelMenu::new,net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<FigurineLightMenu>> FIGURINE_LIGHT_MENU=MENUS.register("figurine_light",
@@ -224,6 +226,7 @@ public final class Miststar {
         FigurineAlbumMenu.register(bus);
         Timber.register();
         bus.addListener(Timber::registerSigns);
+        IronbarkFurnace.register(bus);
         CreativeCatalog.register();
         ENTITIES.register(bus);
         bus.addListener(Furball::placements);

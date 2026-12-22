@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -65,9 +67,20 @@ final class Timber {
             String log=name.equals(InvertedRoot.ID)?InvertedRoot.WOOD:name+"_log";
             ALL.add(new Timber(name,Shore.parts.get(log),planks));
         });
-        for (var wood : ALL) wood.family();
+        for (var wood : ALL) {
+            wood.family();
+            if (wood.name.equals(Ironbark.ID)) NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,wood::barkChip);
+        }
         Miststar.ITEMS.register("ironbark_shell_door",()->new DoubleHighBlockItem(SHELL_DOOR.get(),new Item.Properties()));
         NeoForge.EVENT_BUS.addListener(Timber::strip);
+    }
+
+    // 工具查询可能只是预览，等服务端实际将峋铁原木换成去皮原木再发皮片
+    private void barkChip(BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getPlacedBlock().is(block("stripped_log"))
+                && event.getBlockSnapshot().getState().is(log.get())
+                && player.isHolding(stack->stack.canPerformAction(ItemAbilities.AXE_STRIP)))
+            player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(Ironbark.CHIP)));
     }
 
     private static void strip(BlockEvent.BlockToolModificationEvent event) {

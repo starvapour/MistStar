@@ -34,7 +34,10 @@ final class StarEnchantMenu extends AbstractContainerMenu {
         owner=inv.player;
         addSlot(new Slot(input,0,15,47) {
             @Override public int getMaxStackSize() { return 1; }
-            @Override public boolean mayPlace(ItemStack stack) { return eligible(stack); }
+            @Override public boolean mayPlace(ItemStack stack) {
+                // 容器先检查整叠再分出一本，书本的可附魔性按实际入槽数量判断
+                return eligible(stack.is(Items.BOOK)?stack.copyWithCount(1):stack);
+            }
         });
         addSlot(new Slot(input,1,35,47) {
             @Override public boolean mayPlace(ItemStack stack) { return catalyst(stack); }

@@ -8,6 +8,24 @@
         "class": "cn/miststar/TowelMotion",
         "field": "WAVE"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "MISTSTAR_SLING",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "cn/miststar/RangedMotion",
+        "field": "DRAW"
+      }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "MISTSTAR_BLOWPIPE",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "cn/miststar/RangedMotion",
+        "field": "BLOW"
+      }
     }
   ]
 }

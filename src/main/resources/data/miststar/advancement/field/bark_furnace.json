@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:ironbark_furnace"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ironbark_furnace"
+    },
+    "title": {
+      "translate": "advancement.miststar.bark_furnace"
+    },
+    "description": {
+      "translate": "advancement.miststar.bark_furnace.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

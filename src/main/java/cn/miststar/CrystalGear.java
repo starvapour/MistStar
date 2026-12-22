@@ -51,6 +51,14 @@ final class CrystalGear {
         WovenGear.register(materials);
         HideArmor.register(materials);
         SiphonArmor.register(materials);
+        var bark=materials.register("ironbark",()->{
+            var iron=ArmorMaterials.IRON.value();
+            var defense=Map.of(ArmorItem.Type.HELMET,2,ArmorItem.Type.CHESTPLATE,5,ArmorItem.Type.LEGGINGS,4,ArmorItem.Type.BOOTS,2);
+            return new ArmorMaterial(defense,10,iron.equipSound(),()->Ingredient.of(Wildlife.get(Ironbark.INGOT)),
+                    List.of(new ArmorMaterial.Layer(Cocoon.id("ironbark"))),0,0);
+        });
+        for (var type:SiphonArmor.PIECES)
+            Wildlife.item("ironbark_"+type.getName(),()->new ArmorItem(bark,type,new Item.Properties().durability(type.getDurability(12))));
         materials.register(bus);
         Wildlife.item(COAT,()->new ArmorItem(hide,ArmorItem.Type.CHESTPLATE,
                 new Item.Properties().durability(Items.LEATHER_CHESTPLATE.getDefaultInstance().getMaxDamage())));

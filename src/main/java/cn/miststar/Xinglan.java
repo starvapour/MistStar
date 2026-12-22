@@ -45,11 +45,12 @@ public final class Xinglan extends PathfinderMob {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,true,Xinglan::playerDied);
     }
     @SubscribeEvent public static void attributes(EntityAttributeCreationEvent event) {
-        event.put(TYPE.get(),Mob.createMobAttributes().add(Attributes.MAX_HEALTH,960).add(Attributes.ARMOR,20)
+        event.put(TYPE.get(),Mob.createMobAttributes().add(Attributes.SCALE,1.10).add(Attributes.MAX_HEALTH,960).add(Attributes.ARMOR,20)
                 .add(Attributes.ARMOR_TOUGHNESS,8).add(Attributes.MOVEMENT_SPEED,.31).add(Attributes.KNOCKBACK_RESISTANCE,.88).build());
     }
     Xinglan(EntityType<? extends Xinglan> type,Level level) {
         super(type,level);
+        refreshDimensions();
         setPersistenceRequired();
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {

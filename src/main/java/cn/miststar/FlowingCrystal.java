@@ -28,6 +28,7 @@ final class FlowingCrystal extends PathfinderMob {
     static final int DURATION=90, AFTERGLOW=40;
     private static final DustParticleOptions PURPLE=new DustParticleOptions(new Vector3f(.65f,.19f,1),1.8f);
     static final ModConfigSpec.BooleanValue BLOCKS, DAMAGE;
+    static final ModConfigSpec.IntValue BOSS_RESPAWN_SECONDS;
     static final ModConfigSpec CONFIG;
     static {
         var b=new ModConfigSpec.Builder();
@@ -36,6 +37,11 @@ final class FlowingCrystal extends PathfinderMob {
         DAMAGE=b.comment("Allow impact damage and knockback for players and mobs.").define("damageEntities",false);
         b.pop();
         FigurineDrops.configure(b);
+        b.push("bosses");
+        BOSS_RESPAWN_SECONDS=b.comment("Changming and Xinglan respawn delay in real seconds after defeat or capture.",
+                "Zero waits for everyone to leave the area and a visitor to return. Set 900 for the original timer.")
+                .defineInRange("respawnCooldownSeconds",0,0,Integer.MAX_VALUE);
+        b.pop();
         CONFIG=b.build();
     }
     private static final net.neoforged.neoforge.registries.DeferredHolder<Block, Block> GLOW=

@@ -2,6 +2,9 @@ package cn.miststar;
 
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.HashSet;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +19,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -47,6 +51,22 @@ public final class RangedGear extends Item {
         super(new Properties().durability(durability));
         this.id=id;
     }
+    private float attackDamage(boolean airborne) {
+        return switch(id) {
+            case PIPE -> airborne?6.25f:5;
+            case SLING -> 6.5f;
+            case BLADE -> 7.5f;
+            default -> throw new IllegalStateException(id);
+        };
+    }
+
+    @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
+        lines.add(Component.translatable("tooltip.miststar.ranged_damage",ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(attackDamage(false)))
+                .withStyle(ChatFormatting.DARK_GREEN));
+        if (attackDamage(true)!=attackDamage(false))
+            lines.add(Component.translatable("tooltip.miststar.ranged_air_damage",ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(attackDamage(true)))
+                    .withStyle(ChatFormatting.DARK_GREEN));
+    }
     @Override public int getEnchantmentValue() { return 14; }
     @Override public boolean isValidRepairItem(ItemStack tool,ItemStack material) {
         return switch(id) {
@@ -58,7 +78,7 @@ public final class RangedGear extends Item {
         };
     }
     @Override public int getUseDuration(ItemStack stack,LivingEntity entity) { return 72000; }
-    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BOW; }
+    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.NONE; }
 
     private boolean accepts(ItemStack stack) {
         if (id.equals(SLING)) return stack.is(Items.COBBLESTONE) || stack.is(Items.GRAVEL) || stack.is(Items.COBBLED_DEEPSLATE);
@@ -125,11 +145,7 @@ public final class RangedGear extends Item {
     float damage(ItemStack weapon,LivingEntity victim) {
         boolean airborne=victim.isFallFlying() || victim instanceof FlyingMob || victim instanceof Mob m && DiveCombat.active(m)
                 || !victim.onGround() && !victim.isInWaterOrBubble() && !victim.isInLava() && !victim.onClimbable();
-        return switch(id) {
-            case PIPE -> airborne?6.25f:5;
-            case SLING -> 6.5f;
-            default -> 7.5f;
-        };
+        return attackDamage(airborne);
     }
 
     private boolean fire(Player p,InteractionHand hand,ItemStack stack,ItemStack ammo) {

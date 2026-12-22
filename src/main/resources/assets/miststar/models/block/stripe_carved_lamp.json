@@ -1,9 +1,12 @@
 {
-  "parent": "minecraft:block/orientable_with_bottom",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "front": "miststar:block/stripe_carved_lamp",
-    "side": "miststar:block/stripe_stripped_log",
-    "top": "miststar:block/stripe_carved_lamp_top",
-    "bottom": "miststar:block/stripe_carved_lamp_bottom"
+    "particle": "miststar:block/stripe_carved_lamp",
+    "north": "miststar:block/stripe_carved_lamp",
+    "east": "miststar:block/stripe_carved_lamp_sprout",
+    "south": "miststar:block/stripe_carved_lamp_moon",
+    "west": "miststar:block/stripe_carved_lamp_flower",
+    "up": "miststar:block/stripe_carved_lamp_top",
+    "down": "miststar:block/stripe_carved_lamp_bottom"
   }
 }

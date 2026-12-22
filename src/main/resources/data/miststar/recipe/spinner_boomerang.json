@@ -7,17 +7,9 @@
     "S  "
   ],
   "key": {
-    "B": [
-      {
-        "item": "miststar:fourarm_current_spinner_observation"
-      },
-      {
-        "item": "miststar:bonecracker_bird_pecked_bone"
-      },
-      {
-        "item": "miststar:shatterbone_squid_bone_fragment"
-      }
-    ],
+    "B": {
+      "item": "miststar:fourarm_current_spinner_observation"
+    },
     "T": {
       "tag": "miststar:bindings"
     },

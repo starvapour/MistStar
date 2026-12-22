@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ironbark_tree_bark_chip"
+    }
+  },
+  "result": {
+    "id": "miststar:ironbark_blank",
+    "count": 1
+  }
+}

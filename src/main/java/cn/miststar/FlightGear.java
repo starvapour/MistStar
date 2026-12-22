@@ -47,13 +47,13 @@ final class FlightGear extends ElytraItem {
     static final String GLIDER="ghost_mouse_glider", JET="thornfruit_jet_pack", PULSE="canopy_pulse_wings", STAR="canopy_star_wings";
     static final String MEMBRANE="glide_ghost_mouse_membrane";
     static final int CAPACITY=1000;
-    private static final double DESCENT=.5/20;
+    private static final double DESCENT=.5/20, FAST_DESCENT=8.0/20;
     private static final String USED="miststar_wing_discharge", GRANT="miststar_star_flight";
     private static final String FRACTION="miststar_wing_fraction";
     final String id;
     final ResourceLocation texture;
 
-    private static final int UP=1, LEFT=2, RIGHT=4, FORWARD=8, BACK=16, SPRINT=32;
+    private static final int UP=1, LEFT=2, RIGHT=4, FORWARD=8, BACK=16, SPRINT=32, DOWN=64;
     private record Thrust(int keys) implements CustomPacketPayload {
         static final Type<Thrust> TYPE = MiststarPayloads.type("thrust");
         @Override public Type<Thrust> type() { return TYPE; }
@@ -189,6 +189,7 @@ final class FlightGear extends ElytraItem {
         int keys=jump?UP:0;
         if (chest.is(Wildlife.get(JET))) return keys;
         if (!chest.is(Wildlife.get(PULSE)) || !jump && !p.isFallFlying() || !chest.canElytraFly(p)) return 0;
+        if (p.isShiftKeyDown() && !jump) keys|=DOWN;
         if (p.xxa>0) keys|=LEFT;
         if (p.xxa<0) keys|=RIGHT;
         if (p.zza>0) keys|=FORWARD;
@@ -242,7 +243,9 @@ final class FlightGear extends ElytraItem {
         // 反算俯仰重力和抬头升力，松开按键时即使仰视也要有稳定的下降速度
         double pitch=Math.toRadians(p.getXRot());
         double cosine=Math.cos(pitch),wing=cosine*cosine;
-        double vertical=((keys&UP)!=0?.42*lift:-DESCENT/lift)/.98;
+        // 主动下降不受乘风的缓降修正影响。跳跃优先，可直接从下降转为爬升。
+        double descent=(keys&DOWN)!=0?FAST_DESCENT:DESCENT/lift;
+        double vertical=((keys&UP)!=0?.42*lift:-descent)/.98;
         if (heading.horizontalDistanceSqr()>0) {
             vertical-=Math.max(0,-Math.sin(pitch))*flat.horizontalDistance()*.04*3.2;
             if (vertical<0) vertical/=1-.1*wing;
@@ -294,7 +297,7 @@ final class FlightGear extends ElytraItem {
     static void request(ServerPlayer p,int keys) {
         var chest=p.getItemBySlot(EquipmentSlot.CHEST);
         if (chest.is(Wildlife.get(JET))) keys&=UP;
-        else if (chest.is(Wildlife.get(PULSE)) && chest.canElytraFly(p)) keys&=UP|LEFT|RIGHT|FORWARD|BACK|SPRINT;
+        else if (chest.is(Wildlife.get(PULSE)) && chest.canElytraFly(p)) keys&=UP|LEFT|RIGHT|FORWARD|BACK|SPRINT|DOWN;
         else keys=0;
         if (keys==0) THRUST.remove(p);
         else THRUST.put(p,new Input(chest,keys,p.tickCount+15));

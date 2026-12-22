@@ -2,18 +2,20 @@
   "category": "equipment",
   "result": {
     "id": "miststar:firegod_burst_arrow",
-    "count": 1
+    "count": 8
   },
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "AMA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
       "item": "minecraft:arrow"
     },
-    {
+    "M": {
       "item": "miststar:firegod_tree_sap_pigment"
-    },
-    {
-      "item": "minecraft:iron_nugget"
     }
-  ]
+  }
 }

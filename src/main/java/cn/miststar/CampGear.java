@@ -1,11 +1,10 @@
 package cn.miststar;
 
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -111,11 +110,13 @@ public final class CampGear {
         }
     }
 
+    static boolean lanyard(ItemStack stack) { return stack.getItem() instanceof Lanyard; }
+
     // 仅在快捷栏丢弃前拦下请求，客户端预测移除的槽位由服务端重发
     public static boolean tether(ServerPlayer p) {
         var loop=p.getOffhandItem();
         var tool=p.getMainHandItem();
-        if (!(loop.getItem() instanceof Lanyard) || p.isShiftKeyDown() || p.isCreative() || p.isSpectator()
+        if (!lanyard(loop) || p.isShiftKeyDown() || p.isSpectator()
                 || p.containerMenu!=p.inventoryMenu || !p.isAlive() || !tool.isDamageableItem()
                 || tool.getCount()!=1 || !tool.getItem().canFitInsideContainerItems()
                 || tool.getItem() instanceof ArmorItem || tool.getItem() instanceof ElytraItem) return false;
@@ -129,15 +130,22 @@ public final class CampGear {
     }
 
     static final class Remedy extends Item {
+        static final int CAPACITY=9;
         Remedy() { super(new Properties().stacksTo(1)); }
         @Override public boolean canFitInsideContainerItems() { return false; }
+        @Override public boolean canContinueUsing(ItemStack before,ItemStack now) { return before==now; }
 
-        static List<ItemStack> doses(ItemStack box) {
-            return new ArrayList<>(box.getOrDefault(DataComponents.CONTAINER,ItemContainerContents.EMPTY)
-                    .nonEmptyStream().toList());
+        static ItemContainerContents contents(ItemStack box) {
+            return box.getOrDefault(DataComponents.CONTAINER,ItemContainerContents.EMPTY);
         }
 
-        private static boolean accepts(ItemStack dose) {
+        static void store(ItemStack box,List<ItemStack> slots) {
+            var contents=ItemContainerContents.fromItems(slots);
+            if (contents==ItemContainerContents.EMPTY) box.remove(DataComponents.CONTAINER);
+            else box.set(DataComponents.CONTAINER,contents);
+        }
+
+        static boolean accepts(ItemStack dose) {
             return PrismaticTowel.accepts(dose) && (dose.is(Items.POTION) || dose.is(Items.HONEY_BOTTLE)
                     || dose.is(Wildlife.get(RadiantScorpion.SHELL)) || dose.is(Wildlife.get("leaper_chowder"))
                     && dose.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getBoolean("MiststarAurora"));
@@ -146,51 +154,48 @@ public final class CampGear {
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
             lines.add(Component.translatable("camp.miststar.load").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("camp.miststar.cure").withStyle(ChatFormatting.GRAY));
-            for (var dose:doses(stack)) lines.add(dose.getHoverName().copy().withStyle(ChatFormatting.AQUA));
+            var doses=contents(stack).nonEmptyStream().toList();
+            if (!doses.isEmpty()) {
+                lines.add(Component.translatable("camp.miststar.ready",doses.getFirst().getHoverName(),doses.size())
+                        .withStyle(ChatFormatting.AQUA));
+                for (int i=1;i<doses.size();i++) lines.add(doses.get(i).getHoverName().copy().withStyle(ChatFormatting.GRAY));
+            }
         }
 
         @Override public InteractionResultHolder<ItemStack> use(Level world,Player p,InteractionHand hand) {
             var box=p.getItemInHand(hand);
-            if (hand!=InteractionHand.MAIN_HAND || p.isSpectator() || !p.isAlive() || p.containerMenu!=p.inventoryMenu)
+            if (!box.is(this) || p.isSpectator() || !p.isAlive() || p.containerMenu!=p.inventoryMenu || p.isUsingItem()
+                    || p.getCooldowns().isOnCooldown(this))
                 return InteractionResultHolder.pass(box);
-            var contents=doses(box);
-            if (!p.isShiftKeyDown()) {
-                if (contents.isEmpty()) return InteractionResultHolder.pass(box);
-                p.startUsingItem(hand);
-                return InteractionResultHolder.consume(box);
+            if (p.isShiftKeyDown() || !contents(box).nonEmptyItems().iterator().hasNext()) {
+                if (p instanceof ServerPlayer server)
+                    server.openMenu(new SimpleMenuProvider((id,inv,owner)->new RemedyMenu(id,inv,hand),box.getHoverName()));
+                return InteractionResultHolder.sidedSuccess(box,world.isClientSide);
             }
-
-            var dose=p.getOffhandItem();
-            if (dose.isEmpty() && contents.size()==2) Collections.swap(contents,0,1);
-            else if (contents.size()<2 && accepts(dose)) {
-                contents.add(dose.copyWithCount(1));
-                if (!world.isClientSide) dose.shrink(1);
-            } else return InteractionResultHolder.fail(box);
-            if (!world.isClientSide) {
-                box.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(contents));
-                p.displayClientMessage(Component.translatable("camp.miststar.ready",contents.getFirst().getHoverName(),contents.size()),true);
-            }
-            return InteractionResultHolder.sidedSuccess(box,world.isClientSide);
+            p.startUsingItem(hand);
+            return InteractionResultHolder.consume(box);
         }
 
         @Override public int getUseDuration(ItemStack stack,LivingEntity entity) { return 6; }
         @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
 
         @Override public ItemStack finishUsingItem(ItemStack box,Level world,LivingEntity user) {
-            if (!(user instanceof ServerPlayer p) || p.getMainHandItem()!=box || !p.isAlive() || p.isSpectator()) return box;
-            var contents=doses(box);
-            if (contents.isEmpty() || !accepts(contents.getFirst())) return box;
-            // 先移出本次用量，再交给原物品与食用结束事件处理药效、抗电和空容器
-            var dose=contents.removeFirst();
-            if (contents.isEmpty()) box.remove(DataComponents.CONTAINER);
-            else box.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(contents));
+            if (!(user instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator() || p.containerMenu!=p.inventoryMenu
+                    || p.getUseItem()!=box || p.getItemInHand(p.getUsedItemHand())!=box || p.getCooldowns().isOnCooldown(this)) return box;
+            var slots=NonNullList.withSize(CAPACITY,ItemStack.EMPTY);
+            contents(box).copyInto(slots);
+            var next=slots.stream().filter(s->!s.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
+            if (!accepts(next)) return box;
+            // 保留空位和原有顺序，先扣一份再由原物品处理药效和空容器
+            var dose=next.split(1);
+            store(box,slots);
+            p.getCooldowns().addCooldown(this,12);
             var before=dose.copy();
             var result=dose.finishUsingItem(world,p);
             result=EventHooks.onItemUseFinish(p,before,0,result);
             if (before.is(Items.HONEY_BOTTLE) || before.is(Wildlife.get(RadiantScorpion.SHELL)))
                 p.removeEffect(Conditions.venom());
             if (!result.isEmpty()) p.getInventory().placeItemBackInInventory(result);
-            p.getCooldowns().addCooldown(this,12);
             return box;
         }
     }

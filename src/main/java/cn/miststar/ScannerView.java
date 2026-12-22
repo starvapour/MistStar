@@ -181,7 +181,8 @@ public final class ScannerView {
     }
 
     @SubscribeEvent public static void hand(RenderHandEvent event) {
-        if (previous!=null) event.setCanceled(true);
+        if (previous!=null || event.getHand()==net.minecraft.world.InteractionHand.OFF_HAND && CampGear.lanyard(event.getItemStack()))
+            event.setCanceled(true);
     }
 
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov event) {

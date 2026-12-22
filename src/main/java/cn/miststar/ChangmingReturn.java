@@ -10,8 +10,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 
 final class ChangmingReturn extends SavedData {
-    static final long WAIT=15*60_000L;
-    private record Slot(BlockPos home,Direction facing,long deadline,UUID body) {}
+    private record Slot(BlockPos home,Direction facing,BossRespawn respawn,UUID body) {}
     private final LinkedHashMap<BlockPos,Slot> pending=new LinkedHashMap<>();
 
     static ChangmingReturn get(ServerLevel w) {
@@ -24,7 +23,7 @@ final class ChangmingReturn extends SavedData {
             var row=(CompoundTag)entry;
             var home=BlockPos.of(row.getLong("Home"));
             queue.pending.put(home,new Slot(home,Direction.from2DDataValue(row.getInt("Face")),
-                    row.getLong("Deadline"),row.getUUID("Previous")));
+                    BossRespawn.load(row),row.getUUID("Previous")));
         }
         return queue;
     }
@@ -34,7 +33,7 @@ final class ChangmingReturn extends SavedData {
             var row=new CompoundTag();
             row.putLong("Home",slot.home.asLong());
             row.putInt("Face",slot.facing.get2DDataValue());
-            row.putLong("Deadline",slot.deadline);
+            slot.respawn.save(row);
             row.putUUID("Previous",slot.body);
             halls.add(row);
         }
@@ -42,15 +41,15 @@ final class ChangmingReturn extends SavedData {
         return tag;
     }
     void schedule(BlockPos home,Direction front,UUID previous,long now) {
-        if (pending.putIfAbsent(home,new Slot(home,front,now+WAIT,previous))==null) setDirty();
+        if (pending.putIfAbsent(home,new Slot(home,front,BossRespawn.after(now),previous))==null) setDirty();
     }
     long deadline(BlockPos home) {
         var slot=pending.get(home);
-        return slot==null?0:slot.deadline;
+        return slot==null?0:slot.respawn.deadline();
     }
 
     static void tick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel w && w.getGameTime()%20==0 && !w.players().isEmpty())
+        if (event.getLevel() instanceof ServerLevel w && w.getGameTime()%20==0)
             get(w).advance(w,System.currentTimeMillis());
     }
 
@@ -59,8 +58,17 @@ final class ChangmingReturn extends SavedData {
         int limit=Math.min(8,pending.size());
         for (int i=0;i<limit;i++) {
             var slot=pending.pollFirstEntry().getValue();
-            if (now>=slot.deadline && fill(w,slot)) setDirty();
-            else pending.put(slot.home,slot);
+            if (slot.respawn.waitForExit()) {
+                var home=slot.home;
+                if (w.getNearestPlayer(home.getX()+.5,home.getY(),home.getZ()+.5,96,false)==null) {
+                    slot=new Slot(home,slot.facing,BossRespawn.READY,slot.body);
+                    setDirty();
+                }
+            } else if (now>=slot.respawn.deadline() && !w.players().isEmpty() && fill(w,slot)) {
+                setDirty();
+                continue;
+            }
+            pending.put(slot.home,slot);
         }
     }
 

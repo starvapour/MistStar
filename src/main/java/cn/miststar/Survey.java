@@ -65,6 +65,7 @@ final class Survey {
         pages.put("flowing_crystal_sword",CrystalGear.KEYS.stream().filter(k->!pages.get("flowing_crystal_chestplate")
                 .contains(CrystalGear.id(k))).map(CrystalGear::id).toList());
         pages.put("ironbark_sword",Ironbark.TOOLS);
+        pages.put("ironbark_chestplate",SiphonArmor.PIECES.stream().map(t->"ironbark_"+t.getName()).toList());
         return Map.copyOf(pages);
     }
 
@@ -271,6 +272,8 @@ final class Survey {
         keys.addAll(NpcDirectory.PARENTS.keySet());
         keys.addAll(CityAtlas.CITIES);
         for (var city:CityAtlas.CITIES) keys.addAll(CityAtlas.CHILDREN.get(city));
+        keys.add(Changming.ID);
+        keys.add(Xinglan.ID);
         SCANNABLE=Set.copyOf(keys);
         var places=new HashSet<String>();
         for (var biome:BiomeCompass.BIOMES) places.add(place(biome));
@@ -985,7 +988,8 @@ final class Survey {
         if (name.equals(StoneStrings.ID)) return "stripe";
         if (name.startsWith(HeartwoodCoin.BASE)) return Grove.MOON;
         if (name.equals(Forgewire.SEGMENT)) return Forgewire.ID;
-        if (name.startsWith(Ironbark.ID+"_") || name.equals("ironbark_shell_door")) return Ironbark.ID;
+        if (name.startsWith(Ironbark.ID+"_") || name.equals("ironbark_shell_door")
+                || name.equals(Ironbark.BLANK) || name.equals(Ironbark.INGOT)) return Ironbark.ID;
         if (name.startsWith(ThawTree.ID+"_")) return ThawTree.ID;
         if (name.equals(GlassThread.ID) || name.equals(GlassThread.CROWN) || name.equals(GlassThread.SAMPLE)
                 || name.startsWith(GlassThread.HOST+"_")) return GlassThread.ID;
@@ -1368,7 +1372,9 @@ final class Survey {
             }
         }
         boolean fresh=SCANNABLE.contains(key) && !known(p).contains(key);
-        if (fresh) unlock(p,key);
+        // 扫描本人可以认识角色，信件署名和阅读进度仍由信箱管理
+        if (fresh && (key.equals(Changming.ID) || key.equals(Xinglan.ID))) recordEntry(p,key);
+        else if (fresh) unlock(p,key);
         if (SCANNABLE.contains(key) || key.equals("planet")) recordScan(p,key);
         if (key.equals(LivingSpire.ID))
             p.displayClientMessage(Component.translatable(fresh?"spire.miststar.new":"spire.miststar.heat"),true);

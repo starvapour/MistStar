@@ -13,11 +13,7 @@
   },
   "rewards": {
     "recipes": [
-      "miststar:ironbark_sword",
-      "miststar:ironbark_pickaxe",
-      "miststar:ironbark_axe",
-      "miststar:ironbark_shovel",
-      "miststar:ironbark_hoe"
+      "miststar:ironbark_blank"
     ]
   }
 }

@@ -33,8 +33,8 @@ final class FigurineDrops {
         plantChance=b.comment("Base chance per eligible plant block lost before Fortune.").defineInRange("plantChance",.01,0.,1.);
         enchantmentBonusPerLevel=b.comment("Fraction of base chance added per Looting or Fortune level. Final chance is capped at 100%.")
                 .defineInRange("enchantmentBonusPerLevel",.25,0.,1.);
-        naturalDeaths=b.comment("Allow deaths without recent player credit.").define("naturalDeaths",false);
-        naturalBreaks=b.comment("Allow non-player block loot, including natural leaf decay.").define("naturalBreaks",false);
+        naturalDeaths=b.comment("Allow deaths without recent player credit.").define("naturalDeaths",true);
+        naturalBreaks=b.comment("Allow non-player block loot, including natural leaf decay.").define("naturalBreaks",true);
         b.pop();
     }
 

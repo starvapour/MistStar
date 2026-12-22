@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "miststar:ironbark_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:ironbark_boots",
+    "count": 1
+  }
+}

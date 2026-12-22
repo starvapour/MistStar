@@ -18,6 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 class Ironbark extends TreePart {
+    static final String BLANK="ironbark_blank", INGOT="ironbark_ingot";
     static final String RESIN="ironbark_tree_cured_resin_sample";
     static final String ID="ironbark_tree", CHIP=ID+"_bark_chip";
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
@@ -33,7 +34,7 @@ class Ironbark extends TreePart {
         public int getEnchantmentValue() { return 10; }
         public TagKey<Block> getIncorrectBlocksForDrops() { return harvest.getIncorrectBlocksForDrops(); }
         public net.minecraft.world.item.crafting.Ingredient getRepairIngredient() {
-            return net.minecraft.world.item.crafting.Ingredient.of(Wildlife.get(CHIP),Items.IRON_INGOT,Wildlife.get(RESIN));
+            return net.minecraft.world.item.crafting.Ingredient.of(Wildlife.get(INGOT),Items.IRON_INGOT,Wildlife.get(RESIN));
         }
     }
     private static final Tier BARK_TIER=new BarkTier(Tiers.STONE);
@@ -50,6 +51,8 @@ class Ironbark extends TreePart {
             Shore.parts.put(key,Miststar.BLOCKS.register(key,()->part.equals("trunk")?new Forgewire():part.equals("base")?new Base():new Ironbark(part)));
         }
         Wildlife.item(Forgewire.SEGMENT,()->new Item(new Item.Properties()));
+        Wildlife.item(BLANK,()->new Item(new Item.Properties()));
+        Wildlife.item(INGOT,()->new Item(new Item.Properties()));
         Wildlife.item(CHIP,()->new Item(new Item.Properties()));
         Wildlife.item(RESIN,()->new Item(new Item.Properties()));
         Miststar.FEATURES.register(ID,()->new Shore(ID));
@@ -198,12 +201,23 @@ class Ironbark extends TreePart {
         }
 
         @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-            if (s.getValue(SEAL)==1) {
-                w.setBlock(p,s.setValue(SEAL,2),UPDATE_CLIENTS);
-                w.scheduleTick(p,this,260);
-            } else if (s.getValue(SEAL)==2) {
-                w.setBlock(p,s.setValue(SEAL,0).setValue(CUT,Direction.SOUTH),UPDATE_CLIENTS);
+            if (s.getValue(SEAL)==0) return;
+            var harvest=PlantHarvest.get(w);
+            long deadline=harvest.barkDeadline(p);
+            if (deadline>System.currentTimeMillis() || (deadline==0 && s.getValue(SEAL)==1)) {
+                if (s.getValue(SEAL)==1) w.setBlock(p,s.setValue(SEAL,2),UPDATE_CLIENTS);
+                // 取脂只需封口，取皮则定期复查，重载区块后也不必重新等待
+                w.scheduleTick(p,this,deadline==0?260:20);
+                return;
             }
+            w.setBlock(p,s.setValue(SEAL,0).setValue(CUT,Direction.SOUTH),UPDATE_CLIENTS);
+            harvest.clearBark(p);
+        }
+
+        @Override protected void onRemove(BlockState s,Level w,BlockPos p,BlockState next,boolean moving) {
+            if (!next.is(this) && s.getValue(SEAL)!=0 && w instanceof ServerLevel server)
+                PlantHarvest.get(server).clearBark(p);
+            super.onRemove(s,w,p,next,moving);
         }
 
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
@@ -235,6 +249,7 @@ class Ironbark extends TreePart {
                 var wet=s.setValue(CUT,side).setValue(SEAL,1);
                 if (blade) wet=wet.setValue(DRAWN,true);
                 if (!server.setBlock(p,wet,UPDATE_CLIENTS)) return InteractionResult.FAIL;
+                if (!blade) PlantHarvest.get(server).peel(p,System.currentTimeMillis());
                 server.scheduleTick(p,this,40);
                 tool.hurtAndBreak(blade?2:1,player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(blade?RESIN:CHIP)));

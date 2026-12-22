@@ -2,13 +2,13 @@
   "category": "equipment",
   "result": {
     "id": "miststar:echo_lure_arrow",
-    "count": 4
+    "count": 8
   },
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " A ",
+    "AAA",
     "AMA",
-    " A "
+    "AAA"
   ],
   "key": {
     "A": {
