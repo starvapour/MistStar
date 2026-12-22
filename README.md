@@ -1,47 +1,103 @@
-# 岚星 | Mist Star
+<div align="center">
 
-**Minecraft Java 1.21.1 · NeoForge 21.1.181 及以上的 21.1 版本 · Java 21**
+<img src=".github/banner.png" alt="Mist Star — Eye of the Star and Three Moons" width="100%">
 
-模组版本 1.0 · 作者 starvapour · 简体中文 / English
+# Mist Star | 岚星
 
-**原作小说《星体意识》在刺猬猫平台连载。** 本模组将小说中的岚星带入 Minecraft。
+**Step through a wormhole into the sci-fi alien world of *《星体意识》* — explore a living biosphere beneath three moons in orbit.**
 
-在海树林里采集丝囊，循着天气变化寻找生物，走进四族的聚落，或在晴夜用调查终端拍下三月同天。你可以在岚星开始一段生存旅程，也可以从普通主世界往返探索。
+<p>
+  <strong>English</strong> · <a href="README_zh.md">简体中文</a>
+</p>
 
-## 安装
+<p>
+  <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square" alt="Minecraft 1.21.1">
+  <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
+  <img src="https://img.shields.io/badge/Version-1.0-3B82F6?style=flat-square" alt="Version 1.0">
+  <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
+  <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
+</p>
 
-1. 为 Minecraft Java 1.21.1 安装 [NeoForge](https://neoforged.net/)，使用 Java 21。推荐 21.1.268，最低支持 21.1.181。整合包内的其他模组可能要求更高版本。
-2. 将 `miststar-1.21.1-neoforge-1.0.jar` 放入该实例的 `mods` 目录。岚星无需额外的前置模组。
-3. 多人游戏请在客户端和服务端安装相同版本。建议新建世界，打开已有世界前先备份存档。请勿混用不同加载器的模组或直接迁入旧版存档。
+</div>
 
-## 主菜单音乐
+**Based on the sci-fi web novel *《星体意识》* (serialized on Ciweimao).** Created by `starvapour`, **Mist Star** brings the novel's rich and perilous alien civilizations, ecosystems, and skies into Minecraft — fully localized in English and Simplified Chinese, with zero required dependencies.
 
-内置资源包「岚星 · 主菜单音乐」默认启用。想听原版音乐或使用其他音乐包时，在「选项 → 资源包」中停用它并点击「完成」。这个开关只影响主菜单，岚星世界的配乐、首领战曲和唱片仍会播放。
+---
 
-## 初次探索
+## What Awaits on Mist Star?
 
-- **在岚星出生**　创建世界时将世界类型设为「岚星」。在专用服务器上新建世界时，可在 `server.properties` 中设置 `level-type=miststar:mist_star`。
-- **从普通世界出发**　右键打开岚星调查终端，点击左下角的「召唤虫洞」，持续手持终端约两秒。抵达后可通过相同入口返回。
-- **记录发现**　打开终端的扫描模式，用滚轮变焦，对准生物、植物或天体长按左键。获得生物的代表性掉落物也能解锁对应词条。
-- **找回终端**　将一块泥土放进合成栏即可补制。
+This is far more than a reskinned survival experience. Look up and watch three moons trace true orbital paths across the sky; dive into submerged Sea Tree groves draped with glowing Silver Sacs; tread carefully across the Core Continent Wasteland where invisible ambient radiation forces every step; climb above the clouds into the stratospheric Cloud Vault where airborne life drifts across the high sky. Start a fresh survival journey directly on Mist Star, or summon a wormhole from the Overworld to launch an interstellar expedition.
 
-岚星包含独立的生态、局部天气、材料与工艺、聚落、角色和首领。生存路线仍在扩充中。反馈问题时请说明模组版本、世界类型、复现步骤和是否安装其他模组，分享日志前请移除账号及本地路径等个人信息。
+### At a Glance
 
-## 从源码构建
+| Dimensions & World | Wildlife & Codex | Blocks & Craft | Gameplay & Audio |
+| --- | --- | --- | --- |
+| **Multiple custom dimensions** (Mist Star, three moons, Cocoon of Ages & more) | **340+ entities** (including **270+** custom spawn eggs) | **1,100+ blocks** & architectural pieces | **400+** visible exploration & action advancements |
+| **30+ biomes** spanning oceans, continents, skies, cities & off-world realms | **950+** bilingual PDA codex entries | **950+** crafting & processing recipes | **15+** spatially localized weather systems |
+| **80+** bespoke landforms & natural features | **340+** collectible animated 3D display models | **25+** complete original alien wood families | **20+** music discs · **120+** soundtrack & ambient tracks |
+| Orbital **three-moon astronomy** & dynamic panoramic skies | **10+** original status effects & **10+** custom enchantments | Star Table, Flowing Crystal craft, Stasis Jars & Space-Cleaving Ring | Dynamic biome soundscape, four-race cities, characters & multi-phase bosses |
 
-使用 JDK 21。在项目根目录运行 Gradle Wrapper，首次构建需要联网下载 Gradle 与游戏开发依赖。
+---
 
-| 平台 | 构建并运行基础测试 | 启动开发客户端 |
+## Highlights
+
+### 🌌 Multiple Worlds & Thirty-Plus Layered Biomes
+- **From Deep Ocean to Stratosphere**: Journey across the serene **Moonlight Forest**, **South Yuan Prairie**, and **Indigo Creek Glade**; scale **Tianzhu Mountain**, **Xiankong Mountain**, **Wailing Gorge**, and **Xundi Great Rift**; brave **Qiumo Desert**, **Dragon Volcano**, and **Core Continent Wasteland**; dive through the **Polar Continent Ice Sheet**, **Rime-Ice Sea**, **Rainbow Shelf**, **Deep Ocean**, and **Deep Caverns**; or ascend into the 3D high-altitude **Cloud Vault**.
+- **Moons & the Cocoon of Ages**: Venture beyond Mist Star itself to visit three distinct moons — **Shuanglin Ice Lake**, **Gangli Lava Sea**, and **Qingshang Barrens** — and step inside the dreamlike, sky-swept **Cocoon of Ages**.
+
+### 🦋 Over Three Hundred Alien Species & Interactive PDA
+- **A Living Alien Biosphere**: Flora and fauna are modeled individually to reflect the novel's anatomy, scale, and behavior — deep-sea leviathans patrolling hydrothermal vents and blue holes, canopy gliders, bio-electric and acoustic aquatic shoals, and free-drifting mobile plants, each with dedicated ecological habits and species-unique drops.
+- **Mist Star PDA**: Carry a field survey terminal organized into five tabs — **Ecology, Conditions, Weather, Astronomy, and Craft**. Switch to scan mode, zoom with the scroll wheel, and photograph wildlife, flora, or all three moons in the night sky. Features live 3D previews, bilingual entries, built-in Chinese/Pinyin & English search, and automatic codex unlocks from signature drops.
+
+### ⛈️ Localized Weather & Real-Time Astronomy
+- **Weather That Truly Moves Through the World**: Blizzards, Tornadoes, Sandstorms, Fire Rain, Meteor Showers, Thunderheads, Sea Storms, Vortex Storms, Cloud Grazer Rain, Grove Mist, Sea Fog, and ambient Radiation each carry their own spatial bounds, movement paths, soundscapes, and ground effects.
+- **Panoramic Skies & Adaptive Audio**: Watch three moons align on clear nights while bespoke music and layered environmental audio transition smoothly across biomes, depths, caverns, and dimensions.
+
+### 🏛️ Four-Race Cities, Characters & Boss Encounters
+- **Living Civilizations**: Visit **Sacred City**, **Xun City**, **Qiyue Ancestral Land**, and the **Underground Great Wall** to trade with residents and uncover letters and lore tied to Mist Star.
+- **Multi-Phase Boss Battles**: Challenge formidable figures such as **Changming** and **Xinglan** — peaceful encounters remain friendly, while initiating combat unleashes multi-phase boss fights complete with dedicated battle discs, bespoke effects, fair per-player multiplayer credit, and independent arena respawn timers. Capture weakened bosses inside a **Stasis Jar** and release them elsewhere.
+
+### ⚒️ Independent Survival Progression, Gear & Collectibles
+- **Alien Materials & Technology**: Over 25 distinct wood families, Flowing Crystal and Crystal Pigment crafting, custom enchantments (**Mercy**, **Shell Breaker**, **Arc Grounding**, **Wind Glide**, **Warm Vein**, **Night Ward**, and more), radiation-shielding Siphon Algae armor, gliding and flight wings, blowpipes and ranged tools, and the Space-Cleaving Ring — supporting independent forest and ocean progression paths.
+- **Display Models & Advancements**: Collect over 340 animated 3D figurine models to decorate your base, and track your journey through over 400 advancements visible from day one.
+
+---
+
+## Installation
+
+1. Install [NeoForge](https://neoforged.net/) for **Minecraft Java 1.21.1** using **Java 21**. Recommended: `21.1.268` (minimum supported: `21.1.181`; other mods in a modpack may require a newer version).
+2. Drop `miststar-1.21.1-neoforge-1.0.jar` into your instance's `mods` folder. No library or dependency mods are required.
+3. For multiplayer, install the exact same version on both client and server. Creating a new world is recommended; always back up existing saves first. Do not mix mod loaders or migrate saves from older Forge builds.
+
+## Main Menu Music
+
+The built-in resource pack **Mist Star · Menu Music** is enabled by default on first launch. To restore vanilla menu music or use another music pack, disable it under **Options → Resource Packs** and click **Done**. This toggle only affects the title screen; in-world soundtracks, boss themes, and music discs remain active.
+
+## Getting Started
+
+- **Spawn on Mist Star**: Set the world type to **Mist Star** when creating a new world. On a dedicated server, set `level-type=miststar:mist_star` in `server.properties`.
+- **Depart from the Overworld**: Right-click the **Mist Star PDA**, click **Wormhole** in the lower-left corner, and keep holding the terminal for about two seconds. Use the same portal to return.
+- **Scan & Record**: Open scanner mode, scroll to zoom, and hold left-click on creatures, plants, or celestial bodies. Obtaining a creature's signature drop also unlocks its codex entry.
+- **Lost Your PDA?**: Place a single block of Dirt in a crafting grid to craft a replacement.
+
+Mist Star's independent survival routes are under active expansion. When reporting issues, please include the mod version, world type, reproduction steps, and your mod list, and scrub personal paths or account details before sharing logs.
+
+## Building from Source
+
+Requires **JDK 21**. Run the Gradle Wrapper from the repository root (the first build requires internet access to download Gradle and game artifacts):
+
+| Platform | Build & Run Core Tests | Launch Dev Client |
 | --- | --- | --- |
 | Windows PowerShell | `.\gradlew.bat build` | `.\gradlew.bat runClient` |
 | Linux / macOS | `./gradlew build` | `./gradlew runClient` |
 
-输出文件位于 `build/libs/`。开发服务端使用 `runServer` 任务，启动前请按 Minecraft 的要求阅读并处理 EULA。
+Built JARs are placed in `build/libs/`. To run a development server, use the `runServer` task after reviewing and accepting Minecraft's EULA.
 
-## 制作与许可
+## Credits & License
 
-本项目由 AI 辅助制作。岚星是独立开发的非官方 Minecraft 模组，与 Mojang Studios 或 Microsoft 没有关联，也未获得其认可。
+This project is developed with AI assistance. Mist Star is an independent, unofficial Minecraft mod and is not affiliated with or endorsed by Mojang Studios or Microsoft.
 
-源码公开，欢迎非商业使用、修改和分享。代码采用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，原创素材与文档采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。
+Source code is publicly available for noncommercial use, modification, and sharing. Original code is licensed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0), and original assets and documentation are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-**允许修改岚星并随免费整合包分发。** 再分发时请保留原模组「岚星 / Mist Star」（`miststar`）的来源声明和许可信息。免费发布模组、整合包、相关视频或直播时，单纯获得广告分成、平台奖励积分或其兑换收益无需另行授权。收费下载、付费解锁等其他商业用途请先取得授权。详见 [使用许可与署名要求](LICENSE.md)。
+**You are welcome to modify Mist Star and include it in free modpacks.** Redistributions must preserve the original source notice for **岚星 / Mist Star** (`miststar`) and applicable license notices. Passive ad revenue, platform reward points, or payouts earned from freely distributed mods, modpacks, videos, or livestreams do not require separate commercial permission. Paid downloads, paywalled access, and other commercial uses require prior authorization from the rights holder. See [LICENSE.md](LICENSE.md) for full terms and attribution requirements.

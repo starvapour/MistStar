@@ -4,7 +4,11 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/README_zh.md
 !/LICENSE.md
+!/.github/
+/.github/*
+!/.github/banner.png
 !/gradle.properties
 !/settings.gradle
 !/build.gradle
