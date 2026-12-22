@@ -62,7 +62,8 @@ final class NpcDefense extends Goal {
                 if (ally == npc || !ally.isAlive() || ally.role().young()) continue;
                 double distance = npc.distanceToSqr(ally);
                 // 城内居民遇袭可向当值守卫求援，其他居民仍按各自的呼援范围响应
-                boolean patrol = npc.cityResident() && ally.cityResident() && ally.role() == QIYUE_GUARD && distance <= 1024;
+                boolean patrol = npc.cityResident() && ally.cityResident() && ally.role().cityGuard()
+                        && npc.aquatic() == ally.aquatic() && distance <= 1024;
                 if (!patrol && (radius == 0 || distance > radius * radius)) continue;
                 boolean respond = switch (role) {
                     case QIYUE_PRIEST -> ally.role().race.equals(role.race) || ally.role() == XIHAI_ATTENDANT;
@@ -177,7 +178,7 @@ final class NpcDefense extends Goal {
 
     private void disengage() {
         npc.getNavigation().stop();
-        if (npc.role() == QIYUE_GUARD) npc.aimGun(0);
+        if (npc.role().cityGuard()) npc.aimGun(0);
         threat = null;
         shot = null;
         protecting = escaping = approaching = false;
@@ -197,7 +198,7 @@ final class NpcDefense extends Goal {
     private void defend() {
         var role = npc.role();
         double d = npc.distanceTo(threat);
-        if (role == QIYUE_GUARD) npc.getLookControl().setLookAt(threat.getX(), threat.getY(.5), threat.getZ(), 30, 30);
+        if (role.cityGuard()) npc.getLookControl().setLookAt(threat.getX(), threat.getY(.5), threat.getZ(), 30, 30);
         else npc.getLookControl().setLookAt(threat, 30, 30);
         if (role.young() || role == QIYUE_PRIEST || escaping && (!protecting || npc.tickCount < nextHit)) {
             if (evadeAt > 0 && npc.tickCount >= evadeAt) {
@@ -215,13 +216,13 @@ final class NpcDefense extends Goal {
         boolean close = d < 3;
         double reach = switch (role) {
             case XIHAI_WANDERER, XIHAI_MECHANIC, XIHAI_CONVOY -> 4.5;
-            case XIHAI_ATTENDANT -> 14;
+            case XIHAI_ATTENDANT, XIHAI_PATROL -> 14;
             case HENGGUANG_GUIDE, HENGGUANG_TRAVELER -> 6;
             case QIYUE_SENTINEL -> d < 5 ? 3 : 16;
             default -> 16;
         };
         if (d > reach || !npc.hasLineOfSight(threat)) {
-            if (role == QIYUE_GUARD && npc.aimTicks() > 0) npc.aimGun(0);
+            if (role.cityGuard() && npc.aimTicks() > 0) npc.aimGun(0);
             if (!electric && npc.tickCount >= nextMove) {
                 nextMove = npc.tickCount + 10;
                 npc.getNavigation().moveTo(threat, 1.25);
@@ -230,10 +231,16 @@ final class NpcDefense extends Goal {
         }
         if (role == QIYUE_SCOUT && d < 7) retreat();
         else npc.getNavigation().stop();
-        if (npc.tickCount < nextHit || npc.aquatic() && !npc.isInWater()) return;
-        if (role == QIYUE_GUARD && !aim()) return;
+        boolean dry = npc.aquatic() && !npc.isInWater();
+        if (role == XIHAI_PATROL && (dry || close) && npc.aimTicks() > 0) npc.aimGun(0);
+        if (npc.tickCount < nextHit || dry) return;
+        if ((role == QIYUE_GUARD || role == XIHAI_PATROL && !close) && !aim()) return;
         float scale = protecting ? 1.35F : 1;
-        int delay = role == QIYUE_GUARD ? 40 : role == XIHAI_ATTENDANT && !close ? 50 : 30;
+        int delay = switch (role) {
+            case QIYUE_GUARD -> 40;
+            case XIHAI_ATTENDANT, XIHAI_PATROL -> close ? 30 : 50;
+            default -> 30;
+        };
         nextHit = npc.tickCount + (protecting ? delay * 7 / 10 : delay);
         npc.swing(InteractionHand.MAIN_HAND);
         switch (role) {
@@ -244,7 +251,7 @@ final class NpcDefense extends Goal {
                 strike(6 * scale, 1.9);
                 slow(60, 1);
             }
-            case XIHAI_ATTENDANT -> {
+            case XIHAI_ATTENDANT, XIHAI_PATROL -> {
                 if (close) {
                     if (!protecting) say("counter_melee");
                     repel(2);
@@ -284,7 +291,7 @@ final class NpcDefense extends Goal {
     }
 
     private boolean aim() {
-        // 举枪前与扣动扳机前各核对一次射界，最后四刻保留枪托后坐动作
+        // 抬起武器与发射前各核对一次射界，最后四刻保留后坐动作
         int remaining = npc.aimTicks();
         if (remaining > 4) return false;
         if (!NpcShot.clearLane(npc, threat)) {

@@ -27,7 +27,7 @@ final class NpcLedger {
     }
 
     MerchantOffers stock() {
-        if (npc.cityChild() || npc.role() == NpcRole.QIYUE_GUARD) return offers;
+        if (npc.cityChild() || npc.role().cityGuard()) return offers;
         if (npc.level() instanceof ServerLevel level)
             while (unlocked < tier()) NpcTrades.append(npc, ++unlocked, offers, level);
         return offers;
@@ -110,7 +110,7 @@ final class NpcLedger {
         relations = tag.getCompound("Relations").copy();
         lastWindow = tag.contains("LastSupply") ? tag.getLong("LastSupply") : -1;
         unlocked = tag.getInt("Unlocked");
-        if (npc.role() != NpcRole.QIYUE_GUARD && tag.contains("Offers")) offers = MerchantOffers.CODEC.parse(
+        if (!npc.role().cityGuard() && tag.contains("Offers")) offers = MerchantOffers.CODEC.parse(
                 npc.registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.get("Offers")).getOrThrow();
         offers.forEach(o -> o.resetSpecialPriceDiff());
     }

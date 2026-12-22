@@ -25,6 +25,10 @@
           "avatar": "textures/gui/npc_avatar/xihai_attendant.png"
         },
         {
+          "id": "xihai_patrol",
+          "avatar": "textures/gui/npc_avatar/xihai_patrol.png"
+        },
+        {
           "id": "xihai_child",
           "avatar": "textures/gui/npc_avatar/xihai_child.png"
         }
@@ -170,7 +174,7 @@
     ],
     "xihai_attendant": [
       "race_xihai",
-      "race_qiyue",
+      "ancestral_memorial",
       "woods",
       "coins",
       "record"
@@ -279,6 +283,12 @@
       "race_qiyue",
       "ancestral_watch",
       "xun_harbor"
+    ],
+    "xihai_patrol": [
+      "race_xihai",
+      "sacred_ward",
+      "sacred_harbor",
+      "xihai_attendant"
     ]
   }
 }

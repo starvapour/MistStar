@@ -68,31 +68,33 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         goalSelector.addGoal(1, new ReturnHome());
         goalSelector.addGoal(1, new FollowCompanion());
         if (role.aquatic) {
-            goalSelector.addGoal(4, new RandomSwimmingGoal(this, .9, 60) {
-                @Override protected Vec3 getPosition() {
-                    Vec3 target = super.getPosition();
-                    if (target == null || random.nextInt(3) == 0) return target;
-                    // 多数巡游贴近海床，深水中保留悬游
-                    BlockPos feet = BlockPos.containing(target);
-                    for (int i = 0; i < 6 && level.isWaterAt(feet.below()); i++) feet = feet.below();
-                    return Vec3.atBottomCenterOf(feet);
-                }
-            });
+            seaPatrol();
         } else {
-            goalSelector.addGoal(0, new FloatGoal(this) {
-                @Override public boolean canUse() { return !aquatic() && super.canUse(); }
-            });
+            goalSelector.addGoal(0, new FloatGoal(this));
             if (!role.young()) goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, .8));
         }
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }
 
+    private void seaPatrol() {
+        goalSelector.addGoal(4, new RandomSwimmingGoal(this, .9, 60) {
+            @Override protected Vec3 getPosition() {
+                Vec3 target = super.getPosition();
+                if (target == null || random.nextInt(3) == 0) return target;
+                // 多数巡游贴近海床，深水中保留悬游
+                BlockPos feet = BlockPos.containing(target);
+                for (int i = 0; i < 6 && level().isWaterAt(feet.below()); i++) feet = feet.below();
+                return Vec3.atBottomCenterOf(feet);
+            }
+        });
+    }
+
     public NpcRole role() { return role; }
 
     // 城内旧岗在读档时转为同尺寸的守卫，生成包与后续存档都使用守卫类型
     @Override public EntityType<?> getType() {
-        return role == NpcRole.QIYUE_GUARD ? role.type.get() : super.getType();
+        return role != null && role.cityGuard() ? role.type.get() : super.getType();
     }
 
     void aimGun(int ticks) {
@@ -126,8 +128,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         moveControl = new SmoothSwimmingMoveControl(this, 55, 12, .14F, 0, false);
     }
 
-    // 圣城执法者在海床执勤，原耀月林纪念设施的同族侍从仍使用陆地导航
-    boolean aquatic() { return role.aquatic || role == NpcRole.XIHAI_ATTENDANT && cityResident(); }
+    boolean aquatic() { return role.aquatic; }
 
     public boolean cityResident() { return !entityData.get(CITY_JOB).isEmpty(); }
 
@@ -141,7 +142,6 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         cityLevel = level().dimension();
         entityData.set(CITY_JOB, job.isEmpty() ? "resident" : job);
         if (!level().isClientSide && routine == null) {
-            if (role == NpcRole.XIHAI_ATTENDANT) swimNavigation();
             routine = new CityResidents.Routine(this);
             goalSelector.addGoal(2, routine);
         }
@@ -322,6 +322,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         if (homePos != null) {
             if (cityResident()) {
                 tag.putString("CityJob", entityData.get(CITY_JOB));
+                if (role == NpcRole.XIHAI_ATTENDANT) tag.putBoolean("LandDuty", true);
                 tag.putString("CityLevel",cityLevel.location().toString());
             }
             else if (settlement != null) tag.putString("Settlement", settlement.name());
@@ -348,6 +349,13 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             if (role == NpcRole.QIYUE_SENTINEL && job.equals("resident")) {
                 role = NpcRole.QIYUE_GUARD;
                 setPathfindingMalus(PathType.DANGER_POWDER_SNOW, PathType.DANGER_POWDER_SNOW.getMalus());
+            }
+            // 旧圣城岗没有陆勤标记，林中纪念亭走独立的聚落分支
+            if (role == NpcRole.XIHAI_ATTENDANT && job.equals("resident") && !tag.getBoolean("LandDuty")) {
+                role = NpcRole.XIHAI_PATROL;
+                swimNavigation();
+                removeAllGoals(goal -> goal instanceof WaterAvoidingRandomStrollGoal || goal instanceof FloatGoal);
+                seaPatrol();
             }
             bindCity(job, BlockPos.of(tag.getLong("HomePos")));
             var city = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("CityLevel"));
@@ -450,7 +458,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         if (player instanceof ServerPlayer server) {
             navigation.stop();
             triggerExpression();
-            if (cityChild() || role == NpcRole.QIYUE_GUARD || player.isShiftKeyDown()) social.service(server);
+            if (cityChild() || role.cityGuard() || player.isShiftKeyDown()) social.service(server);
             else if (refuses(server)) NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.refuse"));
             else {
                 setTradingPlayer(server);

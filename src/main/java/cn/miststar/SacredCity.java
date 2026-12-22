@@ -185,7 +185,7 @@ final class SacredCity {
         }
         p.site("sacred_sun",0,5,8,23);
         p.job("engineer",0,1,8);
-        p.npc(XIHAI_ATTENDANT,6,1,16);
+        p.npc(XIHAI_PATROL,6,1,17);
         p.chest(4,1,-8,3,true);
         p.chest(0,15,-6,4,false);
     }
@@ -504,7 +504,7 @@ final class SacredCity {
             p.put(x,2,5,INSET);
         }
         p.site("sacred_ward",-48,2,0,16);
-        p.npc(XIHAI_ATTENDANT,-48,1,0);
+        p.npc(XIHAI_PATROL,-47,1,1);
         p.chest(-43,1,6,3,true);
     }
 

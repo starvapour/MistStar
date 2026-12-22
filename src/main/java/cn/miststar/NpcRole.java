@@ -18,6 +18,7 @@ public enum NpcRole {
     XIHAI_WANDERER(1.50F, 2.80F, 2.4242F, 44, 8, 0x365962, 0x72ced7),
     XIHAI_MECHANIC(1.40F, 2.60F, 2.2738F, 46, 10, 0x385765, 0xcd9354),
     XIHAI_CONVOY(1.40F, 2.56F, 2.2403F, 44, 8, 0x426e74, 0xc8ed86),
+    XIHAI_PATROL(1.55F, 2.78F, 2.3958F, 50, 12, 0x21646a, 0xe5ae5c),
     XIHAI_ATTENDANT(1.55F, 2.78F, 2.3958F, 50, 12, 0x294558, 0xa3cbd6),
     QIYUE_PRIEST(0.60F, 1.65F, 1.445F, 24, 2, 0xd5dcf1, 0x57578b),
     QIYUE_FORAGER(0.56F, 1.61F, 1.445F, 22, 2, 0x698862, 0xc9d9af),
@@ -55,6 +56,8 @@ public enum NpcRole {
                 .sized(width, height).eyeHeight(eye).clientTrackingRange(10).build("miststar:" + id));
         Miststar.ITEMS.register(id + "_spawn_egg", () -> new DeferredSpawnEggItem(type, base, spots, new Item.Properties()));
     }
+
+    boolean cityGuard() { return this == QIYUE_GUARD || this == XIHAI_PATROL; }
 
     public boolean young() { return this == QIYUE_APPRENTICE || id.endsWith("_child"); }
 

@@ -710,6 +710,7 @@ final class AncestralCity {
         }
         fill(-2,6,-2,2,6,2,hedge());
         fill(-1,7,-1,1,7,1,hedge());
+        npc(XIHAI_ATTENDANT,2,14);
         p.job("pilgrim",east(2,7),1,south(2,7));
         p.chest(east(9,-8),6,south(9,-8),3,false);
     }

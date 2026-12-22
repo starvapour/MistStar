@@ -30,21 +30,27 @@ final class NpcShot {
         this.npc = npc;
         this.target = target;
         this.damageMultiplier = damageMultiplier;
-        if (npc.role() == NpcRole.QIYUE_GUARD) {
-            trail = ParticleTypes.CRIT;
+        if (npc.role().cityGuard()) {
+            boolean launcher = npc.role() == NpcRole.XIHAI_PATROL;
+            trail = launcher ? ParticleTypes.BUBBLE : ParticleTypes.CRIT;
             gravity = 0;
             var start = shoulder(npc, target);
             var center = target.getBoundingBox().getCenter();
             var delta = center.subtract(start);
-            // 狭窄处贴身开火时枪口留在目标前方，弹丸出膛后不再跟踪
-            pos = start.add(delta.normalize().scale(Math.min(.82, delta.length() * .5)));
+            // 贴身发射时起点留在目标前方，弹丸出膛后不再跟踪
+            pos = start.add(delta.normalize().scale(Math.min(launcher ? .8 : .82, delta.length() * .5)));
             delta = center.subtract(pos);
-            remaining = Math.max(1, (int)Math.ceil(delta.length() / 5));
+            remaining = Math.max(1, (int)Math.ceil(delta.length() / (launcher ? 3.5 : 5)));
             velocity = delta.scale(1.0 / remaining);
             var level = (ServerLevel)npc.level();
-            npc.playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1.3F, 1.6F);
-            level.sendParticles(ParticleTypes.SMALL_FLAME, pos.x, pos.y, pos.z, 6, .05, .05, .05, .025);
-            level.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 10, .08, .08, .08, .045);
+            if (launcher) {
+                npc.playSound(SoundEvents.TRIDENT_THROW.value(), .7F, 1.6F);
+                level.sendParticles(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, 7, .06, .06, .06, .045);
+            } else {
+                npc.playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1.3F, 1.6F);
+                level.sendParticles(ParticleTypes.SMALL_FLAME, pos.x, pos.y, pos.z, 6, .05, .05, .05, .025);
+                level.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 10, .08, .08, .08, .045);
+            }
             return;
         }
         trail = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(switch (npc.role()) {
@@ -69,13 +75,14 @@ final class NpcShot {
 
     private static Vec3 shoulder(LanxingNpc npc, Player target) {
         var right = target.position().subtract(npc.position()).cross(new Vec3(0, 1, 0)).normalize();
+        if (npc.role() == NpcRole.XIHAI_PATROL) return npc.getEyePosition().add(0, -.42, 0).add(right.scale(.48));
         return npc.getEyePosition().add(0, -.16, 0).add(right.scale(.13));
     }
 
     static boolean clearLane(LanxingNpc npc, Player target) {
         var from = shoulder(npc, target);
         var to = target.getBoundingBox().getCenter();
-        // 从枪托起算，避免枪管越过窗台或近身行人
+        // 从握点起算，避免武器前端越过窗台或近身行人
         return npc.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, npc))
                 .getType() == HitResult.Type.MISS && !bystander(npc, target, from, to);
     }
@@ -102,7 +109,7 @@ final class NpcShot {
         var box = target.getBoundingBox();
         Vec3 hit = box.contains(pos) ? pos : box.clip(pos, wall.getLocation()).orElse(null);
         Vec3 stop = hit == null ? wall.getLocation() : hit;
-        if (npc.role() == NpcRole.QIYUE_GUARD && bystander(npc, target, pos, stop)) return true;
+        if (npc.role().cityGuard() && bystander(npc, target, pos, stop)) return true;
         for (int i = 1; i <= 3; i++) {
             Vec3 p = pos.lerp(stop, i / 3.0);
             level.sendParticles(trail, p.x, p.y, p.z, 1, .01, .01, .01, 0);
@@ -117,6 +124,14 @@ final class NpcShot {
     }
 
     private void impact() {
+        if (npc.role() == NpcRole.XIHAI_PATROL) {
+            // 水下弹射器仅在命中处放电，沿用电击状态的绝缘与稳流判定
+            var level = (ServerLevel)npc.level();
+            level.playSound(null, target.blockPosition(), WildSound.SHOCK.sound(), npc.getSoundSource(), .7F, 1.3F);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY(.5), target.getZ(), 12, .22, .32, .22, .06);
+            Conditions.shock(target, npc, 30);
+            return;
+        }
         var source = npc.role() == NpcRole.QIYUE_GUARD ? npc.damageSources().mobProjectile(npc, npc)
                 : npc.damageSources().mobAttack(npc);
         switch (npc.role()) {

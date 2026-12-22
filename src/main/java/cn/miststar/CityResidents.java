@@ -92,7 +92,7 @@ final class CityResidents {
             // 太阳塔的四面水街、学舍与图书馆，南面两座泊站的横向航道保持畅通
             for (int s : new int[]{-1, 1}) {
                 job("engineer", s * 11, -7);
-                add(XIHAI_ATTENDANT, s * 22, 1);
+                add(XIHAI_PATROL, s * 22, 1);
                 family(XIHAI_WANDERER, XIHAI_CHILD, s * 23, 11, s * 4, 3);
                 job("scholar", s * 9, -29);
                 add(XIHAI_WANDERER, s * 14, 35);
@@ -100,14 +100,14 @@ final class CityResidents {
                 add(XIHAI_WANDERER, s * 68, 20);
                 add(XIHAI_WANDERER, s * 94, 88);
                 add(XIHAI_MECHANIC, s * 66, 65);
-                add(XIHAI_ATTENDANT, s * 14, 102);
+                add(XIHAI_PATROL, s * 14, 102);
                 add(XIHAI_WANDERER, s * 12, 117);
                 add(XIHAI_WANDERER, s * 37, -86);
                 add(XIHAI_CONVOY, s * 7, -102);
                 add(XIHAI_WANDERER, s * 118, 11);
             }
             job("teacher", 6, 54);
-            add(XIHAI_ATTENDANT, -5, 127);
+            add(XIHAI_PATROL, -5, 127);
             add(XIHAI_WANDERER, -106, 4);
             add(XIHAI_MECHANIC, -121, 1);
             add(XIHAI_WANDERER, -126, -4);
@@ -197,12 +197,14 @@ final class CityResidents {
     // 规划图空白处按城市整地后的介质判定，落地时仍由 suitable 检查实际方块与碰撞
     static boolean streetSpace(CityPlan plan, BlockPos pos, NpcRole role) {
         boolean sea = plan.city.kind() == CityGrid.Kind.SEA;
+        if (sea != role.aquatic) return false;
         int half = role.width > 1 ? 1 : 0;
-        if (sea) {
-            // 成年汐海人保留整块的水体余量，碰撞箱不越过尚未装饰的邻区块
+        if (half > 0) {
+            // 成年汐海人的碰撞箱不越过尚未装饰的邻区块
             int x = pos.getX() & 15, z = pos.getZ() & 15;
             if (x < half || x + half > 15 || z < half || z + half > 15) return false;
-        } else {
+        }
+        if (!sea) {
             var base = pos.below();
             var floor = plan.planned(base);
             if (floor == null ? plan.city.ground(pos.getX(),pos.getZ()) != base.getY()
@@ -258,7 +260,7 @@ final class CityResidents {
     }
 
     private static boolean guard(LanxingNpc npc) {
-        return npc.cityJob().isEmpty() && (npc.role() == QIYUE_GUARD || npc.role() == XIHAI_ATTENDANT || npc.role() == XIHAI_CONVOY);
+        return npc.cityJob().isEmpty() && (npc.role().cityGuard() || npc.role() == XIHAI_ATTENDANT || npc.role() == XIHAI_CONVOY);
     }
 
     static LanxingNpc guardian(ServerLevel w, LanxingNpc child) {

@@ -39,6 +39,7 @@ final class CityRepopulation extends SavedData {
                 NpcRole role = NpcRole.valueOf(row.getString("Role"));
                 if (!job.isEmpty() && CityResidents.role(job) != role) continue;
                 if (role == NpcRole.QIYUE_SENTINEL && job.isEmpty()) role = NpcRole.QIYUE_GUARD;
+                if (role == NpcRole.XIHAI_ATTENDANT && job.isEmpty() && !row.getBoolean("LandDuty")) role = NpcRole.XIHAI_PATROL;
                 state.add(new Vacancy(BlockPos.of(row.getLong("Home")), role, job, row.getUUID("Id"),
                         row.hasUUID("Relative") ? row.getUUID("Relative") : null, row.getLong("Due")));
             } catch (IllegalArgumentException ignored) {
@@ -55,6 +56,7 @@ final class CityRepopulation extends SavedData {
             row.putLong("Home", slot.home.asLong());
             row.putString("Role", slot.role.name());
             row.putString("Job", slot.job);
+            if (slot.role == NpcRole.XIHAI_ATTENDANT) row.putBoolean("LandDuty", true);
             row.putUUID("Id", slot.id);
             if (slot.relative != null) row.putUUID("Relative", slot.relative);
             row.putLong("Due", slot.due);

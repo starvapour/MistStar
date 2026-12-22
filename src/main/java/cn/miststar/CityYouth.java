@@ -18,6 +18,7 @@ final class CityYouth {
     private final ModelPart neck;
     private CityYouthWear active;
     private final GuardUniform guard;
+    private final XihaiPatrolGear patrol;
 
     CityYouth(NpcMotion motion, NpcRole role) {
         this.motion = motion;
@@ -27,6 +28,7 @@ final class CityYouth {
         head = motion.bone("head");
         neck = role.race.equals("xinyu") ? null : motion.bone("neck");
         guard = role == NpcRole.QIYUE_GUARD ? new GuardUniform(motion) : null;
+        patrol = role == NpcRole.XIHAI_PATROL ? new XihaiPatrolGear(motion) : null;
         switch (role) {
             case XIHAI_CHILD -> youth("xihai_child", 1024);
             case XINYU_CHILD -> youth("xinyu_child", 256);
@@ -123,8 +125,17 @@ final class CityYouth {
     void pose(LanxingNpc npc, float time, float walk, float speed, float still) {
         active = look(npc);
         // 同一实体类型轮流绘制城市职业与野外居民，每次都恢复独有道具的可见性
+        if (role == NpcRole.XIHAI_PATROL || role == NpcRole.XIHAI_ATTENDANT) {
+            // 宽脚掌落地时保持水平，髋部随支撑腿的垂直投影下移
+            var leg = motion.bone("thighL");
+            float drop = (motion.bone("shinL").y + motion.bone("footL").y) * (1-Mth.cos(leg.xRot));
+            root.y = root.getInitialPose().y + drop;
+            motion.bone("footL").xRot = -leg.xRot;
+            motion.bone("footR").xRot = -motion.bone("thighR").xRot;
+        }
         switch (role) {
             case QIYUE_GUARD -> guard.pose(npc, time, walk, speed);
+            case XIHAI_PATROL -> patrol.pose(npc, time, walk, speed);
             case XIHAI_CHILD -> student(time, walk, speed, still);
             case XINYU_CHILD -> floating(time, speed, still);
             case XIHAI_CONVOY -> {
@@ -145,11 +156,16 @@ final class CityYouth {
     }
 
     void render(PoseStack pose, VertexConsumer buffer, int light, int overlay, int tint) {
-        if (active == null && guard == null) return;
+        if (active == null && guard == null && patrol == null) return;
         pose.pushPose();
         motion.root().translateAndRotate(pose);
         root.translateAndRotate(pose);
         body.translateAndRotate(pose);
+        if (patrol != null) {
+            patrol.render(pose, buffer, light, overlay, tint);
+            pose.popPose();
+            return;
+        }
         if (guard != null) guard.render(pose, buffer, light, overlay, tint);
         else active.body.render(pose, buffer, light, overlay, tint);
         if (neck != null) neck.translateAndRotate(pose);

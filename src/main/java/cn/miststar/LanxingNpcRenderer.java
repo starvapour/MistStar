@@ -37,6 +37,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
         return switch (role) {
             case XIHAI_WANDERER -> new Rig(XihaiMotionModel::createBodyLayer, XihaiMotionModel::new);
             case XIHAI_CHILD -> new Rig(XihaiMotionModel::createBodyLayer, XihaiMotionModel::new);
+            case XIHAI_PATROL -> new Rig(XihaiMotionModel::createBodyLayer, XihaiMotionModel::new);
             case XIHAI_MECHANIC -> new Rig(Xihai_mechanicMotionModel::createBodyLayer, Xihai_mechanicMotionModel::new);
             case XIHAI_CONVOY -> new Rig(Xihai_convoyMotionModel::createBodyLayer, Xihai_convoyMotionModel::new);
             case XIHAI_ATTENDANT -> new Rig(Xihai_attendantMotionModel::createBodyLayer, Xihai_attendantMotionModel::new);
