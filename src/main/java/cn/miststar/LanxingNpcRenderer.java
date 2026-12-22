@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -27,7 +26,6 @@ import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = "miststar", value = Dist.CLIENT)
 public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpcRenderer.Body> {
-    static final float HOVER_BASE = .58F;
     private final ResourceLocation texture;
     private static final DustParticleOptions BLUE = new DustParticleOptions(new Vector3f(.37F, .74F, 1F), .36F);
     private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1F, .81F, .4F), .32F);
@@ -47,6 +45,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
             case QIYUE_SCOUT -> new Rig(Qiyue_scoutMotionModel::createBodyLayer, Qiyue_scoutMotionModel::new);
             case QIYUE_SENTINEL -> new Rig(Qiyue_sentinelMotionModel::createBodyLayer, Qiyue_sentinelMotionModel::new);
             case QIYUE_APPRENTICE -> new Rig(Qiyue_apprenticeMotionModel::createBodyLayer, Qiyue_apprenticeMotionModel::new);
+            case QIYUE_CHILD -> new Rig(Qiyue_apprenticeMotionModel::createBodyLayer, Qiyue_apprenticeMotionModel::new);
             case XINYU_RESIDENT -> new Rig(XinyuMotionModel::createBodyLayer, XinyuMotionModel::new);
             case XINYU_CHILD -> new Rig(XinyuMotionModel::createBodyLayer, XinyuMotionModel::new);
             case XINYU_FIELD -> new Rig(Xinyu_fieldMotionModel::createBodyLayer, Xinyu_fieldMotionModel::new);
@@ -92,24 +91,14 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
     }
 
     private float hover(LanxingNpc npc, float partial) {
-        float time = npc.tickCount + partial + (npc.getId() & 127);
-        float wave = HOVER_BASE + .08F * Mth.sin(time * .09F);
-        if (!npc.isAddedToLevel()) return wave;
-        var feet = npc.getPosition(partial);
-        var box = npc.getBoundingBox().move(feet.subtract(npc.position()));
-        // 同一渲染位置向上下探测碰撞形状，起飞时按实际离地距离平滑淡出浮高
-        double above = .76, below = -1.6;
-        for (var shape : npc.level().getBlockCollisions(npc, box.expandTowards(0, above, 0).expandTowards(0, below, 0))) {
-            above = shape.collide(Direction.Axis.Y, box, above);
-            below = shape.collide(Direction.Axis.Y, box, below);
-        }
-        float near = Mth.clamp((float)(1 + below / 1.6), 0F, 1F);
-        float lift = wave * near * near * (3 - 2 * near);
-        lift = Math.min(lift, Math.max(0F, (float)above - .10F));
+        float lift = npc.hoverHeight(partial);
+        if (!npc.isAddedToLevel()) return lift;
         // 同一刻的多次绘制只发射一次
         int phase = npc.tickCount + npc.getId();
         if (lift > .18F && !npc.isInvisible() && phase % 11 == 0 && lastSpark.getOrDefault(npc, -1) != npc.tickCount) {
             lastSpark.put(npc, npc.tickCount);
+            float time = npc.tickCount + partial + (npc.getId() & 127);
+            var feet = npc.getPosition(partial);
             float x = Mth.cos(time) * .11F, z = Mth.sin(time) * .11F;
             npc.level().addParticle((phase & 1) == 0 ? BLUE : GOLD,
                     feet.x + x, feet.y + lift - .05, feet.z + z, x * .1, -.01, z * .1);

@@ -128,7 +128,7 @@ final class CityResidents {
                 add(QIYUE_SENTINEL, -3, 170);
                 job("pilgrim", 2, 151);
                 add(QIYUE_FORAGER, -59, 144);
-                family(QIYUE_FORAGER, QIYUE_APPRENTICE, 41, 144, 5, 0);
+                family(QIYUE_FORAGER, QIYUE_CHILD, 41, 144, 5, 0);
                 add(QIYUE_SCOUT, 2, 125);
                 add(QIYUE_PRIEST, 3, 86);
                 add(QIYUE_SENTINEL, -2, 62);
@@ -166,7 +166,7 @@ final class CityResidents {
                 add(XINYU_RESIDENT, s * 60, -12);
                 add(HENGGUANG_TRAVELER, s * 105, -12);
             }
-            family(QIYUE_FORAGER, QIYUE_APPRENTICE, -60, -44, 5, 0);
+            family(QIYUE_FORAGER, QIYUE_CHILD, -60, -44, 5, 0);
             family(HENGGUANG_TRAVELER, HENGGUANG_CHILD, 58, -44, 0, 5);
             family(XINYU_RESIDENT, XINYU_CHILD, 91, -78, 5, 0);
             job("researcher", -63, -80);

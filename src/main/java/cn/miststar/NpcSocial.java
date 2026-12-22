@@ -38,8 +38,6 @@ final class NpcSocial {
     private Component line(String key, Object... args) {
         if (!npc.cityJob().isEmpty() && (key.equals("greet") || key.startsWith("chat.")))
             return Component.translatable("npc.miststar.city." + npc.cityJob() + "." + key, args);
-        if (npc.cityResident() && npc.role() == QIYUE_APPRENTICE && (key.equals("greet") || key.startsWith("chat.")))
-            return Component.translatable("npc.miststar.city.child." + key, args);
         String id = npc.landmark() == Landmark.LODGE ? "hunter" : npc.role().id;
         return Component.translatable("npc.miststar." + id + "." + key, args);
     }
@@ -270,22 +268,23 @@ final class NpcSocial {
         if (other == null || npc.distanceToSqr(other) > 144 || other.getTradingPlayer() != null) return;
         if (responder != null) {
             if (other.getUUID().equals(responder) && now <= replyAt + 80) {
-                if (!NpcBubble.say(other, other.social.pairLine(false), null)) return;
+                if (!NpcBubble.say(other, other.social.pairLine(false, npc), null)) return;
             }
             responder = null;
             return;
         }
         // 固定问答角色顺序，同职同伴只由一人起头
         if (npc.role() == XIHAI_CONVOY || npc.role() == QIYUE_SCOUT || npc.role() == XINYU_FIELD
-                || npc.role() == HENGGUANG_CHILD || npc.role() == other.role() && !npc.groupId().equals(npc.getUUID())) return;
-        if (!NpcBubble.say(npc, pairLine(true), null)) return;
+                || npc.role() == HENGGUANG_CHILD || npc.role() == QIYUE_CHILD
+                || npc.role() == other.role() && !npc.groupId().equals(npc.getUUID())) return;
+        if (!NpcBubble.say(npc, pairLine(true, other), null)) return;
         responder = other.getUUID();
         replyAt = now + 50;
         pairAt = other.social.pairAt = now + 1800 + npc.getRandom().nextInt(1801);
     }
 
-    private Component pairLine(boolean first) {
-        if (npc.cityResident() || npc.cityChild())
+    private Component pairLine(boolean first, LanxingNpc other) {
+        if (npc.cityResident() || npc.cityChild() || other.cityChild())
             return Component.translatable(npc.role().young() ? "npc.miststar.city.follow" : "npc.miststar.city.guide");
         return switch (npc.role()) {
             case XIHAI_MECHANIC, XIHAI_CONVOY, QIYUE_SCOUT, QIYUE_FORAGER, QIYUE_APPRENTICE, XINYU_FIELD, HENGGUANG_TRAVELER -> line("pair");

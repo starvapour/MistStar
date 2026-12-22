@@ -53,6 +53,10 @@
         {
           "id": "qiyue_apprentice",
           "avatar": "textures/gui/npc_avatar/qiyue_apprentice.png"
+        },
+        {
+          "id": "qiyue_child",
+          "avatar": "textures/gui/npc_avatar/qiyue_child.png"
         }
       ]
     },
@@ -260,6 +264,12 @@
       "hengguang_traveler",
       "hengguang_physician",
       "cloud_bloom_flower"
+    ],
+    "qiyue_child": [
+      "race_qiyue",
+      "qiyue_forager",
+      "ancestral_nursery",
+      "xun_lanes"
     ]
   }
 }

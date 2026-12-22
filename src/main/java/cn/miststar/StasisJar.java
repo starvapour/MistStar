@@ -163,6 +163,7 @@ final class StasisJar extends BlockItem {
         copyLabel(stack,full);
         StasisArchive.get(level).store(data);
         if (!(mob instanceof Player)) {
+            if (mob instanceof LanxingNpc npc && p instanceof ServerPlayer player) npc.onCaptured(player);
             StasisBosses.taken(level,mob);
             if (mob instanceof Mob m && m.isLeashed()) m.dropLeash(true,true);
             mob.discard();

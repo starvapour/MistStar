@@ -251,7 +251,7 @@ final class AncestralCity {
             }
         }
         npc(QIYUE_SENTINEL,3,176);
-        if (!main) npc(QIYUE_APPRENTICE,10,144);
+        if (!main) npc(QIYUE_CHILD,10,144);
     }
 
     private void home(boolean stores) {
@@ -767,7 +767,7 @@ final class AncestralCity {
             put(s*3,1,9,basin());
         }
         npc(QIYUE_FORAGER,1,-4);
-        npc(QIYUE_APPRENTICE,-1,-3);
+        npc(QIYUE_CHILD,-1,-3);
         chest(-2,8,2,false);
     }
 

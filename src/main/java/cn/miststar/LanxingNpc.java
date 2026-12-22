@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
@@ -87,6 +89,25 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
 
     public NpcRole role() { return role; }
 
+    static final float HOVER_BASE = .58F;
+
+    float hoverHeight(float partial) {
+        float time = tickCount + partial + (getId() & 127);
+        float wave = HOVER_BASE + .08F * Mth.sin(time * .09F);
+        if (!isAddedToLevel()) return wave;
+        var feet = getPosition(partial);
+        var box = getBoundingBox().move(feet.subtract(position()));
+        // 同一渲染位置向上下探测碰撞形状，起飞时按实际离地距离平滑淡出浮高
+        double above = .76, below = -1.6;
+        for (var shape : level().getBlockCollisions(this, box.expandTowards(0, above, 0).expandTowards(0, below, 0))) {
+            above = shape.collide(Direction.Axis.Y, box, above);
+            below = shape.collide(Direction.Axis.Y, box, below);
+        }
+        float near = Mth.clamp((float)(1 + below / 1.6), 0F, 1F);
+        float lift = wave * near * near * (3 - 2 * near);
+        return Math.min(lift, Math.max(0F, (float)above - .10F));
+    }
+
     private void swimNavigation() {
         setPathfindingMalus(PathType.WATER, 0);
         navigation = new WaterBoundPathNavigation(this, level());
@@ -114,7 +135,13 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         }
     }
 
-    boolean cityChild() { return role.young() && (cityResident() || role == NpcRole.XIHAI_CHILD || role == NpcRole.XINYU_CHILD); }
+    boolean cityChild() {
+        return switch (role) {
+            case XIHAI_CHILD, QIYUE_CHILD, XINYU_CHILD -> true;
+            case HENGGUANG_CHILD -> cityResident();
+            default -> false;
+        };
+    }
 
     public BlockPos homePos() { return homePos; }
     public BlockPos workstation() { return workstation; }
@@ -131,7 +158,6 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
 
     @Override protected Component getTypeName() {
         if (!cityJob().isEmpty()) return Component.translatable("npc.miststar.city."+cityJob()+".title");
-        if (cityResident() && role == NpcRole.QIYUE_APPRENTICE) return Component.translatable("npc.miststar.city.child.title");
         return landmark()==Landmark.LODGE ? Component.translatable("npc.miststar.hunter.title") : super.getTypeName();
     }
     public boolean isWildEncounter() { return wildEncounter; }
@@ -368,12 +394,27 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             if (homePos != null && !player.isCreative() && !player.isSpectator()
                     && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) CityProperty.assault(player, this);
             ledger.boycott(player);
-            String race = role.id.substring(0, role.id.indexOf('_') + 1);
             for (var npc : server.getEntitiesOfClass(LanxingNpc.class, getBoundingBox().inflate(32),
-                    n -> n != this && distanceToSqr(n) <= 1024 && (n == other || n.role.id.startsWith(race))))
+                    n -> n != this && distanceToSqr(n) <= 1024 && (n == other || role.race.equals(n.role.race))))
                 npc.ledger.boycott(player);
         }
         return true;
+    }
+
+    void onCaptured(ServerPlayer player) {
+        if (player.isCreative() || player.isSpectator()) return;
+        boolean witnessed = false;
+        // 只有同时看见收容者和被收容同族的居民才会响应，不向墙后转告
+        for (var witness : level().getEntitiesOfClass(LanxingNpc.class, getBoundingBox().inflate(32))) {
+            if (witness == this || !witness.isAlive() || witness.isSleeping() || !role.race.equals(witness.role.race)
+                    || distanceToSqr(witness) > 1024 || !witness.hasLineOfSight(player) || !witness.hasLineOfSight(this)) continue;
+            witness.ledger.boycott(player);
+            boolean protect = role.young() && !witness.role.young();
+            witness.defense.engage(player, position(), protect);
+            if (!protect) NpcBubble.say(witness, Component.translatable("npc.miststar.common.capture"), null);
+            witnessed = true;
+        }
+        if (witnessed) Wildlife.award(player, "stasis_trafficker");
     }
 
     @Override public void die(DamageSource source) {
@@ -408,7 +449,6 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     }
 
     public void onOpenTrade(ServerPlayer player) { Survey.discoverNpc(player, role); }
-    public void onScan(ServerPlayer player) { Survey.discoverNpc(player, role); }
 
     @Override public void setTradingPlayer(Player player) {
         customer = player;

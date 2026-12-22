@@ -33,7 +33,8 @@ public enum NpcRole {
     HENGGUANG_GUIDE(0.56F, 1.58F, 1.3256F, 24, 2, 0x869d8d, 0xecf7ed),
     HENGGUANG_CHILD(0.46F, 1.17F, 0.9061F, 14, 0, 0xf4ebe7, 0xac9dcb),
     XIHAI_CHILD(0.88F, 1.80F, 1.49F, 24, 3, 0x416574, 0xb8eed7),
-    XINYU_CHILD(0.42F, 1.04F, 0.83F, 16, 0, 0x72799d, 0xffefac);
+    XINYU_CHILD(0.42F, 1.04F, 0.83F, 16, 0, 0x72799d, 0xffefac),
+    QIYUE_CHILD(0.42F, 1.14F, 0.9525F, 16, 0, 0xdbe8ea, 0x457795);
 
     public final String id = name().toLowerCase(Locale.ROOT);
     public final String race = id.substring(0, id.indexOf('_'));
@@ -54,11 +55,12 @@ public enum NpcRole {
         Miststar.ITEMS.register(id + "_spawn_egg", () -> new DeferredSpawnEggItem(type, base, spots, new Item.Properties()));
     }
 
-    public boolean young() { return this == QIYUE_APPRENTICE || this == HENGGUANG_CHILD || this == XIHAI_CHILD || this == XINYU_CHILD; }
+    public boolean young() { return this == QIYUE_APPRENTICE || id.endsWith("_child"); }
 
     NpcRole guardian() {
         return switch (this) {
             case XIHAI_CHILD -> XIHAI_WANDERER;
+            case QIYUE_CHILD -> QIYUE_FORAGER;
             case XINYU_CHILD -> XINYU_RESIDENT;
             case QIYUE_APPRENTICE -> XINYU_FIELD;
             default -> HENGGUANG_TRAVELER;
@@ -85,8 +87,7 @@ public enum NpcRole {
                 child.setPos(child.getX(), child.getY()-1, child.getZ());
             }
         }
-        if ((child.role() == XIHAI_CHILD || child.role() == XINYU_CHILD)
-                && (!CityResidents.suitable(level, child) || !level.noCollision(child))) {
+        if (child.cityChild() && (!CityResidents.suitable(level, child) || !level.noCollision(child))) {
             event.setCanceled(true);
             return;
         }

@@ -67,9 +67,9 @@ final class NpcIdleMotion {
             });
             if (xihai) fins(suffix, side);
             if (xinyu) floating(prefix, side);
-            if (qiyue) locks(prefix, side, role == NpcRole.QIYUE_APPRENTICE);
+            if (qiyue) locks(prefix, side, role.young());
         }
-        if (qiyue && role != NpcRole.QIYUE_APPRENTICE) fall("center_fall", 6, 0);
+        if (qiyue && !role.young()) fall("center_fall", 6, 0);
         if (xihai) {
             add("nape0", (p, t, w) -> p.xRot += w * .16F * sin(2*t - .4F));
             add("nape1", (p, t, w) -> p.xRot += w * .22F * sin(2*t - .95F));
@@ -152,7 +152,7 @@ final class NpcIdleMotion {
                 ring(priest ? "drape_" : "hide_", 16, .03F, .4F);
             }
             case QIYUE_FORAGER, QIYUE_SCOUT -> ring("panels", 12, .04F, 0);
-            case QIYUE_APPRENTICE -> {
+            case QIYUE_APPRENTICE, QIYUE_CHILD -> {
                 for (int i = 0; i < 3; i++) fall("ponytail_" + i + "_", 5, i * .4F);
             }
             case HENGGUANG_TRAVELER -> {

@@ -19,6 +19,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -584,7 +585,6 @@ final class Survey {
             if (start.key.equals("stonehide") && p.serverLevel().getEntity(start.entity) instanceof Wildlife.Stonehide boar
                     && boar.moltPose()>0) Wildlife.award(p,"stonehide_scrub");
             complete(p,start.key,note);
-            if (p.serverLevel().getEntity(start.entity) instanceof LanxingNpc npc) npc.onScan(p);
         }
     }
 
@@ -1271,9 +1271,29 @@ final class Survey {
         return hit!=null && hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity live && live.isAlive()?live:null;
     }
 
-    private static net.minecraft.world.phys.EntityHitResult entityHit(net.minecraft.world.entity.player.Player p,Vec3 from,HitResult block) {
-        return ProjectileUtil.getEntityHitResult(p,from,block.getLocation(),p.getBoundingBox().expandTowards(block.getLocation().subtract(from)).inflate(1),
-                e->!e.isSpectator() && e.isPickable(),from.distanceToSqr(block.getLocation()));
+    private static EntityHitResult entityHit(net.minecraft.world.entity.player.Player p,Vec3 from,HitResult block) {
+        // 沿用原版射线查询收集居民，避免再次遍历沿途区块
+        var residents=new ArrayList<LanxingNpc>();
+        var hit=ProjectileUtil.getEntityHitResult(p,from,block.getLocation(),p.getBoundingBox().expandTowards(block.getLocation().subtract(from)).inflate(1),
+                e->{
+                    if (e.isSpectator() || !e.isPickable()) return false;
+                    if (e instanceof LanxingNpc npc && npc.isAlive()) residents.add(npc);
+                    return true;
+                },from.distanceToSqr(block.getLocation()));
+        // 居民肩袖和发饰超出通行碰撞箱，只在最近遮挡前补查可见轮廓
+        var end=hit==null?block.getLocation():hit.getLocation();
+        for (var npc:residents) {
+            var box=npc.getBoundingBox().inflate(.125,0,.125).expandTowards(0,.125,0);
+            if (npc.role().race.equals("xinyu")) {
+                if (box.expandTowards(0,LanxingNpc.HOVER_BASE+.08,0).clip(from,end).isEmpty()) continue;
+                box=box.expandTowards(0,npc.hoverHeight(1),0);
+            }
+            var point=box.clip(from,end);
+            if (point.isEmpty()) continue;
+            end=point.get();
+            hit=new EntityHitResult(npc,end);
+        }
+        return hit;
     }
 
     private static BlockHitResult scanBlock(net.minecraft.world.entity.player.Player p,Vec3 from,Vec3 end) {
@@ -1291,7 +1311,8 @@ final class Survey {
         String vine=VineSight.before(world,from,hit==null?block.getLocation():hit.getLocation());
         if (vine!=null) return new Focus(vine,-1,world.getGameTime());
         String key="";
-        if (hit!=null && hit.getEntity() instanceof Furball ball && (ball.giant() || ball.prismatic())) key="rare_furball";
+        if (hit!=null && hit.getEntity() instanceof LanxingNpc npc) key=npc.role().id;
+        else if (hit!=null && hit.getEntity() instanceof Furball ball && (ball.giant() || ball.prismatic())) key="rare_furball";
         else if (hit!=null) key=source(BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType()));
         else if (block.getType()==HitResult.Type.BLOCK) {
             var state=world.getBlockState(block.getBlockPos());

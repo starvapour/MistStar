@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.*;
@@ -43,7 +44,7 @@ final class NpcTravel {
                 var site = route(biome(w, p));
                 if (site == null || site == FERRY && !shore(w, p)) continue;
                 if (roll >= .10f && !facility(w, player, site)) break;
-                if (spawn(w, player, p, site)) break;
+                if (spawn(w, player, p, site, w.random)) break;
             }
         }
     }
@@ -72,13 +73,15 @@ final class NpcTravel {
         return false;
     }
 
-    private static boolean spawn(ServerLevel w, ServerPlayer player, BlockPos p, Settlement site) {
+    static boolean spawn(ServerLevel w, ServerPlayer player, BlockPos p, Settlement site, RandomSource random) {
         var first = prepare(w, player, p, site, site.primary);
         if (first == null) return false;
         LanxingNpc second = null;
-        if (site.partner != null && (site != DYE || w.random.nextFloat() < .20f)) {
+        if (site.partner != null && (site != DYE || random.nextFloat() < .20f)) {
+            // 同一支巡旅只选一次同行者，固定营地仍由采集者与探路者驻守
+            var partner = site == CAMP && random.nextInt(5) == 0 ? NpcRole.QIYUE_CHILD : site.partner;
             for (var side : Direction.Plane.HORIZONTAL) {
-                second = prepare(w, player, p.relative(side, 2), site, site.partner);
+                second = prepare(w, player, p.relative(side, 2), site, partner);
                 if (second != null) break;
             }
             if (second == null) return false;
@@ -157,7 +160,7 @@ final class NpcTravel {
                 if (pen.contains(col)) continue;
                 var q = w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,col);
                 if (Math.abs(q.getY()-p.getY()) > 2 || w.getBlockState(q.below()).getBlock() instanceof FenceBlock) continue;
-                if (spawn(w, player, q, TEA)) return true;
+                if (spawn(w, player, q, TEA, w.random)) return true;
             }
         }
         return false;

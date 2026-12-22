@@ -28,7 +28,7 @@ final class CityYouth {
         switch (role) {
             case XIHAI_CHILD -> youth("xihai_child", 1024);
             case XINYU_CHILD -> youth("xinyu_child", 256);
-            case QIYUE_APPRENTICE -> youth("qiyue_child", 256);
+            case QIYUE_CHILD -> youth("qiyue_child", 256);
             case HENGGUANG_CHILD -> youth("hengguang_young", 512);
             case XIHAI_WANDERER -> jobs(1024, "teacher");
             case XIHAI_MECHANIC -> jobs(512, "engineer");
@@ -130,12 +130,10 @@ final class CityYouth {
             }
             case QIYUE_FORAGER -> motion.bone("creel").visible = !npc.cityJob().equals("tailor");
             case QIYUE_SCOUT -> motion.bone("leaf_pack").visible = !npc.cityJob().equals("innkeeper");
-            case QIYUE_APPRENTICE -> {
-                motion.bone("pack").visible = active == null || active == looks.get("a");
-                if (active != null) {
-                    head.xRot += .13F * still;
-                    motion.bone("left_elbow").xRot -= .52F * still;
-                }
+            case QIYUE_CHILD -> {
+                motion.bone("pack").visible = active == looks.get("a");
+                head.xRot += .13F * still;
+                motion.bone("left_elbow").xRot -= .52F * still;
             }
             case HENGGUANG_CHILD -> {
                 if (active != null) motion.bone("right_forearm").xRot -= .29F * still * (1 + Mth.sin(time * .1F));

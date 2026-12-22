@@ -107,7 +107,7 @@ final class Specimen {
         switch (role.race) {
             case "xihai" -> size=68/(role.height+.12f);
             case "xinyu" -> {
-                center=.60f+LanxingNpcRenderer.HOVER_BASE;
+                center=.60f+LanxingNpc.HOVER_BASE;
                 size=49;
             }
             case "hengguang" -> {

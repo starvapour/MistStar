@@ -146,11 +146,12 @@ final class CreativeCatalog {
             "sea_chaff_bug_egg", "leaf_meal", "dried_jawreed", "dried_ribbonweed", "dried_anchorgrass");
 
     private static final List<String> TOOLS_ORDER = List.of(
+            "debug_pda", "myriad_of_beyond", "pda",
             "stasis_jar", "iron_stasis_jar", "quartz_stasis_jar", "gold_stasis_jar", "emerald_stasis_jar", "diamond_stasis_jar", "netherite_stasis_jar",
             "spent_stasis_jar", "spent_iron_stasis_jar", "spent_quartz_stasis_jar", "spent_gold_stasis_jar", "spent_emerald_stasis_jar", "spent_diamond_stasis_jar",
             "xihai_gill_rebreather", "qiyue_lunar_mirror", "xinyu_magnet_glider", "hengguang_silk_tether", "furball_whistle_bell",
             ThunderRation.BRANCH,ThunderRation.SEALED,ThunderRation.OPEN,ThunderRation.BATON,
-            "pda", "debug_pda", "myriad_of_beyond", "prismatic_towel", "glowdance_resin_lamp", RiftRing.ID, RiftRing.COCOON,
+            "prismatic_towel", "glowdance_resin_lamp", RiftRing.ID, RiftRing.COCOON,
             "star_enchanting_table", "thorn_blowpipe", "thorn_dart", "venom_dart", "frost_dart",
             "arcbamboo_bow","silverweb_bow","qiyue_longbow","firegod_burst_arrow","silkbind_arrow",
             "prismcoat_arrow","echo_lure_arrow","bell_crown_arrow",
@@ -223,9 +224,9 @@ final class CreativeCatalog {
             "cloud_swallow", "thunder_shock", "flicker_mist",
             "sea_jet_hunter", "sky_light_filter_volume", "phantom_plume_qiyi", "pinnacle_bird", "sky_cone_snail",
             // 四族居民
-            "xinglan", "changming", "xihai_child", "xinyu_child", "xihai_wanderer", "xihai_mechanic", "xihai_convoy", "xihai_attendant",
-            "qiyue_priest", "qiyue_forager", "qiyue_scout", "qiyue_sentinel", "qiyue_apprentice",
-            "xinyu_resident", "xinyu_field", "xinyu_host", "xinyu_voyager",
+            "xinglan", "changming", "xihai_wanderer", "xihai_mechanic", "xihai_convoy", "xihai_attendant", "xihai_child",
+            "qiyue_priest", "qiyue_forager", "qiyue_scout", "qiyue_sentinel", "qiyue_apprentice", "qiyue_child",
+            "xinyu_resident", "xinyu_field", "xinyu_host", "xinyu_voyager", "xinyu_child",
             "hengguang_traveler", "hengguang_physician", "hengguang_guide", "hengguang_child",
             // 宇宙各星系与星海文明
             "endseer",
