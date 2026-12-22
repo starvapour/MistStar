@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -24,20 +26,37 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
 
 final class StasisDisplayBlock extends Block implements EntityBlock {
+    enum Contents implements StringRepresentable {
+        FILLED,READY,SPENT;
+        @Override public String getSerializedName() {return name().toLowerCase(java.util.Locale.ROOT);}
+    }
+    static final EnumProperty<Contents> CONTENTS=EnumProperty.create("contents",Contents.class);
     private static final VoxelShape BODY=box(2,0,2,14,16,14);
 
     StasisDisplayBlock() {
-        super(Properties.of().strength(.3f).sound(SoundType.GLASS).noOcclusion().noLootTable());
-        registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING,Direction.NORTH));
+        super(Properties.of().strength(.3f).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                .lightLevel(s->s.getValue(LIT)?15:0));
+        registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING,Direction.NORTH)
+                .setValue(CONTENTS,Contents.FILLED).setValue(LIT,false));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
-        builder.add(HORIZONTAL_FACING);
+        builder.add(HORIZONTAL_FACING,CONTENTS,LIT);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(HORIZONTAL_FACING,context.getHorizontalDirection().getOpposite());
+        var stack=context.getItemInHand();
+        var metal=StasisJar.metal(this);
+        var contents=stack.is(metal.ready.get())?Contents.READY:stack.is(metal.spent.get())?Contents.SPENT:Contents.FILLED;
+        boolean lit=metal==StasisJar.Metal.QUARTZ && context.getLevel().hasNeighborSignal(context.getClickedPos());
+        return defaultBlockState().setValue(HORIZONTAL_FACING,context.getHorizontalDirection().getOpposite())
+                .setValue(CONTENTS,contents).setValue(LIT,lit);
+    }
+    @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block block,BlockPos from,boolean moving) {
+        if (level.isClientSide || this!=StasisJar.Metal.QUARTZ.block.get()) return;
+        if (state.getValue(LIT)!=level.hasNeighborSignal(pos)) level.setBlock(pos,state.cycle(LIT),UPDATE_CLIENTS);
     }
     @Override protected BlockState rotate(BlockState state,Rotation rotation) {
         return state.setValue(HORIZONTAL_FACING,rotation.rotate(state.getValue(HORIZONTAL_FACING)));

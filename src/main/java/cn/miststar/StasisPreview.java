@@ -45,12 +45,16 @@ public final class StasisPreview {
         if (recording || level==null || !data.hasUUID("StasisToken")) return;
         var token=data.getUUID("StasisToken");
         var frame=frames.get(token);
-        if (frame==null || frame.player!=null && !frame.skin.equals(frame.player.getSkin())) {
-            // 背包、手持和展台共用同一帧，玩家皮肤异步到达后重录一次
+        if (frame==null || frame.player!=null && frame.due(level)) {
+            // 背包、手持和展台共用同一帧，玩家皮肤或模型发生变化后重录一次
             recording=true;
             try {
                 var fresh=new Frame();
                 try {
+                    if (frame!=null && !frame.changed()) {
+                        frame.draw(pose,buffers,light);
+                        return;
+                    }
                     fresh.capture(level,data,frame==null?null:frame.player);
                 } catch (RuntimeException error) {
                     LOG.warn("Cannot preview stasis occupant {} ({})",data.getString("id"),error.getClass().getSimpleName());
@@ -110,27 +114,49 @@ public final class StasisPreview {
         private AbstractClientPlayer player;
         private PlayerSkin skin;
         private int cost;
+        private long nextCheck;
         private float cx,cy,cz,scale;
 
         @Override public VertexConsumer getBuffer(RenderType type) {
             return layers.computeIfAbsent(type,key->new Mesh());
         }
 
+        boolean due(ClientLevel level) {
+            return !skin.equals(player.getSkin()) || StasisAppearance.available() && level.getGameTime()>=nextCheck;
+        }
+
+        boolean changed() {
+            if (!skin.equals(player.getSkin())) return true;
+            nextCheck=player.level().getGameTime()+10;
+            // 换装会切换材质层，待机与行走共用材质时保留第一次录下的姿态
+            var current=new HashSet<RenderType>();
+            boolean visible=StasisAppearance.draw(player,0,new PoseStack(),type->{
+                if (surface(type)) current.add(type);
+                return StasisAppearance.DISCARD;
+            },0);
+            return visible && !current.equals(layers.keySet());
+        }
+
+        private static boolean surface(RenderType type) {
+            return type.mode()==VertexFormat.Mode.QUADS &&
+                    (type.format()==DefaultVertexFormat.NEW_ENTITY || type.format()==DefaultVertexFormat.BLOCK);
+        }
+
         void capture(ClientLevel level,CompoundTag data,AbstractClientPlayer existing) {
             var mob=actor(level,data,existing);
             if (mob==null) return;
-            // 直接取模型各层，跳过实体分发器的阴影、碰撞箱和火焰
+            // YSM 需走玩家渲染分发，普通生物直接取模型各层
             if (mob instanceof AbstractClientPlayer p) {
                 player=p;
                 skin=p.getSkin();
-                StasisEchoRenderer.playerRenderer(p).render(p,0,1,new PoseStack(),this,0);
+                nextCheck=level.getGameTime()+10;
+                StasisEchoRenderer.drawPlayer(p,0,new PoseStack(),this,0);
             } else {
                 var renderer=Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(mob);
                 renderer.render(mob,0,1,new PoseStack(),this,0);
             }
             // 只保留模型与装备表面，滤掉文字、牵绳和随时间滚动的附魔层
-            layers.keySet().removeIf(t->t.mode()!=VertexFormat.Mode.QUADS ||
-                    t.format()!=DefaultVertexFormat.NEW_ENTITY && t.format()!=DefaultVertexFormat.BLOCK);
+            layers.keySet().removeIf(type->!surface(type));
             float x0=Float.POSITIVE_INFINITY,y0=x0,z0=x0,x1=-x0,y1=-x0,z1=-x0;
             for (var mesh:layers.values()) {
                 var v=mesh.vertices;

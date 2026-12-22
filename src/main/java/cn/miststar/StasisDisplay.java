@@ -7,13 +7,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 final class StasisDisplay extends BlockEntity {
     private DataComponentMap cached;
-    private Block cachedBlock;
+    private BlockState cachedState;
     private ItemStack view=ItemStack.EMPTY;
 
     StasisDisplay(BlockPos pos,BlockState state) {
@@ -24,22 +23,25 @@ final class StasisDisplay extends BlockEntity {
     // 渲染只读缓存，收回或掉落时另取物品副本
     ItemStack jar() {
         var current=components();
-        var block=getBlockState().getBlock();
-        if (cached!=current || cachedBlock!=block) {
+        var state=getBlockState();
+        if (cached!=current || cachedState!=state) {
             cached=current;
-            cachedBlock=block;
+            cachedState=state;
+            var metal=StasisJar.metal(state.getBlock());
             var data=current.get(DataComponents.CUSTOM_DATA);
-            if (data==null || !data.contains("StasisToken")) view=ItemStack.EMPTY;
-            else {
-                view=new ItemStack(StasisJar.metal(block).filled.get());
-                view.applyComponents(current);
-            }
+            view=switch (state.getValue(StasisDisplayBlock.CONTENTS)) {
+                case READY -> new ItemStack(metal.ready.get());
+                case SPENT -> new ItemStack(metal.spent.get());
+                case FILLED -> data!=null && data.contains("StasisToken")?new ItemStack(metal.filled.get()):ItemStack.EMPTY;
+            };
+            if (!view.isEmpty()) view.applyComponents(current);
         }
         return view;
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        // 无自定义组件的空罐也要发出非空更新包，让客户端清掉原来的快照
+        return saveWithId(registries);
     }
 
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {

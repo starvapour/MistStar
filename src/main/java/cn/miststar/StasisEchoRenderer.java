@@ -42,7 +42,7 @@ public final class StasisEchoRenderer extends EntityRenderer<StasisEcho> {
 
     private StasisEchoRenderer(EntityRendererProvider.Context context) {super(context);}
 
-    // 罐内预览与释放后共用同一套原版皮肤、披风、细臂和装备渲染
+    // 罐内与残影共用同一份姿态和装备，按玩家身份查找当前外观
     static AbstractClientPlayer preview(ClientLevel level,CompoundTag data) {
         var look=data.getCompound("PlayerLook");
         var id=look.hasUUID("SkinId")?look.getUUID("SkinId"):Util.NIL_UUID;
@@ -54,8 +54,14 @@ public final class StasisEchoRenderer extends EntityRenderer<StasisEcho> {
         return new Projection(level,profile,look,data);
     }
 
-    static EntityRenderer<? super AbstractClientPlayer> playerRenderer(AbstractClientPlayer player) {
-        return Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+    static void drawPlayer(AbstractClientPlayer player,float yaw,PoseStack pose,MultiBufferSource buffers,int light) {
+        if (StasisAppearance.draw(player,yaw,pose,buffers,light)) return;
+        var renderer=Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+        var offset=renderer.getRenderOffset(player,1);
+        pose.pushPose();
+        pose.translate(offset.x,offset.y,offset.z);
+        renderer.render(player,yaw,1,pose,buffers,light);
+        pose.popPose();
     }
 
     private static AbstractClientPlayer projection(StasisEcho echo) {
@@ -71,12 +77,7 @@ public final class StasisEchoRenderer extends EntityRenderer<StasisEcho> {
     @Override public void render(StasisEcho echo,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (!echo.appearance().contains("PlayerLook")) return;
         var player=projection(echo);
-        var renderer=playerRenderer(player);
-        var offset=renderer.getRenderOffset(player,1);
-        pose.pushPose();
-        pose.translate(offset.x,offset.y,offset.z);
-        renderer.render(player,player.yBodyRot,1,pose,buffers,light);
-        pose.popPose();
+        drawPlayer(player,player.yBodyRot,pose,buffers,light);
         super.render(echo,yaw,partial,pose,buffers,light);
     }
 

@@ -10,13 +10,16 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.*;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.Vec3;
@@ -26,11 +29,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class StasisJar extends Item {
+final class StasisJar extends BlockItem {
     static final String ID="stasis_jar",EMPTY="spent_stasis_jar",FULL="filled_stasis_jar";
+    private static final String SEALS="StasisSeals";
+    private static final int GOLD_SEALS=4;
     enum Metal {
-        COPPER(""),IRON("iron_"),GOLD("gold_"),NETHERITE("netherite_"),
-        QUARTZ("quartz_"),EMERALD("emerald_"),DIAMOND("diamond_");
+        COPPER(""),IRON("iron_"),QUARTZ("quartz_"),GOLD("gold_"),
+        EMERALD("emerald_"),DIAMOND("diamond_"),NETHERITE("netherite_");
 
         final String id,spentId,filledId;
         final DeferredHolder<Item, Item> ready,spent,filled;
@@ -40,27 +45,39 @@ final class StasisJar extends Item {
             spentId="spent_"+id;
             filledId="filled_"+id;
             block=Miststar.BLOCKS.register(filledId,StasisDisplayBlock::new);
-            ready=Miststar.ITEMS.register(id,()->new StasisJar(this));
-            spent=Miststar.ITEMS.register(spentId,()->new StasisJar(this));
-            filled=Miststar.ITEMS.register(filledId,()->new Full(this));
+            ready=Miststar.ITEMS.register(id,()->new StasisJar(this,false));
+            spent=Miststar.ITEMS.register(spentId,()->new StasisJar(this,false));
+            filled=Miststar.ITEMS.register(filledId,()->new StasisJar(this,true));
         }
+
+        int limit() {return this==DIAMOND || this==NETHERITE?15:5;}
     }
 
     static final DeferredHolder<Block, Block> BLOCK=Metal.COPPER.block;
     static final DeferredHolder<Item, Item> READY=Metal.COPPER.ready,SPENT=Metal.COPPER.spent,FILLED=Metal.COPPER.filled;
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StasisDisplay>> DISPLAY=Miststar.ANCHORS.register(FULL,()->
             BlockEntityType.Builder.of(StasisDisplay::new,Arrays.stream(Metal.values()).map(m->m.block.get()).toArray(Block[]::new)).build(null));
-    static final float LIMIT=5f;
     private final Metal metal;
+    private final boolean occupied;
 
-    private StasisJar(Metal metal) {
-        super(new Properties().stacksTo(16));
+    private StasisJar(Metal metal,boolean occupied) {
+        super(metal.block.get(),(metal==Metal.NETHERITE?new Properties().fireResistant():new Properties()).stacksTo(occupied?1:16));
         this.metal=metal;
+        this.occupied=occupied;
+    }
+
+    @Override public String getDescriptionId() {return getOrCreateDescriptionId();}
+
+    @Override public void registerBlocks(Map<Block,Item> items,Item item) {
+        if (occupied) super.registerBlocks(items,item);
+    }
+
+    @Override public boolean canBeHurtBy(ItemStack stack,DamageSource source) {
+        return metal!=Metal.NETHERITE || !source.is(DamageTypeTags.IS_EXPLOSION);
     }
 
     static Metal metal(ItemStack stack) {
-        if (stack.getItem() instanceof StasisJar jar) return jar.metal;
-        return stack.getItem() instanceof Full jar?jar.metal:null;
+        return stack.getItem() instanceof StasisJar jar?jar.metal:null;
     }
 
     static Metal metal(Block block) {
@@ -68,10 +85,10 @@ final class StasisJar extends Item {
         throw new IllegalArgumentException("Not a stasis display");
     }
 
-    static boolean filled(Item item) {return item instanceof Full;}
+    static boolean filled(Item item) {return item instanceof StasisJar jar && jar.occupied;}
 
     private static boolean ready(ItemStack stack) {
-        return stack.getItem() instanceof StasisJar jar && stack.is(jar.metal.ready.get());
+        return stack.getItem() instanceof StasisJar jar && !jar.occupied && (jar.metal==Metal.NETHERITE || stack.is(jar.metal.ready.get()));
     }
 
     static void register() {
@@ -82,17 +99,30 @@ final class StasisJar extends Item {
         }
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,StasisJar::specific);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,StasisJar::interact);
+        NeoForge.EVENT_BUS.addListener(StasisCare::crafted);
         StasisEcho.register();
     }
 
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
-        lines.add(text(ready(stack)?"ready":"spent"));
+        if (occupied) {
+            lines.add(metal.ready.get().getDescription());
+            var view=preview(stack);
+            StasisTooltip.append(view,lines,StasisCare.cycles(view,context.level()));
+        } else lines.add(ready(stack)?text("ready",metal.limit()):text("spent"));
+        switch (metal) {
+            case GOLD -> lines.add(text("seals",seals(stack),GOLD_SEALS));
+            case QUARTZ -> lines.add(text("quartz"));
+            case EMERALD -> lines.add(text("emerald"));
+            case NETHERITE -> lines.add(text("netherite"));
+        }
+        if (occupied) lines.add(text("release"));
+        lines.add(text(occupied?"display":"place"));
     }
 
     private static Component text(String key,Object... args) {return Component.translatable("jar.miststar."+key,args);}
 
-    private static InteractionResult deny(Player p,String key) {
-        if (!p.level().isClientSide) p.displayClientMessage(text(key),true);
+    private static InteractionResult deny(Player p,String key,Object... args) {
+        if (!p.level().isClientSide) p.displayClientMessage(text(key,args),true);
         return InteractionResult.FAIL;
     }
 
@@ -122,11 +152,14 @@ final class StasisJar extends Item {
         var stack=p.getItemInHand(hand);
         if (!ready(stack) || !mob.isAlive() || mob.isRemoved() || p==mob || mob.isSpectator()) return InteractionResult.FAIL;
         if (p.level().isClientSide) return InteractionResult.SUCCESS;
-        if (mob.getHealth()>LIMIT) return deny(p,"strong");
+        var material=metal(stack);
+        if (mob.getHealth()>material.limit()) return deny(p,"strong",material.limit());
         if (!StasisBosses.allowed(mob)) return deny(p,"practice");
         var level=(ServerLevel)p.level();
         var data=snapshot(mob);
-        var full=packed(mob,data,metal(stack));
+        if (material==Metal.EMERALD && !(mob instanceof Player)) StasisCare.start(data,level);
+        var full=packed(mob,data,material);
+        if (material==Metal.GOLD) setSeals(full,seals(stack));
         copyLabel(stack,full);
         StasisArchive.get(level).store(data);
         if (!(mob instanceof Player)) {
@@ -173,16 +206,32 @@ final class StasisJar extends Item {
         if (label!=null) to.set(DataComponents.CUSTOM_NAME,label);
     }
 
-    static ItemStack emptied(ItemStack source,boolean spent) {
+    static int seals(ItemStack stack) {
+        if (stack.is(Metal.GOLD.spent.get())) return 0;
+        var tag=preview(stack);
+        return tag.contains(SEALS)?tag.getInt(SEALS):GOLD_SEALS;
+    }
+
+    private static void setSeals(ItemStack stack,int count) {
+        if (count!=GOLD_SEALS) CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putInt(SEALS,count));
+    }
+
+    // 换入已密封的罐子时各自保留余量，换入泄压罐时随内容物移交一次封口
+    static ItemStack emptied(ItemStack source,boolean useSeal) {
         var m=metal(source);
-        var out=new ItemStack(spent?m.spent.get():m.ready.get());
+        int left=(m==Metal.GOLD?seals(source):1)-(useSeal?1:0);
+        var out=new ItemStack(left==0 && m!=Metal.NETHERITE?m.spent.get():m.ready.get());
+        if (m==Metal.GOLD && left>0) setSeals(out,left);
         copyLabel(source,out);
         return out;
     }
 
     static ItemStack transfer(ItemStack source,ItemStack destination) {
-        var out=new ItemStack(metal(destination).filled.get());
+        var target=metal(destination);
+        var out=new ItemStack(target.filled.get());
         out.set(DataComponents.CUSTOM_DATA,source.get(DataComponents.CUSTOM_DATA));
+        if (preview(source).contains(SEALS)) CustomData.update(DataComponents.CUSTOM_DATA,out,tag->tag.remove(SEALS));
+        if (target==Metal.GOLD) setSeals(out,Math.max(1,seals(destination)));
         out.set(DataComponents.ITEM_NAME,source.get(DataComponents.ITEM_NAME));
         copyLabel(destination,out);
         return out;
@@ -267,6 +316,7 @@ final class StasisJar extends Item {
             tag.put("Pos",pos);
             living.load(tag);
             if (!living.isAlive()) return deny(player,"missing");
+            StasisCare.restore(living,data);
             if (living instanceof Mob m) m.setPersistenceRequired();
             actor=living;
         }
@@ -286,34 +336,25 @@ final class StasisJar extends Item {
         return InteractionResult.CONSUME;
     }
 
-    private static final class Full extends BlockItem {
-        private final Metal metal;
-        Full(Metal metal) {
-            super(metal.block.get(),new Properties().stacksTo(1));
-            this.metal=metal;
-        }
+    // 工作台快速合成会在确认背包有空位前调用此方法，玩家换罐以实际取出事件为准
+    @Override public void onCraftedBy(ItemStack stack,Level level,Player player) {}
 
-        @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
-            lines.add(metal.ready.get().getDescription());
-            StasisTooltip.append(preview(stack),lines);
-            lines.add(text("release"));
-            lines.add(text("display"));
-        }
+    @Override public void onCraftedPostProcess(ItemStack stack,Level level) {
+        if (occupied && level instanceof ServerLevel server) StasisCare.transfer(stack,server);
+    }
 
-        @Override public String getDescriptionId() {return "item.miststar."+metal.filledId;}
-
-        @Override public InteractionResult useOn(UseOnContext context) {
-            var p=context.getPlayer();
-            if (p==null) return InteractionResult.PASS;
-            if (p.isSecondaryUseActive()) {
-                var result=super.useOn(context);
-                if (result.consumesAction() && p.hasInfiniteMaterials()) p.setItemInHand(context.getHand(),ItemStack.EMPTY);
-                return result;
-            }
-            var pos=context.getClickedPos();
-            if (!context.getLevel().getBlockState(pos).canBeReplaced()) pos=pos.relative(context.getClickedFace());
-            if (!p.mayUseItemAt(pos,context.getClickedFace(),context.getItemInHand())) return InteractionResult.FAIL;
-            return p instanceof ServerPlayer player?release(player,context.getHand(),pos):InteractionResult.SUCCESS;
+    @Override public InteractionResult useOn(UseOnContext context) {
+        var p=context.getPlayer();
+        if (p==null) return InteractionResult.PASS;
+        if (!occupied || p.isSecondaryUseActive()) {
+            var stack=context.getItemInHand();
+            var result=super.useOn(context);
+            if (result.consumesAction() && p.hasInfiniteMaterials()) p.setItemInHand(context.getHand(),stack.copyWithCount(stack.getCount()-1));
+            return result;
         }
+        var pos=context.getClickedPos();
+        if (!context.getLevel().getBlockState(pos).canBeReplaced()) pos=pos.relative(context.getClickedFace());
+        if (!p.mayUseItemAt(pos,context.getClickedFace(),context.getItemInHand())) return InteractionResult.FAIL;
+        return p instanceof ServerPlayer player?release(player,context.getHand(),pos):InteractionResult.SUCCESS;
     }
 }

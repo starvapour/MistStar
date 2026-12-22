@@ -1614,14 +1614,24 @@ final class PdaScreen extends Screen {
         pinned=readingRecipe=false;
     }
 
+    private java.util.List<String> recipeParts(String key) {
+        if (!StasisJar.ID.equals(key)) return Survey.recipePages(key);
+        var material=StasisJar.Metal.values()[jarFinish];
+        return material==StasisJar.Metal.NETHERITE
+                ? java.util.List.of(material.id,"stasis_transfer")
+                : java.util.List.of(material.id,material.spentId,"stasis_transfer");
+    }
+
     @Override public void tick() {
         super.tick();
         if (selected==null || settingsOpen || pinned || readingRecipe) return;
-        var parts=Survey.recipePages(selected.sheets.get(sheet).key);
+        var key=selected.sheets.get(sheet).key;
+        var parts=recipeParts(key);
         if (parts!=null && ++recipeTicks>=80) {
-            recipePart=(recipePart+1)%parts.size();
-            if (recipePart==0 && parts.getFirst().equals(StasisJar.ID))
+            if (key.equals(StasisJar.ID)) {
                 jarFinish=(jarFinish+1)%StasisJar.Metal.values().length;
+                recipePart=0;
+            } else recipePart=(recipePart+1)%parts.size();
             recipeTicks=0;
         }
     }
@@ -2186,13 +2196,32 @@ final class PdaScreen extends Screen {
                     return true;
                 }
             }
-            var parts=Survey.recipePages(selected.sheets.get(sheet).key);
-            int part=parts==null?-1:partAt(rx,ry,parts.size());
-            if (part>=0) {
-                pinned=part!=recipePart || !pinned;
-                recipePart=part;
-                recipeTicks=0;
-                return true;
+            var entryKey=selected.sheets.get(sheet).key;
+            if (StasisJar.ID.equals(entryKey)) {
+                int finish=jarFinishAt(rx,ry);
+                if (finish>=0) {
+                    pinned=finish!=jarFinish || !pinned;
+                    jarFinish=finish;
+                    recipePart=Math.min(recipePart,recipeParts(entryKey).size()-1);
+                    recipeTicks=0;
+                    return true;
+                }
+                int mode=jarModeAt(rx,ry,StasisJar.Metal.values()[jarFinish]!=StasisJar.Metal.NETHERITE);
+                if (mode>=0) {
+                    recipePart=mode;
+                    pinned=true;
+                    recipeTicks=0;
+                    return true;
+                }
+            } else {
+                var parts=recipeParts(entryKey);
+                int part=parts==null?-1:partAt(rx,ry,parts.size());
+                if (part>=0) {
+                    pinned=part!=recipePart || !pinned;
+                    recipePart=part;
+                    recipeTicks=0;
+                    return true;
+                }
             }
         }
         if (button==0 && xiPage() && xiRelics.press(rx,ry)) {
@@ -3432,6 +3461,64 @@ final class PdaScreen extends Screen {
         return out;
     }
 
+    private static int jarFinishAt(double x,double y) {
+        if (y<58 || y>=77 || x<169 || x>=296) return -1;
+        return Math.min(StasisJar.Metal.values().length-1,(int)((x-169)/18));
+    }
+
+    private static int jarModeAt(double x,double y,boolean hasReseal) {
+        if (y<166 || y>=184) return -1;
+        int count=hasReseal?3:2;
+        int w=hasReseal?41:62,gap=hasReseal?2:3;
+        for (int i=0;i<count;i++) {
+            int bx=169+i*(w+gap);
+            if (x>=bx && x<bx+w) return i;
+        }
+        return -1;
+    }
+
+    // 静滞罐页顶部并列展示全部七款罐身模型，点击即可切换对应配方
+    private void jarStrip(GuiGraphics g,int mx,int my,int accent) {
+        var metals=StasisJar.Metal.values();
+        int over=jarFinishAt(mx,my);
+        for (int i=0;i<metals.length;i++) {
+            if (i==jarFinish) continue;
+            int x=169+18*i;
+            slot(g,new ItemStack(metals[i].ready.get()),x,58,i==over?WHITE:0xff36576a);
+        }
+        int ax=169+18*jarFinish;
+        slot(g,new ItemStack(metals[jarFinish].ready.get()),ax,58,accent);
+        int width=pinned?19:19*recipeTicks/80;
+        g.fill(ax,78,ax+width,80,pinned?WHITE:accent);
+        if (over>=0) {
+            var stack=new ItemStack(metals[over].ready.get());
+            var tip=new java.util.ArrayList<>(getTooltipFromItem(minecraft,stack));
+            tip.add(text(pinned && over==jarFinish?"gear_resume":"gear_hold").withStyle(net.minecraft.ChatFormatting.AQUA));
+            g.pose().pushPose();
+            g.pose().translate(-left,-top,0);
+            g.renderComponentTooltip(font,tip,mx+left,my+top);
+            g.pose().popPose();
+        }
+    }
+
+    // 静滞罐配方底部切换制罐、重封与换罐示意
+    private void jarModeStrip(GuiGraphics g,boolean hasReseal,int mx,int my,int accent) {
+        String[] labels=hasReseal?new String[]{"jar_craft","jar_reseal","jar_transfer"}:new String[]{"jar_craft","jar_transfer"};
+        int w=hasReseal?41:62,gap=hasReseal?2:3;
+        int over=jarModeAt(mx,my,hasReseal);
+        for (int i=0;i<labels.length;i++) {
+            int bx=169+i*(w+gap);
+            boolean active=i==recipePart;
+            g.fill(bx,166,bx+w,184,active?0xff245265:i==over?0xff1b3e50:0xff102636);
+            int border=active?accent:i==over?WHITE:0xff36576a;
+            g.hLine(bx,bx+w-1,166,border);
+            g.hLine(bx,bx+w-1,183,border);
+            g.vLine(bx,166,183,border);
+            g.vLine(bx+w-1,166,183,border);
+            g.drawCenteredString(font,text(labels[i]),bx+w/2,171,active?accent:WHITE);
+        }
+    }
+
     private static int partAt(double x,double y,int count) {
         if (y<59 || y>=78) return -1;
         double dx=x-(230-11*count);
@@ -3604,48 +3691,66 @@ final class PdaScreen extends Screen {
         if (current.recipe == null) return;
 
         // 用当前世界同步的配方显示实际材料、替代选项和产出数量
-        var parts=Survey.recipePages(current.key);
-        if (current.key.equals(StasisJar.ID)) {
+        boolean jarPage=StasisJar.ID.equals(current.key);
+        var parts=recipeParts(current.key);
+        if (parts!=null && recipePart>=parts.size()) recipePart=0;
+        readingRecipe=parts!=null && mx>=168 && mx<298 && my>=56 && my<(jarPage?186:164);
+        if (jarPage) {
             var material=StasisJar.Metal.values()[jarFinish];
-            parts=java.util.List.of(material.id,material.spentId);
-        }
-        readingRecipe=parts!=null && mx>=170 && mx<295 && my>=56 && my<164;
-        if (parts!=null) partStrip(g,parts,mx,my,accent);
+            jarModeStrip(g,material!=StasisJar.Metal.NETHERITE,mx,my,accent);
+        } else if (parts!=null) partStrip(g,parts,mx,my,accent);
         var recipeKey=parts==null?current.recipe:parts.get(recipePart);
-        var id = recipeKey.contains(":") ? ResourceLocation.parse(recipeKey)
-                : ResourceLocation.fromNamespaceAndPath("miststar", recipeKey);
-        var holder = minecraft.level.getRecipeManager().byKey(id);
-        if (holder.isEmpty()) {
-            g.drawWordWrap(font, text("missing"), 176, 99, 114, DIM);
-            return;
-        }
-        var recipe = holder.get().value();
-        int cols = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
-        var ingredients = recipe.getIngredients();
-        if (parts==null)
-            g.drawString(font, text(recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe ? "heat" : recipe instanceof ShapedRecipe ? "shaped" : "mix"), 174, 69, DIM, false);
         ItemStack tooltip = ItemStack.EMPTY;
-        for (int i = 0; i < 9; i++) {
-            int x = 174 + i%3*20;
-            int y = 89 + i/3*20;
-            int index = i/3*cols+i%3;
-            var stack = ItemStack.EMPTY;
-            if (i%3 < cols && index < ingredients.size()) {
-                var choices = PlanetEcology.guideChoices(minecraft.level,ingredients.get(index).getItems());
-                if (choices.length > 0) stack = choices[(minecraft.player.tickCount/35) % choices.length];
-                if (index==0 && Whiplash.DISC.equals(current.key)) {
-                    for (var choice:choices) if (choice.is(Wildlife.get(Whiplash.DISC))) {
-                        stack=choice;
-                        break;
+        ItemStack output;
+        if (jarPage && "stasis_transfer".equals(recipeKey)) {
+            var metals=StasisJar.Metal.values();
+            var target=metals[jarFinish];
+            var source=metals[(jarFinish+1+(minecraft.player.tickCount/35)%(metals.length-1))%metals.length];
+            var empty=target!=StasisJar.Metal.NETHERITE && (minecraft.player.tickCount/35)%2==1
+                    ? new ItemStack(target.spent.get()) : new ItemStack(target.ready.get());
+            for (int i=0;i<9;i++) {
+                int x=174+i%3*20,y=89+i/3*20;
+                var stack=i==0?new ItemStack(source.filled.get()):i==1?empty:ItemStack.EMPTY;
+                slot(g,stack,x,y,0xFF36576A);
+                if (mx>=x && mx<x+19 && my>=y && my<y+19) tooltip=stack;
+            }
+            output=new ItemStack(target.filled.get());
+        } else {
+            var id = recipeKey.contains(":") ? ResourceLocation.parse(recipeKey)
+                    : ResourceLocation.fromNamespaceAndPath("miststar", recipeKey);
+            var holder = minecraft.level.getRecipeManager().byKey(id);
+            if (holder.isEmpty()) {
+                g.drawWordWrap(font, text("missing"), 176, 99, 114, DIM);
+                if (jarPage) jarStrip(g,mx,my,accent);
+                return;
+            }
+            var recipe = holder.get().value();
+            int cols = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
+            var ingredients = recipe.getIngredients();
+            if (parts==null)
+                g.drawString(font, text(recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe ? "heat" : recipe instanceof ShapedRecipe ? "shaped" : "mix"), 174, 69, DIM, false);
+            for (int i = 0; i < 9; i++) {
+                int x = 174 + i%3*20;
+                int y = 89 + i/3*20;
+                int index = i/3*cols+i%3;
+                var stack = ItemStack.EMPTY;
+                if (i%3 < cols && index < ingredients.size()) {
+                    var choices = PlanetEcology.guideChoices(minecraft.level,ingredients.get(index).getItems());
+                    if (choices.length > 0) stack = choices[(minecraft.player.tickCount/35) % choices.length];
+                    if (index==0 && Whiplash.DISC.equals(current.key)) {
+                        for (var choice:choices) if (choice.is(Wildlife.get(Whiplash.DISC))) {
+                            stack=choice;
+                            break;
+                        }
                     }
                 }
+                slot(g, stack, x, y, 0xFF36576A);
+                if (mx >= x && mx < x+19 && my >= y && my < y+19) tooltip = stack;
             }
-            slot(g, stack, x, y, 0xFF36576A);
-            if (mx >= x && mx < x+19 && my >= y && my < y+19) tooltip = stack;
+            output = recipe.getResultItem(minecraft.level.registryAccess());
         }
         g.fill(240, 117, 253, 120, accent);
         for (int i = 0; i < 6; i++) g.fill(250+i, 113+i, 251+i, 124-i, accent);
-        var output = recipe.getResultItem(minecraft.level.registryAccess());
         slot(g, output, 266, 109, accent);
         g.drawCenteredString(font, text("output"), 275, 137, accent);
         if (parts!=null) {
@@ -3658,6 +3763,7 @@ final class PdaScreen extends Screen {
             g.pose().popPose();
         }
         if (mx >= 266 && mx < 285 && my >= 109 && my < 128) tooltip = output;
+        if (jarPage) jarStrip(g,mx,my,accent);
         if (!tooltip.isEmpty()) {
             g.pose().pushPose();
             g.pose().translate(-left, -top, 0);

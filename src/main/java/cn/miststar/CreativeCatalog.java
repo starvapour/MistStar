@@ -146,8 +146,8 @@ final class CreativeCatalog {
             "sea_chaff_bug_egg", "leaf_meal", "dried_jawreed", "dried_ribbonweed", "dried_anchorgrass");
 
     private static final List<String> TOOLS_ORDER = List.of(
-            "stasis_jar", "iron_stasis_jar", "gold_stasis_jar", "netherite_stasis_jar", "quartz_stasis_jar", "emerald_stasis_jar", "diamond_stasis_jar",
-            "spent_stasis_jar", "spent_iron_stasis_jar", "spent_gold_stasis_jar", "spent_netherite_stasis_jar", "spent_quartz_stasis_jar", "spent_emerald_stasis_jar", "spent_diamond_stasis_jar",
+            "stasis_jar", "iron_stasis_jar", "quartz_stasis_jar", "gold_stasis_jar", "emerald_stasis_jar", "diamond_stasis_jar", "netherite_stasis_jar",
+            "spent_stasis_jar", "spent_iron_stasis_jar", "spent_quartz_stasis_jar", "spent_gold_stasis_jar", "spent_emerald_stasis_jar", "spent_diamond_stasis_jar",
             "xihai_gill_rebreather", "qiyue_lunar_mirror", "xinyu_magnet_glider", "hengguang_silk_tether", "furball_whistle_bell",
             ThunderRation.BRANCH,ThunderRation.SEALED,ThunderRation.OPEN,ThunderRation.BATON,
             "pda", "debug_pda", "myriad_of_beyond", "prismatic_towel", "glowdance_resin_lamp", RiftRing.ID, RiftRing.COCOON,
@@ -318,7 +318,7 @@ final class CreativeCatalog {
     private static void fill(Tab tab, CreativeModeTab.Output output) {
         var byId = new LinkedHashMap<String, Item>();
         for (var entry : Miststar.ITEMS.getEntries()) {
-            if (entry.get() instanceof TreePart.PieceItem || StasisJar.filled(entry.get())) continue;
+            if (entry.get() instanceof TreePart.PieceItem || StasisJar.filled(entry.get()) || entry.get()==StasisJar.Metal.NETHERITE.spent.get()) continue;
             byId.put(entry.getId().getPath(), entry.get());
         }
         var emitted = new HashSet<String>();

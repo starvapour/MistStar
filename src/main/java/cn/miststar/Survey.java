@@ -68,7 +68,10 @@ final class Survey {
     }
 
     static List<String> recipePages(String key) {
-        return key.equals("stasis_jar")?List.of("stasis_jar","spent_stasis_jar"):GEAR_PAGES.get(key);
+        return key.equals("stasis_jar")
+                ? List.of("stasis_jar","iron_stasis_jar","quartz_stasis_jar","gold_stasis_jar",
+                        "emerald_stasis_jar","diamond_stasis_jar","netherite_stasis_jar")
+                : GEAR_PAGES.get(key);
     }
 
     static String previousFlight(String key) {
