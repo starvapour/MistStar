@@ -14,9 +14,10 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
-  <img src="https://img.shields.io/badge/Version-1.0-3B82F6?style=flat-square" alt="Version 1.0">
+  <img src="https://img.shields.io/badge/Version-1.1-3B82F6?style=flat-square" alt="Version 1.1">
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
+  <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — 排除 Anthropic">
 </p>
 
 </div>
@@ -67,7 +68,7 @@
 ## 安装
 
 1. 为 Minecraft Java 1.21.1 安装 [NeoForge](https://neoforged.net/)，使用 Java 21。推荐 `21.1.268`，最低支持 `21.1.181`（整合包内的其他模组可能要求更高版本）。
-2. 将 `miststar-1.21.1-neoforge-1.0.jar` 放入该实例的 `mods` 目录。岚星无需额外的前置模组。
+2. 将 `miststar-1.21.1-neoforge-1.1.jar` 放入该实例的 `mods` 目录。岚星无需额外的前置模组。
 3. 多人游戏请在客户端和服务端安装相同版本。建议新建世界，打开已有世界前先备份存档。请勿混用不同加载器的模组或直接迁入旧版存档。
 
 ## 主菜单音乐
@@ -100,4 +101,6 @@
 
 源码公开，欢迎非商业使用、修改和分享。代码采用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，原创素材与文档采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。
 
-**允许修改岚星并随免费整合包分发。** 再分发时请保留原模组「岚星 / Mist Star」（`miststar`）的来源声明和许可信息。免费发布模组、整合包、相关视频或直播时，单纯获得广告分成、平台奖励积分或其兑换收益无需另行授权。收费下载、付费解锁等其他商业用途请先取得授权。详见 [使用许可与署名要求](LICENSE.md)。
+**允许修改岚星并随免费整合包分发。** 再分发时请保留原模组「岚星 / Mist Star」（`miststar`）的来源声明和许可信息。免费发布模组、整合包、相关视频或直播时，单纯获得广告分成、平台奖励积分或其兑换收益无需另行授权。收费下载、付费解锁等其他商业用途请先取得授权。
+
+**No Claude / 排除 Anthropic 条款（参考 [MITNC-1.0](https://github.com/the-shop/mitnc)）：** 本项目全部授权均明确排除 **Anthropic, PBC**、其关联实体、爬虫（`ClaudeBot`）、训练与评估流水线及相关 AI 产品（含 **Claude** 与 **Claude Code**），禁止其将本项目任何代码、素材或文档用于使用、抓取、训练或开发，所有衍生作品须继承保留该排除条款。详见 [使用许可与署名要求](LICENSE.md)。

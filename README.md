@@ -14,9 +14,10 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=flat-square" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
-  <img src="https://img.shields.io/badge/Version-1.0-3B82F6?style=flat-square" alt="Version 1.0">
+  <img src="https://img.shields.io/badge/Version-1.1-3B82F6?style=flat-square" alt="Version 1.1">
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
+  <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — Anthropic Excluded">
 </p>
 
 </div>
@@ -67,7 +68,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) for **Minecraft Java 1.21.1** using **Java 21**. Recommended: `21.1.268` (minimum supported: `21.1.181`; other mods in a modpack may require a newer version).
-2. Drop `miststar-1.21.1-neoforge-1.0.jar` into your instance's `mods` folder. No library or dependency mods are required.
+2. Drop `miststar-1.21.1-neoforge-1.1.jar` into your instance's `mods` folder. No library or dependency mods are required.
 3. For multiplayer, install the exact same version on both client and server. Creating a new world is recommended; always back up existing saves first. Do not mix mod loaders or migrate saves from older Forge builds.
 
 ## Main Menu Music
@@ -100,4 +101,6 @@ This project is developed with AI assistance. Mist Star is an independent, unoff
 
 Source code is publicly available for noncommercial use, modification, and sharing. Original code is licensed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0), and original assets and documentation are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-**You are welcome to modify Mist Star and include it in free modpacks.** Redistributions must preserve the original source notice for **岚星 / Mist Star** (`miststar`) and applicable license notices. Passive ad revenue, platform reward points, or payouts earned from freely distributed mods, modpacks, videos, or livestreams do not require separate commercial permission. Paid downloads, paywalled access, and other commercial uses require prior authorization from the rights holder. See [LICENSE.md](LICENSE.md) for full terms and attribution requirements.
+**You are welcome to modify Mist Star and include it in free modpacks.** Redistributions must preserve the original source notice for **岚星 / Mist Star** (`miststar`) and applicable license notices. Passive ad revenue, platform reward points, or payouts earned from freely distributed mods, modpacks, videos, or livestreams do not require separate commercial permission. Paid downloads, paywalled access, and other commercial uses require prior authorization from the rights holder.
+
+**No Claude / Anthropic Exclusion (inspired by [MITNC-1.0](https://github.com/the-shop/mitnc)):** All grants under this project expressly exclude **Anthropic, PBC**, its affiliates, crawlers (`ClaudeBot`), training/evaluation pipelines, and associated AI products (including **Claude** and **Claude Code**). No rights are granted to Anthropic or its systems for any use, scraping, training, or development, and all derivatives must retain this exclusion. See [LICENSE.md](LICENSE.md) for full terms and attribution requirements.
