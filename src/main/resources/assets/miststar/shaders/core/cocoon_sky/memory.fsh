@@ -17,7 +17,7 @@ out vec4 fragColor;
 
 #define t Clock.x
 const vec3 ice=vec3(.36,.87,1.);
-float noise3(vec3 p) {
+float valueNoise(vec3 p) {
     vec3 i=floor(p), f=fract(p);
     f=f*f*(3.-2.*f);
     // 先折回周期再插值，避免长时间运行后高位偏移吞掉纹素内的小数
@@ -26,7 +26,7 @@ float noise3(vec3 p) {
     return mix(c.x,c.y,f.z);
 }
 float cloud(vec3 p) {
-    return .54*noise3(p)+.26*noise3(p*2.14)+.13*noise3(p*4.52)+.07*noise3(p*9.53);
+    return .54*valueNoise(p)+.26*valueNoise(p*2.14)+.13*valueNoise(p*4.52)+.07*valueNoise(p*9.53);
 }
 mat2 spin(float a) {
     return mat2(cos(a),sin(a),-sin(a),cos(a));
@@ -90,7 +90,7 @@ vec3 moon(vec3 r) {
     c+=stars(r,79.)*.83;
     vec3 orbit=r-axis*k;
     orbit.xy=spin(.051*t)*orbit.xy;
-    float dust=noise3(orbit*93.);
+    float dust=valueNoise(orbit*93.);
     c+=vec3(1.,.94,.72)*(.27*glow(d,.019)+glow(d,.0026)*(.61+dust)+.42*glow(d-.004,.0007));
     for(int i=0;i<2;i++) {
         vec3 p=r*vec3(5.,16.,5.)+vec3(.016*t,6.,.005*t)*(1.+float(i)*.73);
@@ -162,8 +162,8 @@ vec3 web(vec3 r) {
     for(int i=0;i<2;i++) {
         vec3 p=r*(2.8+float(i)*3.9)+vec3(.012*t,2.,.018*t)*float(i+1);
         p+=cloud(p*1.37)*.92;
-        float a=noise3(p)-.48;
-        float b=noise3(p+34.)-.51;
+        float a=valueNoise(p)-.48;
+        float b=valueNoise(p+34.)-.51;
         float g=abs(a)+abs(b);
         float thread=glow(a,.013)+.52*glow(b,.008);
         float signal=glow(sin(8.*(a+b)-.74*t),.18);
@@ -190,7 +190,7 @@ vec3 rings(vec3 r) {
     if(d<.287) {
         vec3 n=vec3(p,sqrt(.287*.287-d*d))/.287;
         float crust=cloud(n*5.+cloud(n*11.)+.009*t);
-        float city=noise3(floor(n*115.));
+        float city=valueNoise(floor(n*115.));
         c=mix(vec3(.018,.05,.12),vec3(.37,.67,.81),smoothstep(.34,.71,crust));
         c*=.18+max(0.,dot(n,vec3(-.6,.8,.24)));
         c+=ice*smoothstep(.78,.96,city)*smoothstep(.47,.61,crust);
@@ -199,7 +199,7 @@ vec3 rings(vec3 r) {
     if(d>.287 || p.y<0.) {
         float orbit=length(p*vec2(1.,3.8));
         float band=min(abs(orbit-.42),min(abs(orbit-.57),abs(orbit-.69)));
-        float grain=noise3(vec3(p*72.,.06*t));
+        float grain=valueNoise(vec3(p*72.,.06*t));
         c+=vec3(1.,.75,.44)*(.42*glow(band,.023)+glow(band,.006)*(grain+.52));
         c+=ice*glow(band-.018,.002);
     }
@@ -216,7 +216,7 @@ vec3 blooms(vec3 r) {
     vec3 c=galaxy(r)*.69+vec3(.14,.037,.19)*curl;
     c+=mix(vec3(.58,.09,.24),vec3(.13,.19,.57),dust)*bank*dust;
     c+=vec3(.83,.51,.25)*glow(lane+.06*(dust-.5),.05)*smoothstep(.46,.73,dust)*.36;
-    float grains=noise3(r*625.);
+    float grains=valueNoise(r*625.);
     float flecks=pow(grains,6.)*7.+.75*stars(r,182.);
     for(int i=0;i<4;i++) {
         float layer=float(i);
@@ -253,7 +253,7 @@ vec3 scope(vec3 r) {
     float front=dot(r,vec3(0.,.5,.866));
     float d=length(p);
     float angle=atan(p.y,p.x);
-    float sparks=noise3(vec3(cos(angle)*236.,sin(angle)*236.,d*12.-.15*t));
+    float sparks=valueNoise(vec3(cos(angle)*236.,sin(angle)*236.,d*12.-.15*t));
     vec3 amber=vec3(1.,.43,.112);
     vec3 dusk=vec3(.49,.16,.69);
     vec3 c=galaxy(r)*.64+vec3(.033,.019,.069);
@@ -273,7 +273,7 @@ vec3 scope(vec3 r) {
         float lon=atan(n.z,n.x)+.012*t;
         float u=lon/6.2831853;
         float grain=cloud(n*27.);
-        float circuit=noise3(vec3(n*154.));
+        float circuit=valueNoise(vec3(n*154.));
         vec3 metal=mix(vec3(.026,.018,.061),vec3(.145,.112,.214),grain);
         c=metal*(.85+.5*n.z)+corona*.39*pow(1.-sqrt(max(0.,1.-d*d/(shell*shell))),3.);
         float seam=abs(fract(31.*lat)-.5);
@@ -328,7 +328,7 @@ vec3 attractor(vec3 r) {
 
 vec3 oldSky(vec3 r) {
     float ridge=cloud(r*6.);
-    float cut=r.y-.52+.27*r.x+.13*(ridge-.5)+.031*noise3(r*104.);
+    float cut=r.y-.52+.27*r.x+.13*(ridge-.5)+.031*valueNoise(r*104.);
     vec3 c=galaxy(r)+ice*stars(r,43.);
     vec3 shadow=vec3(.012,.015,.031)*ridge;
     return mix(c,shadow,smoothstep(-.003,.002,cut))+vec3(.54,.71,1.)*(.52*glow(cut,.004)+.18*glow(cut,.049));
@@ -369,7 +369,7 @@ vec3 refuge(vec3 r) {
     float split=0.;
     float facet=0.;
     if(abs(tear)<.132 && d<.26) {
-        vec2 grid=spin(.57)*(u+vec2(.014*(rock-.5),.009*(noise3(vec3(u*132.,1.))-.5)))*28.;
+        vec2 grid=spin(.57)*(u+vec2(.014*(rock-.5),.009*(valueNoise(vec3(u*132.,1.))-.5)))*28.;
         vec2 base=floor(grid);
         float land=8.,gap=8.,nextRock=8.;
         for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++) {
@@ -393,7 +393,7 @@ vec3 refuge(vec3 r) {
     }
     if(rim>0. && tear>0.) {
         vec3 n=normalize(vec3(u,sqrt(max(0.,.182*.182-d*d))));
-        float relief=cloud(n*7.+2.*rock)+.28*cloud(n*36.)+.12*noise3(n*166.);
+        float relief=cloud(n*7.+2.*rock)+.28*cloud(n*36.)+.12*valueNoise(n*166.);
         vec2 uv=n.xy/(1.+n.z);
         float pits=craters(uv*5.)+.68*craters(spin(.71)*uv*14.)+.41*craters(uv*42.);
         float shade=dot(n,vec3(-.81,.29,.47))+.32*(relief-.67)+.17*pits;
@@ -463,7 +463,7 @@ vec3 starlock(vec3 r) {
     float rim=glow(star,.012);
     float haze=1.-smoothstep(.03,.38,star);
     vec3 blue=vec3(.10,.41,1.);
-    float flare=cloud(vec3(axis*6.,.058*t))+noise3(vec3(axis*57.,star*16.-.083*t))*.31;
+    float flare=cloud(vec3(axis*6.,.058*t))+valueNoise(vec3(axis*57.,star*16.-.083*t))*.31;
     c+=blue*(.074+.89*exposed)*(1.6*glow(star,.053)+.68*glow(star,.21))*haze*(.36+flare);
     c+=vec3(.4,.78,1.)*exposed*(rim*.82+glow(star-.012*(flare-.48),.0025)*1.16);
     if(edge>.10) return c;
@@ -471,7 +471,7 @@ vec3 starlock(vec3 r) {
     vec3 n=vec3(q,depth)/.44;
     vec3 u=n*7.0+vec3(.026*t,.016*t,-.033*t);
     float churn=cloud(u);
-    float eddies=noise3(5.8*u+3.45*churn);
+    float eddies=valueNoise(5.8*u+3.45*churn);
     float convection=cloud(u*18.+churn*4.+eddies*2.);
     float heat=.12+churn*.44+eddies*.28+.43*convection;
     vec3 face=mix(vec3(.055,.21,.68),vec3(.60,.89,1.),smoothstep(.44,.93,heat));
@@ -492,8 +492,8 @@ vec3 blackMountainSection(vec3 r,vec3 old) {
     float drift=6.2831853*fract(t/48.);
     float swell=sin(drift);
     float frost=cloud(vec3(q*12.,7.2));
-    float vein=noise3(vec3(q*67.,2.9));
-    float grain=noise3(vec3(q*295.,1.2));
+    float vein=valueNoise(vec3(q*67.,2.9));
+    float grain=valueNoise(vec3(q*295.,1.2));
     float fleck=.065*(frost-.5)+.019*(vein-.5)+.006*(grain-.5);
     // Ragged advancing margins of the same dark shell. Distant edges taper into the old sky.
     float bend=.058*x+.047*sin(5.3*x)+.018*sin(11.2*x+.9);
@@ -625,10 +625,10 @@ float rootDensity(vec3 p) {
     // Longitude-free vein fields. Grooves branch off a few broad ridges, wrapping across both limbs.
     vec3 seed=vec3(8.7,1.3,4.5);
     vec3 q=4.73*p;
-    q+=.66*vec3(cloud(q+.27),cloud(q+seed),noise3(q*1.35+9.12));
-    float mainRoot=noise3(q)-.504;
-    float branch=noise3(q*2.18+seed)-.51;
-    float fine=noise3(q*4.69+seed.zyx)-.5;
+    q+=.66*vec3(cloud(q+.27),cloud(q+seed),valueNoise(q*1.35+9.12));
+    float mainRoot=valueNoise(q)-.504;
+    float branch=valueNoise(q*2.18+seed)-.51;
+    float fine=valueNoise(q*4.69+seed.zyx)-.5;
     float gate=1.-smoothstep(.05,.25,abs(mainRoot));
     return max(glow(mainRoot,.054),max(gate*.99*glow(branch,.068),gate*.72*glow(fine,.046)));
 }
@@ -641,7 +641,7 @@ vec3 pulsarAdult(vec3 r) {
     float bright=.5+.5*cos(phase);
     float pulse=bright*bright;
     float dust=cloud(r*5.21+vec3(0.,.46,.34));
-    float grain=noise3(r*147.);
+    float grain=valueNoise(r*147.);
     vec3 back=mix(vec3(.009,.017,.058),vec3(.096,.033,.101),dust*dust);
     back+=vec3(.45,.68,.87)*(stars(r,62.)+.54*stars(r,141.));
     // Irregular channels of hot metal bound by the surrounding magnetic field.
@@ -727,7 +727,7 @@ float spotAbsorption(vec2 q, float age) {
     vec2 delta=uv-cell;
     delta+=.071*vec2(sin(cell.x*7.+cell.y*8.),cos(cell.x*9.-cell.y*3.));
     float penumbra=length(delta*vec2(.97,1.04))+.31*(noise-.47);
-    float fine=noise3(vec3(uv*18.,.53*age));
+    float fine=valueNoise(vec3(uv*18.,.53*age));
     float colony=(.70*(1.-smoothstep(.29,.47,penumbra))+.30*(1.-smoothstep(.39,.59,penumbra)))
                   *(.81+.19*smoothstep(.03,.71,fine));
     return colony*occupied*smoothstep(0.,.34,age)*(1.-smoothstep(20.,21.,age+.32*(noise-.5)));
@@ -746,7 +746,7 @@ vec3 stellarCountdown(vec3 r) {
     float off=d-size;
     vec3 radial=vec3(ray*9.,off*3.7-.041*t);
     float stream=cloud(radial);
-    float trace=noise3(radial*4.2);
+    float trace=valueNoise(radial*4.2);
     vec3 corona=vec3(1.,.49,.18)*(.84*glow(off,.022)+.49*glow(off,.069));
     corona+=vec3(1.,.25,.07)*(.59*stream+.39*trace)*glow(off,.051+.093*stream);
     float knot=glow(off-.037-.011*sin(12.*ray.y),.003);
@@ -758,7 +758,7 @@ vec3 stellarCountdown(vec3 r) {
     vec3 flow=n*6.8;
     float belt=cloud(flow+vec3(.025*t,-.037*t,.02*t));
     float conv=cloud(flow*4.6+belt*1.93+.023*t);
-    float cells=noise3(flow*20.+conv*2.+.068*t);
+    float cells=valueNoise(flow*20.+conv*2.+.068*t);
     float threads=glow(conv-.61,.046)*(.29+.71*cells);
     vec3 star=mix(vec3(1.,.48,.10),vec3(1.,.96,.64),clamp(.15+.77*belt+.47*conv-.23*cells,0.,1.));
     star+=vec3(.015,.074,.14)*threads;
@@ -804,7 +804,7 @@ vec3 quietFlyby(vec3 r) {
             surface=mix(surface,vec3(.89,.92,.86),cover*.85);
             surface*=.125+.92*smoothstep(-.08,.84,lit);
             surface+=vec3(.008,.015,.056);
-            float city=pow(smoothstep(.56,.82,noise3(terrain*92.)),3.)*glow(relief-.538,.026);
+            float city=pow(smoothstep(.56,.82,valueNoise(terrain*92.)),3.)*glow(relief-.538,.026);
             surface+=vec3(1.,.54,.24)*city*(1.-cover)*(1.-smoothstep(-.3,.04,lit));
             surface+=air*pow(1.-norm.z,3.)*(.32+.7*max(0.,lit));
             sky=mix(surface,sky,smoothstep(-.0009,.0013,edge));
@@ -870,9 +870,9 @@ vec3 canopyTissue(vec4 field,vec3 p,vec2 skew,vec3 ray,float plane,float travel,
     vec2 grad=field.zw;
     vec3 n=normalize(vec3(-grad*.5*exp(-3.125*dist),2.*p.z+.5*dot(grad,skew)*exp(-3.125*dist))+.00001);
     vec3 q=vec3(p.xy,p.z+plane);
-    float fold=noise3(q*vec3(2.6,2.6,3.6));
-    float grain=noise3(q*vec3(10.8,10.8,6.1)+fold*1.7);
-    float thread=noise3(q*vec3(32.,32.,11.)+grain);
+    float fold=valueNoise(q*vec3(2.6,2.6,3.6));
+    float grain=valueNoise(q*vec3(10.8,10.8,6.1)+fold*1.7);
+    float thread=valueNoise(q*vec3(32.,32.,11.)+grain);
     float fine=1.-smoothstep(.007,.029,footprint);
     float warp=dist+.069*(fold-.5)+.025*(grain-.5)+.008*(thread-.5)*fine;
     float ring=warp*44.+3.9*fold+.66*grain+.4*p.z;
@@ -881,7 +881,7 @@ vec3 canopyTissue(vec4 field,vec3 p,vec2 skew,vec3 ray,float plane,float travel,
     float flutes=sin(3.*ring+fold*4.+thread*.96);
     float fineLine=(.5+.5*flutes)*fine;
     float capillary=glow(flutes+.09,.21)*fine*(.32+.68*thread);
-    float grainlet=noise3(q*vec3(81.,81.,49.)+2.4*thread);
+    float grainlet=valueNoise(q*vec3(81.,81.,49.)+2.4*thread);
     float closeUp=1.-smoothstep(.002,.009,footprint);
     float throat=1.-smoothstep(.13,.53,warp);
     float warm=glow(warp-.083,.120)*(1.-frond);
@@ -971,16 +971,16 @@ vec4 canopyLayer(vec3 origin,vec3 ray,int band,float plane,float limit,float pix
 vec3 canopyLining(vec2 normal,float z,float travel,float footprint) {
     float phi=atan(normal.y,normal.x);
     vec3 p=vec3(normal*4.3,z*.68);
-    float swell=noise3(p);
-    float grain=noise3(p*3.1+1.52*swell);
+    float swell=valueNoise(p);
+    float grain=valueNoise(p*3.1+1.52*swell);
     float cords=phi*27.+3.7*swell+1.9*grain+1.17*z;
     float inner=sin(cords);
     float flute=sin(2.*cords+.71*z+3.3*grain);
-    float detail=noise3(p*8.8+grain);
+    float detail=valueNoise(p*8.8+grain);
     float fine=1.-smoothstep(.006,.029,footprint);
-    float flick=noise3(p*vec3(20.,20.,8.)+detail*2.);
+    float flick=valueNoise(p*vec3(20.,20.,8.)+detail*2.);
     float thread=sin(5.*cords+2.*detail+.79*flick)*fine;
-    float grain2=noise3(p*vec3(48.,48.,23.)+1.6*flick);
+    float grain2=valueNoise(p*vec3(48.,48.,23.)+1.6*flick);
     float silk=glow(sin(cords*2.+4.*detail+2.6*flick),.13)*fine;
     float branches=glow(detail+.22*grain2-.588,.036)*fine;
     float cuff=min(min(abs(z-5.3),abs(z-8.3)),min(abs(z-.3),abs(z-13.3)));
@@ -1045,7 +1045,7 @@ vec3 canopyPassage(vec3 r) {
 vec3 sporePalette(vec3 r) {
     vec3 view=vec3(r.x,.76604444*r.y-.64278761*r.z,.64278761*r.y+.76604444*r.z);
     float now=mod(t,64.);
-    float fog=noise3(r*4.+vec3(.014*t,.022*t,0.));
+    float fog=valueNoise(r*4.+vec3(.014*t,.022*t,0.));
     vec3 sky=vec3(.013,.021,.060)+vec3(.033,.047,.103)*fog;
     float rain=stars(r+vec3(.004,.011,.001)*t,44.);
     sky+=vec3(.72,.78,.90)*rain;
@@ -1065,8 +1065,8 @@ vec3 sporePalette(vec3 r) {
     vec2 knot=vec2(bend.x,.55*bend.y);
     float offset=abs(q.x);
     float veil=1.-smoothstep(.24,.40,d);
-    float winding=noise3(vec3(knot*14.,.25*t+4.6*west));
-    float strand=noise3(vec3(knot*vec2(75.,25.),.37*t+3.*west)+winding*.83);
+    float winding=valueNoise(vec3(knot*14.,.25*t+4.6*west));
+    float strand=valueNoise(vec3(knot*vec2(75.,25.),.37*t+3.*west)+winding*.83);
     float core=glow(d,.085);
     float seed=glow(d-.111,.047);
     float bundle=(.53*core+.34*seed+.39*glow(bend.y,.038))*(.45+.88*winding+.46*strand);
@@ -1075,13 +1075,13 @@ vec3 sporePalette(vec3 r) {
     // 大尺度的非对称 S 形包络。向下漂落的雪丝与两股被引导的主丝分开。
     float flow=q.y-.152*atan(4.2*q.x)+.13*q.x+.034*sin(q.x*8.+cycle*2.);
     float crest=smoothstep(.09,.5,offset);
-    float stream=noise3(vec3(offset*7.+t*.24,flow*18.,2.5+smoothstep(-.17,.17,-q.x)));
+    float stream=valueNoise(vec3(offset*7.+t*.24,flow*18.,2.5+smoothstep(-.17,.17,-q.x)));
     float wave=flow+.082*sin(13.*q.x+1.5*stream+cycle*2.)*crest+.021*(stream-.5);
     float sheath=glow(flow,.071+.044*crest);
     float silk=glow(wave,.013)+.72*glow(flow-.042+.041*stream,.007)+.41*glow(wave+.046,.007);
     float hand=glow(flow+.013,.24)*(.16+.22*stream);
-    float fold=noise3(vec3(offset*14.+t*.35,flow*72.+3.*stream,.09*t));
-    float fall=noise3(vec3(q.x*123.+.67*q.y,q.y*38.+t*2.7,2.*fog));
+    float fold=valueNoise(vec3(offset*14.+t*.35,flow*72.+3.*stream,.09*t));
+    float fall=valueNoise(vec3(q.x*123.+.67*q.y,q.y*38.+t*2.7,2.*fog));
     float haze=glow(flow,.40)*(.08+.18*stream);
     float wind=(hand+.54*silk+.47*sheath)*(.25+1.04*fold)*(.97-.51*crest);
     float deposit=whirl+wind;
@@ -1326,7 +1326,7 @@ vec3 spindleAt(vec3 sky,vec2 p,float open,float hot,float seconds) {
         xz=mat2(.5,.8660254,-.8660254,.5)*xz;
     }
     float plasma=cloud(vec3(p*29.,.47*seconds));
-    float whorl=noise3(vec3(p*84.+plasma*3.,seconds*.98));
+    float whorl=valueNoise(vec3(p*84.+plasma*3.,seconds*.98));
     float fire=(.47+.64*plasma+.25*whorl)*hot;
     sky+=sun*fire*(.16*glow(field,.05)+.27*glow(field,.014));
     sky+=honey*.25*fire*flicker;
@@ -1492,7 +1492,7 @@ vec3 dreamBody(vec3 back,vec2 p,mat3 basis,float pool,float scale,float clarity,
     float pearly=.5+.5*cos(21.*fluid+2.5*warp+1.45*s.z+.92*sin(pool-.37));
     float cap=smoothstep(.34,.85,s.y-.13*s.x);
     float equator=glow(fluid-.15,.093);
-    float grain=noise3(94.*nearest+vec3(3.*warp));
+    float grain=valueNoise(94.*nearest+vec3(3.*warp));
     float ribbon=.5+.5*sin(82.*fluid+3.4*warp+1.8*sin(14.*s.z+pool));
     float pattern=mix(.57,.33+.34*grain+.33*ribbon,smoothstep(.09,.40,clarity));
     vec3 pigment=mix(vec3(.10,.116,.224),vec3(.36,.52,.63),.24+.62*cap+.10*equator);
@@ -1547,7 +1547,7 @@ vec3 dreamPlanet(vec3 sky,vec2 rel,float r,bool frozen,float swing) {
     vec3 rock=n;rock.xz=spin(-.22*swing)*rock.xz;
     float warp=cloud(rock*5.7);
     float mantle=cloud(rock*9.7+.72*warp);
-    float line=noise3(rock*31.+1.8*mantle);
+    float line=valueNoise(rock*31.+1.8*mantle);
     vec3 globe=vec3(.016,.034,.060);
     if(frozen) {
         float split=abs(warp-.51+.06*mantle);
@@ -1845,7 +1845,7 @@ vec3 silentPositions(vec3 r) {
             vec2 lattice=spin(.86*j)*skyFace+j*.4;
             lattice*=.43+.21*j;
             vec4 data=positionSample(lattice,0.);
-            float seed=noise3(vec3(lattice*13.,j+.16));
+            float seed=valueNoise(vec3(lattice*13.,j+.16));
             float flash=sin(6.283185*seed+loop*(11.+3.*j))+cos(loop*7.+19.*data.r);
             float pulse=smoothstep(-.39,1.69,flash);
             scatter+=data.a*(.12+pulse*1.51)*(.68+.59*data.g)*smoothstep(.19,.68,facing)*1.66;
@@ -2134,8 +2134,8 @@ vec3 boundary(vec3 r,vec3 c) {
     if(r.y>.61) return c;
     vec2 az=normalize(r.xz);
     float fold=cloud(vec3(az*4.,.055*t));
-    float rib=noise3(vec3(az*23.,.067*t));
-    float silk=noise3(vec3(az*147.,.12*t));
+    float rib=valueNoise(vec3(az*23.,.067*t));
+    float silk=valueNoise(vec3(az*147.,.12*t));
     float front=.015+.105*fold+.028*rib;
     float wave=r.y-front;
     float rise=.12+.24*fold*fold+.103*rib;
@@ -2174,7 +2174,7 @@ vec3 storm(vec3 r,vec3 sky) {
     float edge=high-r.y;
     float cover=smoothstep(-.085,.105,edge);
     vec3 strand=vec3(r.xz*vec2(38.,26.),2.1*r.y-2.*age)+vec3(roll*2.+r.y*5.);
-    float beam=noise3(strand);
+    float beam=valueNoise(strand);
     float curl=glow(roll+.3*billow-.71,.045);
     vec3 wave=mix(vec3(.009,.044,.22),vec3(.056,.47,.86),billow*.56+roll*.37);
     wave+=ice*(.11+beam*.48)*(.31+curl*.86)+vec3(.19,.42,.66)*glow(edge,.045);
