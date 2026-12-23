@@ -105,6 +105,38 @@ tasks.register('manifestTest', JavaExec) {
 check.dependsOn startupTest, manifestTest
 test { exclude '**/StartupTest.class', '**/ManifestTest*.class' }
 
+def testSourceSets = [sourceSets.gametest, sourceSets.harness, sourceSets.observer, sourceSets.driver, sourceSets.test]
+
+tasks.register('verifyReleaseJar') {
+    description = 'Fails when the release jar contains anything only a test source set produces, or lacks or changes what main shares with one.'
+    group = 'verification'
+    def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def mainOutput = sourceSets.main.output
+    def testOutputs = testSourceSets.collect { it.output }
+    inputs.file releaseJar
+    inputs.files mainOutput, testOutputs
+    doLast {
+        def relativeFiles = { outputs -> outputs.asFileTree.with { tree ->
+            def files = [:]
+            tree.visit { if (!it.directory) files[it.relativePath.pathString] = it.file }
+            files
+        } }
+        def mainFiles = relativeFiles(mainOutput)
+        def testFiles = testOutputs.collectMany { relativeFiles(it).keySet() } as Set
+        def problems = []
+        new java.util.zip.ZipFile(releaseJar.get().asFile).withCloseable { jar ->
+            testFiles.findAll { mainFiles.containsKey(it) && jar.getEntry(it) == null }.each { problems << "$it is missing" }
+            jar.entries().findAll { !it.directory && it.name in testFiles }.each { entry ->
+                def shared = mainFiles[entry.name]
+                if (shared == null) problems << "${entry.name} comes from a test source set"
+                else if (!Arrays.equals(shared.bytes, jar.getInputStream(entry).bytes)) problems << "${entry.name} differs from the output of main"
+            }
+        }
+        if (problems) throw new GradleException("The release jar is not clean:\n  " + problems.join('\n  '))
+    }
+}
+check.dependsOn 'verifyReleaseJar'
+
 def modJar = { String name, SourceSet side ->
     tasks.register("${name}Jar", Jar) {
         archiveBaseName = "miststar-$name"
@@ -122,7 +154,7 @@ tasks.register('writeHarnessLaunches') {
     description = 'Writes the command line of every run the test harness starts, one argument per line.'
     def runs = harnessRuns.collectEntries { [it, tasks.named("run${it.capitalize()}", JavaExec)] }
     dependsOn harnessRuns.collect { "prepare${it.capitalize()}Run" }
-    dependsOn classes, gametestClasses, harnessClasses, observerClasses, driverClasses
+    dependsOn classes, testSourceSets.collect { it.classesTaskName }
     outputs.dir harnessLaunches
     outputs.upToDateWhen { false }
     doLast {
@@ -195,7 +227,7 @@ def harnessTask = { String name, String text, boolean connects, Closure<Map<Stri
             inputs.files configurations.vanillaClient
         }
         if (release) {
-            dependsOn 'jar', observerJar, driverJar
+            dependsOn 'verifyReleaseJar', observerJar, driverJar
             inputs.files configurations.headlessMc, configurations.neoForgeInstaller
         }
         doNotTrackState('A test run is never up to date or cached')
