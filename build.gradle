@@ -92,3 +92,140 @@ tasks.register('manifestTest', JavaExec) {
 }
 check.dependsOn startupTest, manifestTest
 test { exclude '**/StartupTest.class', '**/ManifestTest*.class' }
+
+def modJar = { String name, SourceSet side ->
+    tasks.register("${name}Jar", Jar) {
+        archiveBaseName = "miststar-$name"
+        destinationDirectory = layout.buildDirectory.dir('harness/mods')
+        from side.output, sourceSets.harness.output
+    }
+}
+def observerJar = modJar('observer', sourceSets.observer)
+def driverJar = modJar('driver', sourceSets.driver)
+
+def harnessLaunches = layout.buildDirectory.dir('harness/launches')
+def harnessRuns = ['server', 'observedServer', 'drivenClient']
+
+tasks.register('writeHarnessLaunches') {
+    description = 'Writes the command line of every run the test harness starts, one argument per line.'
+    def runs = harnessRuns.collectEntries { [it, tasks.named("run${it.capitalize()}", JavaExec)] }
+    dependsOn harnessRuns.collect { "prepare${it.capitalize()}Run" }
+    dependsOn classes, harnessClasses, observerClasses, driverClasses
+    outputs.dir harnessLaunches
+    outputs.upToDateWhen { false }
+    doLast {
+        runs.each { name, run ->
+            def task = run.get()
+            def command = [task.javaLauncher.get().executablePath.asFile.path, '-classpath', task.classpathProvider.asPath]
+            command += task.jvmArgs
+            command += task.jvmArgumentProviders.collectMany { it.asArguments() }
+            command << task.mainClass.get()
+            command += task.args
+            harnessLaunches.get().file("${name}.txt").asFile.text = command.join('\n') + '\n'
+        }
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url = 'https://github.com'
+                patternLayout { artifact '[organisation]/releases/download/[revision]/[module]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter {
+            includeGroup 'MCCTeam/Minecraft-Console-Client'
+            includeGroup 'headlesshq/headlessmc'
+        }
+    }
+}
+
+configurations {
+    vanillaClient
+    headlessMc
+    neoForgeInstaller { transitive = false }
+}
+
+def onMac = System.getProperty('os.name').startsWith('Mac')
+dependencies {
+    vanillaClient "MCCTeam/Minecraft-Console-Client:MinecraftClient-20260929-519-${onMac ? 'osx-arm64' : 'linux-x64'}:20260929-519"
+    headlessMc 'headlesshq/headlessmc:headlessmc-launcher-linux-x64:3.0.0-RC9'
+    neoForgeInstaller "net.neoforged:neoforge:$neo_version:installer"
+}
+
+tasks.register('checkMinecraftEula') {
+    def accepted = providers.gradleProperty('acceptMinecraftEula').map { it == 'true' }.orElse(false)
+    doLast {
+        if (!accepted.get()) throw new GradleException('This starts Minecraft servers. Read https://aka.ms/MinecraftEULA and accept it with -PacceptMinecraftEula=true')
+    }
+}
+
+def downloadedAssets = {
+    def reference = new Properties()
+    tasks.named('downloadAssets').get().assetPropertiesFile.get().asFile.withInputStream { reference.load(it) }
+    reference.getProperty('assets_root')
+}
+
+def harnessTask = { String name, String text, boolean connects, Closure<Map<String, Object>> options ->
+    tasks.register(name, JavaExec) {
+        description = text
+        group = 'verification'
+        dependsOn 'writeHarnessLaunches'
+        classpath = sourceSets.harness.runtimeClasspath
+        mainClass = 'cn.miststar.harness.Main'
+        javaLauncher = javaToolchains.launcherFor(java.toolchain)
+        ignoreExitValue = true
+        def release = connects && providers.gradleProperty('testInstall').getOrElse('development') == 'release'
+        if (connects) {
+            dependsOn 'checkMinecraftEula'
+            inputs.files configurations.vanillaClient
+        }
+        if (release) {
+            dependsOn 'jar', observerJar, driverJar
+            inputs.files configurations.headlessMc, configurations.neoForgeInstaller
+        }
+        doNotTrackState('A test run is never up to date or cached')
+        doFirst {
+            def values = [
+                    task                : name,
+                    launches            : harnessLaunches.get().asFile,
+                    results             : layout.buildDirectory.dir('e2e').get().asFile,
+                    'lock-directory'    : new File(System.getProperty('user.home'), '.cache/miststar-test'),
+                    'server-heap'       : providers.gradleProperty('testServerHeap').getOrElse('4G'),
+                    'client-heap'       : providers.gradleProperty('testClientHeap').getOrElse('4G'),
+            ] + options()
+            if (connects) values += [
+                    install         : providers.gradleProperty('testInstall').getOrElse('development'),
+                    'vanilla-client': configurations.vanillaClient.singleFile,
+            ]
+            if (release) values += [
+                    'release-jar'     : tasks.jar.archiveFile.get().asFile,
+                    'observer-jar'    : observerJar.get().archiveFile.get().asFile,
+                    'driver-jar'      : driverJar.get().archiveFile.get().asFile,
+                    installer         : configurations.neoForgeInstaller.singleFile,
+                    headlessmc        : configurations.headlessMc.singleFile,
+                    'neoforge-version': neo_version,
+                    installed         : layout.buildDirectory.dir('harness/installed').get().asFile,
+                    assets            : downloadedAssets(),
+            ]
+            args values.collect { key, value -> "--$key=$value" }
+        }
+        doLast {
+            switch (executionResult.get().exitValue) {
+                case 0: return
+                case 2: throw new GradleException("$name: tests failed")
+                case 3: throw new GradleException("$name: the game did not launch")
+                case 4: throw new GradleException("$name: the run broke off")
+                case 5: throw new GradleException("$name: an option is invalid, see above")
+                default: throw new GradleException("$name: the harness crashed with exit code ${executionResult.get().exitValue}")
+            }
+        }
+    }
+}
+def requiredProperty = { String name -> providers.gradleProperty(name).orElse(providers.provider {
+    throw new GradleException("Missing -P$name=<value>")
+}).get() }
+
+harnessTask('connectionTest', 'Runs a connection suite, or all of them: -Psuite=<name>.', true) { [suite: requiredProperty('suite')] }
