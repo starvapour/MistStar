@@ -10,12 +10,24 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     harness
+    observer
+    driver
 }
 
 neoForge {
     version = neo_version
+    addModdingDependenciesTo sourceSets.observer
+    addModdingDependenciesTo sourceSets.driver
     mods {
         miststar { sourceSet sourceSets.main }
+        miststarObserver {
+            sourceSet sourceSets.observer
+            sourceSet sourceSets.harness
+        }
+        miststarDriver {
+            sourceSet sourceSets.driver
+            sourceSet sourceSets.harness
+        }
     }
     runs {
         client {
@@ -29,11 +41,24 @@ neoForge {
             loadedMods = [mods.miststar]
             gameDirectory = file('run/server')
         }
+        observedServer {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods.miststar, mods.miststarObserver]
+            gameDirectory = file('run/observedServer')
+        }
+        drivenClient {
+            client()
+            loadedMods = [mods.miststar, mods.miststarDriver]
+            gameDirectory = file('run/drivenClient')
+        }
     }
 }
 
 dependencies {
     harnessImplementation 'com.google.code.gson:gson:2.10.1'
+    observerImplementation sourceSets.harness.output
+    driverImplementation sourceSets.harness.output
     testImplementation sourceSets.harness.output
 }
 
