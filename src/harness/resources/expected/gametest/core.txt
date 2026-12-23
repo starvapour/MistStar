@@ -1,0 +1,7 @@
+planksdropthemselves
+core.block_stays.sea_planks
+core.block_stays.sea_slab
+core.block_stays.stripe_log
+core.block_stays.stripe_planks
+core.block_stays.glow_post
+core.block_stays.petal_post

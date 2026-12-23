@@ -12,14 +12,20 @@ sourceSets {
     harness
     observer
     driver
+    gametest
 }
 
 neoForge {
     version = neo_version
     addModdingDependenciesTo sourceSets.observer
     addModdingDependenciesTo sourceSets.driver
+    addModdingDependenciesTo sourceSets.gametest
     mods {
         miststar { sourceSet sourceSets.main }
+        miststarWithGameTests {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
         miststarObserver {
             sourceSet sourceSets.observer
             sourceSet sourceSets.harness
@@ -41,6 +47,11 @@ neoForge {
             loadedMods = [mods.miststar]
             gameDirectory = file('run/server')
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            loadedMods = [mods.miststarWithGameTests]
+            gameDirectory = file('run/gameTestServer')
+        }
         observedServer {
             server()
             programArgument '--nogui'
@@ -59,6 +70,7 @@ dependencies {
     harnessImplementation 'com.google.code.gson:gson:2.10.1'
     observerImplementation sourceSets.harness.output
     driverImplementation sourceSets.harness.output
+    gametestImplementation sourceSets.main.output
     testImplementation sourceSets.harness.output
 }
 
@@ -104,13 +116,13 @@ def observerJar = modJar('observer', sourceSets.observer)
 def driverJar = modJar('driver', sourceSets.driver)
 
 def harnessLaunches = layout.buildDirectory.dir('harness/launches')
-def harnessRuns = ['server', 'observedServer', 'drivenClient']
+def harnessRuns = ['server', 'observedServer', 'drivenClient', 'gameTestServer']
 
 tasks.register('writeHarnessLaunches') {
     description = 'Writes the command line of every run the test harness starts, one argument per line.'
     def runs = harnessRuns.collectEntries { [it, tasks.named("run${it.capitalize()}", JavaExec)] }
     dependsOn harnessRuns.collect { "prepare${it.capitalize()}Run" }
-    dependsOn classes, harnessClasses, observerClasses, driverClasses
+    dependsOn classes, gametestClasses, harnessClasses, observerClasses, driverClasses
     outputs.dir harnessLaunches
     outputs.upToDateWhen { false }
     doLast {
@@ -228,4 +240,8 @@ def requiredProperty = { String name -> providers.gradleProperty(name).orElse(pr
     throw new GradleException("Missing -P$name=<value>")
 }).get() }
 
+harnessTask('gameTest', 'Runs every GameTest and checks the manifest.', false) { [:] }
 harnessTask('connectionTest', 'Runs a connection suite, or all of them: -Psuite=<name>.', true) { [suite: requiredProperty('suite')] }
+harnessTask('repeatTests', 'Repeats the GameTests and a connection suite in fresh worlds: -Psuite=<name> -Ptimes=<n>.', true) {
+    [suite: requiredProperty('suite'), times: requiredProperty('times')]
+}
