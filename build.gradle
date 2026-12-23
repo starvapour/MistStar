@@ -8,18 +8,33 @@ group = 'cn.miststar'
 base.archivesName = 'miststar-1.21.1-neoforge'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    harness
+}
+
 neoForge {
     version = neo_version
-    runs {
-        client { client() }
-        server {
-            server()
-            programArgument '--nogui'
-        }
-    }
     mods {
         miststar { sourceSet sourceSets.main }
     }
+    runs {
+        client {
+            client()
+            loadedMods = [mods.miststar]
+            gameDirectory = file('run/client')
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods.miststar]
+            gameDirectory = file('run/server')
+        }
+    }
+}
+
+dependencies {
+    harnessImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation sourceSets.harness.output
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -45,5 +60,10 @@ tasks.register('startupTest', JavaExec) {
     mainClass = 'cn.miststar.StartupTest'
     args layout.buildDirectory.get().asFile.absolutePath
 }
-check.dependsOn startupTest
-test { exclude '**/StartupTest.class' }
+
+tasks.register('manifestTest', JavaExec) {
+    classpath = sourceSets.test.output + sourceSets.harness.runtimeClasspath
+    mainClass = 'cn.miststar.harness.ManifestTest'
+}
+check.dependsOn startupTest, manifestTest
+test { exclude '**/StartupTest.class', '**/ManifestTest*.class' }
