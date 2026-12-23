@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="PolyForm-Noncommercial-1.0.0"
+
+[[mods]]
+modId="miststar_observer"
+version="1"
+displayName="Mist Star Test Observer"
+description="Lets the connection test harness work this side of the connection. Never shipped."
+
+[[dependencies.miststar_observer]]
+modId="miststar"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="SERVER"
