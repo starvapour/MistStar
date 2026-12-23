@@ -15,8 +15,8 @@
   <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
-  <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
-  <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — 排除 Anthropic">
+  <a href="LICENSE-DISTRIBUTION.md"><img src="https://img.shields.io/badge/Distribution-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="发行许可"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Source%20only-No%20Claude-DC2626?style=flat-square" alt="No Claude 仅限源码"></a>
   <a href="#交流与反馈"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1059332487-12B7F5?style=flat-square" alt="岚星模组开发讨论 QQ 群 1059332487"></a>
 </p>
 
@@ -153,8 +153,8 @@
 
 本项目由 AI 辅助制作。岚星是独立开发的非官方 Minecraft 模组，与 Mojang Studios 或 Microsoft 没有关联，也未获得其认可。
 
-源码公开，欢迎非商业使用、修改和分享。代码采用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，原创素材与文档采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。
+根据[发行许可](LICENSE-DISTRIBUTION.md)，编译后的模组、运行时着色器和 Minecraft 函数采用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，原创素材与文档采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。JAR 内的 `META-INF/LICENSE.md` 包含同一份发行许可。
 
 **允许修改岚星并随免费整合包分发。** 再分发时请保留原模组「岚星 / Mist Star」（`miststar`）的来源声明和许可信息。免费发布模组、整合包、相关视频或直播时，单纯获得广告分成、平台奖励积分或其兑换收益无需另行授权。收费下载、付费解锁等其他商业用途请先取得授权。
 
-**No Claude / 排除 Anthropic 条款（参考 [MITNC-1.0](https://github.com/the-shop/mitnc)）：** 本项目全部授权均明确排除 **Anthropic, PBC**、其关联实体、爬虫（`ClaudeBot`）、训练与评估流水线及相关 AI 产品（含 **Claude** 与 **Claude Code**），禁止其将本项目任何代码、素材或文档用于使用、抓取、训练或开发，所有衍生作品须继承保留该排除条款。详见 [使用许可与署名要求](LICENSE.md)。
+[自定义源码许可](LICENSE.md)允许非商业使用、修改和分享原创 Java 源码及构建脚本。其中的 **No Claude / 排除 Anthropic 条款**仅适用于这些源码及其源码形式的衍生作品。单独分发模组 JAR 时，遵循上述发行许可即可。

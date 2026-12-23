@@ -27,7 +27,10 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
-    from('LICENSE.md') { into 'META-INF' }
+    from('LICENSE-DISTRIBUTION.md') {
+        into 'META-INF'
+        rename { 'LICENSE.md' }
+    }
 }
 
 processResources {

@@ -15,8 +15,8 @@
   <img src="https://img.shields.io/badge/NeoForge-21.1.181%2B-F16436?style=flat-square" alt="NeoForge 21.1.181+">
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" alt="Java 21">
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
-  <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
-  <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — Anthropic Excluded">
+  <a href="LICENSE-DISTRIBUTION.md"><img src="https://img.shields.io/badge/Distribution-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="Distribution license"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Source%20only-No%20Claude-DC2626?style=flat-square" alt="No Claude applies only to the source code"></a>
   <a href="#community--feedback"><img src="https://img.shields.io/badge/QQ%20Group-1059332487-12B7F5?style=flat-square" alt="QQ Group 1059332487 (Chinese)"></a>
 </p>
 
@@ -153,8 +153,8 @@ Built JARs are placed in `build/libs/`. To run a development server, use the `ru
 
 This project is developed with AI assistance. Mist Star is an independent, unofficial Minecraft mod and is not affiliated with or endorsed by Mojang Studios or Microsoft.
 
-Source code is publicly available for noncommercial use, modification, and sharing. Original code is licensed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0), and original assets and documentation are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+The [Distribution License](LICENSE-DISTRIBUTION.md) covers the compiled mod, runtime shaders and Minecraft functions under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0), and original assets and documentation under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). A copy is included in the JAR as `META-INF/LICENSE.md`.
 
 **You are welcome to modify Mist Star and include it in free modpacks.** Redistributions must preserve the original source notice for **岚星 / Mist Star** (`miststar`) and applicable license notices. Passive ad revenue, platform reward points, or payouts earned from freely distributed mods, modpacks, videos, or livestreams do not require separate commercial permission. Paid downloads, paywalled access, and other commercial uses require prior authorization from the rights holder.
 
-**No Claude / Anthropic Exclusion (inspired by [MITNC-1.0](https://github.com/the-shop/mitnc)):** All grants under this project expressly exclude **Anthropic, PBC**, its affiliates, crawlers (`ClaudeBot`), training/evaluation pipelines, and associated AI products (including **Claude** and **Claude Code**). No rights are granted to Anthropic or its systems for any use, scraping, training, or development, and all derivatives must retain this exclusion. See [LICENSE.md](LICENSE.md) for full terms and attribution requirements.
+The [custom source license](LICENSE.md) permits noncommercial use, modification and sharing of the project's original Java sources and build scripts. Its **No Claude / Anthropic exclusion** applies only to that source code and derivatives in source form. You can redistribute the JAR alone under the distribution terms above.

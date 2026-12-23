@@ -1,6 +1,6 @@
 modLoader="javafml"
 loaderVersion="[4,)"
-license="PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-4.0 (No Claude)"
+license="PolyForm-Noncommercial-1.0.0 AND CC-BY-NC-4.0"
 
 [[mods]]
 modId="miststar"
