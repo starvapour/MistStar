@@ -58,6 +58,8 @@ final class StarMail {
     private static final String KEY_XIAOJI_SPACE = "xiaojiSpace";
     private static final String KEY_XIAOJI_COCOON = "xiaojiCocoon";
     private static final String KEY_XIAOJI_RIVAL = "xiaojiRival";
+    private static final String KEY_FENGYU_TIME = "fengyuTime";
+    private static final String KEY_FENGYU_SHOWN = "fengyuLinesRead";
     private static final List<String> ARTIST_TIMES = List.of(
             KEY_FIGURINE_TIME, KEY_TEN_TIME, KEY_HUNDRED_TIME, KEY_ALBUM_TIME);
     private static final WeakHashMap<ServerPlayer, Integer> lastArtistNotice = new WeakHashMap<>();
@@ -72,9 +74,11 @@ final class StarMail {
     private static final String SENDER_CHANGMING = "mail.miststar.sender.changming";
     private static final String SENDER_SKYPLAYER = "mail.miststar.sender.skyplayer";
     private static final String SENDER_XIAOJI = "mail.miststar.sender.xiaoji";
+    static final String SENDER_OMNISCIENT = "mail.miststar.sender.omniscient";
+    private static final String SENDER_FENGYU = "mail.miststar.sender.fengyu";
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    enum Sender { XINGLAN, ARTIST, CHANGMING, XIAOJI }
+    enum Sender { XINGLAN, ARTIST, CHANGMING, XIAOJI, FENGYU }
     record Message(String key, String batch, String senderKey, boolean batchStart, boolean revealsName, boolean attachment) {}
 
     static final List<Message> INTRO_MESSAGES = List.of(
@@ -290,6 +294,45 @@ final class StarMail {
         Xiaoji withShown(int count) { return new Xiaoji(order, times, count); }
     }
 
+    // 书中来信只投递一批，风羽自报姓名时才切换署名和头像
+    private static final List<Message> FENGYU_MESSAGES = List.of(
+            new Message("mail.miststar.fengyu.1", "fengyu", SENDER_OMNISCIENT, true, false, false),
+            new Message("mail.miststar.fengyu.2", "fengyu", SENDER_OMNISCIENT, false, false, false),
+            new Message("mail.miststar.fengyu.3", "fengyu", SENDER_OMNISCIENT, false, false, false),
+            new Message("mail.miststar.fengyu.4", "fengyu", SENDER_FENGYU, false, true, false),
+            new Message("mail.miststar.fengyu.5", "fengyu", SENDER_FENGYU, false, false, false),
+            new Message("mail.miststar.fengyu.6", "fengyu", SENDER_FENGYU, false, false, false)
+    );
+    record Fengyu(String time, int shown) {
+        static final Fengyu EMPTY = new Fengyu("", 0);
+
+        Fengyu {
+            shown = time.isEmpty() ? 0 : Math.clamp(shown, 0, FENGYU_MESSAGES.size());
+        }
+
+        static Fengyu load(CompoundTag tag) {
+            // 旧信的开场和致谢各拆为两段，按原来读到的内容恢复进度
+            int count = tag.contains(KEY_FENGYU_SHOWN) ? tag.getInt(KEY_FENGYU_SHOWN) : switch (tag.getInt("fengyuShown")) {
+                case 1 -> 2;
+                case 2 -> 3;
+                case 3 -> 4;
+                case 4 -> 6;
+                default -> 0;
+            };
+            return new Fengyu(tag.getString(KEY_FENGYU_TIME), count);
+        }
+
+        boolean active() { return !time.isEmpty(); }
+        List<Message> messages() { return active() ? FENGYU_MESSAGES : List.of(); }
+        boolean hasUnread() { return shown < messages().size(); }
+        String senderNameKey() { return shown == 0 ? SENDER_OMNISCIENT : FENGYU_MESSAGES.get(shown - 1).senderKey(); }
+        boolean identified() { return senderNameKey().equals(SENDER_FENGYU); }
+
+        Fengyu advance(int count) {
+            return count == shown + 1 && hasUnread() ? new Fengyu(time, count) : this;
+        }
+    }
+
     // 入册十种即公开身份，已读进度独立记录
     record Artist(String firstTime, String tenTime, String hundredTime, String albumTime, int shown) {
         static final Artist EMPTY = new Artist("", "", "", "", 0);
@@ -315,11 +358,11 @@ final class StarMail {
         Artist withShown(int count) { return new Artist(firstTime, tenTime, hundredTime, albumTime, count); }
     }
 
-    record State(Xinglan xinglan, Artist artist, Changming changming, Xiaoji xiaoji) implements CustomPacketPayload {
+    record State(Xinglan xinglan, Artist artist, Changming changming, Xiaoji xiaoji, Fengyu fengyu) implements CustomPacketPayload {
         static final Type<State> TYPE = MiststarPayloads.type("mail/state");
         @Override public Type<State> type() { return TYPE; }
 
-        static final State EMPTY = new State(Xinglan.EMPTY, Artist.EMPTY, Changming.EMPTY, Xiaoji.EMPTY);
+        static final State EMPTY = new State(Xinglan.EMPTY, Artist.EMPTY, Changming.EMPTY, Xiaoji.EMPTY, Fengyu.EMPTY);
 
         boolean introSent() { return xinglan.order.contains("intro"); }
         boolean introRead() { return xinglan.read("intro"); }
@@ -354,6 +397,8 @@ final class StarMail {
                 b.writeUtf(i < xiaoji.times.size() ? xiaoji.times.get(i) : "");
             }
             b.writeVarInt(xiaoji.shown);
+            b.writeUtf(fengyu.time);
+            b.writeVarInt(fengyu.shown);
         }
 
         static State decode(FriendlyByteBuf b) {
@@ -375,37 +420,41 @@ final class StarMail {
                 order.add(b.readUtf());
                 times.add(b.readUtf());
             }
-            return new State(star, artist, changming, new Xiaoji(List.copyOf(order), List.copyOf(times), b.readVarInt()));
+            var xiaoji = new Xiaoji(List.copyOf(order), List.copyOf(times), b.readVarInt());
+            return new State(star, artist, changming, xiaoji, new Fengyu(b.readUtf(), b.readVarInt()));
         }
 
-        State withXinglan(Xinglan next) { return new State(next, artist, changming, xiaoji); }
-        State withArtist(Artist next) { return new State(xinglan, next, changming, xiaoji); }
-        State withChangming(Changming next) { return new State(xinglan, artist, next, xiaoji); }
-        State withXiaoji(Xiaoji next) { return new State(xinglan, artist, changming, next); }
+        State withXinglan(Xinglan next) { return new State(next, artist, changming, xiaoji, fengyu); }
+        State withArtist(Artist next) { return new State(xinglan, next, changming, xiaoji, fengyu); }
+        State withChangming(Changming next) { return new State(xinglan, artist, next, xiaoji, fengyu); }
+        State withXiaoji(Xiaoji next) { return new State(xinglan, artist, changming, next, fengyu); }
+        State withFengyu(Fengyu next) { return new State(xinglan, artist, changming, xiaoji, next); }
 
         boolean hasUnread(Sender sender) {
             return switch (sender) {
                 case ARTIST -> artist.hasUnread();
                 case CHANGMING -> changming.hasUnread();
                 case XIAOJI -> xiaoji.hasUnread();
+                case FENGYU -> fengyu.hasUnread();
                 case XINGLAN -> xinglan.hasUnread();
             };
         }
 
         boolean hasUnread() {
-            return hasUnread(Sender.XINGLAN) || hasUnread(Sender.ARTIST) || hasUnread(Sender.CHANGMING) || hasUnread(Sender.XIAOJI);
+            return xinglan.hasUnread() || artist.hasUnread() || changming.hasUnread() || xiaoji.hasUnread() || fengyu.hasUnread();
         }
 
         boolean hasAny() {
-            return !xinglan.order.isEmpty() || !artist.firstTime.isEmpty() || changming.active() || xiaoji.active();
+            return !xinglan.order.isEmpty() || !artist.firstTime.isEmpty() || changming.active() || xiaoji.active() || fengyu.active();
         }
 
         List<Sender> senders() {
-            var list = new ArrayList<Sender>(4);
+            var list = new ArrayList<Sender>(5);
             if (!xinglan.order.isEmpty()) list.add(Sender.XINGLAN);
             if (!artist.firstTime.isEmpty()) list.add(Sender.ARTIST);
             if (changming.active()) list.add(Sender.CHANGMING);
             if (xiaoji.active()) list.add(Sender.XIAOJI);
+            if (fengyu.active()) list.add(Sender.FENGYU);
             return list;
         }
     }
@@ -434,6 +483,10 @@ final class StarMail {
         static final Type<XiaojiProgress> TYPE = MiststarPayloads.type("mail/xiaoji");
         @Override public Type<XiaojiProgress> type() { return TYPE; }
     }
+    private record FengyuProgress(int shown) implements CustomPacketPayload {
+        static final Type<FengyuProgress> TYPE = MiststarPayloads.type("mail/fengyu");
+        @Override public Type<FengyuProgress> type() { return TYPE; }
+    }
 
     private static volatile State clientState = State.EMPTY;
 
@@ -453,6 +506,8 @@ final class StarMail {
                 (p, ctx) -> readChangming((ServerPlayer) ctx.player(), p.shown));
         registrar.playToServer(XiaojiProgress.TYPE, ByteBufCodecs.VAR_INT.map(XiaojiProgress::new, XiaojiProgress::shown),
                 (p, ctx) -> readXiaoji((ServerPlayer) ctx.player(), p.shown));
+        registrar.playToServer(FengyuProgress.TYPE, ByteBufCodecs.VAR_INT.map(FengyuProgress::new, FengyuProgress::shown),
+                (p, ctx) -> readFengyu((ServerPlayer) ctx.player(), p.shown));
     }
 
     // 星际信箱根据可抵达的天体列表记录玩家的造访进度
@@ -499,6 +554,10 @@ final class StarMail {
                 && localXj.shown > serverXj.shown && localXj.shown <= serverXj.messages().size()) {
             state = state.withXiaoji(serverXj.withShown(localXj.shown));
         }
+        var localFy = clientState.fengyu;
+        if (localFy.time.equals(state.fengyu.time) && localFy.shown > state.fengyu.shown) {
+            state = state.withFengyu(localFy);
+        }
         clientState = state;
     }
 
@@ -520,10 +579,13 @@ final class StarMail {
 
     static boolean xiaojiPortrait() { return clientState.xiaoji.identified(); }
 
+    static boolean fengyuPortrait() { return clientState.fengyu.identified(); }
+
     static String senderNameKey(Sender sender) {
         if (sender == Sender.ARTIST) return clientState.artist.senderNameKey();
         if (sender == Sender.CHANGMING) return clientState.changming.senderNameKey();
         if (sender == Sender.XIAOJI) return clientState.xiaoji.senderNameKey();
+        if (sender == Sender.FENGYU) return clientState.fengyu.senderNameKey();
         return clientState.revealed() ? SENDER_XINGLAN : SENDER_MYSTERY;
     }
 
@@ -539,6 +601,7 @@ final class StarMail {
             case "changming_both" -> clientState.changming.bothTime;
             case "changming_after" -> clientState.changming.afterTime;
             case "changming_figure" -> clientState.changming.figureTime;
+            case "fengyu" -> clientState.fengyu.time;
             default -> "";
         };
     }
@@ -547,6 +610,7 @@ final class StarMail {
         if (sender == Sender.ARTIST) return clientState.artist.messages();
         if (sender == Sender.CHANGMING) return clientState.changming.messages();
         if (sender == Sender.XIAOJI) return clientState.xiaoji.messages();
+        if (sender == Sender.FENGYU) return clientState.fengyu.messages();
         return clientState.xinglan.messages();
     }
 
@@ -554,6 +618,7 @@ final class StarMail {
         if (sender == Sender.ARTIST) return clientState.artist.shown;
         if (sender == Sender.CHANGMING) return clientState.changming.shown;
         if (sender == Sender.XIAOJI) return clientState.xiaoji.shown;
+        if (sender == Sender.FENGYU) return clientState.fengyu.shown;
         return clientState.xinglan.shown;
     }
 
@@ -578,6 +643,13 @@ final class StarMail {
             if (next == cur.xiaoji) return;
             clientState = cur.withXiaoji(next);
             PacketDistributor.sendToServer(new XiaojiProgress(shown));
+            return;
+        }
+        if (sender == Sender.FENGYU) {
+            var next = cur.fengyu.advance(shown);
+            if (next == cur.fengyu) return;
+            clientState = cur.withFengyu(next);
+            PacketDistributor.sendToServer(new FengyuProgress(shown));
             return;
         }
         var next = cur.xinglan.advance(shown);
@@ -654,7 +726,8 @@ final class StarMail {
                 new Changming(tag.getString(KEY_CHANGMING_FIRST), tag.getString(KEY_CHANGMING_BOTH),
                         tag.getInt(KEY_CHANGMING_SHOWN),tag.getString(KEY_CHANGMING_ECHO),tag.getInt(KEY_CHANGMING_SLOT),
                         tag.getString(KEY_CHANGMING_FIGURE),tag.getInt(KEY_CHANGMING_FIGURE_SLOT)),
-                new Xiaoji(List.copyOf(xjOrder), List.copyOf(xjTimes), tag.getInt(KEY_XIAOJI_SHOWN))
+                new Xiaoji(List.copyOf(xjOrder), List.copyOf(xjTimes), tag.getInt(KEY_XIAOJI_SHOWN)),
+                Fengyu.load(tag)
         );
     }
 
@@ -711,6 +784,26 @@ final class StarMail {
 
     static boolean checkIntro(ServerPlayer p) {
         return !persisted(p).getBoolean(KEY_INTRO_SENT) && hasPda(p) && sendXinglan(p, "intro");
+    }
+
+    static boolean fengyuSent(ServerPlayer p) {
+        return p.getPersistentData().get(ServerPlayer.PERSISTED_NBT_TAG) instanceof CompoundTag root
+                && root.get(TAG) instanceof CompoundTag mail && !mail.getString(KEY_FENGYU_TIME).isEmpty();
+    }
+
+    static boolean sendFengyu(ServerPlayer p) {
+        if (fengyuSent(p)) return false;
+        persisted(p).putString(KEY_FENGYU_TIME, nowStamp());
+        deliver(p);
+        return true;
+    }
+
+    static void readFengyu(ServerPlayer p, int shown) {
+        if (p == null || !fengyuSent(p)) return;
+        var letter = readState(p).fengyu;
+        if (letter.advance(shown) == letter) return;
+        persisted(p).putInt(KEY_FENGYU_SHOWN, shown);
+        sync(p);
     }
 
     static boolean firstFigurine(ServerPlayer p) { return deliverArtist(p, 1); }

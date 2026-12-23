@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:cosmos/group_cocoon",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:star_awareness"
+    },
+    "title": {
+      "translate": "advancement.miststar.omniscient"
+    },
+    "description": {
+      "translate": "advancement.miststar.omniscient.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

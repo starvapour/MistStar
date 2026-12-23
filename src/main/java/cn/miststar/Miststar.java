@@ -210,6 +210,7 @@ public final class Miststar {
         BeastMilk.register();
         LifeEmbryo.register();
         Wallet.register(bus);
+        StarBook.register();
         NpcRole.register(bus);
         NpcGadget.register();
         RangedGear.register();

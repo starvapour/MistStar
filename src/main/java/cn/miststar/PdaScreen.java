@@ -2165,11 +2165,21 @@ final class PdaScreen extends Screen {
         } else {
             mailShown=Math.min(all.size(),already+1);
             mailLastPopAt=now;
-            mailNextAt=mailShown<all.size() ? now+1600L : 0L;
+            mailNextAt=mailShown<all.size() ? now+mailDelay() : 0L;
             playMailTick();
         }
         StarMail.reportProgress(sender,mailShown);
-        mailScroll=Integer.MAX_VALUE;
+        mailScroll=sender==StarMail.Sender.FENGYU && mailShown==1 ? 0 : Integer.MAX_VALUE;
+    }
+
+    // 为全视者的两段长叙述留出阅读时间，仍可点击继续
+    private long mailDelay() {
+        if (mailSender!=StarMail.Sender.FENGYU) return 1600L;
+        return switch (mailShown) {
+            case 1 -> 4000L;
+            case 2 -> 6000L;
+            default -> 3000L;
+        };
     }
 
     private void advanceMailMessage() {
@@ -2179,7 +2189,7 @@ final class PdaScreen extends Screen {
         long now=System.currentTimeMillis();
         mailShown++;
         mailLastPopAt=now;
-        mailNextAt=mailShown<all.size() ? now+1600L : 0L;
+        mailNextAt=mailShown<all.size() ? now+mailDelay() : 0L;
         playMailTick();
         StarMail.reportProgress(mailSender,mailShown);
         mailScroll=Integer.MAX_VALUE;
@@ -2193,7 +2203,7 @@ final class PdaScreen extends Screen {
             return;
         }
         long now=System.currentTimeMillis();
-        if (mailNextAt==0) mailNextAt=now+1600L;
+        if (mailNextAt==0) mailNextAt=now+mailDelay();
         if (now>=mailNextAt) advanceMailMessage();
     }
 
@@ -2927,11 +2937,14 @@ final class PdaScreen extends Screen {
     private static final ResourceLocation ECHO_AVATAR=Cocoon.id("textures/gui/avatar_coldflame.png");
     private static final ResourceLocation CHANGMING_AVATAR=Cocoon.id("textures/gui/avatar_changming.png");
     private static final ResourceLocation XIAOJI_AVATAR=Cocoon.id("textures/gui/avatar_xiaoji.png");
+    private static final ResourceLocation OMNISCIENT_AVATAR=Cocoon.id("textures/gui/avatar_omniscient.png");
+    private static final ResourceLocation FENGYU_AVATAR=Cocoon.id("textures/gui/avatar_fengyu.png");
     private static ResourceLocation mailAvatar(StarMail.Sender sender) {
         return switch (sender) {
             case ARTIST -> StarMail.artistPortrait() ? DAOXUE_AVATAR : ARTIST_AVATAR;
             case CHANGMING -> StarMail.changmingPortrait() ? CHANGMING_AVATAR : ECHO_AVATAR;
             case XIAOJI -> XIAOJI_AVATAR;
+            case FENGYU -> StarMail.fengyuPortrait() ? FENGYU_AVATAR : OMNISCIENT_AVATAR;
             default -> XINGLAN_AVATAR;
         };
     }
@@ -2991,34 +3004,60 @@ final class PdaScreen extends Screen {
     private static final int SKYPLAYER_NAME = 0xFFC4DAFF;
     private static final int XIAOJI_ACCENT = 0xFFB19BFF;
     private static final int XIAOJI_NAME = 0xFFE3D9FF;
+    private static final int OMNISCIENT_ACCENT = 0xFF82FFE2;
+    private static final int OMNISCIENT_NAME = 0xFFCBFFF2;
+    private static final int FENGYU_ACCENT = 0xFF93C7FF;
+    private static final int FENGYU_NAME = 0xFFEAF6FF;
     private static final int REVEAL_GOLD = 0xFFF2C86B;
+
+    private record MailCard(int active,int hover,int border,int frame) {}
+    private static final MailCard STAR_CARD=new MailCard(0xFF193C50,0xFF143143,0xFF478CA0,0xFF2E5B70);
+    private static final MailCard DAOXUE_CARD=new MailCard(0xFF332035,0xFF261A2B,0xFF9C5E77,0xFF6B3E57);
+    private static final MailCard CHANGMING_CARD=new MailCard(0xFF14353C,0xFF112A30,0xFF479D96,0xFF2E6B70);
+    private static final MailCard SKYPLAYER_CARD=new MailCard(0xFF1A2847,0xFF16213B,0xFF5679BD,0xFF3E5A94);
+    private static final MailCard XIAOJI_CARD=new MailCard(0xFF281F44,0xFF201A36,0xFF7D69B8,0xFF5D4C94);
+    private static final MailCard OMNISCIENT_CARD=new MailCard(0xFF133B40,0xFF112F36,0xFF4BA9A5,0xFF397E86);
+    private static final MailCard FENGYU_CARD=new MailCard(0xFF193750,0xFF142B40,0xFF6196C3,0xFF416D93);
+
+    private static MailCard mailCard(StarMail.Sender sender) {
+        return switch (sender) {
+            case ARTIST -> StarMail.artistPortrait() ? DAOXUE_CARD : STAR_CARD;
+            case CHANGMING -> StarMail.changmingPortrait() ? CHANGMING_CARD : STAR_CARD;
+            case XIAOJI -> StarMail.xiaojiPortrait() ? XIAOJI_CARD : SKYPLAYER_CARD;
+            case FENGYU -> StarMail.fengyuPortrait() ? FENGYU_CARD : OMNISCIENT_CARD;
+            case XINGLAN -> STAR_CARD;
+        };
+    }
 
     private static int senderAccent(StarMail.Sender sender) {
         return switch (sender) {
             case ARTIST -> StarMail.artistPortrait() ? DAOXUE_ACCENT : ARTIST_ACCENT;
             case CHANGMING -> StarMail.changmingPortrait() ? CHANGMING_ACCENT : ECHO_ACCENT;
             case XIAOJI -> StarMail.xiaojiPortrait() ? XIAOJI_ACCENT : SKYPLAYER_ACCENT;
+            case FENGYU -> StarMail.fengyuPortrait() ? FENGYU_ACCENT : OMNISCIENT_ACCENT;
             default -> XINGLAN_ACCENT;
         };
     }
 
-    private static int messageAccent(StarMail.Sender sender, StarMail.Message m, int idx) {
-        if (m.revealsName()) return REVEAL_GOLD;
-        return switch (sender) {
-            case ARTIST -> idx<StarMail.FIGURINE_MESSAGES.size() ? ARTIST_ACCENT : DAOXUE_ACCENT;
-            case CHANGMING -> m.senderKey().equals("mail.miststar.sender.echo") ? ECHO_ACCENT : CHANGMING_ACCENT;
-            case XIAOJI -> idx<StarMail.XIAOJI_REVEAL_INDEX ? SKYPLAYER_ACCENT : XIAOJI_ACCENT;
-            default -> XINGLAN_ACCENT;
-        };
-    }
+    private record MailBubble(ResourceLocation avatar,int accent,int name,int frame,int background,int border) {}
+    private static final MailBubble STAR_BUBBLE=new MailBubble(XINGLAN_AVATAR,XINGLAN_ACCENT,XINGLAN_NAME,0xFF285266,0xFF132D3F,0xFF28556B);
+    private static final MailBubble ARTIST_BUBBLE=new MailBubble(ARTIST_AVATAR,ARTIST_ACCENT,ARTIST_NAME,0xFF474E6B,0xFF192235,0xFF3E4B68);
+    private static final MailBubble DAOXUE_BUBBLE=new MailBubble(DAOXUE_AVATAR,DAOXUE_ACCENT,DAOXUE_NAME,0xFF6B3E57,0xFF241B2D,0xFF5D3852);
+    private static final MailBubble ECHO_BUBBLE=new MailBubble(ECHO_AVATAR,ECHO_ACCENT,ECHO_NAME,0xFF244F6E,0xFF0D2030,0xFF244C69);
+    private static final MailBubble CHANGMING_BUBBLE=new MailBubble(CHANGMING_AVATAR,CHANGMING_ACCENT,CHANGMING_NAME,0xFF2E6B70,0xFF0E2429,0xFF2A616B);
+    private static final MailBubble SKYPLAYER_BUBBLE=new MailBubble(XIAOJI_AVATAR,SKYPLAYER_ACCENT,SKYPLAYER_NAME,0xFF3A568C,0xFF131D34,0xFF344F85);
+    private static final MailBubble XIAOJI_BUBBLE=new MailBubble(XIAOJI_AVATAR,XIAOJI_ACCENT,XIAOJI_NAME,0xFF5B4A91,0xFF1C1732,0xFF4F4180);
+    private static final MailBubble OMNISCIENT_BUBBLE=new MailBubble(OMNISCIENT_AVATAR,OMNISCIENT_ACCENT,OMNISCIENT_NAME,0xFF397E86,0xFF0C2934,0xFF2F6C77);
+    private static final MailBubble FENGYU_BUBBLE=new MailBubble(FENGYU_AVATAR,FENGYU_ACCENT,FENGYU_NAME,0xFF416D93,0xFF12283F,0xFF345A7D);
 
-    private static int messageNameColor(StarMail.Sender sender, StarMail.Message m, int idx) {
-        if (m.revealsName()) return REVEAL_GOLD;
+    // 历史气泡按当时的署名着色，联系人改名不会改写先前的头像
+    private static MailBubble mailBubble(StarMail.Sender sender, StarMail.Message m, int idx) {
         return switch (sender) {
-            case ARTIST -> idx<StarMail.FIGURINE_MESSAGES.size() ? ARTIST_NAME : DAOXUE_NAME;
-            case CHANGMING -> m.senderKey().equals("mail.miststar.sender.echo") ? ECHO_NAME : CHANGMING_NAME;
-            case XIAOJI -> idx<StarMail.XIAOJI_REVEAL_INDEX ? SKYPLAYER_NAME : XIAOJI_NAME;
-            default -> XINGLAN_NAME;
+            case ARTIST -> idx<StarMail.FIGURINE_MESSAGES.size() ? ARTIST_BUBBLE : DAOXUE_BUBBLE;
+            case CHANGMING -> m.senderKey().equals("mail.miststar.sender.echo") ? ECHO_BUBBLE : CHANGMING_BUBBLE;
+            case XIAOJI -> idx<StarMail.XIAOJI_REVEAL_INDEX ? SKYPLAYER_BUBBLE : XIAOJI_BUBBLE;
+            case FENGYU -> m.senderKey().equals(StarMail.SENDER_OMNISCIENT) ? OMNISCIENT_BUBBLE : FENGYU_BUBBLE;
+            case XINGLAN -> STAR_BUBBLE;
         };
     }
 
@@ -3060,21 +3099,16 @@ final class PdaScreen extends Screen {
             if (cy+MAIL_CARD_H<sTop || cy>sBot) continue;
             boolean hot=mx>=mx1 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
             boolean active=sender==mailSender,unread=StarMail.hasUnread(sender);
-            boolean daoxueCard=sender==StarMail.Sender.ARTIST && StarMail.artistPortrait();
-            boolean changmingCard=sender==StarMail.Sender.CHANGMING && StarMail.changmingPortrait();
-            boolean xiaojiCard=sender==StarMail.Sender.XIAOJI;
-            boolean xiaojiPost=xiaojiCard && StarMail.xiaojiPortrait();
-            int cardAccent=senderAccent(sender);
-            int cardBg=active ? (daoxueCard ? 0xFF332035 : changmingCard ? 0xFF14353C : xiaojiPost ? 0xFF281F44 : xiaojiCard ? 0xFF1A2847 : 0xFF193C50)
-                    : hot ? (daoxueCard ? 0xFF261A2B : changmingCard ? 0xFF112A30 : xiaojiPost ? 0xFF201A36 : xiaojiCard ? 0xFF16213B : 0xFF143143) : 0xFF0F2433;
+            var card=mailCard(sender);
+            int cardBg=active ? card.active : hot ? card.hover : 0xFF0F2433;
             g.fill(mx1+2,cy,cardRight,cy+MAIL_CARD_H,cardBg);
-            int cb=active ? cardAccent : hot ? (daoxueCard ? 0xFF9C5E77 : changmingCard ? 0xFF479D96 : xiaojiPost ? 0xFF7D69B8 : xiaojiCard ? 0xFF5679BD : 0xFF478CA0) : 0xFF234152;
+            int cb=active ? senderAccent(sender) : hot ? card.border : 0xFF234152;
             g.hLine(mx1+2,cardRight-1,cy,cb);
             g.hLine(mx1+2,cardRight-1,cy+MAIL_CARD_H-1,cb);
             g.vLine(mx1+2,cy,cy+MAIL_CARD_H-1,cb);
             g.vLine(cardRight-1,cy,cy+MAIL_CARD_H-1,cb);
             int ax=mx1+6,ay=cy+(MAIL_CARD_H-16)/2;
-            g.fill(ax-1,ay-1,ax+17,ay+17,daoxueCard ? 0xFF6B3E57 : changmingCard ? 0xFF2E6B70 : xiaojiPost ? 0xFF5D4C94 : xiaojiCard ? 0xFF3E5A94 : 0xFF2E5B70);
+            g.fill(ax-1,ay-1,ax+17,ay+17,card.frame);
             g.fill(ax,ay,ax+16,ay+16,0xFF0B1924);
             g.blit(mailAvatar(sender),ax,ay,0,0,16,16,16,16);
             if (unread) drawUnreadDot(g,ax+12,ay-2);
@@ -3196,31 +3230,23 @@ final class PdaScreen extends Screen {
                 int ax=rx1+pad,ay=y+offsetY;
                 int bx=ax+avatarCol,by=ay+10;
                 if (ay+rowH>=listTop && ay<=listBot) {
-                    boolean isArtistPre=mailSender==StarMail.Sender.ARTIST && i<StarMail.FIGURINE_MESSAGES.size();
-                    boolean isDaoxue=mailSender==StarMail.Sender.ARTIST && !isArtistPre;
-                    boolean isEchoPre=m.senderKey().equals("mail.miststar.sender.echo");
-                    boolean isChangming=mailSender==StarMail.Sender.CHANGMING && !isEchoPre;
-                    boolean isSkyPre=mailSender==StarMail.Sender.XIAOJI && i<StarMail.XIAOJI_REVEAL_INDEX;
-                    boolean isXiaoji=mailSender==StarMail.Sender.XIAOJI && !isSkyPre;
-                    int frameCol=isDaoxue ? 0xFF6B3E57 : isArtistPre ? 0xFF474E6B : isChangming ? 0xFF2E6B70 : isEchoPre ? 0xFF244F6E : isXiaoji ? 0xFF5B4A91 : isSkyPre ? 0xFF3A568C : 0xFF285266;
-                    int bubbleBg=isDaoxue ? 0xFF241B2D : isArtistPre ? 0xFF192235 : isChangming ? 0xFF0E2429 : isEchoPre ? 0xFF0D2030 : isXiaoji ? 0xFF1C1732 : isSkyPre ? 0xFF131D34 : 0xFF132D3F;
-                    int bubbleBorder=isDaoxue ? 0xFF5D3852 : isArtistPre ? 0xFF3E4B68 : isChangming ? 0xFF2A616B : isEchoPre ? 0xFF244C69 : isXiaoji ? 0xFF4F4180 : isSkyPre ? 0xFF344F85 : 0xFF28556B;
-                    ResourceLocation msgAvatar=isArtistPre ? ARTIST_AVATAR : isEchoPre ? ECHO_AVATAR : mailAvatar(mailSender);
-                    g.fill(ax-1,ay,ax+17,ay+18,frameCol);
+                    var bubble=mailBubble(mailSender,m,i);
+                    int bubbleBorder=bubble.border;
+                    g.fill(ax-1,ay,ax+17,ay+18,bubble.frame);
                     g.fill(ax,ay+1,ax+16,ay+17,0xFF0A1722);
-                    g.blit(msgAvatar,ax,ay+1,0,0,16,16,16,16);
+                    g.blit(bubble.avatar,ax,ay+1,0,0,16,16,16,16);
                     var senderComp=Component.translatable(m.senderKey());
                     g.pose().pushPose();
                     g.pose().translate(bx,ay+1,0);
                     g.pose().scale(0.82F,0.82F,1F);
-                    g.drawString(font,senderComp,0,0,messageNameColor(mailSender,m,i),false);
+                    g.drawString(font,senderComp,0,0,m.revealsName() ? REVEAL_GOLD : bubble.name,false);
                     g.pose().popPose();
-                    g.fill(bx,by,bx+bubbleW,by+bh,bubbleBg);
+                    g.fill(bx,by,bx+bubbleW,by+bh,bubble.background);
                     g.hLine(bx,bx+bubbleW-1,by,bubbleBorder);
                     g.hLine(bx,bx+bubbleW-1,by+bh-1,bubbleBorder);
                     g.vLine(bx,by,by+bh-1,bubbleBorder);
                     g.vLine(bx+bubbleW-1,by,by+bh-1,bubbleBorder);
-                    g.fill(bx,by,bx+2,by+bh,messageAccent(mailSender,m,i));
+                    g.fill(bx,by,bx+2,by+bh,m.revealsName() ? REVEAL_GOLD : bubble.accent);
                     for (int li=0;li<lines.size();li++) {
                         g.drawString(font,lines.get(li),bx+7,by+5+li*10,WHITE,false);
                     }

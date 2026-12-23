@@ -14,6 +14,7 @@ final class ClientExtensions {
         BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("miststar:debug_pda"))
                 .ifPresent(feather->event.registerItem(new FeatherMotion(),feather));
         event.registerItem(new TowelMotion(),Miststar.TOWEL.get());
+        event.registerItem(StarBookRenderer.EXTENSIONS,Wildlife.get(StarBook.ID));
         for (var metal:StasisJar.Metal.values())
             event.registerItem(StasisJarRenderer.EXTENSIONS,metal.ready.get(),metal.spent.get(),metal.filled.get());
         for (int i=0;i<Figurines.KEYS.size();i++) event.registerItem(FigurineRenderer.EXTENSIONS,Figurines.item(i));

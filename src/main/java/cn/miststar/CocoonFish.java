@@ -10,6 +10,7 @@ import net.minecraft.sounds.*;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.*;
@@ -26,7 +27,7 @@ final class CocoonFish {
                     .sized(.25f,.25f).clientTrackingRange(4).updateInterval(1).build("miststar:crystal_bobber"));
 
     // 只登记没有群系及事件生成途径的宇宙生命，不能按图鉴页批量抓取
-    private static final List<Function<ServerLevel,Mob>> CATCHES=List.of(w->{
+    private static final List<Function<ServerLevel,Mob>> VISITORS=List.of(w->{
         var bird=StellarMigrant.TYPE.get().create(w);
         bird.juvenile(w.random.nextInt(4)==0);
         return bird;
@@ -244,26 +245,63 @@ final class CocoonFish {
                 hint(p,"miss");
                 return 0;
             }
-            // 每个物种占一个等概率位置。交付失败时不改抽其他物种，也不扣饵或耐久。
-            var mob=visitor(w,random.nextInt(catchCount()));
-            if (!land(w,mob,position())) {
-                hint(p,"crowded");
-                return 0;
+            // 每种来客和书各占一签，交付失败不重抽也不扣饵或耐久
+            int draw=random.nextInt(catchCount());
+            if (draw==visitorCount()) {
+                if (!deliverBook(w,p)) {
+                    hint(p,"miss");
+                    return 0;
+                }
+                trail(w,position(),p.getBoundingBox().getCenter());
+            } else {
+                var mob=visitor(w,draw);
+                if (!land(w,mob,position())) {
+                    hint(p,"crowded");
+                    return 0;
+                }
+                if (mob instanceof Visitor visitor && visitor.species().equals(Visitor.DEMON)) Wildlife.award(p,"basket_of_stars");
+                hint(p,"catch",mob.getDisplayName());
+                Wildlife.award(p,"cosmic_catch");
             }
-            if (mob instanceof Visitor visitor && visitor.species().equals(Visitor.DEMON)) Wildlife.award(p,"basket_of_stars");
-            hint(p,"catch",mob.getDisplayName());
             food.consume(1,p);
             p.getInventory().setChanged();
             CocoonTide.surge(w);
-            Wildlife.award(p,"cosmic_catch");
             if (p instanceof net.minecraft.server.level.ServerPlayer player) Xinglan.gift(player,random);
             return 1;
         }
     }
 
-    static int visitorCount() { return CATCHES.size(); }
-    static int catchCount() { return CATCHES.size(); }
-    static Mob visitor(ServerLevel w,int index) { return CATCHES.get(index).apply(w); }
+    static int visitorCount() { return VISITORS.size(); }
+    static int catchCount() { return visitorCount()+1; }
+    static Mob visitor(ServerLevel w,int index) { return VISITORS.get(index).apply(w); }
+
+    private static boolean deliverBook(ServerLevel w,Player p) {
+        var book=new ItemStack(Wildlife.get(StarBook.ID));
+        // 创造模式下满包也可能报告添加成功，先确认有空槽
+        if (p.getInventory().getFreeSlot()>=0 && p.addItem(book)) {
+            hint(p,"book");
+            return true;
+        }
+        // 星海会解离掉落物，满包时在身旁最近的稳固岛面上静置
+        for (var pos:BlockPos.withinManhattan(p.blockPosition(),2,2,2)) {
+            if (!Cocoon.island(pos.getX(),pos.getZ()) || !w.hasChunkAt(pos)
+                    || !w.isEmptyBlock(pos) || !w.getBlockState(pos.below()).is(Cocoon.ROCK.get())) continue;
+            var drop=new ItemEntity(w,pos.getX()+.5,pos.getY()+.1,pos.getZ()+.5,book,0,0,0);
+            drop.setTarget(p.getUUID());
+            drop.setDefaultPickUpDelay();
+            if (!w.addFreshEntity(drop)) return false;
+            hint(p,"book_full");
+            return true;
+        }
+        return false;
+    }
+
+    private static void trail(ServerLevel w,Vec3 hook,Vec3 aim) {
+        for (int k=0;k<20;k++) {
+            var point=hook.lerp(aim,k/20.).add(0,3*Math.sin(Math.PI*k/20),0);
+            w.sendParticles(ParticleTypes.END_ROD,point.x,point.y,point.z,2,.08,.08,.08,.025);
+        }
+    }
 
     // 水面至岸边只有光迹，在安全落点才加入活体，不向任何生物发放临时免死状态
     static boolean land(ServerLevel w,Mob mob,Vec3 hook) {
@@ -309,10 +347,7 @@ final class CocoonFish {
             if (!CryogenicBeast.berth(w,mob)) continue;
             if (!w.addFreshEntity(mob)) return false;
             var aim=box.getCenter();
-            for (int k=0;k<20;k++) {
-                var point=hook.lerp(aim,k/20.).add(0,3*Math.sin(Math.PI*k/20),0);
-                w.sendParticles(ParticleTypes.END_ROD,point.x,point.y,point.z,2,.08,.08,.08,.025);
-            }
+            trail(w,hook,aim);
             w.sendParticles(ParticleTypes.PORTAL,aim.x,aim.y,aim.z,48,1,1,1,.5);
             return true;
         }

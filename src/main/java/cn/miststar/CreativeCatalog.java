@@ -149,7 +149,7 @@ final class CreativeCatalog {
 
     private static final List<String> TOOLS_ORDER = List.of(
             "debug_pda", "myriad_of_beyond", "pda",
-            "furball_wallet",
+            "furball_wallet", StarBook.ID,
             "stasis_jar", "iron_stasis_jar", "quartz_stasis_jar", "gold_stasis_jar", "emerald_stasis_jar", "diamond_stasis_jar", "netherite_stasis_jar",
             "spent_stasis_jar", "spent_iron_stasis_jar", "spent_quartz_stasis_jar", "spent_gold_stasis_jar", "spent_emerald_stasis_jar", "spent_diamond_stasis_jar",
             "xihai_gill_rebreather", "qiyue_lunar_mirror", "xinyu_magnet_glider", "hengguang_silk_tether", "furball_whistle_bell",
