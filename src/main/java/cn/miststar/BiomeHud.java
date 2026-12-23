@@ -96,7 +96,7 @@ public final class BiomeHud {
         }
         var font=mc.font;
         var coordinates="X "+pos.getX()+"   Y "+pos.getY()+"   Z "+pos.getZ();
-        var water=Component.translatable("debug.miststar.depth",depth);
+        var water=Component.translatable("admin.miststar.depth",depth);
         var title=Component.translatable("pda.miststar.biome");
         var weather=Component.translatable(mc.level.dimension()==Cocoon.KEY
                 ?"hud.miststar.cocoon_weather":"weather.miststar."+weather(mc.level,pos));

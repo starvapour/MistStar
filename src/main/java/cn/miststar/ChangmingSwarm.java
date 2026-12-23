@@ -75,7 +75,7 @@ final class ChangmingSwarm {
         bird.yBodyRot=bird.yHeadRot=bird.getYRot();
         if(attack && !hit && bird.getBoundingBox().inflate(.24).intersects(player.getBoundingBox()) && bird.hasLineOfSight(player)){
             hit=true;
-            if(player.hurt(bird.damageSources().mobAttack(host),5+phase*2) && !player.isAlive() && !BossDebug.active(host)) Wildlife.award(player,"changming_fallen");
+            if(player.hurt(bird.damageSources().mobAttack(host),5+phase*2) && !player.isAlive() && !BossAdmin.active(host)) Wildlife.award(player,"changming_fallen");
         }
     }
 }

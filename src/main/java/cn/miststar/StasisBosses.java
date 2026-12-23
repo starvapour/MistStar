@@ -8,7 +8,7 @@ final class StasisBosses {
     private StasisBosses() {}
 
     static boolean allowed(LivingEntity mob) {
-        return !BossDebug.active(mob) && !(mob instanceof ColdflameMistbird bird && bird.swarm!=null);
+        return !BossAdmin.active(mob) && !(mob instanceof ColdflameMistbird bird && bird.swarm!=null);
     }
 
     // 只改罐内副本，捕获失败不得影响仍在继续的战斗

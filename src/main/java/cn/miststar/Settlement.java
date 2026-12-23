@@ -105,11 +105,11 @@ public enum Settlement {
         return construct(level,feet,random,false);
     }
 
-    boolean debug(ServerLevel level,BlockPos feet) {
+    boolean admin(ServerLevel level,BlockPos feet) {
         return construct(level,feet,level.random,true);
     }
 
-    private boolean construct(WorldGenLevel level,BlockPos feet,RandomSource random,boolean debug) {
+    private boolean construct(WorldGenLevel level,BlockPos feet,RandomSource random,boolean admin) {
         if (feet.getY()+height>=level.getMaxBuildHeight() || feet.getY()-2<level.getMinBuildHeight()) return false;
         var floor = BlockPos.betweenClosed(feet.offset(-width/2,-1,-depth/2),feet.offset((width-1)/2,-1,(depth-1)/2));
         var roots = new ArrayList<BlockPos>();
@@ -125,7 +125,7 @@ public enum Settlement {
             }
             for (var q = base.above(); q.getY()<p.getY()+height; q=q.above()) {
                 var key = level.getBiome(q).unwrapKey().orElseThrow().location();
-                if ((!debug || key.getNamespace().equals("miststar")) && !allowed(key.getPath())) return false;
+                if ((!admin || key.getNamespace().equals("miststar")) && !allowed(key.getPath())) return false;
                 if (level.getBlockState(q).hasBlockEntity()) return false;
             }
             roots.add(base);
@@ -140,7 +140,7 @@ public enum Settlement {
             for (int y=0;y<height;y++) level.setBlock(q.above(y),fill,2);
         }
         BlockPos station = SettlementBuildings.build(level,feet,this,random);
-        if(!debug) CityDiscoveries.mark(level,feet,null,this);
+        if(!admin) CityDiscoveries.mark(level,feet,null,this);
         int chance = switch (this) {
             case CLINIC -> 25;
             case DYE -> 35;
@@ -150,7 +150,7 @@ public enum Settlement {
         return spawn(level,feet,primary,partner!=null && random.nextInt(100)<chance ? partner : null,this,station);
     }
 
-    static boolean debugNpc(ServerLevel level,BlockPos feet,NpcRole role,boolean paired) {
+    static boolean adminNpc(ServerLevel level,BlockPos feet,NpcRole role,boolean paired) {
         if (role.young()) return spawn(level,feet,role.guardian(),role,null,null);
         if (paired) {
             for (var site : values()) {

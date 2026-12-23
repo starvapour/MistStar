@@ -82,7 +82,7 @@ final class LibrarySpirit extends WaterAnimal {
         entityData.set(POSE_ID,GRIP);
         return true;
     }
-    boolean placeForDebug(BlockPos base) {
+    boolean placeForAdmin(BlockPos base) {
         moveTo(Vec3.atBottomCenterOf(base));
         if (level().isWaterAt(base)) return level().noCollision(this);
         if (!latch(base.above())) return false;

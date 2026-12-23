@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — 排除 Anthropic">
+  <a href="#交流与反馈"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1059332487-12B7F5?style=flat-square" alt="岚星模组开发讨论 QQ 群 1059332487"></a>
 </p>
 
 </div>
@@ -81,7 +82,12 @@
 - **记录发现**：打开终端的扫描模式，用滚轮变焦，对准生物、植物或天体长按左键。获得生物的代表性掉落物也能解锁对应词条。
 - **找回终端**：将一块泥土放进合成栏即可补制。
 
-岚星包含独立的生态、局部天气、材料与工艺、聚落、角色和首领。生存路线仍在持续扩充中。反馈问题时请说明模组版本、世界类型、复现步骤和是否安装其他模组，分享日志前请移除账号及本地路径等个人信息。
+岚星包含独立的生态、局部天气、材料与工艺、聚落、角色和首领。生存路线仍在持续扩充中。
+
+## 交流与反馈
+
+- **岚星模组开发讨论群** — 在 QQ 搜索群号 `1059332487`，欢迎来聊玩法、提建议、了解开发进展。
+- **GitHub Issues** — 反馈问题时，请附上 Minecraft 和岚星的版本号、世界类型、模组列表及复现步骤。分享日志前请移除账号及本地路径等个人信息。
 
 ## 从源码构建
 

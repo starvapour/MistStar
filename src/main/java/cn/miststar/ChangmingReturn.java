@@ -74,7 +74,7 @@ final class ChangmingReturn extends SavedData {
 
     private static boolean fill(ServerLevel w,Slot slot) {
         var home=slot.home;
-        if (BossDebug.changming(w,home)!=null) return false;
+        if (BossAdmin.changming(w,home)!=null) return false;
         if (!w.getWorldBorder().isWithinBounds(home) || !w.hasChunkAt(home) || !w.isPositionEntityTicking(home)
                 || !w.hasChunksAt(home.offset(-1,0,-1),home.offset(1,2,1))) return false;
         if (w.getEntity(slot.body) instanceof Changming old && old.isAlive() && home.equals(old.hall())) return true;

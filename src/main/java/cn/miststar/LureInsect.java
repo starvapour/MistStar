@@ -59,7 +59,7 @@ final class LureInsect extends PathfinderMob {
         }
         return site(w,p,Vec3.atBottomCenterOf(p));
     }
-    static Vec3 debugSite(ServerLevel w,BlockPos p){
+    static Vec3 adminSite(ServerLevel w,BlockPos p){
         var base=Vec3.atBottomCenterOf(p);
         if(site(w,p,base))return base;
         for(int dx:new int[]{-1,1})for(int dz:new int[]{-1,1}){

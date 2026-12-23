@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/Dependencies-None-10B981?style=flat-square" alt="No Dependencies">
   <img src="https://img.shields.io/badge/License-PolyForm%20NC%20%2B%20CC%20BY--NC%204.0-8B5CF6?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/No%20Claude-Anthropic%20Excluded-DC2626?style=flat-square" alt="No Claude — Anthropic Excluded">
+  <a href="#community--feedback"><img src="https://img.shields.io/badge/QQ%20Group-1059332487-12B7F5?style=flat-square" alt="QQ Group 1059332487 (Chinese)"></a>
 </p>
 
 </div>
@@ -81,7 +82,12 @@ The built-in resource pack **Mist Star · Menu Music** is enabled by default on 
 - **Scan & Record**: Open scanner mode, scroll to zoom, and hold left-click on creatures, plants, or celestial bodies. Obtaining a creature's signature drop also unlocks its codex entry.
 - **Lost Your PDA?**: Place a single block of Dirt in a crafting grid to craft a replacement.
 
-Mist Star's independent survival routes are under active expansion. When reporting issues, please include the mod version, world type, reproduction steps, and your mod list, and scrub personal paths or account details before sharing logs.
+Mist Star's independent survival routes are under active expansion.
+
+## Community & Feedback
+
+- **QQ group (Chinese)** — Search for `1059332487` in QQ to join the Mist Star development group. Share gameplay ideas, discuss new features, and follow development updates.
+- **GitHub Issues** — To report a bug, include your Minecraft and Mist Star versions, world type, mod list, and steps to reproduce it. Remove account details and personal file paths before sharing logs.
 
 ## Building from Source
 

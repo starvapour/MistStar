@@ -147,7 +147,7 @@ public final class Miststar {
         });
     }
 
-    private final DeferredHolder<Item, Item> debugPda;
+    private final DeferredHolder<Item, Item> adminFeather;
 
     private static BlockBehaviour.Properties wood() {
         return BlockBehaviour.Properties.of().strength(2F).sound(SoundType.WOOD);
@@ -197,12 +197,12 @@ public final class Miststar {
         Xinglan.register();
         StasisJar.register();
         Cocoon.register(bus);
-        if (StartupSettings.debugEnabled(FMLPaths.CONFIGDIR.get())) {
-            debugPda = ITEMS.register("debug_pda", DebugPda::new);
-            NeoForge.EVENT_BUS.addListener(DebugPda::commands);
+        if (StartupSettings.adminFeatherEnabled(FMLPaths.CONFIGDIR.get())) {
+            adminFeather = ITEMS.register("admin_feather", AdminFeather::new);
+            NeoForge.EVENT_BUS.addListener(AdminFeather::commands);
             StarReset.register();
         } else {
-            debugPda = null;
+            adminFeather = null;
         }
         PlanetLoot.register(bus);
         Wildlife.register(bus);

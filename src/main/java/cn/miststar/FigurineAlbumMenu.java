@@ -74,7 +74,7 @@ final class FigurineAlbumMenu extends AbstractContainerMenu {
     private int revision;
     private boolean closed;
 
-    static void debug(ServerPlayer player,int count) {
+    static void admin(ServerPlayer player,int count) {
         var album=storage(player);
         if (count==0) {
             for (String key:Figurines.KEYS) album.remove(key);

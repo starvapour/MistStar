@@ -80,7 +80,7 @@ final class Figurines {
         @Override protected InteractionResult useWithoutItem(BlockState state,Level w,BlockPos pos,Player player,BlockHitResult hit) {
             var held=player.getMainHandItem();
             if (player.isSecondaryUseActive() || held.getItem() instanceof BlockItem
-                    || held.is(Miststar.PDA.get()) || held.getItem() instanceof DebugPda) return InteractionResult.PASS;
+                    || held.is(Miststar.PDA.get()) || held.getItem() instanceof AdminFeather) return InteractionResult.PASS;
             if (!player.mayBuild() || player.isSpectator()) return InteractionResult.PASS;
             if (w.isClientSide) return InteractionResult.SUCCESS;
             return FigurineLightMenu.open(player,pos)?InteractionResult.CONSUME:InteractionResult.PASS;

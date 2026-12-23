@@ -73,7 +73,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         setYBodyRot(front.toYRot());
         setYHeadRot(front.toYRot());
     }
-    @Override public boolean shouldBeSaved() {return !BossDebug.copy(this) && super.shouldBeSaved();}
+    @Override public boolean shouldBeSaved() {return !BossAdmin.copy(this) && super.shouldBeSaved();}
     void resetTrial() {
         endBattle(false);
         ChangmingTrade.close(this);
@@ -222,7 +222,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     }
 
     @Override public boolean hurt(DamageSource source,float amount) {
-        if (!BossDebug.allowed(this,source)) return false;
+        if (!BossAdmin.allowed(this,source)) return false;
         float before=getHealth();
         if (!super.hurt(source,amount)) return false;
         if (before<=getHealth() || !isAlive()) return true;
@@ -231,7 +231,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         notice=100;
         if (source.getEntity() instanceof ServerPlayer player && player.isAlive() && player.level()==level() && !player.isCreative()
                 && !player.isSpectator() && !source.is(DamageTypes.THORNS)) {
-            if (!BossDebug.active(this)) StarMail.changmingMemory(player).putBoolean("Bruised",true);
+            if (!BossAdmin.active(this)) StarMail.changmingMemory(player).putBoolean("Bruised",true);
             trails.remove(player.getUUID());
             if (formal()) {
                 if (battle==null) {
@@ -297,7 +297,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     @Override protected void dropCustomDeathLoot(ServerLevel level,DamageSource source,boolean playerKill) {
         super.dropCustomDeathLoot(level,source,playerKill);
         spawnAtLocation(new ItemStack(Figurines.changming()));
-        if (formal() && !BossDebug.active(this)) BossRewards.CHANGMING.loot(source,playerKill,getRandom(),this::spawnAtLocation);
+        if (formal() && !BossAdmin.active(this)) BossRewards.CHANGMING.loot(source,playerKill,getRandom(),this::spawnAtLocation);
     }
 
     @Override public void die(DamageSource source) {
@@ -361,7 +361,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     @Override protected InteractionResult mobInteract(Player guest,InteractionHand hand) {
         boolean figure=guest.isHolding(Figurines.changming());
         if (hand!=InteractionHand.MAIN_HAND && !figure || guest.isSpectator() || !isAlive()) return InteractionResult.PASS;
-        if (inCombat() || BossDebug.active(this)) return InteractionResult.FAIL;
+        if (inCombat() || BossAdmin.active(this)) return InteractionResult.FAIL;
         if (!(guest instanceof ServerPlayer player)) return InteractionResult.SUCCESS;
         if (!player.canInteractWithEntity(this,0) || !player.hasLineOfSight(this)) return InteractionResult.FAIL;
         var memory=StarMail.changmingMemory(player);

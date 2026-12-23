@@ -64,7 +64,7 @@ final class XinglanBattle {
 
     static void advanceSky(Xinglan body) {
         var w=(ServerLevel)body.level();
-        if (w.dimension()==Cocoon.KEY && !BossDebug.active(body) && body.formal())
+        if (w.dimension()==Cocoon.KEY && !BossAdmin.active(body) && body.formal())
             CocoonTide.surge(w);
     }
 
@@ -73,7 +73,7 @@ final class XinglanBattle {
         if (mark==null) return false;
         bar.removePlayer(p);
         if (mark.locked!=null && !p.isRemoved()) p.displayClientMessage(Component.empty(),true);
-        if (!BossDebug.active(body) && cause!=null && (cause.getEntity()==body || cause.is(Cocoon.DISSOCIATION) && body.tickCount-mark.pushed<=40)) {
+        if (!BossAdmin.active(body) && cause!=null && (cause.getEntity()==body || cause.is(Cocoon.DISSOCIATION) && body.tickCount-mark.pushed<=40)) {
             Wildlife.award(p,"xinglan_fallen");
             StarMail.xinglanBattle(p,false);
         }

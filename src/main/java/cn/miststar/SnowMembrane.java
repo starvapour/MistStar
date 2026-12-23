@@ -91,7 +91,7 @@ final class SnowMembrane extends Block {
         }
         return true;
     }
-    static boolean debug(net.minecraft.server.level.ServerPlayer player,BlockPos floor) {
+    static boolean admin(net.minecraft.server.level.ServerPlayer player,BlockPos floor) {
         var w=player.serverLevel();
         if (!player.mayBuild() || player.isSpectator() || !w.hasChunkAt(floor)
                 || !w.getBlockState(floor).isFaceSturdy(w,floor,Direction.UP)) return false;

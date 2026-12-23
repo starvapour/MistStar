@@ -75,7 +75,7 @@ abstract class NamedTrade {
     }
 
     private static <T extends PathfinderMob & Seller> boolean available(T avatar, ServerPlayer p) {
-        return avatar.formal() && avatar.isAlive() && !avatar.inCombat() && !BossDebug.active(avatar)
+        return avatar.formal() && avatar.isAlive() && !avatar.inCombat() && !BossAdmin.active(avatar)
                 && p.isAlive() && !p.isSpectator() && p.level() == avatar.level() && avatar.distanceToSqr(p) <= 64;
     }
 

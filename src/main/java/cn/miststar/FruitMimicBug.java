@@ -53,15 +53,15 @@ final class FruitMimicBug extends PathfinderMob {
         }
         return result;
     }
-    static int debugMimic(ServerPlayer p,BlockPos b,boolean larva){
+    static int adminMimic(ServerPlayer p,BlockPos b,boolean larva){
         var w=p.serverLevel();
         if(!w.hasChunkAt(b) || w.isOutsideBuildHeight(b) || !w.getWorldBorder().isWithinBounds(b)
-                || !w.mayInteract(p,b) || !w.getFluidState(b).isEmpty())return DebugPda.fail(p,ID+"_fail");
+                || !w.mayInteract(p,b) || !w.getFluidState(b).isEmpty())return AdminFeather.fail(p,ID+"_fail");
         var bug=Wildlife.FRUIT_BUG.get().create(w);
         if(bug==null)return 0;
         if(larva)bug.larva(true);else bug.melon();
         bug.moveTo(b,p.getYRot(),0);
-        if(!w.noCollision(bug) || !w.addFreshEntity(bug))return DebugPda.fail(p,ID+"_fail");
+        if(!w.noCollision(bug) || !w.addFreshEntity(bug))return AdminFeather.fail(p,ID+"_fail");
         p.displayClientMessage(net.minecraft.network.chat.Component.translatable("specimen.miststar.fruit_mimic_bug."+(larva?3:4)),true);
         return 1;
     }

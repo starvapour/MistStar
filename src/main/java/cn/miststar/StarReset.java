@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
-/** Only installed with the debug feather. No region files are touched by a running level. */
+/** Only installed with the admin feather. No region files are touched by a running level. */
 final class StarReset {
     private static final String MARKER="miststar-reset.pending";
     private static final Map<ServerPlayer,Integer> prompts=new WeakHashMap<>();
@@ -48,7 +48,7 @@ final class StarReset {
         var server=p.server;
         var star=server.getLevel(Transit.STAR);
         Integer deadline=prompts.remove(p);
-        if (!p.isCreative() || !p.isHolding(s->s.getItem() instanceof DebugPda)
+        if (!p.isCreative() || !p.isHolding(s->s.getItem() instanceof AdminFeather)
                 || !(server.isSingleplayerOwner(p.getGameProfile()) || p.hasPermissions(4))) return message(p,"denied");
         if (star==null || Transit.home(server.overworld()) || p.level()==star) return message(p,"outside");
         if (!star.players().isEmpty()) return message(p,"occupied");

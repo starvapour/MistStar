@@ -1246,630 +1246,630 @@ final class Wildlife {
     }
 
     static boolean summon(ServerPlayer player, BlockPos base, String action) {
-        return summonDebug(player,base,action,false)==1;
+        return summonAdmin(player,base,action,false)==1;
     }
 
-    static int summonDebug(ServerPlayer player, BlockPos base, String action,boolean young) {
+    static int summonAdmin(ServerPlayer player, BlockPos base, String action,boolean young) {
         var type=SPECIES.get(action);
         var world=player.serverLevel();
         boolean water=world.isWaterAt(base);
         boolean amphibious=type==OrondeVillager.TYPE || type==BURROWER || type==SPIRE || type==WHEEL || type==SAND_SPONGE || type==TIDAL || type==TRIDENT_CRAB || type==RiffleGrappler.TYPE || type==HongTurtle.TYPE;
         if (type==LibrarySpirit.TYPE) {
             if (!world.hasChunkAt(base) || !world.mayInteract(player,base))
-                return DebugPda.fail(player,"protected_fail",base.toShortString());
+                return AdminFeather.fail(player,"protected_fail",base.toShortString());
             if (!LibrarySpirit.habitat(LibrarySpirit.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             if (!water && !world.mayInteract(player,base.above()))
-                return DebugPda.fail(player,"protected_fail",base.above().toShortString());
+                return AdminFeather.fail(player,"protected_fail",base.above().toShortString());
             var light=LibrarySpirit.TYPE.get().create(world);
-            if (light==null || !light.placeForDebug(base) || !world.addFreshEntity(light))
-                return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (light==null || !light.placeForAdmin(base) || !world.addFreshEntity(light))
+                return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==NightmareDrake.TYPE) {
             if (!world.hasChunkAt(base) || !world.mayInteract(player,base))
-                return DebugPda.fail(player,"protected_fail",base.toShortString());
+                return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var drake=NightmareDrake.TYPE.get().create(world);
             var center=net.minecraft.world.phys.Vec3.atBottomCenterOf(base).add(0,NightmareDrake.BASE,0);
-            if (drake==null || !NightmareDrake.room(world,center,drake)) return DebugPda.fail(player,action+"_fail");
+            if (drake==null || !NightmareDrake.room(world,center,drake)) return AdminFeather.fail(player,action+"_fail");
             drake.moveTo(center,180,0);
             drake.align();
-            if (!world.addFreshEntity(drake)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(drake)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==MillenniumBi.TYPE) {
             if (!world.hasChunkAt(base) || !world.mayInteract(player,base))
-                return DebugPda.fail(player,"protected_fail",base.toShortString());
+                return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var bi=MillenniumBi.TYPE.get().create(world);
             var center=net.minecraft.world.phys.Vec3.atBottomCenterOf(base).add(0,MillenniumBi.BASE,0);
-            if (bi==null || !MillenniumBi.room(world,center,bi)) return DebugPda.fail(player,action+"_fail");
+            if (bi==null || !MillenniumBi.room(world,center,bi)) return AdminFeather.fail(player,action+"_fail");
             bi.moveTo(center,180,0);
             bi.align();
-            if (!world.addFreshEntity(bi)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(bi)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==CanopyFanbackGiant.TYPE) {
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var giant=CanopyFanbackGiant.TYPE.get().create(world);
             if (giant==null || !CanopyFanbackGiant.room(world,net.minecraft.world.phys.Vec3.atBottomCenterOf(base),giant))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             giant.moveTo(base,180,0);
             giant.align();
-            if (!world.addFreshEntity(giant)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(giant)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==Whisperer.TYPE && !Whisperer.habitat(Whisperer.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==StarGatherer.TYPE && !StarGatherer.habitat(StarGatherer.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Inkshade.TYPE && !Inkshade.habitat(Inkshade.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==OrondeVillager.TYPE && !OrondeVillager.habitat(OrondeVillager.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==CranialDome.TYPE && !CranialDome.habitat(CranialDome.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Lingting.TYPE && !Lingting.habitat(Lingting.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==TianyuanRecord.TYPE && !TianyuanRecord.habitat(TianyuanRecord.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==SeaChaffBug.TYPE && !SeaChaffBug.habitat(SeaChaffBug.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==SkyLightFilter.TYPE && !SkyLightFilter.habitat(SkyLightFilter.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==PhantomPlumeQiyi.TYPE && !PhantomPlumeQiyi.habitat(PhantomPlumeQiyi.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==AscendingCloud.TYPE && !AscendingCloud.habitat(AscendingCloud.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==SilverCrystalVortex.TYPE && !SilverCrystalVortex.habitat(SilverCrystalVortex.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==SkybridgeFlyer.CLOUD && !SkybridgeFlyer.habitat(SkybridgeFlyer.CLOUD.get(),world,MobSpawnType.COMMAND,base,world.random)
                 || type==SkybridgeFlyer.STAR && !SkybridgeFlyer.habitat(SkybridgeFlyer.STAR.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==CryogenicBeast.TYPE && !CryogenicBeast.habitat(CryogenicBeast.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)
                 || type==FlagSymbiont.TYPE && !FlagSymbiont.habitat(FlagSymbiont.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==EchoMote.TYPE && !EchoMote.habitat(EchoMote.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==FractalDust.TYPE && !FractalDust.habitat(FractalDust.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==MistFen.TYPE && !MistFen.habitat(MistFen.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==GlimmerSheet.TYPE && !GlimmerSheet.habitat(GlimmerSheet.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Abyssfolk.TYPE && !Abyssfolk.habitat(Abyssfolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Ringeye.TYPE && !Ringeye.habitat(Ringeye.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Moonclack.TYPE && !Moonclack.habitat(Moonclack.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==MeltLink.TYPE && !MeltLink.habitat(MeltLink.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==CrystalSoul.TYPE && !CrystalSoul.habitat(CrystalSoul.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==StringFlash.TYPE && !StringFlash.habitat(StringFlash.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Eraser.TYPE && !Eraser.habitat(Eraser.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==LightExcavator.TYPE && !LightExcavator.habitat(LightExcavator.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==ImitationVessel.TYPE && !ImitationVessel.habitat(ImitationVessel.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Sightwright.TYPE && !Sightwright.habitat(Sightwright.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Trifocal.TYPE && !Trifocal.habitat(Trifocal.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Ironspine.TYPE && !Ironspine.habitat(Ironspine.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==IrisRecord.TYPE && !IrisRecord.habitat(IrisRecord.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==RingworldOrb.TYPE && !RingworldOrb.habitat(RingworldOrb.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==DriftLens.TYPE && !DriftLens.habitat(DriftLens.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==WakeRecord.TYPE && !WakeRecord.habitat(WakeRecord.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==SHATTER && young) return OceanSquid.invite(player,base);
         if (type==BlackMountainFolk.TYPE && !BlackMountainFolk.habitat(BlackMountainFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Youhai.TYPE && !Youhai.habitat(Youhai.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Eversleeper.TYPE) {
             if (!Eversleeper.habitat(Eversleeper.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             for (var cell:BlockPos.betweenClosed(base.offset(-5,0,-5),base.offset(5,9,5)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
         }
         if (type==ColdflameMistbird.TYPE && !ColdflameMistbird.habitat(ColdflameMistbird.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==PrimordialOrigin.TYPE && !PrimordialOrigin.habitat(PrimordialOrigin.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==DarkLantern.TYPE && !DarkLantern.habitat(DarkLantern.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
-        if (type==AlgaRaft.TYPE && !AlgaRaft.clear(world,base)) return DebugPda.fail(player,"raft_surface");
+            return AdminFeather.fail(player,action+"_fail");
+        if (type==AlgaRaft.TYPE && !AlgaRaft.clear(world,base)) return AdminFeather.fail(player,"raft_surface");
         if (type==STORM_BELL) {
             base=StormBell.surface(world,base);
-            if (base==null) return DebugPda.fail(player,"bell_space");
+            if (base==null) return AdminFeather.fail(player,"bell_space");
         }
-        if (type==GreenBeacon.TYPE && !GreenBeacon.clear(world,base)) return DebugPda.fail(player,"beacon_surface");
-        if (type==Noctiluca.TYPE && !Noctiluca.clear(world,base)) return DebugPda.fail(player,"noctiluca_water");
+        if (type==GreenBeacon.TYPE && !GreenBeacon.clear(world,base)) return AdminFeather.fail(player,"beacon_surface");
+        if (type==Noctiluca.TYPE && !Noctiluca.clear(world,base)) return AdminFeather.fail(player,"noctiluca_water");
         if (type==SEA_DISC && water) {
             for (int x=-7;x<=7;x++) for(int z=-7;z<=7;z++) {
                 var at=base.offset(x,0,z);
-                if (!world.hasChunkAt(at) || !world.isWaterAt(at)) return DebugPda.fail(player,"disc_space");
+                if (!world.hasChunkAt(at) || !world.isWaterAt(at)) return AdminFeather.fail(player,"disc_space");
             }
         }
         if (type==CliffBubble.TYPE && (CliffBubble.support(world,base)==null
                 || !world.getEntitiesOfClass(CliffBubble.class,new net.minecraft.world.phys.AABB(base),Entity::isAlive).isEmpty()))
-            return DebugPda.fail(player,"bubble_wall");
+            return AdminFeather.fail(player,"bubble_wall");
         if (type==MISTJAW) {
-            if (!MistjawDrake.habitat(MISTJAW.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!MistjawDrake.habitat(MISTJAW.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             var drake=MISTJAW.get().create(world);
-            if (drake==null) return DebugPda.fail(player,action+"_fail");
+            if (drake==null) return AdminFeather.fail(player,action+"_fail");
             drake.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
             for (var q:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
             if (!drake.checkSpawnObstruction(world) || !world.addFreshEntity(drake))
-                return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==SilkSpider.TYPE && !SilkSpider.habitat(SilkSpider.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
         if (type==Darkeye.TYPE && !Darkeye.habitat(Darkeye.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
-        if (type==IrrigatorDrake.TYPE && !world.isEmptyBlock(base)) return DebugPda.fail(player,action+"_fail");
+            return AdminFeather.fail(player,action+"_fail");
+        if (type==IrrigatorDrake.TYPE && !world.isEmptyBlock(base)) return AdminFeather.fail(player,action+"_fail");
         if (type==WheelfaceBeast.TYPE) {
             if (!WheelfaceBeast.habitat(WheelfaceBeast.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=WheelfaceBeast.TYPE.get().create(world);
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=WheelfaceBeast.space(beast.position(),beast.yBodyRot,false);
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==PulseBeast.TYPE) {
             if (!PulseBeast.habitat(PulseBeast.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=PulseBeast.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=beast.room(beast.position(),beast.yBodyRot);
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==FlutebeakCrane.TYPE) {
             if (!FlutebeakCrane.habitat(FlutebeakCrane.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=FlutebeakCrane.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=FlutebeakCrane.air(beast.position(),beast.getScale());
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==PorcelainFurBeast.TYPE) {
             if (!PorcelainFurBeast.habitat(PorcelainFurBeast.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=PorcelainFurBeast.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=PorcelainFurBeast.room(beast.position(),beast.yBodyRot,beast.getScale());
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==WoodlandPlatedBeast.TYPE) {
             if (!WoodlandPlatedBeast.habitat(WoodlandPlatedBeast.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=WoodlandPlatedBeast.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=WoodlandPlatedBeast.room(beast.position(),beast.getScale());
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==AstralEyestalk.TYPE) {
             if (!AstralEyestalk.habitat(AstralEyestalk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=AstralEyestalk.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=AstralEyestalk.room(beast.position(),beast.yBodyRot,beast.getScale());
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==FootmawDrake.TYPE) {
             if (!FootmawDrake.habitat(FootmawDrake.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-                return DebugPda.fail(player,action+"_fail");
+                return AdminFeather.fail(player,action+"_fail");
             var beast=FootmawDrake.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
-            var spot=FootmawDrake.debugSite(world,base);
-            if (spot==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
+            var spot=FootmawDrake.adminSite(world,base);
+            if (spot==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(spot);
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var air=FootmawDrake.room(beast.position(),beast.yBodyRot,beast.getScale(),false);
             for (var q:BlockPos.betweenClosed(BlockPos.containing(air.minX,air.minY,air.minZ),BlockPos.containing(air.maxX,air.maxY,air.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==CENTIPEDE) {
-            if (!GiantCentipede.habitat(CENTIPEDE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!GiantCentipede.habitat(CENTIPEDE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var beast=CENTIPEDE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var heading=net.minecraft.core.Direction.fromYRot(beast.yBodyRot);
             for (int i=-2;i<=2;i++) {
                 var q=base.relative(heading,i);
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
             }
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==AZURE_RUNNER) {
-            if (!AzureRunner.habitat(AZURE_RUNNER.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!AzureRunner.habitat(AZURE_RUNNER.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var beast=AZURE_RUNNER.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             if (young || player.isShiftKeyDown()) beast.juvenile(24000);
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==HaloDrift.TYPE) {
-            if (!HaloDrift.habitat(HaloDrift.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!HaloDrift.habitat(HaloDrift.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var halo=HaloDrift.TYPE.get().create(world);
-            if (halo==null) return DebugPda.fail(player,action+"_fail");
+            if (halo==null) return AdminFeather.fail(player,action+"_fail");
             halo.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!halo.checkSpawnObstruction(world) || !world.addFreshEntity(halo)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!halo.checkSpawnObstruction(world) || !world.addFreshEntity(halo)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==IceLittoralGel.TYPE) {
-            if (!IceLittoralGel.habitat(IceLittoralGel.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!IceLittoralGel.habitat(IceLittoralGel.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var q:BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,0,1)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
             var gel=IceLittoralGel.TYPE.get().create(world);
             gel.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.noCollision(gel,gel.getBoundingBox()) || !world.addFreshEntity(gel)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.noCollision(gel,gel.getBoundingBox()) || !world.addFreshEntity(gel)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==HoverSeed.TYPE) {
-            if (!HoverSeed.habitat(HoverSeed.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!HoverSeed.habitat(HoverSeed.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var sprout=HoverSeed.TYPE.get().create(world);
             sprout.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(sprout)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(sprout)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==StasisDecomposer.TYPE) {
-            if (!StasisDecomposer.habitat(StasisDecomposer.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
-            if (!world.mayInteract(player,base.above())) return DebugPda.fail(player,"protected_fail",base.above().toShortString());
+            if (!StasisDecomposer.habitat(StasisDecomposer.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
+            if (!world.mayInteract(player,base.above())) return AdminFeather.fail(player,"protected_fail",base.above().toShortString());
             var colony=StasisDecomposer.TYPE.get().create(world);
-            if (colony==null) return DebugPda.fail(player,action+"_fail");
+            if (colony==null) return AdminFeather.fail(player,action+"_fail");
             colony.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(colony)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(colony)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==QuasarGel.TYPE) {
-            if (!QuasarGel.habitat(QuasarGel.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!QuasarGel.habitat(QuasarGel.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=QuasarGel.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==Vinefolk.TYPE) {
-            if (!Vinefolk.habitat(Vinefolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!Vinefolk.habitat(Vinefolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=Vinefolk.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==Yixing.TYPE) {
-            if (!Yixing.habitat(Yixing.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!Yixing.habitat(Yixing.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=Yixing.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==RefugeLink.TYPE) {
-            if (!RefugeLink.habitat(RefugeLink.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!RefugeLink.habitat(RefugeLink.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=RefugeLink.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==CloudFolk.TYPE) {
-            if (!CloudFolk.habitat(CloudFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!CloudFolk.habitat(CloudFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,0,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=CloudFolk.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==HorizonFolk.TYPE) {
-            if (!HorizonFolk.habitat(HorizonFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!HorizonFolk.habitat(HorizonFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var visitor=HorizonFolk.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==Endseer.TYPE) {
-            if (!Endseer.habitat(Endseer.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!Endseer.habitat(Endseer.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var visitor=Endseer.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==OceanStarFolk.TYPE) {
-            if (!OceanStarFolk.habitat(OceanStarFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!OceanStarFolk.habitat(OceanStarFolk.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=OceanStarFolk.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==StarEnvoy.TYPE) {
-            if (!StarEnvoy.habitat(StarEnvoy.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!StarEnvoy.habitat(StarEnvoy.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,-1,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=StarEnvoy.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==StarElf.TYPE) {
-            if (!StarElf.habitat(StarElf.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!StarElf.habitat(StarElf.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for (var cell:net.minecraft.core.BlockPos.betweenClosed(base.below(),base.above()))
-                if (!world.mayInteract(player,cell)) return DebugPda.fail(player,"protected_fail",cell.toShortString());
+                if (!world.mayInteract(player,cell)) return AdminFeather.fail(player,"protected_fail",cell.toShortString());
             var visitor=StarElf.TYPE.get().create(world);
-            if (visitor==null) return DebugPda.fail(player,action+"_fail");
+            if (visitor==null) return AdminFeather.fail(player,action+"_fail");
             visitor.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.addFreshEntity(visitor)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.addFreshEntity(visitor)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==MercuryWing.TYPE) {
-            if (!MercuryWing.habitat(MercuryWing.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!MercuryWing.habitat(MercuryWing.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var wing=MercuryWing.TYPE.get().create(world);
-            if (wing==null) return DebugPda.fail(player,action+"_fail");
+            if (wing==null) return AdminFeather.fail(player,action+"_fail");
             wing.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.noCollision(wing,wing.getBoundingBox()) || !world.addFreshEntity(wing)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.noCollision(wing,wing.getBoundingBox()) || !world.addFreshEntity(wing)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==OriginSpore.TYPE) {
-            if (!OriginSpore.habitat(OriginSpore.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!OriginSpore.habitat(OriginSpore.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var cloud=OriginSpore.TYPE.get().create(world);
-            if (cloud==null) return DebugPda.fail(player,action+"_fail");
+            if (cloud==null) return AdminFeather.fail(player,action+"_fail");
             cloud.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!world.noCollision(cloud,cloud.getBoundingBox()) || !world.addFreshEntity(cloud)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!world.noCollision(cloud,cloud.getBoundingBox()) || !world.addFreshEntity(cloud)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==ShimmerMoteColony.TYPE && !ShimmerMoteColony.habitat(ShimmerMoteColony.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random))
-            return DebugPda.fail(player,action+"_fail");
-        if (type==SeaGlowSwarm.TYPE && !SeaGlowSwarm.clear(world,base)) return DebugPda.fail(player,"sea_swarm_clear");
+            return AdminFeather.fail(player,action+"_fail");
+        if (type==SeaGlowSwarm.TYPE && !SeaGlowSwarm.clear(world,base)) return AdminFeather.fail(player,"sea_swarm_clear");
         if (type==BURROW_TRAP) {
-            if (!BurrowTrap.habitat(BURROW_TRAP.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!BurrowTrap.habitat(BURROW_TRAP.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var beast=BURROW_TRAP.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==IRONWING) {
-            if (!Ironwing.habitat(IRONWING.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!Ironwing.habitat(IRONWING.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             for(var q:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,1,1)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
             var beast=IRONWING.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==PAIRED_ARM) {
             var branch=PairedArm.branch(world,base,true);
-            if (branch==null) return DebugPda.fail(player,action+"_fail");
+            if (branch==null) return AdminFeather.fail(player,action+"_fail");
             if (!world.mayInteract(player,branch) || !world.mayInteract(player,branch.below()))
-                return DebugPda.fail(player,"protected_fail",branch.toShortString());
+                return AdminFeather.fail(player,"protected_fail",branch.toShortString());
             var beast=PAIRED_ARM.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.attach(branch);
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==LIVING_VINE) {
-            if (!LivingVine.habitat(LIVING_VINE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!LivingVine.habitat(LIVING_VINE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             boolean hanging=LivingVine.grip(world,base.above());
             for(var q:java.util.List.of(base,hanging?base.above():base.below()))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
             var beast=LIVING_VINE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             if (hanging) beast.hang(base.above());
             else beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==LURE_INSECT) {
-            var point=LureInsect.debugSite(world,base);
-            if (point==null) return DebugPda.fail(player,action+"_fail");
+            var point=LureInsect.adminSite(world,base);
+            if (point==null) return AdminFeather.fail(player,action+"_fail");
             var box=LURE_INSECT.get().getDimensions().makeBoundingBox(point);
             for(var q:net.minecraft.core.BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
             var beast=LURE_INSECT.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(point);
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==HAND_INSECT) {
-            if (!HandInsect.habitat(HAND_INSECT.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!HandInsect.habitat(HAND_INSECT.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var point=net.minecraft.world.phys.Vec3.atBottomCenterOf(base);
             var beast=HAND_INSECT.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(point);
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==WhiskerDrake.TYPE) {
-            if (!WhiskerDrake.habitat(WhiskerDrake.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
+            if (!WhiskerDrake.habitat(WhiskerDrake.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
             var beast=WhiskerDrake.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             var box=WhiskerDrake.space(beast.position(),beast.yBodyRot,beast.getScale());
             for (var q:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))
-                if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==SwellbackWhale.TYPE) {
-            if (!water) return DebugPda.fail(player,action+"_fail");
+            if (!water) return AdminFeather.fail(player,action+"_fail");
             for (int offset=0;offset<4 && !world.isWaterAt(base.above(3)) && world.isWaterAt(base.below());offset++) base=base.below();
             var beast=SwellbackWhale.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world)) return DebugPda.fail(player,action+"_fail");
+            if (!beast.checkSpawnObstruction(world)) return AdminFeather.fail(player,action+"_fail");
             for (var box:SwellbackWhale.space(beast.position(),beast.yBodyRot,beast.getScale(),false))
                 for (var q:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))
-                    if (!world.mayInteract(player,q)) return DebugPda.fail(player,"protected_fail",q.toShortString());
-            if (!world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+                    if (!world.mayInteract(player,q)) return AdminFeather.fail(player,"protected_fail",q.toShortString());
+            if (!world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==RosebandKit.TYPE) {
-            if (!RosebandKit.habitat(RosebandKit.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!RosebandKit.habitat(RosebandKit.TYPE.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var beast=RosebandKit.TYPE.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world) || !world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world) || !world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
-        if (type==GHOSTFIRE && !world.getBlockState(base.below()).isFaceSturdy(world,base.below(),net.minecraft.core.Direction.UP)) return DebugPda.fail(player,action+"_fail");
-        if (type==RAINBOW_DRAKE) return RainbowDrake.debug(player,base)?1:DebugPda.fail(player,action+"_fail");
+        if (type==GHOSTFIRE && !world.getBlockState(base.below()).isFaceSturdy(world,base.below(),net.minecraft.core.Direction.UP)) return AdminFeather.fail(player,action+"_fail");
+        if (type==RAINBOW_DRAKE) return RainbowDrake.admin(player,base)?1:AdminFeather.fail(player,action+"_fail");
         if (type==DRAPE && (DrapeWorm.support(world,base)==null
                 || !world.getEntitiesOfClass(DrapeWorm.class,new net.minecraft.world.phys.AABB(base)).isEmpty()))
-            return DebugPda.fail(player,"drape_wall");
+            return AdminFeather.fail(player,"drape_wall");
         if (type==SPEAR_BEAST) {
-            if (!SpearBeast.habitat(SPEAR_BEAST.get(),world,MobSpawnType.COMMAND,base,world.random)) return DebugPda.fail(player,action+"_fail");
-            if (!world.mayInteract(player,base)) return DebugPda.fail(player,"protected_fail",base.toShortString());
+            if (!SpearBeast.habitat(SPEAR_BEAST.get(),world,MobSpawnType.COMMAND,base,world.random)) return AdminFeather.fail(player,action+"_fail");
+            if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var beast=SPEAR_BEAST.get().create(world);
-            if (beast==null) return DebugPda.fail(player,action+"_fail");
+            if (beast==null) return AdminFeather.fail(player,action+"_fail");
             beast.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(base));
-            if (!beast.checkSpawnObstruction(world) || !world.addFreshEntity(beast)) return DebugPda.fail(player,action+"_fail");
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            if (!beast.checkSpawnObstruction(world) || !world.addFreshEntity(beast)) return AdminFeather.fail(player,action+"_fail");
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;
         }
         if (type==SPIRE && (!LivingSpire.support(world,base)
                 || !world.getEntitiesOfClass(LivingSpire.class,new net.minecraft.world.phys.AABB(base)).isEmpty()))
-            return DebugPda.fail(player,"spire_floor");
+            return AdminFeather.fail(player,"spire_floor");
         if (type==SILKFOOT && !Silkfoot.support(world,base))
-            return DebugPda.fail(player,"silk_anchor");
+            return AdminFeather.fail(player,"silk_anchor");
         if (type==POROUS && (young || player.isShiftKeyDown())) return LongTube.summon(player,base);
         if (type==WHEEL && (!Timewheel.support(world,base)
                 || !world.getEntitiesOfClass(Timewheel.class,new net.minecraft.world.phys.AABB(base)).isEmpty()))
-            return DebugPda.fail(player,"wheel_floor");
-        if (aquatic(action) && !water) return DebugPda.fail(player,"aim_water");
+            return AdminFeather.fail(player,"wheel_floor");
+        if (aquatic(action) && !water) return AdminFeather.fail(player,"aim_water");
         if (!aquatic(action) && !(amphibious && water) && !world.getFluidState(base).isEmpty())
-            return DebugPda.fail(player,"dry_fail",base.toShortString());
+            return AdminFeather.fail(player,"dry_fail",base.toShortString());
         if ((type==EchoBasinWhale.TYPE || type==AncientDrillCrab.TYPE || type==CascadeBarMouth.TYPE || type==PrismaticReefShark.TYPE || type==SiltMimic.TYPE || type==SeaWhorlSwarm.TYPE || type==CavitationEel.TYPE || type==Conetooth.TYPE || type==BLADEFIN || type==WHALE || type==COLONY || type==GEL) && world.isWaterAt(base.below(2))) base=base.below(2);
         if (type==CLOUD || type==STORM || type==HIVE) base=base.above(type==CLOUD?38:type==STORM?32:15);
         if (type==HIVE && !EclipseColony.loaded(world,base))
-            return DebugPda.fail(player,action+"_fail",base.toShortString(),EclipseColony.WIDTH,EclipseColony.WIDTH,EclipseColony.HEIGHT);
+            return AdminFeather.fail(player,action+"_fail",base.toShortString(),EclipseColony.WIDTH,EclipseColony.WIDTH,EclipseColony.HEIGHT);
         if (type==FRUIT_BUG && player.isShiftKeyDown()) {
             var bug=FRUIT_BUG.get().create(world);
             if (bug==null || !world.hasChunkAt(base) || world.isOutsideBuildHeight(base) || !world.mayInteract(player,base)) return 0;
             bug.hollow();
             bug.moveTo(base,player.getYRot(),0);
-            if (!world.noCollision(bug) || !world.addFreshEntity(bug)) return DebugPda.fail(player,action+"_fail",base.toShortString(),1,1,1);
+            if (!world.noCollision(bug) || !world.addFreshEntity(bug)) return AdminFeather.fail(player,action+"_fail",base.toShortString(),1,1,1);
             return 1;
         }
         boolean small=type==CavernMantisCrab.TYPE && young;
@@ -1877,7 +1877,7 @@ final class Wildlife {
         if(type==CavernMantisCrab.TYPE) {
             int top=small?1:domestic?6:9;
             for(int i=0;i<top && !world.isWaterAt(base.above(top)) && world.isWaterAt(base.below());i++) base=base.below();
-            if(!CavernMantisCrab.clearWater(world,base,small?1:domestic?4:6,top)) return DebugPda.fail(player,"cavern_mantis_crab_space");
+            if(!CavernMantisCrab.clearWater(world,base,small?1:domestic?4:6,top)) return AdminFeather.fail(player,"cavern_mantis_crab_space");
         }
         var box=type==CavernMantisCrab.TYPE?(small?CavernMantisCrab.SMALL:domestic?CavernMantisCrab.DOMESTIC_SIZE:CavernMantisCrab.WILD)
                 .makeBoundingBox(net.minecraft.world.phys.Vec3.atBottomCenterOf(base))
@@ -1886,29 +1886,29 @@ final class Wildlife {
         boolean giant=type==RUST && player.getOffhandItem().is(get(Ruststone.SHELL));
         if (giant) {
             if (!world.hasChunksAt(base.offset(-3,0,-3),base.offset(3,6,3)))
-                return DebugPda.fail(player,action+"_fail",base.toShortString(),7,7,6);
+                return AdminFeather.fail(player,action+"_fail",base.toShortString(),7,7,6);
             box=Ruststone.MASS.makeBoundingBox(base.getX()+.5,base.getY(),base.getZ()+.5);
         }
         var min=BlockPos.containing(box.minX,box.minY,box.minZ);
         var max=BlockPos.containing(Math.nextDown(box.maxX),Math.nextDown(box.maxY),Math.nextDown(box.maxZ));
         for (var p:BlockPos.betweenClosed(min,max)) {
-            if ((type==EchoBasinWhale.TYPE || type==AncientDrillCrab.TYPE || type==CascadeBarMouth.TYPE || type==PrismaticReefShark.TYPE || type==SiltMimic.TYPE || type==SeaWhorlSwarm.TYPE || type==CavitationEel.TYPE || type==BLADEFIN || type==Conetooth.TYPE) && (!world.hasChunkAt(p) || !world.isWaterAt(p))) return DebugPda.fail(player,"fin_space");
-            if (world.isOutsideBuildHeight(p)) return DebugPda.fail(player,"height_fail",max.getY()-min.getY()+1,world.getMaxBuildHeight()-base.getY());
-            if (!world.mayInteract(player,p)) return DebugPda.fail(player,"protected_fail",p.toShortString());
+            if ((type==EchoBasinWhale.TYPE || type==AncientDrillCrab.TYPE || type==CascadeBarMouth.TYPE || type==PrismaticReefShark.TYPE || type==SiltMimic.TYPE || type==SeaWhorlSwarm.TYPE || type==CavitationEel.TYPE || type==BLADEFIN || type==Conetooth.TYPE) && (!world.hasChunkAt(p) || !world.isWaterAt(p))) return AdminFeather.fail(player,"fin_space");
+            if (world.isOutsideBuildHeight(p)) return AdminFeather.fail(player,"height_fail",max.getY()-min.getY()+1,world.getMaxBuildHeight()-base.getY());
+            if (!world.mayInteract(player,p)) return AdminFeather.fail(player,"protected_fail",p.toShortString());
         }
         if (domestic || small) {
             var crab=CavernMantisCrab.TYPE.get().create(world);
             if (crab==null) return 0;
             if(small) crab.juvenile(24000); else crab.domesticForm();
             crab.moveTo(base,player.getYRot(),0);
-            if (!world.noCollision(crab) || !world.addFreshEntity(crab)) return DebugPda.fail(player,"cavern_mantis_crab_space");
+            if (!world.noCollision(crab) || !world.addFreshEntity(crab)) return AdminFeather.fail(player,"cavern_mantis_crab_space");
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(small?"specimen.miststar.cavern_mantis_crab.2":"specimen.miststar.cavern_mantis_crab.1"),true);
             return 1;
         }
         if (!world.noCollision(box) || (giant ? world.containsAnyLiquid(box) || !Ruststone.summonGiant(world,base)
                 : type.get().spawn(world,base,MobSpawnType.COMMAND)==null))
-            return DebugPda.fail(player,action+"_fail",base.toShortString(),max.getX()-min.getX()+1,max.getZ()-min.getZ()+1,max.getY()-min.getY()+1);
-        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar."+action),true);
+            return AdminFeather.fail(player,action+"_fail",base.toShortString(),max.getX()-min.getX()+1,max.getZ()-min.getZ()+1,max.getY()-min.getY()+1);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
         return 1;
     }
 

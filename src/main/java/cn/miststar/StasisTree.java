@@ -61,19 +61,19 @@ final class StasisTree extends Block implements HarvestTempo.Growth {
         var below=w.getBlockState(p.below());
         return below.is(BlockTags.DIRT) && below.isFaceSturdy(w,p.below(),Direction.UP);
     }
-    static boolean train(ServerPlayer player,BlockPos p,Direction d,boolean debug) {
+    static boolean train(ServerPlayer player,BlockPos p,Direction d,boolean admin) {
         var w=player.serverLevel();
         var end=p.relative(d,3);
         if (!player.mayBuild() || !w.hasChunkAt(p) || !w.hasChunkAt(end) || !soil(w,p) || !soil(w,end)) return false;
         for (int i=0;i<4;i++) for (int y=0;y<=3;y++) {
             var q=p.relative(d,i).above(y);
             if (!w.hasChunkAt(q) || w.isOutsideBuildHeight(q) || !w.mayInteract(player,q)) return false;
-            if (!debug && y==0 && (i==0 || i==3)) {
+            if (!admin && y==0 && (i==0 || i==3)) {
                 if (!w.getBlockState(q).is(Shore.block(SEED))) return false;
             } else if (!w.isEmptyBlock(q)) return false;
         }
         var plan=new LinkedHashMap<BlockPos,BlockState>();
-        arch(p,d,debug?2:1,plan::put);
+        arch(p,d,admin?2:1,plan::put);
         for (var e:plan.entrySet()) if (!w.isUnobstructed(e.getValue(),e.getKey(),CollisionContext.empty())) return false;
         plan.forEach((q,s)->w.setBlock(q,s,UPDATE_CLIENTS|UPDATE_KNOWN_SHAPE));
         return true;
@@ -92,7 +92,7 @@ final class StasisTree extends Block implements HarvestTempo.Growth {
         }
         return ItemInteractionResult.sidedSuccess(w.isClientSide);
     }
-    static boolean debug(ServerPlayer player,BlockPos p) {
+    static boolean admin(ServerPlayer player,BlockPos p) {
         if (player.isShiftKeyDown()) return train(player,p,player.getDirection(),true);
         var w=player.serverLevel();
         if (!w.hasChunkAt(p) || !soil(w,p)) return false;

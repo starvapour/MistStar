@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
-final class DebugScreen extends Screen {
+final class AdminFeatherScreen extends Screen {
     private static final int ICE = 0xFFB3EDFF;
     private static final int[] TINTS = {0xFF8EE3A4, 0xFFB8E986, 0xFFFFD887, 0xFF7FD2FF, 0xFFE6AEFF, 0xFFFF9C6B};
 
@@ -449,8 +449,8 @@ final class DebugScreen extends Screen {
     private boolean pressing,moved;
     private static final int TOP=47;
 
-    private DebugScreen() { super(Component.translatable("item.miststar.debug_pda")); }
-    static void open() { Minecraft.getInstance().setScreen(new DebugScreen()); }
+    private AdminFeatherScreen() { super(Component.translatable("item.miststar.admin_feather")); }
+    static void open() { Minecraft.getInstance().setScreen(new AdminFeatherScreen()); }
     @Override public boolean isPauseScreen() { return false; }
     private Component label(String key) { return Component.translatable("projection.miststar."+key); }
     private int bottom() { return height-27; }
@@ -564,7 +564,7 @@ final class DebugScreen extends Screen {
         if (moved || entry==null || entry!=hit(downX,downY)) return true;
         if (entry.key.equals("cocoon_sky")) {
             if (minecraft.level.dimension()==Cocoon.KEY) minecraft.setScreen(new CocoonSkyScreen(this));
-            else minecraft.player.displayClientMessage(Component.translatable("debug.miststar.sky_unavailable"),true);
+            else minecraft.player.displayClientMessage(Component.translatable("admin.miststar.sky_unavailable"),true);
             return true;
         }
         if (entry.key.equals("weather")) {
@@ -575,9 +575,9 @@ final class DebugScreen extends Screen {
             var owner=minecraft.player;
             var dialog=new net.minecraft.client.gui.screens.ConfirmScreen(ok->{
                 if (minecraft.player!=owner || minecraft.getConnection()!=owner.connection) return;
-                if (ok) owner.connection.sendCommand("miststar_debug clear_figurines confirm");
+                if (ok) owner.connection.sendCommand(AdminFeather.COMMAND+" clear_figurines confirm");
                 minecraft.setScreen(ok?null:this);
-            },label(entry.key),Component.translatable("debug.miststar.figurines_clear_warning"),
+            },label(entry.key),Component.translatable("admin.miststar.figurines_clear_warning"),
                     label(entry.key),net.minecraft.network.chat.CommonComponents.GUI_CANCEL);
             minecraft.setScreen(dialog);
             dialog.setDelay(10);
@@ -590,9 +590,9 @@ final class DebugScreen extends Screen {
                 return true;
             }
             var connection=minecraft.player.connection;
-            connection.sendCommand("miststar_debug reset_star");
+            connection.sendCommand(AdminFeather.COMMAND+" reset_star");
             var dialog=new net.minecraft.client.gui.screens.ConfirmScreen(ok->{
-                if (minecraft.getConnection()==connection) connection.sendCommand("miststar_debug reset_star "+(ok?"confirm":"cancel"));
+                if (minecraft.getConnection()==connection) connection.sendCommand(AdminFeather.COMMAND+" reset_star "+(ok?"confirm":"cancel"));
                 minecraft.setScreen(ok?null:this);
             },Component.translatable("reset.miststar.title"),Component.translatable("reset.miststar.warning"),
                     Component.translatable("reset.miststar.confirm"),net.minecraft.network.chat.CommonComponents.GUI_CANCEL);
@@ -601,13 +601,13 @@ final class DebugScreen extends Screen {
             return true;
         }
         if(entry.key.equals(RoamingReef.ID) && (hasShiftDown() || hasControlDown())){
-            minecraft.player.connection.sendCommand("miststar_debug "+entry.key+(hasShiftDown()?" fission":" settle"));
+            minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" "+entry.key+(hasShiftDown()?" fission":" settle"));
             onClose();
             return true;
         }
         if(hasControlDown() && (entry.key.equals(FruitMimicBug.ID) || entry.key.equals(ReactiveFlora.FRUIT))){
             String mode=entry.key.equals(ReactiveFlora.FRUIT)?" tree":hasShiftDown()?" larva":" melon";
-            minecraft.player.connection.sendCommand("miststar_debug "+entry.key+mode);
+            minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" "+entry.key+mode);
             onClose();
             return true;
         }
@@ -616,7 +616,7 @@ final class DebugScreen extends Screen {
         boolean adult=entry.key.equals(CurrentAnimal.TUBE) && hasShiftDown();
         if(entry.key.equals(OceanSquid.SHATTER_ID) && hasControlDown())young=true;
         boolean pair=entry.key.startsWith("npc_") && hasShiftDown();
-        minecraft.player.connection.sendCommand("miststar_debug "+entry.key+(pair?" pair":adult?" adult":young?" young":""));
+        minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" "+entry.key+(pair?" pair":adult?" adult":young?" young":""));
         onClose();
         return true;
     }
@@ -633,7 +633,7 @@ final class DebugScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g,int x,int y,float delta) {
         int tint=TINTS[page];
         g.fillGradient(0,0,width,height,0xD0031020,0xF0071425);
-        g.renderItem(minecraft.player.getMainHandItem().getItem() instanceof DebugPda
+        g.renderItem(minecraft.player.getMainHandItem().getItem() instanceof AdminFeather
                 ? minecraft.player.getMainHandItem() : minecraft.player.getOffhandItem(),12,4);
         g.drawString(font,title,33,8,ICE);
         g.drawString(font,Math.round(zoom*100)+"%",width-43,8,tint);
@@ -664,7 +664,7 @@ final class DebugScreen extends Screen {
         }
         g.pose().popPose();
         g.disableScissor();
-        var hint=hot==null ? label("navigation") : Component.translatable("debug.miststar."+hot.key);
+        var hint=hot==null ? label("navigation") : Component.translatable("admin.miststar."+hot.key);
         caption(g,hint,width/2,height-17,width-20,hot==null ? ICE : tint);
     }
 }

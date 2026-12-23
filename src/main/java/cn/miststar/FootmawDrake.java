@@ -108,7 +108,7 @@ final class FootmawDrake extends PathfinderMob {
         for(var d:Direction.Plane.HORIZONTAL)if(stance(w,pos,d.toYRot(),1,null))return true;
         return false;
     }
-    static Vec3 debugSite(LevelReader w,BlockPos p){
+    static Vec3 adminSite(LevelReader w,BlockPos p){
         var base=Vec3.atBottomCenterOf(p);
         if(fits(w,base))return base;
         for(int dx:new int[]{1,-1})for(int dz:new int[]{1,-1}){
@@ -118,7 +118,7 @@ final class FootmawDrake extends PathfinderMob {
         return null;
     }
     static boolean habitat(EntityType<FootmawDrake> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource r){
-        if(reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION)return debugSite(w,p)!=null;
+        if(reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION)return adminSite(w,p)!=null;
         if(!w.hasChunkAt(p) || p.getY()<w.getSeaLevel()-3 || !w.getBlockState(p.below()).is(BlockTags.DIRT))return false;
         var b=w.getBiome(p);
         if(!range(b,b.is(WOODS) && BlockPos.findClosestMatch(p,8,2,q->lake(w,q)).isPresent()))return false;

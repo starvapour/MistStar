@@ -90,9 +90,9 @@ final class OceanSquid extends WaterAnimal {
         young.juvenile(24000);
         young.moveTo(pos,player.getYRot(),0);
         for(var q:BlockPos.betweenClosed(pos.offset(-1,0,-1),pos.offset(1,0,1)))
-            if(!w.mayInteract(player,q))return DebugPda.fail(player,"protected_fail",q.toShortString());
+            if(!w.mayInteract(player,q))return AdminFeather.fail(player,"protected_fail",q.toShortString());
         if(!clearWater(w,young.getBoundingBox(),young) || !w.addFreshEntity(young))
-            return DebugPda.fail(player,"shatterbone_young_space");
+            return AdminFeather.fail(player,"shatterbone_young_space");
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable("specimen.miststar.shatterbone_squid.1"),true);
         return 1;
     }

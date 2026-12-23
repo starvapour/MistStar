@@ -112,7 +112,7 @@ final class GlassThread extends Block {
         return w.setBlock(low,Shore.block(ID).defaultBlockState(),2);
     }
 
-    static boolean debug(ServerPlayer player,BlockPos p) {
+    static boolean admin(ServerPlayer player,BlockPos p) {
         return grow(player.serverLevel(),p,player.isShiftKeyDown()?GlassThreadCells.STEP:GlassThreadCells.SADDLE,player);
     }
 

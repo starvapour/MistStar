@@ -95,7 +95,7 @@ final class RainbowDrake extends PathfinderMob {
         }
         return false;
     }
-    static boolean debug(ServerPlayer player,BlockPos p) {
+    static boolean admin(ServerPlayer player,BlockPos p) {
         var w=player.serverLevel();
         var drake=Wildlife.RAINBOW_DRAKE.get().create(w);
         var pos=Vec3.atBottomCenterOf(p);

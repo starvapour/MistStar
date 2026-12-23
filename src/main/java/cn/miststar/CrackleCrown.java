@@ -54,12 +54,12 @@ final class CrackleCrown {
         }
         return true;
     }
-    static int debug(ServerPlayer player,BlockPos p){
+    static int admin(ServerPlayer player,BlockPos p){
         int start=player.getRandom().nextInt(3);
         for(int i=0;i<3;i++)if(grow(player.serverLevel(),p,(start+i)%3,player.getDirection().get2DDataValue(),player)){
-            player.displayClientMessage(Component.translatable("debug.miststar.cracklefruit_tree"),true);
+            player.displayClientMessage(Component.translatable("admin.miststar.cracklefruit_tree"),true);
             return 1;
         }
-        return DebugPda.fail(player,"cracklefruit_tree_fail");
+        return AdminFeather.fail(player,"cracklefruit_tree_fail");
     }
 }

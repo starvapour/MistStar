@@ -50,10 +50,10 @@ public final class WeatherControl {
     }
     static int select(ServerPlayer p,String option) {
         var w=p.serverLevel();
-        if (!p.isCreative() || !p.isHolding(stack->stack.getItem() instanceof DebugPda)
+        if (!p.isCreative() || !p.isHolding(stack->stack.getItem() instanceof AdminFeather)
                 || !options(w).contains(option)) return 0;
         var kind=Arrays.stream(values()).filter(k->k.key.equals(option)).findFirst().orElse(null);
-        if (kind!=null && kind.strength()==0) return DebugPda.fail(p,"weather_disabled");
+        if (kind!=null && kind.strength()==0) return AdminFeather.fail(p,"weather_disabled");
         var areas=AREAS.computeIfAbsent(w,l->new LinkedHashMap<>());
         areas.remove(p.getUUID());
         if (option.equals("auto")) {
@@ -61,7 +61,7 @@ public final class WeatherControl {
         } else {
             areas.put(p.getUUID(),new Area(p.blockPosition(),kind,w.getGameTime()+SECONDS*20));
         }
-        p.displayClientMessage(Component.translatable("debug.miststar.weather_set",
+        p.displayClientMessage(Component.translatable("admin.miststar.weather_set",
                 Component.translatable("weather.miststar."+option)),true);
         return 1;
     }

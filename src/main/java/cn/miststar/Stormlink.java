@@ -200,7 +200,7 @@ final class Stormlink extends Block {
         return true;
     }
 
-    static boolean debug(ServerPlayer player,BlockPos base) {
+    static boolean admin(ServerPlayer player,BlockPos base) {
         var rot=Rotation.values()[Math.floorMod(player.getDirection().get2DDataValue()-Direction.EAST.get2DDataValue(),4)];
         return grow(player.serverLevel(),base,rot,player.isShiftKeyDown(),player);
     }

@@ -38,15 +38,15 @@ final class LongTube {
     }
     static int summon(ServerPlayer player,BlockPos base){
         var w=player.serverLevel();
-        if(!w.hasChunkAt(base) || !w.isWaterAt(base))return DebugPda.fail(player,"aim_water");
+        if(!w.hasChunkAt(base) || !w.isWaterAt(base))return AdminFeather.fail(player,"aim_water");
         for(int i=0;i<2 && !w.isWaterAt(base.above(2)) && w.isWaterAt(base.below());i++)base=base.below();
         var point=Vec3.atBottomCenterOf(base);
         var mob=Wildlife.POROUS.get().create(w);
-        if(mob==null || !open(w,mob,box(point,1),player,true))return DebugPda.fail(player,CurrentAnimal.TUBE+"_fail",base.toShortString(),3,31,3);
+        if(mob==null || !open(w,mob,box(point,1),player,true))return AdminFeather.fail(player,CurrentAnimal.TUBE+"_fail",base.toShortString(),3,31,3);
         mob.fullSize(true);
         mob.moveTo(point);
         mob.alignTube();
-        if(!w.addFreshEntity(mob))return DebugPda.fail(player,CurrentAnimal.TUBE+"_fail",base.toShortString(),3,31,3);
+        if(!w.addFreshEntity(mob))return AdminFeather.fail(player,CurrentAnimal.TUBE+"_fail",base.toShortString(),3,31,3);
         player.displayClientMessage(Component.translatable("specimen.miststar.porous_tubeworm.1"),true);
         return 1;
     }

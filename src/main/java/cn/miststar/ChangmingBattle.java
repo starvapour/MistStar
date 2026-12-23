@@ -189,7 +189,7 @@ final class ChangmingBattle {
         float power=(spell==HAIR?14:spell==FLAME?17:19)+2*(phase-1);
         if (!p.hurt(body.damageSources().mobAttack(body),power)) return;
         if (!p.isAlive()) {
-            if (!BossDebug.active(body)) Wildlife.award(p,"changming_fallen");
+            if (!BossAdmin.active(body)) Wildlife.award(p,"changming_fallen");
         }
         else if (spell==HAIR) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,24,1),body);
     }

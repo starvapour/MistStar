@@ -198,7 +198,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         // 一次钓获只掷一次，即使有多位星岚在场
         Xinglan host=null;
         for (var x:p.serverLevel().getEntitiesOfClass(Xinglan.class,p.getBoundingBox().inflate(12))) {
-            if (x.formal() && x.isAlive() && !x.inCombat() && !BossDebug.active(x) && x.distanceToSqr(p)<=144
+            if (x.formal() && x.isAlive() && !x.inCombat() && !BossAdmin.active(x) && x.distanceToSqr(p)<=144
                     && (host==null || x.distanceToSqr(p)<host.distanceToSqr(p))) host=x;
         }
         if (host==null || random.nextInt(100)!=0) return;
@@ -217,7 +217,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
     @Override protected InteractionResult mobInteract(Player guest,InteractionHand hand) {
         if (hand!=InteractionHand.MAIN_HAND || guest.isSpectator() || !isAlive()) return InteractionResult.PASS;
         if (!(guest instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
-        if (!formal() || BossDebug.active(this) || inCombat() || !p.canInteractWithEntity(this,0) || !p.hasLineOfSight(this)) return InteractionResult.FAIL;
+        if (!formal() || BossAdmin.active(this) || inCombat() || !p.canInteractWithEntity(this,0) || !p.hasLineOfSight(this)) return InteractionResult.FAIL;
         Survey.meetXinglan(p);
         visitor=p;
         speaking=32;
@@ -230,7 +230,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
     }
 
     @Override public boolean hurt(DamageSource source,float amount) {
-        if (source.is(Cocoon.DISSOCIATION) || !BossDebug.allowed(this,source)) return false;
+        if (source.is(Cocoon.DISSOCIATION) || !BossAdmin.allowed(this,source)) return false;
         float before=getHealth();
         if (!super.hurt(source,amount)) return false;
         if (formal() && isAlive() && before>getHealth() && source.getEntity() instanceof ServerPlayer p
@@ -243,7 +243,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
                 visitor=null;
             }
             if (battle.join(p)) {
-                if (!BossDebug.active(this)) Survey.meetXinglan(p);
+                if (!BossAdmin.active(this)) Survey.meetXinglan(p);
                 say(p,"battle_start");
             }
         }
@@ -300,7 +300,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
 
     @Override protected void dropCustomDeathLoot(ServerLevel level,DamageSource source,boolean playerKill) {
         super.dropCustomDeathLoot(level,source,playerKill);
-        if (formal() && !BossDebug.active(this)) {
+        if (formal() && !BossAdmin.active(this)) {
             spawnAtLocation(new ItemStack(Figurines.xinglan()));
             BossRewards.XINGLAN.loot(source,playerKill,getRandom(),this::spawnAtLocation);
         }

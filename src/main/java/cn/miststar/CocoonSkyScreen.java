@@ -28,15 +28,15 @@ final class CocoonSkyScreen extends Screen {
             String option=CocoonTide.SCENES[first+i];
             var label=Component.translatable(CocoonTide.name(first+i));
             addRenderableWidget(Button.builder(label,b->{
-                minecraft.player.connection.sendCommand("miststar_debug cocoon_sky "+option);
+                minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" cocoon_sky "+option);
                 minecraft.setScreen(null);
             }).bounds(left+i%2*cell+2,top()+i/2*step(),cell-4,20).build());
         }
         if (lastPage()>0) {
             int footer=top()+rows()*step()+6;
-            addRenderableWidget(Button.builder(Component.translatable("debug.miststar.sky_previous"),b->turn(-1))
+            addRenderableWidget(Button.builder(Component.translatable("admin.miststar.sky_previous"),b->turn(-1))
                     .bounds(width/2-136,footer,84,20).build()).active=page>0;
-            addRenderableWidget(Button.builder(Component.translatable("debug.miststar.sky_next"),b->turn(1))
+            addRenderableWidget(Button.builder(Component.translatable("admin.miststar.sky_next"),b->turn(1))
                     .bounds(width/2+52,footer,84,20).build()).active=page<lastPage();
         }
         addRenderableWidget(Button.builder(net.minecraft.network.chat.CommonComponents.GUI_BACK,b->onClose())

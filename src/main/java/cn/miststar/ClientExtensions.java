@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class ClientExtensions {
     @SubscribeEvent public static void register(RegisterClientExtensionsEvent event) {
-        BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("miststar:debug_pda"))
+        BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("miststar:admin_feather"))
                 .ifPresent(feather->event.registerItem(new FeatherMotion(),feather));
         event.registerItem(new TowelMotion(),Miststar.TOWEL.get());
         event.registerItem(StarBookRenderer.EXTENSIONS,Wildlife.get(StarBook.ID));

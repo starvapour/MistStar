@@ -133,7 +133,7 @@ final class SpireTree extends RotatedPillarBlock {
         return place(w,p,r.nextInt(3),turns,null);
     }
 
-    static boolean debug(ServerPlayer player,BlockPos p) {
+    static boolean admin(ServerPlayer player,BlockPos p) {
         int turns=Math.floorMod(player.getDirection().get2DDataValue()-Direction.SOUTH.get2DDataValue(),4);
         int form=player.isShiftKeyDown()?(player.getOffhandItem().isEmpty()?3:4):player.getRandom().nextInt(3);
         return place(player.serverLevel(),p,form,turns,player);

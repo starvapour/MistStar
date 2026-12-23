@@ -209,7 +209,7 @@ final class NeuralTree extends Block {
     static boolean wild(WorldGenLevel w,BlockPos air,RandomSource random){
         return place(w,air,random,null,true);
     }
-    static boolean debug(ServerPlayer player,BlockPos air){
+    static boolean admin(ServerPlayer player,BlockPos air){
         return place(player.serverLevel(),air,player.getRandom(),player,false);
     }
     private static boolean place(LevelAccessor w,BlockPos root,RandomSource random,Player player,boolean wild) {

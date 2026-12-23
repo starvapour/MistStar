@@ -109,7 +109,7 @@ public final class SpireSkein extends Block {
         record.setDirty();
         return true;
     }
-    static boolean debug(ServerPlayer player,BlockPos base) {
+    static boolean admin(ServerPlayer player,BlockPos base) {
         int form=player.isShiftKeyDown()?2:player.getOffhandItem().is(Items.PAPER)?1:player.getOffhandItem().is(Items.BRUSH)?3:0;
         return assemble(player.serverLevel(),base,form,player);
     }

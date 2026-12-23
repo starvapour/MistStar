@@ -78,7 +78,7 @@ final class XinglanHome extends SavedData {
                 setDirty();
             }
         }
-        if (now<deadline() || BossDebug.xinglan(w)!=null || current!=null && !current.isRemoved()) return;
+        if (now<deadline() || BossAdmin.xinglan(w)!=null || current!=null && !current.isRemoved()) return;
         if (w.players().stream().noneMatch(XinglanHome::nearby)) return;
         var feet=place(w);
         if (feet==null) return;

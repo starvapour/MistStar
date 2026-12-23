@@ -20,7 +20,7 @@ final class WeatherScreen extends Screen {
             var label=Component.translatable("weather.miststar."+option);
             if (option.equals("auto")) label.withStyle(net.minecraft.ChatFormatting.AQUA);
             addRenderableWidget(Button.builder(label,b->{
-                minecraft.player.connection.sendCommand("miststar_debug weather "+option);
+                minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" weather "+option);
                 minecraft.setScreen(null);
             }).bounds(left+i%3*cell+2,y+i/3*23,cell-4,20).build());
         }
@@ -34,7 +34,7 @@ final class WeatherScreen extends Screen {
         var info=Component.translatable("weather.miststar.now",Component.translatable("weather.miststar."+current));
         g.drawCenteredString(font,title,width/2,height/2-96,0x8fece7);
         g.drawCenteredString(font,info,width/2,height/2-79,0xe0faf9);
-        var note=WeatherControl.options(minecraft.level).isEmpty()?Component.translatable("debug.miststar.weather_unavailable")
+        var note=WeatherControl.options(minecraft.level).isEmpty()?Component.translatable("admin.miststar.weather_unavailable")
                 :Component.translatable("weather.miststar.range",WeatherControl.RADIUS,WeatherControl.SECONDS);
         g.drawCenteredString(font,note,width/2,height/2+60,0xb6e6ef);
     }

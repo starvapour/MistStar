@@ -60,8 +60,8 @@ final class Flamefish extends AbstractFish {
     @Override
     protected PathNavigation createNavigation(Level level) { return new WaterBoundPathNavigation(this, level); }
 
-    static int gather(ServerLevel level, BlockPos branch, boolean debug) {
-        if (!debug && (!PlanetEcology.nativeWorld(level) || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+    static int gather(ServerLevel level, BlockPos branch, boolean admin) {
+        if (!admin && (!PlanetEcology.nativeWorld(level) || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
                 || !level.hasNearbyAlivePlayer(branch.getX(), branch.getY(), branch.getZ(), 32))) return 0;
         // 相邻海树共享鱼群额度，按水域而非按每根枝条补群
         int nearby = level.getEntitiesOfClass(Flamefish.class, new AABB(branch).inflate(14)).size();

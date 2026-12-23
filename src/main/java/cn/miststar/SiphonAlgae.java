@@ -67,7 +67,7 @@ public final class SiphonAlgae extends Block implements HarvestTempo.Growth {
     @Override public BlockState getStateForPlacement(BlockPlaceContext c) {
         return place(c.getLevel(),c.getClickedPos(),c.getClickedFace());
     }
-    static boolean debug(ServerPlayer player,BlockHitResult hit) {
+    static boolean admin(ServerPlayer player,BlockHitResult hit) {
         var w=player.serverLevel();
         var p=hit.getBlockPos().relative(hit.getDirection());
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,hit.getBlockPos()) || !w.mayInteract(player,p)) return false;

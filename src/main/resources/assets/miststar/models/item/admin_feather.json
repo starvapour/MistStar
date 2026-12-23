@@ -2,7 +2,7 @@
   "gui_light": "front",
   "textures": {
     "particle": "#feather",
-    "feather": "miststar:item/debug_pda"
+    "feather": "miststar:item/admin_feather"
   },
   "elements": [
     {

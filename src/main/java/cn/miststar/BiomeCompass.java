@@ -56,7 +56,7 @@ final class BiomeCompass extends BlockItem {
         if (tag.contains("biome")) lines.add(name(tag.getString("biome")));
         lines.add(Component.translatable("compass.miststar.hint"));
         lines.add(Component.translatable("compass.miststar.place"));
-        lines.add(Component.translatable("tooltip.miststar.debug_pda"));
+        lines.add(Component.translatable("tooltip.miststar.admin_feather"));
     }
 
     // 岚星沿用原有的地理顺序，其他群系保留命名空间

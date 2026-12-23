@@ -18,7 +18,7 @@ public record FeatherCaption(Component text) implements TooltipComponent, Client
 
     @SubscribeEvent
     public static void gather(RenderTooltipEvent.GatherComponents event) {
-        if (!(event.getItemStack().getItem() instanceof DebugPda)) return;
+        if (!(event.getItemStack().getItem() instanceof AdminFeather)) return;
         var lines = event.getTooltipElements();
         for (int i=0; i<lines.size(); i++) {
             if (lines.get(i).left().orElse(null) instanceof Component line

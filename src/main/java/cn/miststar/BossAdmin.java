@@ -17,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 /** 全视者之羽只负责到场和隔离结算。首领本身处理每次攻击、召唤、阶段转换和血条。 */
 @EventBusSubscriber(modid="miststar")
-final class BossDebug {
+final class BossAdmin {
     enum Trial {
         WALL(Changming.ID),COCOON(Xinglan.ID);
         final String id;
@@ -46,15 +46,15 @@ final class BossDebug {
         if(fight==null)return true;
         var p=fight.player;
         return source.getEntity()==p && !source.is(DamageTypes.THORNS) && !p.isCreative() && !p.isSpectator()
-                && fight.present() && !(p.getMainHandItem().getItem() instanceof DebugPda);
+                && fight.present() && !(p.getMainHandItem().getItem() instanceof AdminFeather);
     }
     private static boolean available(ServerPlayer p){
         return p.isAlive() && !p.isRemoved() && !p.isSleeping() && !p.isPassenger() && p.isCreative()
-                && p.isHolding(s->s.getItem() instanceof DebugPda) && !StarReset.queued(p.server) && !Transit.active(p)
+                && p.isHolding(s->s.getItem() instanceof AdminFeather) && !StarReset.queued(p.server) && !Transit.active(p)
                 && p.level().dimension()!=Level.NETHER && p.level().dimension()!=Level.END;
     }
     private static void tell(ServerPlayer p,String key,Object... args){
-        if(!p.isRemoved())p.sendSystemMessage(Component.translatable("debug.miststar.trial_"+key,args));
+        if(!p.isRemoved())p.sendSystemMessage(Component.translatable("admin.miststar.trial_"+key,args));
     }
     static int select(ServerPlayer player,Trial trial){
         if(!available(player))return 0;

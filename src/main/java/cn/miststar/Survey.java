@@ -776,7 +776,7 @@ final class Survey {
         StarMail.firstFigurine(player);
     }
 
-    static int debug(ServerPlayer player,boolean all) {
+    static int admin(ServerPlayer player,boolean all) {
         // 重锁时以现有背包为基线，旧物品不会在下一刻重新开锁
         scans.remove(player);
         counts.put(player,collect(player));

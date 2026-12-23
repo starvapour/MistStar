@@ -96,7 +96,7 @@ final class CocoonTide extends SavedData {
     static int select(ServerPlayer player,int scene) {
         var level=player.serverLevel();
         if (level.dimension()!=Cocoon.KEY) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("debug.miststar.sky_unavailable"),true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar.sky_unavailable"),true);
             return 0;
         }
         var state=get(level);

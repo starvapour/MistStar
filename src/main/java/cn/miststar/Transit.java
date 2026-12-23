@@ -34,7 +34,7 @@ public final class Transit {
     static final int IMPACT=79;
     static int duration(boolean truck) { return truck ? 84 : 42; }
     private static final String LUNAR_ORIGIN="miststar:lunar_origin";
-    private record Flight(ServerPlayer player, ResourceKey<Level> source, int end, boolean truck, boolean debug,
+    private record Flight(ServerPlayer player, ResourceKey<Level> source, int end, boolean truck, boolean admin,
                           Vec3 impulse, CompoundTag departure, String route, ResourceKey<Level> ringTarget, ItemStack towel) {}
     private static final HashMap<UUID,Flight> flights = new HashMap<>();
     record Signal(int player, Vec3 direction, boolean truck) implements CustomPacketPayload {
@@ -81,9 +81,9 @@ public final class Transit {
         return p.isAlive() && !p.isPassenger() && !p.isSleeping() && !p.isSpectator() && !StarReset.queued(p.server);
     }
 
-    private static boolean ready(ServerPlayer p,boolean debug) {
-        return available(p) && (debug
-                ? p.isCreative() && p.isHolding(stack -> stack.getItem() instanceof DebugPda)
+    private static boolean ready(ServerPlayer p,boolean admin) {
+        return available(p) && (admin
+                ? p.isCreative() && p.isHolding(stack -> stack.getItem() instanceof AdminFeather)
                 : p.isHolding(Miststar.PDA.get()));
     }
 
@@ -103,18 +103,18 @@ public final class Transit {
         return launch(p,true,truck,null);
     }
 
-    private static int launch(ServerPlayer p,boolean debug,boolean forceTruck,String route) {
+    private static int launch(ServerPlayer p,boolean admin,boolean forceTruck,String route) {
         if (active(p)) return 0;
-        if (!ready(p,debug) || route==null && destination(p)==null) {
+        if (!ready(p,admin) || route==null && destination(p)==null) {
             message(p,"lost");
             return 0;
         }
-        boolean truck = debug ? forceTruck : lottery(onStar(p),p.getRandom());
+        boolean truck = admin ? forceTruck : lottery(onStar(p),p.getRandom());
         var impulse=Vec3.directionFromRotation(0,p.getYRot()).scale(-1.05).add(0,.62,0);
-        flights.put(p.getUUID(),new Flight(p,p.level().dimension(),p.server.getTickCount()+duration(truck),truck,debug,impulse,new CompoundTag(),route,null,null));
+        flights.put(p.getUUID(),new Flight(p,p.level().dimension(),p.server.getTickCount()+duration(truck),truck,admin,impulse,new CompoundTag(),route,null,null));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Signal(p.getId(),p.getLookAngle(),truck));
         p.level().playSound(null,p.blockPosition(),(truck ? WildSound.TRUCK : WildSound.WORMHOLE).sound(),SoundSource.PLAYERS,1,1);
-        message(p,debug ? "feather" : "start");
+        message(p,admin ? "feather" : "start");
         return 1;
     }
 
@@ -184,7 +184,7 @@ public final class Transit {
             boolean ring=flight.ringTarget!=null;
             if (p.isRemoved()) {
                 iterator.remove();
-            } else if (p.level().dimension()!=flight.source || !(flight.towel!=null ? holdingTowel(p,flight) : ring ? available(p) : ready(p,flight.debug))) {
+            } else if (p.level().dimension()!=flight.source || !(flight.towel!=null ? holdingTowel(p,flight) : ring ? available(p) : ready(p,flight.admin))) {
                 iterator.remove();
                 restore(p,flight);
                 if (!ring) PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Signal(p.getId(),Vec3.ZERO,false));

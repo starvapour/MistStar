@@ -125,9 +125,9 @@ final class RoamingReef extends WaterAnimal {
         return w.addFreshEntity(reef);
     }
 
-    static int debug(net.minecraft.server.level.ServerPlayer p,BlockPos at,int phase){
+    static int admin(net.minecraft.server.level.ServerPlayer p,BlockPos at,int phase){
         var w=p.serverLevel();
-        if(!w.hasChunkAt(at) || !w.isWaterAt(at))return DebugPda.fail(p,"aim_water");
+        if(!w.hasChunkAt(at) || !w.isWaterAt(at))return AdminFeather.fail(p,"aim_water");
         var reef=Wildlife.REEF.get().create(w);
         if(reef==null)return 0;
         reef.entityData.set(PROFILE,phase==DIVIDING?10:9);
@@ -135,10 +135,10 @@ final class RoamingReef extends WaterAnimal {
         for(int n=1;n<h && !w.isWaterAt(at.above(h-1)) && w.isWaterAt(at.below());n++)at=at.below();
         reef.moveTo(Vec3.atBottomCenterOf(at));
         if(!clear(w,reef,reef.getBoundingBox(),p,true)
-                || phase==DIVIDING && !reef.canDivide(w,p))return DebugPda.fail(p,"reef_phase_fail");
+                || phase==DIVIDING && !reef.canDivide(w,p))return AdminFeather.fail(p,"reef_phase_fail");
         reef.change(phase,phase==DIVIDING?TREMOR:FINAL_LEG);
         if(phase==DIVIDING)reef.observer=p.getUUID();
-        if(!w.addFreshEntity(reef))return DebugPda.fail(p,"reef_phase_fail");
+        if(!w.addFreshEntity(reef))return AdminFeather.fail(p,"reef_phase_fail");
         p.displayClientMessage(Component.translatable("specimen.miststar.roaming_reef."+(phase==DIVIDING?2:3)),true);
         return 1;
     }

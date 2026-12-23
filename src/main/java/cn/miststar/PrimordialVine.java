@@ -149,7 +149,7 @@ final class PrimordialVine extends Block {
         return !w.isOutsideBuildHeight(top) && (player==null || w.hasChunkAt(top) && player.serverLevel().mayInteract(player,top))
                 && w.isEmptyBlock(top) && s.canSurvive(w,top) && w.setBlock(top,s,UPDATE_ALL);
     }
-    static boolean debug(ServerPlayer player,BlockPos q) {
+    static boolean admin(ServerPlayer player,BlockPos q) {
         var w=player.serverLevel();
         if (!w.hasChunkAt(q)) return false;
         if (player.isShiftKeyDown()) return dry(w,q.above(),player);

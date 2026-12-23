@@ -51,8 +51,8 @@ final class PairedArm extends PathfinderMob {
         return (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)) && w.getFluidState(b.below()).isEmpty()
                 && w.noCollision(EntityDimensions.scalable(WIDTH,HEIGHT).makeBoundingBox(perch(b)));
     }
-    static BlockPos branch(ServerLevelAccessor w,BlockPos p,boolean debug){
-        int limit=debug?1:5;
+    static BlockPos branch(ServerLevelAccessor w,BlockPos p,boolean admin){
+        int limit=admin?1:5;
         if(grip(w,p.above()) && w.getEntitiesOfClass(PairedArm.class,new AABB(p).deflate(.07),Entity::isAlive).isEmpty())return p.above();
         for(int dy=1;dy>=-limit;dy--)for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
             var b=p.offset(x,dy,z);
