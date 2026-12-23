@@ -25,7 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
-public final class Xinglan extends PathfinderMob {
+public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
     static final String ID="xinglan";
     static DeferredHolder<EntityType<?>, EntityType<Xinglan>> TYPE;
     private static final EntityDataAccessor<Integer> SKIN=SynchedEntityData.defineId(Xinglan.class,EntityDataSerializers.INT);
@@ -35,6 +35,7 @@ public final class Xinglan extends PathfinderMob {
     private boolean natural;
     private Vec3 releasedAt;
     private int speaking,returning;
+    private final XinglanTrade trades=new XinglanTrade();
     private XinglanBattle battle;
     private ServerPlayer fisher;
 
@@ -72,9 +73,11 @@ public final class Xinglan extends PathfinderMob {
         setYBodyRot(180);
         setYHeadRot(180);
     }
-    boolean formal() { return natural || releasedAt!=null; }
+    @Override public boolean formal() { return natural || releasedAt!=null; }
+    @Override public XinglanTrade tradeSession() { return trades; }
     Vec3 center() { return releasedAt!=null && level().dimension()!=Cocoon.KEY?releasedAt:CENTER; }
     void captured(ServerLevel w) {
+        XinglanTrade.close(this);
         finish(false);
         if (natural) XinglanHome.get(w).defeated(this);
     }
@@ -101,7 +104,7 @@ public final class Xinglan extends PathfinderMob {
     @Override public boolean isPushable() {return false;}
     @Override public boolean isPushedByFluid() {return false;}
     @Override protected void pushEntities() {}
-    boolean inCombat() {return battle!=null;}
+    @Override public boolean inCombat() {return battle!=null;}
     XinglanBattle battle() {return battle;}
 
     // 空间架中央至半径 28 格是同一高度的完整平台。主动移动不走到外圈台阶。
@@ -130,6 +133,7 @@ public final class Xinglan extends PathfinderMob {
     @Override public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel w) || !formal() || !isAlive()) return;
+        XinglanTrade.check(this);
         if (battle!=null && !battle.tick()) finish(true);
         double r2=position().subtract(center()).horizontalDistanceSqr();
         boolean outside=w.dimension()==Cocoon.KEY?getY()<66 || getY()>78:Math.abs(getY()-center().y)>24;
@@ -147,6 +151,11 @@ public final class Xinglan extends PathfinderMob {
             getLookControl().setLookAt(target,35,30);
             if (battle.spell()==0) approach(target.position(),4,1.35);
             entityData.set(ACTION,battle.spell());
+            return;
+        }
+        if (getTradingPlayer()!=null) {
+            getLookControl().setLookAt(getTradingPlayer(),30,20);
+            entityData.set(ACTION,1);
             return;
         }
         if (speaking>0) {
@@ -203,7 +212,10 @@ public final class Xinglan extends PathfinderMob {
         Survey.meetXinglan(p);
         speaking=32;
         getLookControl().setLookAt(p,45,30);
-        say(p,p.isHolding(Wildlife.get(CocoonFish.ID))?"fish":"hello");
+        if (p.isHolding(Wildlife.get(CocoonFish.ID))) say(p,"fish");
+        else if (!p.isShiftKeyDown() && p.getMainHandItem().isEmpty()) {
+            if (XinglanTrade.open(this,p)) say(p,"trade");
+        } else say(p,"hello");
         return InteractionResult.CONSUME;
     }
 
@@ -214,6 +226,7 @@ public final class Xinglan extends PathfinderMob {
         if (formal() && isAlive() && before>getHealth() && source.getEntity() instanceof ServerPlayer p
                 && XinglanBattle.present(this,p) && !source.is(DamageTypes.THORNS)) {
             if (battle==null) {
+                XinglanTrade.close(this);
                 battle=new XinglanBattle(this);
                 speaking=returning=0;
                 fisher=null;
@@ -240,6 +253,7 @@ public final class Xinglan extends PathfinderMob {
         if (heal && isAlive()) restore();
     }
     void resetTrial() {
+        XinglanTrade.close(this);
         finish(false);
         restore();
     }
@@ -263,6 +277,7 @@ public final class Xinglan extends PathfinderMob {
         entityData.set(ACTION,0);
     }
     @Override public void onRemovedFromLevel() {
+        XinglanTrade.close(this);
         finish(true);
         fisher=null;
         super.onRemovedFromLevel();
@@ -283,6 +298,7 @@ public final class Xinglan extends PathfinderMob {
         boolean first=!dead && formal() && isAddedToLevel();
         super.die(source);
         if (!first || !dead || !(level() instanceof ServerLevel w)) return;
+        XinglanTrade.close(this);
         var participants=battle==null?Set.<UUID>of():battle.participants;
         finish(false);
         BossRewards.XINGLAN.award(w,participants,source);

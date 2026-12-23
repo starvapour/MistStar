@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
-final class Vinefruit extends Block {
+final class Vinefruit extends Block implements HarvestTempo.Growth {
     static final String ID="green_vine_fruit", WHOLE="vinefruit_whole", JUICE="vinefruit_juice";
     static final IntegerProperty AGE=BlockStateProperties.AGE_2;
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
@@ -66,7 +66,10 @@ final class Vinefruit extends Block {
         if (!face.getAxis().isHorizontal() || w.isOutsideBuildHeight(p) || !w.hasChunkAt(p) || !w.getWorldBorder().isWithinBounds(p)
                 || !w.mayInteract(player,p) || !player.mayUseItemAt(p,face,held)
                 || !w.isEmptyBlock(p) || !rock(w,wall,face)) return false;
-        return w.isClientSide || w.setBlockAndUpdate(p,plant(face,age));
+        if (w.isClientSide) return true;
+        if (!w.setBlockAndUpdate(p,plant(face,age))) return false;
+        if (age==0 && w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
+        return true;
     }
     // Keep a two-block-high, exposed rock recess free beside the fruit, following GreenVineSnake.habitat.
     static boolean recess(LevelReader w,BlockPos q,Direction face) {
@@ -90,14 +93,21 @@ final class Vinefruit extends Block {
         }
         return false;
     }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!s.canSurvive(w,p) || w.getRawBrightness(p,0)<8) return false;
+        if (stage>s.getValue(AGE)) w.setBlock(p,s.setValue(AGE,stage),UPDATE_CLIENTS);
+        return true;
+    }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-        if (s.getValue(AGE)<2 && w.getRawBrightness(p,0)>=8 && r.nextInt(5)==0 && s.canSurvive(w,p))
+        if (s.getValue(AGE)<2 && w.getRawBrightness(p,0)>=8 && r.nextInt(5)==0 && s.canSurvive(w,p)
+                && !HarvestTempo.growing(w,p,this))
             w.setBlock(p,s.cycle(AGE),UPDATE_CLIENTS);
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
         if (s.getValue(AGE)!=2 || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return InteractionResult.FAIL;
-        if (!w.isClientSide && w.getBlockState(p)==s && w.setBlock(p,s.setValue(AGE,0),UPDATE_CLIENTS)) {
+        if (w instanceof ServerLevel server && w.getBlockState(p)==s && w.setBlock(p,s.setValue(AGE,0),UPDATE_CLIENTS)) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(WHOLE)));
             w.playSound(null,p,SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,SoundSource.BLOCKS,.7f,1.1f);
         }

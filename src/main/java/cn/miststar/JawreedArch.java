@@ -15,7 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class JawreedArch extends Block {
+final class JawreedArch extends Block implements HarvestTempo.Growth {
     static final String ID="jawreed_arch";
     static final IntegerProperty PART=IntegerProperty.create("part",0,10);
     static final BooleanProperty ALONG_Z=BooleanProperty.create("along_z");
@@ -56,6 +56,13 @@ final class JawreedArch extends Block {
             if (!clear(level,base,axis,player,planted?start:null)) continue;
             var arch=BLOCK.get().defaultBlockState().setValue(ALONG_Z,z);
             for (int i=0;i<X.length;i++) level.setBlock(cell(base,axis,i),arch.setValue(PART,i),2);
+            if (level instanceof ServerLevel w) {
+                var flower=cell(base,axis,FLOWER);
+                var jawreed=((BlockItem)Wildlife.get("jawreed")).getBlock();
+                int left=HarvestTempo.get(w).remaining(start,jawreed);
+                if (left>0) HarvestTempo.get(w).clear(start);
+                HarvestTempo.start(w,flower,left>0?left:HarvestTempo.Cycle.SOFT.duration(w));
+            }
             return true;
         }
         return false;
@@ -97,12 +104,19 @@ final class JawreedArch extends Block {
     }
     @Override public boolean isRandomlyTicking(BlockState s) { return s.getValue(PART)==FLOWER && !s.getValue(RIPE); }
     @Override protected void randomTick(BlockState s,ServerLevel level,BlockPos pos,RandomSource random) {
-        level.setBlockAndUpdate(pos,s.setValue(RIPE,true));
+        if (bloom(s) && !s.getValue(RIPE) && !HarvestTempo.growing(level,pos,this))
+            HarvestTempo.start(level,pos,HarvestTempo.Cycle.SOFT);
+    }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!bloom(s)) return false;
+        if (stage==2) w.setBlockAndUpdate(p,s.setValue(RIPE,true));
+        return true;
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player player,BlockHitResult hit) {
         if (!bloom(s) || !s.getValue(RIPE)) return InteractionResult.PASS;
-        if (!level.isClientSide) {
-            level.setBlockAndUpdate(pos,s.setValue(RIPE,false));
+        if (level instanceof ServerLevel world) {
+            if (level.getBlockState(pos)!=s || !level.setBlockAndUpdate(pos,s.setValue(RIPE,false))) return InteractionResult.FAIL;
+            HarvestTempo.start(world,pos,HarvestTempo.Cycle.SOFT);
             popResource(level,pos,new ItemStack(Items.SUGAR));
             Wildlife.award(player,"river_jaws");
         }

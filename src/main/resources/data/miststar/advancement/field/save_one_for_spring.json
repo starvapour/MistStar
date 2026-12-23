@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:land/group_flora",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:irrigator_violet_berry"
+    },
+    "title": {
+      "translate": "advancement.miststar.save_one_for_spring"
+    },
+    "description": {
+      "translate": "advancement.miststar.save_one_for_spring.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

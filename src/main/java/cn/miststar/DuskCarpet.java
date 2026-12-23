@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-final class DuskCarpet extends Block {
+final class DuskCarpet extends Block implements HarvestTempo.Growth {
     static final String ID="dusk_carpet_colony";
     static final IntegerProperty FORM=IntegerProperty.create("mat",0,2);
     static final int PATCH=0,RIDGE=1,FADED=2;
@@ -63,7 +63,16 @@ final class DuskCarpet extends Block {
                 w.scheduleTick(p,this,400);
             }
         }else if(form==FADED)w.setBlockAndUpdate(p,mat(PATCH));
-        else if(form==PATCH && dim(level))w.setBlockAndUpdate(p,mat(RIDGE));
+        else if(form==PATCH && dim(level) && !HarvestTempo.growing(w,p,this))w.setBlockAndUpdate(p,mat(RIDGE));
+    }
+    @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,ItemStack stack) {
+        super.setPlacedBy(w,p,s,placer,stack);
+        if (w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
+    }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage){
+        if(s.getValue(FORM)!=PATCH || !dim(light(w,p)) || glare(w,p) || w.dimension()==Cocoon.KEY)return false;
+        if(stage==2)w.setBlockAndUpdate(p,mat(RIDGE));
+        return true;
     }
     @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource r){
         if(s.getValue(FORM)==FADED)finish(w,p,glare(w,p));
@@ -80,6 +89,7 @@ final class DuskCarpet extends Block {
                 || player.isSpectator() || !w.mayInteract(player,p))return InteractionResult.PASS;
         if(w instanceof ServerLevel server && w.getBlockState(p).equals(s)){
             if(!server.setBlockAndUpdate(p,mat(PATCH)))return InteractionResult.FAIL;
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             if(!player.hasInfiniteMaterials())popResource(w,p,new ItemStack(asItem()));
             Wildlife.award(player,"light_to_spare");
         }

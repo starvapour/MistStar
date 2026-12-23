@@ -18,7 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 /** 第719、734章。希维号外壁的附着斑，只取薄层，不在方块上演化出包围恒星的成熟体。 */
-public final class SiphonAlgae extends Block {
+public final class SiphonAlgae extends Block implements HarvestTempo.Growth {
     static final String ID="siphon_algae", FILM="siphon_algae_film", LAMINATE="siphon_algae_laminate";
     static final DirectionProperty FACE=BlockStateProperties.FACING;
     static final IntegerProperty GROWTH=IntegerProperty.create("growth",0,2);
@@ -78,10 +78,19 @@ public final class SiphonAlgae extends Block {
         return d==s.getValue(FACE).getOpposite() && !s.canSurvive(w,p)?Blocks.AIR.defaultBlockState():s;
     }
     @Override protected boolean isRandomlyTicking(BlockState s) { return s.getValue(GROWTH)<THICK; }
+    @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,ItemStack stack) {
+        super.setPlacedBy(w,p,s,placer,stack);
+        if (w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
+    }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!s.canSurvive(w,p)) return false;
+        if (stage>s.getValue(GROWTH)) w.setBlock(p,s.setValue(GROWTH,stage),UPDATE_CLIENTS);
+        return true;
+    }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
         int stage=s.getValue(GROWTH);
         // 接触同化极慢，只改变本格的覆盖与厚度，不破坏基底或相邻方块。
-        if (stage<THICK && w.getBlockState(p).equals(s) && s.canSurvive(w,p))
+        if (stage<THICK && w.getBlockState(p).equals(s) && s.canSurvive(w,p) && !HarvestTempo.growing(w,p,this))
             w.setBlock(p,s.setValue(GROWTH,stage+1),UPDATE_CLIENTS);
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,
@@ -91,6 +100,7 @@ public final class SiphonAlgae extends Block {
         if (w instanceof ServerLevel server) {
             if (!w.getBlockState(p).equals(s) || !s.canSurvive(w,p) || !server.setBlockAndUpdate(p,s.setValue(GROWTH,0)))
                 return ItemInteractionResult.FAIL;
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             if (!player.hasInfiniteMaterials()) {
                 popResource(w,p,new ItemStack(Wildlife.get(FILM)));
                 stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);

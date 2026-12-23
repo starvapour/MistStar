@@ -332,9 +332,9 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
                 var center=p;
                 for (var q:BlockPos.betweenClosed(p.offset(-1,-1,-1),p.offset(1,-1,1)))
                     if (w.getBlockState(q).is(block("rain_canopy_hub"))) { center=q.above(); break; }
-                if (world.getBlockTicks().hasScheduledTick(center,this)) return InteractionResult.CONSUME;
+                if (!w.getBlockState(center).is(this) || HarvestTempo.growing(world,center,this)) return InteractionResult.CONSUME;
                 popResource(w,p,new ItemStack(Wildlife.get("rain_canopy_nectar")));
-                world.scheduleTick(center,this,2400);
+                HarvestTempo.start(world,center,HarvestTempo.Cycle.SOFT);
                 Wildlife.award((ServerPlayer)player,"canopy_pool");
             }
             return InteractionResult.sidedSuccess(w.isClientSide);
@@ -493,27 +493,19 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
 
         @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,ItemStack stack) {
             super.setPlacedBy(w,p,s,placer,stack);
-            if (w instanceof ServerLevel server) PlantHarvest.get(server).recover(server,p);
+            if (w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.TOUGH);
         }
 
         @Override protected void onRemove(BlockState s,Level w,BlockPos p,BlockState next,boolean moving) {
-            if (!next.is(this) && w instanceof ServerLevel server) PlantHarvest.get(server).clear(p);
+            if (!next.is(this) && w instanceof ServerLevel server) HarvestTempo.get(server).clear(p);
             super.onRemove(s,w,p,next,moving);
-        }
-
-        @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
-            var data=PlantHarvest.get(w);
-            long left=data.waitTicks(w,p);
-            // 旧植株排队的更新可能早于移栽后的到期时刻
-            if (left>0) w.scheduleTick(p,this,(int)left);
-            else data.clear(p);
         }
 
         @Override public boolean isValidBonemealTarget(LevelReader w,BlockPos p,BlockState s) { return false; }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
             if (!player.getMainHandItem().is(Items.SHEARS)) return InteractionResult.PASS;
-            if (w instanceof ServerLevel world && PlantHarvest.get(world).waitTicks(world,p)==0) {
-                PlantHarvest.get(world).recover(world,p);
+            if (w instanceof ServerLevel world && !HarvestTempo.growing(world,p,this)) {
+                HarvestTempo.start(world,p,HarvestTempo.Cycle.TOUGH);
                 popResource(w,p,new ItemStack(Wildlife.get("resin_grass_resin")));
                 player.getMainHandItem().hurtAndBreak(1,player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 Wildlife.award((ServerPlayer)player,"milk_leaf");

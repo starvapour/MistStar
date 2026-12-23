@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.*;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-final class SaltTree extends TreePart implements SimpleWaterloggedBlock {
+final class SaltTree extends TreePart implements SimpleWaterloggedBlock, HarvestTempo.Growth {
     private static final String ROOT="root_1", STEM="saltstem_1", TOE="wetbranch_1";
     private static final VoxelShape BASE=Shapes.or(
             box(0,4,0,16,16,16),box(0,0,1,16,4,15),box(1,0,0,15,4,16));
@@ -121,13 +121,16 @@ final class SaltTree extends TreePart implements SimpleWaterloggedBlock {
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
         if (part.equals(ROOT) && !s.getValue(Grove.MATURE) && w.isEmptyBlock(p.above()) && r.nextInt(3)==0) grow(w,p,false);
     }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        return w.getBlockState(p.below()).is(Shore.block("sea_salt_root_1")) && wetRoot(w,p.below());
+    }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
         if (!part.equals(STEM) || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        if (w instanceof ServerLevel world && !world.getBlockTicks().hasScheduledTick(p,this)) {
+        if (w instanceof ServerLevel world && !HarvestTempo.growing(world,p,this)) {
             if (!w.getBlockState(p.below()).is(Shore.block("sea_salt_root_1"))) return InteractionResult.PASS;
             if (!wetRoot(w,p.below())) return InteractionResult.PASS;
             popResource(w,p,new ItemStack(Wildlife.get("sea_salt_tree_crystals")));
-            world.scheduleTick(p,this,2400);
+            HarvestTempo.start(world,p,HarvestTempo.Cycle.SOFT);
             Wildlife.award(player,"salt_bark");
         }
         return InteractionResult.sidedSuccess(w.isClientSide);

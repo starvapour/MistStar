@@ -96,7 +96,6 @@ final class CocoonFish {
       w->StarElf.TYPE.get().create(w),
       w->PrimordialOrigin.TYPE.get().create(w),
       w->DarkLantern.TYPE.get().create(w));
-    private static final RootedCatch[] PLANTS=RootedCatch.values();
 
     static void register() { Wildlife.item(ID,Rod::new); }
     static boolean protectedFromSea(Entity e) { return e instanceof Bobber; }
@@ -127,6 +126,7 @@ final class CocoonFish {
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
             super.appendHoverText(stack,context,lines,flag);
             lines.add(Component.translatable("message.miststar.cocoon_fish.bait").withStyle(net.minecraft.ChatFormatting.GRAY));
+            lines.add(Component.translatable("message.miststar.cocoon_fish.visitors").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
 
         @Override public InteractionResultHolder<ItemStack> use(Level level,Player p,InteractionHand hand) {
@@ -245,18 +245,13 @@ final class CocoonFish {
                 return 0;
             }
             // 每个物种占一个等概率位置。交付失败时不改抽其他物种，也不扣饵或耐久。
-            int index=random.nextInt(catchCount());
-            if (index<visitorCount()) {
-                var mob=visitor(w,index);
-                if (!land(w,mob,position())) {
-                    hint(p,"crowded");
-                    return 0;
-                }
-                if (mob instanceof Visitor visitor && visitor.species().equals(Visitor.DEMON)) Wildlife.award(p,"basket_of_stars");
-                hint(p,"catch",mob.getDisplayName());
-            } else {
-                if (!PLANTS[index-visitorCount()].receive(w,p)) return 0;
+            var mob=visitor(w,random.nextInt(catchCount()));
+            if (!land(w,mob,position())) {
+                hint(p,"crowded");
+                return 0;
             }
+            if (mob instanceof Visitor visitor && visitor.species().equals(Visitor.DEMON)) Wildlife.award(p,"basket_of_stars");
+            hint(p,"catch",mob.getDisplayName());
             food.consume(1,p);
             p.getInventory().setChanged();
             CocoonTide.surge(w);
@@ -267,7 +262,7 @@ final class CocoonFish {
     }
 
     static int visitorCount() { return CATCHES.size(); }
-    static int catchCount() { return CATCHES.size()+PLANTS.length; }
+    static int catchCount() { return CATCHES.size(); }
     static Mob visitor(ServerLevel w,int index) { return CATCHES.get(index).apply(w); }
 
     // 水面至岸边只有光迹，在安全落点才加入活体，不向任何生物发放临时免死状态

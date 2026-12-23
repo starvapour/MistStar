@@ -35,7 +35,8 @@ final class IrrigatorDrake extends FlyingMob {
                 ()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,7).add(Attributes.MOVEMENT_SPEED,.25));
         Wildlife.item(MEAT,()->new Item(new Item.Properties().food(Foods.RABBIT)));
         Wildlife.item(COOKED,()->new Item(new Item.Properties().food(Foods.COOKED_CHICKEN)));
-        Wildlife.item(DrakeNook.BERRY,()->new Item(new Item.Properties().food(Foods.SWEET_BERRIES)));
+        Wildlife.item(DrakeNook.BERRY,()->new ItemNameBlockItem(Shore.block(NativeCrops.BERRY),
+                new Item.Properties().food(Foods.SWEET_BERRIES)));
     }
     IrrigatorDrake(EntityType<? extends IrrigatorDrake> type,Level w) {
         super(type,w);

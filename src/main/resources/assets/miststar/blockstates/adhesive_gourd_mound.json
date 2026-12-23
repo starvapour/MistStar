@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "miststar:block/adhesive_gourd_mound",
+      "y": 0
+    },
+    "facing=east,open=false": {
+      "model": "miststar:block/adhesive_gourd_mound",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "miststar:block/adhesive_gourd_mound",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "miststar:block/adhesive_gourd_mound",
+      "y": 270
+    },
+    "facing=north,open=true": {
+      "model": "miststar:block/adhesive_gourd_mound_open",
+      "y": 0
+    },
+    "facing=east,open=true": {
+      "model": "miststar:block/adhesive_gourd_mound_open",
+      "y": 90
+    },
+    "facing=south,open=true": {
+      "model": "miststar:block/adhesive_gourd_mound_open",
+      "y": 180
+    },
+    "facing=west,open=true": {
+      "model": "miststar:block/adhesive_gourd_mound_open",
+      "y": 270
+    }
+  }
+}

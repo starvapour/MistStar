@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:cosmos/group_cocoon",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:life_embryo"
+    },
+    "title": {
+      "translate": "advancement.miststar.first_generation"
+    },
+    "description": {
+      "translate": "advancement.miststar.first_generation.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

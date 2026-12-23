@@ -817,7 +817,11 @@ final class Survey {
         if (name.equals(StonehideMolt.ITEM)) return "stonehide";
         if (name.equals(WovenGear.VINE)) return Heartbind.ID;
         if (name.equals(WovenGear.FOX)) return ShadowFox.ID;
-        if (name.equals(CrystalGear.COAT)) return "sunback";
+        if (name.equals(CrystalGear.COAT) || name.equals("sunback_milk_bucket")) return "sunback";
+        if (name.equals("bellhart_milk_bucket")) return "bellhart";
+        if (name.equals("irrigator_violet_berry_crop")) return IrrigatorDrake.ID;
+        if (name.equals("vinefruit_crop") || name.equals("vinefruit_seeds")) return Vinefruit.ID;
+        if (name.equals("adhesive_gourd_seeds") || name.equals("adhesive_gourd_stem") || name.equals("adhesive_gourd_mound")) return Geocarp.ID;
         if (name.endsWith("_leather")) name=name.substring(0,name.length()-8);
         if (name.equals("hakun_sky_drifter") || name.equals("hakun_sky_drifter_observation")) return "hakun_sky_drifter";
         if (name.equals(RockLizard.ID) || name.equals(RockLizard.DROP)) return RockLizard.ID;

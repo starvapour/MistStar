@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-final class DreamPollen extends LeavesBlock {
+final class DreamPollen extends LeavesBlock implements HarvestTempo.Growth {
     static final String ID="dream_pollen_tree", LOG=ID+"_log", SEED=ID+"_sapling",
             WHITE=ID+"_white_leaves", GOLD=ID+"_gold_leaves", POLLEN=ID+"_pollen";
     static final BooleanProperty READY=BooleanProperty.create("ready");
@@ -70,13 +70,13 @@ final class DreamPollen extends LeavesBlock {
     private static boolean flowering(BlockState s) {
         return !s.getValue(PERSISTENT) && s.getValue(DISTANCE)<7 && !s.getValue(WATERLOGGED);
     }
-    @Override public boolean isRandomlyTicking(BlockState s) {
-        return super.isRandomlyTicking(s) || !s.getValue(READY) && flowering(s);
-    }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
         if (super.isRandomlyTicking(s)) super.randomTick(s,w,p,r);
-        else if (!s.getValue(READY) && flowering(s) && w.getMaxLocalRawBrightness(p.above())>=9)
-            w.setBlock(p,s.setValue(READY,true),UPDATE_CLIENTS);
+    }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!flowering(s) || w.getMaxLocalRawBrightness(p.above())<9) return false;
+        if (stage==2) w.setBlock(p,s.setValue(READY,true),UPDATE_CLIENTS);
+        return true;
     }
     @Override public void animateTick(BlockState s,Level w,BlockPos p,RandomSource r) {
         super.animateTick(s,w,p,r);
@@ -88,7 +88,8 @@ final class DreamPollen extends LeavesBlock {
         if (!stack.is(Items.BRUSH) || !s.getValue(READY) || !flowering(s))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.mayBuild() || !w.mayInteract(player,p) || player.isSpectator()) return ItemInteractionResult.FAIL;
-        if (w instanceof ServerLevel server && server.setBlock(p,s.setValue(READY,false),UPDATE_CLIENTS)) {
+        if (w instanceof ServerLevel server && server.getBlockState(p)==s && server.setBlock(p,s.setValue(READY,false),UPDATE_CLIENTS)) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(POLLEN)));
             server.playSound(null,p,SoundEvents.GRASS_HIT,SoundSource.BLOCKS,.5f,1.25f);

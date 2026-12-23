@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:vinefruit_whole"
+    }
+  ],
+  "result": {
+    "id": "miststar:vinefruit_seeds",
+    "count": 1
+  }
+}

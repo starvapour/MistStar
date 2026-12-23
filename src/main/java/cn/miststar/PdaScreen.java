@@ -644,7 +644,7 @@ final class AtlasTree {
                 new Node("flowing_crystal", Wildlife.get(FlowingCrystal.SHARD), null),
                 new Node("celestial_demon", Wildlife.get("celestial_demon_observation"), null))),
         civilization(),
-        new Node("conditions", Items.MILK_BUCKET, null,
+        new Node("conditions", Wildlife.get(BeastMilk.SUNBACK), null,
                 new Node("status_frostbite", Items.POWDER_SNOW_BUCKET, null),
                 new Node("status_electric_shock", Items.LIGHTNING_ROD, null),
                 new Node("status_radiation", Wildlife.get(PinnacleBird.DROP), null),
@@ -776,6 +776,15 @@ final class AtlasTree {
                     new Node("golden_confection", Wildlife.get("golden_confection"), "golden_confection"),
                     new Node("enchanted_confection", Wildlife.get("enchanted_confection"), "enchanted_confection")),
                 new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
+                new Node("farm_husbandry", Items.IRON_HOE, null,
+                    new Node("berry_farming", Wildlife.get("irrigator_violet_berry"), null),
+                    new Node("vinefruit_seeds", Wildlife.get("vinefruit_seeds"), "vinefruit_seeds"),
+                    new Node("adhesive_gourd_seeds", Wildlife.get("adhesive_gourd_seeds"), "adhesive_gourd_seeds"),
+                    new Node("livestock_milk", Wildlife.get(BeastMilk.SUNBACK), null),
+                    new Node("auk_cake", Items.CAKE, "auk_cake")),
+                new Node("remote_market", Miststar.WHITE_COIN.get(), null,
+                    new Node("furball_wallet", Wildlife.get("furball_wallet"), "furball_wallet")),
+                new Node("life_embryo", Wildlife.get("life_embryo"), "life_embryo"),
                 new Node("figurine_guide", Figurines.item(Figurines.KEYS.indexOf("furball")), null),
                 new Node("record", Miststar.DISC.get(), null)),
             new Node("craft_industry", Miststar.TORCH.get(), null,
@@ -934,6 +943,15 @@ final class AtlasTree {
             for (var target:entry.related()) link(entry.id(),target);
         }
         link("star_enchanting_table","cond_enchantments_overview","flowing_crystal");
+        link("farm_husbandry","berry_farming","vinefruit_seeds","adhesive_gourd_seeds","livestock_milk");
+        link("berry_farming","irrigator_drake");
+        link("vinefruit_seeds","green_vine_fruit");
+        link("adhesive_gourd_seeds","adhesive_gourd");
+        link("livestock_milk","sunback","bellhart","auk_cake");
+        link("auk_cake","white_auk","nectar_cake");
+        link("life_embryo",OriginSpore.ID,"figurine_guide","flowing_crystal_fishing_rod");
+        link("remote_market","furball_wallet","coins","terminal");
+        link("furball_wallet","coins","furball");
         link("dye_black","carbon_ink");
         for (String id:StarEnchantments.IDS) link("star_enchanting_table","enchantment_"+id);
         link("enchantment_land_bane","stonehide","steppe_carapace_runner");
@@ -1358,6 +1376,7 @@ final class PdaScreen extends Screen {
     private boolean recentOpen,settingsOpen,restoreSearchFocus;
     private int settingFocus=-1;
     private boolean mailOpen;
+    private final MerchantMail merchants=new MerchantMail();
     private StarMail.Sender mailSender;
     private int mailShown,mailScroll,mailContentH,mailSenderScroll;
     private long mailNextAt,mailLastPopAt;
@@ -2121,6 +2140,7 @@ final class PdaScreen extends Screen {
             sidebarOpen=false;
             recentOpen=false;
             mailSender=null;
+            merchants.reset();
             mailScroll=0;
             mailSenderScroll=0;
             mailShown=0;
@@ -2133,6 +2153,7 @@ final class PdaScreen extends Screen {
     private void selectMailSender(StarMail.Sender sender) {
         var all=StarMail.visibleMessages(sender);
         if (all.isEmpty()) return;
+        merchants.clear();
         mailSender=sender;
         claimVisible=false;
         mailLastPopAt=0;
@@ -2270,12 +2291,28 @@ final class PdaScreen extends Screen {
             int senderW=Math.clamp((mx2-mx1)/3,98,128);
             int sx2=mx1+senderW,rx1=sx2+4;
             var senders=StarMail.senders();
-            int sTop=my1+20,sBot=my2-2;
-            int sMax=Math.max(0,senders.size()*MAIL_CARD_H-Math.max(1,sBot-sTop));
+            int sTop=merchants.listTop(my1),sBot=my2-2;
+            if (button==0 && rx>=mx1 && rx<sx2 && ry>=my1+20 && ry<sTop) {
+                merchants.toggle();
+                mailSenderScroll=0;
+                playMailTick();
+                return true;
+            }
+            int rows=merchants.rows()+senders.size();
+            int sMax=Math.max(0,rows*MAIL_CARD_H-Math.max(1,sBot-sTop));
             mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
             int row=(int)((ry-sTop+mailSenderScroll)/MAIL_CARD_H);
-            if (button==0 && rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot && row>=0 && row<senders.size()) {
-                selectMailSender(senders.get(row));
+            if (button==0 && rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot && row>=0 && row<rows) {
+                if (row<merchants.rows()) {
+                    mailSender=null;
+                    claimVisible=false;
+                    merchants.select(RemoteTrade.contacts().get(row));
+                    playMailTick();
+                } else selectMailSender(senders.get(row-merchants.rows()));
+                return true;
+            }
+            if (button==0 && merchants.click(rx,ry,rx1,my1,mx2,my2)) {
+                playMailTick();
                 return true;
             }
             if (button==0 && claimVisible && rx>=claimBtnX && rx<claimBtnX+claimBtnW && ry>=claimBtnY && ry<claimBtnY+claimBtnH) {
@@ -2480,10 +2517,15 @@ final class PdaScreen extends Screen {
             if (mailOpen) {
                 int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
                 int senderW=Math.clamp((mx2-mx1)/3,98,128);
-                int sx2=mx1+senderW,sTop=my1+20,sBot=my2-2;
+                int sx2=mx1+senderW,sTop=merchants.listTop(my1),sBot=my2-2;
                 if (rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot) {
-                    int sMax=Math.max(0,StarMail.senders().size()*MAIL_CARD_H-Math.max(1,sBot-sTop));
+                    int rows=merchants.rows()+StarMail.senders().size();
+                    int sMax=Math.max(0,rows*MAIL_CARD_H-Math.max(1,sBot-sTop));
                     mailSenderScroll=Math.clamp(mailSenderScroll-(int)Math.signum(dy)*18,0,sMax);
+                    return true;
+                }
+                if (merchants.active()!=null) {
+                    merchants.scroll(dy);
                     return true;
                 }
                 int viewH=Math.max(1,my2-(my1+24));
@@ -2894,9 +2936,9 @@ final class PdaScreen extends Screen {
         };
     }
 
-    private static final int MAIL_CARD_H = 34;
+    static final int MAIL_CARD_H = 34;
 
-    private void drawUnreadDot(GuiGraphics g,int x,int y) {
+    static void drawUnreadDot(GuiGraphics g,int x,int y) {
         g.fill(x,y+1,x+6,y+5,0xFF7A0D18);
         g.fill(x+1,y,x+5,y+6,0xFF7A0D18);
         g.fill(x+1,y+1,x+5,y+5,0xFFFF2B3A);
@@ -2999,15 +3041,22 @@ final class PdaScreen extends Screen {
         g.drawString(font,Component.translatable("mail.miststar.inbox"),mx1+6,my1+5,MAIL_HEADER,false);
 
         var senders=StarMail.senders();
-        int sTop=my1+20,sBot=my2-2,sViewH=Math.max(1,sBot-sTop);
-        int sTotalH=senders.size()*MAIL_CARD_H;
+        merchants.drawHeader(g,mx,my,mx1,my1,sx2);
+        int sTop=merchants.listTop(my1),sBot=my2-2,sViewH=Math.max(1,sBot-sTop);
+        int sTotalH=(merchants.rows()+senders.size())*MAIL_CARD_H;
         int sMax=Math.max(0,sTotalH-sViewH);
         mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
         int cardRight=sMax>0 ? sx2-6 : sx2-2;
         g.enableScissor(left+mx1+1,panelTop()+sTop,left+sx2-1,panelTop()+sBot);
+        for (int row=0;row<merchants.rows();row++) {
+            int cy=sTop+row*MAIL_CARD_H-mailSenderScroll;
+            if (cy+MAIL_CARD_H<=sTop || cy>=sBot) continue;
+            boolean hot=mx>=mx1 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
+            merchants.drawContact(g,this,RemoteTrade.contacts().get(row),mx1+2,cy,cardRight,hot);
+        }
         for (int row=0;row<senders.size();row++) {
             var sender=senders.get(row);
-            int cy=sTop+row*MAIL_CARD_H-mailSenderScroll;
+            int cy=sTop+(row+merchants.rows())*MAIL_CARD_H-mailSenderScroll;
             if (cy+MAIL_CARD_H<sTop || cy>sBot) continue;
             boolean hot=mx>=mx1 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
             boolean active=sender==mailSender,unread=StarMail.hasUnread(sender);
@@ -3051,7 +3100,7 @@ final class PdaScreen extends Screen {
             g.fill(barX,sTop,barX+2,sBot,0xFF1A3444);
             g.fill(barX,thumbY,barX+2,thumbY+thumbH,MAIL_HEADER);
         }
-        if (senders.isEmpty()) {
+        if (senders.isEmpty() && RemoteTrade.contacts().isEmpty()) {
             var empty=wrapText(Component.translatable("mail.miststar.empty").getString(),senderW-12);
             for (int i=0;i<empty.size();i++) g.drawString(font,empty.get(i),mx1+6,my1+26+i*10,DIM,false);
         }
@@ -3066,7 +3115,10 @@ final class PdaScreen extends Screen {
         g.hLine(rx1+1,mx2-2,my1+21,0xFF234254);
 
         ItemStack hoverItem=ItemStack.EMPTY;
-        if (mailSender==null) {
+        var contact=merchants.active();
+        if (contact!=null) {
+            hoverItem=merchants.drawConversation(g,this,contact,mx,my,left,panelTop(),rx1,my1,mx2,my2);
+        } else if (mailSender==null) {
             var prompt=Component.translatable(StarMail.hasSender() ? "mail.miststar.pick_sender" : "mail.miststar.empty");
             g.drawCenteredString(font,prompt,(rx1+mx2)/2,(my1+22+my2)/2-4,DIM);
         } else {
@@ -3230,6 +3282,7 @@ final class PdaScreen extends Screen {
                 : overTool(mx,my,BTN_CODEX) ? text("toggle_codex")
                 : overTool(mx,my,BTN_SEARCH) ? text("toggle_search")
                 : overTool(mx,my,BTN_RECENT) ? text("toggle_recent")
+                : contact!=null ? merchants.hint(contact)
                 : Component.translatable("mail.miststar.footer_hint");
         g.drawString(font,tip,112-edge,line,DIM,false);
         if (!hoverItem.isEmpty()) {
@@ -3401,7 +3454,7 @@ final class PdaScreen extends Screen {
         return "（《【「『“‘([".indexOf(c) >= 0;
     }
 
-    private java.util.List<String> wrapText(String text,int maxWidth) {
+    java.util.List<String> wrapText(String text,int maxWidth) {
         var out=new java.util.ArrayList<String>();
         for (String para:text.split("\n",-1)) {
             if (para.isEmpty()) { out.add(""); continue; }

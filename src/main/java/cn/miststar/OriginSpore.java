@@ -1,7 +1,10 @@
 package cn.miststar;
 
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -21,7 +24,7 @@ final class OriginSpore extends FlyingMob {
     static final String ID="origin_spore_drifting_cloud", DROP="origin_spore_filament";
     static final int LOOSE=0,TANGLED=1,COMBED=2,THIN=3;
     static final float WIDTH=.91f,HEIGHT=.64f;
-    static final int GROW=1200;
+    static final int MIN_SECONDS=18*60, MAX_SECONDS=30*60;
     private static final EntityDataAccessor<Integer> MODE=SynchedEntityData.defineId(OriginSpore.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Direction> FACE=SynchedEntityData.defineId(OriginSpore.class,EntityDataSerializers.DIRECTION);
     static DeferredHolder<EntityType<?>, EntityType<OriginSpore>> TYPE;
@@ -33,7 +36,11 @@ final class OriginSpore extends FlyingMob {
     static void register(){
         TYPE=Wildlife.animal(ID,OriginSpore::new,WIDTH,HEIGHT,()->Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH,6).add(Attributes.MOVEMENT_SPEED,.15));
-        Wildlife.item(DROP,()->new Item(new Item.Properties()));
+        Wildlife.item(DROP,()->new Item(new Item.Properties()){
+            @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
+                lines.add(Component.translatable("tooltip.miststar.origin_spore_filament").withStyle(ChatFormatting.AQUA));
+            }
+        });
     }
     OriginSpore(EntityType<? extends OriginSpore> type,Level w){super(type,w);setNoGravity(true);}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){
@@ -100,7 +107,8 @@ final class OriginSpore extends FlyingMob {
                     stack.hurtAndBreak(1,p,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
                 }
                 playSound(SoundEvents.SHEEP_SHEAR,.54f,1.26f);
-                recover=GROW;release(THIN,0);
+                recover=20*Mth.nextInt(random,MIN_SECONDS,MAX_SECONDS);
+                release(THIN,0);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
@@ -175,7 +183,7 @@ final class OriginSpore extends FlyingMob {
     }
     @Override public void readAdditionalSaveData(CompoundTag t){
         super.readAdditionalSaveData(t);
-        recover=Mth.clamp(t.getInt("RemainingLight"),0,GROW);timer=Mth.clamp(t.getInt("PoseTicks"),0,260);
+        recover=Mth.clamp(t.getInt("RemainingLight"),0,20*MAX_SECONDS);timer=Mth.clamp(t.getInt("PoseTicks"),0,260);
         var side=Direction.from3DDataValue(t.getInt("WallFace"));
         entityData.set(FACE,side.getAxis().isHorizontal()?side:Direction.SOUTH);
         support=t.contains("Wall")?BlockPos.of(t.getLong("Wall")):null;

@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-final class StasisTree extends Block {
+final class StasisTree extends Block implements HarvestTempo.Growth {
     static final String ID="stasis_tree", LOG=ID+"_log", LEAVES=ID+"_leaves", SEED=ID+"_sapling";
     static final String BOARD=ID+"_planks", FRAME=ID+"_frame", AMBER=ID+"_amber";
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
@@ -133,14 +133,20 @@ final class StasisTree extends Block {
     @Override protected BlockState updateShape(BlockState s,Direction d,BlockState other,LevelAccessor w,BlockPos p,BlockPos n) {
         return s.canSurvive(w,p)?s:Blocks.AIR.defaultBlockState();
     }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (s.getValue(PART)!=5 || !s.canSurvive(w,p)) return false;
+        if (stage>s.getValue(CURE)) w.setBlock(p,s.setValue(CURE,stage),UPDATE_CLIENTS);
+        return true;
+    }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-        if (s.getValue(PART)==5 && s.getValue(CURE)<2 && s.canSurvive(w,p) && r.nextInt(3)==0)
+        if (s.getValue(PART)==5 && s.getValue(CURE)<2 && s.canSurvive(w,p) && r.nextInt(3)==0 && !HarvestTempo.growing(w,p,this))
             w.setBlock(p,s.cycle(CURE),UPDATE_CLIENTS);
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack held,BlockState s,Level w,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit) {
         if (s.getValue(PART)!=5 || s.getValue(CURE)!=2 || !held.is(Items.BRUSH)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
-        if (w instanceof ServerLevel && w.setBlock(p,s.setValue(CURE,0),UPDATE_CLIENTS)) {
+        if (w instanceof ServerLevel server && w.getBlockState(p)==s && w.setBlock(p,s.setValue(CURE,0),UPDATE_CLIENTS)) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.TOUGH);
             held.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(AMBER)));
             Wildlife.award(player,"held_in_time");

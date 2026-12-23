@@ -110,14 +110,16 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
             if (flower.getValue(Cane.RIPE)) continue;
             fish.leap(center,p);
             fish.playSound(WildSound.LEAP.sound(),.65F,1);
-            level.setBlockAndUpdate(p,flower.setValue(Cane.RIPE,true));
+            if (!level.setBlockAndUpdate(p,flower.setValue(Cane.RIPE,true))) continue;
+            var point=flower.getBlock() instanceof Cane cane?cane.root(level,p):p;
+            HarvestTempo.get(level).clear(point);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER,p.getX()+.5,p.getY()+.65,p.getZ()+.5,8,.3,.22,.3,0);
             for (var player : level.players()) if (player.distanceToSqr(fish) <= 64) Wildlife.award(player,"bloom");
             return;
         }
     }
 
-    static final class Cane extends SugarCaneBlock implements BonemealableBlock {
+    static final class Cane extends SugarCaneBlock implements BonemealableBlock, HarvestTempo.Growth {
         static final BooleanProperty TIP = BooleanProperty.create("tip");
         static final BooleanProperty RIPE = BooleanProperty.create("ripe");
         private static final VoxelShape STEM=box(3,0,5,7,16,11);
@@ -162,7 +164,8 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
             if (!bamboo || !state.getValue(TIP) || !state.getValue(RIPE) || !stack.is(Items.SHEARS))
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!player.mayBuild() || !level.mayInteract(player,pos) || player.isSpectator()) return ItemInteractionResult.FAIL;
-            if (level instanceof ServerLevel world && world.setBlockAndUpdate(pos,state.setValue(RIPE,false))) {
+            if (level instanceof ServerLevel world && world.getBlockState(pos)==state && world.setBlockAndUpdate(pos,state.setValue(RIPE,false))) {
+                HarvestTempo.start(world,root(world,pos),HarvestTempo.Cycle.SOFT);
                 stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?
                         EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
                 popResource(world,pos,new ItemStack(Wildlife.get("arcbamboo_flower")));
@@ -181,35 +184,48 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
         }
         @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                 Player player, BlockHitResult hit) {
-            if (bamboo || !state.getValue(RIPE)) return InteractionResult.PASS;
-            if (!level.isClientSide) {
+            if (bamboo || !state.getValue(TIP) || !state.getValue(RIPE) || level.getBlockState(pos)!=state)
+                return InteractionResult.PASS;
+            if (level instanceof ServerLevel world) {
+                if (!world.setBlockAndUpdate(pos,state.setValue(RIPE,false))) return InteractionResult.FAIL;
+                HarvestTempo.start(world,root(world,pos),HarvestTempo.Cycle.SOFT);
                 popResource(level,pos,new ItemStack(Items.SUGAR));
-                level.setBlockAndUpdate(pos,state.setValue(RIPE,false));
-                level.scheduleTick(pos,this,1200+level.random.nextInt(601));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving) {
             super.onPlace(state,level,pos,old,moving);
-            if (!level.isClientSide && !bamboo && state.getValue(TIP) && !old.is(this))
-                level.scheduleTick(pos,this,1200+level.random.nextInt(601));
+            if (level instanceof ServerLevel world && !old.is(this)) begin(world,pos,state);
         }
 
-        @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
-            super.tick(state,level,pos,random);
-            if (!bamboo && state.getValue(TIP) && !state.getValue(RIPE) && level.getBlockState(pos).is(this))
-                level.setBlockAndUpdate(pos,state.setValue(RIPE,true));
+        private BlockPos root(LevelReader level,BlockPos p) {
+            while (level.getBlockState(p.below()).is(this)) p=p.below();
+            return p;
+        }
+
+        // 成熟进度挂在根部，长高、剪短和旧节的支撑检查都不能催熟新顶节。
+        private void begin(ServerLevel w,BlockPos p,BlockState state) {
+            if (!state.getValue(TIP) || state.getValue(RIPE) || bamboo && !tall(w,p)) return;
+            var base=root(w,p);
+            if (!HarvestTempo.growing(w,base,this)) HarvestTempo.start(w,base,HarvestTempo.Cycle.SOFT);
+        }
+
+        @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+            while (w.getBlockState(p.above()).is(this)) p=p.above();
+            var tip=w.getBlockState(p);
+            if (!tip.getValue(TIP) || bamboo && !tall(w,p) || !tip.canSurvive(w,p)) return false;
+            if (stage==2 && !tip.getValue(RIPE)) w.setBlockAndUpdate(p,tip.setValue(RIPE,true));
+            return true;
         }
 
         @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (state!=level.getBlockState(pos) || !state.getValue(TIP)) return;
+            begin(level,pos,state);
             if (bamboo) {
                 if (random.nextInt(3)==0 && isValidBonemealTarget(level,pos,state))
-                    performBonemeal(level,random,pos,state);
-                else if (state.getValue(TIP) && !state.getValue(RIPE) && tall(level,pos))
-                    level.setBlockAndUpdate(pos,state.setValue(RIPE,true));
-            } else if (state.getValue(TIP)) {
+                    level.setBlockAndUpdate(pos.above(),defaultBlockState().setValue(RIPE,state.getValue(RIPE)));
+            } else {
                 boolean ripe=state.getValue(RIPE);
-                if (!ripe && !level.getBlockTicks().hasScheduledTick(pos,this)) level.scheduleTick(pos,this,1200+random.nextInt(601));
                 boolean free=level.isEmptyBlock(pos.above());
                 super.randomTick(state,level,pos,random);
                 // 原版甘蔗长高后会用旧状态重置年龄，须再次校正旧节
@@ -228,7 +244,9 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
         }
         @Override public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) { return true; }
         @Override public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
-            level.setBlockAndUpdate(pos.above(),defaultBlockState().setValue(RIPE,tall(level,pos.above())));
+            boolean ripe=tall(level,pos.above());
+            if (level.setBlockAndUpdate(pos.above(),defaultBlockState().setValue(RIPE,ripe)) && ripe)
+                HarvestTempo.get(level).clear(root(level,pos));
         }
         private boolean tall(LevelReader level,BlockPos tip) {
             for (int n=1;n<=3;n++) if (!level.getBlockState(tip.below(n)).is(this)) return false;

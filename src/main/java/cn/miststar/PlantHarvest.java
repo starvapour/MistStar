@@ -9,9 +9,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 // 只记录实际剪过或采过的植株，不给每格叶片挂方块实体
 final class PlantHarvest extends SavedData {
-    static final long BARK_RECOVERY_MS=5*60_000L;
+    static final long BARK_RECOVERY_MS=30*60_000L;
     private final HashMap<Long,Long> bark=new HashMap<>();
-    private final HashMap<Long,Long> resin=new HashMap<>();
     private final java.util.HashSet<Long> dew=new java.util.HashSet<>();
     private long cycle=Long.MIN_VALUE;
     private static final Factory<PlantHarvest> FACTORY=new Factory<>(PlantHarvest::new,(tag,lookup)->load(tag),null);
@@ -20,7 +19,6 @@ final class PlantHarvest extends SavedData {
         var data=new PlantHarvest();
         data.cycle=tag.getLong("Cycle");
         for (long pos:tag.getLongArray("Dew")) data.dew.add(pos);
-        readPairs(data.resin,tag.getLongArray("Resin"));
         readPairs(data.bark,tag.getLongArray("Bark"));
         return data;
     }
@@ -32,7 +30,6 @@ final class PlantHarvest extends SavedData {
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup) {
         tag.putLong("Cycle",cycle);
         tag.putLongArray("Dew",dew.stream().mapToLong(Long::longValue).toArray());
-        tag.putLongArray("Resin",pairs(resin));
         tag.putLongArray("Bark",pairs(bark));
         return tag;
     }
@@ -77,19 +74,5 @@ final class PlantHarvest extends SavedData {
         }
         dew.add(p.asLong());
         setDirty();
-    }
-
-    void recover(ServerLevel w,BlockPos p) {
-        resin.put(p.asLong(),w.getGameTime()+1200);
-        w.scheduleTick(p,Shore.block("resin_grass"),1200);
-        setDirty();
-    }
-
-    long waitTicks(ServerLevel w,BlockPos p) {
-        return Math.max(0,resin.getOrDefault(p.asLong(),0L)-w.getGameTime());
-    }
-
-    void clear(BlockPos p) {
-        if (resin.remove(p.asLong())!=null) setDirty();
     }
 }

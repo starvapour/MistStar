@@ -168,12 +168,10 @@ class FissureMoss extends Block {
     static final class Memory extends BlockEntity {
         final Map<BlockPos,Block> shape=new LinkedHashMap<>();
         private int stages;
-        private long regrow;
         Memory(BlockPos p,BlockState s) { super(Miststar.MOSS_HEART.get(),p,s); }
         @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
             super.saveAdditional(tag,provider);
             tag.putInt("Stages",stages);
-            tag.putLong("Regrow",regrow);
             int[] cells=new int[shape.size()];
             int i=0;
             for (var entry:shape.entrySet()) {
@@ -185,7 +183,6 @@ class FissureMoss extends Block {
         @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
             super.loadAdditional(tag,provider);
             stages=Math.clamp(tag.getInt("Stages"),0,4);
-            regrow=tag.getLong("Regrow");
             shape.clear();
             int[] cells=tag.getIntArray("Carving");
             if (cells.length<2 || cells.length>=LIMIT) return;
@@ -218,12 +215,12 @@ class FissureMoss extends Block {
         }
         private void prune(ServerLevel w,Player player,ItemStack stack,InteractionHand hand) {
             if (!viable(w,player,loss(w))) return;
-            if (regrow>w.getGameTime()) {
-                say(player,"regrow",(regrow-w.getGameTime()+19)/20);
+            int left=HarvestTempo.get(w).remaining(worldPosition,getBlockState().getBlock());
+            if (left>0) {
+                say(player,"regrow",(left+19)/20);
                 return;
             }
-            regrow=w.getGameTime()+2400;
-            setChanged();
+            HarvestTempo.start(w,worldPosition,HarvestTempo.Cycle.SOFT);
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             popResource(w,worldPosition.above(),new ItemStack(Wildlife.get(SPRIG)));
             w.playSound(null,worldPosition,SoundEvents.SHEEP_SHEAR,SoundSource.BLOCKS,.7f,1);

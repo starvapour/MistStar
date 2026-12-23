@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-final class Frontier extends TreePart {
+final class Frontier extends TreePart implements HarvestTempo.Growth {
     static final String SAND="sandcastle_tree", GLOW="glimmerstripe_tree", GRASS="dune_pattern_grass";
     private static final String[] CASTLE={"foot","stem","base_crown","upper_crown","summit","wing_mid","wing_tip","raised_flower"};
     private static final String[] BARK={"shaft_0","shaft_1","shaft_2","shaft_3","twist_stub","tip_stub"};
@@ -155,14 +155,17 @@ final class Frontier extends TreePart {
                 && target.hurt(MistDamage.GLIMMER_BARBS.source(w),4))
             Conditions.shock(target,null,30);
     }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        return w.getBlockState(p.below()).is(sand?Shore.block(SAND+"_leaves"):bark(0).getBlock());
+    }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level w,BlockPos p,Player player,BlockHitResult hit) {
         if (index!=(sand?7:1) || !player.getMainHandItem().is(Items.SHEARS)) return InteractionResult.PASS;
-        if (w instanceof ServerLevel server && !server.getBlockTicks().hasScheduledTick(p,this)) {
+        if (w instanceof ServerLevel server && !HarvestTempo.growing(server,p,this)) {
             if (!w.getBlockState(p.below()).is(sand?Shore.block(SAND+"_leaves"):bark(0).getBlock()))
                 return InteractionResult.PASS;
             popResource(w,p,new ItemStack(Wildlife.get(sand?SAND+"_blossom":GLOW+"_resin")));
             player.getMainHandItem().hurtAndBreak(1,player,EquipmentSlot.MAINHAND);
-            w.scheduleTick(p,this,2400);
+            HarvestTempo.start(server,p,sand?HarvestTempo.Cycle.SOFT:HarvestTempo.Cycle.TOUGH);
         }
         return InteractionResult.sidedSuccess(w.isClientSide);
     }

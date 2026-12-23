@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:wheat"
+          },
+          {
+            "items": [
+              "miststar:sunback_milk_bucket",
+              "miststar:bellhart_milk_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:beast_milk_cake"
+    ]
+  }
+}

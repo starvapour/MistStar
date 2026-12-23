@@ -19,7 +19,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionHand;
 
-final class TramVine extends Block {
+final class TramVine extends Block implements HarvestTempo.Growth {
     static final String ID="tram_vine",TUFT=ID+"_pappus";
     private static final ResourceLocation RIFT=ResourceLocation.parse("miststar:xundi_rift"),
             MOUNTAIN=ResourceLocation.parse("miststar:xiankong_mountain");
@@ -218,10 +218,10 @@ final class TramVine extends Block {
         if (left+right>TramSpan.MAX || TramSpan.part(left,left+right)!=s.getValue(PART)) w.removeBlock(p,false);
     }
 
-    @Override public boolean isRandomlyTicking(BlockState s) { return !s.getValue(RIPE); }
-
-    @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-        w.setBlockAndUpdate(p,s.setValue(RIPE,true));
+    @Override public boolean isRandomlyTicking(BlockState s) { return false; }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (stage==2) w.setBlockAndUpdate(p,s.setValue(RIPE,true));
+        return true;
     }
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,Player player,
@@ -229,8 +229,9 @@ final class TramVine extends Block {
         if (!stack.is(Items.SHEARS) || s.getValue(PART)%8!=0 || !s.getValue(RIPE))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!w.mayInteract(player,p) || !player.mayBuild() || player.isSpectator()) return ItemInteractionResult.FAIL;
-        if (!w.isClientSide) {
-            w.setBlockAndUpdate(p,s.setValue(RIPE,false));
+        if (w instanceof ServerLevel server) {
+            if (w.getBlockState(p)!=s || !w.setBlockAndUpdate(p,s.setValue(RIPE,false))) return ItemInteractionResult.FAIL;
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             stack.hurtAndBreak(1,player,net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(TUFT)));
         }

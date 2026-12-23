@@ -1,0 +1,26 @@
+{
+  "parent": "miststar:land/group_forest",
+  "criteria": {
+    "sunback_milk_bucket": {
+      "trigger": "minecraft:impossible"
+    },
+    "bellhart_milk_bucket": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sunback_milk_bucket"
+    },
+    "title": {
+      "translate": "advancement.miststar.two_milks"
+    },
+    "description": {
+      "translate": "advancement.miststar.two_milks.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

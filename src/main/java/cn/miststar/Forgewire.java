@@ -29,7 +29,7 @@ final class Forgewire extends Ironbark {
     static final BooleanProperty HOT=BooleanProperty.create("hot");
     // 首节记录下一节的位置，零为停长，一为等待旧的熄火刻
     static final IntegerProperty NEXT=IntegerProperty.create("next",0,3);
-    static final int GROWTH=1200;
+    static final int GROWTH=12*HarvestTempo.MINUTE;
     static final VoxelShape CORE=box(5,0,5,11,16,11);
 
     Forgewire() {

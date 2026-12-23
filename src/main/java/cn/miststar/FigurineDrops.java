@@ -65,14 +65,20 @@ final class FigurineDrops {
         return source instanceof ServerPlayer player?level(player.registryAccess(),tool,Enchantments.FORTUNE):0;
     }
 
-    // 首次结算时再读取模型目录，文明与具名角色各有独立取得途径
+    // 初代体包含四族和植物模型，只有具名首领模型保留专属来源
     private static final class Pool {
         static final List<String> keys=Figurines.KEYS.stream().filter(Figurines::randomDrop).toList();
+        static final List<Integer> firstGeneration=java.util.stream.IntStream.range(0,Figurines.KEYS.size())
+                .filter(i->!Figurines.CHARACTERS.contains(Figurines.KEYS.get(i))).boxed().toList();
     }
 
     static ItemStack roll(LivingEntity mob,boolean credited,DamageSource source) {
         if (!credited && !naturalDeaths.get() || !mob.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT))
             return ItemStack.EMPTY;
+        if (LifeEmbryo.firstGeneration(mob)) {
+            var pool=Pool.firstGeneration;
+            return new ItemStack(Figurines.item(pool.get(mob.getRandom().nextInt(pool.size()))));
+        }
         String key=FigurineMobs.key(mob);
         if (key==null || mob.getRandom().nextDouble()>=chance(deathChance.get(),looting(source,credited))) return ItemStack.EMPTY;
         int index=choose(Pool.keys.indexOf(key),Pool.keys.size(),ownChance.get(),mob.getRandom());

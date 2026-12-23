@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
-final class HollowVine extends Block {
+final class HollowVine extends Block implements HarvestTempo.Growth {
     static final String ID="hollow_vine_flower", LEAF=ID+"_leaf", FRUIT=ID+"_fruit", SAP=LEAF+"_sap";
     static final int[][] CELLS=HollowVineLayout.CELLS;
     static final int CROWN=CELLS.length-1;
@@ -35,7 +35,7 @@ final class HollowVine extends Block {
         Wildlife.item(SAP,()->new Dressing(4));
     }
     HollowVine() {
-        super(Properties.of().strength(.5f).noCollission().noOcclusion().sound(SoundType.GRASS).randomTicks());
+        super(Properties.of().strength(.5f).noCollission().noOcclusion().sound(SoundType.GRASS));
         registerDefaultState(defaultBlockState().setValue(PART,0).setValue(SPENT,false));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b) { b.add(PART,SPENT); }
@@ -125,7 +125,8 @@ final class HollowVine extends Block {
         if (!held.is(Items.SHEARS) || s.getValue(SPENT) || !leaf(k) && k!=CROWN-1)
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
-        if (w instanceof ServerLevel server && w.setBlock(p,s.setValue(SPENT,true),UPDATE_CLIENTS)) {
+        if (w instanceof ServerLevel server && w.getBlockState(p)==s && w.setBlock(p,s.setValue(SPENT,true),UPDATE_CLIENTS)) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             held.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(leaf(k)?LEAF:FRUIT)));
             plume(server,root(p,k),leaf(k)?1:2);
@@ -133,8 +134,10 @@ final class HollowVine extends Block {
         }
         return ItemInteractionResult.sidedSuccess(w.isClientSide);
     }
-    @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
-        if (s.getValue(SPENT) && random.nextInt(10)==0 && s.canSurvive(w,p)) w.setBlock(p,s.setValue(SPENT,false),UPDATE_CLIENTS);
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!s.canSurvive(w,p)) return false;
+        if (stage==2) w.setBlock(p,s.setValue(SPENT,false),UPDATE_CLIENTS);
+        return true;
     }
     @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
         if (s.getValue(PART)!=CROWN) return;

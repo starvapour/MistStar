@@ -33,18 +33,23 @@ final class NpcTrades {
         currency = role.id.startsWith("xihai_") ? BLUE : WHITE;
     }
 
-    static void append(LanxingNpc npc, int tier, MerchantOffers offers, ServerLevel level) {
+    static void append(LanxingNpc npc, int tier, MerchantOffers offers, ServerLevel level, boolean unlock) {
+        NpcTrades table = new NpcTrades(npc.role(), tier, offers, level);
+        if (unlock) table.regular(npc);
+        NpcSpecialty.append(table, npc, tier);
+    }
+
+    private void regular(LanxingNpc npc) {
         NpcRole role = npc.role();
-        NpcTrades table = new NpcTrades(role, tier, offers, level);
-        if (tier == 1 && !role.young()) table.pair(Items.EMERALD, 1, table.currency, table.currency == BLUE ? 6 : 5);
+        if (tier == 1 && !role.young()) pair(Items.EMERALD, 1, currency, currency == BLUE ? 6 : 5);
         if (!npc.cityJob().isEmpty()) {
-            table.city(npc.cityJob());
+            city(npc.cityJob());
             return;
         }
-        table.addTier(role, npc.landmark());
+        addTier(role, npc.landmark());
         if (tier == 5 && !role.young()) {
             appendMasterExtras(role, offers, level);
-            table.inscriptions(role);
+            inscriptions(role);
         }
     }
 
@@ -191,7 +196,7 @@ final class NpcTrades {
         return item == WHITE || item == BLUE || item == PURPLE || item == RED || item == Items.EMERALD;
     }
 
-    private static Item local(String id) {
+    static Item local(String id) {
         return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("miststar", id))
                 .orElseThrow(() -> new IllegalArgumentException(id));
     }
@@ -218,18 +223,18 @@ final class NpcTrades {
         convert(b, amount, a, count);
     }
 
-    private void buy(Item item, int count, int price) {
+    void buy(Item item, int count, int price) {
         // 两瓶墨水分占原版商人两个输入栏
         if (item == local(WritingDesk.INK)) {
             add(new ItemCost(item), Optional.of(new ItemCost(item)), new ItemStack(currency, price), 12);
         } else add(new ItemCost(item, count), Optional.empty(), new ItemStack(currency, price), 12);
     }
 
-    private void sell(int price, Item item, int count) {
+    void sell(int price, Item item, int count) {
         sell(price, new ItemStack(item, count));
     }
 
-    private void sell(int price, ItemStack result) {
+    void sell(int price, ItemStack result) {
         add(new ItemCost(currency, price), Optional.empty(), result, tier >= 4 ? 4 : 8);
     }
 
@@ -238,7 +243,7 @@ final class NpcTrades {
                 new ItemStack(local(id)), 2);
     }
 
-    private ItemStack enchant(ItemStack stack, ResourceKey<Enchantment> key, int level) {
+    ItemStack enchant(ItemStack stack, ResourceKey<Enchantment> key, int level) {
         var registry = this.level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         stack.enchant(registry.getHolderOrThrow(key), level);
         return stack;

@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
-final class DullSedge extends ReactiveFlora {
+final class DullSedge extends ReactiveFlora implements HarvestTempo.Growth {
     static final String ID="dull_sedge",FRESH="dull_sedge_leaf_contact",LEAF="dull_sedge_leaf",CLEAR="dull_sedge_cleared",SOUP="dull_sedge_soup";
     static final BooleanProperty OPEN=BlockStateProperties.OPEN;
     static void register() {
@@ -46,8 +46,17 @@ final class DullSedge extends ReactiveFlora {
     }
     @Override protected boolean isRandomlyTicking(BlockState s) { return !s.getValue(OPEN); }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-        if (!s.getValue(OPEN) && w.getMaxLocalRawBrightness(p)>=8 && !w.hasNeighborSignal(p) && s==w.getBlockState(p))
-            w.setBlockAndUpdate(p,s.setValue(OPEN,true));
+        // 红石导致的合叶仍可自然舒展，真正摘过鲜叶的植株要先长回。
+        if (!s.getValue(OPEN) && s==w.getBlockState(p) && !HarvestTempo.growing(w,p,this)) growBack(w,p,s,2);
+    }
+    @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,ItemStack stack) {
+        super.setPlacedBy(w,p,s,placer,stack);
+        if (w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
+    }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (w.getMaxLocalRawBrightness(p)<8 || w.hasNeighborSignal(p)) return false;
+        if (stage==2) w.setBlockAndUpdate(p,s.setValue(OPEN,true));
+        return true;
     }
     private static void spark(ServerLevel w,BlockPos p,boolean pulse) {
         w.sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX()+.5,p.getY()+.57,p.getZ()+.5,pulse?9:4,.18,.12,.18,.01);
@@ -67,6 +76,7 @@ final class DullSedge extends ReactiveFlora {
         if (!player.getMainHandItem().isEmpty() || !s.getValue(OPEN) || w.getBlockState(p)!=s || w.hasNeighborSignal(p)
                 || !player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return InteractionResult.PASS;
         if (w instanceof ServerLevel server && w.setBlockAndUpdate(p,s.setValue(OPEN,false))) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             spark(server,p,false);
             popResource(server,p,new ItemStack(Wildlife.get(FRESH)));
         }

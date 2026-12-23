@@ -146,7 +146,8 @@ final class SnowMembrane extends Block {
                                                         InteractionHand hand,BlockHitResult hit) {
         if (!top(s) || !stack.is(Items.SHEARS) || s.getValue(OPEN)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.mayBuild() || !w.mayInteract(player,p) || player.isSpectator()) return ItemInteractionResult.FAIL;
-        if (w instanceof ServerLevel server && retract(server,p,s,600)) {
+        if (w instanceof ServerLevel server && !HarvestTempo.growing(server,p,this) && retract(server,p,s,60)) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             Wildlife.award(player,"under_the_snow");
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(SAMPLE)));

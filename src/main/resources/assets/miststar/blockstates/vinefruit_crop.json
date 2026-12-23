@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "miststar:block/vinefruit_crop_stage0"
+    },
+    "age=1": {
+      "model": "miststar:block/vinefruit_crop_stage1"
+    },
+    "age=2": {
+      "model": "miststar:block/vinefruit_crop_stage2"
+    },
+    "age=3": {
+      "model": "miststar:block/vinefruit_crop_stage3"
+    },
+    "age=4": {
+      "model": "miststar:block/vinefruit_crop_stage4"
+    },
+    "age=5": {
+      "model": "miststar:block/vinefruit_crop_stage5"
+    },
+    "age=6": {
+      "model": "miststar:block/vinefruit_crop_stage6"
+    },
+    "age=7": {
+      "model": "miststar:block/vinefruit_crop_stage7"
+    }
+  }
+}

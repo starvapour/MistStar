@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:adhesive_gourd"
+    }
+  ],
+  "result": {
+    "id": "miststar:adhesive_gourd_seeds",
+    "count": 2
+  }
+}

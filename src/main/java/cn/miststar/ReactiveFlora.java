@@ -58,7 +58,7 @@ abstract class ReactiveFlora extends BushBlock {
         return w.setBlock(p,state,2);
     }
 
-    private static final class Fruit extends ReactiveFlora {
+    private static final class Fruit extends ReactiveFlora implements HarvestTempo.Growth {
         Fruit() {
             super(Properties.ofFullCopy(Blocks.FERN).randomTicks());
             registerDefaultState(defaultBlockState().setValue(HIDDEN,false).setValue(HANGING,false).setValue(POPS,0));
@@ -86,11 +86,29 @@ abstract class ReactiveFlora extends BushBlock {
                 FruitMimicBug.emerge(server,p,s.getValue(POPS)<100);
             super.onRemove(s,w,p,next,moving);
         }
+        @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,ItemStack stack) {
+            super.setPlacedBy(w,p,s,placer,stack);
+            if (w instanceof ServerLevel server) ripen(server,p);
+        }
+        private void ripen(ServerLevel server,BlockPos p) {
+            // 最后 99 声仍间隔 2–6 刻，连响也算在整轮 18–30 分钟内。
+            var cycle=HarvestTempo.Cycle.SOFT;
+            HarvestTempo.start(server,p,cycle.min+server.random.nextInt(cycle.max-cycle.min-99*6+1));
+        }
+        @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+            if (w.getRawBrightness(p,0)<8 || !s.canSurvive(w,p)) return false;
+            if (stage==2 && s.getValue(POPS)==0) pop(s,w,p,w.random);
+            return true;
+        }
         @Override protected boolean isRandomlyTicking(BlockState s) { return s.getValue(POPS)==0; }
         @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
             if (w.getRawBrightness(p,0)>=8) tick(s,w,p,random);
         }
         @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
+            if (s!=w.getBlockState(p) || (s.getValue(POPS)==0 && HarvestTempo.growing(w,p,this))) return;
+            pop(s,w,p,random);
+        }
+        private void pop(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
             int n=s.getValue(POPS);
             if (n==100) return;
             w.setBlock(p,s.setValue(POPS,n+1),2);
@@ -99,14 +117,15 @@ abstract class ReactiveFlora extends BushBlock {
             if (n<99) w.scheduleTick(p,this,2+random.nextInt(5));
         }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-            if (s.getValue(POPS)!=100) return InteractionResult.PASS;
+            if (s.getValue(POPS)!=100 || w.getBlockState(p)!=s) return InteractionResult.PASS;
             if (w instanceof ServerLevel server) {
                 if (s.getValue(HIDDEN)) {
                     server.removeBlock(p,false);
                     Wildlife.award(player,"false_fruit");
                     return InteractionResult.CONSUME;
                 }
-                server.setBlock(p,s.setValue(POPS,0),2);
+                if (!server.setBlock(p,s.setValue(POPS,0),2)) return InteractionResult.FAIL;
+                ripen(server,p);
                 popResource(server,p,new ItemStack(Wildlife.get(SPICE)));
                 if (player instanceof ServerPlayer sp) Wildlife.award(sp,"hundred_pops");
             }

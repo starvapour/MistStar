@@ -23,7 +23,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.*;
 
 /** Xi, chapters 908–911. A single sessile plant and a living upper deck. */
-final class Highforest extends Block {
+final class Highforest extends Block implements HarvestTempo.Growth {
     static final String ID="highforest_shell_grove",BUD=ID+"_observation",PLATE=ID+"_chitin";
     static final String ROOT=ID+"_root",SEAM=ID+"_suture",CORE=ID+"_core";
     static final BooleanProperty HEART=BooleanProperty.create("heart"),NEW=BooleanProperty.create("new_shell"),RIPE=BooleanProperty.create("ripe");
@@ -202,7 +202,7 @@ final class Highforest extends Block {
             return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel level) {
             if (!level.setBlockAndUpdate(p,state.setValue(NEW,true))) return ItemInteractionResult.FAIL;
-            level.scheduleTick(p,this,2400);
+            HarvestTempo.start(level,p,HarvestTempo.Cycle.TOUGH);
             popResource(level,p.above(),new ItemStack(Wildlife.get(PLATE)));
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             level.playSound(null,p,SoundEvents.SHEEP_SHEAR,SoundSource.BLOCKS,.8f,.68f);
@@ -210,8 +210,9 @@ final class Highforest extends Block {
         }
         return ItemInteractionResult.sidedSuccess(w.isClientSide);
     }
-    @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
-        // Cooling and access are separate. A repaired support must not leave this seam stuck.
-        if (s.getValue(NEW) && s.getValue(RIPE)) w.setBlockAndUpdate(p,s.setValue(NEW,false));
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!w.isEmptyBlock(p.above()) || !connected(w,p)) return false;
+        if (stage==2 && s.getValue(NEW) && s.getValue(RIPE)) w.setBlockAndUpdate(p,s.setValue(NEW,false));
+        return true;
     }
 }

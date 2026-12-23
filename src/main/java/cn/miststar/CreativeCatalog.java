@@ -12,6 +12,7 @@ final class CreativeCatalog {
     private static final List<String> MODEL_ORDER=Figurines.KEYS.stream().map(k->"figurine_"+k).toList();
 
     private static final List<String> NATURAL_ORDER = List.of(
+            "vinefruit_seeds", "adhesive_gourd_seeds",
             "space_lattice",
             "tianming_crystal_frost", "tianming_crystal_amber", "tianming_crystal_magenta",
             "tianming_crystal_light_blue", "tianming_crystal_yellow", "tianming_crystal_lime",
@@ -116,13 +117,14 @@ final class CreativeCatalog {
             "dune_hookvine_fragment","mirror_snake_specimen","salt_grinder_bug_observation","coldflame_mistbird_feather","glow_eye_vulture_feather","pale_hover_orb_observation","eclipse_bee_hive_fragment","eclipse_bee_sky_hive_plate","spirit_tendril_butterfly_tendril", "cloud_swallow_tuft", "cloud_dew", "thunder_shock_condensate",
             "flicker_mist_egg", "thunder_shock_cracked_brood_shell", "flicker_mist_motes", "charged_mist",
             "starlight_stem","stellar_migrant_feather",
-            "hakun_sky_drifter_observation","chaka_creature_observation","silver_crystal_vortex_observation","hover_seed_observation","hover_seed_mature","hover_seed_lucky","stasis_decomposer_fused_scrap","vinefolk_signal_powder","quartz_edge_butterfly_observation","quartz_edge_butterfly_egg_observation","mercury_wing_butterfly_observation","cloud_weaver_observation","jixing_glider_observation","origin_spore_filament","star_gatherer_observation","inkshade_observation","sea_chaff_bug_observation","cryogenic_beast_observation","cryogenic_flag_symbiont_observation","nightmare_drake_observation","stellar_echo_mote_observation","fractal_veil_dust_observation","living_mist_fen_observation","glimmer_sheet_folk_glint_record","tianyuan_common_abyssfolk_seal","millennium_bi_sea_silk","tianyuan_ringeye_folk_reading","moonclack_species_observation","magnet_melt_folk_pulse","stellar_plasma_folk_link_fragment","stellar_plasma_folk_codex","string_flash_individual_specimen_folio","string_flash_field_note","eraser_construct_neutral_folio","reconstructed_abyss_metal","tianyuan_sightwright_record","stellar_aurora_drifter_observation","shifting_hound_observation","celestial_demon_observation","iceberg_turtle_shell_sample","snow_membrane_mucilage_sample","snow_membrane_harvest",
+            "hakun_sky_drifter_observation","chaka_creature_observation","silver_crystal_vortex_observation","hover_seed_observation","hover_seed_mature","hover_seed_lucky","stasis_decomposer_fused_scrap","vinefolk_signal_powder","quartz_edge_butterfly_observation","quartz_edge_butterfly_egg_observation","mercury_wing_butterfly_observation","cloud_weaver_observation","jixing_glider_observation","origin_spore_filament","life_embryo","star_gatherer_observation","inkshade_observation","sea_chaff_bug_observation","cryogenic_beast_observation","cryogenic_flag_symbiont_observation","nightmare_drake_observation","stellar_echo_mote_observation","fractal_veil_dust_observation","living_mist_fen_observation","glimmer_sheet_folk_glint_record","tianyuan_common_abyssfolk_seal","millennium_bi_sea_silk","tianyuan_ringeye_folk_reading","moonclack_species_observation","magnet_melt_folk_pulse","stellar_plasma_folk_link_fragment","stellar_plasma_folk_codex","string_flash_individual_specimen_folio","string_flash_field_note","eraser_construct_neutral_folio","reconstructed_abyss_metal","tianyuan_sightwright_record","stellar_aurora_drifter_observation","shifting_hound_observation","celestial_demon_observation","iceberg_turtle_shell_sample","snow_membrane_mucilage_sample","snow_membrane_harvest",
             "wandering_prism_wisp_observation","sky_cone_snail_shell","darkeye_vault_runner_observation", "shadow_fox_fur","boat_lotus_pad","cliff_shadow_tree_fiber_sample","cliff_shadow_tree_harvest",
             "gilded_lumen", "golden_nectar", "flowing_crystal_reclaimed_shell",
             "moonprayer_heartwood_coin_copper", "moonprayer_heartwood_coin_silver", "moonprayer_heartwood_coin_gold",
             "blue_coin", "white_coin", "purple_coin", "red_coin");
 
     private static final List<String> FOOD_ORDER = List.of(
+            "sunback_milk_bucket", "bellhart_milk_bucket",
             "fruit_mimic_bug_meat","cooked_fruit_mimic_bug",
             "hong_turtle_meat", "cooked_hong_turtle", "cavern_mantis_crab_meat", "cooked_cavern_mantis_crab",
             "furball_meat", "cooked_furball",
@@ -147,6 +149,7 @@ final class CreativeCatalog {
 
     private static final List<String> TOOLS_ORDER = List.of(
             "debug_pda", "myriad_of_beyond", "pda",
+            "furball_wallet",
             "stasis_jar", "iron_stasis_jar", "quartz_stasis_jar", "gold_stasis_jar", "emerald_stasis_jar", "diamond_stasis_jar", "netherite_stasis_jar",
             "spent_stasis_jar", "spent_iron_stasis_jar", "spent_quartz_stasis_jar", "spent_gold_stasis_jar", "spent_emerald_stasis_jar", "spent_diamond_stasis_jar",
             "xihai_gill_rebreather", "qiyue_lunar_mirror", "xinyu_magnet_glider", "hengguang_silk_tether", "furball_whistle_bell",
@@ -248,6 +251,8 @@ final class CreativeCatalog {
             "star_elf", "stellar_plasma_folk", "quasar_gel_folk", "magnet_melt_folk", "light_excavator",
             "origin_spore_drifting_cloud", "stellar_migrant_avian", "stellar_aurora_drifter",
             "string_flash_swarm", "fractal_veil_dust", "stellar_echo_mote", "flowing_crystal");
+
+    static List<String> eggIds() { return EGG_ORDER; }
 
     private static final Map<String, Tab> EXPLICIT = new HashMap<>();
     static {

@@ -1943,7 +1943,7 @@ final class Wildlife {
         }
         @Override public Cow getBreedOffspring(ServerLevel level, AgeableMob mate) { return SUN.get().create(level); }
         @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
-            if (player.getItemInHand(hand).is(Items.BUCKET)) return InteractionResult.PASS;
+            if (!isBaby() && player.getItemInHand(hand).is(Items.BUCKET)) return BeastMilk.fill(player,hand,BeastMilk.SUNBACK);
             return super.mobInteract(player, hand);
         }
     }
@@ -2152,6 +2152,10 @@ final class Wildlife {
 
         @Override public boolean isFood(ItemStack stack) { return stack.is(FORAGE); }
         Bellhart(EntityType<? extends Bellhart> type, Level level) { super(type, level); }
+        @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
+            if (!isBaby() && player.getItemInHand(hand).is(Items.BUCKET)) return BeastMilk.fill(player,hand,BeastMilk.BELLHART);
+            return super.mobInteract(player,hand);
+        }
         @Override public int getAmbientSoundInterval() { return 240; }
         @Override public void aiStep() {
             super.aiStep();

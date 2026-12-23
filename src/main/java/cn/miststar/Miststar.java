@@ -206,6 +206,10 @@ public final class Miststar {
         }
         PlanetLoot.register(bus);
         Wildlife.register(bus);
+        NativeCrops.register(bus);
+        BeastMilk.register();
+        LifeEmbryo.register();
+        Wallet.register(bus);
         NpcRole.register(bus);
         NpcGadget.register();
         RangedGear.register();

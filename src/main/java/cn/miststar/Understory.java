@@ -184,7 +184,7 @@ final class Understory extends PathfinderMob {
         var world=(ServerLevel)level();
         if (gourd()) {
             scatter(world);
-            if (state()<4 && ++delay>=1800) {
+            if (state()<4 && ++delay>=6*HarvestTempo.MINUTE) {
                 delay=0;
                 entityData.set(STATE,state()+1);
             }

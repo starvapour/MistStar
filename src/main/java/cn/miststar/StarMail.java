@@ -438,6 +438,7 @@ final class StarMail {
     private static volatile State clientState = State.EMPTY;
 
     static void registerPayloads(PayloadRegistrar registrar) {
+        RemoteTrade.registerPayloads(registrar);
         registrar.playToClient(State.TYPE, StreamCodec.ofMember(State::encode, State::decode),
                 (s, ctx) -> receive(s));
         registrar.playToClient(NewMail.TYPE, StreamCodec.unit(new NewMail()),
@@ -502,7 +503,7 @@ final class StarMail {
     }
 
     static boolean hasUnread() {
-        return clientState.hasUnread();
+        return clientState.hasUnread() || RemoteTrade.hasUnread();
     }
 
     static boolean hasUnread(Sender sender) { return clientState.hasUnread(sender); }
@@ -510,7 +511,7 @@ final class StarMail {
     static List<Sender> senders() { return clientState.senders(); }
 
     static boolean hasSender() {
-        return clientState.hasAny();
+        return clientState.hasAny() || !RemoteTrade.contacts().isEmpty();
     }
 
     static boolean artistPortrait() { return clientState.artist.identified(); }
@@ -591,14 +592,15 @@ final class StarMail {
     }
 
     static void resetClient() {
+        RemoteTrade.resetClient();
         clientState = State.EMPTY;
     }
 
-    private static String nowStamp() {
+    static String nowStamp() {
         return LocalDateTime.now().format(TIME_FMT);
     }
 
-    private static CompoundTag persisted(ServerPlayer p) {
+    static CompoundTag persisted(ServerPlayer p) {
         var root = p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG);
         p.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG, root);
         var mail = root.getCompound(TAG);
@@ -673,7 +675,7 @@ final class StarMail {
         if (p.connection != null) PacketDistributor.sendToPlayer(p, readState(p));
     }
 
-    private static boolean hasPda(ServerPlayer p) {
+    static boolean hasPda(ServerPlayer p) {
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (inv.getItem(i).is(Miststar.PDA.get())) return true;
@@ -684,6 +686,10 @@ final class StarMail {
     // 只在首次投递一批信息时提醒，重登和已读回执只同步状态
     private static void deliver(ServerPlayer p) {
         sync(p);
+        alert(p);
+    }
+
+    static void alert(ServerPlayer p) {
         if (p.connection != null) PacketDistributor.sendToPlayer(p, new NewMail());
     }
 
@@ -909,10 +915,14 @@ final class StarMail {
         checkIntro(p);
         recordDimension(p, p.level().dimension());
         sync(p);
+        RemoteTrade.sync(p);
     }
 
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) sync(p);
+        if (event.getEntity() instanceof ServerPlayer p) {
+            sync(p);
+            RemoteTrade.sync(p);
+        }
     }
 
     private static void onClone(PlayerEvent.Clone event) {

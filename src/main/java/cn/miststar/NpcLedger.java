@@ -12,6 +12,7 @@ final class NpcLedger {
     private CompoundTag relations = new CompoundTag();
     private long lastWindow = -1;
     private int unlocked;
+    int branch;
     MerchantOffers offers = new MerchantOffers();
 
     NpcLedger(LanxingNpc npc) { this.npc = npc; }
@@ -19,17 +20,19 @@ final class NpcLedger {
     int tier() {
         int xp = npc.getVillagerXp();
         int rank = xp < 10 ? 1 : xp < 70 ? 2 : xp < 150 ? 3 : xp < 250 ? 4 : 5;
-        return switch (npc.role()) {
-            case HENGGUANG_CHILD -> Math.min(rank, 2);
-            case QIYUE_APPRENTICE -> Math.min(rank, 3);
-            default -> rank;
-        };
+        return Math.min(rank, NpcSpecialty.maxTier(npc.role()));
     }
 
     MerchantOffers stock() {
         if (npc.cityChild() || npc.role().cityGuard()) return offers;
-        if (npc.level() instanceof ServerLevel level)
-            while (unlocked < tier()) NpcTrades.append(npc, ++unlocked, offers, level);
+        if (npc.level() instanceof ServerLevel level) {
+            if (branch == 0) {
+                branch = NpcSpecialty.choose(npc, level);
+                // 既有商人只补已解锁级别的特色条目，保留原书籍、唱片和售罄状态
+                for (int i = 1; i <= unlocked; i++) NpcTrades.append(npc, i, offers, level, false);
+            }
+            while (unlocked < tier()) NpcTrades.append(npc, ++unlocked, offers, level, true);
+        }
         return offers;
     }
 
@@ -102,6 +105,7 @@ final class NpcLedger {
         tag.put("Relations", relations.copy());
         tag.putLong("LastSupply", lastWindow);
         tag.putInt("Unlocked", unlocked);
+        if (branch != 0) tag.putInt("TradeBranch", branch);
         if (!offers.isEmpty()) tag.put("Offers", MerchantOffers.CODEC.encodeStart(
                 npc.registryAccess().createSerializationContext(NbtOps.INSTANCE), offers).getOrThrow());
     }
@@ -110,6 +114,7 @@ final class NpcLedger {
         relations = tag.getCompound("Relations").copy();
         lastWindow = tag.contains("LastSupply") ? tag.getLong("LastSupply") : -1;
         unlocked = tag.getInt("Unlocked");
+        branch = tag.getInt("TradeBranch");
         if (!npc.role().cityGuard() && tag.contains("Offers")) offers = MerchantOffers.CODEC.parse(
                 npc.registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.get("Offers")).getOrThrow();
         offers.forEach(o -> o.resetSpecialPriceDiff());

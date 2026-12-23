@@ -37,9 +37,13 @@ final class Geocarp extends Block {
                 && w.setBlock(soil,form(TURF),2);
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level w,BlockPos p,Player player,BlockHitResult hit) {
-        if (state.getValue(FORM)!=TURF || !player.getMainHandItem().isEmpty() || !player.mayBuild()
+        if (state.getValue(FORM)!=TURF) return InteractionResult.PASS;
+        return uncover(state,form(OPEN),w,p,player);
+    }
+    static InteractionResult uncover(BlockState state,BlockState opened,Level w,BlockPos p,Player player) {
+        if (!player.getMainHandItem().isEmpty() || !player.mayBuild()
                 || !w.mayInteract(player,p) || !w.getBlockState(p).equals(state)) return InteractionResult.PASS;
-        if (!w.isClientSide && w.setBlockAndUpdate(p,form(OPEN))) {
+        if (!w.isClientSide && w.setBlockAndUpdate(p,opened)) {
             w.playSound(null,p,net.minecraft.sounds.SoundEvents.GRAVEL_BREAK,net.minecraft.sounds.SoundSource.BLOCKS,.65f,.91f);
             Wildlife.award(player,"a_stem_below");
         }

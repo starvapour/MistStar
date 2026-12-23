@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 
 /** 第849章。寻氧的是海洋动物，活菌落铺在水面。 */
-public final class WatermoonMat extends Block {
+public final class WatermoonMat extends Block implements HarvestTempo.Growth {
     static final String ID="watermoon_surface_mat";
     static final IntegerProperty GROWTH=IntegerProperty.create("growth",0,2);
     static final int ACTIVE=2,DEPTH=3;
@@ -57,9 +57,18 @@ public final class WatermoonMat extends Block {
         return d==Direction.DOWN && !s.canSurvive(w,p)?Blocks.AIR.defaultBlockState():s;
     }
     @Override protected boolean isRandomlyTicking(BlockState s){return s.getValue(GROWTH)<ACTIVE;}
+    @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,ItemStack stack) {
+        super.setPlacedBy(w,p,s,placer,stack);
+        if (w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
+    }
+    @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
+        if (!s.canSurvive(w,p)) return false;
+        if (stage>s.getValue(GROWTH)) w.setBlock(p,s.setValue(GROWTH,stage),UPDATE_CLIENTS);
+        return true;
+    }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r){
         int stage=s.getValue(GROWTH);
-        if(stage<ACTIVE && w.getBlockState(p).equals(s) && s.canSurvive(w,p))
+        if(stage<ACTIVE && w.getBlockState(p).equals(s) && s.canSurvive(w,p) && !HarvestTempo.growing(w,p,this))
             w.setBlock(p,film(stage+1),UPDATE_CLIENTS);
     }
     @Override public void animateTick(BlockState s,Level w,BlockPos p,RandomSource r){
@@ -73,6 +82,7 @@ public final class WatermoonMat extends Block {
         if(w instanceof ServerLevel server){
             if(!w.getBlockState(p).equals(s) || !s.canSurvive(w,p) || !server.setBlockAndUpdate(p,film(0)))
                 return ItemInteractionResult.FAIL;
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             if(!player.hasInfiniteMaterials()){
                 popResource(w,p,new ItemStack(asItem()));
                 stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);

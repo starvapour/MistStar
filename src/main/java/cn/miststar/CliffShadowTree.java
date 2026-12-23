@@ -144,8 +144,8 @@ final class CliffShadowTree extends Block {
         if (!stack.is(Items.SHEARS)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var base=root(p,s);
         if (!player.mayBuild() || !w.mayInteract(player,p) || !w.mayInteract(player,base)) return ItemInteractionResult.FAIL;
-        if (w instanceof ServerLevel server && !server.getBlockTicks().hasScheduledTick(base,this)) {
-            server.scheduleTick(base,this,600);
+        if (w instanceof ServerLevel server && w.getBlockState(base).is(this) && !HarvestTempo.growing(server,base,this)) {
+            HarvestTempo.start(server,base,HarvestTempo.Cycle.TOUGH);
             server.playSound(null,p,SoundEvents.SHEEP_SHEAR,SoundSource.BLOCKS,.7f,1.2f);
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get(SAMPLE)));

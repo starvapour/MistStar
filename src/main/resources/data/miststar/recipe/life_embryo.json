@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:origin_spore_filament"
+    }
+  },
+  "result": {
+    "id": "miststar:life_embryo"
+  }
+}

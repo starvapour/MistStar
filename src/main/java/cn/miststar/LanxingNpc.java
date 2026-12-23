@@ -462,7 +462,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             else if (refuses(server)) NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.refuse"));
             else {
                 setTradingPlayer(server);
-                openTradingScreen(server, getDisplayName(), tier());
+                WalletTrade.open(this, server, NpcSpecialty.heading(this), tier());
                 if (server.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu) {
                     NpcBubble.say(this, line("trade_open"), server);
                     if (ledger.offers.stream().anyMatch(o -> o.getSpecialPriceDiff() < 0))
@@ -489,6 +489,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         markTraded();
         triggerExpression();
         if (customer instanceof ServerPlayer player) {
+            RemoteTrade.purchased(player, this, offer);
             recordCommerce(player);
             if (landmark()!=null && !NpcTrades.exchange(offer)) Wildlife.award(player,"local_market");
             if (!NpcTrades.exchange(offer)) {

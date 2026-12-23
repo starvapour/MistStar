@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 @EventBusSubscriber(modid="miststar")
-public final class Changming extends PathfinderMob implements ChangmingTrade {
+public final class Changming extends PathfinderMob implements NamedTrade.Seller {
     static final String ID="changming";
     static DeferredHolder<EntityType<?>, EntityType<Changming>> TYPE;
     static DeferredHolder<Item, Item> EGG;
@@ -39,7 +39,7 @@ public final class Changming extends PathfinderMob implements ChangmingTrade {
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<BlockPos>> LINK=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private final Map<UUID,Trail> trails=new HashMap<>();
-    private final ChangmingTrade.Session trades=new ChangmingTrade.Session();
+    private final ChangmingTrade trades=new ChangmingTrade();
     private ChangmingBattle battle;
     private BlockPos home;
     private boolean released;
@@ -141,11 +141,11 @@ public final class Changming extends PathfinderMob implements ChangmingTrade {
         }
     }
     BlockPos hall() {return home;}
-    boolean formal() {return home!=null || released;}
-    boolean inCombat() {return battle!=null;}
+    @Override public boolean formal() {return home!=null || released;}
+    @Override public boolean inCombat() {return battle!=null;}
     boolean fighting(ServerPlayer player) {return isAlive() && battle!=null && battle.fighting(player);}
     ChangmingBattle battle() {return battle;}
-    @Override public ChangmingTrade.Session tradeSession() {return trades;}
+    @Override public ChangmingTrade tradeSession() {return trades;}
     BlockPos link() {return entityData.get(LINK).orElse(null);}
     @Override public boolean canBeLeashed() {return false;}
     @Override public boolean isPushable() {return false;}

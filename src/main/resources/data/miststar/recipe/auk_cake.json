@@ -6,11 +6,11 @@
     "WWW"
   ],
   "key": {
+    "M": {
+      "tag": "miststar:milk_buckets"
+    },
     "X": {
       "item": "miststar:auk_egg"
-    },
-    "M": {
-      "item": "minecraft:milk_bucket"
     },
     "S": {
       "item": "minecraft:sugar"
