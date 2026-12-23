@@ -8,7 +8,7 @@ out vec4 fragColor;
 
 #define t Clock
 const vec3 ice=vec3(.36,.87,1.);
-float noise3(vec3 p) {
+float valueNoise(vec3 p) {
     vec3 i=floor(p), f=fract(p);
     f=f*f*(3.-2.*f);
     // 先折回周期再插值，避免长时间运行后高位偏移吞掉纹素内的小数
@@ -17,7 +17,7 @@ float noise3(vec3 p) {
     return mix(c.x,c.y,f.z);
 }
 float cloud(vec3 p) {
-    return .54*noise3(p)+.26*noise3(p*2.14)+.13*noise3(p*4.52)+.07*noise3(p*9.53);
+    return .54*valueNoise(p)+.26*valueNoise(p*2.14)+.13*valueNoise(p*4.52)+.07*valueNoise(p*9.53);
 }
 mat2 spin(float a) {
     return mat2(cos(a),sin(a),-sin(a),cos(a));
@@ -31,8 +31,8 @@ vec2 filament(vec2 uv,float width,float phase) {
     float along=uv.x;
     float crossing=uv.y;
     float k=along*9.42478+phase-.36*t;
-    float jitter=(noise3(vec3(along*11.,phase,.52*t))-.5)*.031;
-    jitter+=(noise3(vec3(along*32.,phase,.83*t))-.5)*.008;
+    float jitter=(valueNoise(vec3(along*11.,phase,.52*t))-.5)*.031;
+    jitter+=(valueNoise(vec3(along*32.,phase,.83*t))-.5)*.008;
     float dist=fract(crossing+.5)-.5;
     float grain=smoothstep(.0,.022,width);
     float core=0.;
@@ -54,13 +54,13 @@ vec3 lattice(vec2 point,float depth,float pixel) {
     // 相邻的结点一起伸缩，在大跨度上弯曲网面，避免薄片近似的密集平行纹
     vec2 bend=vec2(sin(uv.y*.96+drift)+.56*cos(uv.x*1.78-drift*.65),
                    sin(.83*uv.x-drift*.8)+.57*cos(uv.y*1.61+drift));
-    uv+=bend*.147+.12*vec2(noise3(vec3(uv,.17*t)),noise3(vec3(uv+17.,.14*t)));
+    uv+=bend*.147+.12*vec2(valueNoise(vec3(uv,.17*t)),valueNoise(vec3(uv+17.,.14*t)));
     uv+=.034*vec2(sin(uv.y*4.+drift),sin(uv.x*4.-drift));
     float w=.002+min(.12,pixel*.26)+depth*.0033;
     vec2 lines=filament(uv,w,depth+3.)+filament(uv.yx,w,depth+.83);
     vec2 joint=fract(uv+.5)-.5;
     float node=glow(length(joint),.026+w)*.027/(.027+w);
-    float local=.69+.27*noise3(vec3(uv*.4,.13*t));
+    float local=.69+.27*valueNoise(vec3(uv*.4,.13*t));
     vec3 wire=vec3(.75,.85,.96)*lines.x+vec3(.24,.49,.74)*lines.y;
     return (wire+vec3(.38,.55,.68)*node)*local;
 }
@@ -78,9 +78,9 @@ vec3 spaceFrame(vec3 ray) {
     vec2 p=plane(pos);
     vec2 stepIn=refracted.xz/(-refracted.y);
     float side=1.-abs(normal.y);
-    float frost=noise3(vec3(p*.37,11.));
-    float grain=noise3(vec3(p*68.,8.5))-.5;
-    float sand=noise3(vec3(p*21.,3.6))-.5;
+    float frost=valueNoise(vec3(p*.37,11.));
+    float grain=valueNoise(vec3(p*68.,8.5))-.5;
+    float sand=valueNoise(vec3(p*21.,3.6))-.5;
     float grainFade=1.-smoothstep(.006,.038,pixel);
     float vein=cloud(vec3(p*.115,1.9));
     vec3 base=mix(vec3(.028,.066,.118),vec3(.106,.18,.246),vein);
