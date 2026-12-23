@@ -149,6 +149,24 @@
 
 输出文件位于 `build/libs/`。开发服务端使用 `runServer` 任务，启动前请按 Minecraft 的要求阅读并处理 EULA。
 
+## 测试
+
+`build` 只运行快速检查。下面的测试会真正运行模组，结果写入 `build/e2e/<运行 ID>/`：每次运行都有 `manifest.json`，失败时另有包含各日志末尾的 `failure-report.txt`。
+
+| 命令 | 作用 |
+| --- | --- |
+| `./gradlew gameTest` | 在服务端内运行 NeoForge GameTest |
+| `./gradlew connectionTest -Psuite=core -PacceptMinecraftEula=true` | 用真实客户端加入真实的专用服务器；`-Psuite=all` 运行除 `fault_*` 以外的全部套件 |
+| `./gradlew repeatTests -Psuite=core -Ptimes=3 -PacceptMinecraftEula=true` | 每轮都用全新世界，重复运行 GameTest 和一个套件 |
+
+`-PacceptMinecraftEula=true` 表示你同意测试服务器适用的 [Minecraft EULA](https://aka.ms/MinecraftEULA)。连接测试会打开游戏窗口，同一台机器上一次只开一个，并且不响应你的键盘和鼠标。支持 Apple 芯片的 macOS 和 x64 Linux。
+
+**添加 GameTest**：参照 `CoreGameTests`，在 `src/gametest` 的 `cn.miststar` 包中编写，并把 ID 加入 `src/harness/resources/expected/gametest/<套件>.txt`。带注解的方法以小写方法名为 ID。
+
+**添加连接用例**：参照 `CoreSuite`，在 `src/harness/java/cn/miststar/harness/suite` 的套件中调用 `stage.test("name", ...)`，并把 `<套件>.name` 加入 `src/harness/resources/expected/connection/<套件>.txt`。新套件要在 `Suites` 中登记，并且两份清单都要有。查询服务端的操作写在 `src/observer`，客户端的输入和查询写在 `src/driver`；两者只使用注册 ID、命令以及原版或 NeoForge API。
+
+只有清单中的每个用例都恰好运行一次并通过，整次运行才算通过。`fault_*` 套件本来就应当失败，用来证明出错的运行会被发现并清理干净，需要按名称逐个运行。
+
 ## 制作与许可
 
 本项目由 AI 辅助制作。岚星是独立开发的非官方 Minecraft 模组，与 Mojang Studios 或 Microsoft 没有关联，也未获得其认可。
