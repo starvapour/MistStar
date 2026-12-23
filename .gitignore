@@ -9,6 +9,10 @@
 !/.github/
 /.github/*
 !/.github/banner.png
+!/.github/icon.png
+!/.github/screenshots/
+/.github/screenshots/*
+!/.github/screenshots/*.jpg
 !/gradle.properties
 !/settings.gradle
 !/build.gradle

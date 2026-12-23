@@ -41,6 +41,55 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src=".github/screenshots/cocoon_of_ages.jpg" alt="Cocoon of Ages — panoramic sky and aurora reflection" width="100%">
+  <br>
+  <sub><b>Cocoon of Ages</b> — Panoramic sky dome over a shimmering mirror sea</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/roost_leviathan.jpg" alt="Roost Leviathan drifting across the deep sea" width="100%">
+      <br>
+      <b>Roost Leviathan</b><br><sub>A living island drifting through the open ocean</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/gangli_fire_moon.jpg" alt="Gangli, the Moon of Fire under blazing fire rain" width="100%">
+      <br>
+      <b>Gangli · Moon of Fire</b><br><sub>Molten seas beneath a storm of fire rain</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/thunder_veil_storm.jpg" alt="Thunder Veil Storm crackling overhead" width="100%">
+      <br>
+      <b>Thunder Veil Storm</b><br><sub>A sky-borne colossus wreathed in localized lightning</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/xundi_rift_coast.jpg" alt="Xundi Great Rift meeting the coastal waters" width="100%">
+      <br>
+      <b>Xundi Great Rift Coast</b><br><sub>Layered canyon cliffs descending into turquoise shallows</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/core_wasteland.jpg" alt="Core Continent Wasteland beneath distorted skies" width="100%">
+      <br>
+      <b>Core Continent Wasteland</b><br><sub>Distorted radiation skies over barren alien flora</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/mist_star_night_sky.jpg" alt="Mist Star night sky with the Eye of the Star and moons" width="100%">
+      <br>
+      <b>Night Sky of Mist Star</b><br><sub>Starband and orbiting moons rising above alien canopies</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Highlights
 
 ### 🌌 Multiple Worlds & Thirty-Plus Layered Biomes

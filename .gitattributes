@@ -5,6 +5,7 @@ gradlew text eol=lf
 *.json text eol=lf
 *.jar binary -eol
 *.png binary -eol
+*.jpg binary -eol
 *.ogg binary -eol
 *.nbt binary -eol
 *.bin binary -eol

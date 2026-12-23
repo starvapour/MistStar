@@ -41,6 +41,55 @@
 
 ---
 
+## 实机展示
+
+<p align="center">
+  <img src=".github/screenshots/cocoon_of_ages.jpg" alt="往世星茧 — 动态全景天穹与极光倒影" width="100%">
+  <br>
+  <sub><b>往世星茧</b> — 炽烈天穹与极光映照在静谧海面之上</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/roost_leviathan.jpg" alt="深海中的巨型活体岛屿栖舰兽" width="100%">
+      <br>
+      <b>栖舰兽</b><br><sub>漂泊于无垠深海中的活体岛屿巨兽</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/gangli_fire_moon.jpg" alt="火之月罡离熔海与漫天火雨" width="100%">
+      <br>
+      <b>火之月 · 罡离</b><br><sub>火雨倾泻之下的炽热熔岩卫星</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/thunder_veil_storm.jpg" alt="高空中的雳震与局部雷暴" width="100%">
+      <br>
+      <b>雳震雷暴</b><br><sub>高空巨影与环绕苍穹的局部电弧</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/xundi_rift_coast.jpg" alt="旬地大裂谷海岸层岩与浅海" width="100%">
+      <br>
+      <b>旬地大裂谷海岸</b><br><sub>层岩绝壁与澄澈浅海交汇的异星海岸</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/core_wasteland.jpg" alt="核大陆焦原畸变天穹与荒原植被" width="100%">
+      <br>
+      <b>核大陆焦原</b><br><sub>辐射天穹笼罩下的荒芜废土与异星植株</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/mist_star_night_sky.jpg" alt="岚星夜空的星眸银河与卫星" width="100%">
+      <br>
+      <b>岚星夜空</b><br><sub>林冠之上浮现的星眸银河与轨行卫星</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 模组亮点
 
 ### 🌌 多重异界与三十余种立体群系

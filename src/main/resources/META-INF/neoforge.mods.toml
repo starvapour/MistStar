@@ -8,8 +8,8 @@ version="${mod_version}"
 enumExtensions="META-INF/enumextensions.json"
 displayName="岚星 | Mist Star"
 authors="starvapour"
-logoFile="assets/miststar/textures/item/star_eye.png"
-logoBlur=false
+logoFile="assets/miststar/icon.png"
+logoBlur=true
 description="探索《星体意识》中的岚星，发现独特的生态、文明与星空。 Explore the wildlife, civilizations and skies of Mist Star."
 
 [[mixins]]
