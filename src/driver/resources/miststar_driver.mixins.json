@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.miststar.driver.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["KeyState"],
+  "injectors": {"defaultRequire": 1}
+}
