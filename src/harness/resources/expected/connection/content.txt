@@ -1,3 +1,5 @@
+content.creative_tabs
+content.jukebox_takes_and_returns_a_disc
 content.star_terrain_reaches_the_client
 content.landmark_is_built
 content.star_terrain_survives_a_restart

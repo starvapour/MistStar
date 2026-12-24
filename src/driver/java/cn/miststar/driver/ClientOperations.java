@@ -32,6 +32,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import org.lwjgl.glfw.GLFW;
@@ -55,6 +56,7 @@ final class ClientOperations {
                 Map.entry("screen", operations::screen),
                 Map.entry("world", operations::world),
                 Map.entry("block", operations::block),
+                Map.entry("creativeTabs", ClientOperations::creativeTabs),
                 Map.entry("click", operations::click),
                 Map.entry("clickDrawn", operations::clickDrawn),
                 Map.entry("clickSlot", operations::clickSlot),
@@ -97,6 +99,14 @@ final class ClientOperations {
                 "x", player.getX(), "y", player.getY(), "z", player.getZ(),
                 "xRot", player.getXRot(), "yRot", player.getYRot(),
                 "mainHand", BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).toString());
+    }
+
+    /** How many stacks each creative tab shows, which the game works out when the creative inventory opens. */
+    private static JsonElement creativeTabs(JsonObject arguments) {
+        var tabs = new JsonObject();
+        CreativeModeTabs.tabs().forEach(tab ->
+                tabs.addProperty(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab).toString(), tab.getDisplayItems().size()));
+        return tabs;
     }
 
     private JsonElement block(JsonObject arguments) {
