@@ -172,6 +172,34 @@ public final class ProgressGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void threeFieldToolsAwardTheKit(GameTestHelper helper) {
+        with(helper, player -> {
+            obtain(player, "sky_meter");
+            obtain(player, "tail_feeler");
+            obtain(player, "tail_feeler");
+            helper.assertFalse(awarded(player, "field_kit"), "Two different tools were enough");
+            player.getInventory().clearContent();
+            Survey.inventory(player);
+            obtain(player, "remedy_case");
+            helper.assertTrue(awarded(player, "field_kit"), "Three different tools did not award the kit");
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void carriedFieldToolsCountTowardsTheKit(GameTestHelper helper) {
+        with(helper, player -> {
+            Survey.complete(player, "stonehide");
+            EventHooks.firePlayerLoggedOut(player);
+            List.of("sky_meter", "tail_feeler", "furball_fur").forEach(name -> player.getInventory().add(stack(name)));
+            EventHooks.firePlayerLoggedIn(player);
+            helper.assertFalse(Survey.known(player).contains("furball"), "A drop carried from before unlocked its species");
+            helper.assertFalse(awarded(player, "field_kit"), "Two tools were enough");
+            obtain(player, "remedy_case");
+            helper.assertTrue(awarded(player, "field_kit"), "The tools carried from before did not count");
+        });
+    }
+
+    @GameTest(template = EMPTY)
     public static void highFlightNeedsMistStarGear(GameTestHelper helper) {
         with(helper, player -> {
             player.moveTo(player.getX(), 216, player.getZ());

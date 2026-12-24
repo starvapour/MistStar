@@ -4,6 +4,8 @@ surveykeepsthelasttwentyscans
 surveyiskeptperplayer
 surveyreadsoldsaves
 flightgearunlocksbycrafting
+threefieldtoolsawardthekit
+carriedfieldtoolscounttowardsthekit
 highflightneedsmiststargear
 starenchantmentisrecorded
 skymeterreadsninecolumns
