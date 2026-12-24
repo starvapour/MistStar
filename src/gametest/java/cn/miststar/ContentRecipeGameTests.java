@@ -2,7 +2,9 @@ package cn.miststar;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,7 +21,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Every crafting and cooking recipe of the mod with fixed ingredients accepts them and makes something no other recipe takes over. */
+/** Every crafting and cooking recipe of the mod with fixed ingredients accepts them and makes something no other recipe takes over, and advancements reward only recipes that exist. */
 @GameTestHolder("miststar")
 @PrefixGameTestTemplate(false)
 public final class ContentRecipeGameTests {
@@ -29,7 +31,8 @@ public final class ContentRecipeGameTests {
     public static Collection<TestFunction> contentRecipes() {
         return List.of(
                 ContentCases.sweep("every_crafting_recipe_works", ContentRecipeGameTests::crafting),
-                ContentCases.sweep("every_cooking_recipe_works", ContentRecipeGameTests::cooking));
+                ContentCases.sweep("every_cooking_recipe_works", ContentRecipeGameTests::cooking),
+                ContentCases.sweep("advancements_unlock_existing_recipes", ContentRecipeGameTests::unlocks));
     }
 
     private static List<RecipeHolder<?>> own(GameTestHelper helper) {
@@ -82,6 +85,18 @@ public final class ContentRecipeGameTests {
                     problems.add(holder.id() + " loses to " + chosen.get().id() + " with " + stack);
             }
         }
+    }
+
+    /** Every reward names a recipe, and all recipes but the listed ones are the reward of an advancement. */
+    private static void unlocks(GameTestHelper helper, List<String> problems) {
+        var locked = own(helper).stream().map(recipe -> recipe.id().getPath()).collect(Collectors.toCollection(HashSet::new));
+        for (var advancement : helper.getLevel().getServer().getAdvancements().getAllAdvancements())
+            if (advancement.id().getNamespace().equals("miststar"))
+                for (var recipe : advancement.value().rewards().recipes()) {
+                    if (helper.getLevel().getRecipeManager().byKey(recipe).isEmpty()) problems.add(advancement.id() + " unlocks the missing recipe " + recipe);
+                    if (recipe.getNamespace().equals("miststar")) locked.remove(recipe.getPath());
+                }
+        ContentCases.compare("recipe without unlock", ExpectedContent.list("content/recipes_without_unlock"), locked, problems);
     }
 
     /** One matching item for each ingredient, in turn where several match, or null when an ingredient matches none. */
