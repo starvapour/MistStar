@@ -6,6 +6,7 @@ content.tags_load
 content.loot_modifiers_load
 content.compostables_load
 content.every_block_can_be_placed
+content.every_block_has_its_loot_table
 content.every_entity_survives_saving
 content.everything_is_named
 content.everything_has_a_model

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -43,6 +45,7 @@ public final class ContentCatalogGameTests {
     public static Collection<TestFunction> contentCatalog() {
         return List.of(
                 ContentCases.sweep("every_block_can_be_placed", ContentCatalogGameTests::blocksPlace),
+                ContentCases.sweep("every_block_has_its_loot_table", ContentCatalogGameTests::blockLoot),
                 ContentCases.sweep("every_entity_survives_saving", ContentCatalogGameTests::entitiesSave),
                 ContentCases.sweep("everything_is_named", ContentCatalogGameTests::names),
                 ContentCases.sweep("everything_has_a_model", ContentCatalogGameTests::models),
@@ -76,6 +79,18 @@ public final class ContentCatalogGameTests {
             }
             level.setBlock(position, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         });
+    }
+
+    /** A block that names a table nothing defines silently drops nothing, so the blocks meant to drop nothing are listed. */
+    private static void blockLoot(GameTestHelper helper, List<String> problems) {
+        var tables = new HashSet<>(helper.getLevel().getServer().reloadableRegistries().getKeys(Registries.LOOT_TABLE));
+        var without = new HashSet<String>();
+        forOwn(BuiltInRegistries.BLOCK, (id, block) -> {
+            var table = block.getLootTable();
+            if (table == BuiltInLootTables.EMPTY) without.add(id);
+            else if (!tables.contains(table.location())) problems.add(id + " has no loot table " + table.location());
+        });
+        ContentCases.compare("block without a loot table", ExpectedContent.list("content/blocks_without_loot"), without, problems);
     }
 
     private static void entitiesSave(GameTestHelper helper, List<String> problems) {
