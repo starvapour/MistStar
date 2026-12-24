@@ -3,6 +3,7 @@ package cn.miststar.driver;
 import static cn.miststar.harness.agent.Arguments.integer;
 import static cn.miststar.harness.agent.Arguments.text;
 
+import cn.miststar.driver.mixin.OverlayMessage;
 import cn.miststar.harness.Json;
 import cn.miststar.harness.agent.LoadedJar;
 import cn.miststar.harness.agent.Operation;
@@ -57,6 +58,7 @@ final class ClientOperations {
                 Map.entry("world", operations::world),
                 Map.entry("block", operations::block),
                 Map.entry("creativeTabs", ClientOperations::creativeTabs),
+                Map.entry("actionBar", operations::actionBar),
                 Map.entry("click", operations::click),
                 Map.entry("clickDrawn", operations::clickDrawn),
                 Map.entry("clickTexture", operations::clickTexture),
@@ -117,6 +119,13 @@ final class ClientOperations {
         var state = minecraft.level.getBlockState(position);
         return Json.object("id", BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), "state",
                 BlockState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow());
+    }
+
+    /** The overlay message the HUD holds while it has ticks left, drawn or not, with its translation {@code key}. */
+    private JsonElement actionBar(JsonObject arguments) {
+        var overlay = (OverlayMessage) minecraft.gui;
+        if (overlay.message() == null || overlay.ticksLeft() <= 0) throw new Unavailable("The HUD holds no overlay message with ticks left");
+        return Json.object("key", translationKey(overlay.message()).orElse(""), "text", overlay.message().getString());
     }
 
     /** Clicks the widget labelled with the translation {@code key}, or with the literal {@code text}. */
