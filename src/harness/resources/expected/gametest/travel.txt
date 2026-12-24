@@ -15,4 +15,5 @@ travel.weather_is_harmless_by_default
 travel.cocoon_tide_continues_its_sky
 travel.ring_takes_only_anchors
 travel.earth_species_are_known
+travel.snow_skim_glides_after_a_run_on_snow
 travel.brachiation_grips_swing_from_log_to_log

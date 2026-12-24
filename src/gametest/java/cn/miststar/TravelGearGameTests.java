@@ -23,6 +23,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 public final class TravelGearGameTests {
     private static final BlockPos START = new BlockPos(2, 1, 4);
     private static final int LANE = 24;
+    private static final Vec3 STEP = new Vec3(.2, 0, 0);
     private static final float EAST = -90;
 
     private TravelGearGameTests() {}
@@ -30,11 +31,35 @@ public final class TravelGearGameTests {
     @GameTestGenerator
     public static Collection<TestFunction> gear() {
         return List.of(
+                test("snow_skim_glides_after_a_run_on_snow", TravelGearGameTests::snowSkim),
                 test("brachiation_grips_swing_from_log_to_log", TravelGearGameTests::brachiationGrips));
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
         return new TestFunction("travel", "travel." + name, "miststar:gametest/channel", Rotation.NONE, 100, 0, true, body);
+    }
+
+    private static void snowSkim(GameTestHelper helper) {
+        row(helper, 0, Blocks.STONE);
+        var player = holder(helper, "snow_skim", 0);
+        run(player);
+        helper.assertValueEqual(use(player), InteractionResult.FAIL, "answer to a run on stone");
+
+        row(helper, 0, Blocks.SNOW_BLOCK);
+        place(helper, player);
+        player.doTick();
+        player.doTick();
+        helper.assertValueEqual(use(player), InteractionResult.FAIL, "answer while standing on snow");
+
+        run(player);
+        helper.assertValueEqual(use(player), InteractionResult.CONSUME, "answer to a run on snow");
+        double start = player.getX();
+        for (int tick = 0; tick < 10; tick++) glide(player);
+        double distance = player.getX() - start;
+        helper.assertTrue(distance > 3 && distance < 5, "Glided " + distance + " blocks in 10 ticks, expected about 4");
+        helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 1, "durability used");
+        TravelTestPlayer.leave(player);
+        helper.succeed();
     }
 
     private static void brachiationGrips(GameTestHelper helper) {
@@ -72,6 +97,14 @@ public final class TravelGearGameTests {
 
     private static InteractionResult use(ServerPlayer player) {
         return player.gameMode.useItem(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    private static void run(ServerPlayer player) {
+        player.doTick();
+        for (int step = 0; step < 4; step++) {
+            player.setPos(player.position().add(STEP));
+            player.doTick();
+        }
     }
 
     /** The server moves the player as well, but its client reports where the last push took it from the last report. */

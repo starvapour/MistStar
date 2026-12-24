@@ -222,7 +222,10 @@ final class TravelGear extends Item {
             }
             case SKIM -> {
                 if (step>=40 || !snow(p) || m.direction.dot(p.getLookAngle())<.7) return false;
-                if (!push(p,m.direction.scale(Math.min(.48,.32+step*.016)))) return false;
+                var glide=m.direction.scale(Math.min(.48,.32+step*.016));
+                if (!push(p,glide)) return false;
+                // Gravity presses the player onto the snow just checked, which stops it. Without that contact the glide would end
+                p.setDeltaMovement(glide.add(0,-p.getGravity(),0));
                 if (step==0) spend(p,m.active);
                 if (step%2==0) w.sendParticles(ParticleTypes.SNOWFLAKE,p.getX(),p.getY()+.05,p.getZ(),3,.2,.03,.2,.02);
             }
