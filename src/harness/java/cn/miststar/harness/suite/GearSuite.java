@@ -9,6 +9,7 @@ import cn.miststar.harness.ServerSpec;
 import cn.miststar.harness.Stage;
 import cn.miststar.harness.Suite;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /** Gear in the hands of a real player. */
@@ -47,6 +48,14 @@ public final class GearSuite implements Suite {
                     refuseCopy(restarted, client, token);
                     client.leave();
                 }
+            });
+        }
+        try (var server = stage.start(ServerSpec.named("serpent-server"));
+                var client = stage.start(ClientSpec.named("serpent-client"))) {
+            stage.test("twin_saw_serpent_drawn", () -> {
+                client.join(server);
+                meetSerpent(server, client);
+                client.leave();
             });
         }
     }
@@ -164,6 +173,14 @@ public final class GearSuite implements Suite {
         client.press("key.use");
     }
 
+    /** The two serpents of a pair are separate animals that share one model, of which each shows its own half. */
+    private static void meetSerpent(GameServer server, GameClient client) {
+        buildFloor(server, "minecraft:overworld");
+        look(server, client, "minecraft:overworld", 20, "minecraft:stick");
+        server.command("summon miststar:twin_saw_serpent 0.5 " + GROUND + " 3.5 {NoAI:1b}");
+        awaitNameTag(client, "miststar:twin_saw_serpent", 0);
+    }
+
     /** The condition that the player has such an item in the main hand. */
     private static String holds(String name, String item) {
         return "execute if items entity " + name + " weapon.mainhand " + item;
@@ -188,6 +205,16 @@ public final class GearSuite implements Suite {
         });
         client.awaitBlock("minecraft:stone", 0, FLOOR, 2);
         client.awaitNoScreen();
+    }
+
+    /** How many finished frames had a name tag event of such an entity. */
+    private static int nameTagFrames(JsonElement drawn, String entity) {
+        var frames = drawn.getAsJsonObject().getAsJsonObject("entities").get(entity);
+        return frames == null ? 0 : frames.getAsInt();
+    }
+
+    private static void awaitNameTag(GameClient client, String entity, int before) {
+        client.await("a finished frame with a name tag event of " + entity, "drawn", Json.object(), drawn -> nameTagFrames(drawn, entity) > before);
     }
 
     private static JsonObject golemsAround() {
