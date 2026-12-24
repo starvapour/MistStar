@@ -1,0 +1,11 @@
+land_bane
+sea_bane
+sky_bane
+cosmos_bane
+wind_glide
+night_ward
+shell_breaker
+warm_vein
+arc_grounding
+swift_volley
+mercy_edge
