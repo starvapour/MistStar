@@ -13,13 +13,16 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +37,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
@@ -51,17 +56,22 @@ final class ServerOperations {
 
     static Map<String, Operation> of(MinecraftServer server) {
         var operations = new ServerOperations(server);
-        return Map.of(
-                "loadedMod", arguments -> LoadedJar.sha256(ModList.get().getModFileById("miststar").getFile().getFilePath()),
-                "command", operations::command,
-                "attempt", operations::attempt,
-                "canUse", operations::canUse,
-                "registered", ServerOperations::registered,
-                "block", operations::block,
-                "nearestBlock", operations::nearestBlock,
-                "player", operations::player,
-                "entities", operations::entities,
-                "savedData", operations::savedData);
+        return Map.ofEntries(
+                Map.entry("loadedMod", arguments -> LoadedJar.sha256(ModList.get().getModFileById("miststar").getFile().getFilePath())),
+                Map.entry("command", operations::command),
+                Map.entry("attempt", operations::attempt),
+                Map.entry("canUse", operations::canUse),
+                Map.entry("registered", ServerOperations::registered),
+                Map.entry("block", operations::block),
+                Map.entry("nearestBlock", operations::nearestBlock),
+                Map.entry("player", operations::player),
+                Map.entry("footing", operations::footing),
+                Map.entry("dropped", operations::dropped),
+                Map.entry("entities", operations::entities),
+                Map.entry("count", operations::count),
+                Map.entry("savedData", operations::savedData),
+                Map.entry("gamerule", operations::gamerule),
+                Map.entry("keepLoaded", operations::keepLoaded));
     }
 
     /** Runs {@code command} at the console's level and answers with its result and output. */
@@ -163,6 +173,33 @@ final class ServerOperations {
                 "inventory", items);
     }
 
+    /** What the player {@code name} stands on and in: whether anything holds it up, and what its body collides with or touches. */
+    private JsonElement footing(JsonObject arguments) {
+        var player = online(text(arguments, "name"));
+        var level = player.serverLevel();
+        var body = player.getBoundingBox().deflate(1e-6);
+        var touched = new JsonArray();
+        level.getBlockStates(body).map(state -> BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()).distinct().forEach(touched::add);
+        return Json.object(
+                "floor", BuiltInRegistries.BLOCK.getKey(level.getBlockState(player.getOnPos()).getBlock()).toString(),
+                "supported", !level.noCollision(player, body.move(0, -.05, 0)),
+                "obstructed", !level.noCollision(player, body),
+                "inLiquid", level.containsAnyLiquid(body),
+                "touched", touched);
+    }
+
+    /** How many of each item lie dropped within {@code radius} blocks of a position, by item ID. */
+    private JsonElement dropped(JsonObject arguments) {
+        var center = new Vec3(integer(arguments, "x"), integer(arguments, "y"), integer(arguments, "z"));
+        double diameter = 2.0 * integer(arguments, "radius");
+        var counts = level(arguments).getEntitiesOfClass(ItemEntity.class, AABB.ofSize(center, diameter, diameter, diameter)).stream()
+                .map(ItemEntity::getItem)
+                .collect(Collectors.groupingBy(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), Collectors.summingInt(ItemStack::getCount)));
+        var found = new JsonObject();
+        counts.forEach(found::addProperty);
+        return found;
+    }
+
     /** Entities of {@code type} within {@code radius} blocks of a position, nearest first. */
     private JsonElement entities(JsonObject arguments) {
         var center = new Vec3(integer(arguments, "x"), integer(arguments, "y"), integer(arguments, "z"));
@@ -175,6 +212,25 @@ final class ServerOperations {
                 .forEach(entity -> found.add(Json.object("uuid", entity.getUUID().toString(),
                         "x", entity.getX(), "y", entity.getY(), "z", entity.getZ())));
         return found;
+    }
+
+    /** Sets the game rule {@code name}. The command's result is the rule's new value, so 0 is no failure here. */
+    private JsonElement gamerule(JsonObject arguments) throws CommandSyntaxException {
+        String command = "gamerule " + text(arguments, "name") + " " + arguments.get("value").getAsString();
+        return new JsonPrimitive(server.getCommands().getDispatcher().execute(command, server.createCommandSourceStack()));
+    }
+
+    /** Keeps a chunk loaded, whether or not it already was kept. */
+    private JsonElement keepLoaded(JsonObject arguments) {
+        return new JsonPrimitive(level(arguments).setChunkForced(integer(arguments, "chunkX"), integer(arguments, "chunkZ"), true));
+    }
+
+    /** How many entities {@code selector} finds, such as @a[advancements={minecraft:story/root=true}]. */
+    private JsonElement count(JsonObject arguments) throws CommandSyntaxException {
+        var reader = new StringReader(text(arguments, "selector"));
+        var selector = new EntitySelectorParser(reader, true).parse();
+        if (reader.canRead()) throw new IllegalArgumentException("Not part of the selector: " + reader.getRemaining());
+        return new JsonPrimitive(selector.findEntities(server.createCommandSourceStack()).size());
     }
 
     /** What the file of the level's saved data {@code name} holds, as of the last save. */

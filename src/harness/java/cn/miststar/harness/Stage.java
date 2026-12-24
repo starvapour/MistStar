@@ -170,6 +170,9 @@ public final class Stage {
                 Map.entry("view-distance", "6"),
                 Map.entry("simulation-distance", "5"),
                 Map.entry("sync-chunk-writes", "false")));
+        spec.properties().forEach((key, value) -> {
+            if (entries.putIfAbsent(key, value) != null) throw new IllegalArgumentException("Every test server has its own " + key);
+        });
         var properties = new Properties();
         properties.putAll(entries);
         try {
