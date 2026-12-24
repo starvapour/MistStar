@@ -1,0 +1,8 @@
+auk_star
+bloom_dye
+cloud_bloom_indigo_planter
+crystal_dye
+mixed_hide_armor
+pulse_energy_charge
+stasis_transfer
+taiji_dye

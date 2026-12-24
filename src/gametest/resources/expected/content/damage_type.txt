@@ -1,0 +1,10 @@
+abyssal_venom
+drake_heat
+feather_radiation
+glimmer_barbs
+needlewood_spines
+prism_beam
+reaper_bleed
+space_dissociation
+storm_core
+wisp_chill
