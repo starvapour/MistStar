@@ -1,0 +1,16 @@
+shadow_fox auk_feather land
+ember_mouse fruit_mimic_bug_meat land
+forest_mouse vapor_cloud_fruit_whole land
+silkbind_spider sunback land
+snow_crystal_rabbit snowdisc_quadruped_raw_meat land
+hong_turtle line_leaf_grass land
+sea_crow baitfish_raw land
+polar_gull baitfish_raw land
+whitestone_clam leaf_meal bank
+gilded_crown_turtle ribbonweed water
+leaper jawreed water
+baitfish leaf_meal water
+canopy_fish leaf_meal water
+silver_bream leaf_meal water
+sevenstripe_fish leaf_meal water
+marine_furball leaf_meal water
