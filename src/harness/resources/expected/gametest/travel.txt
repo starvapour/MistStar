@@ -1,3 +1,7 @@
+travel.ferry_crosses_for_one_coin
+travel.ferry_keeps_the_fare_when_blocked
+travel.ferry_waits_for_a_clear_channel
+travel.ferry_berth_is_repaired
 travel.conditions_slow_their_victim
 travel.abyssal_venom_hurts_every_second
 travel.shock_is_grounded
@@ -11,3 +15,4 @@ travel.weather_is_harmless_by_default
 travel.cocoon_tide_continues_its_sky
 travel.ring_takes_only_anchors
 travel.earth_species_are_known
+travel.brachiation_grips_swing_from_log_to_log
