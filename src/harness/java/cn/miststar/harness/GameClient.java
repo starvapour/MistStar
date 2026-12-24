@@ -80,6 +80,10 @@ public final class GameClient implements AutoCloseable {
         await("no open screen", "screen", NONE, GameClient::inWorld);
     }
 
+    public void awaitScreen(String simpleClassName) {
+        await("the open " + simpleClassName, "screen", NONE, value -> isAny(value, simpleClassName));
+    }
+
     /** Clicks the widget whose label has this translation key. */
     public void click(String translationKey) {
         driver.call("click", Json.object("key", translationKey));
@@ -88,6 +92,11 @@ public final class GameClient implements AutoCloseable {
     /** Clicks the text with this translation key on a screen that draws its own controls. */
     public void clickDrawn(String translationKey) {
         driver.call("clickDrawn", Json.object("key", translationKey));
+    }
+
+    /** Clicks the texture file with this resource location where a screen draws it with {@code blit}. */
+    public void clickTexture(String texture) {
+        driver.call("clickTexture", Json.object("texture", texture));
     }
 
     /** Clicks a slot of the open container, by its number in the menu, with a mouse button. */
