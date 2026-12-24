@@ -2,8 +2,6 @@ package cn.miststar.harness;
 
 import com.google.gson.GsonBuilder;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -43,16 +41,8 @@ public record Manifest(String runId, String kind, String suite, List<String> exp
                 problems.isEmpty());
     }
 
-    /** One case ID per line; blank lines and lines starting with # are skipped. */
     static List<String> expectedCases(String kind, String suite) {
-        String resource = "/expected/" + kind + "/" + suite + ".txt";
-        try (InputStream input = Manifest.class.getResourceAsStream(resource)) {
-            if (input == null) throw new RunFailure("No committed list of expected cases at src/harness/resources" + resource);
-            return new String(input.readAllBytes(), StandardCharsets.UTF_8).lines().map(String::strip)
-                    .filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
-        } catch (IOException error) {
-            throw new RunFailure("Cannot read " + resource, error);
-        }
+        return ResourceList.read("/expected/" + kind + "/" + suite + ".txt");
     }
 
     void write(Path file) {

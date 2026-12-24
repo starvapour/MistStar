@@ -5,12 +5,20 @@ import cn.miststar.harness.ClientSpec;
 import cn.miststar.harness.GameClient;
 import cn.miststar.harness.GameServer;
 import cn.miststar.harness.Json;
+import cn.miststar.harness.ResourceList;
+import cn.miststar.harness.RunFailure;
 import cn.miststar.harness.ServerSpec;
 import cn.miststar.harness.Stage;
 import cn.miststar.harness.Suite;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 /** Gear in the hands of a real player. */
 public final class GearSuite implements Suite {
@@ -18,6 +26,15 @@ public final class GearSuite implements Suite {
     private static final int GROUND = FLOOR + 1;
     private static final String STAR = "miststar:mist_star";
     private static final String GOLEM = "minecraft:iron_golem";
+    private static final int TICKS_TO_WATCH = 5;
+    /** Half the width and the height of what is cleared between two actions of the admin feather. */
+    private static final int REACH = 24;
+    private static final int HEIGHT = 60;
+    /** What a few of the feather's actions must leave in front of the player. */
+    private static final Map<String, Effect> EFFECTS = Map.of(
+            "stripe", Effect.block("miststar:stripe_log"),
+            "furball", Effect.animal("miststar:furball"),
+            "canopy_fish", Effect.animal("miststar:canopy_fish"));
 
     @Override
     public String name() {
@@ -55,6 +72,14 @@ public final class GearSuite implements Suite {
             stage.test("twin_saw_serpent_drawn", () -> {
                 client.join(server);
                 meetSerpent(server, client);
+                client.leave();
+            });
+        }
+        try (var server = stage.start(ServerSpec.named("admin-server").withAdminFeather());
+                var client = stage.start(ClientSpec.named("admin-client").withAdminFeather())) {
+            stage.test("admin_feather_actions", () -> {
+                client.join(server);
+                performEveryAction(server, client);
                 client.leave();
             });
         }
@@ -181,6 +206,107 @@ public final class GearSuite implements Suite {
         awaitNameTag(client, "miststar:twin_saw_serpent", 0);
     }
 
+    /** Tries each listed action in every setting until it does something. It may refuse them all, but not break a game. */
+    private static void performEveryAction(GameServer server, GameClient client) {
+        String name = client.playerName();
+        server.command("gamerule commandModificationBlockLimit 1000000");
+        server.observer().call("gamerule", Json.object("name", "doMobSpawning", "value", false));
+        server.observer().call("gamerule", Json.object("name", "randomTickSpeed", "value", 0));
+        load(server, "minecraft:overworld", 2);
+        server.command("fill -32 " + FLOOR + " -32 31 " + FLOOR + " 31 minecraft:stone");
+        look(server, client, "minecraft:overworld", 60, "miststar:admin_feather");
+        server.command("gamemode creative " + name);
+        var broken = new ArrayList<String>();
+        var performed = new HashSet<String>();
+        for (String action : ResourceList.read("/admin_feather_actions.txt")) {
+            var effect = Optional.ofNullable(EFFECTS.get(action));
+            var attempt = attempt(server, client, name, action, broken);
+            boolean effective = during("After " + action, broken, () -> {
+                boolean confirmed = attempt.done() && effect.map(expected -> server.succeeds(expected.condition())).orElse(true);
+                draw(server, client);
+                if (confirmed) summoned(action).ifPresent(entity -> awaitNameTag(client, entity, attempt.nameTagsBefore()));
+                return confirmed;
+            });
+            if (effective) performed.add(action);
+        }
+        Check.that(broken.isEmpty(), "These actions break: " + broken);
+        Check.that(performed.containsAll(EFFECTS.keySet()), "Not all of " + EFFECTS.keySet() + " had their effect, only these actions did something: " + performed);
+    }
+
+    /** Tries the action in one setting after the other until it does something or breaks, which is added to {@code broken}. */
+    private static Attempt attempt(GameServer server, GameClient client, String name, String action, List<String> broken) {
+        for (var setting : Setting.values()) {
+            String moment = "During " + action + " in " + setting;
+            int nameTagsBefore = during(moment, broken, () -> {
+                prepare(server, client, setting);
+                return summoned(action).map(entity -> nameTagFrames(client.driver().call("drawn", Json.object()), entity)).orElse(0);
+            });
+            try {
+                var command = Json.object("player", name, "command", "miststar_admin " + action);
+                if (server.observer().call("commandAs", command).getAsBoolean()) return new Attempt(true, nameTagsBefore);
+            } catch (RunFailure failure) {
+                throw new RunFailure(account(moment, failure, broken), failure);
+            } catch (AssertionError error) {
+                broken.add(moment + ": " + error.getMessage());
+                break;
+            }
+        }
+        return new Attempt(false, 0);
+    }
+
+    private static Optional<String> summoned(String action) {
+        return Optional.ofNullable(EFFECTS.get(action)).flatMap(Effect::entity);
+    }
+
+    private record Attempt(boolean done, int nameTagsBefore) {}
+
+    /** Runs a step whose failure then tells the moment and what broke before. */
+    private static <T> T during(String moment, List<String> broken, Supplier<T> step) {
+        try {
+            return step.get();
+        } catch (RunFailure failure) {
+            throw new RunFailure(account(moment, failure, broken), failure);
+        } catch (AssertionError failure) {
+            throw new AssertionError(account(moment, failure, broken), failure);
+        }
+    }
+
+    private static String account(String moment, Throwable failure, List<String> broken) {
+        return moment + ": " + failure.getMessage() + (broken.isEmpty() ? "" : "; these actions broke before: " + broken);
+    }
+
+    /** @param entity the animal that is summoned and whose name tag event the client must then post */
+    private record Effect(String condition, Optional<String> entity) {
+        static Effect block(String id) {
+            return new Effect("execute if block 0 " + GROUND + " 1 " + id, Optional.empty());
+        }
+
+        static Effect animal(String id) {
+            return new Effect("execute if entity @e[type=" + id + "]", Optional.of(id));
+        }
+    }
+
+    /** What lies in front of the player's feet, by the depth of its water. */
+    private enum Setting {
+        MEADOW(0), SHALLOWS(2), LAKE(8);
+
+        private final int depth;
+
+        Setting(int depth) {
+            this.depth = depth;
+        }
+    }
+
+    private static void prepare(GameServer server, GameClient client, Setting setting) {
+        server.tryCommand("execute as @e[type=!minecraft:player] run kill @s");
+        String area = -REACH + " %d " + -REACH + " " + REACH + " %d " + REACH + " ";
+        server.tryCommand("fill " + area.formatted(FLOOR + 1, FLOOR + HEIGHT) + "minecraft:air");
+        server.command("fill " + area.formatted(FLOOR - 12, FLOOR) + "minecraft:dirt");
+        String surface = setting.depth == 0 ? "minecraft:grass_block" : "minecraft:water";
+        server.command("fill " + area.formatted(FLOOR - Math.max(0, setting.depth - 1), FLOOR) + surface);
+        aim(server, client, 60);
+    }
+
     /** The condition that the player has such an item in the main hand. */
     private static String holds(String name, String item) {
         return "execute if items entity " + name + " weapon.mainhand " + item;
@@ -207,6 +333,18 @@ public final class GearSuite implements Suite {
         client.awaitNoScreen();
     }
 
+    /** Gives the client time to fail over what the action left behind. */
+    private static void draw(GameServer server, GameClient client) {
+        aim(server, client, 61);
+        waitTicks(client, TICKS_TO_WATCH);
+        int before = frames(client.driver().call("drawn", Json.object()));
+        client.await("another frame", "drawn", Json.object(), drawn -> frames(drawn) > before);
+    }
+
+    private static int frames(JsonElement drawn) {
+        return drawn.getAsJsonObject().get("frames").getAsInt();
+    }
+
     /** How many finished frames had a name tag event of such an entity. */
     private static int nameTagFrames(JsonElement drawn, String entity) {
         var frames = drawn.getAsJsonObject().getAsJsonObject("entities").get(entity);
@@ -215,6 +353,17 @@ public final class GearSuite implements Suite {
 
     private static void awaitNameTag(GameClient client, String entity, int before) {
         client.await("a finished frame with a name tag event of " + entity, "drawn", Json.object(), drawn -> nameTagFrames(drawn, entity) > before);
+    }
+
+    private static void aim(GameServer server, GameClient client, int pitch) {
+        server.command("tp " + client.playerName() + " 0.5 " + GROUND + " 0.5 0 " + pitch);
+        client.await("the player looking " + pitch + " degrees down", "world", Json.object(),
+                world -> Math.abs(world.getAsJsonObject().get("xRot").getAsDouble() - pitch) < 0.1);
+    }
+
+    /** A game answers one operation per tick. */
+    private static void waitTicks(GameClient client, int ticks) {
+        for (int tick = 0; tick < ticks; tick++) client.world();
     }
 
     private static JsonObject golemsAround() {
