@@ -44,6 +44,21 @@ public final class GameServer implements AutoCloseable {
         return observer().call("command", Json.object("command", command));
     }
 
+    /** Runs a console command that may find nothing to do, and fails if it goes wrong in any other way. */
+    public void tryCommand(String command) {
+        succeeds(command);
+    }
+
+    /** Whether a console command, such as {@code execute if}, has a result above 0. Anything but finding nothing to do is a failure. */
+    public boolean succeeds(String command) {
+        return observer().call("succeeds", Json.object("command", command)).getAsBoolean();
+    }
+
+    /** Repeats a command that only asks, such as {@code execute if}, until it succeeds. */
+    public void awaitSuccess(String command) {
+        await("/" + command, "succeeds", Json.object("command", command), JsonElement::getAsBoolean);
+    }
+
     public JsonElement await(String what, String operation, JsonObject arguments, Predicate<JsonElement> condition) {
         return observer().await(what, operation, arguments, condition);
     }

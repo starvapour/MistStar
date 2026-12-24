@@ -18,10 +18,16 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +37,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -50,6 +57,10 @@ import net.neoforged.fml.ModList;
 
 /** Fixtures and authoritative answers, by registry ID, command and vanilla or NeoForge API only. */
 final class ServerOperations {
+    /** A false condition, and a fill that changes no block. */
+    private static final Set<String> NOTHING_TO_DO = Set.of("commands.execute.conditional.fail", "commands.execute.conditional.fail_count",
+            "commands.fill.failed");
+
     private final MinecraftServer server;
 
     private ServerOperations(MinecraftServer server) {
@@ -62,6 +73,8 @@ final class ServerOperations {
                 Map.entry("loadedMod", arguments -> LoadedJar.sha256(ModList.get().getModFileById("miststar").getFile().getFilePath())),
                 Map.entry("command", operations::command),
                 Map.entry("attempt", operations::attempt),
+                Map.entry("commandAs", operations::commandAs),
+                Map.entry("succeeds", operations::succeeds),
                 Map.entry("canUse", operations::canUse),
                 Map.entry("registered", ServerOperations::registered),
                 Map.entry("block", operations::block),
@@ -81,27 +94,7 @@ final class ServerOperations {
     /** Runs {@code command} at the console's level and answers with its result and output. */
     private JsonElement command(JsonObject arguments) throws CommandSyntaxException {
         var output = new JsonArray();
-        var source = server.createCommandSourceStack().withSource(new CommandSource() {
-            @Override
-            public void sendSystemMessage(Component message) {
-                output.add(message.getString());
-            }
-
-            @Override
-            public boolean acceptsSuccess() {
-                return true;
-            }
-
-            @Override
-            public boolean acceptsFailure() {
-                return true;
-            }
-
-            @Override
-            public boolean shouldInformAdmins() {
-                return false;
-            }
-        });
+        var source = server.createCommandSourceStack().withSource(new Listener(message -> output.add(message.getString()), true));
         String command = text(arguments, "command");
         int result = server.getCommands().getDispatcher().execute(command, source);
         if (result <= 0) throw new IllegalStateException("Result " + result + " of /" + command + ": " + output);
@@ -120,6 +113,66 @@ final class ServerOperations {
             if (failure.getRawMessage() instanceof Component message && message.getContents() instanceof TranslatableContents contents
                     && contents.getKey().equals(refusal)) return new JsonPrimitive(false);
             throw failure;
+        }
+    }
+
+    /** Runs {@code command} as the named player, with that player's permissions. */
+    private JsonElement commandAs(JsonObject arguments) throws CommandSyntaxException {
+        return perform(online(text(arguments, "player")).createCommandSourceStack(), text(arguments, "command"));
+    }
+
+    /** Runs {@code command} with the console's permissions. */
+    private JsonElement succeeds(JsonObject arguments) throws CommandSyntaxException {
+        return perform(server.createCommandSourceStack(), text(arguments, "command"));
+    }
+
+    /**
+     * Runs {@code command} the way the game does and answers whether any part of it succeeded with a result above 0.
+     * A command that works but returns 0, such as {@code gamerule} with {@code false} or {@code 0}, answers false.
+     * Finding nothing to do is an answer, also for {@code execute as} without a match. A command that does not parse,
+     * misses its target or fails in any other way is an error.
+     */
+    private JsonElement perform(CommandSourceStack source, String command) throws CommandSyntaxException {
+        var succeeded = new AtomicBoolean();
+        var failures = new ArrayList<Component>();
+        // The game reports each failure as the only child of an empty text.
+        var listener = new Listener(message -> failures.addAll(message.getSiblings()), false);
+        var parsed = server.getCommands().getDispatcher().parse(command, source.withSource(listener).withCallback((success, result) -> {
+            if (success && result > 0) succeeded.set(true);
+        }));
+        Commands.validateParseResults(parsed);
+        server.getCommands().performCommand(parsed, command);
+        var errors = failures.stream().filter(message -> !foundNothingToDo(message)).map(ServerOperations::describe).toList();
+        if (!errors.isEmpty()) throw new IllegalStateException("/" + command + " failed: " + errors);
+        return new JsonPrimitive(succeeded.get());
+    }
+
+    private static boolean foundNothingToDo(Component failure) {
+        return failure.getContents() instanceof TranslatableContents contents && NOTHING_TO_DO.contains(contents.getKey());
+    }
+
+    /** The message with the cause that the game puts into its tooltip. */
+    private static String describe(Component failure) {
+        var hover = failure.getStyle().getHoverEvent();
+        var cause = hover == null ? null : hover.getValue(HoverEvent.Action.SHOW_TEXT);
+        return cause == null ? failure.getString() : failure.getString() + ": " + cause.getString();
+    }
+
+    /** Hears what a command reports: its failures and, if asked for, its successes. */
+    private record Listener(Consumer<Component> messages, boolean acceptsSuccess) implements CommandSource {
+        @Override
+        public void sendSystemMessage(Component message) {
+            messages.accept(message);
+        }
+
+        @Override
+        public boolean acceptsFailure() {
+            return true;
+        }
+
+        @Override
+        public boolean shouldInformAdmins() {
+            return false;
         }
     }
 
@@ -173,6 +226,8 @@ final class ServerOperations {
                 "dimension", player.level().dimension().location().toString(),
                 "x", player.getX(), "y", player.getY(), "z", player.getZ(),
                 "health", player.getHealth(),
+                "sneaking", player.isShiftKeyDown(),
+                "mainHandCoolingDown", player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()),
                 "selectedSlot", inventory.selected,
                 "inventory", items);
     }
