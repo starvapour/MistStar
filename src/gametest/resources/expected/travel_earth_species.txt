@@ -42,6 +42,7 @@ minecraft:glow_lichen
 minecraft:hanging_roots
 minecraft:spore_blossom
 minecraft:small_dripleaf
+minecraft:big_dripleaf
 minecraft:pink_petals
 minecraft:chorus_flower
 minecraft:turtle_egg

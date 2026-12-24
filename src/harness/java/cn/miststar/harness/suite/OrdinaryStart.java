@@ -125,7 +125,7 @@ record OrdinaryStart(Stage stage, Traveller traveller) {
         traveller.commandIn(STAR, "summon miststar:furball 8 " + GROUND + " 12");
         Check.equal(1, traveller.entitiesIn(STAR, "miststar:furball", 8, GROUND, 12, 5), "furballs on Mist Star");
         Check.equal("minecraft:oak_sapling", plant(OVERWORLD, "minecraft:oak_sapling"), "oak sapling planted in the Overworld");
-        for (String plant : List.of("minecraft:oak_sapling"))
+        for (String plant : List.of("minecraft:oak_sapling", "minecraft:big_dripleaf"))
             Check.equal("minecraft:air", plant(STAR, plant), plant + " planted on Mist Star");
         Check.equal("miststar:stripe_sapling", plant(STAR, "miststar:stripe_sapling"), "stripe sapling planted on Mist Star");
     }
