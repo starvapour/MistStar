@@ -1,0 +1,8 @@
+progress.first_letter
+progress.scan_with_the_terminal
+progress.trade_by_mail
+progress.night_and_shell_awards
+progress.blocked_dive_award
+progress.death_and_respawn
+progress.restart_and_rejoin
+progress.players_kept_apart
