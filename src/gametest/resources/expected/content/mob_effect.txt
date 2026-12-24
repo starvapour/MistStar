@@ -1,0 +1,12 @@
+abyssal_venom
+blood_scent
+carapace_ward
+electric_shock
+frostbite
+gale_poise
+hooked_roots
+night_keen
+plume_trance
+polar_insulation
+radiation
+rainforest_outcast

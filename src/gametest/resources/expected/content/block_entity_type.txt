@@ -1,0 +1,11 @@
+dish_bloom_root
+figurine
+filled_stasis_jar
+fissure_moss_heart
+ironbark_furnace
+life_embryo
+silk_anchor
+sliding_glass
+star_enchanting_table
+starplate_projector
+thunderwood_inverted_chime

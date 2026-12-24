@@ -1,0 +1,7 @@
+figurine_album
+figurine_light
+furball_wallet
+prismatic_towel
+remedy_case
+space_rift_ring
+star_enchanting_table
