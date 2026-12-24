@@ -1,6 +1,7 @@
 package cn.miststar.observer;
 
 import static cn.miststar.harness.agent.Arguments.integer;
+import static cn.miststar.harness.agent.Arguments.natural;
 import static cn.miststar.harness.agent.Arguments.text;
 
 import cn.miststar.harness.Json;
@@ -9,23 +10,33 @@ import cn.miststar.harness.agent.Operation;
 import cn.miststar.harness.agent.Unavailable;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.Map;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
@@ -43,11 +54,14 @@ final class ServerOperations {
         return Map.of(
                 "loadedMod", arguments -> LoadedJar.sha256(ModList.get().getModFileById("miststar").getFile().getFilePath()),
                 "command", operations::command,
+                "attempt", operations::attempt,
                 "canUse", operations::canUse,
                 "registered", ServerOperations::registered,
                 "block", operations::block,
+                "nearestBlock", operations::nearestBlock,
                 "player", operations::player,
-                "entities", operations::entities);
+                "entities", operations::entities,
+                "savedData", operations::savedData);
     }
 
     /** Runs {@code command} at the console's level and answers with its result and output. */
@@ -80,6 +94,21 @@ final class ServerOperations {
         return Json.object("result", result, "output", output);
     }
 
+    /** Whether {@code command} succeeds instead of failing with the message {@code refusal}, a translation key. Any other failure is an error. */
+    private JsonElement attempt(JsonObject arguments) throws CommandSyntaxException {
+        String refusal = text(arguments, "refusal");
+        try {
+            String command = text(arguments, "command");
+            int result = server.getCommands().getDispatcher().execute(command, server.createCommandSourceStack().withSuppressedOutput());
+            if (result <= 0) throw new IllegalStateException("Result " + result + " of /" + command);
+            return new JsonPrimitive(true);
+        } catch (CommandSyntaxException failure) {
+            if (failure.getRawMessage() instanceof Component message && message.getContents() instanceof TranslatableContents contents
+                    && contents.getKey().equals(refusal)) return new JsonPrimitive(false);
+            throw failure;
+        }
+    }
+
     /** Whether the named player could run {@code command} right now. */
     private JsonElement canUse(JsonObject arguments) {
         var source = online(text(arguments, "player")).createCommandSourceStack();
@@ -102,6 +131,17 @@ final class ServerOperations {
         var state = level.getBlockState(position);
         return Json.object("id", BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), "state",
                 BlockState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow());
+    }
+
+    /** The nearest block {@code id} within {@code radius} blocks of a position on every axis, or null. */
+    private JsonElement nearestBlock(JsonObject arguments) {
+        var level = level(arguments);
+        var center = new BlockPos(integer(arguments, "x"), integer(arguments, "y"), integer(arguments, "z"));
+        var wanted = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(text(arguments, "id")))
+                .orElseThrow(() -> new IllegalArgumentException("No block " + text(arguments, "id")));
+        int radius = natural(arguments, "radius");
+        return BlockPos.findClosestMatch(center, radius, radius, position -> level.getBlockState(position).is(wanted))
+                .<JsonElement>map(found -> Json.object("x", found.getX(), "y", found.getY(), "z", found.getZ())).orElse(JsonNull.INSTANCE);
     }
 
     private JsonElement player(JsonObject arguments) {
@@ -135,6 +175,19 @@ final class ServerOperations {
                 .forEach(entity -> found.add(Json.object("uuid", entity.getUUID().toString(),
                         "x", entity.getX(), "y", entity.getY(), "z", entity.getZ())));
         return found;
+    }
+
+    /** What the file of the level's saved data {@code name} holds, as of the last save. */
+    private JsonElement savedData(JsonObject arguments) throws IOException {
+        String name = text(arguments, "name");
+        if (name.isEmpty() || !name.chars().allMatch(letter -> Character.isLetterOrDigit(letter) || letter == '_'))
+            throw new IllegalArgumentException("Not the name of saved data: " + name);
+        var world = server.getWorldPath(LevelResource.ROOT);
+        var file = DimensionType.getStorageFolder(level(arguments).dimension(), world).resolve("data").resolve(name + ".dat");
+        if (Files.notExists(file)) throw new Unavailable("There is no " + file);
+        var saved = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+        if (!saved.contains("data", Tag.TAG_COMPOUND)) throw new IllegalStateException("No compound \"data\" in " + file);
+        return NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, saved.getCompound("data"));
     }
 
     private ServerPlayer online(String name) {

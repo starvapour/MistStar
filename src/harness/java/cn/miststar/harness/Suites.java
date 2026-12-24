@@ -1,5 +1,6 @@
 package cn.miststar.harness;
 
+import cn.miststar.harness.suite.ContentSuite;
 import cn.miststar.harness.suite.CoreSuite;
 import cn.miststar.harness.suite.FaultSuite;
 import java.util.List;
@@ -11,7 +12,7 @@ final class Suites {
 
     /** The suites that make up {@code all}. */
     static List<Suite> regular() {
-        return List.of(new CoreSuite());
+        return List.of(new CoreSuite(), new ContentSuite());
     }
 
     static List<Suite> named(String name) {
