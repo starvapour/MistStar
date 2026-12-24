@@ -1,0 +1,7 @@
+creatures.settlements_survive_restart
+creatures.vacancies_survive_restart
+creatures.changming_return_survives_restart
+creatures.dens_survive_restart
+creatures.victory_survives_restart
+creatures.discoveries_survive_restart
+creatures.xinglan_survives_restart
