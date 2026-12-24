@@ -59,6 +59,7 @@ final class ClientOperations {
                 Map.entry("block", operations::block),
                 Map.entry("creativeTabs", ClientOperations::creativeTabs),
                 Map.entry("actionBar", operations::actionBar),
+                Map.entry("drawn", NameTagFrames.watch()::answer),
                 Map.entry("click", operations::click),
                 Map.entry("clickDrawn", operations::clickDrawn),
                 Map.entry("clickTexture", operations::clickTexture),
