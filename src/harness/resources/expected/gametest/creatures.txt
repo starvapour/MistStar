@@ -151,3 +151,7 @@ creatures.settlement.lab
 creatures.settlement.clinic
 creatures.settlement.ferry
 creatures.settlement.dye
+creatureschangmingbattle
+creaturesxinglanvisits
+creaturesbossloot
+creaturesvictorywaitsforabsentplayer
