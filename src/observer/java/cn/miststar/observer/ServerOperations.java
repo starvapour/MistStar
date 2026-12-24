@@ -67,6 +67,7 @@ final class ServerOperations {
                 Map.entry("block", operations::block),
                 Map.entry("nearestBlock", operations::nearestBlock),
                 Map.entry("player", operations::player),
+                Map.entry("playerData", operations::playerData),
                 Map.entry("footing", operations::footing),
                 Map.entry("dropped", operations::dropped),
                 Map.entry("entities", operations::entities),
@@ -201,6 +202,12 @@ final class ServerOperations {
         var found = new JsonObject();
         counts.forEach(found::addProperty);
         return found;
+    }
+
+    /** What mods keep under {@code key} for a player beyond death, or null. */
+    private JsonElement playerData(JsonObject arguments) {
+        var value = online(text(arguments, "name")).getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG).get(text(arguments, "key"));
+        return value == null ? JsonNull.INSTANCE : NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, value);
     }
 
     /** Entities of {@code type} within {@code radius} blocks of a position, nearest first. */

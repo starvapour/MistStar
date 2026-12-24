@@ -59,6 +59,7 @@ final class ClientOperations {
                 Map.entry("creativeTabs", ClientOperations::creativeTabs),
                 Map.entry("click", operations::click),
                 Map.entry("clickDrawn", operations::clickDrawn),
+                Map.entry("clickTexture", operations::clickTexture),
                 Map.entry("clickSlot", operations::clickSlot),
                 Map.entry("fill", operations::fill),
                 Map.entry("press", arguments -> operations.press(arguments, true)),
@@ -136,6 +137,15 @@ final class ClientOperations {
         String key = text(arguments, "key");
         var position = DrawnLabels.of(minecraft, openScreen()).position(key)
                 .orElseThrow(() -> new Unavailable("No text " + key + " on " + openScreen().getClass().getSimpleName()));
+        input.click(position.x(), position.y(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        return JsonNull.INSTANCE;
+    }
+
+    /** Clicks the texture file {@code texture} where the screen draws it with {@code blit}, such as an icon without a text. */
+    private JsonElement clickTexture(JsonObject arguments) {
+        String texture = text(arguments, "texture");
+        var position = DrawnLabels.of(minecraft, openScreen()).position(ResourceLocation.parse(texture))
+                .orElseThrow(() -> new Unavailable("No texture " + texture + " on " + openScreen().getClass().getSimpleName()));
         input.click(position.x(), position.y(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
         return JsonNull.INSTANCE;
     }
