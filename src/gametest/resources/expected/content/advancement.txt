@@ -709,7 +709,6 @@ recipes/roost_hide_leggings
 recipes/roost_leather
 recipes/roseband_kit_observation
 recipes/roundback_lure_insect_observation
-recipes/salt_planks
 recipes/sea_branch
 recipes/seed_spine
 recipes/silkbind_arrow

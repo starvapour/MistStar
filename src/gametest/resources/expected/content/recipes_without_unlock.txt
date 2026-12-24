@@ -1,0 +1,11 @@
+auk_star
+bloom_dye
+cloud_bloom_indigo_planter
+dawn_mist_dew_leaf_branch
+flowing_crystal_fishing_rod
+hollow_vine_flower_leaf_sap
+moonprayer_ancestor_panel
+pulse_energy_charge
+star_enchanting_table
+stasis_transfer
+vinefruit_juice
