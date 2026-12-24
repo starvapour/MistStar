@@ -1,0 +1,13 @@
+minecraft:bedrock
+minecraft:command_block
+minecraft:barrier
+minecraft:dragon_egg
+minecraft:elytra
+minecraft:nether_star
+miststar:admin_feather
+miststar:myriad_of_beyond
+miststar:purple_coin
+miststar:red_coin
+miststar:flowing_crystal_reclaimed_shell
+miststar:canopy_pulse_wings
+miststar:canopy_star_wings
