@@ -1,0 +1,13 @@
+travel.conditions_slow_their_victim
+travel.abyssal_venom_hurts_every_second
+travel.shock_is_grounded
+travel.feather_radiation_hurts_twice
+travel.siphon_armor_stops_radiation
+travel.crystal_falls_without_damage
+travel.crystal_resists_weak_blows
+travel.crystal_breaks_and_ascends
+travel.weather_keeps_its_rhythm
+travel.weather_is_harmless_by_default
+travel.cocoon_tide_continues_its_sky
+travel.ring_takes_only_anchors
+travel.earth_species_are_known
