@@ -15,6 +15,13 @@ public final class Arguments {
         return required(arguments, name, value -> value.get(name).getAsInt());
     }
 
+    /** A whole number of at least zero. */
+    public static int natural(JsonObject arguments, String name) {
+        int value = required(arguments, name, found -> found.get(name).getAsBigDecimal().intValueExact());
+        if (value < 0) throw new IllegalArgumentException("Negative argument " + name + ": " + value);
+        return value;
+    }
+
     private static <T> T required(JsonObject arguments, String name, Function<JsonObject, T> read) {
         if (!arguments.has(name)) throw new IllegalArgumentException("Missing argument " + name);
         return read.apply(arguments);
