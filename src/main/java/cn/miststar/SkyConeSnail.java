@@ -27,7 +27,6 @@ final class SkyConeSnail extends FlyingMob {
     static final DeferredHolder<EntityType<?>, EntityType<SkyConeSnail>> TYPE=Wildlife.animal(ID,SkyConeSnail::new,1.35f,1.65f,
             ()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,26).add(Attributes.ARMOR,8)
                     .add(Attributes.ATTACK_DAMAGE,7).add(Attributes.KNOCKBACK_RESISTANCE,.55));
-    private static final ResourceLocation CORE=ResourceLocation.parse("miststar:core_wasteland");
     private static final ResourceLocation VAULT=ResourceLocation.parse("miststar:cloud_vault");
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(SkyConeSnail.class,EntityDataSerializers.BYTE);
     private static final byte WATCH=0,INHALE=1,DIVE=2,LANDED=3,RISE=4;
@@ -127,7 +126,7 @@ final class SkyConeSnail extends FlyingMob {
     static SkyConeSnail trySpawn(ServerLevel w,BlockPos p) {
         if (!w.hasChunksAt(p.offset(-2,0,-2),p.offset(2,0,2))) return null;
         int ground=w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ());
-        if (!w.getBiome(p.atY(ground)).is(CORE)) return null;
+        if (!w.getBiome(p.atY(ground)).is(PlanetEcology.NUCLEAR_WASTELAND)) return null;
         int y=Math.max(216,ground+120)+2+w.random.nextInt(12);
         while (y<w.getMaxBuildHeight()-10 && !w.getBiome(p.atY(y)).is(VAULT)) y+=4;
         if (y>=w.getMaxBuildHeight()-10) return null;

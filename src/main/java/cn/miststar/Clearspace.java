@@ -100,7 +100,7 @@ final class Clearspace {
 
     static boolean grow(ServerLevelAccessor w,BlockPos p,RandomSource random,boolean wild) {
         if (!w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP)) return false;
-        if (wild && (!w.getBiome(p).is(EmberMouse.CORE) || !w.isEmptyBlock(p))) return false;
+        if (wild && (!w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) || !w.isEmptyBlock(p))) return false;
         var plan=new LinkedHashMap<BlockPos,BlockState>();
         int form=wild?random.nextInt(3):plantedForm(w,p,random);
         int start=random.nextInt(4);
@@ -193,7 +193,7 @@ final class Clearspace {
         @Override public boolean isBonemealSuccess(Level w,RandomSource r,BlockPos p,BlockState s) { return r.nextFloat()<.45f; }
         @Override public void performBonemeal(ServerLevel w,RandomSource r,BlockPos p,BlockState s) { grow(w,p,r,false); }
         @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-            if (r.nextInt(14)==0 && (w.getBiome(p).is(EmberMouse.CORE) || w.getMaxLocalRawBrightness(p.above())>=9)) grow(w,p,r,false);
+            if (r.nextInt(14)==0 && (w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) || w.getMaxLocalRawBrightness(p.above())>=9)) grow(w,p,r,false);
         }
         @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext ctx) {
             return box(3,0,3,13,14,13);

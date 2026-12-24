@@ -121,14 +121,14 @@ final class Geography {
         double coast=127*n+34*f+(124*a-77*m)*ease(600,1750,az);
         double yuan=continent(dx+.1*(az-2900),az-2900,3200,2600)+coast;
         double hong=continent(x-4100+.19*z,z,3300,4100)+coast;
-        double core=1500-distance(x-8100+.28*(z-5700),z-5700)+coast;
+        double nuclear=1500-distance(x-8100+.28*(z-5700),z-5700)+coast;
         double polar=continent(x+740,z+10390,10240,1630)+.57*coast;
         // 第249章，生死峡两端渐宽，中段保持南北两岸分离
         double channel=31*Math.sin(dx/539)+8*n;
         double across=Math.abs(z-channel);
         double edge=across-79-12*n-5*f-.00052*sq(Math.max(0,Math.abs(dx)-835));
         yuan=Math.max(yuan,Math.min(edge,1360-across));
-        double land=Math.max(Math.max(yuan,hong),Math.max(core,polar));
+        double land=Math.max(Math.max(yuan,hong),Math.max(nuclear,polar));
         Column out=new Column();
         out.c=land>0?-.11+1.15*land/(land+1050):-.11+.86*land/(760-land);
         // 宽约百格的沿岸带要有足够连续的低侵蚀段，留给陷空山与瀑布。
@@ -151,7 +151,7 @@ final class Geography {
         double humidity=mix(.095-.29*south,.52,forest)+.295*m+.092*n;
         out.t=mix(out.t,.474+.102*a+.05*n,macro);
         out.h=mix(out.h,mix(humidity,-.686+.153*m+.039*f,desert),macro);
-        double radiation=ease(-255,-25,core);
+        double radiation=ease(-255,-25,nuclear);
         out.t=mix(out.t,.797+.082*a+.048*n,radiation);
         out.h=mix(out.h,-.182+.216*m+.074*n,radiation);
         out.t=mix(out.t,-.772+.074*a+.055*n,ease(-620,-118,polar));

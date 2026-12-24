@@ -28,7 +28,7 @@
 
 ## What Awaits on Mist Star?
 
-This is far more than a reskinned survival experience. Look up and watch three moons trace true orbital paths across the sky; dive into submerged Sea Tree groves draped with glowing Silver Sacs; tread carefully across the Core Continent Wasteland where invisible ambient radiation forces every step; climb above the clouds into the stratospheric Cloud Vault where airborne life drifts across the high sky. Start a fresh survival journey directly on Mist Star, or summon a wormhole from the Overworld to launch an interstellar expedition.
+This is far more than a reskinned survival experience. Look up and watch three moons trace true orbital paths across the sky; dive into submerged Sea Tree groves draped with glowing Silver Sacs; tread carefully across the Nuclear Continent Wasteland where invisible ambient radiation forces every step; climb above the clouds into the stratospheric Cloud Vault where airborne life drifts across the high sky. Start a fresh survival journey directly on Mist Star, or summon a wormhole from the Overworld to launch an interstellar expedition.
 
 ### At a Glance
 
@@ -76,9 +76,9 @@ This is far more than a reskinned survival experience. Look up and watch three m
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src=".github/screenshots/core_wasteland.jpg" alt="Core Continent Wasteland beneath distorted skies" width="100%">
+      <img src=".github/screenshots/nuclear_wasteland.jpg" alt="Nuclear Continent Wasteland beneath distorted skies" width="100%">
       <br>
-      <b>Core Continent Wasteland</b><br><sub>Distorted radiation skies over barren alien flora</sub>
+      <b>Nuclear Continent Wasteland</b><br><sub>Distorted radiation skies over barren alien flora</sub>
     </td>
     <td align="center" width="50%">
       <img src=".github/screenshots/mist_star_night_sky.jpg" alt="Mist Star night sky with the Eye of the Star and moons" width="100%">
@@ -93,7 +93,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 ## Highlights
 
 ### 🌌 Multiple Worlds & Thirty-Plus Layered Biomes
-- **From Deep Ocean to Stratosphere**: Journey across the serene **Moonlight Forest**, **South Yuan Prairie**, and **Indigo Creek Glade**; scale **Tianzhu Mountain**, **Xiankong Mountain**, **Wailing Gorge**, and **Xundi Great Rift**; brave **Qiumo Desert**, **Dragon Volcano**, and **Core Continent Wasteland**; dive through the **Polar Continent Ice Sheet**, **Rime-Ice Sea**, **Rainbow Shelf**, **Deep Ocean**, and **Deep Caverns**; or ascend into the 3D high-altitude **Cloud Vault**.
+- **From Deep Ocean to Stratosphere**: Journey across the serene **Moonlight Forest**, **South Yuan Prairie**, and **Indigo Creek Glade**; scale **Tianzhu Mountain**, **Xiankong Mountain**, **Wailing Gorge**, and **Xundi Great Rift**; brave **Qiumo Desert**, **Dragon Volcano**, and **Nuclear Continent Wasteland**; dive through the **Polar Continent Ice Sheet**, **Rime-Ice Sea**, **Rainbow Shelf**, **Deep Ocean**, and **Deep Caverns**; or ascend into the 3D high-altitude **Cloud Vault**.
 - **Moons & the Cocoon of Ages**: Venture beyond Mist Star itself to visit three distinct moons — **Shuanglin Ice Lake**, **Gangli Lava Sea**, and **Qingshang Barrens** — and step inside the dreamlike, sky-swept **Cocoon of Ages**.
 
 ### 🦋 Over Three Hundred Alien Species & Interactive PDA

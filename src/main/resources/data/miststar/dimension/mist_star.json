@@ -607,7 +607,7 @@
           }
         },
         {
-          "biome": "miststar:core_wasteland",
+          "biome": "miststar:nuclear_wasteland",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -637,7 +637,7 @@
           }
         },
         {
-          "biome": "miststar:core_wasteland",
+          "biome": "miststar:nuclear_wasteland",
           "parameters": {
             "continentalness": [
               -0.11,

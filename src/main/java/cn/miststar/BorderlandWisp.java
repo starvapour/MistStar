@@ -47,10 +47,10 @@ final class BorderlandWisp extends FlyingMob {
     boolean scattered() { return entityData.get(MODE)==2; }
     float shape(float t) { return Mth.lerp(t,previous,model); }
     static boolean boundary(LevelReader w,BlockPos p) {
-        if (!LocalWeather.core(w.getBiome(p))) return false;
+        if (!LocalWeather.nuclearRegion(w.getBiome(p))) return false;
         for(var dir:Direction.Plane.HORIZONTAL) {
             var q=p.relative(dir,16);
-            if (w.hasChunkAt(q) && !LocalWeather.core(w.getBiome(q))) return true;
+            if (w.hasChunkAt(q) && !LocalWeather.nuclearRegion(w.getBiome(q))) return true;
         }
         return false;
     }
@@ -103,8 +103,8 @@ final class BorderlandWisp extends FlyingMob {
             var q=home.add(random.nextDouble()*11-5.5,random.nextDouble()*5-2,random.nextDouble()*11-5.5);
             if (random.nextInt(7)==0) q=q.add(0,7,0);
             if (!open(q)) continue;
-            if (PlanetEcology.nativeWorld(level()) && level().hasChunkAt(BlockPos.containing(home)) && LocalWeather.core(level().getBiome(BlockPos.containing(home)))
-                    && !LocalWeather.core(level().getBiome(BlockPos.containing(q)))) continue;
+            if (PlanetEcology.nativeWorld(level()) && level().hasChunkAt(BlockPos.containing(home)) && LocalWeather.nuclearRegion(level().getBiome(BlockPos.containing(home)))
+                    && !LocalWeather.nuclearRegion(level().getBiome(BlockPos.containing(q)))) continue;
             flyTo(q);
             return;
         }

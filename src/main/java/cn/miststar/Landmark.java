@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.RandomSupport;
 
 enum Landmark {
     LODGE("snow_grove",6,HunterLodge::design),
-    DOME("core_wasteland",6,StoneDome::design),
+    DOME("nuclear_wasteland",6,StoneDome::design),
     ARCHIVE("qiumo_desert",7,BuriedArchive::design),
     TIDE("abyss",7,TideFold::design),
     SHELTER("tianhuang_barrens",3,CastawayShelter::design),

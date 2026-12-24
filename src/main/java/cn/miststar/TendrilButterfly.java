@@ -35,7 +35,7 @@ final class TendrilButterfly extends FlyingMob {
     float opening() { return entityData.get(STAGE)/20f; }
     int form() { return entityData.get(FORM); }
     static boolean habitat(EntityType<TendrilButterfly> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource random) {
-        return w.isEmptyBlock(p) && w.isEmptyBlock(p.above()) && LocalWeather.core(w.getBiome(p.atY(192)))
+        return w.isEmptyBlock(p) && w.isEmptyBlock(p.above()) && LocalWeather.nuclearRegion(w.getBiome(p.atY(192)))
                 && w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP);
     }
     @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {

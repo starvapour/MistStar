@@ -8,21 +8,21 @@ public final class WeatherSample {
     public static final WeatherKind[] KINDS=WeatherKind.values();
     private final byte[] strengths=new byte[KINDS.length];
     // 仅服务端结算核大陆伤害需要来源，客户端仍共用辐射强度
-    private boolean coreExposure,shieldedCore;
-    public void shieldCore() { shieldedCore=true; }
+    private boolean nuclearExposure,nuclearShielded;
+    public void shieldNuclearRadiation() { nuclearShielded=true; }
     // 只给观察者同步尘带，不能让天空强度回流到个人伤害和状态。
     public WeatherSample skyView() {
-        if (!shieldedCore) return this;
+        if (!nuclearShielded) return this;
         var view=new WeatherSample();
         System.arraycopy(strengths,0,view.strengths,0,strengths.length);
         view.add(RADIATION,RADIATION.strength());
         return view;
     }
-    public void exposeCore() {
-        coreExposure=true;
+    public void exposeToNuclearRadiation() {
+        nuclearExposure=true;
         add(RADIATION,RADIATION.strength());
     }
-    public boolean coreExposure() { return coreExposure; }
+    public boolean nuclearExposure() { return nuclearExposure; }
     public void add(WeatherKind k,float f) {
         int level=Mth.clamp(Math.round(100*f),0,100);
         if (level>strengths[k.ordinal()]) strengths[k.ordinal()]=(byte)level;

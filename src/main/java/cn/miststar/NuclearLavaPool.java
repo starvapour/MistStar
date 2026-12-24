@@ -9,9 +9,9 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-final class CoreLavaPool extends Feature<NoneFeatureConfiguration> {
-    static final String ID="core_lava_pool";
-    CoreLavaPool() { super(NoneFeatureConfiguration.CODEC); }
+final class NuclearLavaPool extends Feature<NoneFeatureConfiguration> {
+    static final String ID="nuclear_lava_pool";
+    NuclearLavaPool() { super(NoneFeatureConfiguration.CODEC); }
 
     private static boolean rock(BlockState s) {
         return Firegod.ash(s) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.STONE) || s.is(Blocks.COARSE_DIRT);
@@ -36,7 +36,7 @@ final class CoreLavaPool extends Feature<NoneFeatureConfiguration> {
                 BlockPos p=w.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG,center.offset(x,0,z)).below();
                 low=Math.min(low,p.getY());
                 high=Math.max(high,p.getY());
-                if (low<65 || high-low>2 || !w.getBiome(p).is(EmberMouse.CORE)) { valid=false; break; }
+                if (low<65 || high-low>2 || !w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND)) { valid=false; break; }
                 for (int y=0;y<=3;y++) if (!rock(w.getBlockState(p.below(y)))) { valid=false; break; }
                 if (!valid) break;
                 if (edge<3.1+r.nextDouble()*.55) pool.add(p);

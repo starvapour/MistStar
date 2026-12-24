@@ -2,6 +2,7 @@ package cn.miststar;
 
 import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.ambient.AmbientCreature;
@@ -30,6 +31,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid="miststar")
 public final class PlanetEcology {
+    static final ResourceLocation NUCLEAR_WASTELAND=ResourceLocation.parse("miststar:nuclear_wasteland");
+
     @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
     public static void hangingTip(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)

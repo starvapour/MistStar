@@ -27,7 +27,7 @@ import static cn.miststar.weather.WeatherKind.*;
 /** Server authority. Each observer has a separate snapshot; no global weather is changed. */
 final class LocalWeather {
     static final Map<String,WeatherKind> REGIONS=Map.of(
-            "tianzhu_mountain",BLIZZARD,"xiankong_mountain",VORTEX,"core_wasteland",RADIATION,"wailing_gorge",RADIATION,
+            "tianzhu_mountain",BLIZZARD,"xiankong_mountain",VORTEX,"nuclear_wasteland",RADIATION,"wailing_gorge",RADIATION,
             "qiumo_desert",SANDSTORM,"gulong_rainforest",TORNADO,"abyss",OCEAN_STORM);
     static final Map<String,WeatherKind> MOONS=Map.of("shuanglin",METEOR,"gangli",FIRE_RAIN,"qingshang",MOON_STORM);
     private static final ResourceKey<net.minecraft.world.level.biome.Biome> CLOUD_VAULT=
@@ -125,14 +125,14 @@ final class LocalWeather {
     static boolean obscured(ServerLevel w,BlockPos p) {
         return precipitation(w,p)!=net.minecraft.world.level.biome.Biome.Precipitation.NONE || ambient(w,p).obscure();
     }
-    static boolean core(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {
+    static boolean nuclearRegion(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {
         return biome.unwrapKey().map(key->key.location()).filter(id->id.getNamespace().equals("miststar"))
                 .map(id->REGIONS.get(id.getPath())==RADIATION).orElse(false);
     }
-    private static void coreField(ServerLevel w,BlockPos p,WeatherSample sample) {
+    private static void nuclearField(ServerLevel w,BlockPos p,WeatherSample sample) {
         if (RADIATION.strength()<=0) return;
-        if (Clearspace.sheltered(w,p) || BorderlandWisp.filters(w,p)) sample.shieldCore();
-        else sample.exposeCore();
+        if (Clearspace.sheltered(w,p) || BorderlandWisp.filters(w,p)) sample.shieldNuclearRadiation();
+        else sample.exposeToNuclearRadiation();
     }
     private static WeatherSample sample(ServerLevel w,BlockPos p,boolean ambient) {
         var sample=new WeatherSample();
@@ -140,11 +140,11 @@ final class LocalWeather {
         var area=WeatherControl.area(w,p);
         if (area!=null) {
             var k=area.kind();
-            boolean core=PlanetEcology.nativeWorld(w) && core(surfaceBiome(w,p));
+            boolean inNuclearRegion=PlanetEcology.nativeWorld(w) && nuclearRegion(surfaceBiome(w,p));
             if (k==DAWN_FOG && DawnFog.exposed(w,p)) sample.add(k,k.strength());
-            else if (k!=null && !(core && k==RADIATION) && (k==RADIATION || k==WARMTH || ambient && !Transit.lunar(w) || outdoors(w,p))) sample.add(k,k.strength());
+            else if (k!=null && !(inNuclearRegion && k==RADIATION) && (k==RADIATION || k==WARMTH || ambient && !Transit.lunar(w) || outdoors(w,p))) sample.add(k,k.strength());
             // 环境辐射独立于降水和晴天状态
-            if (core) coreField(w,p,sample);
+            if (inNuclearRegion) nuclearField(w,p,sample);
             return sample;
         }
         if (Transit.lunar(w)) {
@@ -158,7 +158,7 @@ final class LocalWeather {
         var biome=surfaceBiome(w,p);
         var region=biome.unwrapKey().map(key->key.location()).orElse(null);
         var kind=region!=null && region.getNamespace().equals("miststar")?REGIONS.get(region.getPath()):null;
-        if (kind==RADIATION) coreField(w,p,sample);
+        if (kind==RADIATION) nuclearField(w,p,sample);
         if (WARMTH.strength()>0 && biome.value().coldEnoughToSnow(p) && warm(w,p)) sample.add(WARMTH,WARMTH.strength());
         sample.add(DAWN_FOG,DawnFog.strength(w,p));
         if (!ambient && !outdoors(w,p)) return sample;
@@ -255,7 +255,7 @@ final class LocalWeather {
                 });
             }
             float damage=kind.damageEntities.get()?kind.damage.get().floatValue():0;
-            if (kind==RADIATION && s.coreExposure()) damage=Math.max(damage,RADIATION.coreDamage.get().floatValue());
+            if (kind==RADIATION && s.nuclearExposure()) damage=Math.max(damage,RADIATION.nuclearDamage.get().floatValue());
             if (damage>0 && !p.getAbilities().invulnerable) p.hurt(p.damageSources().generic(),damage*intensity);
         }
     }

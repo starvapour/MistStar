@@ -55,7 +55,7 @@ final class PhantomPlumeQiyi extends FlyingMob {
         var box=type.getSpawnAABB(p.getX()+.5,p.getY(),p.getZ()+.5);
         if (!w.noCollision(box) || w.containsAnyLiquid(box)) return false;
         if (reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION) return true;
-        return w.getBiome(p.atY(192)).is(EmberMouse.CORE) && w.getBiome(p).is(EmberMouse.CORE)
+        return w.getBiome(p.atY(192)).is(PlanetEcology.NUCLEAR_WASTELAND) && w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND)
                 && w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP)
                 && w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,p.getX(),p.getZ())==p.getY()
                 && w.canSeeSky(p) && w.getEntitiesOfClass(PhantomPlumeQiyi.class,new AABB(p).inflate(96),Entity::isAlive).isEmpty();
@@ -147,8 +147,8 @@ final class PhantomPlumeQiyi extends FlyingMob {
         if (age%40==0 && escape==0) {
             course=course.yRot((random.nextFloat()-.5f)*1.68f);
             var ahead=BlockPos.containing(position().add(course.scale(8)));
-            if (!w.hasChunkAt(ahead) || w.getBiome(blockPosition().atY(192)).is(EmberMouse.CORE)
-                    && !w.getBiome(ahead.atY(192)).is(EmberMouse.CORE)) course=course.reverse();
+            if (!w.hasChunkAt(ahead) || w.getBiome(blockPosition().atY(192)).is(PlanetEcology.NUCLEAR_WASTELAND)
+                    && !w.getBiome(ahead.atY(192)).is(PlanetEcology.NUCLEAR_WASTELAND)) course=course.reverse();
         }
         double surface=w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,getBlockX(),getBlockZ());
         double height=getY()-surface;

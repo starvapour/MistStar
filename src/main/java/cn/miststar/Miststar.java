@@ -174,7 +174,7 @@ public final class Miststar {
         Transit.register();
         SkyPillar.register();
         FEATURES.register(HydrothermalVent.ID,HydrothermalVent::new);
-        FEATURES.register(CoreLavaPool.ID,CoreLavaPool::new);
+        FEATURES.register(NuclearLavaPool.ID,NuclearLavaPool::new);
         FEATURES.register(BlueHole.ID,BlueHole::new);
         FEATURES.register(IceCurtain.ID,()->new Shore(IceCurtain.ID));
         FEATURES.register(CliffSpring.ID,CliffSpring::new);
