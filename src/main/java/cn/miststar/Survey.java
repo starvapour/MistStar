@@ -1157,6 +1157,11 @@ final class Survey {
         };
     }
 
+    // Field tools have no entry in the survey. They are recorded under their own ID, which the field kit award counts.
+    private static String entry(ResourceLocation id) {
+        return id.getNamespace().equals("miststar") && FieldAwards.KIT.contains(id.getPath()) ? id.getPath() : source(id);
+    }
+
     private static Map<String,Integer> collect(ServerPlayer p) {
         var now=new HashMap<String,Integer>();
         var inventory=p.getInventory();
@@ -1168,7 +1173,7 @@ final class Survey {
             if (stack.isEmpty()) continue;
             inscribed(p,stack);
             var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
-            if (!source(id).isEmpty()) now.merge(id.getPath(),stack.getCount(),Integer::sum);
+            if (!entry(id).isEmpty()) now.merge(id.getPath(),stack.getCount(),Integer::sum);
         }
         return now;
     }
@@ -1201,10 +1206,12 @@ final class Survey {
     static void inventory(ServerPlayer p) {
         var now=collect(p);
         var old=counts.put(p,now);
-        if (old==null && p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG).contains(TAG)) return;
+        // What a returning player carries is not newly obtained, but its field tools still count towards the kit
+        boolean returning=old==null && persisted(p).contains(TAG);
         for (var item : now.entrySet()) {
+            if (returning && !FieldAwards.KIT.contains(item.getKey())) continue;
             if (old!=null && item.getValue()<=old.getOrDefault(item.getKey(),0)) continue;
-            String key=source(ResourceLocation.fromNamespaceAndPath("miststar",item.getKey()));
+            String key=entry(ResourceLocation.fromNamespaceAndPath("miststar",item.getKey()));
             if (item.getKey().equals(Bubblecap.FOOD)) unlock(p,Bubblecap.ID);
             unlock(p,key);
         }

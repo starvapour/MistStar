@@ -11,7 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid="miststar")
 final class FieldAwards {
     private FieldAwards() {}
-    private static final Set<String> KIT=Set.of("bellhart_pillow","thaw_caddy","remedy_case","sky_meter","wake_fins",
+    static final Set<String> KIT=Set.of("bellhart_pillow","thaw_caddy","remedy_case","sky_meter","wake_fins",
             "brachiation_grips","snow_skim","stone_mooring","needle_lanyard","tail_feeler");
     private static final Map<Mob,Set<UUID>> interrupted=new WeakHashMap<>();
 
