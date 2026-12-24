@@ -73,11 +73,18 @@ public final class GameServer implements AutoCloseable {
         return process.printed(line);
     }
 
-    /** Stops through the console, as an administrator does. */
+    /**
+     * Stops through the console, as an administrator does, once no terrain is being generated: Minecraft 1.21.1 can hang
+     * in {@code ChunkMap.processUnloads} for good if it stops earlier. A server without the observer mod stops at once.
+     */
     public void stop() {
         stopped = true;
         if (!process.alive()) throw new RunFailure(process.name() + " " + process.exit() + " before it was asked to stop");
-        process.stop(deadline -> process.sendLine("stop"));
+        process.stop(deadline -> {
+            if (observer != null)
+                observer.awaitUntil("the end of terrain generation before the stop", "generating", Json.object(), held -> held.getAsInt() == 0, deadline);
+            process.sendLine("stop");
+        });
         requireNoCrash(process);
     }
 

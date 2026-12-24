@@ -35,6 +35,8 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -71,7 +73,8 @@ final class ServerOperations {
                 Map.entry("count", operations::count),
                 Map.entry("savedData", operations::savedData),
                 Map.entry("gamerule", operations::gamerule),
-                Map.entry("keepLoaded", operations::keepLoaded));
+                Map.entry("keepLoaded", operations::keepLoaded),
+                Map.entry("generating", operations::generating));
     }
 
     /** Runs {@code command} at the console's level and answers with its result and output. */
@@ -231,6 +234,17 @@ final class ServerOperations {
         var selector = new EntitySelectorParser(reader, true).parse();
         if (reader.canRead()) throw new IllegalArgumentException("Not part of the selector: " + reader.getRemaining());
         return new JsonPrimitive(selector.findEntities(server.createCommandSourceStack()).size());
+    }
+
+    /** How many chunks of all levels are held by terrain generation that has not finished. */
+    private JsonElement generating(JsonObject arguments) throws ReflectiveOperationException {
+        var chunks = ChunkMap.class.getDeclaredMethod("getChunks");
+        chunks.setAccessible(true);
+        int held = 0;
+        for (var level : server.getAllLevels())
+            for (Object chunk : (Iterable<?>) chunks.invoke(level.getChunkSource().chunkMap))
+                if (((ChunkHolder) chunk).getGenerationRefCount() != 0) held++;
+        return new JsonPrimitive(held);
     }
 
     /** What the file of the level's saved data {@code name} holds, as of the last save. */
