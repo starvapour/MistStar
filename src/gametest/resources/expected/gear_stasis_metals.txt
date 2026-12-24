@@ -1,0 +1,7 @@
+copper
+iron
+quartz
+gold
+emerald
+diamond
+netherite

@@ -1,0 +1,14 @@
+stasisgoldjarholdsfourseals
+stasisemeraldjarcares
+stasisjartakesonlytheimageofaplayer
+stasisjarstandsasablock
+stasisquartzjarisalamp
+stasisjarsswapcontentsincrafting
+stasisarchivesurvivessaving
+gear.stasis_jar.copper
+gear.stasis_jar.iron
+gear.stasis_jar.quartz
+gear.stasis_jar.gold
+gear.stasis_jar.emerald
+gear.stasis_jar.diamond
+gear.stasis_jar.netherite
