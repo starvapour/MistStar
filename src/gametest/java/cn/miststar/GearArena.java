@@ -13,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /** What the gear tests build into the empty template, which is 5 blocks wide and starts at height 1. */
 final class GearArena {
@@ -35,6 +37,16 @@ final class GearArena {
 
     static Item item(String id) {
         return BuiltInRegistries.ITEM.getOptional(Cocoon.id(id)).orElseThrow(() -> new IllegalStateException("No item miststar:" + id));
+    }
+
+    /** Uses the ticker the block itself provides. */
+    static <T extends BlockEntity> void tickBlock(GameTestHelper helper, BlockPos relative, BlockEntityType<T> type, int ticks) {
+        var level = helper.getLevel();
+        var position = helper.absolutePos(relative);
+        for (int tick = 0; tick < ticks; tick++) {
+            var state = level.getBlockState(position);
+            state.getTicker(level, type).tick(level, position, state, type.getBlockEntity(level, position));
+        }
     }
 
     /** Entities in the test or up to a block outside. */
