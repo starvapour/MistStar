@@ -98,7 +98,7 @@ public final class PlanetEcology {
                     case "sugar_cane","cactus","bamboo","kelp","kelp_plant","sea_pickle","vine","cocoa",
                          "melon","pumpkin","carved_pumpkin","jack_o_lantern","brown_mushroom_block","red_mushroom_block","mushroom_stem",
                          "moss_block","moss_carpet","glow_lichen","spore_blossom","hanging_roots","rooted_dirt",
-                         "big_dripleaf_stem","cave_vines","cave_vines_plant","lily_pad","bee_nest","turtle_egg",
+                         "big_dripleaf","big_dripleaf_stem","cave_vines","cave_vines_plant","lily_pad","bee_nest","turtle_egg",
                          "frogspawn","sniffer_egg","chorus_flower","chorus_plant","weeping_vines","twisting_vines" -> true;
                     default -> false;
                 };
