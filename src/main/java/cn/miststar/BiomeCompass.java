@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 
 final class BiomeCompass extends BlockItem {
     static final List<String> BIOMES=List.of("polar_ice","tianzhu_mountain","snow_grove","northern_plains","prairie","moonlight_forest",
-            "indigo_glade","gulong_rainforest","tianming_valley","qiumo_desert","tianhuang_barrens","xundi_rift","dragon_volcano","core_wasteland",
+            "indigo_glade","gulong_rainforest","tianming_valley","qiumo_desert","tianhuang_barrens","xundi_rift","dragon_volcano","nuclear_wasteland",
             "star_isles","xiankong_mountain","rainbow_shelf","abyss","polar_sea","wailing_gorge","river","deep_caverns","cloud_vault",
             "sacred_city","qiyue_ancestral_land","underground_great_wall","xun_city");
     private static final Map<ItemStack,Search> searches=new WeakHashMap<>();

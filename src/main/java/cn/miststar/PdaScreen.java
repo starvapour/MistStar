@@ -259,7 +259,7 @@ final class AtlasTree {
             new Node("dragon_volcano", Wildlife.get(Firegod.SHOOT), null,
                 new Node("firegod_tree", Wildlife.get(Firegod.SAMPLE), null),
                 new Node("volcanic_sulfur_grass", Wildlife.get("volcanic_sulfur_grass_leaf"), null)),
-            new Node("core_wasteland", Wildlife.get("cinder_red_mycelial_felt_tuft_observation"), null,
+            new Node("nuclear_wasteland", Wildlife.get("cinder_red_mycelial_felt_tuft_observation"), null,
                 new Node("clearspace_tree", Wildlife.get(Clearspace.SEED), null,
                     new Node("clearspace_tree_planks", Wildlife.get(Clearspace.BOARD), "clearspace_tree_planks")),
                 new Node("black_bounce_mimic", Wildlife.get(BounceMimic.SAMPLE), null,

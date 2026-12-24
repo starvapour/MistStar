@@ -29,7 +29,6 @@ final class PinnacleBird extends FlyingMob {
     static final DeferredHolder<EntityType<?>, EntityType<PinnacleBird>> TYPE=Wildlife.animal(ID,PinnacleBird::new,2*SIZE-Wildlife.CLEARANCE,2.45f*SIZE,
             ()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,70).add(Attributes.ARMOR,20)
                     .add(Attributes.ARMOR_TOUGHNESS,8).add(Attributes.KNOCKBACK_RESISTANCE,.9));
-    private static final ResourceLocation CORE=ResourceLocation.parse("miststar:core_wasteland");
     private static final ResourceLocation VAULT=ResourceLocation.parse("miststar:cloud_vault");
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(PinnacleBird.class,EntityDataSerializers.BYTE);
     private static final byte CRUISE=0,GLIDE=1,FEED=2,STUN=3,CLIMB=4,PREPARE=5;
@@ -93,9 +92,9 @@ final class PinnacleBird extends FlyingMob {
         var p=player.blockPosition().offset(w.random.nextInt(65)-32,0,w.random.nextInt(65)-32);
         if (!w.hasChunkAt(p)) return;
         var ground=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,p);
-        boolean core=w.getBiome(ground).is(CORE);
-        if (!core && w.random.nextInt(10)!=0) return;
-        int turns=core ? (w.random.nextInt(5)==0?0:-1) : (w.random.nextInt(4)==0?300+w.random.nextInt(301):0);
+        boolean wasteland=w.getBiome(ground).is(PlanetEcology.NUCLEAR_WASTELAND);
+        if (!wasteland && w.random.nextInt(10)!=0) return;
+        int turns=wasteland ? (w.random.nextInt(5)==0?0:-1) : (w.random.nextInt(4)==0?300+w.random.nextInt(301):0);
         double dx=player.getX()-p.getX()-.5,dz=player.getZ()-p.getZ()-.5;
         float yaw=turns==0 && dx*dx+dz*dz>1
                 ? (float)Math.toDegrees(Math.atan2(-dx,dz))+w.random.nextFloat()*30-15 : w.random.nextFloat()*360;
@@ -178,7 +177,7 @@ final class PinnacleBird extends FlyingMob {
     // 核大陆的裸岩代表天然矿场，仅在落脚点宽敞时降落
     private boolean mineral(ServerLevel w,BlockPos p) {
         var floor=w.getBlockState(p.below());
-        return w.getBiome(p).is(CORE) && (floor.is(BlockTags.BASE_STONE_OVERWORLD) || floor.is(BlockTags.DIRT)
+        return w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) && (floor.is(BlockTags.BASE_STONE_OVERWORLD) || floor.is(BlockTags.DIRT)
                 || floor.is(net.minecraft.world.level.block.Blocks.BASALT) || floor.is(net.minecraft.world.level.block.Blocks.BLACKSTONE));
     }
 

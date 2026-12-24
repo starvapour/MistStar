@@ -76,7 +76,7 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src=".github/screenshots/core_wasteland.jpg" alt="核大陆焦原畸变天穹与荒原植被" width="100%">
+      <img src=".github/screenshots/nuclear_wasteland.jpg" alt="核大陆焦原畸变天穹与荒原植被" width="100%">
       <br>
       <b>核大陆焦原</b><br><sub>辐射天穹笼罩下的荒芜废土与异星植株</sub>
     </td>

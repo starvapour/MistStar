@@ -81,7 +81,7 @@ public final class EclipseColony extends FlyingMob {
         if (!PlanetEcology.nativeWorld(w) || !w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
                 || !loaded(w,q)) return false;
         var surface=w.getBiome(q.atY(192));
-        if (!surface.is(ISLES) && !surface.is(EmberMouse.CORE)) return false;
+        if (!surface.is(ISLES) && !surface.is(PlanetEcology.NUCLEAR_WASTELAND)) return false;
         var ground=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,q);
         var base=ground.above(surface.is(ISLES)?36:14);
         if (w.isOutsideBuildHeight(base.above(HEIGHT+3))
@@ -152,9 +152,9 @@ public final class EclipseColony extends FlyingMob {
             cruise=40;
             var p=blockPosition();
             int floor=w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ());
-            boolean core=w.getBiome(p.atY(192)).is(EmberMouse.CORE);
-            altitude=Math.min(w.getMaxBuildHeight()-HEIGHT-3,Math.max(floor,w.getSeaLevel())+(core?14:38));
-            if (core && !awakened && !falling() && getY()-floor<26
+            boolean wasteland=w.getBiome(p.atY(192)).is(PlanetEcology.NUCLEAR_WASTELAND);
+            altitude=Math.min(w.getMaxBuildHeight()-HEIGHT-3,Math.max(floor,w.getSeaLevel())+(wasteland?14:38));
+            if (wasteland && !awakened && !falling() && getY()-floor<26
                     && w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING))
                 awakened=TendrilButterfly.emerge(w,p.atY(floor))>0;
             if (horizontalCollision || random.nextInt(16)==0) bearing+=horizontalCollision?135:random.nextFloat()*32-16;

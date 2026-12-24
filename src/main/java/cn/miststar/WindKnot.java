@@ -65,7 +65,7 @@ final class WindKnot extends PathfinderMob {
         if (ground.is(BlockTags.SAND) || ground.is(BlockTags.DIRT)) return true;
         // 焦原的露天火山岩可以落群，修复、分裂仍须从土沙汲取矿物
         return reason!=MobSpawnType.BREEDING && (ground.is(Blocks.BASALT) || ground.is(Blocks.SMOOTH_BASALT)
-                || ground.is(Blocks.BLACKSTONE) || ground.is(Blocks.STONE)) && world.getBiome(pos).is(EmberMouse.CORE)
+                || ground.is(Blocks.BLACKSTONE) || ground.is(Blocks.STONE)) && world.getBiome(pos).is(PlanetEcology.NUCLEAR_WASTELAND)
                 && world.getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ())<=pos.getY();
     }
 

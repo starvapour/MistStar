@@ -107,7 +107,7 @@ public final class DayNightEcology {
         if (w.isWaterAt(sea) && Math.abs(col.getY()-sea.getY())<16
                 && (w.getBiome(sea).is(Cocoon.id("abyss")) || w.getBiome(sea).is(Cocoon.id("polar_sea"))
                 || w.getBiome(sea).is(Cocoon.id("rainbow_shelf")))) return sea;
-        if (w.getBiome(col).is(Cocoon.id("deep_caverns")) || LocalWeather.core(w.getBiome(col))) {
+        if (w.getBiome(col).is(Cocoon.id("deep_caverns")) || LocalWeather.nuclearRegion(w.getBiome(col))) {
             for (int i=0;i<14;i++) {
                 var p=col.above(i);
                 if (w.isOutsideBuildHeight(p.above())) break;

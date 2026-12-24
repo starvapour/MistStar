@@ -52,7 +52,7 @@ final class GhostfireAnt extends PathfinderMob {
         if (!w.hasChunkAt(p) || !w.isEmptyBlock(p) || !w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP)
                 || !w.noCollision(type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(p)))) return false;
         if (reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION) return true;
-        return w.getBiome(p).is(EmberMouse.CORE) && w.canSeeSky(p)
+        return w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) && w.canSeeSky(p)
                 && w.getEntitiesOfClass(GhostfireAnt.class,new AABB(p).inflate(12),Entity::isAlive).size()<6;
     }
     @Override public int getMaxSpawnClusterSize() { return 3; }
@@ -194,7 +194,7 @@ final class GhostfireAnt extends PathfinderMob {
     }
     static boolean nest(WorldGenLevel w,BlockPos p) {
         var bed=w.getBlockState(p.below());
-        if (!w.ensureCanWrite(p) || !w.getBiome(p).is(EmberMouse.CORE) || !w.isEmptyBlock(p)
+        if (!w.ensureCanWrite(p) || !w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) || !w.isEmptyBlock(p)
                 || !(bed.is(BlockTags.DIRT) || bed.is(BlockTags.BASE_STONE_OVERWORLD) || bed.is(Blocks.GRAVEL)
                 || bed.is(Blocks.BASALT) || bed.is(BlockTags.TERRACOTTA) || bed.is(BlockTags.SAND))) return false;
         var nest=Shore.block(NEST).defaultBlockState().setValue(Mound.VEILED,true);

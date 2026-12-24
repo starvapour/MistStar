@@ -581,7 +581,7 @@
               "if_true": {
                 "type": "minecraft:biome",
                 "biome_is": [
-                  "miststar:core_wasteland",
+                  "miststar:nuclear_wasteland",
                   "miststar:dragon_volcano",
                   "miststar:wailing_gorge"
                 ]

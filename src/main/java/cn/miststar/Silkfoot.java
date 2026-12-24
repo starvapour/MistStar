@@ -52,7 +52,7 @@ final class Silkfoot extends PathfinderMob {
                 && !roof.is(Blocks.BLACKSTONE) && !roof.is(Blocks.SMOOTH_BASALT)) return false;
         if (w.canSeeSky(p)) return false;
         if (w.getBiome(p).is(CAVERNS)) return true;
-        if (!LocalWeather.core(w.getBiome(p))) return false;
+        if (!LocalWeather.nuclearRegion(w.getBiome(p))) return false;
         if (DayNightEcology.night(w.getLevel())) return true;
         if (p.getY()<w.getSeaLevel()-5 || roof.is(Blocks.DRIPSTONE_BLOCK)) return true;
         for (var b:BlockPos.withinManhattan(p,2,2,2))

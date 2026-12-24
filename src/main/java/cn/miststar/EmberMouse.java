@@ -2,7 +2,6 @@ package cn.miststar;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -14,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 
 final class EmberMouse extends PathfinderMob {
     static final String ID="ember_mouse", FUR=ID+"_red_fur";
-    static final ResourceLocation CORE=ResourceLocation.parse("miststar:core_wasteland");
     private int alert,rest,search,listen,hide,stalk;
     private Vec3 flee=Vec3.ZERO;
     private BlockPos cover;
@@ -23,7 +21,7 @@ final class EmberMouse extends PathfinderMob {
     EmberMouse(EntityType<? extends EmberMouse> type,Level w) { super(type,w); }
     static boolean habitat(EntityType<EmberMouse> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource random) {
         return w.isEmptyBlock(p) && w.getBlockState(p.below()).isFaceSturdy(w,p.below(),net.minecraft.core.Direction.UP)
-                && LocalWeather.core(w.getBiome(p.atY(192)));
+                && LocalWeather.nuclearRegion(w.getBiome(p.atY(192)));
     }
     @Override public int getMaxSpawnClusterSize() { return 1; }
     @Override protected void registerGoals() {
