@@ -1,3 +1,4 @@
 gear.pillow_keeps_spawn
 gear.stasis_archive_restart
 gear.twin_saw_serpent_drawn
+gear.admin_feather_actions
