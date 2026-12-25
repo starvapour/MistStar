@@ -149,6 +149,24 @@ Requires **JDK 21**. Run the Gradle Wrapper from the repository root (the first 
 
 Built JARs are placed in `build/libs/`. To run a development server, use the `runServer` task after reviewing and accepting Minecraft's EULA.
 
+## Testing
+
+`build` runs the quick checks. The tests below play the mod and write their results to `build/e2e/<run ID>/`: a `manifest.json` for every run, and a `failure-report.txt` with the end of every log when it fails.
+
+| Command | What it does |
+| --- | --- |
+| `./gradlew gameTest` | Runs the NeoForge GameTests inside a server |
+| `./gradlew connectionTest -Psuite=core -PacceptMinecraftEula=true` | Joins a real dedicated server with a real client; `-Psuite=all` runs every suite but the `fault_*` ones |
+| `./gradlew repeatTests -Psuite=core -Ptimes=3 -PacceptMinecraftEula=true` | Repeats the GameTests and a suite in fresh worlds |
+
+`-PacceptMinecraftEula=true` states that you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for the test servers. Connection tests open game windows, one at a time on a machine, and ignore your keyboard and mouse. They run on macOS with Apple silicon and on x64 Linux.
+
+**Adding a GameTest**: write it in `src/gametest`, in package `cn.miststar`, following `CoreGameTests`. Add its ID to `src/harness/resources/expected/gametest/<suite>.txt`; the ID of an annotated method is its name in lowercase.
+
+**Adding a connection case**: call `stage.test("name", ...)` in a suite in `src/harness/java/cn/miststar/harness/suite`, following `CoreSuite`, and add `<suite>.name` to `src/harness/resources/expected/connection/<suite>.txt`. Register a new suite in `Suites`; it needs both lists. Questions to the server belong in `src/observer`, input and questions to the client in `src/driver`; both use registry IDs, commands and vanilla or NeoForge API only.
+
+A run passes only if every listed case ran exactly once and passed. The `fault_*` suites are meant to fail: they prove that a broken run is noticed and cleaned up. Run each of them by its name.
+
 ## Credits & License
 
 This project is developed with AI assistance. Mist Star is an independent, unofficial Minecraft mod and is not affiliated with or endorsed by Mojang Studios or Microsoft.

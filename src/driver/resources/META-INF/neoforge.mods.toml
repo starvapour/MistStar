@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="PolyForm-Noncommercial-1.0.0"
+
+[[mods]]
+modId="miststar_driver"
+version="1"
+displayName="Mist Star Test Driver"
+description="Lets the connection test harness work this side of the connection. Never shipped."
+
+[[mixins]]
+config="miststar_driver.mixins.json"
+
+[[dependencies.miststar_driver]]
+modId="miststar"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"

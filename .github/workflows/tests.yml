@@ -1,0 +1,86 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [dev]
+  workflow_call:
+    inputs:
+      suite:
+        description: Connection suite to run, or all
+        type: string
+        required: true
+      timeout:
+        description: Limit of each job in minutes
+        type: number
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3G
+
+jobs:
+  build:
+    name: Build and GameTest
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout || 60 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew build
+      - run: ./gradlew gameTest
+      - name: Upload the manifest and failure report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gametest-results
+          path: |
+            build/e2e/*/*/manifest.json
+            build/e2e/*/*/failure-report.txt
+
+  connection:
+    name: Client and server
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout || 60 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install the software renderer
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb x11-xserver-utils libgl1-mesa-dri
+      - name: Run the connection tests against the release jar
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+          # Compiles shaders without optimizing them. The title screen's sky takes minutes otherwise.
+          GALLIVM_PERF: nopt
+          SUITE: ${{ inputs.suite || 'core' }}
+        run: >
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset"
+          ./gradlew connectionTest "-Psuite=$SUITE" -PtestInstall=release
+          -PtestServerHeap=3G -PtestClientHeap=4G -PacceptMinecraftEula=true
+      - name: Upload the manifests and failure reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: connection-results
+          path: |
+            build/e2e/*/*/manifest.json
+            build/e2e/*/*/failure-report.txt

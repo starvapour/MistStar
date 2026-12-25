@@ -1,0 +1,7 @@
+core.default_configuration_join
+core.custom_block_round_trip
+core.shift_click
+core.restart_and_rejoin
+core.vanilla_client_refused
+core.admin_feather
+core.players_told_apart
