@@ -5,12 +5,14 @@ import static cn.miststar.ProgressPlayers.obtain;
 import static cn.miststar.ProgressPlayers.stack;
 import static cn.miststar.ProgressPlayers.with;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,8 +30,11 @@ import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -39,6 +44,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ProgressGameTests {
     private static final String EMPTY = "gametest/empty";
+    private static final BlockPos FLOOR = new BlockPos(2, 1, 2);
+    private static final Vec3 ON_FLOOR = new Vec3(2.5, 2, 2.5);
 
     private ProgressGameTests() {}
 
@@ -196,5 +203,59 @@ public final class ProgressGameTests {
             helper.assertTrue(Survey.known(player).contains("enchantment_shell_breaker"), "The enchantment is not in the survey");
             helper.assertTrue(awarded(player, "star_inscribed"), "The advancement is missing");
         });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void skyMeterReadsNineColumns(GameTestHelper helper) {
+        var player = ProgressPlayers.join(helper);
+        buildFloor(helper);
+        ProgressPlayers.stand(helper, player, ON_FLOOR);
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.GLOWSTONE);
+        var meter = stack("sky_meter");
+        player.setItemInHand(InteractionHand.MAIN_HAND, meter);
+        helper.startSequence().thenWaitUntil(() -> helper.assertValueEqual(
+                helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(new BlockPos(1, 2, 3))), 11, "light in the far corner")).thenExecute(() -> {
+            var side = player.gameMode.useItemOn(player, helper.getLevel(), meter, InteractionHand.MAIN_HAND, hit(helper, Direction.NORTH));
+            helper.assertFalse(side.consumesAction(), "The meter read the side of a block");
+            helper.assertValueEqual(meter.getDamageValue(), 0, "damage before a reading");
+            helper.assertTrue(ProgressPlayers.sent(player, FieldProbe.MapReading.class).isEmpty(), "A map was sent without a reading");
+
+            var top = player.gameMode.useItemOn(player, helper.getLevel(), meter, InteractionHand.MAIN_HAND, hit(helper, Direction.UP));
+            helper.assertTrue(top.consumesAction(), "The meter did not read the top of a block");
+            var maps = ProgressPlayers.sent(player, FieldProbe.MapReading.class);
+            helper.assertValueEqual(maps.size(), 1, "maps sent");
+            var map = maps.getFirst();
+            helper.assertValueEqual(map.hand(), InteractionHand.MAIN_HAND, "hand of the map");
+            helper.assertValueEqual(map.facing(), Direction.SOUTH, "direction of the map");
+            int day = 15 * 16;
+            helper.assertValueEqual(Arrays.stream(map.light()).boxed().toList(),
+                    List.of(-1, day + 12, day + 11, day + 12, day + 13, day + 12, day + 13, day + 14, day + 13), "daylight and block light of the columns");
+            helper.assertValueEqual(meter.getDamageValue(), 1, "damage after a reading");
+            helper.assertTrue(player.getCooldowns().isOnCooldown(meter.getItem()), "No cooldown after a reading");
+            ProgressPlayers.leave(player);
+        }).thenSucceed();
+    }
+
+    private static BlockHitResult hit(GameTestHelper helper, Direction side) {
+        var block = helper.absolutePos(FLOOR);
+        return new BlockHitResult(Vec3.atCenterOf(block).relative(side, 0.5), side, block, false);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tailFeelerFindsTheEdge(GameTestHelper helper) {
+        with(helper, player -> {
+            buildFloor(helper);
+            ProgressPlayers.stand(helper, player, ON_FLOOR);
+            helper.assertValueEqual(FieldProbe.footing(player), 0b111, "footing on a whole floor");
+            helper.setBlock(new BlockPos(3, 1, 3), Blocks.AIR);
+            helper.assertValueEqual(FieldProbe.footing(player), 0b110, "footing with a gap ahead on the left");
+            helper.setBlock(new BlockPos(2, 1, 3), Blocks.MAGMA_BLOCK);
+            helper.assertValueEqual(FieldProbe.footing(player), -1, "footing with magma ahead");
+        });
+    }
+
+    private static void buildFloor(GameTestHelper helper) {
+        BlockPos.betweenClosed(1, 1, 1, 3, 1, 3).forEach(position -> helper.setBlock(position, Blocks.STONE));
     }
 }
