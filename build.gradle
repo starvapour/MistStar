@@ -5,7 +5,7 @@ plugins {
 
 version = mod_version
 group = 'cn.miststar'
-base.archivesName = 'miststar-1.21.1-neoforge'
+base.archivesName = 'miststar'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
@@ -27,6 +27,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+    archiveClassifier = jar_classifier
     from('LICENSE-DISTRIBUTION.md') {
         into 'META-INF'
         rename { 'LICENSE.md' }
