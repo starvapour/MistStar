@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -257,5 +258,45 @@ public final class ProgressGameTests {
 
     private static void buildFloor(GameTestHelper helper) {
         BlockPos.betweenClosed(1, 1, 1, 3, 1, 3).forEach(position -> helper.setBlock(position, Blocks.STONE));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void starBookOpensForItsWholeAnimation(GameTestHelper helper) {
+        var player = ProgressPlayers.join(helper);
+        var level = helper.getLevel();
+        var book = stack(StarBook.ID);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        helper.assertValueEqual(StarBook.elapsed(book, level.getGameTime()), -1, "age of a closed book");
+        player.gameMode.useItem(player, level, book, InteractionHand.MAIN_HAND);
+        long opened = level.getGameTime();
+        helper.assertValueEqual(StarBook.elapsed(book, opened), 0, "age when opened");
+        helper.assertValueEqual(StarBook.elapsed(book, opened + StarBook.DURATION - 1), StarBook.DURATION - 1, "age on the last tick");
+        helper.runAfterDelay(20, () -> {
+            player.gameMode.useItem(player, level, book, InteractionHand.MAIN_HAND);
+            helper.assertValueEqual(StarBook.elapsed(book, level.getGameTime()), (int) (level.getGameTime() - opened), "age after a second use");
+        });
+        helper.runAfterDelay(StarBook.DURATION + 5, () -> {
+            helper.assertValueEqual(StarBook.elapsed(book, level.getGameTime()), -1, "age afterwards");
+            book.getItem().inventoryTick(book, level, player, 0, true);
+            var data = book.get(DataComponents.CUSTOM_DATA);
+            helper.assertTrue(data == null || data.isEmpty(), "The closed book still holds " + data);
+            ProgressPlayers.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void starBookBringsItsLetterOnce(GameTestHelper helper) {
+        with(helper, player -> {
+            var book = stack(StarBook.ID);
+            helper.assertFalse(awarded(player, "omniscient"), "The advancement was there before the book");
+            book.getItem().inventoryTick(book, helper.getLevel(), player, 0, false);
+            helper.assertTrue(awarded(player, "omniscient"), "The book did not award the advancement");
+            var letter = StarMail.readState(player).fengyu();
+            helper.assertValueEqual(letter.messages().size(), 6, "messages with the book");
+            StarMail.readFengyu(player, 1);
+            book.getItem().inventoryTick(book, helper.getLevel(), player, 0, false);
+            helper.assertValueEqual(StarMail.readState(player).fengyu(), letter.advance(1), "letter after a second look at the book");
+        });
     }
 }

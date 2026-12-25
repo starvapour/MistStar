@@ -8,6 +8,8 @@ highflightneedsmiststargear
 starenchantmentisrecorded
 skymeterreadsninecolumns
 tailfeelerfindstheedge
+starbookopensforitswholeanimation
+starbookbringsitsletteronce
 introletterneedstheterminal
 introletterisreadinorder
 battleletterscancomefirst
