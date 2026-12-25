@@ -138,7 +138,7 @@ public final class TravelGameTests {
         floor(helper);
         var witness = helper.spawnWithNoFreeWill(EntityType.PIG, BESIDE);
         var site = helper.absolutePos(CENTER);
-        keepFlightPathLoaded(helper, site, true);
+        loadFlightPath(helper, site);
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(flightPath(site).allMatch(chunk ->
                         helper.getLevel().isPositionEntityTicking(chunk.getMiddleBlockPosition(site.getY()))), "The flight path does not tick yet"))
@@ -151,15 +151,19 @@ public final class TravelGameTests {
                                 "The crystal is at " + crystal.position() + ", not at " + site);
                         forEachFloorBlock(position -> helper.assertBlockPresent(Blocks.STONE, position));
                         near(helper, witness.getMaxHealth(), witness.getHealth(), "health of a pig beside the impact");
-                        keepFlightPathLoaded(helper, site, false);
                         helper.succeed();
                     });
                 });
     }
 
-    /** A crystal comes from 24 blocks away, where the chunks of a GameTest do not tick by themselves. */
-    private static void keepFlightPathLoaded(GameTestHelper helper, BlockPos site, boolean loaded) {
-        flightPath(site).forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, loaded));
+    /**
+     * A crystal comes from 24 blocks away, where the chunks of a GameTest do not tick by themselves. They tick only once
+     * the two rings of chunks around them are loaded as well, which the ticks of a test can be too short for. The path
+     * crosses the neighbouring tests, so its release is left to the end of the batch, when the runner does it.
+     */
+    private static void loadFlightPath(GameTestHelper helper, BlockPos site) {
+        flightPath(site).forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, true));
+        ChunkPos.rangeClosed(new ChunkPos(site), 4).forEach(chunk -> helper.getLevel().getChunk(chunk.x, chunk.z));
     }
 
     private static Stream<ChunkPos> flightPath(BlockPos site) {
