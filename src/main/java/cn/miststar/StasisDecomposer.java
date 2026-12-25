@@ -21,7 +21,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class StasisDecomposer extends PathfinderMob {
+final class StasisDecomposer extends PathfinderMob implements Specimen.Animated {
     static final String ID="stasis_decomposer_colony_dome",DROP="stasis_decomposer_fused_scrap";
     static final float WIDTH=.9375f,HEIGHT=1.125f,DOWN=.6875f;
     static DeferredHolder<EntityType<?>, EntityType<StasisDecomposer>> TYPE;
@@ -59,6 +59,11 @@ final class StasisDecomposer extends PathfinderMob {
         previewStride=form==1?1:0;
         fold=lastFold=form==2?1:0;
         entityData.set(BROKEN,form==2);
+    }
+    @Override public void previewTick(int tick) {
+        previewStride=Specimen.approach(previewStride,(tick/72)%2==1?1:0,.1f);
+        lastFold=fold=0;
+        entityData.set(BROKEN,false);
     }
     @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
         return low?EntityDimensions.scalable(WIDTH,DOWN).withEyeHeight(.45f):super.getDefaultDimensions(pose);

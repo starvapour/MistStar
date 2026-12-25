@@ -75,7 +75,7 @@ final class CloudFolk extends FlyingMob {
         sync(done);
     }
     boolean recorded() { return (entityData.get(VIEW)&1)!=0; }
-    int frame() { return study>=0?switch(study){case 1->21;case 2->33;case 3->19;default->5;}:entityData.get(VIEW)>>5; }
+    int frame() { return study>=0?Math.floorMod(tickCount/3,40):entityData.get(VIEW)>>5; }
     int gaze() { return study>=0?switch(study){case 2->5;case 3->1;default->0;}:entityData.get(VIEW)>>1&15; }
     int view() { return study; }
     void preview(int form) { if (!isAddedToLevel()) study=form; }

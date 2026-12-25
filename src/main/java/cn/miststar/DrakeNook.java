@@ -23,8 +23,8 @@ final class DrakeNook extends Block {
     static final BooleanProperty STOCK=BooleanProperty.create("stock");
     static final BooleanProperty BROOD=BooleanProperty.create("brood");
     static void register() {
-        for (String name:PARTS) Shore.parts.put(name,Miststar.BLOCKS.register(name,()->new Block(Properties.ofFullCopy(Blocks.STONE).noOcclusion())));
-        Shore.parts.put(ROOF,Miststar.BLOCKS.register(ROOF,()->new Block(Properties.ofFullCopy(Blocks.STONE).noOcclusion()) {
+        for (String name:PARTS) Shore.parts.put(name,Miststar.BLOCKS.register(name,()->new Block(Properties.ofFullCopy(Blocks.STONE).noOcclusion().noLootTable())));
+        Shore.parts.put(ROOF,Miststar.BLOCKS.register(ROOF,()->new Block(Properties.ofFullCopy(Blocks.STONE).noOcclusion().noLootTable()) {
             @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) { return Block.box(0,0,0,16,6,16); }
         }));
         Shore.parts.put(CACHE,Miststar.BLOCKS.register(CACHE,DrakeNook::new));

@@ -90,10 +90,7 @@ final class TianyuanRecord extends FlyingMob {
     long elapsed() { return level().getGameTime()-entityData.get(ORIGIN); }
     void preview(int form) { if (!isAddedToLevel()) view=form; }
     float phase(float partial) {
-        if (view>=0) {
-            float drift=(float)Math.sin(((level().getGameTime()%120)+partial)*Math.PI/60);
-            return view==FOLDED?116+22*drift:view==LOAD?200+6*drift:34+25*drift;
-        }
+        if (view>=0) return Math.floorMod(tickCount,(int)PERIOD)+partial;
         return (int)Math.floorMod(elapsed(),(long)PERIOD)+partial;
     }
     int state() {

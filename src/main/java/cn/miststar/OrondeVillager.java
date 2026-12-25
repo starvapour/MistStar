@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Ch. 1197–1199. One resident in a shore shell, not the messenger or the celestial framework. */
-final class OrondeVillager extends PathfinderMob {
+final class OrondeVillager extends PathfinderMob implements Specimen.Animated {
     static final String ID="oronde_villager", DROP=ID+"_observation";
     static final float WIDTH=1.9375f, HEIGHT=1.75f, EYE=1.465f, TRAVEL=.5625f;
     static final int RISE=24;
@@ -52,6 +52,13 @@ final class OrondeVillager extends PathfinderMob {
         study=form;
         entityData.set(LIFT,(byte)(form==2?RISE:0));
         previous=(float)lift()/RISE;
+    }
+    @Override public void previewTick(int tick) {
+        int form=(tick/76)%2==1?2:0;
+        study=form;
+        previous=(float)lift()/RISE;
+        int cur=lift(),target=form==2?RISE:0;
+        entityData.set(LIFT,(byte)(cur+Integer.signum(target-cur)));
     }
     @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
         float h=TRAVEL*lift()/RISE;

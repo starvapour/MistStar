@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class PorcelainFurBeast extends PathfinderMob {
+final class PorcelainFurBeast extends PathfinderMob implements Specimen.Animated {
     static final String ID="porcelain_fur_beast",DROP=ID+"_observation";
     static final float WIDTH=2.5f,HEIGHT=3.5625f;
     static DeferredHolder<EntityType<?>, EntityType<PorcelainFurBeast>> TYPE;
@@ -69,6 +69,13 @@ final class PorcelainFurBeast extends PathfinderMob {
         if(isAddedToLevel())return;
         entityData.set(SUN,form==1);
         sun=lastSun=form==1?1:0;calm=lastCalm=form==2?1:0;caution=lastCaution=form==3?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%4;
+        entityData.set(SUN,form==1);
+        lastSun=sun;sun=Specimen.approach(sun,form==1?1:0,.12f);
+        lastCalm=calm;calm=Specimen.approach(calm,form==2?1:0,.12f);
+        lastCaution=caution;caution=Specimen.approach(caution,form==3?1:0,.12f);
     }
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override public AABB getBoundingBoxForCulling(){return getBoundingBox().inflate(2.36*getScale(),.04,2.36*getScale());}

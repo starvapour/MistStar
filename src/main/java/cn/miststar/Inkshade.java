@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Anonymous visitor. The commander's mask and orders are not species traits (ch.1512). */
-final class Inkshade extends PathfinderMob {
+final class Inkshade extends PathfinderMob implements Specimen.Animated {
     static final String ID="inkshade", DROP=ID+"_observation";
     static final float WIDTH=1.0625f, HEIGHT=1.9375f, EYE=1.594f;
     static final int WATCH=0, ROLL=1, OFFER=2, SENT=3, ROLL_TICKS=40;
@@ -76,6 +76,13 @@ final class Inkshade extends PathfinderMob {
         state(form);
         reach=oldReach=form==WATCH?0:1;
         offer=oldOffer=form==OFFER?1:0;
+    }
+    @Override public void previewTick(int tick) {
+        int form=(tick/72)%3;
+        study=form;
+        state(form);
+        oldReach=reach;reach=Specimen.approach(reach,form==WATCH?0:1,.12f);
+        oldOffer=offer;offer=Specimen.approach(offer,form==OFFER?1:0,.12f);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

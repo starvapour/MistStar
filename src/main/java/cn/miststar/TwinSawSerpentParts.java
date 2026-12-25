@@ -36,10 +36,10 @@ public final class TwinSawSerpentParts {
         var parents=new HashMap<String,ModelPart>();parents.put("",root);
         for(var s:SECTIONS){
             var child=parents.get(s.parent()).getChild(s.id());
+            parents.put(s.id(),child);
             if (!(s.side()<0?first:second)) { child.visible=false; continue; }
             var p=pose(s,age,weave);
             child.setPos(p.x(),p.y(),p.z());child.xRot=p.pitch();child.yRot=p.yaw();child.zRot=p.roll();child.visible=p.visible()&&(s.side()<0?first:second);
-            parents.put(s.id(),child);
         }
     }
     public static RenderType tubeRenderType(ResourceLocation entityTexture){

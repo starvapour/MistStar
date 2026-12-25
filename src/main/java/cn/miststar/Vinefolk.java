@@ -17,7 +17,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class Vinefolk extends PathfinderMob {
+final class Vinefolk extends PathfinderMob implements Specimen.Animated {
     static final String ID="vinefolk",DROP="vinefolk_signal_powder";
     static final float WIDTH=1.6875f,HEIGHT=1.75f;
     static DeferredHolder<EntityType<?>, EntityType<Vinefolk>> TYPE;
@@ -69,11 +69,20 @@ final class Vinefolk extends PathfinderMob {
         preview=pose=form;
         weight=form==0?0:8;
     }
+    @Override public void previewTick(int tick) {
+        preview=0;
+        int goal=(tick/88)%5;
+        if (goal!=pose && weight>0) weight--;
+        else {
+            pose=goal;
+            if (pose!=0) weight=Math.min(8,weight+1);
+        }
+    }
     int poseIndex() { return pose; }
     int weight() { return weight; }
     int frame(float partial) {
         if (preview<0 && (pose==3 || pose==4)) return Math.floorMod(Math.round(walkAnimation.position(partial)*8),32);
-        return Math.floorMod((int)((tickCount+partial)*(pose==1?.7:.39)),32);
+        return Math.floorMod((int)((tickCount+partial)*(preview>=0?.39:pose==1?.7:.39)),32);
     }
     @Override public void tick() {
         super.tick();

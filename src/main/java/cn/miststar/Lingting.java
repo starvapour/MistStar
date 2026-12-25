@@ -22,7 +22,7 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Ch. 935, 982. The field is a short-lived optical contact with one traveller. */
-final class Lingting extends FlyingMob {
+final class Lingting extends FlyingMob implements Specimen.Animated {
     static final String ID="lingting", DROP=ID+"_observation";
     static final float WIDTH=1.875f, HEIGHT=1.875f, EYE=.96f;
     static final int MIST=0,ANSWER=1,LEAVE=2,EXPOSURE=28,FADE=32;
@@ -76,6 +76,12 @@ final class Lingting extends FlyingMob {
         state(form);
         focus=priorFocus=form==ANSWER?1:0;
         fade=priorFade=form==LEAVE?.63f:0;
+    }
+    @Override public void previewTick(int tick) {
+        int form=(tick/72)%3;
+        state(form);
+        priorFocus=focus;focus=Specimen.approach(focus,form==ANSWER?1:0,.1f);
+        priorFade=fade;fade=Specimen.approach(fade,form==LEAVE?.63f:0,.08f);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

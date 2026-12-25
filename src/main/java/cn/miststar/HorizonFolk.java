@@ -79,7 +79,7 @@ final class HorizonFolk extends FlyingMob {
         return study<0?entityData.get(VIEW)>>5:switch(study){case 1->1;case 2->3;default->0;};
     }
     int sector() { return study<0?(entityData.get(VIEW)>>1)&15:0; }
-    int beat() { return study<0?(tickCount/(recorded()?2:6))&7:2; }
+    int beat() { return study<0?(tickCount/(recorded()?2:6))&7:(tickCount/4)&7; }
     void preview(int form) { if (!isAddedToLevel()) study=form; }
     private void sync(boolean given) {
         int step=given?5:!tracking()?0:steady==0?1:2+(steady-1)/10;

@@ -17,7 +17,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class FractalDust extends FlyingMob {
+final class FractalDust extends FlyingMob implements Specimen.Animated {
     static final String ID="fractal_veil_dust",SILK=ID+"_observation";
     static final float WIDTH=2.8125f,HEIGHT=1.875f;
     static DeferredHolder<EntityType<?>, EntityType<FractalDust>> TYPE;
@@ -76,6 +76,12 @@ final class FractalDust extends FlyingMob {
         if (isAddedToLevel()) return;
         study=form;
         focus=lastFocus=form==2?1:0;
+    }
+    @Override public void previewTick(int tick) {
+        int form=(tick/76)%2;
+        study=form==1?2:0;
+        lastFocus=focus;
+        focus=Specimen.approach(focus,form==1?1:0,.08f);
     }
     @Override public void tick() {
         super.tick();

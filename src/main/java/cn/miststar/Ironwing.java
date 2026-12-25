@@ -19,7 +19,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class Ironwing extends PathfinderMob {
+final class Ironwing extends PathfinderMob implements Specimen.Animated {
     static final String ID="groundshield_wing_beast",DROP=ID+"_wing_observation";
     static final float WIDTH=1.68f,HEIGHT=1.93f;
     private static final ResourceLocation RIFT=ResourceLocation.parse("miststar:xundi_rift");
@@ -33,6 +33,11 @@ final class Ironwing extends PathfinderMob {
     int poseIndex(){return entityData.get(PLATES);}
     private void pose(int n){entityData.set(PLATES,n);}
     void preview(int form){display=true;pose(form==2?10:form==1?5:0);}
+    @Override public void previewTick(int tick){
+        display=true;
+        int form=(tick/72)%3,target=form==2?10:form==1?5:0;
+        pose(poseIndex()+Integer.signum(target-poseIndex()));
+    }
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override public AABB getBoundingBoxForCulling(){return getBoundingBox().inflate(1.7,.1,1.7);}
     @Override protected void registerGoals(){

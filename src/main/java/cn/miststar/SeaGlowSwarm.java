@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Chapters 137, 249. A moving cloud made up of many species over the sea. */
-final class SeaGlowSwarm extends FlyingMob {
+final class SeaGlowSwarm extends FlyingMob implements Specimen.Animated {
     static final String ID="sea_glow_swarm",DROP=ID+"_observation";
     static DeferredHolder<EntityType<?>, EntityType<SeaGlowSwarm>> TYPE;
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");
@@ -44,6 +44,10 @@ final class SeaGlowSwarm extends FlyingMob {
     }
     int lift() { return entityData.get(LIFT); }
     void preview(int form) { if (!isAddedToLevel()) entityData.set(LIFT,form==1?8:0); }
+    @Override public void previewTick(int tick) {
+        int cur=lift(),target=(tick/80)%2==1?8:0;
+        entityData.set(LIFT,cur+Integer.signum(target-cur));
+    }
     @Override public boolean isPushable() { return false; }
     @Override protected void pushEntities() {}
     @Override public boolean canBeLeashed() { return false; }

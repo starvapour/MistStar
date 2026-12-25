@@ -17,7 +17,7 @@ final class ColdflameMistbirdRenderer extends EntityRenderer<ColdflameMistbird> 
     @Override public void render(ColdflameMistbird bird,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         if(bird.isInvisible())return;
         int mode=bird.mode();
-        int phase=bird.isAddedToLevel()?Math.floorMod(bird.tickCount*(mode==2?5:mode==1?3:2)+(bird.getId()&63),54):mode==0?11:mode==1?4:29;
+        int phase=Math.floorMod(bird.tickCount*(mode==2?5:mode==1?3:2)+(bird.isAddedToLevel()?bird.getId()&63:0),54);
         int level=mode==0?1:mode==1?2:0;
         var frame=poses[level][phase];
         if(frame==null)poses[level][phase]=frame=ColdflameMistbirdGeometry.sample(phase,level==0?.45f:level==1?.72f:1f);

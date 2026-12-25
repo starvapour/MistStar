@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
-final class NightmareDrake extends FlyingMob {
+final class NightmareDrake extends FlyingMob implements Specimen.Animated {
     static final String ID="nightmare_drake",DROP=ID+"_observation";
     static final double RADIUS=18.46875,HEIGHT=18.9375,BASE=9;
     static final int FIRST=88,STEP=26,SLOTS=3;
@@ -103,6 +103,11 @@ final class NightmareDrake extends FlyingMob {
         @Override public boolean hurt(DamageSource source,float amount){return getParent().hurt(source,amount);}
     }
     void preview(int form) { if(!isAddedToLevel()) fixture=form; }
+    @Override public void previewTick(int tick) {
+        fixture=-1;
+        int cur=entityData.get(RAISE),target=(tick/80)%2==1?32:0;
+        entityData.set(RAISE,cur+Integer.signum(target-cur));
+    }
     boolean raised() { return entityData.get(RAISE)>4; }
     double charge() { return fixture>=0?(fixture==1?1:0):entityData.get(RAISE)/32.; }
     double cycle(float partial) { return (level().getGameTime()%52+partial)/52.; }

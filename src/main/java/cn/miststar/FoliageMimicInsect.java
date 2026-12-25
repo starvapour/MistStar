@@ -18,7 +18,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class FoliageMimicInsect extends FlyingMob {
+final class FoliageMimicInsect extends FlyingMob implements Specimen.Animated {
     static final String ID="foliage_mimic_insect",DROP=ID+"_specimen";
     static final int LEAF=0,SWARM=1,ESCAPE=2,RETURN=3;
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");
@@ -44,6 +44,11 @@ final class FoliageMimicInsect extends FlyingMob {
     int mode(){return entityData.get(MODE);}
     private void mode(int m){entityData.set(MODE,m);}
     void preview(int form){mode(form==0?LEAF:SWARM);last=spread=form==0?0:1;}
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%2;
+        mode(form==0?LEAF:SWARM);
+        last=spread;spread=Specimen.approach(spread,form==0?0:1,.12f);
+    }
     float spread(float partial){return Mth.lerp(partial,last,spread);}
     @Override public void aiStep(){
         super.aiStep();last=spread;

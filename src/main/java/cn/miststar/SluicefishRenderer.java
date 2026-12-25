@@ -15,7 +15,7 @@ final class SluicefishRenderer extends EntityRenderer<Sluicefish> {
     @Override public ResourceLocation getTextureLocation(Sluicefish fish) { return SKIN; }
     @Override public void render(Sluicefish fish,float yaw,float partial,PoseStack stack,MultiBufferSource buffers,int light) {
         if (fish.isInvisible()) return;
-        int mode=fish.mode(), t=fish.isAddedToLevel()?Math.floorMod(fish.tickCount+fish.getId(),CYCLE):0;
+        int mode=fish.mode(), t=Math.floorMod(fish.tickCount+(fish.isAddedToLevel()?fish.getId():0),CYCLE);
         if (cache[mode][t]==null) cache[mode][t]=sample(t,mode).toArray(Face[]::new);
         stack.pushPose();
         stack.translate(0,fish.getBbHeight()*.5,0);

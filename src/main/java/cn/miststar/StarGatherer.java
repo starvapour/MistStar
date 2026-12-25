@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Only the messenger bubble crosses the rift. Its sender remains beyond the sea. */
-final class StarGatherer extends FlyingMob {
+final class StarGatherer extends FlyingMob implements Specimen.Animated {
     static final String ID="star_gatherer", DROP=ID+"_observation";
     static final float WIDTH=.875f, HEIGHT=.875f;
     static final int LIFETIME=3600, FAREWELL=100;
@@ -78,6 +78,12 @@ final class StarGatherer extends FlyingMob {
         study=form;
         prevFocus=focus=form==0?0:1;
         prevWave=wave=form==2?1:0;
+    }
+    @Override public void previewTick(int tick) {
+        int form=(tick/72)%3;
+        study=form;
+        prevFocus=focus;focus=Specimen.approach(focus,form==0?0:1,.1f);
+        prevWave=wave;wave=Specimen.approach(wave,form==2?1:0,.1f);
     }
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi() || !(level() instanceof ServerLevel w)) return;

@@ -794,7 +794,6 @@ final class Survey {
         if (key.equals("rare_furball")) unlock(player,"furball");
         if (known(player).contains(key)) return;
         records(player).putBoolean(key,true);
-        FieldAwards.collected(player,key);
         if (key.startsWith("enchantment_")) FieldAwards.inscribed(player);
         if (key.equals(CoastalFlora.FELT)) Wildlife.award(player,"red_velvet");
         if (CoastalFlora.SAMPLES.containsKey(key) && known(player).containsAll(CoastalFlora.SAMPLES.keySet()))

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
-final class EchoMote extends FlyingMob {
+final class EchoMote extends FlyingMob implements Specimen.Animated {
     static final String ID="stellar_echo_mote",DROP=ID+"_observation";
     static final int DELAY=20;
     static final float WIDTH=.625f,HEIGHT=.3125f;
@@ -52,6 +52,11 @@ final class EchoMote extends FlyingMob {
         return w instanceof ServerLevelAccessor s && habitat(TYPE.get(),s,why,blockPosition(),random);
     }
     void preview(int form) {if(!isAddedToLevel())study=form;}
+    @Override public void previewTick(int tick) {
+        study=-1;
+        int target=(tick/76)%2==1?8:0;
+        open+=Integer.signum(target-open);
+    }
     int opening() {return study>=0?(study==0?0:8):open;}
     static int code(int sender,int target,long sent) {
         return 1000+Math.floorMod(sent*17+sender*61L+target*43L,9000);

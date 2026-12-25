@@ -15,7 +15,7 @@ final class AstralEyestalkRenderer extends EntityRenderer<AstralEyestalk> {
     @Override public void render(AstralEyestalk mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         if(mob.isInvisible())return;
         float age=mob.tickCount+partial;
-        float crawl=mob.isAddedToLevel()?Mth.clamp(mob.walkAnimation.speed(partial)*4,0,1):mob.mode()==AstralEyestalk.CRAWL?.61f:0;
+        float crawl=mob.isAddedToLevel()?Mth.clamp(mob.walkAnimation.speed(partial)*4,0,1):.61f*(1-mob.open(partial));
         parts.pose(age,crawl,mob.open(partial),mob.aim(partial));
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180-Mth.rotLerp(partial,mob.yBodyRotO,mob.yBodyRot)));

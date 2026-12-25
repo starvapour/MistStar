@@ -39,12 +39,10 @@ final class SilverCrystalVortex extends PathfinderMob {
     }
     boolean perched() { return entityData.get(COILED); }
     float gesture(float partial) {
-        if (preview>=0) return switch(preview) {
-            case 1 -> 43;
-            case 2 -> 72;
-            case 3 -> 196;
-            default -> -1;
-        };
+        if (preview>=0) {
+            int t=Math.floorMod(tickCount,300);
+            return t<252?t+partial:-1;
+        }
         long start=entityData.get(START);
         if (!isAlive() || start==Long.MIN_VALUE) return -1;
         long elapsed=level().getGameTime()-start;

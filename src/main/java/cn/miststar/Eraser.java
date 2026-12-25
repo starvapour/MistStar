@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** The ordinary automated patrol. Only its detector is active here. No combat target, hacking or weapon AI. */
-final class Eraser extends FlyingMob {
+final class Eraser extends FlyingMob implements Specimen.Animated {
     static final String ID="eraser_construct_neutral",DROP=ID+"_folio";
     static final float SIZE=1.9375f;
     static final int PATROL=0,LOCK=1,NEAR=2,TIME=200;
@@ -80,6 +80,12 @@ final class Eraser extends FlyingMob {
         copied=tag.getBoolean("RecordCopied");
     }
     void preview(int i){if(!isAddedToLevel())study=Math.clamp(i,0,2);}
+    @Override public void previewTick(int tick){
+        study=-1;
+        entityData.set(STATE,LOCK);
+        previousAperture=aperture;
+        aperture=Specimen.approach(aperture,(tick/80)%2==1?1:0,.08f);
+    }
     int mode(){return study>=0?study:entityData.get(STATE);}
     float aperture(float partial){
         return study>=0 ? (study==NEAR?1:0) : Mth.lerp(partial,previousAperture,aperture);

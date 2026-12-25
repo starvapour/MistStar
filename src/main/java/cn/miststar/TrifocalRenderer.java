@@ -26,7 +26,7 @@ final class TrifocalRenderer extends EntityRenderer<Trifocal> {
     @Override public void render(Trifocal mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if(mob.isInvisible())return;
         int state=mob.mode();
-        int phase=mob.studying()?(state>=4?10:20):Math.floorMod(state==Trifocal.RETREAT?mob.tickCount*2:mob.tickCount,TrifocalMotion.CYCLE);
+        int phase=Math.floorMod(state==Trifocal.RETREAT?mob.tickCount*2:mob.tickCount,TrifocalMotion.CYCLE);
         int index=state*TrifocalMotion.CYCLE+phase;
         if(cache[index]==null) {
             var pts=TrifocalMotion.pose(mesh.vertices,phase,state);

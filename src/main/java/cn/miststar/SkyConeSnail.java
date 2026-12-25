@@ -22,7 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
-final class SkyConeSnail extends FlyingMob {
+final class SkyConeSnail extends FlyingMob implements Specimen.Animated {
     static final String ID="sky_cone_snail",DROP=ID+"_shell";
     static final DeferredHolder<EntityType<?>, EntityType<SkyConeSnail>> TYPE=Wildlife.animal(ID,SkyConeSnail::new,1.35f,1.65f,
             ()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,26).add(Attributes.ARMOR,8)
@@ -38,6 +38,11 @@ final class SkyConeSnail extends FlyingMob {
     boolean grounded() {return preview==2 || preview==3 || entityData.get(MODE)==LANDED;}
     int study() {return preview;}
     void preview(int n) {if(!isAddedToLevel())preview=n;}
+    @Override public void previewTick(int tick) {
+        preview=-1;
+        previous=extension;
+        extension=Specimen.approach(extension,(tick/80)%2==0?1:0,.06f);
+    }
     int recovery() {return preview==2?86:preview==3?213:WAIT-entityData.get(RECOVERY);}
     int stare() {return entityData.get(STARE);}
     void lodge(int ticks) {

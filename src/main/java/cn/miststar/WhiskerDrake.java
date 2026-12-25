@@ -22,7 +22,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class WhiskerDrake extends PathfinderMob {
+final class WhiskerDrake extends PathfinderMob implements Specimen.Animated {
     static final String ID="starlit_whisker_drake",DROP=ID+"_observation";
     static final float WIDTH=1.92f, HEIGHT=2.48f;
     static DeferredHolder<EntityType<?>, EntityType<WhiskerDrake>> TYPE;
@@ -92,6 +92,12 @@ final class WhiskerDrake extends PathfinderMob {
         entityData.set(FORM,form);
         oldRest=rest=form==REST?1:0;
         oldEffort=effort=form==STRAIN?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/80)%2;
+        entityData.set(FORM,form);
+        oldRest=rest;rest=Specimen.approach(rest,form==REST?1:0,.09f);
+        oldEffort=effort=0;
     }
     @Override protected void registerGoals(){
         goalSelector.addGoal(0,new FloatGoal(this));

@@ -97,7 +97,7 @@ final class StarEnvoy extends Mob {
     }
     private void state(int n){entityData.set(STATE,(byte)n);}
     int state(){return study>=0?study==3?5:study:entityData.get(STATE);}
-    int beat(){return study>=0?3:(tickCount/4)%12;}
+    int beat(){return Math.floorMod(tickCount/4,12);}
     void preview(int n){if(!isAddedToLevel())study=n;}
     boolean serving(Player p){return p.getUUID().equals(listener);}
     private void reset() {

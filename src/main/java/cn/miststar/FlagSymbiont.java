@@ -15,7 +15,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class FlagSymbiont extends PathfinderMob {
+final class FlagSymbiont extends PathfinderMob implements Specimen.Animated {
     static final String ID="cryogenic_flag_symbiont",VEIL=ID+"_observation";
     static DeferredHolder<EntityType<?>, EntityType<FlagSymbiont>> TYPE;
     static final float WIDTH=.8125f,HEIGHT=.5625f;
@@ -48,6 +48,10 @@ final class FlagSymbiont extends PathfinderMob {
     boolean open() { return getEntityData().get(OPEN); }
     float fold(float partial) { return lastFold+partial*(fold-lastFold); }
     void preview(int form) { if (!isAddedToLevel()) lastFold=fold=form*.5f; }
+    @Override public void previewTick(int tick) {
+        lastFold=fold;
+        fold=Specimen.approach(fold,((tick/66)%3)*.5f,.08f);
+    }
     static boolean habitat(EntityType<FlagSymbiont> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource rng) {
         return CanopyFanbackGiant.allowed(reason) && CryogenicBeast.ground(w,type.getSpawnAABB(p.getX()+.5,p.getY(),p.getZ()+.5),null);
     }

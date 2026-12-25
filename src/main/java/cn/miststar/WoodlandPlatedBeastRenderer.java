@@ -17,7 +17,7 @@ final class WoodlandPlatedBeastRenderer extends EntityRenderer<WoodlandPlatedBea
         if(mob.isInvisible())return;
         boolean preview=!mob.isAddedToLevel();
         float age=preview?mob.tickCount+partial:mob.walkAnimation.position(partial)*4.6f;
-        float speed=preview?(mob.loaded()?1:0):Math.min(1,mob.walkAnimation.speed(partial)*2);
+        float speed=preview?1-mob.bend(partial):Math.min(1,mob.walkAnimation.speed(partial)*2);
         model.animate(age,mob.bend(partial),speed);
         int overlay=LivingEntityRenderer.getOverlayCoords(mob,0);
         float scale=mob.getScale();

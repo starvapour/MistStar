@@ -14,7 +14,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class MercuryWing extends FlyingMob {
+final class MercuryWing extends FlyingMob implements Specimen.Animated {
     static final String ID="mercury_wing_butterfly",DROP=ID+"_observation";
     static final int FLIGHT=0,FOLDED=1,DANCE=2;
     static final float WIDTH=.39f,HEIGHT=.188f;
@@ -65,6 +65,11 @@ final class MercuryWing extends FlyingMob {
     void preview(int form){
         if(isAddedToLevel())return;
         entityData.set(MODE,form);oldFold=fold=form==FOLDED?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/76)%2;
+        entityData.set(MODE,form);
+        oldFold=fold;fold=Specimen.approach(fold,form==FOLDED?1:0,.11f);
     }
     @Override public void tick(){
         setAirSupply(getMaxAirSupply());

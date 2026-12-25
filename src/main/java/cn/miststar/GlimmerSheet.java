@@ -18,7 +18,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class GlimmerSheet extends FlyingMob {
+final class GlimmerSheet extends FlyingMob implements Specimen.Animated {
     static final String ID="glimmer_sheet_folk",DROP=ID+"_glint_record";
     static final float WIDTH=1.625f,ROLL=.9375f,HEIGHT=1.6875f;
     static final int CLOSED=10,SPAN=10;
@@ -52,6 +52,11 @@ final class GlimmerSheet extends FlyingMob {
         if (isAddedToLevel()) return;
         entityData.set(FOLD,(byte)(form==1?CLOSED:0));
         entityData.set(BAND,(byte)(form==2?2:0));
+    }
+    @Override public void previewTick(int tick) {
+        int cur=fold(),target=(tick/80)%2==1?CLOSED:0;
+        entityData.set(FOLD,(byte)(cur+Integer.signum(target-cur)));
+        entityData.set(BAND,(byte)0);
     }
     @Override public EntityDimensions getDefaultDimensions(Pose pose) {
         return fold()==CLOSED?EntityDimensions.scalable(ROLL,HEIGHT).withEyeHeight(HEIGHT*.5f):super.getDefaultDimensions(pose);

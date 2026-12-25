@@ -1401,9 +1401,11 @@ final class PdaScreen extends Screen {
     private int graphMidX() { return (graphLeft()+graphRight())/2; }
     private int midY() { return (viewTop() + 185 + extra) / 2; }
     private static final int BTN_MAIL=0, BTN_CODEX=1, BTN_SEARCH=2, BTN_RECENT=3;
-    private int toggleX() { return edge>=92 ? 8-edge : (!mailOpen && sidebarOpen ? sideRight()+6 : 8-edge+4); }
-    private int toggleY() { return edge>=92 ? 22 : viewTop()+4; }
-    private int mailTop() { return edge>=92 ? viewTop() : viewTop()+26; }
+    private int toggleX() { return 8-edge; }
+    private int toggleY() { return 22; }
+    private int tabLeft() { return Math.max(8,100-edge); }
+    private int tabWidth() { return Math.min(292,300+edge-tabLeft()); }
+    private int mailTop() { return viewTop(); }
     private boolean overTool(double x,double y,int slot) {
         int tx=toggleX()+slot*22,ty=toggleY();
         return x>=tx && x<tx+20 && y>=ty && y<ty+20;
@@ -1612,7 +1614,8 @@ final class PdaScreen extends Screen {
     private String searchTitle(Node node) {
         var title=new StringBuilder(text(node.key).getString());
         for (String id:java.util.Objects.requireNonNullElse(Survey.recipePages(node.key),java.util.List.<String>of())) {
-            var item=Wildlife.get(id);
+            var res=id.contains(":") ? ResourceLocation.parse(id) : ResourceLocation.fromNamespaceAndPath("miststar",id);
+            var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(res);
             if (item!=Items.AIR) title.append(' ').append(item.getDescription().getString());
             if (net.minecraft.client.resources.language.I18n.exists("atlas.miststar."+id))
                 title.append(' ').append(text(id).getString());
@@ -2132,14 +2135,15 @@ final class PdaScreen extends Screen {
 
     private int topTabAt(double x, double y) {
         if (y < 22 || y >= 38) return -1;
-        for (int i=0;i<TOP_COLORS.length;i++) if (x>=8+i*292/TOP_COLORS.length && x<7+(i+1)*292/TOP_COLORS.length) return i;
+        int tabL=tabLeft(),tabW=tabWidth();
+        for (int i=0;i<TOP_COLORS.length;i++) if (x>=tabL+i*tabW/TOP_COLORS.length && x<tabL-1+(i+1)*tabW/TOP_COLORS.length) return i;
         return -1;
     }
 
     private int subTabAt(double x, double y) {
         if (!hasSubTabs() || y < 40 || y >= 53) return -1;
-        int count=subCount();
-        for (int i=0;i<count;i++) if (x>=8+i*292/count && x<7+(i+1)*292/count) return i;
+        int count=subCount(),tabL=tabLeft(),tabW=tabWidth();
+        for (int i=0;i<count;i++) if (x>=tabL+i*tabW/count && x<tabL-1+(i+1)*tabW/count) return i;
         return -1;
     }
 
@@ -2393,26 +2397,24 @@ final class PdaScreen extends Screen {
             return true;
         }
         if (button==0 && selected!=null) {
-            if (edge>=92) {
-                if (overTool(rx,ry,BTN_MAIL)) {
-                    selected=null;
-                    openMail(true);
-                    return true;
-                }
-                if (overTool(rx,ry,BTN_CODEX)) {
-                    FigurineAlbumMenu.open();
-                    return true;
-                }
-                if (overTool(rx,ry,BTN_SEARCH)) {
-                    selected=null;
-                    toggleSidebar(true,true,false);
-                    return true;
-                }
-                if (overTool(rx,ry,BTN_RECENT)) {
-                    selected=null;
-                    toggleSidebar(true,false,true);
-                    return true;
-                }
+            if (overTool(rx,ry,BTN_MAIL)) {
+                selected=null;
+                openMail(true);
+                return true;
+            }
+            if (overTool(rx,ry,BTN_CODEX)) {
+                FigurineAlbumMenu.open();
+                return true;
+            }
+            if (overTool(rx,ry,BTN_SEARCH)) {
+                selected=null;
+                toggleSidebar(true,true,false);
+                return true;
+            }
+            if (overTool(rx,ry,BTN_RECENT)) {
+                selected=null;
+                toggleSidebar(true,false,true);
+                return true;
             }
             if (directoryPage()) {
                 var destination=districtTarget(rx,ry);
@@ -2450,15 +2452,6 @@ final class PdaScreen extends Screen {
                     return true;
                 }
             }
-        }
-        if (button==0 && xiPage() && xiRelics.press(rx,ry)) {
-            if (ry<78) scroll=0;
-            return true;
-        }
-        if (button==0 && barkPage() && barkStudy.press(rx,ry)) return true;
-        if (button==0 && !xiPage() && !characterPage() && hasPreview() && preview.change(selected.key,rx,ry)) {
-            if (selected.key.equals("rare_furball")) scroll=0;
-            return true;
         }
         pressing=false;
         if (selected==null && button==0) {
@@ -2699,7 +2692,7 @@ final class PdaScreen extends Screen {
 
     private boolean overPreview(double x,double y) {
         int py=panelTop();
-        return hasPreview() && x-left>=178 && x-left<297 && y-py>=59 && y-py<(xiPage() || barkPage() || sentinelEchoPage()?164:167);
+        return hasPreview() && x-left>=178 && x-left<297 && y-py>=59 && y-py<(sentinelEchoPage()?164:167);
     }
 
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
@@ -3905,7 +3898,7 @@ final class PdaScreen extends Screen {
                 if (!out.isEmpty()) return out;
             }
         }
-        return new ItemStack(Wildlife.get(key));
+        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
     }
 
     private Component recipeLabel(String key) {
@@ -4030,9 +4023,7 @@ final class PdaScreen extends Screen {
         boolean district=directoryPage();
         var skyPlate=!model && !district && sheet==0 && current.recipe==null && !locked(selected)
                 ? preview.skyPlate(current.key) : null;
-        // 标题跟随标本形态，配方矩阵与产物仍绘制实物
-        String plate=model && !characterPage() ? preview.formIcon(current.key) : null;
-        if (plate==null) plate=switch (current.key) {
+        String plate=switch (current.key) {
             case Forgewire.ID -> "forgewire_vine";
             case "cloud_bloom_flower" -> "cloud_bloom_indigo_planter";
             case DawnMist.ID -> "dawn_mist_dew";
@@ -4051,9 +4042,6 @@ final class PdaScreen extends Screen {
         } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district);
         int wrap=model || district || skyPlate!=null ? 155 : current.recipe==null ? 267 : 144;
         var bodyText=text(current.key+".desc");
-        if (xiPage()) bodyText.append("\n\n").append(xiRelics.text());
-        if (model && current.key.equals("rare_furball"))
-            bodyText.append("\n").append(text("rare_furball.form."+preview.rareForm()));
         var description=bodyText.getString().replaceAll("(?m)^(?=\\S)","　　");
         var lines=wrapText(description,wrap);
         int visible=(paged?9:10)+extra/9;
@@ -4076,7 +4064,7 @@ final class PdaScreen extends Screen {
         else if (model) preview.draw(g,current.key,left,pt);
         else if (skyPlate!=null) Specimen.drawSkyPlate(g,skyPlate);
         if (paged) pageStrip(g,mx,my,accent);
-        if (edge>=92) drawToolButtons(g,mx,my);
+        drawToolButtons(g,mx,my);
         int barY=190+extra;
         g.fill(10, barY, 101, barY+19, 0xFF244254);
         g.drawCenteredString(font, text("back"), 55, barY+6, accent);
@@ -4281,10 +4269,12 @@ final class PdaScreen extends Screen {
         g.fill(-side,0,308+side,230+more,0xFF496171);
         g.fill(1-side,1,307+side,229+more,0xFF091724);
         g.fillGradient(8-side,settingsOpen?23:viewTop(),300+side,(settingsOpen?222:185)+more,0xFF112E40,0xFF0A1D2D);
-        g.drawString(font, title, 12, 9, WHITE, false);
+        int tabL=tabLeft(),tabW=tabWidth();
+        int titleX=edge>=46 ? tabL+4 : 12-edge;
+        g.drawString(font, title, titleX, 9, WHITE, false);
         var credit = Component.literal("——").append(text("source"));
-        int start = 12+font.width(title);
-        float scale = Math.min(.8F,(Math.min(296,gearX()-4)-start)/(float)Math.max(1,font.width(credit)));
+        int start = titleX+font.width(title);
+        float scale = Math.min(.8F,(Math.min(tabL+tabW-4,gearX()-4)-start)/(float)Math.max(1,font.width(credit)));
         g.pose().pushPose();
         g.pose().translate(start,9+font.lineHeight*(1-scale),0);
         g.pose().scale(scale,scale,1);
@@ -4308,19 +4298,25 @@ final class PdaScreen extends Screen {
         my+=more;
         int activeTop = topTab();
         for (int i = 0; i < TOP_COLORS.length; i++) {
-            int x=8+i*292/TOP_COLORS.length, end=7+(i+1)*292/TOP_COLORS.length;
+            int x=tabL+i*tabW/TOP_COLORS.length, end=tabL-1+(i+1)*tabW/TOP_COLORS.length;
             int color = i == 0 ? pageColor(ecoPage) : i == 4 ? pageColor(craftPage) : TOP_COLORS[i];
             boolean active = i == activeTop || topTabAt(mx, my) == i;
             g.fill(x, 22, end, 38, active ? 0xFF244254 : 0xFF132835);
             if (activeTop == i) g.fill(x, 36, end, 38, color);
-            g.drawCenteredString(font, text("tab"+i), (x+end)/2, 26, active ? color : DIM);
+            var label=text("tab"+i);
+            float topScale=Math.min(1f,(end-x-4f)/Math.max(1,font.width(label)));
+            g.pose().pushPose();
+            g.pose().translate((x+end)/2f,30f-4*topScale,0);
+            g.pose().scale(topScale,topScale,1);
+            g.drawCenteredString(font, label, 0, 0, active ? color : DIM);
+            g.pose().popPose();
         }
         if (hasSubTabs()) {
             int base=subBase();
             int count=subCount();
             String prefix = isEco() ? "subtab" : isCondition() ? "cond_subtab" : "craft_subtab";
             for (int i = 0; i < count; i++) {
-                int x=8+i*292/count, end=7+(i+1)*292/count;
+                int x=tabL+i*tabW/count, end=tabL-1+(i+1)*tabW/count;
                 boolean selectedSub = isCraft() ? techTierIndex(page)==i : base+i==page;
                 int tabCol = isCraft() ? TECH_TIERS[i].color : pageColor(base+i);
                 boolean active = selectedSub || subTabAt(mx, my) == i;

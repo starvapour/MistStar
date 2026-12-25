@@ -23,7 +23,7 @@ final class LivingVineRenderer extends EntityRenderer<LivingVine> {
         var surface=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         var p=pose.last();
         int overlay=LivingEntityRenderer.getOverlayCoords(m,0);
-        int phase=m.tickCount/(mode==LivingVine.GROUND && m.getDeltaMovement().horizontalDistanceSqr()<.001?6:2)%8;
+        int phase=m.tickCount/(m.isAddedToLevel() && mode==LivingVine.GROUND && m.getDeltaMovement().horizontalDistanceSqr()<.001?6:2)%8;
         int frame=mode==LivingVine.HANG?24+m.step():mode*8+phase;
         for(var face:RIG[frame].faces){
             var n=face.normal();

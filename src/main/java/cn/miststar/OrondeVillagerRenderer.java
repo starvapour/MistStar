@@ -56,9 +56,9 @@ final class OrondeVillagerRenderer extends EntityRenderer<OrondeVillager> {
         float age=m.tickCount+partial;
         float f=m.lift(partial),h=5.25f*f;
         float wet=m.study()==1 || m.study()<0 && m.isInWaterOrBubble()?1:0;
-        float step=m.study()>=0?(float)Math.sin(age*(wet==1?.32:.17)):
+        float step=m.study()>=0?(1-f)*(float)Math.sin(age*(wet==1?.32:.17)):
                 (float)Math.sin(m.walkAnimation.position(partial)*2.9)*Math.min(1,m.walkAnimation.speed(partial)*6);
-        if (f>0) step=0;
+        if (m.study()<0 && f>0) step=0;
         float unit=m.getScale()/16;
         p.pushPose();
         p.mulPose(Axis.YP.rotationDegrees(-yaw));

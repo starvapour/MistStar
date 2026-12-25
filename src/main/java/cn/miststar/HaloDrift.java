@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class HaloDrift extends FlyingMob {
+final class HaloDrift extends FlyingMob implements Specimen.Animated {
     static final String ID="xiankong_halo",DROP=ID+"_grains";
     static final int CLOUD=0,SCATTER=1,RING=2,LIMIT=1200;
     static final float WIDTH=.884f,HEIGHT=.776f;
@@ -54,6 +54,12 @@ final class HaloDrift extends FlyingMob {
         entityData.set(MODE,form);
         lastRing=ring=form==RING?1:0;
         lastScatter=scatter=form==SCATTER?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%3;
+        entityData.set(MODE,form);
+        lastRing=ring;ring=Specimen.approach(ring,form==RING?1:0,.1f);
+        lastScatter=scatter;scatter=Specimen.approach(scatter,form==SCATTER?1:0,.1f);
     }
     @Override public void tick(){
         super.tick();

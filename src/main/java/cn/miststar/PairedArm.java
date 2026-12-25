@@ -18,7 +18,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class PairedArm extends PathfinderMob {
+final class PairedArm extends PathfinderMob implements Specimen.Animated {
     static final String ID="paired_arm_primate",DROP=ID+"_gray_hair";
     static final float WIDTH=.92f,HEIGHT=.932f;
     private static final ResourceLocation WOOD=ResourceLocation.parse("miststar:moonlight_forest");
@@ -34,6 +34,7 @@ final class PairedArm extends PathfinderMob {
     int motion(){return entityData.get(STEP);}
     private void motion(int value){entityData.set(STEP,value);}
     void preview(int form){motion(form==1?5:form==2?-2:form==3?-3:-1);}
+    @Override public void previewTick(int tick){motion(Math.floorMod(tick/2,11));}
     boolean hanging(){return motion()!=-3;}
     @Override public boolean isPushable(){return !hanging();}
     @Override protected void pushEntities(){if(!hanging())super.pushEntities();}
