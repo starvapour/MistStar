@@ -10,6 +10,7 @@ import java.util.Map;
 /** Runs the ModDevGradle run configurations, whose command lines Gradle wrote down one argument per line. */
 final class DevelopmentInstallation implements Installation {
     private static final String DEFAULT_USERNAME = "Tester";
+    private static final String NO_LOADING_WINDOW = "ImmediateWindowProvider not loading because splash screen is disabled";
 
     private final Path launches;
 
@@ -22,8 +23,14 @@ final class DevelopmentInstallation implements Installation {
         return launch(spec.observed() ? "observedServer" : "server", jvmArguments, List.of());
     }
 
+    /** Turns off NeoForge's early loading window, which now and then crashes a client before Minecraft loads. */
     @Override
     public Launch client(ClientSpec spec, Path directory, List<String> jvmArguments) {
+        try {
+            Files.writeString(Files.createDirectories(directory.resolve("config")).resolve("fml.toml"), "earlyWindowControl = false\n");
+        } catch (IOException error) {
+            throw new LaunchFailure("Cannot turn off the early loading window in " + directory, error);
+        }
         String username = spec.username() == null ? DEFAULT_USERNAME : spec.username();
         return launch("drivenClient", jvmArguments, List.of("--username", username));
     }
@@ -44,7 +51,10 @@ final class DevelopmentInstallation implements Installation {
     }
 
     @Override
-    public void verifyClient(GameProcess client) {}
+    public void verifyClient(GameProcess client) {
+        if (!client.printed(line -> line.contains(NO_LOADING_WINDOW)))
+            throw new LaunchFailure(client.name() + " did not log that the early loading window is off");
+    }
 
     @Override
     public void verifyUnobservedServer(GameProcess server, Path directory) {}
