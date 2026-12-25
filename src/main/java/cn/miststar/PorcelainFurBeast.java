@@ -110,7 +110,10 @@ final class PorcelainFurBeast extends PathfinderMob {
         return true;
     }
     static boolean habitat(EntityType<PorcelainFurBeast> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource r){
-        if(reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION || !w.hasChunkAt(p))return false;
+        if(!w.hasChunkAt(p))return false;
+        if((reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION)
+                && (!PlanetEcology.nativeWorld(w.getLevel())
+                || !w.getEntitiesOfClass(PorcelainFurBeast.class,new AABB(p).inflate(72),Entity::isAlive).isEmpty()))return false;
         for(var d:Direction.Plane.HORIZONTAL)
             if(footing(w,p,d.toYRot()) && fits(w,Vec3.atBottomCenterOf(p),d.toYRot()))return true;
         return false;

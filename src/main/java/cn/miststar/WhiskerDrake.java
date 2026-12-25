@@ -115,8 +115,10 @@ final class WhiskerDrake extends PathfinderMob {
                 && w.getWorldBorder().isWithinBounds(hi) && w.noCollision(self,box) && !w.containsAnyLiquid(box);
     }
     static boolean habitat(EntityType<WhiskerDrake> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource random){
-        if(reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION || !w.hasChunkAt(p)
-                || !w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP))return false;
+        if(!w.hasChunkAt(p) || !w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP))return false;
+        if((reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION)
+                && (!PlanetEcology.nativeWorld(w.getLevel())
+                || !w.getEntitiesOfClass(WhiskerDrake.class,new AABB(p).inflate(72),Entity::isAlive).isEmpty()))return false;
         for(var d:Direction.Plane.HORIZONTAL)if(clear(w,space(Vec3.atBottomCenterOf(p),d.toYRot(),1),null))return true;
         return false;
     }

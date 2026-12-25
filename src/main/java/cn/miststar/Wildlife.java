@@ -313,7 +313,7 @@ final class Wildlife {
             if (name.equals(PulseBeast.ID)) builder.eyeHeight(.46f).updateInterval(1);
             if (name.equals(MistwingLuan.ID)) builder.eyeHeight(.37f).updateInterval(1);
             if (name.equals(FlutebeakCrane.ID)) builder.eyeHeight(1.01f).updateInterval(1);
-            if (name.equals(CanopyFanbackGiant.ID)) builder.eyeHeight(4.93f).clientTrackingRange(22).updateInterval(2);
+            if (name.equals(CanopyFanbackGiant.ID)) builder.eyeHeight(2.96f).clientTrackingRange(14).updateInterval(2);
             if (name.equals(PorcelainFurBeast.ID)) builder.eyeHeight(2.665f).updateInterval(1);
             if (name.equals(SilkSpider.ID)) builder.eyeHeight(.074f).updateInterval(1);
             if (name.equals(HaloDrift.ID)) builder.eyeHeight(.388f).updateInterval(1);
@@ -1294,10 +1294,9 @@ final class Wildlife {
         if (type==CanopyFanbackGiant.TYPE) {
             if (!world.mayInteract(player,base)) return AdminFeather.fail(player,"protected_fail",base.toShortString());
             var giant=CanopyFanbackGiant.TYPE.get().create(world);
-            if (giant==null || !CanopyFanbackGiant.room(world,net.minecraft.world.phys.Vec3.atBottomCenterOf(base),giant))
-                return AdminFeather.fail(player,action+"_fail");
-            giant.moveTo(base,180,0);
-            giant.align();
+            var spot=giant==null ? null : CanopyFanbackGiant.findRoom(world,net.minecraft.world.phys.Vec3.atBottomCenterOf(base),giant);
+            if (spot==null) return AdminFeather.fail(player,action+"_fail");
+            giant.moveTo(spot,180,0);
             if (!world.addFreshEntity(giant)) return AdminFeather.fail(player,action+"_fail");
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("admin.miststar."+action),true);
             return 1;

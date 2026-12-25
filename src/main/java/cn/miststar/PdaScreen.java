@@ -60,6 +60,13 @@ final class AtlasTree {
         for (var branch:directory.branches()) {
             var children=new java.util.ArrayList<Node>();
             for (var child:branch.children()) children.add(new Node(child.id(),null,null));
+            if (branch.id().equals("race_hengguang")) {
+                children.add(new Node("hengguang_split_bodies",Wildlife.get(ColdflameMistbird.TRACE),null,
+                        new Node("library_spirit",Wildlife.get(LibrarySpirit.DROP),null),
+                        new Node("coldflame_mistbird",Wildlife.get(ColdflameMistbird.TRACE),null),
+                        new Node("neural_helix_tree",Wildlife.get(NeuralTree.SAMPLE),null),
+                        new Node("ascending_cloud",Wildlife.get(AscendingCloud.DROP),null)));
+            }
             branches.add(new Node(branch.id(),null,null,children.toArray(Node[]::new)));
         }
         var races=new Node(NpcDirectory.RACES,null,null,branches.toArray(Node[]::new));
@@ -306,14 +313,12 @@ final class AtlasTree {
             new Node("tianzhu_mountain", Items.OBSIDIAN, null,
                 new Node("sky_pillar", Items.OBSIDIAN, null)),
             new Node("deep_caverns", Wildlife.get(LivingSpire.SAMPLE), null,
-                new Node("neural_helix_tree", Wildlife.get(NeuralTree.SAMPLE), null),
                 new Node("cavern_mantis_crab", Wildlife.get(CavernMantisCrab.DROP), null,
                     new Node("roast_cavern_mantis_crab", Wildlife.get(CavernMantisCrab.COOKED), "cooked_cavern_mantis_crab")),
                 new Node("spring_drake", Wildlife.get(SpringDrake.DROP), null),
                 new Node("living_cavern_spire", Wildlife.get(LivingSpire.SAMPLE), null,
                     new Node("spire_calcite", Items.CALCITE, "spire_calcite")),
                 new Node("cave_scavenger_beetle", Wildlife.get("cave_scavenger_beetle_specimen"), null),
-                new Node("coldflame_mistbird", Wildlife.get(ColdflameMistbird.TRACE), null),
                 new Node("glow_eye_vulture", Wildlife.get(GlowEyeVulture.FEATHER), null,
                     new Node("eyespots_ink", Items.GLOW_INK_SAC, "eyespots_ink")))),
         new Node("waters", Items.WATER_BUCKET, null,
@@ -451,7 +456,6 @@ final class AtlasTree {
                 new Node("ringfish", Wildlife.get(Ringfish.DROP), null),
                 new Node("aurora_fish", Wildlife.get("aurora_fish_specimen"), null)),
             new Node("polar_sea", Wildlife.get(IceBurrower.DROP), null,
-                new Node("library_spirit", Wildlife.get(LibrarySpirit.DROP), null),
                 new Node("echo_basin_whale", Wildlife.get(EchoBasinWhale.DROP), null),
                 new Node("iceberg_turtle", Wildlife.get("iceberg_turtle_shell_sample"), null),
                 new Node("ice_burrower", Wildlife.get(IceBurrower.DROP), null,
@@ -523,7 +527,6 @@ final class AtlasTree {
                 new Node("eclipse_bee", Wildlife.get(EclipseBee.SHELL), null,
                     new Node("comb_wax", Items.HONEYCOMB, "comb_wax")),
                 new Node("eclipse_colony", Wildlife.get(EclipseColony.PLATE), null),
-                new Node("ascending_cloud", Wildlife.get(AscendingCloud.DROP), null),
                 new Node("cloud_swallow", Wildlife.get("cloud_dew"), null,
                     new Node("dew_tear", Items.GHAST_TEAR, "dew_tear")),
                 new Node("thunder_shock", Wildlife.get("flicker_mist_egg"), null),
@@ -704,34 +707,13 @@ final class AtlasTree {
             new Node("qiong", null, null),
             new Node("yu", null, null)),
         new Node("terminal", Miststar.PDA.get(), "pda",
-            new Node("craft_combat_flight", Wildlife.get("flowing_crystal_chestplate"), null,
-                new Node("artisan_gear", Wildlife.get("flowing_crystal_chestplate"), null,
-                    new Node("sunback_winter_cloak", Wildlife.get(CrystalGear.COAT), "sunback_winter_cloak"),
-                    new Node("heartbind_inner_vine_garment", Wildlife.get(WovenGear.VINE), "heartbind_inner_vine_garment"),
-                    new Node("shadow_fox_ceremonial_garment", Wildlife.get(WovenGear.FOX), "shadow_fox_ceremonial_garment"),
-                    new Node("crown_helmet", Items.TURTLE_HELMET, "crown_helmet"),
-                    new Node("siphon_algae_laminate", Wildlife.get(SiphonAlgae.LAMINATE), "siphon_algae_laminate"),
-                    new Node("siphon_algae_chestplate", Wildlife.get("siphon_algae_chestplate"), "siphon_algae_chestplate"),
-                    new Node("flowing_crystal_chestplate", Wildlife.get("flowing_crystal_chestplate"), "flowing_crystal_chestplate"),
-                    new Node("flowing_crystal_sword", Wildlife.get("flowing_crystal_sword"), "flowing_crystal_sword"),
-                    new Node("ironbark_chestplate", Wildlife.get("ironbark_chestplate"), "ironbark_chestplate"),
-                    new Node("ironbark_sword", Wildlife.get("ironbark_sword"), "ironbark_sword"),
-                    new Node("flowing_crystal_fishing_rod", Wildlife.get("flowing_crystal_fishing_rod"), "flowing_crystal_fishing_rod"),
-                    new Node("saddle", Items.SADDLE, null),
-                    new Node("pinnacle_bird_feather", Wildlife.get(PinnacleBird.DROP), null)),
-                new Node("hide_armor", Wildlife.get("bellhart_hide_chestplate"), null,
-                    new Node("snowdisc_hide_chestplate", Wildlife.get("snowdisc_hide_chestplate"), "snowdisc_hide_chestplate"),
-                    new Node("sunback_hide_chestplate", Wildlife.get("sunback_hide_chestplate"), "sunback_hide_chestplate"),
-                    new Node("leafback_hide_chestplate", Wildlife.get("leafback_hide_chestplate"), "leafback_hide_chestplate"),
-                    new Node("bellhart_hide_chestplate", Wildlife.get("bellhart_hide_chestplate"), "bellhart_hide_chestplate"),
-                    new Node("volt_runner_hide_chestplate", Wildlife.get("volt_runner_hide_chestplate"), "volt_runner_hide_chestplate"),
-                    new Node("white_ridge_hide_chestplate", Wildlife.get("white_ridge_hide_chestplate"), "white_ridge_hide_chestplate"),
-                    new Node("roost_hide_chestplate", Wildlife.get("roost_hide_chestplate"), "roost_hide_chestplate"),
-                    new Node("hong_turtle_hide_chestplate", Wildlife.get("hong_turtle_hide_chestplate"), "hong_turtle_hide_chestplate"),
-                    new Node("swellback_whale_hide_chestplate", Wildlife.get("swellback_whale_hide_chestplate"), "swellback_whale_hide_chestplate"),
-                    new Node("stonehide_hide_chestplate", Wildlife.get("stonehide_hide_chestplate"), "stonehide_hide_chestplate"),
-                    new Node("burrow_trap_hide_chestplate", Wildlife.get("burrow_trap_hide_chestplate"), "burrow_trap_hide_chestplate"),
-                    new Node("furball_hide_chestplate", Wildlife.get("furball_hide_chestplate"), "furball_hide_chestplate")),
+            new Node("tech_tier1", null, null)),
+        new Node("tech1_weapons", Wildlife.get("flowing_crystal_sword"), null,
+            new Node("melee_weapons", Wildlife.get("flowing_crystal_sword"), null,
+                new Node("ironbark_sword", Wildlife.get("ironbark_sword"), "ironbark_sword"),
+                new Node("flowing_crystal_sword", Wildlife.get("flowing_crystal_sword"), "flowing_crystal_sword"),
+                new Node("pinnacle_bird_feather", Wildlife.get(PinnacleBird.DROP), null)),
+            new Node("ranged_weapons", Wildlife.get(FieldArchery.LONG), null,
                 new Node("field_archery", Wildlife.get(FieldArchery.SHORT), null,
                     new Node("arcbamboo_bow", Wildlife.get("arcbamboo_bow"), "arcbamboo_bow"),
                     new Node("silverweb_bow", Wildlife.get("silverweb_bow"), "silverweb_bow"),
@@ -747,137 +729,132 @@ final class AtlasTree {
                     new Node("venom_dart", Wildlife.get("venom_dart"), "venom_dart"),
                     new Node("frost_dart", Wildlife.get("frost_dart"), "frost_dart"),
                     new Node("bounce_sling", Wildlife.get("bounce_sling"), "bounce_sling"),
-                    new Node("spinner_boomerang", Wildlife.get("spinner_boomerang"), "spinner_boomerang")),
-                new Node("flight_gear", Wildlife.get("ghost_mouse_glider"), null,
-                    new Node("ghost_mouse_glider", Wildlife.get("ghost_mouse_glider"), "ghost_mouse_glider",
-                        new Node("thornfruit_jet_pack", Wildlife.get("thornfruit_jet_pack"), "thornfruit_jet_pack",
-                            new Node("canopy_pulse_wings", Wildlife.get("canopy_pulse_wings"), "canopy_pulse_wings",
-                                new Node("canopy_star_wings", Wildlife.get("canopy_star_wings"), "canopy_star_wings")))))),
-            new Node("craft_expedition", Wildlife.get("bellhart_pillow"), null,
-                new Node("camp_gear", Wildlife.get("bellhart_pillow"), null,
-                    new Node("stasis_jar", StasisJar.READY.get(), "stasis_jar"),
-                    new Node("bellhart_pillow", Wildlife.get("bellhart_pillow"), "bellhart_pillow"),
-                    new Node("thaw_caddy", Wildlife.get("thaw_caddy"), "thaw_caddy"),
-                    new Node("remedy_case", Wildlife.get("remedy_case"), "remedy_case"),
-                    new Node("sky_meter", Wildlife.get("sky_meter"), "sky_meter"),
-                    new Node("needle_lanyard", Wildlife.get("needle_lanyard"), "needle_lanyard")),
-                new Node("travel_gear", Wildlife.get("wake_fins"), null,
-                    new Node("wake_fins", Wildlife.get("wake_fins"), "wake_fins"),
-                    new Node("brachiation_grips", Wildlife.get("brachiation_grips"), "brachiation_grips"),
-                    new Node("snow_skim", Wildlife.get("snow_skim"), "snow_skim"),
-                    new Node("stone_mooring", Wildlife.get("stone_mooring"), "stone_mooring"),
-                    new Node("tail_feeler", Wildlife.get("tail_feeler"), "tail_feeler")),
-                new Node("brewing_craft", Items.BREWING_STAND, null,
-                    new Node("bottle_nectar", Items.HONEY_BOTTLE, "bottle_nectar"),
-                    new Node("hold_vapor", Items.DRAGON_BREATH, "hold_vapor"),
-                    new Node("gilded_light", Wildlife.get("gilded_lumen"), "gilded_light"),
-                    new Node("gilded_honey", Wildlife.get("golden_nectar"), "gilded_honey"),
-                    new Node("honey_crisp", Wildlife.get("honey_crisp"), "honey_crisp"),
-                    new Node("golden_confection", Wildlife.get("golden_confection"), "golden_confection"),
-                    new Node("enchanted_confection", Wildlife.get("enchanted_confection"), "enchanted_confection")),
-                new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
-                new Node("farm_husbandry", Items.IRON_HOE, null,
-                    new Node("berry_farming", Wildlife.get("irrigator_violet_berry"), null),
-                    new Node("vinefruit_seeds", Wildlife.get("vinefruit_seeds"), "vinefruit_seeds"),
-                    new Node("adhesive_gourd_seeds", Wildlife.get("adhesive_gourd_seeds"), "adhesive_gourd_seeds"),
-                    new Node("livestock_milk", Wildlife.get(BeastMilk.SUNBACK), null),
-                    new Node("auk_cake", Items.CAKE, "auk_cake")),
-                new Node("remote_market", Miststar.WHITE_COIN.get(), null,
-                    new Node("furball_wallet", Wildlife.get("furball_wallet"), "furball_wallet")),
-                new Node("life_embryo", Wildlife.get("life_embryo"), "life_embryo"),
-                new Node("figurine_guide", Figurines.item(Figurines.KEYS.indexOf("furball")), null),
-                new Node("record", Miststar.DISC.get(), null)),
-            new Node("craft_industry", Miststar.TORCH.get(), null,
-                new Node("local_materials", Items.ENDER_EYE, null,
-                    new Node("ironbark_blank", Wildlife.get(Ironbark.BLANK), "ironbark_blank",
-                        new Node("ironbark_ingot", Wildlife.get(Ironbark.INGOT), "ironbark_ingot",
-                            new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"))),
-                    new Node("braided_stems", Items.STRING, "braided_stems"),
-                    new Node("wash_quartz", Items.QUARTZ, "wash_quartz"),
-                    new Node("sew_elytra", Items.ELYTRA, "sew_elytra",
-                        new Node("fold_shell", Items.SHULKER_SHELL, "fold_shell")),
-                    new Node("inland_shards", Items.PRISMARINE_SHARD, "inland_shards",
-                        new Node("tide_heart", Items.HEART_OF_THE_SEA, "tide_heart",
-                            new Node("crown_conduit", Items.CONDUIT, "crown_conduit"))),
-                    new Node("crystal_star", Items.NETHER_STAR, "crystal_star"),
-                    new Node("porous_sand", Items.SOUL_SAND, "porous_sand",
-                        new Node("compact_soil", Items.SOUL_SOIL, "compact_soil")),
-                    new Node("pale_stone", Items.END_STONE, "pale_stone",
-                        new Node("violet_stone", Items.PURPUR_BLOCK, "violet_stone"),
-                        new Node("crystal_rod", Items.END_ROD, "crystal_rod")),
-                    new Node("deep_strata", Items.ANCIENT_DEBRIS, null,
-                        new Node("cave_drips", Items.POINTED_DRIPSTONE, null),
-                        new Node("press_rack", Items.NETHERRACK, "press_rack"),
-                        new Node("red_masonry", Items.RED_NETHER_BRICKS, "red_masonry"),
-                        new Node("first_upgrade", Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, "first_upgrade"))),
-                new Node("set_glue", Items.SLIME_BALL, "set_glue",
-                    new Node("woven_web", Items.COBWEB, "woven_web"),
-                    new Node("resin_candle", Items.CANDLE, "resin_candle"),
-                    new Node("resin_beehive", Items.BEEHIVE, "resin_beehive"),
-                    new Node("press_comb", Items.HONEYCOMB, "press_comb"),
-                    new Node("resin_honeycomb_block", Items.HONEYCOMB_BLOCK, "resin_honeycomb_block"),
-                    new Node("resin_waxed_copper_block", Items.WAXED_COPPER_BLOCK, "resin_waxed_copper_block")),
-                new Node("lighting_craft", Miststar.TORCH.get(), null,
-                    new Node("torch", Miststar.TORCH.get(), "powder_torch"),
-                    new Node("marker", Miststar.BEACON.get(), "powder_post"),
-                    new Node("post_bulb", Items.COPPER_BULB, "post_bulb"),
-                    new Node("sea_carved_lamp", Miststar.SEA_LAMP.get(), "sea_carved_lamp"),
-                    new Node("stripe_carved_lamp", Miststar.STRIPE_LAMP.get(), "stripe_carved_lamp"),
-                    new Node("petal_frame", Items.GLOW_ITEM_FRAME, "petal_frame"),
-                    new Node("petal_torch", Miststar.PETAL_TORCH.get(), "petal_torch"),
-                    new Node("petal_post", Miststar.PETAL_POST.get(), "petal_post")),
-                new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
-                    new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
-                    new Node("sliding_glass_trapdoor", SlidingGlass.GLASS_HATCH.get(), "sliding_glass_trapdoor"),
-                    new Node("flowing_crystal_door", SlidingGlass.CRYSTAL.get(), "flowing_crystal_door"),
-                    new Node("flowing_crystal_trapdoor", SlidingGlass.CRYSTAL_HATCH.get(), "flowing_crystal_trapdoor"))),
-            new Node("craft_arts", Items.RED_DYE, null,
-                new Node("dye_atlas", Items.RED_DYE, null,
-                    new Node("dye_red", Items.RED_DYE, "dye_red",
-                        new Node("parasite_red", Items.RED_DYE, "parasite_red")),
-                    new Node("dye_orange", Items.ORANGE_DYE, "dye_orange",
-                        new Node("smelt_dye_orange", Items.ORANGE_DYE, "smelt_dye_orange")),
-                    new Node("dye_yellow", Items.YELLOW_DYE, "dye_yellow",
-                        new Node("smelt_dye_yellow", Items.YELLOW_DYE, "smelt_dye_yellow")),
-                    new Node("dye_lime", Items.LIME_DYE, "dye_lime",
-                        new Node("lotus_lime", Items.LIME_DYE, "lotus_lime")),
-                    new Node("dye_green", Items.GREEN_DYE, "dye_green",
-                        new Node("smelt_dye_green", Items.GREEN_DYE, "smelt_dye_green")),
-                    new Node("dye_cyan", Items.CYAN_DYE, "smelt_dye_cyan"),
-                    new Node("dye_light_blue", Items.LIGHT_BLUE_DYE, "dye_light_blue"),
-                    new Node("dye_blue", Items.BLUE_DYE, "dye_blue",
-                        new Node("smelt_dye_blue", Items.BLUE_DYE, "smelt_dye_blue")),
-                    new Node("dye_purple", Items.PURPLE_DYE, "dye_purple",
-                        new Node("smelt_dye_purple", Items.PURPLE_DYE, "smelt_dye_purple")),
-                    new Node("dye_magenta", Items.MAGENTA_DYE, "dye_magenta"),
-                    new Node("dye_pink", Items.PINK_DYE, "dye_pink"),
-                    new Node("dye_brown", Items.BROWN_DYE, "dye_brown",
-                        new Node("cloud_fruit_brown", Items.BROWN_DYE, "cloud_fruit_brown")),
-                    new Node("dye_white", Items.WHITE_DYE, "dye_white",
-                        new Node("salt_white", Items.WHITE_DYE, "salt_white")),
-                    new Node("dye_light_gray", Items.LIGHT_GRAY_DYE, "dye_light_gray",
-                        new Node("smelt_dye_light_gray", Items.LIGHT_GRAY_DYE, "smelt_dye_light_gray")),
-                    new Node("dye_gray", Items.GRAY_DYE, "dye_gray",
-                        new Node("smelt_dye_gray", Items.GRAY_DYE, "smelt_dye_gray")),
-                    new Node("dye_black", Items.BLACK_DYE, "smelt_dye_black",
-                        new Node("taiji_dye", Items.BLACK_DYE, "taiji_dye"))),
-                new Node("crystal_dyeing", Wildlife.get("tianming_crystal_iris_shard"), null,
-                    new Node("crystal_dye_red", Items.RED_DYE, "crystal_dye_red"),
-                    new Node("crystal_dye_orange", Items.ORANGE_DYE, "crystal_dye_orange"),
-                    new Node("crystal_dye_yellow", Items.YELLOW_DYE, "crystal_dye_yellow"),
-                    new Node("crystal_dye_lime", Items.LIME_DYE, "crystal_dye_lime"),
-                    new Node("crystal_dye_green", Items.GREEN_DYE, "crystal_dye_green"),
-                    new Node("crystal_dye_cyan", Items.CYAN_DYE, "crystal_dye_cyan"),
-                    new Node("crystal_dye_light_blue", Items.LIGHT_BLUE_DYE, "crystal_dye_light_blue"),
-                    new Node("crystal_dye_blue", Items.BLUE_DYE, "crystal_dye_blue"),
-                    new Node("crystal_dye_purple", Items.PURPLE_DYE, "crystal_dye_purple"),
-                    new Node("crystal_dye_magenta", Items.MAGENTA_DYE, "crystal_dye_magenta"),
-                    new Node("crystal_dye_pink", Items.PINK_DYE, "crystal_dye_pink"),
-                    new Node("crystal_dye_brown", Items.BROWN_DYE, "crystal_dye_brown"),
-                    new Node("crystal_dye_white", Items.WHITE_DYE, "crystal_dye_white"),
-                    new Node("crystal_dye_light_gray", Items.LIGHT_GRAY_DYE, "crystal_dye_light_gray"),
-                    new Node("crystal_dye_gray", Items.GRAY_DYE, "crystal_dye_gray"),
-                    new Node("crystal_dye_black", Items.BLACK_DYE, "crystal_dye_black")),
+                    new Node("spinner_boomerang", Wildlife.get("spinner_boomerang"), "spinner_boomerang")))),
+        new Node("tech1_armor", Wildlife.get("flowing_crystal_chestplate"), null,
+            new Node("bio_armor", Wildlife.get("bellhart_hide_chestplate"), null,
+                new Node("vine_armor", Wildlife.get(WovenGear.VINE), null,
+                    new Node("heartbind_inner_vine_garment", Wildlife.get(WovenGear.VINE), "heartbind_inner_vine_garment"),
+                    new Node("ironbark_chestplate", Wildlife.get("ironbark_chestplate"), "ironbark_chestplate")),
+                new Node("hide_armor", Wildlife.get("bellhart_hide_chestplate"), null,
+                    new Node("snowdisc_hide_chestplate", Wildlife.get("snowdisc_hide_chestplate"), "snowdisc_hide_chestplate"),
+                    new Node("sunback_hide_chestplate", Wildlife.get("sunback_hide_chestplate"), "sunback_hide_chestplate"),
+                    new Node("leafback_hide_chestplate", Wildlife.get("leafback_hide_chestplate"), "leafback_hide_chestplate"),
+                    new Node("bellhart_hide_chestplate", Wildlife.get("bellhart_hide_chestplate"), "bellhart_hide_chestplate"),
+                    new Node("volt_runner_hide_chestplate", Wildlife.get("volt_runner_hide_chestplate"), "volt_runner_hide_chestplate"),
+                    new Node("white_ridge_hide_chestplate", Wildlife.get("white_ridge_hide_chestplate"), "white_ridge_hide_chestplate"),
+                    new Node("roost_hide_chestplate", Wildlife.get("roost_hide_chestplate"), "roost_hide_chestplate"),
+                    new Node("hong_turtle_hide_chestplate", Wildlife.get("hong_turtle_hide_chestplate"), "hong_turtle_hide_chestplate"),
+                    new Node("swellback_whale_hide_chestplate", Wildlife.get("swellback_whale_hide_chestplate"), "swellback_whale_hide_chestplate"),
+                    new Node("stonehide_hide_chestplate", Wildlife.get("stonehide_hide_chestplate"), "stonehide_hide_chestplate"),
+                    new Node("burrow_trap_hide_chestplate", Wildlife.get("burrow_trap_hide_chestplate"), "burrow_trap_hide_chestplate"),
+                    new Node("furball_hide_chestplate", Wildlife.get("furball_hide_chestplate"), "furball_hide_chestplate"),
+                    new Node("sunback_winter_cloak", Wildlife.get(CrystalGear.COAT), "sunback_winter_cloak"),
+                    new Node("shadow_fox_ceremonial_garment", Wildlife.get(WovenGear.FOX), "shadow_fox_ceremonial_garment")),
+                new Node("carapace_armor", Wildlife.get("flowing_crystal_chestplate"), null,
+                    new Node("crown_helmet", Items.TURTLE_HELMET, "crown_helmet"),
+                    new Node("flowing_crystal_chestplate", Wildlife.get("flowing_crystal_chestplate"), "flowing_crystal_chestplate"))),
+            new Node("tech_armor", Wildlife.get("siphon_algae_chestplate"), null,
+                new Node("siphon_algae_chestplate", Wildlife.get("siphon_algae_chestplate"), "siphon_algae_chestplate")),
+            new Node("flight_gear", Wildlife.get("canopy_star_wings"), null,
+                new Node("ghost_mouse_glider", Wildlife.get("ghost_mouse_glider"), "ghost_mouse_glider",
+                    new Node("thornfruit_jet_pack", Wildlife.get("thornfruit_jet_pack"), "thornfruit_jet_pack",
+                        new Node("canopy_pulse_wings", Wildlife.get("canopy_pulse_wings"), "canopy_pulse_wings",
+                            new Node("canopy_star_wings", Wildlife.get("canopy_star_wings"), "canopy_star_wings")))),
+                new Node("sew_elytra", Items.ELYTRA, "sew_elytra"))),
+        new Node("tech1_tools", Wildlife.get("ironbark_pickaxe"), null,
+            new Node("standard_tools", Wildlife.get("flowing_crystal_pickaxe"), null,
+                new Node("ironbark_pickaxe", Wildlife.get("ironbark_pickaxe"), "ironbark_pickaxe"),
+                new Node("flowing_crystal_pickaxe", Wildlife.get("flowing_crystal_pickaxe"), "flowing_crystal_pickaxe"),
+                new Node("flowing_crystal_fishing_rod", Wildlife.get("flowing_crystal_fishing_rod"), "flowing_crystal_fishing_rod")),
+            new Node("storage_tools", StasisJar.READY.get(), null,
+                new Node("stasis_jar", StasisJar.READY.get(), "stasis_jar"),
+                new Node("furball_wallet", Wildlife.get("furball_wallet"), "furball_wallet"),
+                new Node("remedy_case", Wildlife.get("remedy_case"), "remedy_case")),
+            new Node("mobility_tools", Wildlife.get("wake_fins"), null,
+                new Node("wake_fins", Wildlife.get("wake_fins"), "wake_fins"),
+                new Node("brachiation_grips", Wildlife.get("brachiation_grips"), "brachiation_grips"),
+                new Node("snow_skim", Wildlife.get("snow_skim"), "snow_skim"),
+                new Node("stone_mooring", Wildlife.get("stone_mooring"), "stone_mooring"),
+                new Node("saddle", Items.SADDLE, null)),
+            new Node("utility_tools", Wildlife.get("sky_meter"), null,
+                new Node("sky_meter", Wildlife.get("sky_meter"), "sky_meter"),
+                new Node("tail_feeler", Wildlife.get("tail_feeler"), "tail_feeler"),
+                new Node("thaw_caddy", Wildlife.get("thaw_caddy"), "thaw_caddy"),
+                new Node("bellhart_pillow", Wildlife.get("bellhart_pillow"), "bellhart_pillow"),
+                new Node("needle_lanyard", Wildlife.get("needle_lanyard"), "needle_lanyard"))),
+        new Node("tech1_aerospace", Miststar.TOWEL.get(), null,
+            new Node("lunar_voyage", Miststar.TOWEL.get(), "prismatic_towel",
+                new Node("lunar_shuanglin", null, null),
+                new Node("lunar_gangli", null, null),
+                new Node("lunar_qingshang", null, null))),
+        new Node("tech1_farming", Items.IRON_HOE, null,
+            new Node("farm_husbandry", Items.IRON_HOE, null,
+                new Node("berry_farming", Wildlife.get("irrigator_violet_berry"), null),
+                new Node("vinefruit_seeds", Wildlife.get("vinefruit_seeds"), "vinefruit_seeds"),
+                new Node("adhesive_gourd_seeds", Wildlife.get("adhesive_gourd_seeds"), "adhesive_gourd_seeds"),
+                new Node("livestock_milk", Wildlife.get(BeastMilk.SUNBACK), null)),
+            new Node("food_craft", Items.CAKE, null,
+                new Node("auk_cake", Items.CAKE, "auk_cake"),
+                new Node("honey_crisp", Wildlife.get("honey_crisp"), "honey_crisp"),
+                new Node("golden_confection", Wildlife.get("golden_confection"), "golden_confection"),
+                new Node("enchanted_confection", Wildlife.get("enchanted_confection"), "enchanted_confection"))),
+        new Node("tech1_brewing", Items.BREWING_STAND, null,
+            new Node("bottle_nectar", Items.HONEY_BOTTLE, "bottle_nectar"),
+            new Node("hold_vapor", Items.DRAGON_BREATH, "hold_vapor"),
+            new Node("gilded_light", Wildlife.get("gilded_lumen"), "gilded_light"),
+            new Node("gilded_honey", Wildlife.get("golden_nectar"), "gilded_honey")),
+        new Node("tech1_materials", Wildlife.get(Ironbark.INGOT), null,
+            new Node("ironbark_blank", Wildlife.get(Ironbark.BLANK), "ironbark_blank",
+                new Node("ironbark_ingot", Wildlife.get(Ironbark.INGOT), "ironbark_ingot")),
+            new Node("local_materials", Items.ENDER_EYE, null,
+                new Node("braided_stems", Items.STRING, "braided_stems"),
+                new Node("wash_quartz", Items.QUARTZ, "wash_quartz"),
+                new Node("fold_shell", Items.SHULKER_SHELL, "fold_shell"),
+                new Node("inland_shards", Items.PRISMARINE_SHARD, "inland_shards",
+                    new Node("tide_heart", Items.HEART_OF_THE_SEA, "tide_heart",
+                        new Node("crown_conduit", Items.CONDUIT, "crown_conduit"))),
+                new Node("crystal_star", Items.NETHER_STAR, "crystal_star"),
+                new Node("porous_sand", Items.SOUL_SAND, "porous_sand",
+                    new Node("compact_soil", Items.SOUL_SOIL, "compact_soil")),
+                new Node("deep_strata", Items.ANCIENT_DEBRIS, null,
+                    new Node("cave_drips", Items.POINTED_DRIPSTONE, null),
+                    new Node("first_upgrade", Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, "first_upgrade"))),
+            new Node("set_glue", Items.SLIME_BALL, "set_glue",
+                new Node("woven_web", Items.COBWEB, "woven_web"),
+                new Node("press_comb", Items.HONEYCOMB, "press_comb"))),
+        new Node("tech1_machines", IronbarkFurnace.ITEM.get(), null,
+            new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"),
+            new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table")),
+        new Node("tech1_building", SlidingGlass.GLASS.get(), null,
+            new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
+                new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
+                new Node("sliding_glass_trapdoor", SlidingGlass.GLASS_HATCH.get(), "sliding_glass_trapdoor"),
+                new Node("flowing_crystal_door", SlidingGlass.CRYSTAL.get(), "flowing_crystal_door"),
+                new Node("flowing_crystal_trapdoor", SlidingGlass.CRYSTAL_HATCH.get(), "flowing_crystal_trapdoor")),
+            new Node("lighting_craft", Miststar.TORCH.get(), null,
+                new Node("torch", Miststar.TORCH.get(), "powder_torch"),
+                new Node("marker", Miststar.BEACON.get(), "powder_post"),
+                new Node("post_bulb", Items.COPPER_BULB, "post_bulb"),
+                new Node("petal_torch", Miststar.PETAL_TORCH.get(), "petal_torch"),
+                new Node("petal_post", Miststar.PETAL_POST.get(), "petal_post"),
+                new Node("crystal_rod", Items.END_ROD, "crystal_rod")),
+            new Node("pale_stone", Items.END_STONE, "pale_stone",
+                new Node("violet_stone", Items.PURPUR_BLOCK, "violet_stone")),
+            new Node("press_rack", Items.NETHERRACK, "press_rack",
+                new Node("red_masonry", Items.RED_NETHER_BRICKS, "red_masonry")),
+            new Node("resin_beehive", Items.BEEHIVE, "resin_beehive"),
+            new Node("resin_honeycomb_block", Items.HONEYCOMB_BLOCK, "resin_honeycomb_block"),
+            new Node("resin_waxed_copper_block", Items.WAXED_COPPER_BLOCK, "resin_waxed_copper_block")),
+        new Node("tech1_decor", Miststar.STRIPE_LAMP.get(), null,
+            new Node("sea_carved_lamp", Miststar.SEA_LAMP.get(), "sea_carved_lamp"),
+            new Node("stripe_carved_lamp", Miststar.STRIPE_LAMP.get(), "stripe_carved_lamp"),
+            new Node("petal_frame", Items.GLOW_ITEM_FRAME, "petal_frame"),
+            new Node("resin_candle", Items.CANDLE, "resin_candle"),
+            new Node("banner_art", Items.LOOM, "draw_flower"),
+            new Node("armor_trims", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_bolt"),
+            new Node("dye_craft", Items.RED_DYE, null,
+                new Node("dye_atlas", Items.RED_DYE, "dye_red"),
+                new Node("crystal_dyeing", Wildlife.get("tianming_crystal_iris_shard"), "crystal_dye_red"),
                 new Node("bloom_dyeing", Wildlife.get("cloud_bloom_flower"), null),
                 new Node("dye_blending", Items.CAULDRON, null,
                     new Node("blend_green", Items.GREEN_DYE, "blend_green"),
@@ -891,35 +868,12 @@ final class AtlasTree {
                     new Node("disc_ink", Items.GLOW_INK_SAC, "disc_ink"),
                     new Node("beaded_ink", Items.GLOW_INK_SAC, "beaded_ink"),
                     new Node("eyespots_ink", Items.GLOW_INK_SAC, "eyespots_ink"),
-                    new Node("field_journal", Items.WRITABLE_BOOK, "field_journal")),
-                new Node("banner_art", Items.LOOM, null,
-                    new Node("draw_flower", Items.FLOWER_BANNER_PATTERN, "draw_flower"),
-                    new Node("draw_creeper", Items.CREEPER_BANNER_PATTERN, "draw_creeper"),
-                    new Node("draw_skull", Items.SKULL_BANNER_PATTERN, "draw_skull"),
-                    new Node("draw_mojang", Items.MOJANG_BANNER_PATTERN, "draw_mojang"),
-                    new Node("draw_globe", Items.GLOBE_BANNER_PATTERN, "draw_globe"),
-                    new Node("draw_piglin", Items.PIGLIN_BANNER_PATTERN, "draw_piglin"),
-                    new Node("draw_guster", Items.GUSTER_BANNER_PATTERN, "draw_guster"),
-                    new Node("draw_flow", Items.FLOW_BANNER_PATTERN, "draw_flow")),
-                new Node("armor_trims", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, null,
-                    new Node("etch_bolt", Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_bolt"),
-                    new Node("etch_coast", Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_coast"),
-                    new Node("etch_dune", Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_dune"),
-                    new Node("etch_eye", Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_eye"),
-                    new Node("etch_flow", Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_flow"),
-                    new Node("etch_host", Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_host"),
-                    new Node("etch_raiser", Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_raiser"),
-                    new Node("etch_rib", Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_rib"),
-                    new Node("etch_sentry", Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_sentry"),
-                    new Node("etch_shaper", Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_shaper"),
-                    new Node("etch_silence", Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_silence"),
-                    new Node("etch_snout", Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_snout"),
-                    new Node("etch_spire", Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_spire"),
-                    new Node("etch_tide", Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_tide"),
-                    new Node("etch_vex", Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_vex"),
-                    new Node("etch_ward", Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_ward"),
-                    new Node("etch_wayfinder", Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_wayfinder"),
-                    new Node("etch_wild", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_wild")))),
+                    new Node("field_journal", Items.WRITABLE_BOOK, "field_journal")))),
+        new Node("tech1_special", Wildlife.get("life_embryo"), null,
+            new Node("life_embryo", Wildlife.get("life_embryo"), "life_embryo"),
+            new Node("figurine_guide", Figurines.item(Figurines.KEYS.indexOf("furball")), null),
+            new Node("record", Miststar.DISC.get(), null),
+            new Node("remote_market", Miststar.WHITE_COIN.get(), null)),
         new Node("tech_tier2", null, null,
             new Node("hyperkineton", null, null),
             new Node("negaton", null, null),
@@ -952,7 +906,7 @@ final class AtlasTree {
         link("life_embryo",OriginSpore.ID,"figurine_guide","flowing_crystal_fishing_rod");
         link("remote_market","furball_wallet","coins","terminal");
         link("furball_wallet","coins","furball");
-        link("dye_black","carbon_ink");
+        link("dye_atlas","carbon_ink");
         for (String id:StarEnchantments.IDS) link("star_enchanting_table","enchantment_"+id);
         link("enchantment_land_bane","stonehide","steppe_carapace_runner");
         link("enchantment_sea_bane","bipolar_eel","ancient_drill_crab");
@@ -977,15 +931,22 @@ final class AtlasTree {
         link("crown_helmet","gilded_crown_turtle");
         link("saddle","volt_runner");
         link(PinnacleBird.DROP,"pinnacle_bird");
-        link("ironbark_sword",Ironbark.ID);
+        link("ironbark_sword",Ironbark.ID,"ironbark_pickaxe","ironbark_chestplate","ironbark_ingot");
+        link("ironbark_pickaxe",Ironbark.ID,"ironbark_chestplate","ironbark_ingot");
         link("ironbark_chestplate",Ironbark.ID);
         link("ironbark_blank",Ironbark.ID);
-        link("ironbark_ingot","ironbark_sword");
-        link("ironbark_ingot","ironbark_chestplate");
-        link("ironbark_furnace",Ironbark.ID);
-        link(SiphonAlgae.LAMINATE,SiphonAlgae.ID,"siphon_algae_chestplate");
+        link("ironbark_ingot","ironbark_sword","ironbark_pickaxe","ironbark_chestplate","ironbark_furnace");
+        link("ironbark_furnace",Ironbark.ID,"ironbark_ingot");
+        link("hengguang_split_bodies","race_hengguang","changming","xiaoji");
+        link("tech_tier1","tech_tier2","terminal");
         link("siphon_algae_chestplate",SiphonAlgae.ID);
-        link(FlowingCrystal.ID,"flowing_crystal_sword","flowing_crystal_chestplate","flowing_crystal_fishing_rod");
+        link(FlowingCrystal.ID,"flowing_crystal_sword","flowing_crystal_pickaxe","flowing_crystal_chestplate","flowing_crystal_fishing_rod");
+        link("flowing_crystal_sword","flowing_crystal_pickaxe","flowing_crystal_chestplate");
+        link("flowing_crystal_pickaxe","flowing_crystal_chestplate");
+        link("lunar_voyage","lunar_shuanglin","lunar_gangli","lunar_qingshang","rare_furball","terminal");
+        link("lunar_shuanglin","shuanglin","glacier_shadow_beast","weather_meteor");
+        link("lunar_gangli","gangli","geothermal_drake","weather_fire_rain");
+        link("lunar_qingshang","qingshang","thunder_shock","weather_moon_storm");
         link("ghost_mouse_glider","glide_ghost_mouse","thornfruit_jet_pack");
         link("thornfruit_jet_pack",Thornfruit.ID,"canopy_pulse_wings");
         link("canopy_pulse_wings","canopy_star_wings");
@@ -1023,14 +984,32 @@ final class PdaScreen extends Screen {
     private final Node[] maps=AtlasTree.MAPS;
     private static final int WHITE = 0xFFEAF2F1;
     private static final int DIM = 0xFFAAC2C9;
+    private record TechTier(String key,int firstPage,int pageCount,int color) {}
+    private static final int TERMINAL_PAGE = 9;
+    private static final TechTier[] TECH_TIERS = {
+        new TechTier("terminal", 9, 1, 0xFF7BE8D0),
+        new TechTier("tech_tier1", 10, 11, 0xFFFFBC71),
+        new TechTier("tech_tier2", 21, 1, 0xFF6EE7FF),
+        new TechTier("tech_tier3", 22, 1, 0xFFFFD86B),
+        new TechTier("tech_tier4", 23, 1, 0xFF9ED4FF)
+    };
     private static final int[] COLORS = {
         0xFFB9E578, 0xFF64D9DD, 0xFFADC7FF, 0xFFE6AEFF, 0xFFFFD994,
-        0xFFFF8897, 0xFF91CFFF, 0xFF7BE8D0, 0xFFD5B3FF,
-        0xFFFFBC71, 0xFF6EE7FF, 0xFFFFD86B, 0xFF9ED4FF
+        0xFFFF8897, 0xFF91CFFF, 0xFF7BE8D0, 0xFFD5B3FF
     };
+    private static TechTier techTierOf(int p) {
+        for (var tier:TECH_TIERS) if (p>=tier.firstPage && p<tier.firstPage+tier.pageCount) return tier;
+        return TECH_TIERS[0];
+    }
+    private static int techTierIndex(int p) {
+        for (int i=0;i<TECH_TIERS.length;i++)
+            if (p>=TECH_TIERS[i].firstPage && p<TECH_TIERS[i].firstPage+TECH_TIERS[i].pageCount) return i;
+        return 0;
+    }
+    private static int pageColor(int p) { return p<COLORS.length ? COLORS[p] : techTierOf(p).color; }
     private static final int[] TOP_COLORS = {0xFFB9E578, 0xFFFF8897, 0xFF7BE8D0, 0xFFD5B3FF, 0xFFFFBC71};
     private static final java.util.Set<String> TECH_GUI_ICONS = java.util.Set.of(
-        "tech_tier2", "hyperkineton", "negaton", "cohesionon", "baseffecton", "polaron",
+        "tech_tier1", "tech_tier2", "hyperkineton", "negaton", "cohesionon", "baseffecton", "polaron",
         "tech_tier3", "tech_tier4"
     );
     private record Point(Node node,Point parent,int x,int y,int depth,String group) {}
@@ -1048,6 +1027,22 @@ final class PdaScreen extends Screen {
         private record Fan(Node branch,java.util.List<LocalNode> nodes,int minX,int maxX,int minY,int maxY) {}
 
         Chart(Node root) {
+            if (root.key.equals("terminal")) {
+                // 岚星调查终端与第一类科技互为独立节点，不拉连线，左右居中排布
+                int n=1+root.children.length;
+                int gap=110;
+                int startX=-(n-1)*gap/2;
+                addPoint(new Point(root,null,startX,0,0,root.key));
+                for (int i=0;i<root.children.length;i++) {
+                    var ch=root.children[i];
+                    int cx=startX+(i+1)*gap;
+                    addPoint(new Point(ch,null,cx,0,0,ch.key));
+                    var cl=new Cluster(ch,cx-36,cx+36,-30,30);
+                    clusters.add(cl);
+                    byGroup.put(ch.key,cl);
+                }
+                return;
+            }
             var origin=new Point(root,null,0,0,0,root.key);
             addPoint(origin);
             if (root.key.equals("planet")) {
@@ -1058,28 +1053,51 @@ final class PdaScreen extends Screen {
                 layoutCivilization(root,origin);
                 return;
             }
-            if (root.key.equals("terminal")) {
-                layoutTier1(root,origin);
-                return;
+            // 按宽度降序均衡分配上下半区（保持原序展示），避免单页出现极宽单侧或超长拉线
+            int n=root.children.length;
+            var order=new Integer[n];
+            var widths0=new int[n];
+            for (int i=0;i<n;i++) {
+                order[i]=i;
+                widths0[i]=fanWidth(buildFan(root.children[i],-1));
             }
-            // 每个群系/分类按「交错同心弧扇形」排布：每个子项独占独立夹角，外弧射线从内弧空隙穿过，二级子树独占扇区外延，纯斜线零交叉
+            java.util.Arrays.sort(order,(a,b)->{
+                int cmp=Integer.compare(widths0[b],widths0[a]);
+                return cmp!=0 ? cmp : Integer.compare(a,b);
+            });
+            int[] sideOf=new int[n];
+            int[] sideW=new int[2];
+            for (int idx:order) {
+                int s=sideW[0]<=sideW[1] ? 0 : 1;
+                sideOf[idx]=s;
+                sideW[s]+=(sideW[s]==0 ? 0 : 34)+widths0[idx];
+            }
             var upper=new java.util.ArrayList<Fan>();
             var lower=new java.util.ArrayList<Fan>();
-            int[] widths=new int[2];
-            for (var child:root.children) {
-                int s=widths[0]<=widths[1] ? 0 : 1;
-                int sign=s==0 ? -1 : 1;
-                var fan=buildFan(child,sign);
-                int w=Math.max(76,fan.maxX-fan.minX+56);
-                (s==0 ? upper : lower).add(fan);
-                widths[s]+=(widths[s]==0 ? 0 : 34)+w;
+            for (int i=0;i<n;i++) {
+                int s=sideOf[i];
+                (s==0 ? upper : lower).add(buildFan(root.children[i],s==0 ? -1 : 1));
             }
-            placeSide(upper,origin,-1,widths[0]);
-            placeSide(lower,origin,1,widths[1]);
+            placeSide(upper,origin,-1);
+            placeSide(lower,origin,1);
+        }
+
+        private static int fanWidth(Fan fan) {
+            return fan.nodes.size()==1 ? 66 : Math.max(76,fan.maxX-fan.minX+56);
+        }
+
+        private static int fanGap(Fan a,Fan b) {
+            return a.nodes.size()==1 && b.nodes.size()==1 ? 14 : 34;
         }
 
         private Fan buildFan(Node branch,int sign) {
             return buildFan(branch,sign,1);
+        }
+
+        private static boolean isLocalFan(Node n) {
+            if (n.children.length<7) return false;
+            for (var c:n.children) if (c.children.length>0) return false;
+            return true;
         }
 
         private Fan buildFan(Node branch,int sign,int startDepth) {
@@ -1088,21 +1106,41 @@ final class PdaScreen extends Screen {
             int[] box={0,0,0,0};
             int count=branch.children.length;
             if (count>0) {
+                double baseAngle=sign*Math.PI/2.;
+                boolean hasDirectLeaf=false, hasLocalFan=false;
+                for (var ch:branch.children) {
+                    if (ch.children.length==0) hasDirectLeaf=true;
+                    if (isLocalFan(ch)) hasLocalFan=true;
+                }
+                if (!hasDirectLeaf && count>=2 && hasLocalFan && !branch.key.equals(NpcDirectory.RACES)) {
+                    // 纯二级子分支且包含大型自展开扇区（如生物甲、远程武器）：按实际子分支数均匀布弧，避免主干拉得过长
+                    double arcSpan=count==2 ? 1.65 : 2.45;
+                    double step=arcSpan/(count-1);
+                    for (int i=0;i<count;i++) {
+                        var ch=branch.children[i];
+                        double theta=baseAngle-arcSpan/2.+i*step;
+                        double r=count==2 ? (isLocalFan(ch)?160.:128.) : (isLocalFan(ch)?155.:132.);
+                        double tHalf=step*0.42;
+                        addFanSubtree(list,ch,0,theta,r,theta-tHalf,theta+tHalf,startDepth+1,box);
+                    }
+                    return new Fan(branch,list,box[0],box[1],box[2],box[3]);
+                }
                 int totalSlots=0;
                 for (var ch:branch.children) totalSlots+=leafSpan(ch);
                 int layers=totalSlots<=6 ? 1 : totalSlots<=15 ? 2 : 3;
+                // 扇角严格小于 π（≤2.82 rad），避免外缘节点下垂挡住中心到群系的主连线
                 double span=totalSlots<=1 ? 0 : totalSlots<=6 ? Math.min(2.15,(totalSlots-1)*.48)
-                        : totalSlots<=15 ? Math.min(3.05,(totalSlots-1)*.24) : 3.22;
+                        : totalSlots<=15 ? Math.min(2.76,(totalSlots-1)*.24) : 2.82;
                 double dTheta=totalSlots<=1 ? 0 : span/(totalSlots-1);
-                double rChord=layers*dTheta>.01 ? 33./Math.sin(Math.min(1.4,layers*dTheta/2.)) : 66.;
-                double rRay=layers>1 && dTheta>.01 ? 26./Math.sin(Math.min(1.4,dTheta)) : 64.;
+                double directDTheta=count>1 ? span/(count-1) : 1.;
+                double rChord=layers*dTheta>.01 ? 37./Math.sin(Math.min(1.4,layers*dTheta/2.)) : 66.;
+                double rRay=layers>1 && directDTheta>.01 ? 26./Math.sin(Math.min(1.4,directDTheta)) : 64.;
                 double r0=Math.max(66.,Math.max(rChord,rRay));
                 // 显字临界缩放下给较长的装备名称保留两侧边距
                 boolean gear=branch.key.equals("hide_armor") || branch.key.equals("field_archery")
                         || branch.key.equals("sliding_doors") || branch.key.equals("artisan_gear");
                 if (gear) r0=Math.max(r0,205.);
                 if (branch.key.equals(NpcDirectory.RACES)) r0=Math.max(r0,294.);
-                double baseAngle=sign*Math.PI/2.;
                 int slot=0;
                 int leafIdx=0;
                 for (var ch:branch.children) {
@@ -1110,9 +1148,9 @@ final class PdaScreen extends Screen {
                     double midSlot=slot+(w-1)/2.;
                     double theta=baseAngle+(midSlot-(totalSlots-1)/2.)*dTheta;
                     int layer=ch.children.length>0 ? layers-1 : (leafIdx++%layers);
-                    double r=r0+layer*(gear?78.:56.);
-                    double tStart=baseAngle+(slot-(totalSlots-1)/2.)*dTheta;
-                    double tEnd=baseAngle+(slot+w-1-(totalSlots-1)/2.)*dTheta;
+                    double r=r0+layer*(gear?78.:56.)+(ch.children.length>=7?64.:0.);
+                    double tStart=w==1 ? theta : baseAngle+(slot-0.25-(totalSlots-1)/2.)*dTheta;
+                    double tEnd=w==1 ? theta : baseAngle+(slot+w-0.75-(totalSlots-1)/2.)*dTheta;
                     addFanSubtree(list,ch,0,theta,r,tStart,tEnd,startDepth+1,box);
                     slot+=w;
                 }
@@ -1128,13 +1166,63 @@ final class PdaScreen extends Screen {
             list.add(new LocalNode(n,parentIdx,x,y,depth));
             expand(box,x,y);
             if (n.children.length==0) return;
-            int total=leafSpan(n);
-            double nextR=r+(Survey.previousFlight(n.children[0].key).isEmpty()?58.:80.);
-            if (n.children.length==1) {
-                addFanSubtree(list,n.children[0],idx,theta,nextR,tStart,tEnd,depth+1,box);
+            int cnt=n.children.length;
+            double stepR=Survey.previousFlight(n.children[0].key).isEmpty() ? (cnt>1?66.:58.) : 80.;
+            if (cnt==1) {
+                addFanSubtree(list,n.children[0],idx,theta,r+stepR,tStart,tEnd,depth+1,box);
                 return;
             }
-            double span=Math.max(tEnd-tStart,(total-1)*(62./nextR));
+            boolean allLeaves=true;
+            for (var ch:n.children) if (ch.children.length>0) { allLeaves=false; break; }
+            if (allLeaves && cnt>=7) {
+                // 以当前父节点 (x, y) 自身为圆心做双弧交错扇形展开，外弧连线均从内弧正中空隙穿过、绝不穿心
+                double localSpan=Math.min(2.70,Math.max(1.65,(cnt-1)*0.21));
+                double step=localSpan/(cnt-1);
+                double rInner=Math.max(96.,34./Math.sin(Math.min(1.2,step)));
+                double rOuter=rInner+64.;
+                double start=theta-localSpan/2.;
+                for (int i=0;i<cnt;i++) {
+                    double ang=start+i*step;
+                    double rr=i%2==0 ? rInner : rOuter;
+                    int cx=x+(int)Math.round(Math.cos(ang)*rr);
+                    int cy=y+(int)Math.round(Math.sin(ang)*rr);
+                    list.add(new LocalNode(n.children[i],idx,cx,cy,depth+1));
+                    expand(box,cx,cy);
+                }
+                return;
+            }
+            int total=leafSpan(n);
+            double nextR=r+stepR;
+            double wedge=Math.max(0.,tEnd-tStart);
+            double needed=total>1 ? (total-1)*(58./nextR) : 0.;
+            if (allLeaves && wedge>0.02 && needed>wedge*1.02) {
+                // 生态高密扇区里子叶较多时，在专属夹角内以父节点为圆心径向分层展开，绝不横溢撞击邻近物种
+                int subLayers=cnt<=5 ? 2 : 3;
+                double rIn=66., rStep=62.;
+                double halfChord=(r+rIn)*Math.sin(Math.min(1.2,wedge/2.));
+                double maxHalf=halfChord>12. ? Math.asin(Math.min(0.92,halfChord/rIn)) : 0.35;
+                double localSpan=Math.min(2.*maxHalf,Math.max(0.38*(cnt-1)/subLayers,Math.min(2.*maxHalf,(cnt-1)*0.42)));
+                double step=localSpan/Math.max(1,cnt-1);
+                double start=theta-localSpan/2.;
+                for (int i=0;i<cnt;i++) {
+                    double ang=start+i*step;
+                    double rr=rIn+(i%subLayers)*rStep;
+                    int cx=x+(int)Math.round(Math.cos(ang)*rr);
+                    int cy=y+(int)Math.round(Math.sin(ang)*rr);
+                    list.add(new LocalNode(n.children[i],idx,cx,cy,depth+1));
+                    expand(box,cx,cy);
+                }
+                return;
+            }
+            double span;
+            if (!allLeaves && wedge>0.02 && needed>wedge) {
+                nextR=Math.max(nextR,(total-1)*58./wedge);
+                span=wedge;
+            } else if (wedge>0.02 && needed<=wedge*1.08) {
+                span=wedge;
+            } else {
+                span=Math.max(wedge,total*(64./nextR));
+            }
             double cur=theta-span/2.;
             for (var ch:n.children) {
                 int w=leafSpan(ch);
@@ -1145,13 +1233,25 @@ final class PdaScreen extends Screen {
             }
         }
 
-        private void placeSide(java.util.List<Fan> fans,Point origin,int sign,int totalW) {
+        private void placeSide(java.util.List<Fan> fans,Point origin,int sign) {
+            int totalW=0;
+            for (int i=0;i<fans.size();i++) {
+                if (i>0) totalW+=fanGap(fans.get(i-1),fans.get(i));
+                totalW+=fanWidth(fans.get(i));
+            }
             int cursor=-totalW/2;
-            for (var fan:fans) {
-                int w=Math.max(76,fan.maxX-fan.minX+56);
-                int hubX=cursor+28-fan.minX;
+            double halfW=Math.max(1.,totalW/2.);
+            // 多分支宽幅星图采用微凸穹顶排布：中心略高、外缘略低，确保中心至外缘的长连线永远从内侧分支下方掠过不穿心
+            int domeMax=fans.size()>=3 ? (int)Math.min(220.,Math.max(0.,(totalW-600)*0.08)) : 0;
+            for (int f=0;f<fans.size();f++) {
+                var fan=fans.get(f);
+                if (f>0) cursor+=fanGap(fans.get(f-1),fan);
+                int w=fanWidth(fan);
+                int hubX=fan.nodes.size()==1 ? cursor+w/2 : cursor+28-fan.minX;
                 int dip=sign<0 ? Math.max(0,fan.maxY) : Math.max(0,-fan.minY);
-                int hubY=sign*(72+dip);
+                double u=Math.min(1.,Math.abs(hubX)/halfW);
+                int dome=(int)(domeMax*(1.-u*u));
+                int hubY=sign*(72+dip+dome);
                 var placed=new Point[fan.nodes.size()];
                 for (int i=0;i<fan.nodes.size();i++) {
                     var ln=fan.nodes.get(i);
@@ -1165,7 +1265,7 @@ final class PdaScreen extends Screen {
                 var cl=new Cluster(fan.branch,hubX+fan.minX-30,hubX+fan.maxX+30,hubY+fan.minY-26,hubY+fan.maxY+28);
                 clusters.add(cl);
                 byGroup.put(fan.branch.key,cl);
-                cursor+=w+34;
+                cursor+=w;
             }
         }
 
@@ -1176,82 +1276,18 @@ final class PdaScreen extends Screen {
             return Math.max(1,total);
         }
 
-        // 第一类科技四大中枢分上下两排排布，中枢向外放射二级子扇避免连线交叉
-        private void layoutTier1(Node root,Point origin) {
-            placeTier1Row(java.util.List.of(root.children[0],root.children[1]),origin,-1);
-            placeTier1Row(java.util.List.of(root.children[2],root.children[3]),origin,1);
-        }
-
-        private void placeTier1Row(java.util.List<Node> hubs,Point origin,int sign) {
-            var groups=new java.util.ArrayList<java.util.List<Fan>>();
-            int[] hubWidths=new int[hubs.size()];
-            int totalW=0;
-            for (int h=0;h<hubs.size();h++) {
-                var fans=new java.util.ArrayList<Fan>();
-                int wSum=0;
-                for (var sub:hubs.get(h).children) {
-                    var fan=buildFan(sub,sign,2);
-                    int w=fan.nodes.size()==1 ? 68 : Math.max(76,fan.maxX-fan.minX+52);
-                    wSum+=(fans.isEmpty()?0:28)+w;
-                    fans.add(fan);
-                }
-                groups.add(fans);
-                hubWidths[h]=wSum;
-                totalW+=(h==0?0:116)+wSum;
-            }
-            int rowCursor=-totalW/2;
-            int hubY=sign*96;
-            for (int h=0;h<hubs.size();h++) {
-                var hubNode=hubs.get(h);
-                var fans=groups.get(h);
-                int hubX=rowCursor+hubWidths[h]/2;
-                var hubPt=new Point(hubNode,origin,hubX,hubY,1,hubNode.key);
-                addPoint(hubPt);
-                int[] hubBox={hubX,hubX,hubY,hubY};
-                int cursor=rowCursor;
-                for (var fan:fans) {
-                    int w=fan.nodes.size()==1 ? 68 : Math.max(76,fan.maxX-fan.minX+52);
-                    int fx=fan.nodes.size()==1 ? cursor+w/2 : cursor+26-fan.minX;
-                    int dip=sign<0 ? Math.max(0,fan.maxY) : Math.max(0,-fan.minY);
-                    int fy=hubY+sign*(76+dip);
-                    var placed=new Point[fan.nodes.size()];
-                    for (int i=0;i<fan.nodes.size();i++) {
-                        var ln=fan.nodes.get(i);
-                        var parent=ln.parentIdx<0 ? hubPt : placed[ln.parentIdx];
-                        placed[i]=new Point(ln.node,parent,fx+ln.x,fy+ln.y,ln.depth,fan.branch.key);
-                        addPoint(placed[i]);
-                        expand(hubBox,placed[i].x,placed[i].y);
-                    }
-                    var cl=new Cluster(fan.branch,fx+fan.minX-30,fx+fan.maxX+30,fy+fan.minY-26,fy+fan.maxY+28);
-                    clusters.add(cl);
-                    byGroup.put(fan.branch.key,cl);
-                    cursor+=w+28;
-                }
-                var hubCl=new Cluster(hubNode,hubBox[0]-36,hubBox[1]+36,hubBox[2]-30,hubBox[3]+32);
-                clusters.add(hubCl);
-                byGroup.put(hubNode.key,hubCl);
-                rowCursor+=hubWidths[h]+116;
-            }
-        }
-
         private void layoutCivilization(Node root,Point origin) {
             var people=new java.util.ArrayList<Fan>();
-            int width=0;
             for (var child:root.children) {
                 if (child.key.equals(CityAtlas.ROOT)) continue;
-                var fan=buildFan(child,-1);
-                width+=(people.isEmpty()?0:34)+Math.max(76,fan.maxX-fan.minX+56);
-                people.add(fan);
+                people.add(buildFan(child,-1));
             }
-            placeSide(people,origin,-1,width);
+            placeSide(people,origin,-1);
             // 侧栏仍可聚焦单族。职业的书签和搜索结果沿用各自种族的分组键。
             for (var race:byKey.get(NpcDirectory.RACES).node.children) {
                 Point anchor=byKey.get(race.key);
                 int[] bounds={anchor.x,anchor.x,anchor.y,anchor.y};
-                for (var child:race.children) {
-                    Point p=byKey.get(child.key);
-                    expand(bounds,p.x,p.y);
-                }
+                expandSubtree(bounds,race);
                 var cluster=new Cluster(race,bounds[0]-33,bounds[1]+33,bounds[2]-26,bounds[3]+28);
                 clusters.add(cluster);
                 byGroup.put(race.key,cluster);
@@ -1282,6 +1318,14 @@ final class PdaScreen extends Screen {
             var cl=new Cluster(branch,x-radius,x+radius,y-radius,y+radius);
             clusters.add(cl);
             byGroup.put(branch.key,cl);
+        }
+
+        private void expandSubtree(int[] bounds,Node node) {
+            for (var child:node.children) {
+                Point p=byKey.get(child.key);
+                if (p!=null) expand(bounds,p.x,p.y);
+                expandSubtree(bounds,child);
+            }
         }
 
         private static void expand(int[] box,int x,int y) {
@@ -1334,21 +1378,20 @@ final class PdaScreen extends Screen {
             branch.key.equals(CityAtlas.PEOPLE) ? java.util.stream.Stream.of(branch)
                     : java.util.stream.Stream.concat(java.util.stream.Stream.of(branch),java.util.Arrays.stream(branch.children)))
             .toArray(Node[]::new);
-    private final Node[] tier1Menu=java.util.Arrays.stream(maps[9].children)
-            .flatMap(hub -> java.util.stream.Stream.concat(java.util.stream.Stream.of(hub),java.util.Arrays.stream(hub.children)))
-            .toArray(Node[]::new);
-    private Node[] sideGroups() { return page==4?civilizationMenu:page==9?tier1Menu:maps[page].children; }
+    private Node[] sideGroups() { return page==4?civilizationMenu:maps[page].children; }
     private Chart chart() { return charts[page]; }
     private int edge,extra;
+    private int thirdTabScroll;
     private boolean isEco() { return page < 5; }
     private boolean isCondition() { return page==5 || page==6; }
-    private boolean isCraft() { return page >= 9; }
+    private boolean isCraft() { return page >= TERMINAL_PAGE; }
     private boolean hasSubTabs() { return isEco() || isCondition() || isCraft(); }
-    private int subBase() { return isEco()?0:isCondition()?5:9; }
-    private int subCount() { return isEco()?5:isCondition()?2:4; }
+    private boolean hasThirdTabs() { return selected==null && !mailOpen && isCraft() && techTierOf(page).pageCount>1; }
+    private int subBase() { return isEco()?0:isCondition()?5:TERMINAL_PAGE; }
+    private int subCount() { return isEco()?5:isCondition()?2:TECH_TIERS.length; }
     private int topTab() { return isEco() ? 0 : isCondition() ? 1 : isCraft() ? 4 : page-5; }
-    private int viewTop() { return hasSubTabs() ? 55 : 42; }
-    private int panelTop() { return selected==null ? top-extra/2 : top; }
+    private int viewTop() { return hasThirdTabs() ? 69 : hasSubTabs() ? 55 : 42; }
+    private int panelTop() { return top-extra/2; }
     private int sideLeft() { return 8-edge; }
     private int sideW() { return Math.clamp((292+2*edge)/4,104,136); }
     private int sideRight() { return sideLeft()+sideW(); }
@@ -1396,10 +1439,17 @@ final class PdaScreen extends Screen {
     private String indexedLang="";
     private final java.util.List<SearchHit> searchHits=new java.util.ArrayList<>();
 
+    private double fitZoom(Chart c) {
+        return Math.min(1.,Math.min((graphW()-24.)/(c.high-c.low+84),(185.+extra-viewTop()-24.)/(c.maxY-c.minY+76)));
+    }
+
+    private double minZoom(Chart c) {
+        return Math.clamp(Math.min(.16,fitZoom(c)*.75),.05,.16);
+    }
+
     private void fit() {
         var c=chart();
-        double z=Math.min(1,Math.min((graphW()-24.)/(c.high-c.low+84),(185.+extra-viewTop()-24.)/(c.maxY-c.minY+76)));
-        c.zoom=c.tzoom=Math.clamp(z,.18,1.2);
+        c.zoom=c.tzoom=Math.clamp(fitZoom(c),.06,1.2);
         c.x=c.tx=-(c.high+c.low)*c.zoom/2;
         c.y=c.ty=-(c.maxY+c.minY)*c.zoom/2-4*c.zoom;
         c.anim=false;
@@ -1407,8 +1457,7 @@ final class PdaScreen extends Screen {
 
     private void fitSmooth() {
         var c=chart();
-        double z=Math.min(1,Math.min((graphW()-24.)/(c.high-c.low+84),(185.+extra-viewTop()-24.)/(c.maxY-c.minY+76)));
-        c.tzoom=Math.clamp(z,.18,1.2);
+        c.tzoom=Math.clamp(fitZoom(c),.06,1.2);
         c.tx=-(c.high+c.low)*c.tzoom/2;
         c.ty=-(c.maxY+c.minY)*c.tzoom/2-4*c.tzoom;
         c.anim=true;
@@ -1421,9 +1470,8 @@ final class PdaScreen extends Screen {
         double cw=Math.max(96,cl.maxX-cl.minX+24);
         double ch=Math.max(80,cl.maxY-cl.minY+24);
         var pt=c.byKey.get(cl.branch.key);
-        boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
-                || (page==9 && pt!=null && pt.depth==1);
-        double min=wideHub ? .18 : (page==9 && pt!=null && pt.depth==2 ? .52 : .78);
+        boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key);
+        double min=wideHub ? .18 : .78;
         c.tzoom=Math.clamp(Math.min((graphW()-18.)/cw,(185.+extra-viewTop()-18.)/ch),min,1.15);
         c.tx=-(cl.minX+cl.maxX)*c.tzoom/2;
         c.ty=-(cl.minY+cl.maxY)*c.tzoom/2;
@@ -1463,16 +1511,21 @@ final class PdaScreen extends Screen {
         c.y=Math.clamp(c.y,-c.maxY*c.zoom-50,-c.minY*c.zoom+50);
     }
 
-    private int page,ecoPage,conditionPage=5,craftPage=9;
+    private int page=TERMINAL_PAGE,ecoPage,conditionPage=5,craftPage=TERMINAL_PAGE;
+    private final int[] tierPages={9,10,21,22,23};
     private void setPage(int p) {
         if (p<5) ecoPage=p;
         else if (p<7) conditionPage=p;
-        else if (p>=9) craftPage=p;
+        else if (p>=TERMINAL_PAGE) {
+            craftPage=p;
+            tierPages[techTierIndex(p)]=p;
+        }
         if (page!=p) {
             page=p;
             if (!recentOpen && query.isEmpty()) sideScroll=0;
             activeGroup="";
             highlightKey="";
+            ensureThirdTabVisible();
             syncSearchBox();
         }
     }
@@ -1558,8 +1611,13 @@ final class PdaScreen extends Screen {
     // 单件名称仍可检索，但同一套装备只返回一条记录
     private String searchTitle(Node node) {
         var title=new StringBuilder(text(node.key).getString());
-        for (String id:java.util.Objects.requireNonNullElse(Survey.recipePages(node.key),java.util.List.<String>of()))
-            title.append(' ').append(Wildlife.get(id).getDescription().getString()).append(' ').append(id.replace('_',' '));
+        for (String id:java.util.Objects.requireNonNullElse(Survey.recipePages(node.key),java.util.List.<String>of())) {
+            var item=Wildlife.get(id);
+            if (item!=Items.AIR) title.append(' ').append(item.getDescription().getString());
+            if (net.minecraft.client.resources.language.I18n.exists("atlas.miststar."+id))
+                title.append(' ').append(text(id).getString());
+            title.append(' ').append(id.replace('_',' '));
+        }
         return title.toString();
     }
 
@@ -1633,12 +1691,12 @@ final class PdaScreen extends Screen {
     private final Specimen preview=new Specimen();
     private int scroll;
     private int sheet;
-    private int recipePart,recipeTicks,jarFinish;
+    private int recipePart,recipeTicks,jarFinish,partOffset;
     private boolean pinned,readingRecipe;
     private record Visit(int page,Node entry,int sheet,int scroll,int linkIndex,int recipePart,boolean pinned) {}
 
     private void resetRecipe() {
-        recipePart=recipeTicks=jarFinish=0;
+        recipePart=recipeTicks=jarFinish=partOffset=0;
         pinned=readingRecipe=false;
     }
 
@@ -1659,7 +1717,10 @@ final class PdaScreen extends Screen {
             if (key.equals(StasisJar.ID)) {
                 jarFinish=(jarFinish+1)%StasisJar.Metal.values().length;
                 recipePart=0;
-            } else recipePart=(recipePart+1)%parts.size();
+            } else {
+                recipePart=(recipePart+1)%parts.size();
+                ensurePartVisible(recipePart,parts.size());
+            }
             recipeTicks=0;
         }
     }
@@ -1859,6 +1920,7 @@ final class PdaScreen extends Screen {
         if (node.key.startsWith("status_")) return text("experience_status");
         if (node.key.startsWith("enchantment_")) return text("obtain_enchantment");
         if (node.key.equals("star_enchanting_table")) return text("obtain_table");
+        if (Survey.AEROSPACE.contains(node.key)) return text("obtain_prismatic_fur");
         var previous=Survey.previousFlight(node.key);
         if (!previous.isEmpty()) return Component.translatable("atlas.miststar.craft_previous_wings",text(previous));
         if (CityAtlas.PLACES.contains(node.key)) return Component.translatable(
@@ -1912,7 +1974,11 @@ final class PdaScreen extends Screen {
         if (Minecraft.getInstance().screen!=screen) return;
         screen.session=connection();
         var bookmark=bookmarks.get(screen.session);
-        if (bookmark!=null) screen.restore(bookmark.data());
+        if (bookmark!=null && !bookmark.data().getString("page").isEmpty()) screen.restore(bookmark.data());
+        else {
+            screen.setPage(TERMINAL_PAGE);
+            screen.openEntry(screen.maps[TERMINAL_PAGE]);
+        }
     }
 
     @Override public void removed() {
@@ -1968,7 +2034,8 @@ final class PdaScreen extends Screen {
         highlightKey="";
         ecoPage=pageIndex(data.getString("eco"),0,5);
         conditionPage=pageIndex(data.getString("condition"),5,7);
-        craftPage=pageIndex(data.getString("craft"),9,maps.length);
+        craftPage=pageIndex(data.getString("craft"),TERMINAL_PAGE,maps.length);
+        tierPages[techTierIndex(craftPage)]=craftPage;
         setPage(pageIndex(data.getString("page"),0,maps.length));
         sidebarOpen=data.getBoolean("sidebar");
         recentOpen=sidebarOpen && data.getBoolean("recent");
@@ -1979,7 +2046,7 @@ final class PdaScreen extends Screen {
         if (c.byGroup.containsKey(data.getString("group"))) activeGroup=data.getString("group");
         if (c.byKey.containsKey(data.getString("focus"))) highlightKey=data.getString("focus");
         double x=data.getDouble("x"),y=data.getDouble("y"),zoom=data.getDouble("zoom");
-        if (Double.isFinite(x) && Double.isFinite(y) && zoom>=.16 && zoom<=1.8) {
+        if (Double.isFinite(x) && Double.isFinite(y) && zoom>=.05 && zoom<=1.8) {
             c.x=x;
             c.y=y;
             c.zoom=zoom;
@@ -2074,6 +2141,102 @@ final class PdaScreen extends Screen {
         int count=subCount();
         for (int i=0;i<count;i++) if (x>=8+i*292/count && x<7+(i+1)*292/count) return i;
         return -1;
+    }
+
+    private int thirdBarLeft() { return 8-edge; }
+    private int thirdBarRight() { return 300+edge; }
+
+    private int[] thirdTabWidths(TechTier tier) {
+        int[] widths=new int[tier.pageCount];
+        for (int i=0;i<tier.pageCount;i++)
+            widths[i]=Math.max(26,font.width(text(maps[tier.firstPage+i].key))+8);
+        return widths;
+    }
+
+    private int thirdTabsTotal(int[] widths) {
+        int sum=0;
+        for (int i=0;i<widths.length;i++) sum+=(i==0?0:2)+widths[i];
+        return sum;
+    }
+
+    private void ensureThirdTabVisible() {
+        if (font==null || !isCraft()) return;
+        var tier=techTierOf(page);
+        if (tier.pageCount<=1) { thirdTabScroll=0; return; }
+        var widths=thirdTabWidths(tier);
+        int total=thirdTabsTotal(widths);
+        int barW=thirdBarRight()-thirdBarLeft();
+        if (total<=barW-4) { thirdTabScroll=0; return; }
+        int viewW=Math.max(24,barW-26);
+        int maxS=Math.max(0,total-viewW);
+        int idx=page-tier.firstPage,pos=0;
+        for (int i=0;i<idx;i++) pos+=widths[i]+2;
+        if (pos<thirdTabScroll) thirdTabScroll=pos;
+        else if (pos+widths[idx]>thirdTabScroll+viewW) thirdTabScroll=pos+widths[idx]-viewW;
+        thirdTabScroll=Math.clamp(thirdTabScroll,0,maxS);
+    }
+
+    private int thirdTabAt(double x,double y) {
+        if (!hasThirdTabs() || y<55 || y>=67) return -1;
+        int x1=thirdBarLeft(),x2=thirdBarRight();
+        if (x<x1 || x>=x2) return -1;
+        var tier=techTierOf(page);
+        var widths=thirdTabWidths(tier);
+        int total=thirdTabsTotal(widths);
+        int barW=x2-x1;
+        boolean scroll=total>barW-4;
+        if (scroll) {
+            if (x<x1+12) return -2;
+            if (x>=x2-12) return -3;
+        }
+        int start=scroll ? x1+13-thirdTabScroll : x1+(barW-total)/2;
+        int cur=start;
+        for (int i=0;i<widths.length;i++) {
+            if (x>=cur && x<cur+widths[i]) return i;
+            cur+=widths[i]+2;
+        }
+        return -1;
+    }
+
+    private void drawThirdTabs(GuiGraphics g,int mx,int my) {
+        if (!hasThirdTabs()) return;
+        int x1=thirdBarLeft(),x2=thirdBarRight(),y1=55,y2=67;
+        var tier=techTierOf(page);
+        var widths=thirdTabWidths(tier);
+        int total=thirdTabsTotal(widths);
+        int barW=x2-x1;
+        boolean scrollable=total>barW-4;
+        int viewLeft=scrollable ? x1+13 : x1+2;
+        int viewRight=scrollable ? x2-13 : x2-2;
+        int maxS=scrollable ? Math.max(0,total-(viewRight-viewLeft)) : 0;
+        thirdTabScroll=Math.clamp(thirdTabScroll,0,maxS);
+        int hover=thirdTabAt(mx,my);
+        g.fill(x1,y1,x2,y2,0xFF0A1B26);
+        g.hLine(x1,x2-1,y2,0xFF1D3A4B);
+        if (scrollable) {
+            boolean canL=thirdTabScroll>0,canR=thirdTabScroll<maxS;
+            g.fill(x1,y1,x1+12,y2,hover==-2 && canL ? 0xFF1D3E50 : 0xFF0E2230);
+            g.drawCenteredString(font,"<",x1+6,y1+2,canL ? (hover==-2 ? WHITE : tier.color) : 0xFF475C68);
+            g.fill(x2-12,y1,x2,y2,hover==-3 && canR ? 0xFF1D3E50 : 0xFF0E2230);
+            g.drawCenteredString(font,">",x2-6,y1+2,canR ? (hover==-3 ? WHITE : tier.color) : 0xFF475C68);
+        }
+        int cur=scrollable ? viewLeft-thirdTabScroll : x1+(barW-total)/2;
+        g.enableScissor(left+viewLeft,panelTop()+y1,left+viewRight,panelTop()+y2);
+        for (int i=0;i<widths.length;i++) {
+            int w=widths[i];
+            int target=tier.firstPage+i;
+            boolean active=target==page,hot=hover==i;
+            int bg=active ? 0xFF214355 : hot ? 0xFF173545 : 0xFF0F2432;
+            g.fill(cur,y1+1,cur+w,y2-1,bg);
+            if (active) {
+                g.hLine(cur,cur+w-1,y2-1,tier.color);
+                g.hLine(cur,cur+w-1,y1+1,0x55000000|(tier.color&0xFFFFFF));
+            }
+            var label=text(maps[target].key);
+            g.drawCenteredString(font,label,cur+w/2,y1+2,active ? tier.color : hot ? WHITE : DIM);
+            cur+=w+2;
+        }
+        g.disableScissor();
     }
 
     private Point pointAt(double x,double y) {
@@ -2230,6 +2393,27 @@ final class PdaScreen extends Screen {
             return true;
         }
         if (button==0 && selected!=null) {
+            if (edge>=92) {
+                if (overTool(rx,ry,BTN_MAIL)) {
+                    selected=null;
+                    openMail(true);
+                    return true;
+                }
+                if (overTool(rx,ry,BTN_CODEX)) {
+                    FigurineAlbumMenu.open();
+                    return true;
+                }
+                if (overTool(rx,ry,BTN_SEARCH)) {
+                    selected=null;
+                    toggleSidebar(true,true,false);
+                    return true;
+                }
+                if (overTool(rx,ry,BTN_RECENT)) {
+                    selected=null;
+                    toggleSidebar(true,false,true);
+                    return true;
+                }
+            }
             if (directoryPage()) {
                 var destination=districtTarget(rx,ry);
                 if (destination!=null && destination.entry!=selected) {
@@ -2256,10 +2440,12 @@ final class PdaScreen extends Screen {
                 }
             } else {
                 var parts=recipeParts(entryKey);
-                int part=parts==null?-1:partAt(rx,ry,parts.size());
-                if (part>=0) {
-                    pinned=part!=recipePart || !pinned;
-                    recipePart=part;
+                int hit=parts==null?-1:partHitAt(rx,ry,parts.size());
+                if (hit==-2) { partOffset=Math.max(0,partOffset-1); return true; }
+                if (hit==-3) { partOffset=Math.min(Math.max(0,parts.size()-5),partOffset+1); return true; }
+                if (hit>=0) {
+                    pinned=hit!=recipePart || !pinned;
+                    recipePart=hit;
                     recipeTicks=0;
                     return true;
                 }
@@ -2407,11 +2593,17 @@ final class PdaScreen extends Screen {
                 return true;
             }
         }
-        if (selected==null && y>=185+extra) {
+        if (button==1) return back();
+        if (selected!=null && hasPages() && y>=164+extra && y<186+extra) {
+            int index=pageAt(x);
+            if (index>=0) turn(index);
+            return true;
+        }
+        if (y>=185+extra) {
             y-=extra;
-            if (button==0 && y>=189 && y<209 && x>=239+edge && x<299+edge) { fitSmooth(); return true; }
-        } else if (selected==null && y>=185) return false;
-        if (button==1 || button==0 && x>=9 && x<106 && y>=188 && y<212) return back();
+            if (selected==null && button==0 && y>=189 && y<209 && x>=239+edge && x<299+edge) { fitSmooth(); return true; }
+        } else if (y>=185) return false;
+        if (button==0 && x>=9 && x<106 && y>=188 && y<212) return back();
         if (button!=0) return false;
         if (y>=212 && y<228) {
             if (x>=9 && x<152) {
@@ -2423,16 +2615,12 @@ final class PdaScreen extends Screen {
             } else return false;
             return true;
         }
-        if (hasPages() && y>=164 && y<186) {
-            int index=pageAt(x);
-            if (index>=0) turn(index);
-            return true;
-        }
         int topTarget = topTabAt(x,y);
         if (topTarget>=0) {
             history.clear();
             mailOpen=false;
-            setPage(topTarget==0 ? ecoPage : topTarget==1 ? conditionPage : topTarget==4 ? craftPage : topTarget+5);
+            int dest=topTarget==0 ? ecoPage : topTarget==1 ? conditionPage : topTarget==4 ? craftPage : topTarget+5;
+            setPage(dest);
             selected=null;
             syncSearchBox();
             return true;
@@ -2441,7 +2629,23 @@ final class PdaScreen extends Screen {
         if (subTarget>=0) {
             history.clear();
             mailOpen=false;
-            setPage(subBase()+subTarget);
+            int dest=isCraft() ? tierPages[subTarget] : subBase()+subTarget;
+            setPage(dest);
+            selected=null;
+            syncSearchBox();
+            return true;
+        }
+        int thirdTarget = thirdTabAt(x,y);
+        if (thirdTarget==-2 || thirdTarget==-3) {
+            var tier=techTierOf(page);
+            int maxS=Math.max(0,thirdTabsTotal(thirdTabWidths(tier))-(thirdBarRight()-thirdBarLeft()-26));
+            thirdTabScroll=Math.clamp(thirdTabScroll+(thirdTarget==-2?-64:64),0,maxS);
+            return true;
+        }
+        if (thirdTarget>=0) {
+            history.clear();
+            mailOpen=false;
+            setPage(techTierOf(page).firstPage+thirdTarget);
             selected=null;
             syncSearchBox();
             return true;
@@ -2494,7 +2698,8 @@ final class PdaScreen extends Screen {
     }
 
     private boolean overPreview(double x,double y) {
-        return hasPreview() && x-left>=178 && x-left<297 && y-top>=59 && y-top<(xiPage() || barkPage() || sentinelEchoPage()?164:167);
+        int py=panelTop();
+        return hasPreview() && x-left>=178 && x-left<297 && y-py>=59 && y-py<(xiPage() || barkPage() || sentinelEchoPage()?164:167);
     }
 
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
@@ -2523,6 +2728,12 @@ final class PdaScreen extends Screen {
         if (settingsOpen) return true;
         if (selected==null) {
             double rx=x-left,ry=y-panelTop();
+            if (hasThirdTabs() && ry>=54 && ry<68 && rx>=thirdBarLeft() && rx<thirdBarRight()) {
+                var tier=techTierOf(page);
+                int maxS=Math.max(0,thirdTabsTotal(thirdTabWidths(tier))-(thirdBarRight()-thirdBarLeft()-26));
+                thirdTabScroll=Math.clamp(thirdTabScroll-(int)Math.signum(dy)*36,0,maxS);
+                return true;
+            }
             if (overAnyTool(rx,ry)) return true;
             if (mailOpen) {
                 int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
@@ -2551,7 +2762,7 @@ final class PdaScreen extends Screen {
             var c=chart();
             c.anim=false;
             double old=c.zoom;
-            c.zoom=Math.clamp(old*Math.pow(1.2,dy),.16,1.8);
+            c.zoom=Math.clamp(old*Math.pow(1.2,dy),minZoom(c),1.8);
             // 以光标为缩放中心
             c.x+=(rx-graphMidX()-c.x)*(1-c.zoom/old);
             c.y+=(ry-midY()-c.y)*(1-c.zoom/old);
@@ -2564,7 +2775,13 @@ final class PdaScreen extends Screen {
             else if (characterPage()) portraits.zoom(dy);
             else if (barkPage()) barkStudy.zoom(dy); else preview.zoom(dy);
         }
-        else if (hasPages() && y-top>=164 && y-top<186) turn(sheet-(int)Math.signum(dy));
+        else if (y-panelTop()>=56 && y-panelTop()<82 && x-left>=166 && x-left<296) {
+            var entryKey=selected.sheets.get(sheet).key;
+            var parts=recipeParts(entryKey);
+            int total=parts==null ? 0 : parts.size();
+            if (total>5) partOffset=Math.clamp(partOffset-(int)Math.signum(dy),0,total-5);
+        }
+        else if (hasPages() && y-panelTop()>=164+extra && y-panelTop()<186+extra) turn(sheet-(int)Math.signum(dy));
         else scroll-=(int)Math.signum(dy);
         return true;
     }
@@ -2651,6 +2868,29 @@ final class PdaScreen extends Screen {
         }
     }
 
+    static int prismColor(double phase,int alpha) {
+        float hue=(float)((phase%1.+1.)%1.);
+        int rgb=net.minecraft.util.Mth.hsvToRgb(hue,0.68f,1.0f);
+        return (alpha<<24)|(rgb&0xFFFFFF);
+    }
+
+    static void prismHexBorder(GuiGraphics g,int r,int thickness) {
+        int h=Math.round(r*.86F);
+        int innerR=r-thickness;
+        int innerH=Math.round(innerR*.86F);
+        double t=(System.currentTimeMillis()%4200)/4200.0;
+        for (int dy=-h;dy<=h;dy++) {
+            int dx=r-Math.round(Math.abs(dy)*.57735F);
+            boolean cap=Math.abs(dy)>innerH;
+            int ix=cap ? -1 : innerR-Math.round(Math.abs(dy)*.57735F);
+            for (int px=-dx;px<=dx;px++) {
+                if (!cap && Math.abs(px)<=ix) continue;
+                double ang=Math.atan2(dy,px)/(Math.PI*2.0);
+                g.fill(px,dy,px+1,dy+1,prismColor(ang+t,0xFF));
+            }
+        }
+    }
+
     private void icon(GuiGraphics g,Node node,int x,int y) {
         var avatar=NpcDirectory.AVATARS.get(node.key);
         if (avatar!=null) g.blit(Cocoon.id(avatar),x,y,0,0,16,16,16,16);
@@ -2681,6 +2921,9 @@ final class PdaScreen extends Screen {
         } else if (SentinelEcho.PAGE.equals(node.key) || XiRelics.PAGE.equals(node.key) || BarkStudy.PAGE.equals(node.key) || node.key.equals("mistjaw_fossil_note") || node.key.equals("blackmountain_section_codex") || node.key.equals("yikong_disc_observation_folio") || TECH_GUI_ICONS.contains(node.key) || node.key.equals("silkbind_white_silk_curtain") || node.key.equals(Highforest.ID) || node.key.equals(StarGatherer.ID) || node.key.equals(Inkshade.ID) || node.key.equals(OrondeVillager.ID) || node.key.equals(CranialDome.ID) || node.key.equals(Lingting.ID) || node.key.equals(TianyuanRecord.ID) || node.key.equals(SeaChaffBug.ID) || node.key.equals(IceLittoralGel.ID) || node.key.equals(HoverSeed.ID) || node.key.equals(DullSedge.ID) || node.key.equals(StasisDecomposer.ID) || node.key.equals(QuasarGel.ID) || node.key.equals(Vinefolk.ID) || node.key.equals(Yixing.ID) || node.key.equals(RefugeLink.ID) || node.key.equals(CloudFolk.ID) || node.key.equals(HorizonFolk.ID) || node.key.equals(Endseer.ID) || node.key.equals(OceanStarFolk.ID) || node.key.equals(StarEnvoy.ID) || node.key.equals(StarElf.ID) || node.key.equals(QuartzEdgeButterfly.ID) || node.key.equals(LibrarySpirit.ID) || node.key.equals(CanyonSapling.ID) || node.key.equals(Sluicefish.ID) || node.key.equals(FootmawDrake.ID) || node.key.equals(Darkeye.ID) || node.key.equals(AstralEyestalk.ID) || node.key.equals(WoodlandPlatedBeast.ID) || node.key.equals(ShimmerMoteColony.ID) || node.key.equals(SilkSpider.ID) || node.key.equals(PorcelainFurBeast.ID) || node.key.equals(FlutebeakCrane.ID) || node.key.equals(PulseBeast.ID) || node.key.equals(WheelfaceBeast.ID) || node.key.equals(LivingFlyingDisc.ID) || node.key.equals(SeaJetHunter.ID) || node.key.equals(PrismBeetle.ID) || node.key.equals(SeaCrow.ID) || node.key.equals(PrismDancer.ID) || node.key.equals(StrataWingDrake.ID) || node.key.equals(MistwingLuan.ID) || node.key.equals(CanopyFanbackGiant.ID) || node.key.equals(SkyLightFilter.ID) || node.key.equals(PhantomPlumeQiyi.ID) || node.key.equals(AscendingCloud.ID) || node.key.equals(SilverCrystalVortex.ID) || node.key.equals(SkybridgeFlyer.WEAVER) || node.key.equals(SkybridgeFlyer.GLIDER) || node.key.equals(CryogenicBeast.ID) || node.key.equals(FlagSymbiont.ID) || node.key.equals(NightmareDrake.ID) || node.key.equals(EchoMote.ID) || node.key.equals(FractalDust.ID) || node.key.equals(MistFen.ID) || node.key.equals(GlimmerSheet.ID) || node.key.equals(Abyssfolk.ID) || node.key.equals(MillenniumBi.ID) || node.key.equals(Ringeye.ID) || node.key.equals(Moonclack.ID) || node.key.equals(MeltLink.ID) || node.key.equals(CrystalSoul.ID) || node.key.equals(StringFlash.ID) || node.key.equals(Eraser.ID) || node.key.equals(LightExcavator.ID) || node.key.equals(ImitationVessel.ID) || node.key.equals(Sightwright.ID) || node.key.equals(Trifocal.ID) || node.key.equals(Ironspine.ID) || node.key.equals(IrisRecord.ID) || node.key.equals(RingworldOrb.ID) || node.key.equals(DriftLens.ID) || node.key.equals(WakeRecord.ID) || node.key.equals(BlackMountainFolk.ID) || node.key.equals(Youhai.ID) || node.key.equals(Eversleeper.ID) || node.key.equals(ColdflameMistbird.ID) || node.key.equals(DarkLantern.ID) || node.key.equals(PrimordialOrigin.ID) || node.key.equals(GoldscaleButterfly.ID) || node.key.equals(SeaGlowSwarm.ID) || node.key.equals(GildedCliffBird.ID) || node.key.equals(LongneckRaptor.ID) || node.key.equals(Dragonbird.ID) || node.key.equals(Noctiluca.ID) || node.key.equals(AlgaRaft.ID) || node.key.equals(CrookedTubeGnat.ID) || node.key.equals(GreyRingCrane.ID) || node.key.equals(CavernMantisCrab.ID) || node.key.equals(RotorwingGnat.ID) || node.key.equals(Cocoon.ID) || node.key.equals(StellarSpot.ID) || node.key.equals(Flyby.ID) || Survey.COCOON.contains(node.key))
             g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),x,y,0,0,16,16,16,16);
         else if (node.key.equals(Starplate.ID)) Specimen.starplateIcon(g,x,y);
+        else if (node.key.equals("lunar_shuanglin")) Specimen.sky(g,"shuanglin",x,y,16);
+        else if (node.key.equals("lunar_gangli")) Specimen.sky(g,"gangli",x,y,16);
+        else if (node.key.equals("lunar_qingshang")) Specimen.sky(g,"qingshang",x,y,16);
         else if (node.icon==null) Specimen.sky(g,node.key,x,y,16);
         else g.renderItem(node.icon.asItem().getDefaultInstance(),x,y);
     }
@@ -2698,18 +2941,28 @@ final class PdaScreen extends Screen {
 
     private void badge(GuiGraphics g,Point pt,boolean hot,boolean target,float nodeScale) {
         var node=pt.node;
-        int r = pt.depth==0 ? 19 : pt.depth==1 ? 16 : 14;
-        int accent = COLORS[page];
+        boolean rootNode=pt.depth==0;
+        int r = rootNode ? 19 : pt.depth==1 ? 16 : 14;
+        int accent = pageColor(page);
         if (target) {
             int pulse=(int)(120+80*Math.sin(System.currentTimeMillis()*.008));
             hex(g,0,0,r+4,(pulse<<24)|(accent&0xFFFFFF));
         }
         if (hot) hex(g,0,0,r+2,0x704E858C);
-        hex(g,0,0,r,hot || target ? WHITE : accent);
-        hex(g,0,0,r-1,hot ? 0xFF29566A : 0xFF0A2032);
-        if (node.children.length>0) {
-            hex(g,0,0,r-3,0xFF386378);
-            hex(g,0,0,r-4,0xFF102E43);
+        if (rootNode) {
+            hex(g,0,0,r-2,hot ? 0xFF29566A : 0xFF0A2032);
+            if (node.children.length>0) {
+                hex(g,0,0,r-3,0xFF386378);
+                hex(g,0,0,r-4,0xFF102E43);
+            }
+            prismHexBorder(g,r,2);
+        } else {
+            hex(g,0,0,r,hot || target ? WHITE : accent);
+            hex(g,0,0,r-1,hot ? 0xFF29566A : 0xFF0A2032);
+            if (node.children.length>0) {
+                hex(g,0,0,r-3,0xFF386378);
+                hex(g,0,0,r-4,0xFF102E43);
+            }
         }
         if (locked(node)) {
             hex(g,0,0,r,0xff485560);
@@ -2719,7 +2972,7 @@ final class PdaScreen extends Screen {
             g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),-8,-8,0,0,16,16,16,16);
         else icon(g,node,-8,-8);
         boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key);
-        boolean showLabel=major || hot || target || chart().zoom>=(page==9 && pt.depth==2 ? .34 : .52);
+        boolean showLabel=major || hot || target || chart().zoom>=.52;
         if (!showLabel) return;
         var label = text(node.key);
         // 一级群系与选中节点保持清晰屏幕字号，低缩放时也能直接认出群系
@@ -2751,7 +3004,7 @@ final class PdaScreen extends Screen {
 
     private void drawSidebar(GuiGraphics g,int mx,int my) {
         int sx=sideLeft(),sw=sideW(),se=sideRight(),vt=viewTop(),bot=185+extra;
-        int accent=COLORS[page];
+        int accent=pageColor(page);
         g.fill(sx,vt,se,bot,0xE8081826);
         g.vLine(se,vt,bot-1,0xFF284D60);
         if (recentOpen) {
@@ -2771,14 +3024,14 @@ final class PdaScreen extends Screen {
                     var node=row.target.node;
                     boolean hot=insideSide(mx,my) && my>=y && my<y+20;
                     if (hot) g.fill(sx+1,y,se-3,y+19,0xFF1F4558);
-                    g.fill(sx+1,y+2,sx+3,y+17,COLORS[row.page]);
+                    g.fill(sx+1,y+2,sx+3,y+17,pageColor(row.page));
                     miniIcon(g,node,sx+5,y+3,.82f);
                     var label=text(node.key);
                     float scale=Math.min(1f,(sw-26f)/Math.max(1,font.width(label)));
                     g.pose().pushPose();
                     g.pose().translate(sx+22,y+10-4*scale,0);
                     g.pose().scale(scale,scale,1);
-                    g.drawString(font,label,0,0,hot?COLORS[row.page]:WHITE,false);
+                    g.drawString(font,label,0,0,hot?pageColor(row.page):WHITE,false);
                     g.pose().popPose();
                 }
                 y+=20;
@@ -2795,7 +3048,7 @@ final class PdaScreen extends Screen {
                 if (y+22>=listTop && y<bot) {
                     boolean hot=mx>=sx && mx<se && my>=Math.max(listTop,y) && my<Math.min(bot,y+22);
                     boolean active=page==e.page && e.node.key.equals(highlightKey);
-                    int rowAccent=COLORS[e.page];
+                    int rowAccent=pageColor(e.page);
                     if (active || hot) g.fill(sx+1,y,se-3,y+21,active ? 0xFF1F4558 : 0xFF143142);
                     if (active) g.fill(sx+1,y,sx+3,y+21,rowAccent);
                     miniIcon(g,e.node,sx+4,y+4,.75f);
@@ -2807,9 +3060,9 @@ final class PdaScreen extends Screen {
                     g.pose().scale(s1,s1,1);
                     g.drawString(font,mainLabel,0,0,locked(e.node) ? 0xff88939d : active ? rowAccent : WHITE,false);
                     g.pose().popPose();
-                    var loc=(e.page==4 || e.page==9) ? hierarchyPath(e.page,charts[e.page].byKey.get(e.node.key))
-                            : e.groupKey.equals(e.node.key) ? text(maps[e.page].key)
-                            : text(maps[e.page].key).append(" · ").append(text(e.groupKey));
+                    var loc=e.page==4 ? hierarchyPath(e.page,charts[e.page].byKey.get(e.node.key))
+                            : e.groupKey.equals(e.node.key) ? pagePath(e.page)
+                            : pagePath(e.page).append(" · ").append(text(e.groupKey));
                     float s2=Math.min(.75f,(sw-24f)/Math.max(1,font.width(loc)));
                     g.pose().pushPose();
                     g.pose().translate(sx+19,y+12,0);
@@ -2845,7 +3098,7 @@ final class PdaScreen extends Screen {
                     boolean active=branch.key.equals(activeGroup);
                     if (active || hot) g.fill(sx+1,y,se-3,y+18,active ? 0xFF214A5E : 0xFF143142);
                     if (active) g.fill(sx+1,y,sx+3,y+18,accent);
-                    int indent=(page==4 || page==9) && chart().byKey.get(branch.key).depth==2 ? 8 : 0;
+                    int indent=page==4 && chart().byKey.get(branch.key).depth==2 ? 8 : 0;
                     miniIcon(g,branch,sx+4+indent,y+3,.75f);
                     var cnt=countBranch(branch);
                     String badgeStr=cnt[1]>0 ? cnt[0]+"/"+cnt[1] : (branch.children.length>0 ? String.valueOf(countLeaves(branch)) : "");
@@ -2874,8 +3127,16 @@ final class PdaScreen extends Screen {
         }
     }
 
+    private net.minecraft.network.chat.MutableComponent pagePath(int tab) {
+        if (tab>=TERMINAL_PAGE) {
+            var tier=techTierOf(tab);
+            if (tier.pageCount>1) return text("craft_subtab"+techTierIndex(tab)).append(" · ").append(text(maps[tab].key));
+        }
+        return text(maps[tab].key);
+    }
+
     private Component hierarchyPath(int tab,Point point) {
-        var path=text(maps[tab].key);
+        var path=pagePath(tab);
         Point d1=null,d2=null;
         for (Point cur=point.parent;cur!=null;cur=cur.parent) {
             if (cur.depth==1) d1=cur;
@@ -2888,12 +3149,12 @@ final class PdaScreen extends Screen {
 
     private void drawHoverCard(GuiGraphics g,Point pt,int mx,int my) {
         var node=pt.node;
-        int accent=COLORS[page];
+        int accent=pageColor(page);
         var titleComp=text(node.key);
-        var subComp=pt.depth==0 ? text("all_map")
-                : (page==4 || page==9) ? hierarchyPath(page,pt)
-                : pt.depth==1 ? text(maps[page].key)
-                : text(maps[page].key).append(" · ").append(text(pt.group));
+        var subComp=pt.depth==0 ? (page>=TERMINAL_PAGE && techTierOf(page).pageCount>1 ? text("craft_subtab"+techTierIndex(page)) : text("all_map"))
+                : page==4 ? hierarchyPath(page,pt)
+                : pt.depth==1 ? pagePath(page)
+                : pagePath(page).append(" · ").append(text(pt.group));
         Component hintComp;
         if (locked(node)) hintComp=unlockHint(node);
         else if (node.sheets.size()>1) hintComp=Component.translatable("atlas.miststar.click_sheets",node.sheets.size()-1);
@@ -2906,7 +3167,10 @@ final class PdaScreen extends Screen {
         if (x+w>graphRight()) x=mx-w-10;
         if (x<graphLeft()) x=graphLeft()+2;
         if (y<viewTop()+2) y=my+12;
-        g.fill(x,y,x+w,y+h,0xF2081926);
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(0,0,400);
+        g.fill(x,y,x+w,y+h,0xF5081926);
         g.hLine(x,x+w-1,y,accent);
         g.hLine(x,x+w-1,y+h-1,0xFF2B596E);
         g.vLine(x,y,y+h-1,0xFF2B596E);
@@ -2924,6 +3188,7 @@ final class PdaScreen extends Screen {
         g.pose().translate(x+5,y+27,0);
         g.pose().scale(sh,sh,1);
         g.drawString(font,hintComp,0,0,DIM,false);
+        g.pose().popPose();
         g.pose().popPose();
     }
 
@@ -2960,7 +3225,7 @@ final class PdaScreen extends Screen {
 
     private void drawToolButton(GuiGraphics g,int mx,int my,int slot) {
         int tx=toggleX()+slot*22,ty=toggleY();
-        int accent=COLORS[page];
+        int accent=pageColor(page);
         boolean hot=overTool(mx,my,slot);
         boolean active=switch (slot) {
             case BTN_MAIL -> mailOpen;
@@ -3064,7 +3329,7 @@ final class PdaScreen extends Screen {
     private void drawMailView(GuiGraphics g,int mx,int my) {
         stepMail();
         claimVisible=false;
-        int accent=COLORS[page];
+        int accent=pageColor(page);
         int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
         int senderW=Math.clamp((mx2-mx1)/3,98,128);
         int sx2=mx1+senderW,rx1=sx2+4;
@@ -3321,7 +3586,7 @@ final class PdaScreen extends Screen {
 
     private void graph(GuiGraphics g,int mx,int my) {
         stepCamera();
-        int accent=COLORS[page];
+        int accent=pageColor(page);
         boolean mailHot=overTool(mx,my,BTN_MAIL),codexHot=overTool(mx,my,BTN_CODEX),
                 searchHot=overTool(mx,my,BTN_SEARCH),recentHot=overTool(mx,my,BTN_RECENT);
         Point hoverPt=pointAt(mx,my);
@@ -3356,8 +3621,7 @@ final class PdaScreen extends Screen {
                 var q=p.parent;
                 if (q==null) continue;
                 boolean hotLine=hover==p.node || hover==q.node
-                        || (p.group.equals(activeGroup) && p.depth<=1)
-                        || (page==9 && (q.node.key.equals(activeGroup) || p.node.key.equals(activeGroup)));
+                        || (p.group.equals(activeGroup) && p.depth<=1);
                 if ((pass==1)!=hotLine) continue;
                 int x=ox+(int)Math.round(q.x*c.zoom),y=oy+(int)Math.round(q.y*c.zoom);
                 int tx=ox+(int)Math.round(p.x*c.zoom),ty=oy+(int)Math.round(p.y*c.zoom);
@@ -3438,32 +3702,33 @@ final class PdaScreen extends Screen {
 
     private void pageStrip(GuiGraphics g,int mx,int my,int accent) {
         int count=selected.sheets.size();
-        int over=my>=164 && my<186 ? pageAt(mx) : -1;
-        g.fill(10,164,298,186,0xff081622);
+        int py=164+extra;
+        int over=my>=py && my<py+22 ? pageAt(mx) : -1;
+        g.fill(10,py,298,py+22,0xff081622);
         for (int i=firstSheet();i<Math.min(count,firstSheet()+10);i++) {
             int x=stripLeft()+(i-firstSheet())*20;
             if (i==sheet || i==over) {
-                g.fill(x,165,x+19,185,i==sheet?0xff265165:0xff193a50);
-                g.fill(x,183,x+19,185,i==sheet?accent:DIM);
+                g.fill(x,py+1,x+19,py+21,i==sheet?0xff265165:0xff193a50);
+                g.fill(x,py+19,x+19,py+21,i==sheet?accent:DIM);
             }
             var item=selected.sheets.get(i);
             if (i==0 && Wildlife.SPECIES.containsKey(item.key))
-                g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+item.key+".png"),x+1,166,0,0,16,16,16,16);
-            else icon(g,item,x+1,166);
+                g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+item.key+".png"),x+1,py+2,0,0,16,16,16,16);
+            else icon(g,item,x+1,py+2);
         }
         for (int step:new int[]{-1,1}) {
             int x=step<0?12:277;
             boolean enabled=sheet+step>=0 && sheet+step<count;
-            g.fill(x,166,x+19,184,!enabled?0xff101f2b:over==sheet+step?0xff316173:0xff1b3949);
-            g.drawCenteredString(font,step<0?"‹":"›",x+9,171,enabled?accent:0xff526470);
+            g.fill(x,py+2,x+19,py+20,!enabled?0xff101f2b:over==sheet+step?0xff316173:0xff1b3949);
+            g.drawCenteredString(font,step<0?"‹":"›",x+9,py+7,enabled?accent:0xff526470);
         }
-        g.drawCenteredString(font,(sheet+1)+" / "+count,254,171,WHITE);
+        g.drawCenteredString(font,(sheet+1)+" / "+count,254,py+7,WHITE);
         if (over>=0 && over<count) {
             var hint=text(over==0?"overview":selected.sheets.get(over).key);
             if (mx<31 || mx>=277) hint=text(mx<31?"prev_sheet":"next_sheet").append(" · ").append(hint);
             g.pose().pushPose();
-            g.pose().translate(-left,-top,0);
-            g.renderTooltip(font,hint,mx+left,my+top);
+            g.pose().translate(-left,-panelTop(),0);
+            g.renderTooltip(font,hint,mx+left,my+panelTop());
             g.pose().popPose();
         }
     }
@@ -3584,8 +3849,8 @@ final class PdaScreen extends Screen {
             var tip=new java.util.ArrayList<>(getTooltipFromItem(minecraft,stack));
             tip.add(text(pinned && over==jarFinish?"gear_resume":"gear_hold").withStyle(net.minecraft.ChatFormatting.AQUA));
             g.pose().pushPose();
-            g.pose().translate(-left,-top,0);
-            g.renderComponentTooltip(font,tip,mx+left,my+top);
+            g.pose().translate(-left,-panelTop(),0);
+            g.renderComponentTooltip(font,tip,mx+left,my+panelTop());
             g.pose().popPose();
         }
     }
@@ -3608,27 +3873,81 @@ final class PdaScreen extends Screen {
         }
     }
 
-    private static int partAt(double x,double y,int count) {
-        if (y<59 || y>=78) return -1;
-        double dx=x-(230-11*count);
-        return dx>=0 && dx<22*count && dx%22<19?(int)(dx/22):-1;
+    private void ensurePartVisible(int index,int total) {
+        if (total<=5) { partOffset=0; return; }
+        if (index<partOffset) partOffset=index;
+        else if (index>=partOffset+5) partOffset=index-4;
+        partOffset=Math.clamp(partOffset,0,total-5);
     }
 
-    private void partStrip(GuiGraphics g,java.util.List<String> parts,int mx,int my,int accent) {
-        int over=partAt(mx,my,parts.size());
-        for (int i=0;i<parts.size();i++) {
-            int x=230-11*parts.size()+22*i;
-            slot(g,new ItemStack(Wildlife.get(parts.get(i))),x,59,i==recipePart?accent:i==over?WHITE:0xff36576a);
-            if (i==recipePart) {
-                int width=pinned?19:19*recipeTicks/80;
-                g.fill(x,79,x+width,81,pinned?WHITE:accent);
+    private int partHitAt(double x,double y,int count) {
+        if (y<59 || y>=78) return -1;
+        if (count<=5) {
+            double dx=x-(230-11*count);
+            return dx>=0 && dx<22*count && dx%22<19?(int)(dx/22):-1;
+        }
+        if (x>=168 && x<179) return -2;
+        if (x>=283 && x<294) return -3;
+        double dx=x-181;
+        if (dx>=0 && dx<100 && dx%20<19) {
+            int idx=partOffset+(int)(dx/20);
+            return idx<count?idx:-1;
+        }
+        return -1;
+    }
+
+    private ItemStack recipeIcon(String key) {
+        var id=key.contains(":") ? ResourceLocation.parse(key) : ResourceLocation.fromNamespaceAndPath("miststar",key);
+        if (minecraft.level!=null) {
+            var holder=minecraft.level.getRecipeManager().byKey(id);
+            if (holder.isPresent()) {
+                var out=holder.get().value().getResultItem(minecraft.level.registryAccess());
+                if (!out.isEmpty()) return out;
+            }
+        }
+        return new ItemStack(Wildlife.get(key));
+    }
+
+    private Component recipeLabel(String key) {
+        if (net.minecraft.client.resources.language.I18n.exists("atlas.miststar."+key)) return text(key);
+        var stack=recipeIcon(key);
+        return stack.isEmpty() ? Component.literal(key) : stack.getHoverName();
+    }
+
+    private void partStrip(GuiGraphics g,java.util.List<String> parts,int activeIndex,int mx,int my,int accent) {
+        int count=parts.size();
+        partOffset=count<=5 ? 0 : Math.clamp(partOffset,0,count-5);
+        int over=partHitAt(mx,my,count);
+        if (count<=5) {
+            for (int i=0;i<count;i++) {
+                int x=230-11*count+22*i;
+                slot(g,recipeIcon(parts.get(i)),x,59,i==activeIndex?accent:i==over?WHITE:0xff36576a);
+                if (i==activeIndex) {
+                    int width=pinned?19:19*recipeTicks/80;
+                    g.fill(x,79,x+width,81,pinned?WHITE:accent);
+                }
+            }
+        } else {
+            boolean canL=partOffset>0,canR=partOffset+5<count;
+            g.fill(168,59,179,78,over==-2 && canL ? 0xff214658 : 0xff102636);
+            g.drawCenteredString(font,"<",174,65,canL ? (over==-2 ? WHITE : accent) : 0xff495f6b);
+            g.fill(283,59,294,78,over==-3 && canR ? 0xff214658 : 0xff102636);
+            g.drawCenteredString(font,">",289,65,canR ? (over==-3 ? WHITE : accent) : 0xff495f6b);
+            for (int k=0;k<5 && partOffset+k<count;k++) {
+                int i=partOffset+k;
+                int x=181+k*20;
+                slot(g,recipeIcon(parts.get(i)),x,59,i==activeIndex?accent:i==over?WHITE:0xff36576a);
+                if (i==activeIndex) {
+                    int width=pinned?19:19*recipeTicks/80;
+                    g.fill(x,79,x+width,81,pinned?WHITE:accent);
+                }
             }
         }
         if (over>=0) {
-            var hint=text(pinned && over==recipePart?"gear_resume":"gear_hold").withStyle(net.minecraft.ChatFormatting.AQUA);
+            var hint=text(pinned && over==activeIndex?"gear_resume":"gear_hold").withStyle(net.minecraft.ChatFormatting.AQUA);
             g.pose().pushPose();
-            g.pose().translate(-left,-top,0);
-            g.renderComponentTooltip(font,java.util.List.of(Wildlife.get(parts.get(over)).getDescription(),hint),mx+left,my+top);
+            g.pose().translate(-left,-panelTop(),0);
+            g.renderComponentTooltip(font,java.util.List.of(recipeLabel(parts.get(over)),hint),mx+left,my+panelTop());
             g.pose().popPose();
         }
     }
@@ -3704,7 +4023,7 @@ final class PdaScreen extends Screen {
     }
 
     private void detail(GuiGraphics g, int mx, int my) {
-        int accent = COLORS[page];
+        int accent = pageColor(page);
         var current=selected.sheets.get(sheet);
         boolean paged=hasPages();
         boolean model=hasPreview();
@@ -3737,7 +4056,7 @@ final class PdaScreen extends Screen {
             bodyText.append("\n").append(text("rare_furball.form."+preview.rareForm()));
         var description=bodyText.getString().replaceAll("(?m)^(?=\\S)","　　");
         var lines=wrapText(description,wrap);
-        int visible=paged?9:10;
+        int visible=(paged?9:10)+extra/9;
         int textY=paged?81:89;
         scroll=Math.clamp(scroll,0,Math.max(0,lines.size()-visible));
         for (int i=0;i<visible && i+scroll<lines.size();i++)
@@ -3748,31 +4067,34 @@ final class PdaScreen extends Screen {
             g.fill(x,textY,x+2,textY+height,0xff284455);
             g.fill(x,textY+scroll*height/lines.size(),x+2,textY+(scroll+visible)*height/lines.size(),accent);
         }
-        if (xiPage()) xiRelics.draw(g,left,top);
-        else if (barkPage()) barkStudy.draw(g,left,top);
+        int pt=panelTop();
+        if (xiPage()) xiRelics.draw(g,left,pt);
+        else if (barkPage()) barkStudy.draw(g,left,pt);
         else if (district) drawDistrict(g,mx,my,accent);
-        else if (changmingPage()) changming.draw(g,left,top);
-        else if (characterPage()) portraits.draw(g,left,top,current.key);
-        else if (model) preview.draw(g,current.key,left,top);
+        else if (changmingPage()) changming.draw(g,left,pt);
+        else if (characterPage()) portraits.draw(g,left,pt,current.key);
+        else if (model) preview.draw(g,current.key,left,pt);
         else if (skyPlate!=null) Specimen.drawSkyPlate(g,skyPlate);
         if (paged) pageStrip(g,mx,my,accent);
-        g.fill(10, 190, 101, 209, 0xFF244254);
-        g.drawCenteredString(font, text("back"), 55, 196, accent);
+        if (edge>=92) drawToolButtons(g,mx,my);
+        int barY=190+extra;
+        g.fill(10, barY, 101, barY+19, 0xFF244254);
+        g.drawCenteredString(font, text("back"), 55, barY+6, accent);
         var link=related();
         if (link!=null) {
             boolean many=links.size()>1;
-            boolean hover=mx>=(many?126:108) && mx<(many?280:298) && my>=190 && my<209;
+            boolean hover=mx>=(many?126:108) && mx<(many?280:298) && my>=barY && my<barY+19;
             boolean blocked=locked(link.entry);
-            g.fill(108,190,298,209,blocked ? 0xff25333d : hover ? 0xff28616c : 0xff164248);
+            g.fill(108,barY,298,barY+19,blocked ? 0xff25333d : hover ? 0xff28616c : 0xff164248);
             var label=text(blocked ? "related_locked" : "related").append(text(link.key()));
             if (many) {
                 label.append(" "+(linkIndex+1)+"/"+links.size());
-                g.drawCenteredString(font,"<",117,196,accent);
-                g.drawCenteredString(font,">",289,196,accent);
+                g.drawCenteredString(font,"<",117,barY+6,accent);
+                g.drawCenteredString(font,">",289,barY+6,accent);
             }
             float scale=Math.min(1f,(many?150f:186f)/font.width(label));
             g.pose().pushPose();
-            g.pose().translate(203,200-4*scale,0);
+            g.pose().translate(203,barY+10-4*scale,0);
             g.pose().scale(scale,scale,1);
             g.drawCenteredString(font,label,0,0,blocked ? DIM : accent);
             g.pose().popPose();
@@ -3787,7 +4109,7 @@ final class PdaScreen extends Screen {
         if (jarPage) {
             var material=StasisJar.Metal.values()[jarFinish];
             jarModeStrip(g,material!=StasisJar.Metal.NETHERITE,mx,my,accent);
-        } else if (parts!=null) partStrip(g,parts,mx,my,accent);
+        } else if (parts!=null) partStrip(g,parts,recipePart,mx,my,accent);
         var recipeKey=parts==null?current.recipe:parts.get(recipePart);
         ItemStack tooltip = ItemStack.EMPTY;
         ItemStack output;
@@ -3843,7 +4165,9 @@ final class PdaScreen extends Screen {
         slot(g, output, 266, 109, accent);
         g.drawCenteredString(font, text("output"), 275, 137, accent);
         if (parts!=null) {
-            var name=wrapText(output.getHoverName().getString(),116);
+            var caption=Survey.MULTI_RECIPES.containsKey(current.key)
+                    ? recipeLabel(recipeKey).getString() : output.getHoverName().getString();
+            var name=wrapText(caption,116);
             float scale=Math.min(1f,2f/Math.max(1,name.size()));
             g.pose().pushPose();
             g.pose().translate(230,155-name.size()*4.5f*scale,0);
@@ -3855,8 +4179,8 @@ final class PdaScreen extends Screen {
         if (jarPage) jarStrip(g,mx,my,accent);
         if (!tooltip.isEmpty()) {
             g.pose().pushPose();
-            g.pose().translate(-left, -top, 0);
-            g.renderTooltip(font, tooltip, mx+left, my+top);
+            g.pose().translate(-left, -panelTop(), 0);
+            g.renderTooltip(font, tooltip, mx+left, my+panelTop());
             g.pose().popPose();
         }
     }
@@ -3885,7 +4209,7 @@ final class PdaScreen extends Screen {
         playMailTick();
     }
 
-    private int gearX() {return 282+(selected==null?edge:0);}
+    private int gearX() {return 282+edge;}
     private boolean overGear(double x,double y) {
         return x>=gearX() && x<gearX()+18 && y>=3 && y<21;
     }
@@ -3910,7 +4234,7 @@ final class PdaScreen extends Screen {
         g.fill(x+8,11,x+10,13,COLORS[1]);
     }
 
-    private int settingsY() {return 38+(selected==null?extra/2:0);}
+    private int settingsY() {return 38+extra/2;}
 
     private int settingAt(double x,double y) {
         y-=settingsY();
@@ -3951,7 +4275,7 @@ final class PdaScreen extends Screen {
         super.render(g, mouseX, mouseY, delta);
         int mx = mouseX-left;
         int my = mouseY-panelTop();
-        int side=selected==null?edge:0,more=selected==null?extra:0;
+        int side=edge,more=extra;
         g.pose().pushPose();
         g.pose().translate(left,panelTop(),0);
         g.fill(-side,0,308+side,230+more,0xFF496171);
@@ -3985,7 +4309,7 @@ final class PdaScreen extends Screen {
         int activeTop = topTab();
         for (int i = 0; i < TOP_COLORS.length; i++) {
             int x=8+i*292/TOP_COLORS.length, end=7+(i+1)*292/TOP_COLORS.length;
-            int color = i == 0 ? COLORS[ecoPage] : i == 4 ? COLORS[craftPage] : TOP_COLORS[i];
+            int color = i == 0 ? pageColor(ecoPage) : i == 4 ? pageColor(craftPage) : TOP_COLORS[i];
             boolean active = i == activeTop || topTabAt(mx, my) == i;
             g.fill(x, 22, end, 38, active ? 0xFF244254 : 0xFF132835);
             if (activeTop == i) g.fill(x, 36, end, 38, color);
@@ -3997,17 +4321,25 @@ final class PdaScreen extends Screen {
             String prefix = isEco() ? "subtab" : isCondition() ? "cond_subtab" : "craft_subtab";
             for (int i = 0; i < count; i++) {
                 int x=8+i*292/count, end=7+(i+1)*292/count;
-                int targetPage = base + i;
-                boolean active = targetPage == page || subTabAt(mx, my) == i;
+                boolean selectedSub = isCraft() ? techTierIndex(page)==i : base+i==page;
+                int tabCol = isCraft() ? TECH_TIERS[i].color : pageColor(base+i);
+                boolean active = selectedSub || subTabAt(mx, my) == i;
                 g.fill(x, 40, end, 53, active ? 0xFF1C3848 : 0xFF0E202C);
-                if (page == targetPage) g.fill(x, 52, end, 53, COLORS[targetPage]);
-                g.drawCenteredString(font, text(prefix+i), (x+end)/2, 42, active ? COLORS[targetPage] : DIM);
+                if (selectedSub) g.fill(x, 52, end, 53, tabCol);
+                var label=text(prefix+i);
+                float subScale=Math.min(1f,(end-x-4f)/Math.max(1,font.width(label)));
+                g.pose().pushPose();
+                g.pose().translate((x+end)/2f,46.5f-4*subScale,0);
+                g.pose().scale(subScale,subScale,1);
+                g.drawCenteredString(font, label, 0, 0, active ? tabCol : DIM);
+                g.pose().popPose();
             }
         }
+        drawThirdTabs(g, mx, my);
         if (maps[page].key.equals("waters") && selected!=null && related()==null) {
             int count = minecraft.player.getInventory().countItem(Miststar.FIBER.get());
             var stock = Component.translatable("pda.miststar.stock", count);
-            g.drawString(font, stock, 294-font.width(stock), 196, COLORS[page], false);
+            g.drawString(font, stock, 294-font.width(stock), 196+extra, pageColor(page), false);
         }
         if (selected == null) {
             if (mailOpen) drawMailView(g, mx, my);
@@ -4016,7 +4348,7 @@ final class PdaScreen extends Screen {
         g.pose().popPose();
         if (selected == null && !mailOpen && sidebarOpen && !recentOpen && searchBox != null) searchBox.render(g, mouseX, mouseY, delta);
         if (overGear(mx,my)) g.renderTooltip(font,Component.translatable("pda.miststar.settings"),mouseX,mouseY);
-        else if (selected!=null && mx>=10 && mx<101 && my>=190 && my<209 && !minecraft.options.keyInventory.isUnbound())
+        else if (selected!=null && mx>=10 && mx<101 && my>=190+extra && my<209+extra && !minecraft.options.keyInventory.isUnbound())
             g.renderTooltip(font,Component.translatable("atlas.miststar.bookmark_close",
                     minecraft.options.keyInventory.getTranslatedKeyMessage()),mouseX,mouseY);
     }

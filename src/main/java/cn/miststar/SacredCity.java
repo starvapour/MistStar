@@ -329,6 +329,8 @@ final class SacredCity {
             p.fill(x-1,-1,z+5,x+1,0,z+7,WATER);
             for (int s:BOTH) p.fill(x+s*2,0,z+5,x+s*2,0,z+10,s<0?AQUA:BLUE);
         }
+        for (int x:new int[]{-6,0,6}) p.special("library_spirit",x,3,z+8);
+        for (int y:new int[]{3,11,19}) p.special("library_spirit",y/4,y,z);
         p.site("sacred_library",0,2,z+10,14);
         p.job("scholar",0,1,z+14);
         p.chest(3,9,z-5,3,false);
@@ -418,6 +420,9 @@ final class SacredCity {
         p.fill(-1,-11,-83,1,-11,-83,BLUE);
         p.fill(-1,-10,-83,1,-10,-83,CityBlocks.books());
         p.put(0,-9,-83,LAMP);
+        for (int n:new int[]{10,24,38,48,49,50,60,70}) p.special("library_spirit",mx(n),-4,mz(n));
+        p.special("library_spirit",-4,-9,-82);
+        p.special("library_spirit",4,-9,-82);
         p.site("sacred_stacks",0,-5,-48,21);
         p.special("baisui",0,-10,-81);
         p.chest(6,-11,-86,5,false);

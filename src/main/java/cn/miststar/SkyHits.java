@@ -35,8 +35,11 @@ public final class SkyHits implements CloudShape.Part,BodySurface {
     }
     static void forget(SkyLife mob) { loaded.removeIf(h->h.entity()==mob); }
 
-    static void register(BodySurface body) { loaded.addIfAbsent(body); }
-    static void unregister(BodySurface body) { loaded.remove(body); }
+    static void register(BodySurface body) {
+        for (var h:loaded) if (h==body) return;
+        loaded.add(body);
+    }
+    static void unregister(BodySurface body) { loaded.removeIf(h->h==body); }
 
     @Override public SkyLife entity() { return mob; }
     @Override public AABB extent() { return mob.getBoundingBoxForCulling(); }
@@ -93,7 +96,7 @@ public final class SkyHits implements CloudShape.Part,BodySurface {
         }
         // NeoForge 的区段查询先筛母体。只穿过远端翼、首尾等部位时，补查本维已跟踪的分段。
         for (var part:parts) {
-            if (!(part instanceof NightmareDrake.Section || part instanceof CanopyFanbackGiant.Section
+            if (!(part instanceof NightmareDrake.Section
                     || part instanceof WheelfaceBeast.Section || part instanceof GiantCentipede.Plate
                     || part instanceof WhiskerDrake.Limb || part instanceof SwellbackWhale.Piece)) continue;
             var parent=part.getParent();

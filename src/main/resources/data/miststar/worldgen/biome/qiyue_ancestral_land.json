@@ -2,7 +2,16 @@
   "has_precipitation": true,
   "temperature": 0.7,
   "downfall": 0.75,
-  "spawners": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "miststar:starlit_whisker_drake",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
   "effects": {

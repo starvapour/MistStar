@@ -364,7 +364,8 @@ final class Specimen {
             g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/"+path+".png"),x,y,size,size,0,0,16,16,16,16);
         } else {
             var id=ResourceLocation.fromNamespaceAndPath("miststar","textures/environment/"+key+".png");
-            g.blit(id,x,y,size,size,10,10,12,12,128,128);
+            int pad=size<=16 ? 3 : 0;
+            g.blit(id,x+pad,y+pad,size-pad*2,size-pad*2,10,10,12,12,128,128);
         }
     }
 
@@ -773,7 +774,7 @@ final class Specimen {
                 case PulseBeast.ID -> 58f;
                 case MistwingLuan.ID -> 64f;
                 case FlutebeakCrane.ID -> form==2?34f:54f;
-                case CanopyFanbackGiant.ID -> form==0?.3375f:form==1?7.5f:6.1f;
+                case CanopyFanbackGiant.ID -> form==0?1.55f:form==1?12.5f:5.2f;
                 case PorcelainFurBeast.ID -> 15.5f;
                 case SilkSpider.ID -> 240f;
                 case HaloDrift.ID -> form==1?112f:form==2?134f:226f;
