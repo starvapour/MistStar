@@ -21,7 +21,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class WoodlandPlatedBeast extends PathfinderMob {
+final class WoodlandPlatedBeast extends PathfinderMob implements Specimen.Animated {
     static final String ID="woodland_plated_beast",DROP=ID+"_observation";
     static final float WIDTH=2.4375f,HEIGHT=3.875f,TURN=6.625f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:moonlight_forest");
@@ -106,6 +106,12 @@ final class WoodlandPlatedBeast extends PathfinderMob {
         if(isAddedToLevel())return;
         entityData.set(LOW,form==1);entityData.set(PACK,form==2);
         previous=bend=form==1?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/76)%2;
+        entityData.set(LOW,form==1);
+        entityData.set(PACK,false);
+        previous=bend;bend=Specimen.approach(bend,form==1?1:0,.1f);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);

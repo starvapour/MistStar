@@ -32,7 +32,7 @@ final class GildedCliffBirdRenderer extends EntityRenderer<GildedCliffBird> {
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         GildedCliffBirdMesh.render(pose.last(),out,light,overlay,WINGS[wing]);
-        if(spread>=4 && bird.open())GildedCliffBirdMesh.render(pose.last(),out,light,overlay,BACK[Math.floorMod((int)(age*2),12)]);
+        if(spread>=4 && (!bird.isAddedToLevel() || bird.open()))GildedCliffBirdMesh.render(pose.last(),out,light,overlay,BACK[Math.floorMod((int)(age*2),12)]);
         pose.popPose();
         super.render(bird,yaw,partial,pose,buffers,light);
     }

@@ -80,7 +80,7 @@ final class StringFlash extends Mob {
     void preview(int i){if(!isAddedToLevel())study=i;}
     boolean individual(){return study==4;}
     int phase(){
-        if(study>=0)return switch(study){case 1->22;case 2->91;case 3->181;default->0;};
+        if(study>=0)return Math.floorMod(tickCount,END);
         return level().isClientSide?entityData.get(STAGE):elapsed;
     }
     static Component say(String key,Object... args){return Component.translatable("message.miststar.string_flash."+key,args);}

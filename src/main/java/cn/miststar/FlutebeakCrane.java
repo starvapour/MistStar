@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class FlutebeakCrane extends FlyingMob {
+final class FlutebeakCrane extends FlyingMob implements Specimen.Animated {
     static final String ID="flutebeak_crane",DROP=ID+"_observation";
     static final float WIDTH=.75f,HEIGHT=1.1875f,SPAN=2.5f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:moonlight_forest");
@@ -57,6 +57,12 @@ final class FlutebeakCrane extends FlyingMob {
         entityData.set(MODE,form);
         open=lastOpen=form==FLY?1:0;
         mouth=lastMouth=form==SING?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%3;
+        entityData.set(MODE,form);
+        lastOpen=open;open=Specimen.approach(open,form==FLY?1:0,.12f);
+        lastMouth=mouth;mouth=Specimen.approach(mouth,form==SING?1:0,.12f);
     }
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override public boolean removeWhenFarAway(double distance){return true;}

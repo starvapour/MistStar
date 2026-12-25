@@ -102,7 +102,7 @@ public final class SkyConeSnailRenderer extends EntityRenderer<SkyConeSnail> {
         float age=mob.tickCount+partial;
         boolean lodged=mob.grounded();
         float t=mob.recovery()+partial;
-        float reach=lodged?1:mob.study()==1?0:mob.isAddedToLevel()?mob.extension(partial):1;
+        float reach=lodged?1:mob.study()==1?0:mob.extension(partial);
         float pressure=mob.diving()?1:0;
         float drift=mob.diving() || lodged?0:1;
         extend(shell,age,reach,pressure,drift);

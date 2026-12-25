@@ -17,7 +17,9 @@ final class SeaJetHunterRenderer extends EntityRenderer<SeaJetHunter> {
         if (e.isInvisible()) return;
         int mode=e.mode();
         float age=e.tickCount+partial;
-        float angle=mode==SeaJetHunter.CLIMB?.13f:mode==SeaJetHunter.JET?.04f:.36f*Mth.sin(age*.28f);
+        float angle=e.isAddedToLevel()
+                ?(mode==SeaJetHunter.CLIMB?.13f:mode==SeaJetHunter.JET?.04f:.36f*Mth.sin(age*.28f))
+                :Mth.lerp(e.pitch(partial)/86f,.36f*Mth.sin(age*.28f),.13f);
         int overlay=LivingEntityRenderer.getOverlayCoords(e,0);
         var out=draw.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         pose.pushPose();

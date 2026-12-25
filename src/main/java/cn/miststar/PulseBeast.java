@@ -20,7 +20,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class PulseBeast extends PathfinderMob {
+final class PulseBeast extends PathfinderMob implements Specimen.Animated {
     static final String ID="pulse_beast",DROP=ID+"_spine";
     static final float WIDTH=.875f,HEIGHT=.875f;
     static DeferredHolder<EntityType<?>, EntityType<PulseBeast>> TYPE;
@@ -48,6 +48,11 @@ final class PulseBeast extends PathfinderMob {
     void preview(int form){
         raised=lastRaised=form==1?1:0;
         down=lastDown=form==2?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%3;
+        lastRaised=raised;raised=Specimen.approach(raised,form==1?1:0,.12f);
+        lastDown=down;down=Specimen.approach(down,form==2?1:0,.12f);
     }
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override public AABB getBoundingBoxForCulling(){return getBoundingBox().inflate(.38*getScale(),.05,.38*getScale());}

@@ -19,7 +19,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class IrrigatorDrake extends FlyingMob {
+final class IrrigatorDrake extends FlyingMob implements Specimen.Animated {
     static final String ID="irrigator_drake",MEAT=ID+"_meat",COOKED="cooked_"+ID;
     static DeferredHolder<EntityType<?>, EntityType<IrrigatorDrake>> TYPE;
     static final float WIDTH=.93f, HEIGHT=.56f;
@@ -53,6 +53,11 @@ final class IrrigatorDrake extends FlyingMob {
     void preview(int form) {
         mode(switch(form){case 1->FULL;case 2->POUR;case 3->WATCH;case 4->RUN;case 5->COVER;default->FLY;});
         previous=pouch=form==1?1:form==2?.65f:0;
+    }
+    @Override public void previewTick(int tick) {
+        mode(FLY);
+        previous=pouch;
+        pouch=Specimen.approach(pouch,(tick/76)%2==1?1:0,.06f);
     }
     void nurse(BlockPos p) {nursery=p.immutable();age=24000;mode(WATCH);setPersistenceRequired();}
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {

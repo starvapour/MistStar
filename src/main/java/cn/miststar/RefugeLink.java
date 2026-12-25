@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** A short-lived aperture, never the resident leaving the city. The dial condenses at the near lip. */
-final class RefugeLink extends FlyingMob {
+final class RefugeLink extends FlyingMob implements Specimen.Animated {
     static final String ID="crowned_refuge_folk",DROP="refuge_moon_dial";
     static final float WIDTH=1.8125f,HEIGHT=1.9375f;
     static final int LIFETIME=3600,FAREWELL=80;
@@ -137,10 +137,7 @@ final class RefugeLink extends FlyingMob {
     int state() { return entityData.get(VIEW)/40; }
     boolean studying() { return study>=0; }
     int frame() {
-        return switch(study) {
-            case 0->7; case 1->20; case 2->28; case 3->32; case 4->38;
-            default->entityData.get(VIEW)%40;
-        };
+        return study>=0 ? Math.floorMod(tickCount/2,40) : entityData.get(VIEW)%40;
     }
     int poseIndex() { return pose; }
     int weight() { return weight; }
@@ -148,6 +145,15 @@ final class RefugeLink extends FlyingMob {
         if (isAddedToLevel()) return;
         study=pose=form;
         weight=form==0?0:8;
+    }
+    @Override public void previewTick(int tick) {
+        study=0;
+        int goal=(tick/88)%5;
+        if (goal!=pose && weight>0) weight--;
+        else {
+            pose=goal;
+            if (pose!=0) weight=Math.min(8,weight+1);
+        }
     }
     void advance() {
         if (--remaining<=0) { closeArchive();discard();return; }

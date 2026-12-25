@@ -33,7 +33,7 @@ final class RingworldOrb extends FlyingMob {
     private UUID reader;
     private int flightFrame;
     int frame() {
-        if(studying())return mode()==FLYBY?19:12;
+        if(studying())return Math.floorMod(tickCount,OrbMotion.CYCLE);
         return mode()==FLYBY?flightFrame:Math.floorMod(tickCount,OrbMotion.CYCLE);
     }
     private boolean taken;

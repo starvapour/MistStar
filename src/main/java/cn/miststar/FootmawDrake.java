@@ -23,7 +23,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
-final class FootmawDrake extends PathfinderMob {
+final class FootmawDrake extends PathfinderMob implements Specimen.Animated {
     static final String ID="footmaw_drake",DROP=ID+"_venom_sac";
     static final float WIDTH=1.8125f,HEIGHT=2.9375f;
     static DeferredHolder<EntityType<?>, EntityType<FootmawDrake>> TYPE;
@@ -64,6 +64,11 @@ final class FootmawDrake extends PathfinderMob {
         if(isAddedToLevel())return;
         entityData.set(MODE,form);
         for(int i=0;i<7;i++)last[i]=pose[i]=i==form?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%7;
+        entityData.set(MODE,form);
+        for(int i=0;i<7;i++){last[i]=pose[i];pose[i]=Specimen.approach(pose[i],i==form?1:0,.12f);}
     }
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override public boolean removeWhenFarAway(double distance){return true;}

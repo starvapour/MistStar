@@ -21,8 +21,8 @@ final class MistFenRenderer extends EntityRenderer<MistFen> {
         boolean mask=e.mask();
         int mode=e.mode();
         int phase=switch(mode) {
-            case MistFen.WALK -> e.isAddedToLevel()?(int)(e.walkAnimation.position(partial)*4.8f)&31:7;
-            case MistFen.CLASH -> e.isAddedToLevel()?e.tickCount&31:0;
+            case MistFen.WALK -> e.isAddedToLevel()?(int)(e.walkAnimation.position(partial)*4.8f)&31:(e.tickCount>>1)&31;
+            case MistFen.CLASH -> e.tickCount&31;
             case MistFen.PAUSE -> 0;
             default -> (e.tickCount>>1)&31;
         };

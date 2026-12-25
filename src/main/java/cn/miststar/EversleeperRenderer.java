@@ -26,7 +26,7 @@ final class EversleeperRenderer extends EntityRenderer<Eversleeper> {
     @Override public void render(Eversleeper mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if(mob.isInvisible())return;
         int state=mob.mode();
-        int phase=mob.studying()?(state==2?9:20):Math.floorMod(state==Eversleeper.FOLD?mob.tickCount*2:mob.tickCount,EversleeperMotion.CYCLE);
+        int phase=Math.floorMod(state==Eversleeper.FOLD?mob.tickCount*2:mob.tickCount,EversleeperMotion.CYCLE);
         int index=state*EversleeperMotion.CYCLE+phase;
         if(cache[index]==null) {
             var pts=EversleeperMotion.pose(mesh.vertices,phase,state);
@@ -48,7 +48,7 @@ final class EversleeperRenderer extends EntityRenderer<Eversleeper> {
         for(var q:mesh.faces) {
             int g=q[5];
             if(g>=100 && !glass) {
-                if (mob.studying() && state!=0 || !mob.studying() && distance<4.7)break;
+                if (!mob.studying() && distance<4.7)break;
                 out=buffers.getBuffer(RenderType.entityTranslucentCull(SKIN));
                 glass=true;
             }

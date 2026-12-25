@@ -11,28 +11,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid="miststar")
 final class FieldAwards {
     private FieldAwards() {}
-    static final Set<String> KIT=Set.of("bellhart_pillow","thaw_caddy","remedy_case","sky_meter","wake_fins",
-            "brachiation_grips","snow_skim","stone_mooring","needle_lanyard","tail_feeler");
     private static final Map<Mob,Set<UUID>> interrupted=new WeakHashMap<>();
 
     static void inscribed(ServerPlayer p) { Wildlife.award(p,"star_inscribed"); }
 
-    static void collected(ServerPlayer p,String key) {
-        if (KIT.contains(key)) kit(p);
-    }
-
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) {
-            kit(p);
+        if (event.getEntity() instanceof ServerPlayer p)
             BossRewards.Pending.get(p.serverLevel()).deliver(p);
-        }
-    }
-
-    private static void kit(ServerPlayer p) {
-        // 用终端已有的获得记录去重，消耗、遗失或存箱都不会抹掉进度
-        var known=Survey.known(p);
-        if (KIT.stream().filter(known::contains).limit(3).count()==3) Wildlife.award(p,"field_kit");
     }
 
     static void cloud(ServerPlayer p) {

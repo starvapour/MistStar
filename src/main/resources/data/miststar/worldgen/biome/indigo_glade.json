@@ -146,6 +146,12 @@
         "weight": 8,
         "minCount": 3,
         "maxCount": 5
+      },
+      {
+        "type": "miststar:porcelain_fur_beast",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "water_creature": [

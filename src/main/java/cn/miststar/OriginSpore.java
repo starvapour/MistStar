@@ -20,7 +20,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class OriginSpore extends FlyingMob {
+final class OriginSpore extends FlyingMob implements Specimen.Animated {
     static final String ID="origin_spore_drifting_cloud", DROP="origin_spore_filament";
     static final int LOOSE=0,TANGLED=1,COMBED=2,THIN=3;
     static final float WIDTH=.91f,HEIGHT=.64f;
@@ -67,6 +67,12 @@ final class OriginSpore extends FlyingMob {
         entityData.set(MODE,form);
         lastSpread=spread=form==COMBED?1:0;
         lastTangle=tangle=form==TANGLED?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%3;
+        entityData.set(MODE,form);
+        lastSpread=spread;spread=Specimen.approach(spread,form==COMBED?1:0,.1f);
+        lastTangle=tangle;tangle=Specimen.approach(tangle,form==TANGLED?1:0,.1f);
     }
     @Override public void tick(){
         super.tick();

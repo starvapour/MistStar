@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** North Yuan inland subspecies of the sea gel in chapters 94 and 317 */
-final class IceLittoralGel extends WaterAnimal {
+final class IceLittoralGel extends WaterAnimal implements Specimen.Animated {
     static final String ID="ice_littoral_gel",FILM=ID+"_film";
     static final float WIDTH=2.875f,HEIGHT=.9375f;
     static DeferredHolder<EntityType<?>, EntityType<IceLittoralGel>> TYPE;
@@ -61,6 +61,12 @@ final class IceLittoralGel extends WaterAnimal {
         display=true;
         rise=oldRise=form==0?0:1;
         crest=new Vec3(.95,1.85,.1);
+    }
+    @Override public void previewTick(int tick) {
+        display=true;
+        crest=new Vec3(.95,1.85,.1);
+        oldRise=rise;
+        rise=Specimen.approach(rise,(tick/72)%2==1?1:0,.1f);
     }
     @Override public void tick() {
         super.tick();

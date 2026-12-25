@@ -18,7 +18,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class MillenniumBi extends FlyingMob {
+final class MillenniumBi extends FlyingMob implements Specimen.Animated {
     static final String ID="millennium_bi",DROP=ID+"_sea_silk";
     static final double RADIUS=7.4375,HALF=4.9375,BASE=4.0625,LIFT=.875,LAND_Y=72.75,ORBIT=18.5;
     static final int RANGE=24;
@@ -90,7 +90,12 @@ final class MillenniumBi extends FlyingMob {
         @Override public boolean hurt(DamageSource source,float amount) {return getParent().hurt(source,amount);}
     }
     void preview(int form) {if(!isAddedToLevel()) study=form;}
-    int phase() {return study>=0?4:(int)((level().getGameTime()/3+getId())&15);}
+    @Override public void previewTick(int tick) {
+        study=-1;
+        int cur=entityData.get(BOW),target=(tick/80)%2==1?8:0;
+        entityData.set(BOW,cur+Integer.signum(target-cur));
+    }
+    int phase() {return study>=0?(tickCount/3)&15:(int)((level().getGameTime()/3+getId())&15);}
     int bow() {return study>=0?(study==1?8:0):entityData.get(BOW);}
     Vec3 point(MillenniumBiShape.V p) {
         return position().add(new Vec3(p.x(),p.y()+LIFT,p.z()).scale(getScale()).yRot((180-getYRot())*Mth.DEG_TO_RAD));

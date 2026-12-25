@@ -26,7 +26,7 @@ final class ImitationVesselRenderer extends EntityRenderer<ImitationVessel> {
     @Override public void render(ImitationVessel mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if(mob.isInvisible())return;
         int state=mob.mode();
-        int phase=mob.studying()?state==2?10:20:Math.floorMod(mob.tickCount,ImitationMotion.CYCLE);
+        int phase=Math.floorMod(mob.tickCount,ImitationMotion.CYCLE);
         int index=state*ImitationMotion.CYCLE+phase;
         if(cache[index]==null)cache[index]=ImitationMotion.pose(mesh.vertices,phase,state);
         var vertices=cache[index];

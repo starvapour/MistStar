@@ -19,7 +19,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.entity.PartEntity;
 
-final class GiantCentipede extends PathfinderMob {
+final class GiantCentipede extends PathfinderMob implements Specimen.Animated {
     static final String ID="giant_centipede",DROP=ID+"_green_ichor_sample";
     static final float WIDTH=.9f,LOW=.42f,HIGH=2.72f;
     static final int SEEK=0,RISE=1,STRIKE=2,FEINT=3,HIDE=4,FLEE=5;
@@ -63,6 +63,12 @@ final class GiantCentipede extends PathfinderMob {
     float raised(float partial){return Mth.lerp(partial,oldLift,lift);}
     float swimming(float partial){return Mth.lerp(partial,oldSwim,swim);}
     void preview(int form){entityData.set(RAISED,form==1);oldLift=lift=form==1?1:0;oldSwim=swim=form==2?1:0;}
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%3;
+        entityData.set(RAISED,form==1);
+        oldLift=lift;lift=Specimen.approach(lift,form==1?1:0,.11f);
+        oldSwim=swim;swim=Specimen.approach(swim,form==2?1:0,.11f);
+    }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (key==RAISED) refreshDimensions();

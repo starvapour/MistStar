@@ -147,7 +147,7 @@ Requires **JDK 21**. Run the Gradle Wrapper from the repository root (the first 
 | Windows PowerShell | `.\gradlew.bat build` | `.\gradlew.bat runClient` |
 | Linux / macOS | `./gradlew build` | `./gradlew runClient` |
 
-Built JARs are placed in `build/libs/`. To run a development server, use the `runServer` task after reviewing and accepting Minecraft's EULA.
+The build writes `miststar-<mod_version>-mc1.21.1-neoforge.jar` to `build/libs/`. The first version number identifies Mist Star, and the `mc` prefix marks the Minecraft version. To run a development server, use the `runServer` task after reviewing and accepting Minecraft's EULA.
 
 ## Testing
 

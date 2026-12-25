@@ -25,7 +25,7 @@ final class BlackMountainFolkRenderer extends EntityRenderer<BlackMountainFolk> 
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         int overlay=LivingEntityRenderer.getOverlayCoords(e,0);
         double stride=e.study()?0:Math.min(1,e.walkAnimation.speed(partial)*6.2);
-        double t=e.study()?(e.mode()==BlackMountainFolk.MEAL?33:37):e.elapsed()+partial;
+        double t=e.study()?Math.floorMod(e.tickCount,72)+partial:e.elapsed()+partial;
         BlackMountainShape.emit(e.mode(),t,e.tickCount+partial,e.walkAnimation.position(partial)*3.1,stride,
             (glow,a,b,c,d,u,v,U,V)->{
                 int value=glow==0?light:LightTexture.pack(Math.max(LightTexture.block(light),glow),LightTexture.sky(light));

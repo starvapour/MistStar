@@ -88,7 +88,7 @@ final class StarElf extends PathfinderMob {
     int poseId(){return study>=0?study:entityData.get(PAINT)&15;}
     int beat(float part) {
         int k=poseId();
-        if(study>=0)return 3;
+        if(study>=0)return Math.floorMod(tickCount/3,12);
         if(k==4 || k==7)return Math.floorMod(Math.round(walkAnimation.position(part)*6),12);
         return (tickCount/4)%12;
     }

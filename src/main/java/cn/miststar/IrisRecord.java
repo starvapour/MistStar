@@ -91,7 +91,7 @@ final class IrisRecord extends FlyingMob {
     long elapsed() { return level().getGameTime()-entityData.get(ORIGIN); }
     void preview(int form) { if (!isAddedToLevel()) view=form; }
     int frame(float partial) {
-        if (view>=0) return switch(view){case STEP->41;case REST->66;default->9;};
+        if (view>=0) return Math.floorMod(tickCount,PERIOD)/2;
         return Math.floorMod(elapsed(),PERIOD)/2;
     }
     int state() {

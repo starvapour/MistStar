@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class PhantomPlumeQiyi extends FlyingMob {
+final class PhantomPlumeQiyi extends FlyingMob implements Specimen.Animated {
     static final String ID="phantom_plume_qiyi",DROP=ID+"_feather_observation";
     static final int HOLD=60,FADE=40,WINDOW=HOLD+FADE;
     static DeferredHolder<EntityType<?>, EntityType<PhantomPlumeQiyi>> TYPE;
@@ -46,6 +46,11 @@ final class PhantomPlumeQiyi extends FlyingMob {
         if (isAddedToLevel()) return;
         study=form;
         entityData.set(LIFT,form==1?8:0);
+    }
+    @Override public void previewTick(int tick) {
+        study=-1;
+        int cur=lift(),target=(tick/80)%2==1?8:0;
+        entityData.set(LIFT,cur+Integer.signum(target-cur));
     }
     @Override public int getMaxSpawnClusterSize() { return 1; }
     @Override public boolean removeWhenFarAway(double distance) { return true; }

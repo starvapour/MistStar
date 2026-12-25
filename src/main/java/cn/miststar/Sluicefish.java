@@ -43,8 +43,10 @@ final class Sluicefish extends WaterAnimal {
         if (!isAddedToLevel()) entityData.set(MODE,switch(form){case 1->FILL;case 2->JET;default->WAIT;});
     }
     static boolean habitat(EntityType<Sluicefish> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource rng) {
-        return reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION
-                && w.hasChunkAt(p) && w.isWaterAt(p) && w.getBlockState(p).getCollisionShape(w,p).isEmpty();
+        if (!w.hasChunkAt(p) || !w.isWaterAt(p) || !w.getBlockState(p).getCollisionShape(w,p).isEmpty()) return false;
+        if (reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION) return true;
+        return PlanetEcology.nativeWorld(w.getLevel())
+                && w.getEntitiesOfClass(Sluicefish.class,new AABB(p).inflate(32),Entity::isAlive).size()<3;
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

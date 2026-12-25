@@ -16,7 +16,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class ShimmerMoteColony extends FlyingMob {
+final class ShimmerMoteColony extends FlyingMob implements Specimen.Animated {
     static final String ID="shimmer_mote_colony",DROP=ID+"_observation";
     static final float WIDTH=.8125f,HEIGHT=.6875f;
     static final int LOOSE=0,RING=1,DOWN=2;
@@ -80,6 +80,11 @@ final class ShimmerMoteColony extends FlyingMob {
         if(isAddedToLevel())return;
         entityData.set(MODE,form==0?RING:LOOSE);
         lastOpen=open=form==0?0:1;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%2;
+        entityData.set(MODE,form==0?RING:LOOSE);
+        lastOpen=open;open=Specimen.approach(open,form==0?0:1,.09f);
     }
     static boolean range(Holder<Biome> b){return RANGE.stream().anyMatch(b::is);}
     private static boolean down(Wildlife.Bellhart deer){

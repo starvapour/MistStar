@@ -26,8 +26,7 @@ final class IronspineRenderer extends EntityRenderer<Ironspine> {
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(SUIT));
         int overlay=LivingEntityRenderer.getOverlayCoords(e,0);
         double stride=e.study()?0:Math.min(1,e.walkAnimation.speed(partial)*9.5);
-        double t=e.elapsed()+partial;
-        if(e.study() && e.mode()==Ironspine.TRANSLATE)t=52;
+        double t=e.study()?Math.floorMod(e.tickCount,72)+partial:e.elapsed()+partial;
         IronspineShape.emit(e.mode(),e.side(),t,e.tickCount+partial,e.walkAnimation.position(partial)*2.3,stride,
             (glow,a,b,c,d,u,v,U,V)->{
                 int value=glow==0?light:LightTexture.pack(Math.max(LightTexture.block(light),glow),LightTexture.sky(light));

@@ -67,7 +67,11 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
             if(c==null) return;
             var site=plan(c).closest(pos,true);
             if(c.layer(pos.getY()) || site!=null) CityAtlas.visit(p,c.kind().id,site==null?"":site.id());
-            if(c.kind()==SEA) CityBlocks.guide(p,c);
+            if(c.kind()==SEA) {
+                CityBlocks.guide(p,c);
+                if(site!=null && (site.id().equals("sacred_library") || site.id().equals("sacred_stacks")))
+                    LibrarySpirit.populate(p.serverLevel(),plan(c),pos);
+            }
         });
     }
     // 原版湖体可越过发起区块，邻区的湖也要在开挖前检查完整的十六格占地
@@ -113,6 +117,7 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
             case "person" -> CityResidents.spawn(w,pos,pt.role(),pt.key());
             case "loot" -> CityLoot.place(w,pos,plan.city.kind().id,pt.tier(),pt.owned(),plan.seed^pos.asLong());
             case "fire" -> ColdflameMistbird.roost(w,pos);
+            case "library_spirit" -> LibrarySpirit.roost(w,pos);
             case "changming" -> Changming.spawn(w,pos,plan.city.rotation());
             case "ferry" -> {
                 for(var dest:plan.docks) if(!dest.equals(pos)){

@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class GildedCliffBird extends FlyingMob {
+final class GildedCliffBird extends FlyingMob implements Specimen.Animated {
     static final String ID="gilded_cliff_bird",DROP=ID+"_feather_observation";
     static final float WIDTH=.9375f,HEIGHT=.9375f;
     static DeferredHolder<EntityType<?>, EntityType<GildedCliffBird>> TYPE;
@@ -43,6 +43,11 @@ final class GildedCliffBird extends FlyingMob {
         super.defineSynchedData(b);b.define(OPEN,true);
     }
     void preview(int form){entityData.set(OPEN,form==0);last=spread=form==0?1:0;}
+    @Override public void previewTick(int tick){
+        boolean open=(tick/72)%2==0;
+        entityData.set(OPEN,open);
+        last=spread;spread=Specimen.approach(spread,open?1:0,.14f);
+    }
     boolean open(){return entityData.get(OPEN);}
     float spread(float partial){return Mth.lerp(partial,last,spread);}
     @Override public void aiStep(){

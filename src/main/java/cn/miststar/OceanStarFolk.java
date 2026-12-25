@@ -82,8 +82,8 @@ final class OceanStarFolk extends FlyingMob {
     int sector(){return study<0?(entityData.get(VIEW)>>1)&31:0;}
     int phase(){return study<0?(entityData.get(VIEW)>>6)&15:study;}
     int beat(){
-        if(phase()==6)return study<0?(entityData.get(VIEW)>>10)&15:0;
-        return study<0?tickCount/5%12:0;
+        if(phase()==6)return study<0?(entityData.get(VIEW)>>10)&15:Math.floorMod(tickCount/3,12);
+        return Math.floorMod(tickCount/5,12);
     }
     void preview(int form){if(!isAddedToLevel())study=form==4?5:form==5?6:form;}
     private int next(){return round==0?first:3-first;}

@@ -88,7 +88,7 @@ final class Youhai extends FlyingMob {
         entityData.set(START,level().getGameTime());
     }
     int frame(float partial) {
-        if (sample>=0)return sample;
+        if (sample>=0)return Math.floorMod(tickCount/2,24);
         int k=entityData.get(POSE);
         long n=k==0?level().getGameTime()+getId()*7L:level().getGameTime()-entityData.get(START);
         return k*24+(k==0?Math.floorMod(n/2,24):Math.clamp(n/2,0,23));

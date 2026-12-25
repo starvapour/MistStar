@@ -69,7 +69,7 @@ final class Endseer extends PathfinderMob {
     void preview(int form){if(!isAddedToLevel()) study=form;}
     int phase(){return study>=0?study:entityData.get(GESTURE);}
     int beat(float partial) {
-        if(study>=0)return 3;
+        if(study>=0)return Math.floorMod(tickCount/(phase()==0?4:2),12);
         return phase()==4?Math.floorMod(Math.round(walkAnimation.position(partial)*6),12):(tickCount/(phase()==0?4:2))%12;
     }
     boolean invited(Player p){return p.getUUID().equals(guest);}

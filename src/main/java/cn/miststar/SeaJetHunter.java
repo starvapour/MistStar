@@ -22,7 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
-final class SeaJetHunter extends FlyingMob {
+final class SeaJetHunter extends FlyingMob implements Specimen.Animated {
     static final String ID="sea_jet_hunter",DROP=ID+"_feather";
     static DeferredHolder<EntityType<?>, EntityType<SeaJetHunter>> TYPE;
     static final int CRUISE=0,JET=1,CLIMB=2;
@@ -57,6 +57,12 @@ final class SeaJetHunter extends FlyingMob {
             previous=form==CLIMB?86:0;
             entityData.set(PITCH,previous);
         }
+    }
+    @Override public void previewTick(int tick) {
+        boolean climb=(tick/76)%2==1;
+        entityData.set(MODE,climb?CLIMB:0);
+        previous=entityData.get(PITCH);
+        entityData.set(PITCH,Specimen.approach(previous,climb?86:0,5f));
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

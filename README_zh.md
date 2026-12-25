@@ -147,7 +147,7 @@
 | Windows PowerShell | `.\gradlew.bat build` | `.\gradlew.bat runClient` |
 | Linux / macOS | `./gradlew build` | `./gradlew runClient` |
 
-输出文件位于 `build/libs/`。开发服务端使用 `runServer` 任务，启动前请按 Minecraft 的要求阅读并处理 EULA。
+构建产物为 `build/libs/miststar-<mod_version>-mc1.21.1-neoforge.jar`。第一个版本号是岚星版本，`mc` 后是 Minecraft 版本。开发服务端使用 `runServer` 任务，启动前请按 Minecraft 的要求阅读并处理 EULA。
 
 ## 测试
 

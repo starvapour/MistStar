@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class MistjawDrake extends PathfinderMob {
+final class MistjawDrake extends PathfinderMob implements Specimen.Animated {
     static final String ID="mistjaw_drake",CLAW=ID+"_claw";
     static final float WIDTH=1.18f,HEIGHT=1.42f;
     private static final EntityDataAccessor<Boolean> AIM=SynchedEntityData.defineId(MistjawDrake.class,EntityDataSerializers.BOOLEAN);
@@ -32,6 +32,10 @@ final class MistjawDrake extends PathfinderMob {
         b.define(AIM,false);
     }
     void preview(int form) { previous=open=form==1?1:0; }
+    @Override public void previewTick(int tick) {
+        previous=open;
+        open=Specimen.approach(open,(tick/72)%2==1?1:0,.12f);
+    }
     float gape(float partial) { return Mth.lerp(partial,previous,open); }
     @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(1.3,.1,1.3); }
     @Override public int getMaxSpawnClusterSize() { return 1; }

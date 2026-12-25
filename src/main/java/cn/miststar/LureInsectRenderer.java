@@ -22,7 +22,7 @@ final class LureInsectRenderer extends EntityRenderer<LureInsect> {
         var surface=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         var p=pose.last();
         int overlay=LivingEntityRenderer.getOverlayCoords(m,0);
-        int phase=m.getDeltaMovement().horizontalDistanceSqr()<.001?0:m.tickCount/(m.shell()>0?1:3)%8;
+        int phase=m.isAddedToLevel() && m.getDeltaMovement().horizontalDistanceSqr()<.001?0:m.tickCount/(m.shell()>0?1:3)%8;
         int frame=m.shell()*8+phase;
         for(var face:RIG[frame].faces){
             var n=face.normal();

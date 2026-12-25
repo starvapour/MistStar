@@ -17,7 +17,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class AstralEyestalk extends PathfinderMob {
+final class AstralEyestalk extends PathfinderMob implements Specimen.Animated {
     static final String ID="astral_eyestalk",DROP=ID+"_observation";
     static final float WIDTH=.6875f,HEIGHT=.625f;
     static DeferredHolder<EntityType<?>, EntityType<AstralEyestalk>> TYPE;
@@ -52,6 +52,12 @@ final class AstralEyestalk extends PathfinderMob {
         entityData.set(MODE,form);
         open=lastOpen=form==CRAWL?0:1;
         aim=lastAim=form==FOCUS?1:0;
+    }
+    @Override public void previewTick(int tick){
+        int form=(tick/72)%3;
+        entityData.set(MODE,form);
+        lastOpen=open;open=Specimen.approach(open,form==CRAWL?0:1,.12f);
+        lastAim=aim;aim=Specimen.approach(aim,form==FOCUS?1:0,.12f);
     }
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override public AABB getBoundingBoxForCulling(){return getBoundingBox().inflate(.34*getScale(),.03,.34*getScale());}

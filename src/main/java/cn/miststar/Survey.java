@@ -50,30 +50,60 @@ final class Survey {
             FieldArchery.SEEK,FieldArchery.ECHO,FieldArchery.ARC,
             "sliding_glass_door","sliding_glass_trapdoor","flowing_crystal_door","flowing_crystal_trapdoor");
 
+    static final List<String> AEROSPACE=List.of("lunar_voyage","lunar_shuanglin","lunar_gangli","lunar_qingshang");
     // 同一组共用一个图鉴标题，工艺图保留每件实物的独立配方
     static final Map<String,List<String>> GEAR_PAGES=gearPages();
+    static final Map<String,List<String>> MULTI_RECIPES=multiRecipes();
     private static final List<String> FLIGHT=List.of("ghost_mouse_glider","thornfruit_jet_pack","canopy_pulse_wings","canopy_star_wings");
-    private static final Set<String> COMPONENTS=GEAR_PAGES.values().stream().flatMap(List::stream)
+    private static final Set<String> COMPONENTS=java.util.stream.Stream.concat(
+            GEAR_PAGES.values().stream().flatMap(List::stream).filter(k->!k.equals(SiphonAlgae.LAMINATE)),
+            java.util.stream.Stream.of("ironbark_sword","flowing_crystal_sword"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     private static Map<String,List<String>> gearPages() {
         var pages=new LinkedHashMap<String,List<String>>();
         for (var hide:HideArmor.Hide.values())
             pages.put(hide.id(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE),SiphonArmor.PIECES.stream().map(hide::id).toList());
-        pages.put("siphon_algae_chestplate",SiphonArmor.PIECES.stream().map(SiphonArmor::id).toList());
+        var siphon=new java.util.ArrayList<String>();
+        siphon.add(SiphonAlgae.LAMINATE);
+        for (var piece:SiphonArmor.PIECES) siphon.add(SiphonArmor.id(piece));
+        pages.put("siphon_algae_chestplate",List.copyOf(siphon));
         pages.put("flowing_crystal_chestplate",SiphonArmor.PIECES.stream().map(t->CrystalGear.id(t.getName())).toList());
-        pages.put("flowing_crystal_sword",CrystalGear.KEYS.stream().filter(k->!pages.get("flowing_crystal_chestplate")
-                .contains(CrystalGear.id(k))).map(CrystalGear::id).toList());
-        pages.put("ironbark_sword",Ironbark.TOOLS);
+        pages.put("flowing_crystal_pickaxe",List.of("pickaxe","axe","shovel","hoe").stream().map(CrystalGear::id).toList());
+        pages.put("ironbark_pickaxe",Ironbark.TOOLS.stream().filter(t->!t.equals("ironbark_sword")).toList());
         pages.put("ironbark_chestplate",SiphonArmor.PIECES.stream().map(t->"ironbark_"+t.getName()).toList());
         return Map.copyOf(pages);
     }
 
+    private static Map<String,List<String>> multiRecipes() {
+        var pages=new LinkedHashMap<String,List<String>>();
+        pages.put("dye_atlas",List.of(
+                "dye_red","parasite_red","dye_orange","smelt_dye_orange","dye_yellow","smelt_dye_yellow",
+                "dye_lime","lotus_lime","dye_green","smelt_dye_green","smelt_dye_cyan","dye_light_blue",
+                "dye_blue","smelt_dye_blue","dye_purple","smelt_dye_purple","dye_magenta","dye_pink",
+                "dye_brown","cloud_fruit_brown","dye_white","salt_white","dye_light_gray","smelt_dye_light_gray",
+                "dye_gray","smelt_dye_gray","smelt_dye_black","taiji_dye"));
+        pages.put("crystal_dyeing",List.of(
+                "crystal_dye_red","crystal_dye_orange","crystal_dye_yellow","crystal_dye_lime",
+                "crystal_dye_green","crystal_dye_cyan","crystal_dye_light_blue","crystal_dye_blue",
+                "crystal_dye_purple","crystal_dye_magenta","crystal_dye_pink","crystal_dye_brown",
+                "crystal_dye_white","crystal_dye_light_gray","crystal_dye_gray","crystal_dye_black"));
+        pages.put("banner_art",List.of(
+                "draw_flower","draw_creeper","draw_skull","draw_mojang",
+                "draw_globe","draw_piglin","draw_guster","draw_flow"));
+        pages.put("armor_trims",List.of(
+                "etch_bolt","etch_coast","etch_dune","etch_eye","etch_flow","etch_host",
+                "etch_raiser","etch_rib","etch_sentry","etch_shaper","etch_silence","etch_snout",
+                "etch_spire","etch_tide","etch_vex","etch_ward","etch_wayfinder","etch_wild"));
+        return Map.copyOf(pages);
+    }
+
     static List<String> recipePages(String key) {
-        return key.equals("stasis_jar")
-                ? List.of("stasis_jar","iron_stasis_jar","quartz_stasis_jar","gold_stasis_jar",
-                        "emerald_stasis_jar","diamond_stasis_jar","netherite_stasis_jar")
-                : GEAR_PAGES.get(key);
+        if (key.equals("stasis_jar"))
+            return List.of("stasis_jar","iron_stasis_jar","quartz_stasis_jar","gold_stasis_jar",
+                    "emerald_stasis_jar","diamond_stasis_jar","netherite_stasis_jar");
+        var multi=MULTI_RECIPES.get(key);
+        return multi!=null?multi:GEAR_PAGES.get(key);
     }
 
     static String previousFlight(String key) {
@@ -287,6 +317,7 @@ final class Survey {
         keys.add("figurine_guide");
         keys.addAll(FLIGHT.subList(1,FLIGHT.size()));
         keys.add("star_enchanting_table");
+        keys.addAll(AEROSPACE);
         for (String id:StarEnchantments.IDS) keys.add("enchantment_"+id);
         for (String id:Conditions.IDS) keys.add("status_"+id);
         KEYS=Set.copyOf(keys);
@@ -763,7 +794,6 @@ final class Survey {
         if (key.equals("rare_furball")) unlock(player,"furball");
         if (known(player).contains(key)) return;
         records(player).putBoolean(key,true);
-        FieldAwards.collected(player,key);
         if (key.startsWith("enchantment_")) FieldAwards.inscribed(player);
         if (key.equals(CoastalFlora.FELT)) Wildlife.award(player,"red_velvet");
         if (CoastalFlora.SAMPLES.containsKey(key) && known(player).containsAll(CoastalFlora.SAMPLES.keySet()))
@@ -1157,11 +1187,6 @@ final class Survey {
         };
     }
 
-    // Field tools have no entry in the survey. They are recorded under their own ID, which the field kit award counts.
-    private static String entry(ResourceLocation id) {
-        return id.getNamespace().equals("miststar") && FieldAwards.KIT.contains(id.getPath()) ? id.getPath() : source(id);
-    }
-
     private static Map<String,Integer> collect(ServerPlayer p) {
         var now=new HashMap<String,Integer>();
         var inventory=p.getInventory();
@@ -1173,7 +1198,7 @@ final class Survey {
             if (stack.isEmpty()) continue;
             inscribed(p,stack);
             var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
-            if (!entry(id).isEmpty()) now.merge(id.getPath(),stack.getCount(),Integer::sum);
+            if (!source(id).isEmpty()) now.merge(id.getPath(),stack.getCount(),Integer::sum);
         }
         return now;
     }
@@ -1181,6 +1206,8 @@ final class Survey {
     static void inscribed(ServerPlayer player,ItemStack stack) {
         if (stack.isEmpty()) return;
         if (stack.is(StarEnchanting.ITEM.get())) unlock(player,"star_enchanting_table");
+        if (stack.is(Miststar.PRISM_FUR.get()) || stack.is(Miststar.TOWEL.get()))
+            for (String id:AEROSPACE) unlock(player,id);
         // 附魔不改变物品数量，铁砧结果和附魔书也需独立检查
         if (!stack.isEnchanted() && !stack.has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS)) return;
         for (var enchantment:StarEnchantments.recorded(stack).keySet()) {
@@ -1206,12 +1233,10 @@ final class Survey {
     static void inventory(ServerPlayer p) {
         var now=collect(p);
         var old=counts.put(p,now);
-        // What a returning player carries is not newly obtained, but its field tools still count towards the kit
-        boolean returning=old==null && persisted(p).contains(TAG);
+        if (old==null && p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG).contains(TAG)) return;
         for (var item : now.entrySet()) {
-            if (returning && !FieldAwards.KIT.contains(item.getKey())) continue;
             if (old!=null && item.getValue()<=old.getOrDefault(item.getKey(),0)) continue;
-            String key=entry(ResourceLocation.fromNamespaceAndPath("miststar",item.getKey()));
+            String key=source(ResourceLocation.fromNamespaceAndPath("miststar",item.getKey()));
             if (item.getKey().equals(Bubblecap.FOOD)) unlock(p,Bubblecap.ID);
             unlock(p,key);
         }
@@ -1280,7 +1305,6 @@ final class Survey {
         if (hit!=null && hit.getEntity() instanceof WhiskerDrake.Limb limb) return limb.getParent();
         if (hit!=null && hit.getEntity() instanceof NightmareDrake.Section s) return s.getParent();
         if (hit!=null && hit.getEntity() instanceof MillenniumBi.Piece s) return s.getParent();
-        if (hit!=null && hit.getEntity() instanceof CanopyFanbackGiant.Section s) return s.getParent();
         if (hit!=null && hit.getEntity() instanceof LongTube.Segment section && section.isPickable()) return section.getParent();
         if (hit!=null && hit.getEntity() instanceof SwellbackWhale.Piece whale && whale.getParent().isAlive()) return whale.getParent();
         return hit!=null && hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity live && live.isAlive()?live:null;
@@ -1358,7 +1382,6 @@ final class Survey {
         if (hit!=null && hit.getEntity() instanceof WheelfaceBeast.Section part) return new Focus(WheelfaceBeast.ID,part.getParent().getId(),world.getGameTime());
         if (hit!=null && hit.getEntity() instanceof NightmareDrake.Section s) return new Focus(NightmareDrake.ID,s.getParent().getId(),world.getGameTime());
         if (hit!=null && hit.getEntity() instanceof MillenniumBi.Piece s) return new Focus(MillenniumBi.ID,s.getParent().getId(),world.getGameTime());
-        if (hit!=null && hit.getEntity() instanceof CanopyFanbackGiant.Section s) return new Focus(CanopyFanbackGiant.ID,s.getParent().getId(),world.getGameTime());
         if (hit!=null && hit.getEntity() instanceof WhiskerDrake.Limb part) return new Focus(WhiskerDrake.ID,part.getParent().getId(),world.getGameTime());
         if (hit!=null && hit.getEntity() instanceof LongTube.Segment section) return new Focus(CurrentAnimal.TUBE,section.getParent().getId(),world.getGameTime());
         if (hit!=null && hit.getEntity() instanceof SwellbackWhale.Piece whale) return new Focus(SwellbackWhale.ID,whale.getParent().getId(),world.getGameTime());

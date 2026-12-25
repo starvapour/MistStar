@@ -104,7 +104,10 @@ final class WakeRecord extends FlyingMob {
     float bearing() {return entityData.get(ANGLE);}
     long elapsed() {return studying()?tickCount:level().getGameTime()-entityData.get(ORIGIN);}
     long phase() {
-        if(studying())return view==0?-1:view==1?37:77;
+        if(studying()) {
+            int p=Math.floorMod(tickCount,180);
+            return p<20?-1:p<100?p-20:180-p;
+        }
         if(copied())return WakeMotion.DRAW;
         long start=entityData.get(START);
         return start<0?-1:Math.max(0,level().getGameTime()-start);

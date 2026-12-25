@@ -22,7 +22,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class WhiskerDrake extends PathfinderMob {
+final class WhiskerDrake extends PathfinderMob implements Specimen.Animated {
     static final String ID="starlit_whisker_drake",DROP=ID+"_observation";
     static final float WIDTH=1.92f, HEIGHT=2.48f;
     static DeferredHolder<EntityType<?>, EntityType<WhiskerDrake>> TYPE;
@@ -93,6 +93,12 @@ final class WhiskerDrake extends PathfinderMob {
         oldRest=rest=form==REST?1:0;
         oldEffort=effort=form==STRAIN?1:0;
     }
+    @Override public void previewTick(int tick){
+        int form=(tick/80)%2;
+        entityData.set(FORM,form);
+        oldRest=rest;rest=Specimen.approach(rest,form==REST?1:0,.09f);
+        oldEffort=effort=0;
+    }
     @Override protected void registerGoals(){
         goalSelector.addGoal(0,new FloatGoal(this));
         goalSelector.addGoal(3,new WaterAvoidingRandomStrollGoal(this,.75,115){
@@ -115,8 +121,10 @@ final class WhiskerDrake extends PathfinderMob {
                 && w.getWorldBorder().isWithinBounds(hi) && w.noCollision(self,box) && !w.containsAnyLiquid(box);
     }
     static boolean habitat(EntityType<WhiskerDrake> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource random){
-        if(reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION || !w.hasChunkAt(p)
-                || !w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP))return false;
+        if(!w.hasChunkAt(p) || !w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP))return false;
+        if((reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION)
+                && (!PlanetEcology.nativeWorld(w.getLevel())
+                || !w.getEntitiesOfClass(WhiskerDrake.class,new AABB(p).inflate(72),Entity::isAlive).isEmpty()))return false;
         for(var d:Direction.Plane.HORIZONTAL)if(clear(w,space(Vec3.atBottomCenterOf(p),d.toYRot(),1),null))return true;
         return false;
     }

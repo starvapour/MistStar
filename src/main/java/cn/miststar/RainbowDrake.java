@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class RainbowDrake extends PathfinderMob {
+final class RainbowDrake extends PathfinderMob implements Specimen.Animated {
     static final String ID="iridescent_armored_drake", STONE=ID+"_memory_stone";
     static final float WIDTH=2.75f,HEIGHT=2.925f;
     private static final ResourceLocation DESERT=ResourceLocation.parse("miststar:qiumo_desert");
@@ -29,6 +29,11 @@ final class RainbowDrake extends PathfinderMob {
         studio=true;
         lower=oldLower=form==2?1:0;
         entityData.set(SHINE,form!=1);
+    }
+    @Override public void previewTick(int tick) {
+        studio=true;
+        entityData.set(SHINE,true);
+        oldLower=lower;lower=Specimen.approach(lower,(tick/76)%2==1?1:0,.1f);
     }
     boolean shine() { return entityData.get(SHINE); }
     float graze(float partial) { return Mth.lerp(partial,oldLower,lower); }

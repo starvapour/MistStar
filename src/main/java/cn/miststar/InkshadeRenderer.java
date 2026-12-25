@@ -54,7 +54,7 @@ final class InkshadeRenderer extends EntityRenderer<Inkshade> {
         float reach=m.reach(partial),offer=m.offer(partial);
         float roll=(float)Math.sin(age*.38)*reach*(1-offer);
         float step=(float)Math.sin(m.walkAnimation.position(partial)*3)*Math.min(1,m.walkAnimation.speed(partial)*7);
-        if (m.study()==0) step=.7f*(float)Math.sin(age*.16);
+        if (m.study()>=0) step=.7f*(1-reach)*(float)Math.sin(age*.16);
         float unit=m.getScale()/16;
         p.pushPose();
         p.mulPose(Axis.YP.rotationDegrees(-yaw));

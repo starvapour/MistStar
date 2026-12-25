@@ -16,8 +16,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
+@EventBusSubscriber(modid="miststar")
 final class StrataWingDrake extends FlyingMob implements FlyingAnimal {
     static final String ID="strata_wing_drake",DROP=ID+"_wing_observation";
     static final float LIFT=.25f;
@@ -61,9 +65,33 @@ final class StrataWingDrake extends FlyingMob implements FlyingAnimal {
         hunger=tag.getInt("WithoutFood");
     }
     static boolean habitat(EntityType<StrataWingDrake> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource random) {
-        if (reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION || !w.hasChunkAt(p)) return false;
+        if (!w.hasChunkAt(p) || w.isOutsideBuildHeight(p)) return false;
         var box=type.getSpawnAABB(p.getX()+.5,p.getY(),p.getZ()+.5);
-        return w.noCollision(box) && !w.containsAnyLiquid(box);
+        if (!w.noCollision(box) || w.containsAnyLiquid(box)) return false;
+        if (reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION) return true;
+        int above=p.getY()-w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ());
+        return PlanetEcology.nativeWorld(w.getLevel()) && above>=8 && above<=28 && w.canSeeSky(p)
+                && w.getEntitiesOfClass(StrataWingDrake.class,new AABB(p).inflate(72),Entity::isAlive).size()<2;
+    }
+    @SubscribeEvent public static void patrol(PlayerTickEvent.Post event) {
+        var player=event.getEntity();
+        if (!(player.level() instanceof ServerLevel w) || player.isSpectator() || player.tickCount%480!=0
+                || !PlanetEcology.nativeWorld(w) || !w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+                || !w.canSeeSky(player.blockPosition())) return;
+        if (w.getEntitiesOfClass(StrataWingDrake.class,player.getBoundingBox().inflate(80),Entity::isAlive).size()>=2) return;
+        boolean discNear=!w.getEntitiesOfClass(LivingFlyingDisc.class,player.getBoundingBox().inflate(48),Entity::isAlive).isEmpty();
+        if (w.random.nextInt(discNear?2:4)!=0) return;
+        float yaw=w.random.nextFloat()*360;
+        var offset=Vec3.directionFromRotation(0,yaw).scale(26+w.random.nextInt(14));
+        var spot=BlockPos.containing(player.position().add(offset));
+        if (!w.hasChunkAt(spot) || !w.getWorldBorder().isWithinBounds(spot)) return;
+        var p=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,spot).above(10+w.random.nextInt(8));
+        if (!habitat(TYPE.get(),w,MobSpawnType.NATURAL,p,w.random)
+                || w.hasNearbyAlivePlayer(p.getX()+.5,p.getY(),p.getZ()+.5,20)) return;
+        var drake=TYPE.get().create(w);
+        if (drake==null) return;
+        drake.moveTo(Vec3.atBottomCenterOf(p),w.random.nextFloat()*360,0);
+        w.addFreshEntity(drake);
     }
     @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
         return w instanceof ServerLevelAccessor s && habitat(TYPE.get(),s,reason,blockPosition(),random);

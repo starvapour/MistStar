@@ -15,7 +15,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class Knotfish extends AbstractFish {
+final class Knotfish extends AbstractFish implements Specimen.Animated {
     static final String ID="knotfish", DROP=ID+"_specimen", BUCKET=ID+"_bucket";
     static DeferredHolder<EntityType<?>, EntityType<Knotfish>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
@@ -39,6 +39,10 @@ final class Knotfish extends AbstractFish {
     }
     int wrap() { return entityData.get(WRAP); }
     void preview(int form) { if (!isAddedToLevel()) entityData.set(WRAP,(byte)(form==1?12:0)); }
+    @Override public void previewTick(int tick) {
+        int target=(tick/76)%2==1?12:0;
+        entityData.set(WRAP,(byte)(wrap()+Integer.signum(target-wrap())));
+    }
     @Override public boolean isPushedByFluid() { return wrap()==0 && super.isPushedByFluid(); }
     @Override public boolean isPushable() { return wrap()==0 && super.isPushable(); }
     static boolean habitat(EntityType<Knotfish> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource rng) {

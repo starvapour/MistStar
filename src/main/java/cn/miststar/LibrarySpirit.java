@@ -64,6 +64,29 @@ final class LibrarySpirit extends WaterAnimal {
                 || w.isOutsideBuildHeight(p) || !w.getBlockState(p).getCollisionShape(w,p).isEmpty()) return false;
         return w.isWaterAt(p) || w.getFluidState(p).isEmpty() && roof(w,p.above());
     }
+    static void roost(WorldGenLevel level,BlockPos p) {
+        if (!level.isWaterAt(p) || !level.getBlockState(p).getCollisionShape(level,p).isEmpty()) return;
+        var light=TYPE.get().create(level.getLevel());
+        if (light==null) return;
+        light.moveTo(Vec3.atCenterOf(p),level.getRandom().nextFloat()*360,0);
+        light.setPersistenceRequired();
+        level.addFreshEntity(light);
+    }
+    static void populate(ServerLevel w,CityPlan plan,BlockPos near) {
+        if (!w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || w.random.nextInt(10)!=0) return;
+        if (w.getEntitiesOfClass(LibrarySpirit.class,new AABB(near).inflate(36),Entity::isAlive).size()>=8) return;
+        for (var part:plan.parts.values()) {
+            for (var pt:part.points) {
+                if (!pt.action().equals(ID)) continue;
+                var pos=pt.pos();
+                if (pos.distSqr(near)>36*36 || !w.hasChunkAt(pos) || !w.isWaterAt(pos)
+                        || !w.getBlockState(pos).getCollisionShape(w,pos).isEmpty()) continue;
+                if (!w.getEntitiesOfClass(LibrarySpirit.class,new AABB(pos).inflate(6),Entity::isAlive).isEmpty()) continue;
+                roost(w,pos);
+                return;
+            }
+        }
+    }
     private void release() {
         hook=null;
         setNoGravity(false);

@@ -239,6 +239,12 @@
         "weight": 2,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "miststar:starlit_whisker_drake",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "underground_water_creature": [

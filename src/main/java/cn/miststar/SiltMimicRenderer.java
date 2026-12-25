@@ -16,7 +16,7 @@ final class SiltMimicRenderer extends EntityRenderer<SiltMimic> {
         if (mob.isInvisible()) return;
         float time=(mob.tickCount+partial)*.14f;
         boolean rest=mob.mode()==SiltMimic.WALL;
-        float spread=mob.mode()==SiltMimic.OPEN?1:rest || !mob.isAddedToLevel()?0:.25f+.18f*(float)Math.sin(time);
+        float spread=mob.mode()==SiltMimic.OPEN?1:rest?0:!mob.isAddedToLevel()?.5f-.5f*(float)Math.cos(time*.35f):.25f+.18f*(float)Math.sin(time);
         if (mob.stunned()) spread=0;
         SiltMimicModel.pose(model,spread,time);
         int half=mob.half();

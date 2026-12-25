@@ -252,6 +252,12 @@
         "weight": 4,
         "minCount": 3,
         "maxCount": 5
+      },
+      {
+        "type": "miststar:starlit_whisker_drake",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "ambient": [

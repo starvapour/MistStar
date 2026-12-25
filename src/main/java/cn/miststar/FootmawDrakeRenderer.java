@@ -15,7 +15,7 @@ final class FootmawDrakeRenderer extends EntityRenderer<FootmawDrake> {
     @Override public void render(FootmawDrake mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         if(mob.isInvisible())return;
         float age=mob.tickCount+partial;
-        float step=mob.isAddedToLevel()?Mth.clamp(mob.walkAnimation.speed(partial)*3,0,1):mob.mode()==FootmawDrake.WALK?.65f:0;
+        float step=mob.isAddedToLevel()?Mth.clamp(mob.walkAnimation.speed(partial)*3,0,1):.65f*mob.blend(FootmawDrake.WALK,partial);
         var root=parts.pose(age,step,mob.blend(FootmawDrake.DRINK,partial),mob.blend(FootmawDrake.KICK,partial),
                 mob.blend(FootmawDrake.ROLL,partial),mob.blend(FootmawDrake.FEAR,partial),mob.blend(FootmawDrake.FEED,partial),mob.blend(FootmawDrake.LOOK,partial));
         pose.pushPose();

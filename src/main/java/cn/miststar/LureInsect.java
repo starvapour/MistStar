@@ -23,7 +23,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class LureInsect extends PathfinderMob {
+final class LureInsect extends PathfinderMob implements Specimen.Animated {
     static final String ID="roundback_lure_insect",DROP=ID+"_observation";
     static final float WIDTH=1.88f,HEIGHT=1.63f;
     private static final ResourceLocation HOME=ResourceLocation.parse("miststar:moonlight_forest");
@@ -41,6 +41,10 @@ final class LureInsect extends PathfinderMob {
     }
     int shell(){return entityData.get(SHELL);}
     void preview(int form){entityData.set(SHELL,form==1?6:0);}
+    @Override public void previewTick(int tick){
+        int target=(tick/72)%2==1?6:0;
+        entityData.set(SHELL,shell()+Integer.signum(target-shell()));
+    }
     boolean owned(Player p){return entityData.get(OWNER).filter(p.getUUID()::equals).isPresent();}
     @Override public int getMaxSpawnClusterSize(){return 1;}
     @Override protected void registerGoals(){

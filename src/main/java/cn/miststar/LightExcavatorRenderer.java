@@ -35,7 +35,8 @@ final class LightExcavatorRenderer extends EntityRenderer<LightExcavator> {
         pose.scale(scale,scale,scale);
         var p=pose.last();
         double stride=e.study()?0:Math.min(1,e.walkAnimation.speed(partial)*4);
-        ExcavatorShape.emit(CELLS,e.mode(),e.elapsed()+partial,e.tickCount+partial,stride,new ExcavatorShape.Sink() {
+        double t=e.study()?Math.floorMod(e.tickCount,72)+partial:e.elapsed()+partial;
+        ExcavatorShape.emit(CELLS,e.mode(),t,e.tickCount+partial,stride,new ExcavatorShape.Sink() {
             private VertexConsumer out;
             private boolean translucent;
             @Override public void face(int minimum,int alpha,ExcavatorShape.P a,ExcavatorShape.P b,ExcavatorShape.P c,

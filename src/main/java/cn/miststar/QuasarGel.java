@@ -19,7 +19,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class QuasarGel extends FlyingMob {
+final class QuasarGel extends FlyingMob implements Specimen.Animated {
     static final String ID="quasar_gel_folk",DROP=ID+"_observation";
     static final float WIDTH=1.875f,HEIGHT=1.125f,CENTER=.5625f;
     private static final String GIFT="miststar:quasar_gift_time";
@@ -67,6 +67,11 @@ final class QuasarGel extends FlyingMob {
         if (isAddedToLevel()) return;
         entityData.set(MODE,form);
         arm=previousArm=form==2?8:0;
+    }
+    @Override public void previewTick(int tick) {
+        entityData.set(MODE,0);
+        previousArm=arm;
+        arm+=Integer.signum(((tick/76)%2==1?8:0)-arm);
     }
     private static Component label(String key,Object... args) {
         return Component.translatable("message.miststar.quasar."+key,args);

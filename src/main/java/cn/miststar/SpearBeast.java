@@ -16,7 +16,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import java.util.Optional;
 
-final class SpearBeast extends PathfinderMob {
+final class SpearBeast extends PathfinderMob implements Specimen.Animated {
     static final String ID="prismcoat_beast", TUFT=ID+"_observation";
     static final float WIDTH=.934f,HEIGHT=.65f;
     static final int WATCH=0,READY=1,FLY=2,CLAIM=3,RETURN=4;
@@ -40,6 +40,12 @@ final class SpearBeast extends PathfinderMob {
         oldLift=lift=form==0?0:1;
         entityData.set(ACTION,form==0?WATCH:form==1?READY:FLY);
         entityData.set(TIP,new org.joml.Vector3f(-.37f,.87f,.04f));
+    }
+    @Override public void previewTick(int tick) {
+        int form=(tick/76)%2;
+        entityData.set(ACTION,form==0?WATCH:READY);
+        entityData.set(TIP,new org.joml.Vector3f(-.37f,.87f,.04f));
+        oldLift=lift;lift=Specimen.approach(lift,form==0?0:1,.11f);
     }
     @Override public AABB getBoundingBoxForCulling(){
         return action()>=FLY?getBoundingBox().expandTowards(relativeTip()).inflate(.9):getBoundingBox().inflate(.4);

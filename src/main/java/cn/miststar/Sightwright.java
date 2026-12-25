@@ -48,7 +48,7 @@ final class Sightwright extends PathfinderMob {
         return start<0?-1:Math.clamp(level().getGameTime()-start,0,121);
     }
     int poseIndex(float partial) {
-        if (preview>=0) return preview;
+        if (preview>=0) return Math.floorMod(tickCount,122);
         int t=elapsed();
         if (t>=0 && t<=120) return SightwrightShape.WORK+t;
         if (!onGround() && !isPassenger() && !isInWater()) {

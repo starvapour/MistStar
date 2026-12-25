@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class BurrowTrap extends PathfinderMob {
+final class BurrowTrap extends PathfinderMob implements Specimen.Animated {
     static final String ID="burrow_trap_beast",DROP=ID+"_observation";
     static final float WIDTH=.92f,HEIGHT=.17f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
@@ -35,6 +35,10 @@ final class BurrowTrap extends PathfinderMob {
     boolean open(){return entityData.get(OPEN);}
     float gap(float partial){return Mth.lerp(partial,oldGap,gap);}
     void preview(int form){display=true;oldGap=gap=form==1?1:0;}
+    @Override public void previewTick(int tick){
+        display=true;
+        oldGap=gap;gap=Specimen.approach(gap,(tick/72)%2==1?1:0,.12f);
+    }
     @Override public boolean isPushable(){return false;}
     @Override public void push(Entity other){}
     @Override public boolean isPushedByFluid(){return false;}

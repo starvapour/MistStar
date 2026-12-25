@@ -2,6 +2,7 @@ package cn.miststar;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -11,16 +12,21 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.*;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-// Repeated carrier form in Eternal Light (Black). No rider, individual character or native spawning.
+@EventBusSubscriber(modid="miststar")
 final class AscendingCloud extends FlyingMob implements FlyingAnimal {
     static final String ID="ascending_cloud",DROP=ID+"_observation";
     static final float WIDTH=6.9375f,HEIGHT=3.875f;
     static DeferredHolder<EntityType<?>, EntityType<AscendingCloud>> TYPE;
     private static final EntityDataAccessor<Boolean> REVERSE=SynchedEntityData.defineId(AscendingCloud.class,EntityDataSerializers.BOOLEAN);
     private int reverse,cooldown,form;
+    private boolean wild;
     private float jaw,oldJaw;
     private Vec3 course=Vec3.ZERO;
     static void register(){
@@ -37,7 +43,15 @@ final class AscendingCloud extends FlyingMob implements FlyingAnimal {
         b.define(REVERSE,false);
     }
     @Override public boolean canBeLeashed(){return false;}
-    @Override public boolean removeWhenFarAway(double distance){return false;}
+    @Override public boolean removeWhenFarAway(double distance){return wild && distance>160*160;}
+    @Override public void addAdditionalSaveData(CompoundTag tag){
+        super.addAdditionalSaveData(tag);
+        if(wild)tag.putBoolean("Wild",true);
+    }
+    @Override public void readAdditionalSaveData(CompoundTag tag){
+        super.readAdditionalSaveData(tag);
+        wild=tag.getBoolean("Wild");
+    }
     @Override protected void pushEntities(){}
     @Override public boolean isPushable(){return false;}
     @Override public boolean isFlying(){return true;}
@@ -63,8 +77,42 @@ final class AscendingCloud extends FlyingMob implements FlyingAnimal {
                 && w.noCollision(self,box) && !w.containsAnyLiquid(box);
     }
     static boolean habitat(EntityType<AscendingCloud> type,ServerLevelAccessor w,MobSpawnType why,BlockPos p,RandomSource r){
-        return (why==MobSpawnType.COMMAND || why==MobSpawnType.SPAWN_EGG || why==MobSpawnType.DISPENSER)
-                && clear(w,type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(p)),null);
+        if(!clear(w,type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(p)),null))return false;
+        if(why==MobSpawnType.COMMAND || why==MobSpawnType.SPAWN_EGG || why==MobSpawnType.DISPENSER)return true;
+        int above=p.getY()-w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ());
+        return (why==MobSpawnType.NATURAL || why==MobSpawnType.CHUNK_GENERATION)
+                && PlanetEcology.nativeWorld(w.getLevel()) && above>=24
+                && w.getEntitiesOfClass(AscendingCloud.class,new AABB(p).inflate(140),Entity::isAlive).isEmpty();
+    }
+    @SubscribeEvent public static void drift(PlayerTickEvent.Post event){
+        var p=event.getEntity();
+        if(!(p.level() instanceof ServerLevel w) || p.isSpectator() || p.tickCount%600!=0
+                || !PlanetEcology.nativeWorld(w) || !w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+                || !w.canSeeSky(p.blockPosition()))return;
+        if(!w.getEntitiesOfClass(AscendingCloud.class,p.getBoundingBox().inflate(160),Entity::isAlive).isEmpty())return;
+        var swallows=w.getEntitiesOfClass(SkyLife.class,p.getBoundingBox().inflate(96),
+                s->s.getType()==Wildlife.CLOUD.get() && s.isAlive());
+        if(w.random.nextInt(swallows.isEmpty()?6:2)!=0)return;
+        BlockPos spot;
+        int y;
+        if(!swallows.isEmpty()){
+            var cloud=swallows.get(w.random.nextInt(swallows.size()));
+            float ang=w.random.nextFloat()*360;
+            var off=Vec3.directionFromRotation(0,ang).scale(26+w.random.nextInt(14));
+            spot=BlockPos.containing(cloud.position().add(off));
+            y=(int)Math.round(cloud.getY()+w.random.nextInt(9)-4);
+        }else{
+            spot=p.blockPosition().offset(w.random.nextInt(81)-40,0,w.random.nextInt(81)-40);
+            if(!w.hasChunkAt(spot))return;
+            y=w.getHeight(Heightmap.Types.MOTION_BLOCKING,spot.getX(),spot.getZ())+34+w.random.nextInt(12);
+        }
+        var at=spot.atY(y);
+        if(!habitat(TYPE.get(),w,MobSpawnType.NATURAL,at,w.random))return;
+        var carrier=TYPE.get().create(w);
+        if(carrier==null)return;
+        carrier.moveTo(Vec3.atBottomCenterOf(at),w.random.nextFloat()*360,0);
+        carrier.wild=true;
+        w.addFreshEntity(carrier);
     }
     @Override public boolean checkSpawnObstruction(LevelReader w){return clear(w,getBoundingBox(),this);}
     boolean fly(Vec3 v){

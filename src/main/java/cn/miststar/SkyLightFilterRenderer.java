@@ -15,7 +15,7 @@ final class SkyLightFilterRenderer extends EntityRenderer<SkyLightFilter> {
         float age=e.tickCount+partial;
         float disturbance=world?Math.max(0,e.hurtTime-partial)/10f:0;
         float sun=world?SkyLightFilterMesh.solar(e.level().getSunAngle(partial)):1;
-        int alpha=world?(scan?138+Math.round(52*sun):16):scan?202:60;
+        int alpha=world?(scan?138+Math.round(52*sun):16):Math.round(80+125*(.5f+.5f*(float)Math.sin(age*.05f)));
         int overlay=LivingEntityRenderer.getOverlayCoords(e,0);
         var out=buffers.getBuffer(RenderType.entityTranslucent(VEIL));
         pose.pushPose();
