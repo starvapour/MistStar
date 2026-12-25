@@ -4,6 +4,7 @@ surveykeepsthelasttwentyscans
 surveyiskeptperplayer
 surveyreadsoldsaves
 flightgearunlocksbycrafting
+highflightneedsmiststargear
 starenchantmentisrecorded
 introletterneedstheterminal
 introletterisreadinorder

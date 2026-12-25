@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -160,6 +161,24 @@ public final class ProgressGameTests {
         var input = grid.asCraftInput();
         var result = recipes.getRecipeFor(RecipeType.CRAFTING, input, player.serverLevel()).orElseThrow().value().assemble(input, player.registryAccess());
         EventHooks.firePlayerCraftingEvent(player, result, grid);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void highFlightNeedsMistStarGear(GameTestHelper helper) {
+        with(helper, player -> {
+            player.moveTo(player.getX(), 216, player.getZ());
+            player.startFallFlying();
+            player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+            FieldAwards.cloud(player);
+            helper.assertFalse(awarded(player, "cloud_rider"), "An elytra awarded the flight");
+            player.setItemSlot(EquipmentSlot.CHEST, stack(FlightGear.GLIDER));
+            player.moveTo(player.getX(), 215, player.getZ());
+            FieldAwards.cloud(player);
+            helper.assertFalse(awarded(player, "cloud_rider"), "A flight below the vault was awarded");
+            player.moveTo(player.getX(), 216, player.getZ());
+            FieldAwards.cloud(player);
+            helper.assertTrue(awarded(player, "cloud_rider"), "The glider did not award the flight");
+        });
     }
 
     @GameTest(template = EMPTY)
