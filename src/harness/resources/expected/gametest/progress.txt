@@ -6,6 +6,8 @@ surveyreadsoldsaves
 flightgearunlocksbycrafting
 highflightneedsmiststargear
 starenchantmentisrecorded
+skymeterreadsninecolumns
+tailfeelerfindstheedge
 introletterneedstheterminal
 introletterisreadinorder
 battleletterscancomefirst

@@ -11,6 +11,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +73,15 @@ final class ProgressPlayers {
     static void obtain(ServerPlayer player, String name) {
         player.getInventory().add(stack(name));
         Survey.inventory(player);
+    }
+
+    /** The payloads of a kind that were sent to the player so far. */
+    static <T extends CustomPacketPayload> List<T> sent(ServerPlayer player, Class<T> kind) {
+        var connection = player.connection.getConnection();
+        connection.flushChannel();
+        return ((EmbeddedChannel) connection.channel()).outboundMessages().stream()
+                .filter(ClientboundCustomPayloadPacket.class::isInstance).map(ClientboundCustomPayloadPacket.class::cast)
+                .map(ClientboundCustomPayloadPacket::payload).filter(kind::isInstance).map(kind::cast).toList();
     }
 
     static List<String> recentScans(ServerPlayer player) {
