@@ -1,0 +1,181 @@
+package cn.miststar;
+
+import static cn.miststar.ProgressPlayers.awarded;
+import static cn.miststar.ProgressPlayers.obtain;
+import static cn.miststar.ProgressPlayers.stack;
+import static cn.miststar.ProgressPlayers.with;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestGenerator;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The survey, the field tools, the book and the advancements they lead to. */
+@GameTestHolder("miststar")
+@PrefixGameTestTemplate(false)
+public final class ProgressGameTests {
+    private static final String EMPTY = "gametest/empty";
+
+    private ProgressGameTests() {}
+
+    /** Obtaining an item unlocks the entry of the species it is listed with. */
+    @GameTestGenerator
+    public static Collection<TestFunction> dropsUnlockSpecies() {
+        return ExpectedContent.list("progress_drops").stream().map(line -> line.split(" ")).map(entry ->
+                new TestFunction("progress", "progress.drop_unlocks." + entry[0] + "." + entry[1], "miststar:" + EMPTY,
+                        Rotation.NONE, 100, 0, true, helper -> with(helper, player -> {
+                            helper.assertFalse(Survey.known(player).contains(entry[0]), entry[0] + " is known from the start");
+                            obtain(player, entry[1]);
+                            helper.assertTrue(Survey.known(player).contains(entry[0]), entry[1] + " did not unlock " + entry[0]);
+                        }))).toList();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void surveyScanCompletes(GameTestHelper helper) {
+        var player = ProgressPlayers.join(helper);
+        startScan(helper, player);
+        helper.runAfterDelay(Survey.DURATION - 2, () ->
+                helper.assertFalse(Survey.known(player).contains("stonehide"), "The scan was over too early"));
+        helper.runAfterDelay(Survey.DURATION + 5, () -> {
+            helper.assertTrue(Survey.known(player).contains("stonehide"), "The scan did not unlock stonehide");
+            helper.assertValueEqual(ProgressPlayers.recentScans(player), List.of("stonehide"), "recent scans");
+            ProgressPlayers.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void surveyScanNeedsTheTargetInSight(GameTestHelper helper) {
+        var player = ProgressPlayers.join(helper);
+        startScan(helper, player);
+        helper.runAfterDelay(2, () -> {
+            helper.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
+            helper.setBlock(new BlockPos(2, 2, 2), Blocks.STONE);
+        });
+        helper.runAfterDelay(Survey.DURATION + 5, () -> {
+            helper.assertFalse(Survey.known(player).contains("stonehide"), "A target behind a wall was scanned");
+            helper.assertValueEqual(ProgressPlayers.recentScans(player), List.of(), "recent scans");
+            ProgressPlayers.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void startScan(GameTestHelper helper, ServerPlayer player) {
+        Entity target = helper.spawn(BuiltInRegistries.ENTITY_TYPE.get(Cocoon.id("stonehide")), new BlockPos(2, 1, 4));
+        ((Mob) target).setNoAi(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack("pda"));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        Survey.scan(player, true, false);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void surveyKeepsTheLastTwentyScans(GameTestHelper helper) {
+        with(helper, player -> {
+            var species = ExpectedContent.list("progress_drops").stream().map(line -> line.split(" ")[0]).distinct().limit(22).toList();
+            species.forEach(key -> Survey.complete(player, key));
+            helper.assertValueEqual(ProgressPlayers.recentScans(player), species.subList(2, 22).reversed(), "recent scans");
+            Survey.complete(player, species.get(10));
+            var after = ProgressPlayers.recentScans(player);
+            helper.assertValueEqual(after.getFirst(), species.get(10), "newest scan");
+            helper.assertValueEqual(after.size(), 20, "number of recent scans");
+            helper.assertValueEqual(Set.copyOf(after).size(), 20, "number of different recent scans");
+            helper.assertTrue(Survey.known(player).containsAll(species), "A scanned species is not known");
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void surveyIsKeptPerPlayer(GameTestHelper helper) {
+        with(helper, first -> {
+            var second = ProgressPlayers.join(helper);
+            try {
+                Survey.complete(first, "stonehide");
+                helper.assertFalse(Survey.known(second).contains("stonehide"), "A scan unlocked the entry for someone else");
+                helper.assertValueEqual(ProgressPlayers.recentScans(second), List.of(), "recent scans of the other player");
+            } finally {
+                ProgressPlayers.leave(second);
+            }
+        });
+    }
+
+    /** The oldest saves hold a bit mask in place of the entries. */
+    @GameTest(template = EMPTY)
+    public static void surveyReadsOldSaves(GameTestHelper helper) {
+        var saved = new CompoundTag();
+        saved.putInt("miststar:survey", 1 | 1 << 14);
+        helper.assertValueEqual(Survey.records(saved).getAllKeys(), Set.of("grove", "stonehide"), "entries of an old save");
+        Survey.records(saved).putBoolean("furball", true);
+        helper.assertValueEqual(Survey.records(saved).getAllKeys(), Set.of("grove", "stonehide", "furball"), "entries afterwards");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void flightGearUnlocksByCrafting(GameTestHelper helper) {
+        with(helper, player -> {
+            var tiers = List.of("ghost_mouse_glider", "thornfruit_jet_pack", "canopy_pulse_wings", "canopy_star_wings");
+            obtain(player, tiers.get(0));
+            helper.assertValueEqual(knownOf(player, tiers), Set.of(), "tiers known from owning a glider");
+            craft(player, tiers.get(2));
+            helper.assertValueEqual(knownOf(player, tiers), Set.of(), "tiers known from skipping ahead");
+            for (int tier = 0; tier < 3; tier++) {
+                craft(player, tiers.get(tier));
+                helper.assertValueEqual(knownOf(player, tiers), Set.copyOf(tiers.subList(1, tier + 2)), "tiers known after crafting " + tiers.get(tier));
+            }
+        });
+    }
+
+    private static Set<String> knownOf(ServerPlayer player, List<String> keys) {
+        return keys.stream().filter(Survey.known(player)::contains).collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Fires the event of crafting whatever the ingredients of the item's own recipe make. */
+    private static void craft(ServerPlayer player, String name) {
+        var recipes = player.server.getRecipeManager();
+        var ingredients = recipes.byKey(Cocoon.id(name)).orElseThrow().value().getIngredients();
+        var grid = new TransientCraftingContainer(player.inventoryMenu, 3, 3);
+        for (int slot = 0; slot < ingredients.size(); slot++)
+            if (!ingredients.get(slot).isEmpty()) grid.setItem(slot, ingredients.get(slot).getItems()[0].copy());
+        var input = grid.asCraftInput();
+        var result = recipes.getRecipeFor(RecipeType.CRAFTING, input, player.serverLevel()).orElseThrow().value().assemble(input, player.registryAccess());
+        EventHooks.firePlayerCraftingEvent(player, result, grid);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void starEnchantmentIsRecorded(GameTestHelper helper) {
+        with(helper, player -> {
+            var enchantment = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                    .getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Cocoon.id("shell_breaker")));
+            var sword = new ItemStack(Items.IRON_SWORD);
+            player.getInventory().add(sword.copy());
+            Survey.inventory(player);
+            helper.assertFalse(awarded(player, "star_inscribed"), "A plain sword was enough");
+            sword.enchant(enchantment, 1);
+            player.getInventory().add(sword);
+            Survey.inventory(player);
+            helper.assertTrue(Survey.known(player).contains("enchantment_shell_breaker"), "The enchantment is not in the survey");
+            helper.assertTrue(awarded(player, "star_inscribed"), "The advancement is missing");
+        });
+    }
+}
