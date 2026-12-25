@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The survey, the field tools, the book and the advancements they lead to. */
+/** The survey, the field tools, the star book, and the awards for flight and star enchantments. */
 @GameTestHolder("miststar")
 @PrefixGameTestTemplate(false)
 public final class ProgressGameTests {
@@ -140,6 +140,20 @@ public final class ProgressGameTests {
         helper.succeed();
     }
 
+    /** A returning player unlocks a species with the drops picked up from then on, not with those carried from before. */
+    @GameTest(template = EMPTY)
+    public static void carriedDropsUnlockNoSpeciesOnLogin(GameTestHelper helper) {
+        with(helper, player -> {
+            Survey.complete(player, "stonehide");
+            EventHooks.firePlayerLoggedOut(player);
+            player.getInventory().add(stack("furball_hide"));
+            EventHooks.firePlayerLoggedIn(player);
+            helper.assertFalse(Survey.known(player).contains("furball"), "A drop carried from before unlocked its species");
+            obtain(player, "furball_hide");
+            helper.assertTrue(Survey.known(player).contains("furball"), "A drop picked up after the login did not unlock its species");
+        });
+    }
+
     @GameTest(template = EMPTY)
     public static void flightGearUnlocksByCrafting(GameTestHelper helper) {
         with(helper, player -> {
@@ -169,34 +183,6 @@ public final class ProgressGameTests {
         var input = grid.asCraftInput();
         var result = recipes.getRecipeFor(RecipeType.CRAFTING, input, player.serverLevel()).orElseThrow().value().assemble(input, player.registryAccess());
         EventHooks.firePlayerCraftingEvent(player, result, grid);
-    }
-
-    @GameTest(template = EMPTY)
-    public static void threeFieldToolsAwardTheKit(GameTestHelper helper) {
-        with(helper, player -> {
-            obtain(player, "sky_meter");
-            obtain(player, "tail_feeler");
-            obtain(player, "tail_feeler");
-            helper.assertFalse(awarded(player, "field_kit"), "Two different tools were enough");
-            player.getInventory().clearContent();
-            Survey.inventory(player);
-            obtain(player, "remedy_case");
-            helper.assertTrue(awarded(player, "field_kit"), "Three different tools did not award the kit");
-        });
-    }
-
-    @GameTest(template = EMPTY)
-    public static void carriedFieldToolsCountTowardsTheKit(GameTestHelper helper) {
-        with(helper, player -> {
-            Survey.complete(player, "stonehide");
-            EventHooks.firePlayerLoggedOut(player);
-            List.of("sky_meter", "tail_feeler", "furball_fur").forEach(name -> player.getInventory().add(stack(name)));
-            EventHooks.firePlayerLoggedIn(player);
-            helper.assertFalse(Survey.known(player).contains("furball"), "A drop carried from before unlocked its species");
-            helper.assertFalse(awarded(player, "field_kit"), "Two tools were enough");
-            obtain(player, "remedy_case");
-            helper.assertTrue(awarded(player, "field_kit"), "The tools carried from before did not count");
-        });
     }
 
     @GameTest(template = EMPTY)

@@ -107,7 +107,6 @@ field/false_eyes
 field/false_fruit
 field/familiar_scent
 field/fen_standstill
-field/field_kit
 field/first_dew
 field/first_generation
 field/first_grain
