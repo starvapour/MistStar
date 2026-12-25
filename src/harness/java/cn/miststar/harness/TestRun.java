@@ -87,10 +87,10 @@ final class TestRun {
         });
     }
 
-    /** The server stops by itself once the tests are complete, and then has as long as any other server. */
+    /** The server stops by itself once the tests are complete. */
     private static void awaitEnd(GameProcess server) {
         server.awaitLine("the end of the tests", line -> line.contains(" GAME TESTS COMPLETE IN "), Limits.SUITE);
-        int code = server.awaitExit(Limits.STOP);
+        int code = server.awaitExit(Limits.GAME_TEST_STOP);
         GameServer.requireNoCrash(server);
         if (code != failedRequired(server) || !server.printed(line -> line.contains("]: Game test server shutting down")))
             throw new RunFailure("The GameTest server did not end normally, but with code " + code);
