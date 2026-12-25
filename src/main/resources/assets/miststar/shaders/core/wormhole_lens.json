@@ -1,0 +1,9 @@
+{
+  "vertex": "miststar:cocoon_sky/rupture",
+  "fragment": "miststar:wormhole_lens",
+  "samplers": [{"name":"Sampler0"}],
+  "uniforms": [
+    {"name":"Phase","type":"float","count":1,"values":[0]},
+    {"name":"Area","type":"float","count":4,"values":[0,0,1,1]}
+  ]
+}

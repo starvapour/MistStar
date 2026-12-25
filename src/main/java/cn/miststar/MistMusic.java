@@ -98,6 +98,7 @@ public final class MistMusic {
         if (mc.isPaused() || mc.player==null) return;
         if (!Objects.equals(next,battle)) {
             if (track!=null) sounds.stop(track);
+            if (next!=null) mc.getMusicManager().stopPlaying();
             track=null;
             battle=next;
             delay=100;

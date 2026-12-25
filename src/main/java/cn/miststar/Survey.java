@@ -325,7 +325,7 @@ final class Survey {
     private static final String TAG="miststar:survey";
     private static final String HISTORY="miststar:recent_scans";
     private static final String BOOKMARK="miststar:pda_bookmark";
-    private static final int HISTORY_SIZE=20;
+    private static final int HISTORY_SIZE=40;
     private static List<String> recentScans=List.of();
     static List<String> recentScans() { return recentScans; }
     private static final Map<ServerPlayer,Map<String,Integer>> counts=new WeakHashMap<>();
@@ -452,7 +452,10 @@ final class Survey {
                 (s,ctx)->BiomeCompass.jump((ServerPlayer)ctx.player()));
         registrar.playToClient(History.TYPE,StreamCodec.ofMember(
                 (s,b)->b.writeCollection(s.ids,(buf,id)->buf.writeUtf(id)),
-                b->new History(b.readList(buf->buf.readUtf()))),(s,ctx)->recentScans=List.copyOf(s.ids));
+                b->new History(b.readList(buf->buf.readUtf()))),(s,ctx)->{
+                    recentScans=List.copyOf(s.ids);
+                    PdaScreen.refreshHistory();
+                });
         registrar.playToClient(FieldProbe.MapReading.TYPE,StreamCodec.ofMember(
                 (s,b)->b.writeEnum(s.hand()).writeEnum(s.facing()).writeVarIntArray(s.light()),
                 b->new FieldProbe.MapReading(b.readEnum(InteractionHand.class),b.readEnum(net.minecraft.core.Direction.class),b.readVarIntArray(9))),
@@ -724,19 +727,21 @@ final class Survey {
     }
 
     private static void sendHistory(ServerPlayer player,ListTag history) {
+        if (player.connection==null) return;
         var ids=new ArrayList<String>(history.size());
         for (int i=0;i<history.size();i++) ids.add(history.getString(i));
         PacketDistributor.sendToPlayer(player, new History(ids));
     }
 
-    // 已解锁的词条重扫时移到首位，场景提示不进入图鉴记录
+    // 新解锁词条与重扫词条按最新顺序排在首位，便于快速定位
     private static void recordScan(ServerPlayer player,String key) {
+        if (key==null || key.isEmpty()) return;
         var saved=persisted(player);
         var history=saved.getList(HISTORY,Tag.TAG_STRING);
         var entry=StringTag.valueOf(key);
         history.remove(entry);
         history.add(0,entry);
-        if (history.size()>HISTORY_SIZE) history.remove(HISTORY_SIZE);
+        while (history.size()>HISTORY_SIZE) history.remove(history.size()-1);
         saved.put(HISTORY,history);
         sendHistory(player,history);
     }
@@ -794,6 +799,7 @@ final class Survey {
         if (key.equals("rare_furball")) unlock(player,"furball");
         if (known(player).contains(key)) return;
         records(player).putBoolean(key,true);
+        if (KEYS.contains(key)) recordScan(player,key);
         if (key.startsWith("enchantment_")) FieldAwards.inscribed(player);
         if (key.equals(CoastalFlora.FELT)) Wildlife.award(player,"red_velvet");
         if (CoastalFlora.SAMPLES.containsKey(key) && known(player).containsAll(CoastalFlora.SAMPLES.keySet()))
@@ -812,6 +818,7 @@ final class Survey {
         counts.put(player,collect(player));
         var entries=records(player);
         for (var id : Set.copyOf(entries.getAllKeys())) entries.remove(id);
+        if (!all) persisted(player).remove(HISTORY);
         if (all) for (var id : KEYS) entries.putBoolean(id,true);
         sync(player);
         player.displayClientMessage(Component.translatable(all ? "survey.miststar.opened" : "survey.miststar.reset"),true);
@@ -1409,7 +1416,8 @@ final class Survey {
         // 扫描本人可以认识角色，信件署名和阅读进度仍由信箱管理
         if (fresh && (key.equals(Changming.ID) || key.equals(Xinglan.ID))) recordEntry(p,key);
         else if (fresh) unlock(p,key);
-        if (SCANNABLE.contains(key) || key.equals("planet")) recordScan(p,key);
+        // 新解锁已由 recordEntry 记入历史；重扫已知词条与母星提示仍置顶记录
+        if (!fresh && (SCANNABLE.contains(key) || key.equals("planet"))) recordScan(p,key);
         if (key.equals(LivingSpire.ID))
             p.displayClientMessage(Component.translatable(fresh?"spire.miststar.new":"spire.miststar.heat"),true);
         else showTarget(p,key,fresh,note);

@@ -23,26 +23,40 @@ final class Ruststone extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> PEBBLE=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SHIFT=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GIANT=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> COMBAT_AVATAR=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation GROVE=ResourceLocation.parse("miststar:snow_grove");
     static final EntityDimensions MASS=EntityDimensions.scalable(5.6f,5.5f);
+    static final EntityDimensions AVATAR_SIZE=EntityDimensions.scalable(2.65f,2.25f);
     private int feeding,nudge;
+    ChangmingBoulder boulder;
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(PEBBLE,false);
         data.define(SHIFT,false);
         data.define(GIANT,false);
+        data.define(COMBAT_AVATAR,false);
     }
 
     boolean giant() { return entityData.get(GIANT); }
+    boolean combatAvatar() { return entityData.get(COMBAT_AVATAR); }
+    void markCombatAvatar() {
+        entityData.set(COMBAT_AVATAR,true);
+        entityData.set(GIANT,false);
+        entityData.set(PEBBLE,false);
+        refreshDimensions();
+    }
+
+    @Override protected boolean shouldDropLoot() { return boulder==null && super.shouldDropLoot(); }
+    @Override public boolean shouldBeSaved() { return boulder==null && super.shouldBeSaved(); }
 
     @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
-        return giant()?MASS:super.getDefaultDimensions(pose);
+        return combatAvatar()?AVATAR_SIZE:giant()?MASS:super.getDefaultDimensions(pose);
     }
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (key==GIANT) refreshDimensions();
+        if (key==GIANT || key==COMBAT_AVATAR) refreshDimensions();
     }
 
     boolean pebble() { return entityData.get(PEBBLE); }
@@ -113,7 +127,7 @@ final class Ruststone extends PathfinderMob {
     }
 
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
-        if (giant() || !player.getItemInHand(hand).isEmpty() || player.isSecondaryUseActive() || isVehicle() || !isAlive())
+        if (combatAvatar() || giant() || !player.getItemInHand(hand).isEmpty() || player.isSecondaryUseActive() || isVehicle() || !isAlive())
             return super.mobInteract(player,hand);
         if (pebble()) {
             if (!level().isClientSide && nudge==0) {
@@ -142,6 +156,10 @@ final class Ruststone extends PathfinderMob {
 
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
+        if (boulder!=null) {
+            boulder.tick(this);
+            return;
+        }
         if (nudge>0) {
             if (--nudge==0) entityData.set(SHIFT,false);
             return;

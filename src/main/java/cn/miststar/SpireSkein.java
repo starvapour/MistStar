@@ -55,35 +55,57 @@ public final class SpireSkein extends Block {
         }
         return SHAPES[i];
     }
+    private static final int MIN_SPACING=320;
     static boolean modelAnchor(ServerLevel level,BlockPos pos) {
-        var base=Record.get(level).origin;
-        // 地标中心为空，唯一结算位置取模板中的南侧根脚。
-        return base!=null && pos.equals(base.south(2));
+        // 地标中心为空，每株骸的结算位置取模板中的南侧根脚。
+        for (var base:Record.get(level).origins) if (pos.equals(base.south(2))) return true;
+        return false;
     }
 
     private static final class Record extends SavedData {
-        BlockPos origin;
+        final List<BlockPos> origins=new ArrayList<>();
         static Record get(ServerLevel w) {
             return w.getDataStorage().computeIfAbsent(new Factory<>(Record::new,(tag,lookup)->{
                 var saved=new Record();
-                if (tag.contains("Origin")) saved.origin=BlockPos.of(tag.getLong("Origin"));
+                if (tag.contains("Origin")) saved.origins.add(BlockPos.of(tag.getLong("Origin")));
+                if (tag.contains("Origins")) {
+                    for (long v:tag.getLongArray("Origins")) {
+                        var pos=BlockPos.of(v);
+                        if (!saved.origins.contains(pos)) saved.origins.add(pos);
+                    }
+                }
                 return saved;
             },null),"miststar_spire_skein");
         }
+        boolean tooClose(BlockPos p) {
+            long minSq=(long)MIN_SPACING*MIN_SPACING;
+            for (var o:origins) {
+                long dx=p.getX()-o.getX(),dz=p.getZ()-o.getZ();
+                if (dx*dx+dz*dz<minSq) return true;
+            }
+            return false;
+        }
+        BlockPos containing(BlockPos p) {
+            for (var o:origins) if (within(o,p)) return o;
+            return null;
+        }
         @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup) {
-            if (origin!=null) tag.putLong("Origin",origin.asLong());
+            long[] arr=new long[origins.size()];
+            for (int i=0;i<origins.size();i++) arr[i]=origins.get(i).asLong();
+            tag.putLongArray("Origins",arr);
             return tag;
         }
     }
 
-    // 每个岚星世界唯一。只查已加载的地表，不为寻找地标而生成新区块。
+    // 在天荒古地可重复自然生成（不限单世界次数，相互间隔至少 320 格）。只查已加载地表，不为寻找地标强载新区块。
     @SubscribeEvent public static void approach(PlayerTickEvent.Post e) {
         var player=e.getEntity();
         if (player.tickCount%120!=0 || player.isSpectator() || !player.isAlive()
                 || !(player.level() instanceof ServerLevel w) || !PlanetEcology.nativeWorld(w)
-                || !w.getBiome(player.blockPosition()).is(HookedVine.HOME) || Record.get(w).origin!=null) return;
+                || !w.getBiome(player.blockPosition()).is(HookedVine.HOME)) return;
         var dir=Direction.Plane.HORIZONTAL.getRandomDirection(w.random);
         var p=player.blockPosition().relative(dir,40+w.random.nextInt(20)).relative(dir.getClockWise(),w.random.nextInt(49)-24);
+        if (Record.get(w).tooClose(p)) return;
         if (!w.hasChunksAt(p.offset(-14,0,-14),p.offset(14,0,14))) return;
         int top=Integer.MIN_VALUE,bottom=Integer.MAX_VALUE;
         for (int x=-12;x<=12;x++) for (int z=-12;z<=12;z++) {
@@ -104,8 +126,8 @@ public final class SpireSkein extends Block {
     }
     static boolean establish(ServerLevel w,BlockPos base) {
         var record=Record.get(w);
-        if (record.origin!=null || !assemble(w,base,3,null)) return false;
-        record.origin=base;
+        if (record.tooClose(base) || !assemble(w,base,3,null)) return false;
+        record.origins.add(base.immutable());
         record.setDirty();
         return true;
     }
@@ -146,8 +168,8 @@ public final class SpireSkein extends Block {
         return y>=-6 && y<=123 && x*x+z*z<=24*24;
     }
     static boolean near(ServerLevel w,BlockPos p) {
-        var base=Record.get(w).origin;
-        if (!within(base,p)) return false;
+        var base=Record.get(w).containing(p);
+        if (base==null) return false;
         var marker=base.offset(-2,0,2);
         return w.hasChunkAt(marker) && w.getBlockState(marker).equals(state(1));
     }
@@ -159,8 +181,8 @@ public final class SpireSkein extends Block {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel level) {
-            var base=Record.get(level).origin;
-            if (!within(base,p)) return ItemInteractionResult.FAIL;
+            var base=Record.get(level).containing(p);
+            if (base==null) return ItemInteractionResult.FAIL;
             String note=whole?WHOLE:p.getY()<base.getY()+4?ROOT:CUT;
             (whole?stack:off).consume(1,player);
             (whole?off:stack).hurtAndBreak(1,player,whole?EquipmentSlot.OFFHAND:EquipmentSlot.MAINHAND);

@@ -41,11 +41,17 @@ public final class RuststoneRenderer extends EntityRenderer<Ruststone> {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         float walk=mob.isAddedToLevel()?Mth.clamp(mob.walkAnimation.speed(partial)*10,0,1):.8f;
-        shadowRadius=mob.giant()?2.1f:.57f*mob.getScale();
+        shadowRadius=mob.giant()?2.1f:mob.combatAvatar()?1.35f:.57f*mob.getScale();
         int overlay=LivingEntityRenderer.getOverlayCoords(mob,0);
         if (mob.giant()) {
             RuststoneColossusDisplay.render(pose.last(),buffers.getBuffer(RenderType.entitySolid(MASS)),
                     light,overlay,mob.walkAnimation.position(partial)*.45);
+        } else if (mob.combatAvatar()) {
+            // 巨型锈蚀怪战斗分体：直接参照锈蚀怪本体精细建模按大型比例呈现
+            RuststoneCreatureParts.animate(root,age,Math.max(.35f,walk));
+            float scale=2.5f;
+            pose.scale(scale,-scale,scale);
+            root.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,overlay);
         } else if (mob.pebble() && entityRenderDispatcher.distanceToSqr(mob)<64) {
             var mc=Minecraft.getInstance();
             boolean shift=mob.shifting() || walk>.1f && Mth.sin(age*.55f)>0;

@@ -36,18 +36,14 @@ public final class ScannerView {
         // pauseGame pauses integrated-server sound after the screen event has returned.
         resumeAudio=mc.getSingleplayerServer()!=null && !mc.getSingleplayerServer().isPublished();
     }
-    private static SimpleSoundInstance pulse;
-
-    private static void silence() {
-        if (pulse!=null) Minecraft.getInstance().getSoundManager().stop(pulse);
-        pulse=null;
-    }
-
     static void result(boolean success) {
         if (previous==null) return;
-        silence();
         pressing=false;
         held=success ? Survey.DURATION : 0;
+        if (success && pending.isEmpty() && nextNotice==0) {
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(WildSound.SCAN_DONE.sound(),1.0f,.42f));
+        }
     }
 
     private record Notice(String title,String body,WildSound cue) {}
@@ -91,7 +87,6 @@ public final class ScannerView {
     }
 
     private static void release() {
-        silence();
         if (pressing && Minecraft.getInstance().getConnection()!=null) Survey.request(false);
         pressing=false;
         held=0;
@@ -166,8 +161,6 @@ public final class ScannerView {
             if (event.getAction()==GLFW.GLFW_PRESS) {
                 held=0;
                 pressing=true;
-                pulse=SimpleSoundInstance.forUI(WildSound.SCAN.sound(),1,.32f);
-                Minecraft.getInstance().getSoundManager().play(pulse);
                 Survey.request(true);
             } else if (pressing) release();
         }

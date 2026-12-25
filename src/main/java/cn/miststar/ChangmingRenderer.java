@@ -103,6 +103,7 @@ public final class ChangmingRenderer extends MobRenderer<Changming,ChangmingRend
         private final ModelPart[] flames=new ModelPart[4];
         private final ModelPart head,body,left,right,forearm,palm;
         private final ModelPart eyesOpen,eyesLow,eyesShut,mouth,parted,closed;
+        private boolean cloneTint;
 
         Body(ChangmingRig rig) {
             this.rig=rig;
@@ -127,22 +128,31 @@ public final class ChangmingRenderer extends MobRenderer<Changming,ChangmingRend
         }
 
         @Override public void setupAnim(Changming a,float walk,float speed,float age,float yaw,float pitch) {
+            cloneTint=a.isClone();
             float partial=Mth.clamp(age-a.tickCount,0,1);
             float time=age+(a.getId()&127);
-            float open=Mth.lerp(partial,a.previous,a.opened);
-            float lead=Mth.lerp(partial,a.previousPoint,a.point);
+            float open=cloneTint?1f:Mth.lerp(partial,a.previous,a.opened);
+            float lead=cloneTint?0f:Mth.lerp(partial,a.previousPoint,a.point);
             boolean castHair=a.action()==ChangmingBattle.HAIR;
-            boolean castFlame=a.action()==ChangmingBattle.FLAME;
-            boolean cross=a.action()==ChangmingBattle.CROSS;
+            boolean castFlame=a.action()==ChangmingBattle.MISTBIRD;
+            boolean cross=a.action()==ChangmingBattle.NEEDLE;
+            boolean combat=cloneTint || a.battlePhase()>0;
             float flinch=a.action()==Changming.HURT?Mth.clamp((a.hurtTime-partial)/8f,0,1):0;
             float breath=Mth.sin(time*.105f);
+            float flow=Mth.sin(time*.26f);
+            float flow2=Mth.cos(time*.21f);
             boolean speaking=a.action()==Changming.TALK || a.action()==Changming.GUIDE;
-            head.yRot=Mth.clamp(yaw,-43,43)*Mth.DEG_TO_RAD*open*(1-lead);
+            // 战斗时躯干轻盈旋身、侧倾与起伏，告别呆板笔直站桩
+            float bodyYaw=castHair?(-.42f+.22f*flow):castFlame?(.34f*flow2):cross?(.28f*flow):(combat?.14f*Mth.sin(time*.13f):0f);
+            float bodyPitch=breath*.012f-.1f*flinch+(combat?.06f*Mth.cos(time*.15f):0f)+(castHair?.16f:castFlame?-.18f:cross?.12f:0f);
+            float bodyRoll=.067f*flinch+(castHair?.14f:castFlame?-.12f*flow:cross?.10f*flow2:(combat?.06f*Mth.sin(time*.11f):0f));
+            body.xRot=bodyPitch;
+            body.yRot=bodyYaw;
+            body.zRot=bodyRoll;
+            head.yRot=Mth.clamp(yaw,-43,43)*Mth.DEG_TO_RAD*open*(1-lead)-bodyYaw*.75f;
             head.xRot=(1-open)*.16f+Mth.clamp(pitch,-25,25)*Mth.DEG_TO_RAD*open
-                    +(speaking?.038f*Mth.sin(time*.36f):.015f*breath)-flinch*.19f;
-            head.zRot=.028f*breath+.085f*lead;
-            body.xRot=breath*.009f-.1f*flinch;
-            body.zRot=.067f*flinch;
+                    +(speaking?.038f*Mth.sin(time*.36f):.015f*breath)-flinch*.19f+(castFlame?-.18f:castHair?.08f:0f);
+            head.zRot=.028f*breath+.085f*lead-bodyRoll*.6f;
             float blink=time%93;
             float eye=blink<4?open*Math.abs(blink-2)*.5f:open;
             eyesOpen.visible=eye>=.73f;
@@ -153,46 +163,60 @@ public final class ChangmingRenderer extends MobRenderer<Changming,ChangmingRend
             parted.visible=lip>-.28f && !mouth.visible;
             closed.visible=!mouth.visible && !parted.visible;
 
-            // 指路时展开手掌，受击收臂，左右臂以不同的节奏垂落
-            left.xRot=.046f*breath-.42f*flinch;
-            left.zRot=.055f*(1-open)+flinch*.2f;
-            right.xRot=-1.32f*lead-.33f*flinch-.042f*breath;
-            right.zRot=-.06f*(1-open)-lead*.19f;
-            forearm.xRot=-.17f*lead-.62f*flinch-(speaking?.12f+.07f*breath:0);
+            // 指路、战斗悬浮与各招式全身联动手势（拂袖侧斩、太极引焰、合围展袖）
+            left.xRot=.046f*breath-.42f*flinch+(combat?-.22f+.14f*flow:0f);
+            left.zRot=.055f*(1-open)+flinch*.2f+(combat?.22f+.08f*flow2:0f);
+            right.xRot=-1.32f*lead-.33f*flinch-.042f*breath+(combat?-.28f-.14f*flow:0f);
+            right.zRot=-.06f*(1-open)-lead*.19f-(combat?.22f+.08f*flow2:0f);
+            forearm.xRot=-.17f*lead-.62f*flinch-(speaking?.12f+.07f*breath:0)-(combat?.24f:0f);
             palm.zRot=lead*.53f;
             if (castHair) {
-                head.xRot-=.15f;
-                right.xRot=-1.4f;
-                forearm.xRot=-.24f;
-                palm.zRot=.7f;
+                // 侧身拂袖挥斩：右臂大幅斜挥，左臂后收平衡
+                right.xRot=-1.05f+.42f*flow;
+                right.zRot=-.58f-.36f*flow2;
+                forearm.xRot=-.48f+.22f*flow;
+                palm.zRot=.82f;
+                left.xRot=.36f-.18f*flow;
+                left.zRot=.52f+.14f*flow2;
             } else if (castFlame) {
-                left.zRot=-1.48f+.09f*breath;
-                right.zRot=-left.zRot;
-                head.xRot-=.28f;
+                // 悬空引焰：错落弧形托火与扬袖，不再对称 T-Pose
+                right.xRot=-1.18f+.24f*flow;
+                right.zRot=-.86f+.18f*flow2;
+                forearm.xRot=-.55f-.16f*flow2;
+                left.xRot=-.42f-.26f*flow;
+                left.zRot=.76f+.22f*flow2;
             } else if (cross) {
-                left.xRot=-1.3f;
-                right.xRot=-1.6f;
-                left.zRot=.62f;
-                right.zRot=-.62f;
+                // 众声合围：交臂收拢再随节奏外展挥洒
+                float spread=.5f+.5f*flow;
+                left.xRot=-1.08f+.25f*spread;
+                right.xRot=-1.18f+.25f*spread;
+                left.zRot=.42f-.92f*spread;
+                right.zRot=-.42f+.92f*spread;
+                forearm.xRot=-.62f+.38f*spread;
             }
-            rig.bone("left_shin").xRot=.15f*(1-open);
-            rig.bone("right_shin").xRot=.24f*(1-open);
-            rig.bone("left_foot").xRot=.14f*(1-open);
-            rig.bone("right_foot").xRot=.08f*(1-open);
+            // 战斗悬浮时双腿优雅交错微屈，避免僵硬垂腿
+            float floatPose=combat?1f:0f;
+            rig.bone("left_shin").xRot=.15f*(1-open)+floatPose*(.36f+.10f*Mth.sin(time*.16f));
+            rig.bone("right_shin").xRot=.24f*(1-open)+floatPose*(.52f-.10f*Mth.sin(time*.16f));
+            rig.bone("left_foot").xRot=.14f*(1-open)+floatPose*.32f;
+            rig.bone("right_foot").xRot=.08f*(1-open)+floatPose*.42f;
             for (int i=0;i<hair.length;i++) {
-                float phase=time*.08f+i/6*1.83f-i%6*.75f;
-                hair[i].xRot=.011f*Mth.sin(phase)+(.008f+flinch*.033f)*(1-open);
-                hair[i].yRot=.012f*Mth.cos(phase*.76f);
+                float phase=time*.09f+i/6*1.83f-i%6*.75f;
+                float amp=combat?2.2f:1f;
+                hair[i].xRot=.014f*amp*Mth.sin(phase)+(.008f+flinch*.033f)*(1-open);
+                hair[i].yRot=.015f*amp*Mth.cos(phase*.76f);
                 if (castHair || cross) {
-                    hair[i].xRot+=(i%6==0?.22f:.033f)+.064f*Mth.cos(phase+time*.18f);
-                    hair[i].yRot+=(i/6-3.5f)*(i%6==0?.061f:.011f);
+                    hair[i].xRot+=(i%6==0?.28f:.048f)+.085f*Mth.cos(phase+time*.22f);
+                    hair[i].yRot+=(i/6-3.5f)*(i%6==0?.082f:.016f);
+                } else if (castFlame) {
+                    hair[i].xRot+=.12f+.055f*Mth.sin(phase+time*.18f);
                 }
             }
             for (int i=0;i<fringe.length;i++) {
-                fringe[i].xRot=.042f*Mth.sin(time*.123f+i);
-                plumes[i].xRot=.018f*Mth.sin(time*.143f+i*.39f);
-                plumes[i].zRot=.009f*Mth.cos(time*.125f+i*.39f);
-                if (castFlame || cross) plumes[i].xRot+=.12f*Mth.sin(time*.44f+i*.39f);
+                fringe[i].xRot=(combat?.09f:.042f)*Mth.sin(time*.14f+i);
+                plumes[i].xRot=(combat?.06f:.018f)*Mth.sin(time*.16f+i*.39f);
+                plumes[i].zRot=(combat?.035f:.009f)*Mth.cos(time*.14f+i*.39f);
+                if (castFlame || cross || castHair) plumes[i].xRot+=.18f*Mth.sin(time*.36f+i*.39f);
             }
             for (int i=0;i<flames.length;i++) {
                 flames[i].zRot=.055f*Mth.sin(time*.22f+i*1.57f);

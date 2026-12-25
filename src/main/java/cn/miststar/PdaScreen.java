@@ -1546,7 +1546,14 @@ final class PdaScreen extends Screen {
         searchBox.setWidth(Math.max(40,sideW()-clearW));
     }
 
-    // 按服务端的扫描顺序查找有独立词条的图鉴节点
+    static void refreshHistory() {
+        if (Minecraft.getInstance().screen instanceof PdaScreen screen) {
+            screen.scanKeys=java.util.List.of();
+            screen.refreshScans();
+        }
+    }
+
+    // 按服务端扫描与新解锁顺序查找已解锁的图鉴节点
     private void refreshScans() {
         var keys=Survey.recentScans();
         if (scanKeys.equals(keys)) return;
@@ -1555,7 +1562,7 @@ final class PdaScreen extends Screen {
         for (var key:keys) {
             for (int i=0;i<charts.length;i++) {
                 var pt=charts[i].byKey.get(key);
-                if (pt==null) continue;
+                if (pt==null || locked(pt.node)) continue;
                 scans.add(new ScanRow(i,pt));
                 break;
             }
@@ -1952,6 +1959,8 @@ final class PdaScreen extends Screen {
                 screen.history.clear();
                 screen.selected=null;
             }
+            screen.scanKeys=java.util.List.of();
+            screen.refreshScans();
         }
     }
 
@@ -2909,8 +2918,8 @@ final class PdaScreen extends Screen {
             var id=node.key.substring("enchantment_".length());
             g.blit(Cocoon.id("textures/enchantment/"+id+".png"),x,y,0,0,16,16,16,16);
         } else if (node.key.equals("omniscient_feather")) {
-            int frame=(int)((System.currentTimeMillis()/100)%80);
-            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/item/admin_feather.png"),x,y,0,frame*16,16,16,16,1280);
+            int frame=(int)((System.currentTimeMillis()/100)%48);
+            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/item/admin_feather.png"),x,y,16,16,0,frame*32,32,32,32,1536);
         } else if (SentinelEcho.PAGE.equals(node.key) || XiRelics.PAGE.equals(node.key) || BarkStudy.PAGE.equals(node.key) || node.key.equals("mistjaw_fossil_note") || node.key.equals("blackmountain_section_codex") || node.key.equals("yikong_disc_observation_folio") || TECH_GUI_ICONS.contains(node.key) || node.key.equals("silkbind_white_silk_curtain") || node.key.equals(Highforest.ID) || node.key.equals(StarGatherer.ID) || node.key.equals(Inkshade.ID) || node.key.equals(OrondeVillager.ID) || node.key.equals(CranialDome.ID) || node.key.equals(Lingting.ID) || node.key.equals(TianyuanRecord.ID) || node.key.equals(SeaChaffBug.ID) || node.key.equals(IceLittoralGel.ID) || node.key.equals(HoverSeed.ID) || node.key.equals(DullSedge.ID) || node.key.equals(StasisDecomposer.ID) || node.key.equals(QuasarGel.ID) || node.key.equals(Vinefolk.ID) || node.key.equals(Yixing.ID) || node.key.equals(RefugeLink.ID) || node.key.equals(CloudFolk.ID) || node.key.equals(HorizonFolk.ID) || node.key.equals(Endseer.ID) || node.key.equals(OceanStarFolk.ID) || node.key.equals(StarEnvoy.ID) || node.key.equals(StarElf.ID) || node.key.equals(QuartzEdgeButterfly.ID) || node.key.equals(LibrarySpirit.ID) || node.key.equals(CanyonSapling.ID) || node.key.equals(Sluicefish.ID) || node.key.equals(FootmawDrake.ID) || node.key.equals(Darkeye.ID) || node.key.equals(AstralEyestalk.ID) || node.key.equals(WoodlandPlatedBeast.ID) || node.key.equals(ShimmerMoteColony.ID) || node.key.equals(SilkSpider.ID) || node.key.equals(PorcelainFurBeast.ID) || node.key.equals(FlutebeakCrane.ID) || node.key.equals(PulseBeast.ID) || node.key.equals(WheelfaceBeast.ID) || node.key.equals(LivingFlyingDisc.ID) || node.key.equals(SeaJetHunter.ID) || node.key.equals(PrismBeetle.ID) || node.key.equals(SeaCrow.ID) || node.key.equals(PrismDancer.ID) || node.key.equals(StrataWingDrake.ID) || node.key.equals(MistwingLuan.ID) || node.key.equals(CanopyFanbackGiant.ID) || node.key.equals(SkyLightFilter.ID) || node.key.equals(PhantomPlumeQiyi.ID) || node.key.equals(AscendingCloud.ID) || node.key.equals(SilverCrystalVortex.ID) || node.key.equals(SkybridgeFlyer.WEAVER) || node.key.equals(SkybridgeFlyer.GLIDER) || node.key.equals(CryogenicBeast.ID) || node.key.equals(FlagSymbiont.ID) || node.key.equals(NightmareDrake.ID) || node.key.equals(EchoMote.ID) || node.key.equals(FractalDust.ID) || node.key.equals(MistFen.ID) || node.key.equals(GlimmerSheet.ID) || node.key.equals(Abyssfolk.ID) || node.key.equals(MillenniumBi.ID) || node.key.equals(Ringeye.ID) || node.key.equals(Moonclack.ID) || node.key.equals(MeltLink.ID) || node.key.equals(CrystalSoul.ID) || node.key.equals(StringFlash.ID) || node.key.equals(Eraser.ID) || node.key.equals(LightExcavator.ID) || node.key.equals(ImitationVessel.ID) || node.key.equals(Sightwright.ID) || node.key.equals(Trifocal.ID) || node.key.equals(Ironspine.ID) || node.key.equals(IrisRecord.ID) || node.key.equals(RingworldOrb.ID) || node.key.equals(DriftLens.ID) || node.key.equals(WakeRecord.ID) || node.key.equals(BlackMountainFolk.ID) || node.key.equals(Youhai.ID) || node.key.equals(Eversleeper.ID) || node.key.equals(ColdflameMistbird.ID) || node.key.equals(DarkLantern.ID) || node.key.equals(PrimordialOrigin.ID) || node.key.equals(GoldscaleButterfly.ID) || node.key.equals(SeaGlowSwarm.ID) || node.key.equals(GildedCliffBird.ID) || node.key.equals(LongneckRaptor.ID) || node.key.equals(Dragonbird.ID) || node.key.equals(Noctiluca.ID) || node.key.equals(AlgaRaft.ID) || node.key.equals(CrookedTubeGnat.ID) || node.key.equals(GreyRingCrane.ID) || node.key.equals(CavernMantisCrab.ID) || node.key.equals(RotorwingGnat.ID) || node.key.equals(Cocoon.ID) || node.key.equals(StellarSpot.ID) || node.key.equals(Flyby.ID) || Survey.COCOON.contains(node.key))
             g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),x,y,0,0,16,16,16,16);
         else if (node.key.equals(Starplate.ID)) Specimen.starplateIcon(g,x,y);

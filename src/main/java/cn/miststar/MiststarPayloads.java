@@ -15,6 +15,7 @@ final class MiststarPayloads {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar=event.registrar("1");
+        BossBattleFx.registerPayloads(registrar);
         CocoonFracture.registerPayloads(registrar);
         CocoonTide.registerPayloads(registrar);
         FigurineAlbumMenu.registerPayloads(registrar);

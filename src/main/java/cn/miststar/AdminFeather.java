@@ -22,8 +22,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
+import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 final class AdminFeather extends Item {
     static final String COMMAND = "miststar_admin";
@@ -34,6 +43,37 @@ final class AdminFeather extends Item {
         super(new Properties().stacksTo(1).attributes(ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(BASE_ATTACK_DAMAGE_ID,2047,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
                 .build()));
+    }
+
+    static boolean shielded(ServerPlayer p) {
+        return p.isAlive() && !p.isSpectator()
+                && p.getOffhandItem().getItem() instanceof AdminFeather
+                && p.hasPermissions(2);
+    }
+
+    static void registerEvents() {
+        var bus = NeoForge.EVENT_BUS;
+        bus.addListener(EventPriority.HIGHEST, (LivingIncomingDamageEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && shielded(p)
+                    && !e.getSource().is(DamageTypes.GENERIC_KILL) && !e.getSource().is(Cocoon.DISSOCIATION))
+                e.setCanceled(true);
+        });
+        bus.addListener(EventPriority.HIGHEST, (LivingDamageEvent.Pre e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && shielded(p)
+                    && !e.getSource().is(DamageTypes.GENERIC_KILL) && !e.getSource().is(Cocoon.DISSOCIATION))
+                e.setNewDamage(0f);
+        });
+        bus.addListener(EventPriority.HIGHEST, (LivingKnockBackEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && shielded(p)) e.setCanceled(true);
+        });
+        bus.addListener(EventPriority.HIGHEST, (ExplosionKnockbackEvent e) -> {
+            if (e.getAffectedEntity() instanceof ServerPlayer p && shielded(p)) e.setKnockbackVelocity(Vec3.ZERO);
+        });
+        bus.addListener((PlayerTickEvent.Post e) -> {
+            if (!(e.getEntity() instanceof ServerPlayer p) || !shielded(p)) return;
+            if (p.getHealth() < p.getMaxHealth() && p.tickCount % 2 == 0) p.heal(2f);
+            if (p.isOnFire()) p.clearFire();
+        });
     }
 
     @Override

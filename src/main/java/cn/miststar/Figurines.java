@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -88,6 +90,17 @@ final class Figurines {
         @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) { return OUTLINE; }
         @Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.ENTITYBLOCK_ANIMATED; }
         @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s) { return new Display(p,s); }
+        @Override public void animateTick(BlockState state,Level level,BlockPos pos,RandomSource random) {
+            if (!KEYS.get(index).equals("changming")) return;
+            for (int i=0,n=1+(random.nextInt(3)==0?1:0);i<n;i++) {
+                double ang=random.nextDouble()*Math.PI*2;
+                double r=.18+random.nextDouble()*.16;
+                double y=.24+random.nextDouble()*.54;
+                level.addParticle(ParticleTypes.SOUL_FIRE_FLAME,
+                        pos.getX()+.5+Math.cos(ang)*r,pos.getY()+y,pos.getZ()+.5+Math.sin(ang)*r,
+                        (random.nextDouble()-.5)*.008,.012+random.nextDouble()*.016,(random.nextDouble()-.5)*.008);
+            }
+        }
     }
 
     static final class ModelItem extends BlockItem {

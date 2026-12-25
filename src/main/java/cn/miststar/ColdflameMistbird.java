@@ -3,10 +3,13 @@ package cn.miststar;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.*;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,10 +26,12 @@ import org.joml.Vector3f;
 final class ColdflameMistbird extends FlyingMob {
     static final String ID="coldflame_mistbird", DROP=ID+"_feather", TRACE=ID+"_observation";
     static final float WIDTH=.875f,HEIGHT=.5f;
-    static final int CALM=0,GREET=1,FLEE=2;
+    static final int CALM=0,GREET=1,FLEE=2,COMBAT=3;
     static DeferredHolder<EntityType<?>, EntityType<ColdflameMistbird>> TYPE;
     private static final EntityDataAccessor<Integer> STATE=SynchedEntityData.defineId(ColdflameMistbird.class,EntityDataSerializers.INT);
     private static final DustParticleOptions BLUE=new DustParticleOptions(new Vector3f(.24f,.69f,.96f),.49f);
+    private static final DustParticleOptions CORE=new DustParticleOptions(new Vector3f(.72f,.95f,1f),.58f);
+    private static final DustParticleOptions DEEP=new DustParticleOptions(new Vector3f(.14f,.45f,1f),.72f);
     private Vec3 home,escape=Vec3.ZERO;
     private UUID observer;
     private int elapsed,panic,preview=-1;
@@ -46,6 +51,7 @@ final class ColdflameMistbird extends FlyingMob {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(STATE,CALM);}
     int mode(){return preview<0?entityData.get(STATE):preview;}
+    void markCombat(){entityData.set(STATE,COMBAT);}
     void preview(int pose){if (!isAddedToLevel())preview=Math.clamp(pose,0,2);}
     @Override public float getPickRadius(){return .055f;}
     @Override public boolean canBeLeashed(){return false;}
@@ -129,6 +135,39 @@ final class ColdflameMistbird extends FlyingMob {
         }
         return true;
     }
+    @Override public void aiStep(){
+        super.aiStep();
+        if(!level().isClientSide || !isAlive() || isInvisible())return;
+        var player=level().getNearestPlayer(this,52);
+        if(player==null)return;
+        double dist2=distanceToSqr(player);
+        boolean intense=mode()==COMBAT || mode()==GREET;
+        if(dist2>36*36 && tickCount%3!=0)return;
+        var r=random;
+        double cx=getX(),cy=getY()+.22,cz=getZ();
+        if(tickCount%(intense?1:2)==0){
+            double ox=(r.nextDouble()-.5)*.46,oz=(r.nextDouble()-.5)*.46;
+            level().addParticle(ParticleTypes.SOUL_FIRE_FLAME,cx+ox,cy+r.nextDouble()*.28,cz+oz,
+                    (r.nextDouble()-.5)*.014,.020+r.nextDouble()*.026,(r.nextDouble()-.5)*.014);
+        }
+        if(intense && tickCount%2==0){
+            double a=tickCount*.38+getId();
+            level().addParticle(ParticleTypes.SOUL_FIRE_FLAME,cx+Math.cos(a)*.36,cy+.12,cz+Math.sin(a)*.36,
+                    Math.cos(a)*.012,.032,Math.sin(a)*.012);
+        }
+        if(dist2<12*12 && (tickCount+getId()*7)%(intense?64:110)==0)
+            level().playLocalSound(cx,cy,cz,SoundEvents.CAMPFIRE_CRACKLE,SoundSource.AMBIENT,
+                    intense?.16f:.09f,1.32f+r.nextFloat()*.22f,false);
+    }
+
+    @Override public void die(DamageSource source){
+        super.die(source);
+        if(!level().isClientSide && swarm!=null && swarm.host.battle()!=null){
+            ServerPlayer killer=source.getEntity() instanceof ServerPlayer sp?sp:null;
+            swarm.host.battle().onBirdBroken(killer);
+        }
+    }
+
     @Override protected void customServerAiStep(){
         super.customServerAiStep();
         if(swarm!=null)return;

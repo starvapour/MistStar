@@ -35,19 +35,34 @@ vec4 plume(vec2 p,float seed,float phase,float pixel) {
 
 void main() {
     float phase=Vision.y*.52359878;
-    vec2 p=local*vec2(Vision.x,1.);
+    float aspect=max(1.,Vision.x);
+    vec2 p=local*vec2(aspect,1.);
     float pixel=abs(dFdy(p.y));
     float wave=sin(11.*length(p+.1*sin(phase))-4.*phase);
     vec3 c=vec3(.012,.034,.145)+vec3(.014,.08,.17)*(.5+.5*wave);
     float opacity=.54;
-    // Broad peripheral fans and a pair that cross the gaze in opposite directions.
-    for(int i=0;i<9;i++) {
+    // Broad elliptical peripheral fans scaled to screen aspect, side-wing curtains covering left/right thirds, and central crossing plumes.
+    for(int i=0;i<11;i++) {
         float n=float(i);
         float a=n*2.39996+.21*sin(phase+n);
         vec2 axis=vec2(cos(a),sin(a));
-        float radius=i<7?.67+.13*sin(n+phase):.08;
-        float size=i<7?2.54:2.05;
-        vec2 v=p-axis*radius;
+        vec2 offset;
+        float size;
+        if (i<7) {
+            float r=.72+.14*sin(n+phase);
+            offset=axis*vec2(aspect*.78,1.)*r;
+            size=2.68;
+        } else if (i<9) {
+            float side=i==7?-1.:1.;
+            float sa=side*1.35+.24*sin(phase*1.1+n);
+            axis=vec2(cos(sa),sin(sa));
+            offset=vec2(side*aspect*.78,.16*sin(phase+n*2.));
+            size=2.75;
+        } else {
+            offset=axis*.08;
+            size=2.10;
+        }
+        vec2 v=p-offset;
         vec2 q=vec2(dot(v,vec2(axis.y,-axis.x)),dot(v,axis))/size;
         q.y+=.09*sin(n*4.+phase);
         vec4 layer=plume(q,1.7*n,phase,pixel/size);

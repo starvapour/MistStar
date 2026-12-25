@@ -21,7 +21,10 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.*;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,14 +40,18 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     static final double LIFT=.58;
     private static final DustParticleOptions BLUE=new DustParticleOptions(new Vector3f(.22f,.78f,1),.85f);
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BATTLE_PHASE=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CLONE=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<BlockPos>> LINK=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private final Map<UUID,Trail> trails=new HashMap<>();
     private final ChangmingTrade trades=new ChangmingTrade();
     private ChangmingBattle battle;
+    private ChangmingClone clone;
     private BlockPos home;
+    private Vec3 arenaAnchor;
     private boolean released;
     private Direction front=Direction.SOUTH;
-    private int notice, speaking, recoil;
+    private int notice, speaking, recoil, strafeDir=1, strafeSwitch, blinkCooldown, movePhase;
     float opened,previous,point,previousPoint;
 
     static void register() {
@@ -54,6 +61,16 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         NeoForge.EVENT_BUS.addListener(Changming::planted);
         NeoForge.EVENT_BUS.addListener(ChangmingReturn::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,true,Changming::playerDied);
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e)->{
+            if ((e.getServer().getTickCount()&3)==0) ChangmingBattle.auditActive();
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{
+            if (e.getEntity() instanceof ServerPlayer p) ChangmingBattle.onPlayerLeft(p);
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{
+            if (e.getEntity() instanceof ServerPlayer p) ChangmingBattle.onPlayerLeft(p);
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e)->ChangmingBattle.clearAll());
     }
 
     @SubscribeEvent public static void attributes(EntityAttributeCreationEvent event) {
@@ -73,7 +90,8 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         setYBodyRot(front.toYRot());
         setYHeadRot(front.toYRot());
     }
-    @Override public boolean shouldBeSaved() {return !BossAdmin.copy(this) && super.shouldBeSaved();}
+    @Override public boolean shouldBeSaved() {return clone==null && !BossAdmin.copy(this) && super.shouldBeSaved();}
+    @Override protected boolean shouldDropLoot() {return clone==null && super.shouldDropLoot();}
     void resetTrial() {
         endBattle(false);
         ChangmingTrade.close(this);
@@ -100,6 +118,8 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(ACTION,SLEEP);
+        b.define(BATTLE_PHASE,0);
+        b.define(CLONE,false);
         b.define(LINK,Optional.empty());
     }
 
@@ -123,6 +143,19 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     }
 
     int action() {return entityData.get(ACTION);}
+    int battlePhase() {return entityData.get(BATTLE_PHASE);}
+    boolean isClone() {return entityData.get(CLONE);}
+    void markClone(ChangmingClone ctrl,int phase) {
+        clone=ctrl;
+        entityData.set(CLONE,true);
+        entityData.set(ACTION,AWAKE);
+        entityData.set(BATTLE_PHASE,Math.max(1,phase));
+        opened=previous=1f;
+    }
+    void triggerCloneRecoil() {
+        recoil=10;
+        entityData.set(ACTION,HURT);
+    }
     void preview(int action) {
         entityData.set(ACTION,action);
         opened=previous=action==SLEEP?0:1;
@@ -141,7 +174,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         }
     }
     BlockPos hall() {return home;}
-    @Override public boolean formal() {return home!=null || released;}
+    @Override public boolean formal() {return clone==null && (home!=null || released);}
     @Override public boolean inCombat() {return battle!=null;}
     boolean fighting(ServerPlayer player) {return isAlive() && battle!=null && battle.fighting(player);}
     ChangmingBattle battle() {return battle;}
@@ -194,9 +227,26 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
             previousPoint=point;
             opened=Mth.approach(opened,action()==SLEEP?0:1,.065f);
             point=Mth.approach(point,action()==GUIDE?1:0,.1f);
+            if (isAlive() && !isInvisible()) {
+                int bp=battlePhase();
+                int step=bp>0?2:4;
+                if (tickCount%step==0) {
+                    double ang=random.nextDouble()*Math.PI*2;
+                    double r=.42+random.nextDouble()*.38;
+                    double fy=.35+random.nextDouble()*.95;
+                    level().addParticle(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                            getX()+Math.cos(ang)*r,getY()+fy,getZ()+Math.sin(ang)*r,
+                            (random.nextDouble()-.5)*.012,.018+random.nextDouble()*.022,(random.nextDouble()-.5)*.012);
+                }
+            }
             return;
         }
         if (!(level() instanceof ServerLevel w) || !isAlive()) return;
+        if (clone!=null) {
+            if (recoil>0 && --recoil==0) entityData.set(ACTION,AWAKE);
+            clone.tick(this);
+            return;
+        }
         ChangmingTrade.check(this);
         var fight=battle;
         if (fight!=null && !fight.tick() && battle==fight) endBattle(true);
@@ -209,7 +259,13 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         int action=battle!=null && battle.spell()!=0?battle.spell():recoil>0?HURT:inCombat()?AWAKE:
                 !trails.isEmpty()?GUIDE:speaking>0?TALK:notice>0?AWAKE:SLEEP;
         if (action!=action()) entityData.set(ACTION,action);
-        // 只在起落期间移动真实碰撞体，休眠时不反复同步坐标
+        int bp=battle!=null?battle.phase():0;
+        if (bp!=battlePhase()) entityData.set(BATTLE_PHASE,bp);
+        if (battle!=null) {
+            maneuver(w,battle);
+            return;
+        }
+        // 只在和平与休眠期回正朝向和神经树挂点高度
         if (home!=null) {
             setYRot(front.toYRot());
             setYBodyRot(front.toYRot());
@@ -221,8 +277,102 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         if (Math.abs(step)>.0001) move(MoverType.SELF,new Vec3(0,step,0));
     }
 
+    // 战斗中保持有节奏的“停顿输出窗口 ↔ 轻盈缓步换位”，施法期间原地悬停方便近战输出，绝不无限风筝玩家
+    private void maneuver(ServerLevel w,ChangmingBattle fight) {
+        var focus=fight.focus();
+        if (focus==null) return;
+        setNoGravity(true);
+        if (arenaAnchor==null) arenaAnchor=home!=null?Vec3.atBottomCenterOf(home):position();
+        var toPlayer=focus.position().subtract(position());
+        float aimYaw=(float)(Math.toDegrees(Math.atan2(-toPlayer.x,toPlayer.z)));
+        setYRot(Mth.rotLerp(.22f,getYRot(),aimYaw));
+        setYBodyRot(getYRot());
+        setYHeadRot(getYRot());
+        getLookControl().setLookAt(focus,35,25);
+
+        if (blinkCooldown>0) blinkCooldown--;
+        double targetY=arenaAnchor.y+.48+.18*Math.sin(tickCount*.07);
+        double dy=Mth.clamp((targetY-getY())*.16,-.06,.06);
+
+        // 施法期间保持原地优雅悬停，留出清晰近战输出与躲避窗口
+        if (fight.spell()!=0) {
+            Vec3 hover=new Vec3(0,dy,0);
+            setDeltaMovement(hover);
+            move(MoverType.SELF,hover);
+            return;
+        }
+
+        // 每 100 刻循环：前 66 刻（3.3 秒）原地驻足/微漂让玩家安心贴脸输出，后 34 刻（1.7 秒）优雅换位
+        movePhase=(movePhase+1)%100;
+        if (movePhase==66) {
+            strafeDir=random.nextBoolean()?1:-1;
+            if (blinkCooldown==0 && fight.phase()>=2 && random.nextInt(3)==0) {
+                if (tryColdflameBlink(w,focus,fight)) {
+                    blinkCooldown=Math.max(180,250-fight.phase()*22);
+                    movePhase=0;
+                    return;
+                }
+            }
+        }
+        if (movePhase<66) {
+            Vec3 idle=new Vec3(0,dy,0);
+            setDeltaMovement(idle);
+            move(MoverType.SELF,idle);
+            return;
+        }
+
+        // 仅在 1.7 秒换位期轻缓侧移（0.10~0.13 格/刻，远慢于玩家疾跑，不后退风筝近战）
+        double dist=toPlayer.horizontalDistance();
+        Vec3 horiz=dist<1e-4?new Vec3(1,0,0):toPlayer.multiply(1,0,1).normalize();
+        Vec3 tangent=new Vec3(-horiz.z*strafeDir,0,horiz.x*strafeDir);
+        double radial=dist<1.8?-.35:dist>10.5?.55:0;
+        Vec3 desired=tangent.scale(.85).add(horiz.scale(radial));
+        Vec3 fromAnchor=position().subtract(arenaAnchor).multiply(1,0,1);
+        if (fromAnchor.lengthSqr()>6.5*6.5) desired=desired.add(fromAnchor.normalize().scale(-1.2));
+        double moveSpeed=.095+fight.phase()*.014;
+        Vec3 horizStep=desired.lengthSqr()>1e-4?desired.normalize().scale(moveSpeed):Vec3.ZERO;
+        Vec3 step=new Vec3(horizStep.x,dy,horizStep.z);
+        if (!w.noCollision(this,getBoundingBox().move(step))) {
+            Vec3 alt=new Vec3(-horizStep.x,dy,-horizStep.z);
+            step=w.noCollision(this,getBoundingBox().move(alt))?alt:new Vec3(0,dy,0);
+            strafeDir=-strafeDir;
+        }
+        setDeltaMovement(step);
+        move(MoverType.SELF,step);
+    }
+
+    private boolean tryColdflameBlink(ServerLevel w,ServerPlayer focus,ChangmingBattle fight) {
+        Vec3 origin=position();
+        for (int i=0;i<14;i++) {
+            double ang=random.nextDouble()*Math.PI*2;
+            double r=3.2+random.nextDouble()*4.3;
+            double tx=arenaAnchor.x+Math.cos(ang)*r;
+            double tz=arenaAnchor.z+Math.sin(ang)*r;
+            double ty=arenaAnchor.y+.55;
+            Vec3 cand=new Vec3(tx,ty,tz);
+            double dPlayer=cand.subtract(focus.position()).horizontalDistance();
+            if (dPlayer<5.2 || dPlayer>11.5 || cand.distanceToSqr(origin)<16) continue;
+            var pos=BlockPos.containing(tx,arenaAnchor.y,tz);
+            if (!w.hasChunkAt(pos) || !w.getWorldBorder().isWithinBounds(pos)) continue;
+            var box=getDimensions(getPose()).makeBoundingBox(cand);
+            if (!w.noCollision(this,box)) continue;
+            BossBattleFx.sendArena(this,BossBattleFx.BLINK,origin,cand,1.6f,16,1);
+            w.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,origin.x,origin.y+.9,origin.z,18,.35,.5,.35,.06);
+            moveTo(cand.x,cand.y,cand.z,getYRot(),0);
+            setDeltaMovement(Vec3.ZERO);
+            w.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,cand.x,cand.y+.9,cand.z,18,.35,.5,.35,.06);
+            w.playSound(null,cand.x,cand.y,cand.z,net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value(),
+                    net.minecraft.sounds.SoundSource.HOSTILE,.32f,1.25f);
+            fight.chatter("blink");
+            return true;
+        }
+        return false;
+    }
+
     @Override public boolean hurt(DamageSource source,float amount) {
+        if (clone!=null) return clone.onHurt(this,source);
         if (!BossAdmin.allowed(this,source)) return false;
+        if (battle!=null) amount*=battle.damageMultiplier();
         float before=getHealth();
         if (!super.hurt(source,amount)) return false;
         if (before<=getHealth() || !isAlive()) return true;
@@ -254,7 +404,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         }
     }
 
-    private void endBattle(boolean heal) {
+    void endBattle(boolean heal) {
         var fight=battle;
         if (fight==null) return;
         battle=null;
@@ -263,9 +413,18 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     }
 
     private void restore() {
-        recoil=speaking=notice=0;
+        recoil=speaking=notice=blinkCooldown=movePhase=0;
+        arenaAnchor=null;
         trails.clear();
         entityData.set(ACTION,SLEEP);
+        entityData.set(BATTLE_PHASE,0);
+        setNoGravity(link()!=null);
+        if (home!=null && level() instanceof ServerLevel w && w.hasChunkAt(home)) {
+            float yaw=front.toYRot();
+            moveTo(home.getX()+.5,home.getY()+(link()!=null?LIFT:0),home.getZ()+.5,yaw,0);
+            setYBodyRot(yaw);
+            setYHeadRot(yaw);
+        }
         setTarget(null);
         setLastHurtByMob(null);
         lastHurtByPlayer=null;
@@ -295,6 +454,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     }
 
     @Override protected void dropCustomDeathLoot(ServerLevel level,DamageSource source,boolean playerKill) {
+        if (clone!=null) return;
         super.dropCustomDeathLoot(level,source,playerKill);
         spawnAtLocation(new ItemStack(Figurines.changming()));
         if (formal() && !BossAdmin.active(this)) BossRewards.CHANGMING.loot(source,playerKill,getRandom(),this::spawnAtLocation);
@@ -359,6 +519,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     }
 
     @Override protected InteractionResult mobInteract(Player guest,InteractionHand hand) {
+        if (clone!=null) return InteractionResult.FAIL;
         boolean figure=guest.isHolding(Figurines.changming());
         if (hand!=InteractionHand.MAIN_HAND && !figure || guest.isSpectator() || !isAlive()) return InteractionResult.PASS;
         if (inCombat() || BossAdmin.active(this)) return InteractionResult.FAIL;

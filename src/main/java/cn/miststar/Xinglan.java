@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.*;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.*;
@@ -19,6 +20,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.*;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,11 +34,12 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
     static DeferredHolder<EntityType<?>, EntityType<Xinglan>> TYPE;
     private static final EntityDataAccessor<Integer> SKIN=SynchedEntityData.defineId(Xinglan.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(Xinglan.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BATTLE_PHASE=SynchedEntityData.defineId(Xinglan.class,EntityDataSerializers.INT);
     private static final Vec3 CENTER=new Vec3(.5,67,.5);
     static final int SKINS=2;
     private boolean natural;
     private Vec3 releasedAt;
-    private int speaking,returning;
+    private int speaking,returning,strafeDir=1,strafeSwitch,blinkCooldown,movePhase;
     private final XinglanTrade trades=new XinglanTrade();
     private XinglanBattle battle;
     private ServerPlayer fisher;
@@ -45,6 +50,16 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
                 .sized(.56f,1.45f).eyeHeight(1.102f).clientTrackingRange(6).updateInterval(2).build("miststar:"+ID));
         Miststar.ITEMS.register(ID+"_spawn_egg",()->new DeferredSpawnEggItem(TYPE,0x368ac9,0xe63d50,new Item.Properties()));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,true,Xinglan::playerDied);
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e)->{
+            if ((e.getServer().getTickCount()&3)==0) XinglanBattle.auditActive();
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{
+            if (e.getEntity() instanceof ServerPlayer p) XinglanBattle.onPlayerLeft(p);
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{
+            if (e.getEntity() instanceof ServerPlayer p) XinglanBattle.onPlayerLeft(p);
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e)->XinglanBattle.clearAll());
     }
     @SubscribeEvent public static void attributes(EntityAttributeCreationEvent event) {
         event.put(TYPE.get(),Mob.createMobAttributes().add(Attributes.SCALE,1.10).add(Attributes.MAX_HEALTH,960).add(Attributes.ARMOR,20)
@@ -59,9 +74,11 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         super.defineSynchedData(b);
         b.define(SKIN,0);
         b.define(ACTION,0);
+        b.define(BATTLE_PHASE,0);
     }
     int skin() {return entityData.get(SKIN);}
     int action() {return entityData.get(ACTION);}
+    int battlePhase() {return entityData.get(BATTLE_PHASE);}
     void outfit(int look) {entityData.set(SKIN,Math.floorMod(look,SKINS));}
     void preview(int look,int action) {
         outfit(look);
@@ -156,12 +173,12 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
             return;
         }
         if (battle!=null) {
-            var target=battle.focus();
-            getLookControl().setLookAt(target,35,30);
-            if (battle.spell()==0) approach(target.position(),4,1.35);
-            entityData.set(ACTION,battle.spell());
+            if (battlePhase()!=battle.phase()) entityData.set(BATTLE_PHASE,battle.phase());
+            maneuver(w,battle);
+            entityData.set(ACTION,battle.overloaded()?6:battle.spell());
             return;
         }
+        if (battlePhase()!=0) entityData.set(BATTLE_PHASE,0);
         if (getTradingPlayer()!=null) {
             getLookControl().setLookAt(getTradingPlayer(),30,20);
             entityData.set(ACTION,1);
@@ -229,10 +246,101 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         return InteractionResult.CONSUME;
     }
 
+    // 战斗中有节奏的“稳步停顿窗口 ↔ 适度侧翼走位”，施法/大招/过载期停步供近战输出，绝不持续风筝逃跑
+    private void maneuver(ServerLevel w,XinglanBattle fight) {
+        if (fight.overloaded()) {
+            getNavigation().stop();
+            return;
+        }
+        var target=fight.focus();
+        if (target==null) return;
+        getLookControl().setLookAt(target,40,30);
+        if (blinkCooldown>0) blinkCooldown--;
+
+        // 全视者之羽聚位子护盾读条时保持原地（近战可直接冲上来破盾）
+        if (fight.chargingUlt()) {
+            getNavigation().stop();
+            return;
+        }
+        // 掏枪瞄准或其他施法期间原地站定，同时令躯干与枪口严格朝向目标玩家
+        if (fight.spell()!=0) {
+            getNavigation().stop();
+            float aimYaw=(float)Math.toDegrees(Math.atan2(-(target.getX()-getX()),target.getZ()-getZ()));
+            setYRot(Mth.rotLerp(.55f,getYRot(),aimYaw));
+            setYBodyRot(getYRot());
+            setYHeadRot(getYRot());
+            return;
+        }
+
+        // 每 96 刻循环：前 62 刻（3.1 秒）稳立迎战让近战轻松输出，后 34 刻（1.7 秒）适度侧步换位
+        movePhase=(movePhase+1)%96;
+        if (movePhase==62) {
+            strafeDir=random.nextBoolean()?1:-1;
+            if (blinkCooldown==0 && fight.phase()>=2 && random.nextInt(3)==0) {
+                if (tryStarBlink(w,target,fight,false)) {
+                    blinkCooldown=Math.max(200,260-fight.phase()*15);
+                    movePhase=0;
+                    return;
+                }
+            }
+        }
+        if (movePhase<62) {
+            getNavigation().stop();
+            return;
+        }
+
+        // 换位期间缓步侧移（速度 0.68~0.80，不主动后退风筝近战；仅当玩家拉得太远 >13 格才缓步跟近）
+        var toPlayer=target.position().subtract(position());
+        double dist=toPlayer.horizontalDistance();
+        Vec3 horiz=dist<1e-4?new Vec3(1,0,0):toPlayer.multiply(1,0,1).normalize();
+        Vec3 tangent=new Vec3(-horiz.z*strafeDir,0,horiz.x*strafeDir);
+        double radial=dist<1.8?-1.2:dist>13.0?3.2:0;
+        Vec3 goal=position().add(tangent.scale(3.4)).add(horiz.scale(radial));
+        double speed=.66+fight.phase()*.035;
+        approach(goal,.6,speed);
+    }
+
+    void latticeDash(ServerPlayer target,XinglanBattle fight) {
+        if (level() instanceof ServerLevel w) tryStarBlink(w,target,fight,true);
+    }
+
+    private boolean tryStarBlink(ServerLevel w,ServerPlayer target,XinglanBattle fight,boolean silent) {
+        Vec3 origin=position();
+        Vec3 c=center();
+        for (int i=0;i<16;i++) {
+            double ang=random.nextDouble()*Math.PI*2;
+            double r=6.5+random.nextDouble()*5.5;
+            Vec3 cand=target.position().add(Math.cos(ang)*r,0,Math.sin(ang)*r);
+            var fromCenter=cand.subtract(c).multiply(1,0,1);
+            if (fromCenter.lengthSqr()>21*21 || cand.distanceToSqr(origin)<25) continue;
+            var feet=BlockPos.containing(cand.x,c.y,cand.z);
+            if (!w.hasChunkAt(feet) || !w.getWorldBorder().isWithinBounds(feet)) continue;
+            if (!w.getBlockState(feet.below()).isSolid() || !w.isEmptyBlock(feet) || !w.isEmptyBlock(feet.above())) continue;
+            Vec3 dest=Vec3.atBottomCenterOf(feet);
+            if (!w.noCollision(this,getDimensions(getPose()).makeBoundingBox(dest))) continue;
+            BossBattleFx.sendArena(this,BossBattleFx.BLINK,origin,dest,1.8f,16,2);
+            w.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,origin.x,origin.y+1,origin.z,14,.4,.6,.4,.18);
+            float yaw=(float)Math.toDegrees(Math.atan2(-(target.getX()-dest.x),target.getZ()-dest.z));
+            moveTo(dest.x,dest.y,dest.z,yaw,0);
+            setYBodyRot(yaw);
+            setYHeadRot(yaw);
+            setDeltaMovement(Vec3.ZERO);
+            w.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,dest.x,dest.y+1,dest.z,14,.4,.6,.4,.18);
+            w.playSound(null,dest.x,dest.y,dest.z,net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
+                    net.minecraft.sounds.SoundSource.HOSTILE,.28f,1.55f);
+            if (!silent) fight.chatter("blink");
+            return true;
+        }
+        return false;
+    }
+
     @Override public boolean hurt(DamageSource source,float amount) {
         if (source.is(Cocoon.DISSOCIATION) || !BossAdmin.allowed(this,source)) return false;
+        float raw=amount;
+        if (battle!=null) amount*=battle.damageMultiplier();
         float before=getHealth();
         if (!super.hurt(source,amount)) return false;
+        if (battle!=null && raw>0f) battle.onBossDamaged(raw);
         if (formal() && isAlive() && before>getHealth() && source.getEntity() instanceof ServerPlayer p
                 && XinglanBattle.present(this,p) && !source.is(DamageTypes.THORNS)) {
             if (battle==null) {
@@ -256,7 +364,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         for (var x:p.serverLevel().getEntitiesOfClass(Xinglan.class,p.getBoundingBox().inflate(84,53,84),Xinglan::inCombat))
             if (x.battle.depart(p,event.getSource())) x.finish(true);
     }
-    private void finish(boolean heal) {
+    void finish(boolean heal) {
         if (battle==null) return;
         var old=battle;
         battle=null;
@@ -274,7 +382,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         lastHurtByPlayer=null;
         lastHurtByPlayerTime=0;
         lastHurt=0;
-        hurtTime=hurtDuration=invulnerableTime=speaking=returning=0;
+        hurtTime=hurtDuration=invulnerableTime=speaking=returning=blinkCooldown=movePhase=0;
         setArrowCount(0);
         setStingerCount(0);
         clearFire();
@@ -286,6 +394,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         fallDistance=0;
         setHealth(getMaxHealth());
         entityData.set(ACTION,0);
+        entityData.set(BATTLE_PHASE,0);
     }
     @Override public void onRemovedFromLevel() {
         XinglanTrade.close(this);

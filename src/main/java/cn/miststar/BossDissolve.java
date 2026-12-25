@@ -14,8 +14,8 @@ import org.joml.Vector3f;
 
 /** 只在原版二十刻死亡动画中绘制。沿实际人形自下而上褪色，光点走各自的三维轨迹。 */
 final class BossDissolve {
-    private static final ResourceLocation MASK=Cocoon.id("textures/entity/boss_dissolve.png");
-    private static final int HALO=0,STAR=1,FLAME=2,FEATHER=3;
+    static final ResourceLocation MASK=Cocoon.id("textures/entity/boss_dissolve.png");
+    static final int HALO=0,STAR=1,FLAME=2,FEATHER=3;
     private final PoseStack.Pose frame;
     private final Vector3f right,up;
     private final VertexConsumer out;

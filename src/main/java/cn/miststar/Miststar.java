@@ -200,6 +200,7 @@ public final class Miststar {
         if (StartupSettings.adminFeatherEnabled(FMLPaths.CONFIGDIR.get())) {
             adminFeather = ITEMS.register("admin_feather", AdminFeather::new);
             NeoForge.EVENT_BUS.addListener(AdminFeather::commands);
+            AdminFeather.registerEvents();
             StarReset.register();
         } else {
             adminFeather = null;
