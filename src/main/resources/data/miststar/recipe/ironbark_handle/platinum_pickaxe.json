@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "X": {
+      "tag": "c:ingots/platinum"
+    },
+    "#": {
+      "item": "miststar:ironbark_stick"
+    }
+  },
+  "result": {
+    "id": "miststar:platinum_pickaxe",
+    "count": 1,
+    "components": {
+      "miststar:ironbark_handle": {},
+      "minecraft:max_damage": 2100
+    }
+  }
+}

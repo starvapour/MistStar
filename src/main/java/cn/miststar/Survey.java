@@ -1051,7 +1051,7 @@ final class Survey {
         if (name.startsWith(HeartwoodCoin.BASE)) return Grove.MOON;
         if (name.equals(Forgewire.SEGMENT)) return Forgewire.ID;
         if (name.startsWith(Ironbark.ID+"_") || name.equals("ironbark_shell_door")
-                || name.equals(Ironbark.BLANK) || name.equals(Ironbark.INGOT)) return Ironbark.ID;
+                || name.equals(Ironbark.BLANK) || name.equals(Ironbark.INGOT) || name.equals(Ironbark.STICK)) return Ironbark.ID;
         if (name.startsWith(ThawTree.ID+"_")) return ThawTree.ID;
         if (name.equals(GlassThread.ID) || name.equals(GlassThread.CROWN) || name.equals(GlassThread.SAMPLE)
                 || name.startsWith(GlassThread.HOST+"_")) return GlassThread.ID;

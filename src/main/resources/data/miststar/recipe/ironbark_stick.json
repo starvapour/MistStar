@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "miststar:ironbark_tree_planks"
+    }
+  },
+  "result": {
+    "id": "miststar:ironbark_stick",
+    "count": 4
+  }
+}

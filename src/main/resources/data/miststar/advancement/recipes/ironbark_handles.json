@@ -1,0 +1,93 @@
+{
+  "criteria": {
+    "stick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ironbark_stick"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ironbark_handle/wooden_sword",
+      "miststar:ironbark_handle/wooden_pickaxe",
+      "miststar:ironbark_handle/wooden_axe",
+      "miststar:ironbark_handle/wooden_shovel",
+      "miststar:ironbark_handle/wooden_hoe",
+      "miststar:ironbark_handle/stone_sword",
+      "miststar:ironbark_handle/stone_pickaxe",
+      "miststar:ironbark_handle/stone_axe",
+      "miststar:ironbark_handle/stone_shovel",
+      "miststar:ironbark_handle/stone_hoe",
+      "miststar:ironbark_handle/golden_sword",
+      "miststar:ironbark_handle/golden_pickaxe",
+      "miststar:ironbark_handle/golden_axe",
+      "miststar:ironbark_handle/golden_shovel",
+      "miststar:ironbark_handle/golden_hoe",
+      "miststar:ironbark_handle/iron_sword",
+      "miststar:ironbark_handle/iron_pickaxe",
+      "miststar:ironbark_handle/iron_axe",
+      "miststar:ironbark_handle/iron_shovel",
+      "miststar:ironbark_handle/iron_hoe",
+      "miststar:ironbark_handle/diamond_sword",
+      "miststar:ironbark_handle/diamond_pickaxe",
+      "miststar:ironbark_handle/diamond_axe",
+      "miststar:ironbark_handle/diamond_shovel",
+      "miststar:ironbark_handle/diamond_hoe",
+      "miststar:ironbark_handle/ironbark_sword",
+      "miststar:ironbark_handle/ironbark_pickaxe",
+      "miststar:ironbark_handle/ironbark_axe",
+      "miststar:ironbark_handle/ironbark_shovel",
+      "miststar:ironbark_handle/ironbark_hoe",
+      "miststar:ironbark_handle/flowing_crystal_sword",
+      "miststar:ironbark_handle/flowing_crystal_pickaxe",
+      "miststar:ironbark_handle/flowing_crystal_axe",
+      "miststar:ironbark_handle/flowing_crystal_shovel",
+      "miststar:ironbark_handle/flowing_crystal_hoe",
+      "miststar:ironbark_handle/copper_sword",
+      "miststar:ironbark_handle/copper_pickaxe",
+      "miststar:ironbark_handle/copper_axe",
+      "miststar:ironbark_handle/copper_shovel",
+      "miststar:ironbark_handle/copper_hoe",
+      "miststar:ironbark_handle/tin_sword",
+      "miststar:ironbark_handle/tin_pickaxe",
+      "miststar:ironbark_handle/tin_axe",
+      "miststar:ironbark_handle/tin_shovel",
+      "miststar:ironbark_handle/tin_hoe",
+      "miststar:ironbark_handle/silver_sword",
+      "miststar:ironbark_handle/silver_pickaxe",
+      "miststar:ironbark_handle/silver_axe",
+      "miststar:ironbark_handle/silver_shovel",
+      "miststar:ironbark_handle/silver_hoe",
+      "miststar:ironbark_handle/lead_sword",
+      "miststar:ironbark_handle/lead_pickaxe",
+      "miststar:ironbark_handle/lead_axe",
+      "miststar:ironbark_handle/lead_shovel",
+      "miststar:ironbark_handle/lead_hoe",
+      "miststar:ironbark_handle/aluminum_sword",
+      "miststar:ironbark_handle/aluminum_pickaxe",
+      "miststar:ironbark_handle/aluminum_axe",
+      "miststar:ironbark_handle/aluminum_shovel",
+      "miststar:ironbark_handle/aluminum_hoe",
+      "miststar:ironbark_handle/nickel_sword",
+      "miststar:ironbark_handle/nickel_pickaxe",
+      "miststar:ironbark_handle/nickel_axe",
+      "miststar:ironbark_handle/nickel_shovel",
+      "miststar:ironbark_handle/nickel_hoe",
+      "miststar:ironbark_handle/cobalt_sword",
+      "miststar:ironbark_handle/cobalt_pickaxe",
+      "miststar:ironbark_handle/cobalt_axe",
+      "miststar:ironbark_handle/cobalt_shovel",
+      "miststar:ironbark_handle/cobalt_hoe",
+      "miststar:ironbark_handle/platinum_sword",
+      "miststar:ironbark_handle/platinum_pickaxe",
+      "miststar:ironbark_handle/platinum_axe",
+      "miststar:ironbark_handle/platinum_shovel",
+      "miststar:ironbark_handle/platinum_hoe"
+    ]
+  }
+}

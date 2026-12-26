@@ -273,6 +273,7 @@ public final class Miststar {
         BLOCKS.register(bus);
         FEATURES.register(bus);
         ITEMS.register(bus);
+        ToolHandles.COMPONENTS.register(bus);
         MENUS.register(bus);
     }
 }

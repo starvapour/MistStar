@@ -18,7 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 class Ironbark extends TreePart {
-    static final String BLANK="ironbark_blank", INGOT="ironbark_ingot";
+    static final String BLANK="ironbark_blank", INGOT="ironbark_ingot", STICK="ironbark_stick";
     static final String RESIN="ironbark_tree_cured_resin_sample";
     static final String ID="ironbark_tree", CHIP=ID+"_bark_chip";
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
@@ -53,6 +53,7 @@ class Ironbark extends TreePart {
         Wildlife.item(Forgewire.SEGMENT,()->new Item(new Item.Properties()));
         Wildlife.item(BLANK,()->new Item(new Item.Properties()));
         Wildlife.item(INGOT,()->new Item(new Item.Properties()));
+        Wildlife.item(STICK,()->new Item(new Item.Properties()));
         Wildlife.item(CHIP,()->new Item(new Item.Properties()));
         Wildlife.item(RESIN,()->new Item(new Item.Properties()));
         Miststar.FEATURES.register(ID,()->new Shore(ID));
