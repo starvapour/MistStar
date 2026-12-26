@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_cobalt_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_cobalt",
+    "count": 9
+  }
+}

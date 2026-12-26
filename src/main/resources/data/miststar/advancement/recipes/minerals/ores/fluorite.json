@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/fluorite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:fluorite_from_smelting_fluorite_ore",
+      "miststar:fluorite_from_blasting_fluorite_ore"
+    ]
+  }
+}

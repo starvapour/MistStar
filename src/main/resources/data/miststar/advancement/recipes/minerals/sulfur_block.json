@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:sulfur_block"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sulfur_from_sulfur_block"
+    ]
+  }
+}

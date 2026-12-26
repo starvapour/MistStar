@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/monazite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:monazite_from_smelting_monazite_ore",
+      "miststar:monazite_from_blasting_monazite_ore"
+    ]
+  }
+}

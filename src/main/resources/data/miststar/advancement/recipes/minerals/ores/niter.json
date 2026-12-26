@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/niter"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:niter_from_smelting_niter_ore",
+      "miststar:niter_from_blasting_niter_ore"
+    ]
+  }
+}

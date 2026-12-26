@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:fluorite_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:fluorite",
+    "count": 9
+  }
+}

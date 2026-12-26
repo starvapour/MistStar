@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/zinc"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:raw_zinc_block",
+      "miststar:zinc_ingot_from_smelting_raw_zinc",
+      "miststar:zinc_ingot_from_blasting_raw_zinc"
+    ]
+  }
+}

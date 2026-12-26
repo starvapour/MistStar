@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "sapphire",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/sapphire"
+  },
+  "result": {
+    "id": "miststar:sapphire",
+    "count": 1
+  }
+}

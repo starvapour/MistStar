@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "cinnabar",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/cinnabar"
+  },
+  "result": {
+    "id": "miststar:cinnabar",
+    "count": 1
+  }
+}

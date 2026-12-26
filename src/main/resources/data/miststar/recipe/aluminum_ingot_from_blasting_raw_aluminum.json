@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "aluminum_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/aluminum"
+  },
+  "result": {
+    "id": "miststar:aluminum_ingot",
+    "count": 1
+  }
+}

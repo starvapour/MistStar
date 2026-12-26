@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -73,9 +74,12 @@
     [
       "miststar:dragon_volcano",
       "miststar:beach_edge_shrub",
-      "miststar:stone_fissure_moss"
+      "miststar:stone_fissure_moss",
+      "miststar:petroleum"
     ],
-    []
+    [
+      "miststar:native_deposits"
+    ]
   ],
   "spawn_costs": {},
   "spawners": {

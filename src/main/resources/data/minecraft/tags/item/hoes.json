@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "miststar:flowing_crystal_hoe",
-    "miststar:ironbark_hoe"
+    "miststar:ironbark_hoe",
+    "miststar:copper_hoe",
+    "miststar:tin_hoe",
+    "miststar:silver_hoe",
+    "miststar:lead_hoe",
+    "miststar:aluminum_hoe",
+    "miststar:nickel_hoe",
+    "miststar:cobalt_hoe",
+    "miststar:platinum_hoe"
   ]
 }

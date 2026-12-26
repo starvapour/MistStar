@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/sulfur"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sulfur_from_smelting_sulfur_ore",
+      "miststar:sulfur_from_blasting_sulfur_ore"
+    ]
+  }
+}

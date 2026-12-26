@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:bitumen"
+    },
+    {
+      "item": "miststar:bitumen"
+    },
+    {
+      "item": "miststar:bitumen"
+    },
+    {
+      "item": "miststar:bitumen"
+    },
+    {
+      "item": "minecraft:bucket"
+    }
+  ],
+  "result": {
+    "id": "miststar:crude_oil_bucket",
+    "count": 1
+  }
+}

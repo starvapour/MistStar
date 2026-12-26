@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:monazite_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:monazite",
+    "count": 9
+  }
+}

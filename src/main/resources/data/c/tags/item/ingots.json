@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:tin_ingot",
+    "miststar:zinc_ingot",
+    "miststar:aluminum_ingot",
+    "miststar:osmium_ingot",
+    "miststar:lead_ingot",
+    "miststar:silver_ingot",
+    "miststar:nickel_ingot",
+    "miststar:uranium_ingot",
+    "miststar:antimony_ingot",
+    "miststar:tungsten_ingot",
+    "miststar:platinum_ingot",
+    "miststar:iridium_ingot",
+    "miststar:cobalt_ingot",
+    "miststar:magnesium_ingot",
+    "miststar:lithium_ingot",
+    "miststar:manganese_ingot"
+  ]
+}

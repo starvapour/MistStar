@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "miststar:flowing_crystal_axe",
-    "miststar:ironbark_axe"
+    "miststar:ironbark_axe",
+    "miststar:copper_axe",
+    "miststar:tin_axe",
+    "miststar:silver_axe",
+    "miststar:lead_axe",
+    "miststar:aluminum_axe",
+    "miststar:nickel_axe",
+    "miststar:cobalt_axe",
+    "miststar:platinum_axe"
   ]
 }

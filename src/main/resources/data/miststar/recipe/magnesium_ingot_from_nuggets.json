@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/magnesium"
+    }
+  },
+  "result": {
+    "id": "miststar:magnesium_ingot",
+    "count": 1
+  }
+}

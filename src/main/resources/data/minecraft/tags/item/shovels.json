@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "miststar:flowing_crystal_shovel",
-    "miststar:ironbark_shovel"
+    "miststar:ironbark_shovel",
+    "miststar:copper_shovel",
+    "miststar:tin_shovel",
+    "miststar:silver_shovel",
+    "miststar:lead_shovel",
+    "miststar:aluminum_shovel",
+    "miststar:nickel_shovel",
+    "miststar:cobalt_shovel",
+    "miststar:platinum_shovel"
   ]
 }

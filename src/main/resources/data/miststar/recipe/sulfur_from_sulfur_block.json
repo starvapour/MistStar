@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:sulfur_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:sulfur",
+    "count": 9
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:niter_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:niter",
+    "count": 9
+  }
+}

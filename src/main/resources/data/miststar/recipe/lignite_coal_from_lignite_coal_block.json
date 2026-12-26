@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:lignite_coal_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:lignite_coal",
+    "count": 9
+  }
+}

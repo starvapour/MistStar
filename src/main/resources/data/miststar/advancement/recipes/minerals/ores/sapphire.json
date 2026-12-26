@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/sapphire"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:sapphire_from_smelting_sapphire_ore",
+      "miststar:sapphire_from_blasting_sapphire_ore"
+    ]
+  }
+}

@@ -64,7 +64,8 @@
       "miststar:crust_blackstone",
       "miststar:deep_relic",
       "miststar:scattered_relic",
-      "miststar:strand_sand"
+      "miststar:strand_sand",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -76,10 +77,12 @@
       "miststar:sandcastle_tree",
       "miststar:dune_pattern_grass",
       "miststar:beach_edge_shrub",
-      "miststar:buried_primordial_vine"
+      "miststar:buried_primordial_vine",
+      "miststar:petroleum"
     ],
     [
-      "miststar:landmark"
+      "miststar:landmark",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

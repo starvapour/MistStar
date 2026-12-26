@@ -76,6 +76,18 @@ final class AtlasTree {
                         new Node(Bank.OUTPOST,Items.QUARTZ_BRICKS,null)));
     }
 
+    private static final java.util.Set<String> NON_ORE_GUIDES=java.util.Set.of(
+            MineralGuide.AMBER,"mineral_quartz_sand","mineral_oil_sand","mineral_crude_oil","mineral_molten_sulfur");
+
+    private static Node[] minerals() {
+        var nodes=new java.util.ArrayList<Node>();
+        MineralGuide.ENTRIES.forEach((key,icon)->{
+            if (!NON_ORE_GUIDES.contains(key))
+                nodes.add(new Node(key,net.minecraft.core.registries.BuiltInRegistries.ITEM.get(icon),null));
+        });
+        return nodes.toArray(Node[]::new);
+    }
+
     static final Node[] MAPS = {
         new Node("land", Items.GRASS_BLOCK, null,
             new Node("meadow", Wildlife.get("leaf_bale"), null,
@@ -125,7 +137,8 @@ final class AtlasTree {
                     new Node("stripe_tree_branch_stone_strings", Wildlife.get(StoneStrings.ID), "stripe_tree_branch_stone_strings"),
                     new Node("stripe_signs", Timber.STRIPE.items.get("hanging_sign").get(), "stripe_hanging_sign")),
                 new Node("canopy_fanback_giant", Wildlife.get(CanopyFanbackGiant.DROP), null),
-                new Node("stasis_tree", Wildlife.get(StasisTree.AMBER), null),
+                new Node("stasis_tree", Wildlife.get(StasisTree.AMBER), null,
+                    new Node(MineralGuide.AMBER, Wildlife.get(StasisTree.AMBER), null)),
                 new Node("heartbind_vine", Wildlife.get(Heartbind.SEGMENT), null),
                 new Node("common_moonprayer_tree", Wildlife.get(Grove.SEED), null,
                     new Node("moonprayer_tree_cured_resin", Wildlife.get(Heartbind.RESIN), null),
@@ -808,9 +821,15 @@ final class AtlasTree {
         new Node("tech1_materials", Wildlife.get(Ironbark.INGOT), null,
             new Node("ironbark_blank", Wildlife.get(Ironbark.BLANK), "ironbark_blank",
                 new Node("ironbark_ingot", Wildlife.get(Ironbark.INGOT), "ironbark_ingot")),
+            new Node("minerals", Items.DIAMOND_ORE, null, minerals()),
+            new Node("mineral_sands", Minerals.item("quartz_sand"), null,
+                new Node("mineral_quartz_sand", Minerals.item("quartz_sand"), null),
+                new Node("mineral_oil_sand", Minerals.item("oil_sand"), null)),
+            new Node("natural_fluids", Wildlife.get("crude_oil_bucket"), null,
+                new Node("mineral_crude_oil", Wildlife.get("crude_oil_bucket"), null),
+                new Node("mineral_molten_sulfur", Wildlife.get("molten_sulfur_bucket"), null)),
             new Node("local_materials", Items.ENDER_EYE, null,
                 new Node("braided_stems", Items.STRING, "braided_stems"),
-                new Node("wash_quartz", Items.QUARTZ, "wash_quartz"),
                 new Node("fold_shell", Items.SHULKER_SHELL, "fold_shell"),
                 new Node("inland_shards", Items.PRISMARINE_SHARD, "inland_shards",
                     new Node("tide_heart", Items.HEART_OF_THE_SEA, "tide_heart",
@@ -941,6 +960,15 @@ final class AtlasTree {
         link("ironbark_blank",Ironbark.ID);
         link("ironbark_ingot","ironbark_sword","ironbark_pickaxe","ironbark_chestplate","ironbark_furnace");
         link("ironbark_furnace",Ironbark.ID,"ironbark_ingot");
+        link("mineral_quartz_sand","mineral_quartz","inland_shards","quartz_edge_butterfly");
+        link("mineral_ancient_debris","deep_strata","first_upgrade");
+        link("mineral_silicate_bloom","mineral_uranium","nuclear_wasteland","pinnacle_bird");
+        link("mineral_banded_ore","mineral_copper","mineral_iron","mineral_zinc","mineral_lead","mineral_silver","mineral_cobalt");
+        link("mineral_oil_sand","mineral_crude_oil");
+        link("mineral_molten_sulfur","mineral_sulfur");
+        link(MineralGuide.AMBER,StasisTree.ID,"stasis_jar");
+        for (var material:java.util.List.of("copper","tin","silver","lead","aluminum","nickel","platinum","cobalt"))
+            link("standard_tools","mineral_"+material);
         link("hengguang_split_bodies","race_hengguang","changming","xiaoji");
         link("tech_tier1","tech_tier2","terminal");
         link("siphon_algae_chestplate",SiphonAlgae.ID);
@@ -1137,7 +1165,8 @@ final class PdaScreen extends Screen {
                         : totalSlots<=15 ? Math.min(2.76,(totalSlots-1)*.24) : 2.82;
                 double dTheta=totalSlots<=1 ? 0 : span/(totalSlots-1);
                 double directDTheta=count>1 ? span/(count-1) : 1.;
-                double rChord=layers*dTheta>.01 ? 37./Math.sin(Math.min(1.4,layers*dTheta/2.)) : 66.;
+                boolean minerals=branch.key.equals("minerals");
+                double rChord=layers*dTheta>.01 ? (minerals?46.:37.)/Math.sin(Math.min(1.4,layers*dTheta/2.)) : 66.;
                 double rRay=layers>1 && directDTheta>.01 ? 26./Math.sin(Math.min(1.4,directDTheta)) : 64.;
                 double r0=Math.max(66.,Math.max(rChord,rRay));
                 // 显字临界缩放下给较长的装备名称保留两侧边距
@@ -1152,7 +1181,7 @@ final class PdaScreen extends Screen {
                     double midSlot=slot+(w-1)/2.;
                     double theta=baseAngle+(midSlot-(totalSlots-1)/2.)*dTheta;
                     int layer=ch.children.length>0 ? layers-1 : (leafIdx++%layers);
-                    double r=r0+layer*(gear?78.:56.)+(ch.children.length>=7?64.:0.);
+                    double r=r0+layer*(minerals?90.:gear?78.:56.)+(ch.children.length>=7?64.:0.);
                     double tStart=w==1 ? theta : baseAngle+(slot-0.25-(totalSlots-1)/2.)*dTheta;
                     double tEnd=w==1 ? theta : baseAngle+(slot+w-0.75-(totalSlots-1)/2.)*dTheta;
                     addFanSubtree(list,ch,0,theta,r,tStart,tEnd,startDepth+1,box);
@@ -1476,7 +1505,8 @@ final class PdaScreen extends Screen {
         double cw=Math.max(96,cl.maxX-cl.minX+24);
         double ch=Math.max(80,cl.maxY-cl.minY+24);
         var pt=c.byKey.get(cl.branch.key);
-        boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key);
+        boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
+                || cl.branch.key.equals("minerals");
         double min=wideHub ? .18 : .78;
         c.tzoom=Math.clamp(Math.min((graphW()-18.)/cw,(185.+extra-viewTop()-18.)/ch),min,1.15);
         c.tx=-(cl.minX+cl.maxX)*c.tzoom/2;
@@ -1941,6 +1971,8 @@ final class PdaScreen extends Screen {
     }
 
     private static Component unlockHint(Node node) {
+        if (node.key.equals(MineralGuide.AMBER)) return Component.translatable("pda.miststar.find_amber");
+        if (MineralGuide.ENTRIES.containsKey(node.key)) return Component.translatable("pda.miststar.find_mineral");
         if (node.key.equals(Xinglan.ID)) return Component.translatable("pda.miststar.read_xinglan");
         if (node.key.equals(Changming.ID)) return Component.translatable("pda.miststar.read_changming");
         if (NpcDirectory.isRace(node.key)) return Component.translatable("pda.miststar.meet_people");
@@ -2748,6 +2780,7 @@ final class PdaScreen extends Screen {
     }
 
     private boolean hasPreview() {
+        if (selected!=null && MineralGuide.ENTRIES.containsKey(selected.key)) return sheet==0 && !locked(selected);
         if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
         if (directoryPage()) return false;
         if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key))) return false;
@@ -4039,7 +4072,8 @@ final class PdaScreen extends Screen {
             if (!locked(product.target.link.entry) && ItemStack.isSameItemSameComponents(product.stack,stack))
                 return product.target;
         }
-        var source=destinations.get(Survey.source(id));
+        var source=destinations.get(MineralGuide.source(id));
+        if (source==null || locked(source.entry)) source=destinations.get(Survey.source(id));
         if (source==null || locked(source.entry)) return null;
         for (int i=1;i<source.entry.sheets.size();i++) {
             var sub=source.entry.sheets.get(i);
@@ -4210,7 +4244,7 @@ final class PdaScreen extends Screen {
         if (sheet>0) {
             detailTitle(g,text(selected.key),58,DIM,current.recipe!=null);
             detailTitle(g,title,69,accent,current.recipe!=null);
-        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district);
+        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district || MineralGuide.ENTRIES.containsKey(current.key));
         int wrap=model || district || skyPlate!=null ? 155 : current.recipe==null ? 267 : 144;
         var bodyText=text(current.key+".desc");
         var description=bodyText.getString().replaceAll("(?m)^(?=\\S)","　　");
@@ -4264,7 +4298,7 @@ final class PdaScreen extends Screen {
         boolean jarPage=StasisJar.ID.equals(current.key);
         var parts=recipeParts(current.key);
         if (parts!=null && recipePart>=parts.size()) recipePart=0;
-        readingRecipe=parts!=null && mx>=168 && mx<298 && my>=56 && my<(jarPage?186:164);
+        readingRecipe=parts!=null && mx>=168 && mx<298 && my>=56 && my<(jarPage?186:171);
         if (jarPage) {
             var material=StasisJar.Metal.values()[jarFinish];
             jarModeStrip(g,material!=StasisJar.Metal.NETHERITE,mx,my,accent);
@@ -4327,9 +4361,10 @@ final class PdaScreen extends Screen {
             var caption=Survey.MULTI_RECIPES.containsKey(current.key)
                     ? recipeLabel(recipeKey).getString() : output.getHoverName().getString();
             var name=wrapText(caption,116);
-            float scale=Math.min(1f,2f/Math.max(1,name.size()));
+            // Leave space below the third row and above the jar mode buttons.
+            float scale=Math.min(1f,(jarPage?14f:18f)/(9*Math.max(1,name.size())));
             g.pose().pushPose();
-            g.pose().translate(230,155-name.size()*4.5f*scale,0);
+            g.pose().translate(230,(jarPage?157:160)-name.size()*4.5f*scale,0);
             g.pose().scale(scale,scale,1);
             for (int i=0;i<name.size();i++) g.drawCenteredString(font,name.get(i),0,i*9,WHITE);
             g.pose().popPose();

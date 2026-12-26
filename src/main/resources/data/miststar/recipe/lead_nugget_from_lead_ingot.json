@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:lead_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:lead_nugget",
+    "count": 9
+  }
+}

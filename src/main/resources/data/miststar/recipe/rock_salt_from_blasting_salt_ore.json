@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "rock_salt",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/salt"
+  },
+  "result": {
+    "id": "miststar:rock_salt",
+    "count": 1
+  }
+}

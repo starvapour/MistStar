@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/tin"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:tin_sword",
+      "miststar:tin_pickaxe",
+      "miststar:tin_axe",
+      "miststar:tin_shovel",
+      "miststar:tin_hoe"
+    ]
+  }
+}

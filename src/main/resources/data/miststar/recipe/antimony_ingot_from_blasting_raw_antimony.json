@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "antimony_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/antimony"
+  },
+  "result": {
+    "id": "miststar:antimony_ingot",
+    "count": 1
+  }
+}

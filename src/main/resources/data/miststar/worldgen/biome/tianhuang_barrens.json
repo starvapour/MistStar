@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -77,10 +78,12 @@
       "miststar:line_leaf_grass_plain",
       "miststar:dune_pattern_grass",
       "miststar:cliff_shadow_tree",
-      "miststar:stone_fissure_moss"
+      "miststar:stone_fissure_moss",
+      "miststar:petroleum"
     ],
     [
-      "miststar:landmark"
+      "miststar:landmark",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

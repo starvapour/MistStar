@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/copper"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:copper_sword",
+      "miststar:copper_pickaxe",
+      "miststar:copper_axe",
+      "miststar:copper_shovel",
+      "miststar:copper_hoe"
+    ]
+  }
+}

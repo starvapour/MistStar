@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/aluminum"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:raw_aluminum_block",
+      "miststar:aluminum_ingot_from_smelting_raw_aluminum",
+      "miststar:aluminum_ingot_from_blasting_raw_aluminum"
+    ]
+  }
+}

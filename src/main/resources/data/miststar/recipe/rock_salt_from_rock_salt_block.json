@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:rock_salt_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:rock_salt",
+    "count": 9
+  }
+}

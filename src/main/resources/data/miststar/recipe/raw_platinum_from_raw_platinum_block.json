@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_platinum_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_platinum",
+    "count": 9
+  }
+}

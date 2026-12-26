@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:tin_ore",
+    "miststar:zinc_ore",
+    "miststar:aluminum_ore",
+    "miststar:osmium_ore",
+    "miststar:lead_ore",
+    "miststar:silver_ore",
+    "miststar:nickel_ore",
+    "miststar:uranium_ore",
+    "miststar:antimony_ore",
+    "miststar:tungsten_ore",
+    "miststar:platinum_ore",
+    "miststar:iridium_ore",
+    "miststar:cobalt_ore",
+    "miststar:fluorite_ore",
+    "miststar:apatite_ore",
+    "miststar:cinnabar_ore",
+    "miststar:niter_ore",
+    "miststar:sulfur_ore",
+    "miststar:salt_ore",
+    "miststar:monazite_ore",
+    "miststar:lignite_coal_ore",
+    "miststar:ruby_ore",
+    "miststar:sapphire_ore",
+    "miststar:peridot_ore",
+    "miststar:magnesium_ore",
+    "miststar:lithium_ore"
+  ]
+}

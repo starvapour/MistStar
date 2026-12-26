@@ -64,7 +64,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -77,10 +78,12 @@
       "miststar:light_platform",
       "miststar:stone_fissure_moss",
       "miststar:volcanic_sulfur_grass",
-      "miststar:cinder_red_mycelial_felt"
+      "miststar:cinder_red_mycelial_felt",
+      "miststar:petroleum"
     ],
     [
-      "miststar:landmark"
+      "miststar:landmark",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

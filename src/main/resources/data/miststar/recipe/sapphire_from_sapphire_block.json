@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:sapphire_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:sapphire",
+    "count": 9
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:gems/peridot"
+    }
+  },
+  "result": {
+    "id": "miststar:peridot_block",
+    "count": 1
+  }
+}

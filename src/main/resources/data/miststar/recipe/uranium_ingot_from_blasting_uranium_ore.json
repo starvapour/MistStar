@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "uranium_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:ores/uranium"
+  },
+  "result": {
+    "id": "miststar:uranium_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_uranium_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_uranium",
+    "count": 9
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/silver"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:raw_silver_block",
+      "miststar:silver_ingot_from_smelting_raw_silver",
+      "miststar:silver_ingot_from_blasting_raw_silver"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:tungsten_ore",
+    "miststar:deepslate_tungsten_ore",
+    "miststar:raw_tungsten_block",
+    "miststar:tungsten_block",
+    "miststar:platinum_ore",
+    "miststar:deepslate_platinum_ore",
+    "miststar:raw_platinum_block",
+    "miststar:platinum_block",
+    "miststar:iridium_ore",
+    "miststar:deepslate_iridium_ore",
+    "miststar:raw_iridium_block",
+    "miststar:iridium_block"
+  ]
+}

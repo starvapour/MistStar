@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -72,12 +73,14 @@
     ],
     [
       "miststar:thawgrove_tree",
-      "miststar:stone_fissure_moss"
+      "miststar:stone_fissure_moss",
+      "miststar:petroleum"
     ],
     [
       "miststar:freeze_surface",
       "miststar:sky_pillar",
-      "miststar:landmark"
+      "miststar:landmark",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

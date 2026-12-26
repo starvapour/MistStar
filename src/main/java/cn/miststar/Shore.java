@@ -9,6 +9,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.chunk.status.ChunkPyramid;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.*;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.*;
@@ -31,6 +34,13 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
     private final String id;
     Shore(String id) { super(NoneFeatureConfiguration.CODEC); this.id=id; }
     static Block block(String id) { return parts.get(id).get(); }
+
+    // In a feature pass, even a dry run of ensureCanWrite logs a far-chunk error.
+    static boolean canWrite(LevelReader world,BlockPos pos) {
+        if (world instanceof WorldGenRegion region && region.getCenter().getChessboardDistance(new ChunkPos(pos))
+                > ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES).blockStateWriteRadius()) return false;
+        return !(world instanceof WorldGenLevel gen) || gen.ensureCanWrite(pos);
+    }
 
     static void register() {
         BloomSeed.register();

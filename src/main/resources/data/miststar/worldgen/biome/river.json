@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -77,10 +78,12 @@
       "miststar:line_leaf_grass",
       "miststar:dish_bloom",
       "miststar:primordial_vine",
-      "miststar:cliff_spring"
+      "miststar:cliff_spring",
+      "miststar:petroleum"
     ],
     [
-      "miststar:settlement"
+      "miststar:settlement",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

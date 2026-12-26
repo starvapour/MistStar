@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/manganese_nodule",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/manganese_nodule",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/manganese_nodule",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/manganese_nodule",
+        "y": 270
+      }
+    ]
+  }
+}

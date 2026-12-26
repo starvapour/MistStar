@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:fluorite_ore",
+    "miststar:deepslate_fluorite_ore",
+    "miststar:apatite_ore",
+    "miststar:deepslate_apatite_ore",
+    "miststar:niter_ore",
+    "miststar:deepslate_niter_ore",
+    "miststar:sulfur_ore",
+    "miststar:deepslate_sulfur_ore",
+    "miststar:salt_ore",
+    "miststar:deepslate_salt_ore"
+  ]
+}

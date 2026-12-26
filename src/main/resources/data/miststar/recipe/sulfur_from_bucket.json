@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:molten_sulfur_bucket"
+    }
+  ],
+  "result": {
+    "id": "miststar:sulfur",
+    "count": 4
+  }
+}

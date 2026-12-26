@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_zinc_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_zinc",
+    "count": 9
+  }
+}

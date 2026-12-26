@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "lignite_coal",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/lignite_coal"
+  },
+  "result": {
+    "id": "miststar:lignite_coal",
+    "count": 1
+  }
+}

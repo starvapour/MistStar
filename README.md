@@ -109,6 +109,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 - **Multi-Phase Boss Battles**: Challenge formidable figures such as **Changming** and **Xinglan** — peaceful encounters remain friendly, while initiating combat unleashes multi-phase boss fights complete with dedicated battle discs, bespoke effects, fair per-player multiplayer credit, and independent arena respawn timers. Capture weakened bosses inside a **Stasis Jar** and release them elsewhere.
 
 ### ⚒️ Independent Survival Progression, Gear & Collectibles
+- **Prospecting**: Quartz sand gathers along shallow shores, manganese nodules crust deep seabed gravel, and banded ore seams cross steep cliffs, alongside a rich array of underground ores across stone and deepslate. Scan a vein or collect its products to inspect the raw specimens in your PDA along with where they occur, how to refine them, and how their tools handle.
 - **Alien Materials & Technology**: Over 25 distinct wood families, Flowing Crystal and Crystal Pigment crafting, custom enchantments (**Mercy**, **Shell Breaker**, **Arc Grounding**, **Wind Glide**, **Warm Vein**, **Night Ward**, and more), radiation-shielding Siphon Algae armor, gliding and flight wings, blowpipes and ranged tools, and the Space-Cleaving Ring — supporting independent forest and ocean progression paths.
 - **Display Models & Advancements**: Collect over 340 animated 3D figurine models to decorate your base, and track your journey through over 340 curated advancements organized into seven clear tabs.
 

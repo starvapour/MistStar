@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "cobalt_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:ores/cobalt"
+  },
+  "result": {
+    "id": "miststar:cobalt_ingot",
+    "count": 1
+  }
+}

@@ -13,9 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.*;
-import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.chunk.status.ChunkPyramid;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
@@ -96,10 +93,7 @@ final class Stormlink extends Block {
         if (w.isOutsideBuildHeight(q) || !w.hasChunkAt(q)) return false;
         if (player!=null) return player.mayBuild() && !player.isSpectator() && player.level().mayInteract(player,q)
                 && player.level().getWorldBorder().isWithinBounds(q);
-        // ensureCanWrite logs an error on an outlying branch even during a dry run.
-        if (w instanceof WorldGenRegion region && region.getCenter().getChessboardDistance(new ChunkPos(q))
-                > ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES).blockStateWriteRadius()) return false;
-        return !(w instanceof WorldGenLevel gen) || gen.ensureCanWrite(q);
+        return Shore.canWrite(w,q);
     }
 
     static boolean join(Level w,BlockPos log,Direction d,Player player) {

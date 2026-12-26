@@ -65,7 +65,8 @@
       "miststar:crust_blackstone",
       "miststar:deep_relic",
       "miststar:scattered_relic",
-      "miststar:strand_sand"
+      "miststar:strand_sand",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -81,10 +82,12 @@
       "miststar:dune_pattern_grass",
       "miststar:beach_edge_shrub",
       "miststar:cliff_crack_seedling",
-      "miststar:irrigator_drake_cliff_nook"
+      "miststar:irrigator_drake_cliff_nook",
+      "miststar:petroleum"
     ],
     [
-      "miststar:settlement"
+      "miststar:settlement",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

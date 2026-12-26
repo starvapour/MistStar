@@ -117,7 +117,8 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
                 || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.ICE) || s.is(Blocks.PACKED_ICE)
                 || s.is(Blocks.CALCITE) || s.is(Blocks.BASALT) || s.is(Blocks.SMOOTH_BASALT)
                 || s.is(Blocks.BLACKSTONE) || s.is(Blocks.TUFF) || s.is(Shore.block(FissureMoss.WILD))
-                || s.is(BlockTags.COAL_ORES) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.COPPER_ORES);
+                || s.is(BlockTags.COAL_ORES) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.COPPER_ORES)
+                || MineralFeature.ore(s);
     }
 
     static final class Plot {

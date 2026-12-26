@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "sulfur",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/sulfur"
+  },
+  "result": {
+    "id": "miststar:sulfur",
+    "count": 1
+  }
+}

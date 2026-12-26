@@ -7,7 +7,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomModelData;
 
 final class CreativeCatalog {
-    enum Tab { NATURAL, BUILDING, MATERIALS, FOOD, TOOLS, MODELS, RECORDS, EGGS }
+    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, FOOD, TOOLS, MODELS, RECORDS, EGGS }
 
     private static final List<String> MODEL_ORDER=Figurines.KEYS.stream().map(k->"figurine_"+k).toList();
 
@@ -97,7 +97,7 @@ final class CreativeCatalog {
             "snowdisc_quadruped_leather", "snowdisc_quadruped_disc_bone", "snow_crystal_rabbit_snow_mucus", "ruststone_creature_shell_sample",
             "ember_roller_scute", "geothermal_drake_observation",
             "youhai_luminous_knot", "dark_lantern_gel", "glimmerstripe_tree_resin", "starphantom_silver_leaf_sample",
-            Ironbark.CHIP, Ironbark.BLANK, Ironbark.INGOT, Ironbark.RESIN, Heartbind.RESIN, "forgewire_vine_segment", "inverted_root_tree_wood_sample", "hostwood_tree_branch_sample", "needlewood_tree_needle", "dusk_bark_firefly_observation", "needle_tree_parasite_specimen", "dream_pollen_tree_pollen", "chimepipe_tree_tube", "dawn_mist_tree_dew", "stormlink_vine_segment_sample", "spire_tree_wood_fragment", "spire_tree_stormfall_char_flake", "stasis_tree_amber", "ghostface_tree_bark", "ghostface_tree_living_sap", "ghostface_tree_living_root", "firegod_tree_observation", "firegod_tree_sap_pigment", "thawgrove_tree_leaf", "moonprayer_tree_leaf",
+            Ironbark.CHIP, Ironbark.BLANK, Ironbark.INGOT, Ironbark.RESIN, Heartbind.RESIN, "forgewire_vine_segment", "inverted_root_tree_wood_sample", "hostwood_tree_branch_sample", "needlewood_tree_needle", "dusk_bark_firefly_observation", "needle_tree_parasite_specimen", "dream_pollen_tree_pollen", "chimepipe_tree_tube", "dawn_mist_tree_dew", "stormlink_vine_segment_sample", "spire_tree_wood_fragment", "spire_tree_stormfall_char_flake", "ghostface_tree_bark", "ghostface_tree_living_sap", "ghostface_tree_living_root", "firegod_tree_observation", "firegod_tree_sap_pigment", "thawgrove_tree_leaf", "moonprayer_tree_leaf",
             "primordial_vine_dried_fragment", "primordial_vine_braided_trunk_reach_field_note", "hollow_vine_flower_leaf","hollow_vine_flower_fruit","hollow_vine_flower_leaf_sap","spire_skein_whole_specimen_study", "spire_skein_rooted_landmark_study", "spire_skein_tree_section_observation", "rain_canopy_nectar", "sandcastle_tree_blossom", "sea_salt_tree_crystals", "glass_thread_vine_filament", "cliff_crack_seedling_observation", "cliff_crack_seedling_harvest",
             "cloud_bloom_pollen", "cloud_bloom_parasol_seed", "cloud_bloom_shell_grains", "arcbamboo_flower", "arcbamboo_harvest", "vapor_cloud_fruit_whole",
             "dune_pattern_grass_specimen", "beach_edge_shrub_observation", "canyon_sideways_sapling_harvest", "indigo_mat_grass_harvest",
@@ -254,6 +254,29 @@ final class CreativeCatalog {
 
     static List<String> eggIds() { return EGG_ORDER; }
 
+    private static final List<String> MINERAL_ORDER = mineralOrder();
+
+    private static List<String> mineralOrder() {
+        // 原矿保留普通与深层成对的注册顺序，产物按形态分组并沿用矿种顺序
+        var ids = new ArrayList<>(Minerals.NATURAL);
+        var products = new ArrayList<>(Minerals.PRODUCTS);
+        products.add(StasisTree.AMBER);
+        products.sort(Comparator.comparingInt(CreativeCatalog::productGroup));
+        ids.addAll(products);
+        ids.addAll(Minerals.STORAGE);
+        ids.add("crude_oil_bucket");
+        ids.add("molten_sulfur_bucket");
+        return List.copyOf(ids);
+    }
+
+    private static int productGroup(String id) {
+        if (id.startsWith("raw_")) return 0;
+        if (id.endsWith("_ingot")) return 2;
+        if (id.endsWith("_nugget")) return 3;
+        if (id.endsWith("_dust")) return 4;
+        return 1;
+    }
+
     private static final Map<String, Tab> EXPLICIT = new HashMap<>();
     static {
         NATURAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.NATURAL));
@@ -262,6 +285,8 @@ final class CreativeCatalog {
         FOOD_ORDER.forEach(id -> EXPLICIT.put(id, Tab.FOOD));
         MODEL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MODELS));
         TOOLS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
+        MINERAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MINERALS));
+        MineralTools.ids().forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         EGG_ORDER.forEach(id -> EXPLICIT.put(id + "_spawn_egg", Tab.EGGS));
     }
 
@@ -309,9 +334,11 @@ final class CreativeCatalog {
             case NATURAL -> NATURAL_ORDER;
             case BUILDING -> buildingOrder();
             case MATERIALS -> MATERIALS_ORDER;
+            case MINERALS -> MINERAL_ORDER;
             case FOOD -> FOOD_ORDER;
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
+                tools.addAll(MineralTools.ids());
                 for (var hide:HideArmor.Hide.values())
                     for (var type:SiphonArmor.PIECES) tools.add(hide.id(type));
                 yield tools;
@@ -361,6 +388,10 @@ final class CreativeCatalog {
                 .title(Component.translatable("itemGroup.miststar.materials"))
                 .icon(() -> Miststar.FIBER.get().getDefaultInstance())
                 .displayItems((p, out) -> fill(Tab.MATERIALS, out)).build());
+        Miststar.TABS.register("minerals", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.miststar.minerals"))
+                .icon(() -> Minerals.item("cobalt_ore").getDefaultInstance())
+                .displayItems((p, out) -> fill(Tab.MINERALS, out)).build());
         Miststar.TABS.register("food", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.miststar.food"))
                 .icon(() -> Wildlife.get("golden_confection").getDefaultInstance())

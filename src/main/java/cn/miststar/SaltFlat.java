@@ -34,7 +34,7 @@ final class SaltFlat extends Block {
             var below=p.below();
             var old=w.getBlockState(below);
             if (!old.is(BlockTags.SAND) && !old.is(Blocks.SANDSTONE) && !old.is(Blocks.COARSE_DIRT)) continue;
-            if (!w.ensureCanWrite(below)) continue;
+            if (!Shore.canWrite(w,below)) continue;
             w.setBlock(below,crust,2);
             placed++;
             int mound=(x-cx)*(x-cx)+(z-cz)*(z-cz);

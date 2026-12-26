@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/nickel"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:nickel_sword",
+      "miststar:nickel_pickaxe",
+      "miststar:nickel_axe",
+      "miststar:nickel_shovel",
+      "miststar:nickel_hoe"
+    ]
+  }
+}

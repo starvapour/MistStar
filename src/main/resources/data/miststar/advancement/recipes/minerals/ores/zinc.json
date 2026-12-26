@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/zinc"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:zinc_ingot_from_smelting_zinc_ore",
+      "miststar:zinc_ingot_from_blasting_zinc_ore"
+    ]
+  }
+}

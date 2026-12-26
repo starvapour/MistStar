@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_iridium_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_iridium",
+    "count": 9
+  }
+}

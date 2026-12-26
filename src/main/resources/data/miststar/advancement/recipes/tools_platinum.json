@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/platinum"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:platinum_sword",
+      "miststar:platinum_pickaxe",
+      "miststar:platinum_axe",
+      "miststar:platinum_shovel",
+      "miststar:platinum_hoe"
+    ]
+  }
+}

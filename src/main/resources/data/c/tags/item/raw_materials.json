@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:raw_tin",
+    "miststar:raw_zinc",
+    "miststar:raw_aluminum",
+    "miststar:raw_osmium",
+    "miststar:raw_lead",
+    "miststar:raw_silver",
+    "miststar:raw_nickel",
+    "miststar:raw_uranium",
+    "miststar:raw_antimony",
+    "miststar:raw_tungsten",
+    "miststar:raw_platinum",
+    "miststar:raw_iridium",
+    "miststar:raw_cobalt",
+    "miststar:raw_magnesium",
+    "miststar:raw_lithium",
+    "miststar:raw_manganese"
+  ]
+}

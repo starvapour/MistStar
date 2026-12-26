@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/lead"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:lead_ingot_from_smelting_lead_ore",
+      "miststar:lead_ingot_from_blasting_lead_ore"
+    ]
+  }
+}

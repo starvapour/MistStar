@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "osmium_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:ores/osmium"
+  },
+  "result": {
+    "id": "miststar:osmium_ingot",
+    "count": 1
+  }
+}

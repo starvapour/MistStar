@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/cobalt"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:raw_cobalt_block",
+      "miststar:cobalt_ingot_from_smelting_raw_cobalt",
+      "miststar:cobalt_ingot_from_blasting_raw_cobalt"
+    ]
+  }
+}

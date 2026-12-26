@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -75,10 +76,12 @@
       "miststar:meadow_seagrass",
       "miststar:ribbonweed",
       "miststar:resin_grass",
-      "miststar:seafloor_velvet_colony"
+      "miststar:seafloor_velvet_colony",
+      "miststar:petroleum"
     ],
     [
-      "miststar:settlement"
+      "miststar:settlement",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

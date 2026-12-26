@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/cobalt"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cobalt_ingot_from_smelting_cobalt_ore",
+      "miststar:cobalt_ingot_from_blasting_cobalt_ore"
+    ]
+  }
+}

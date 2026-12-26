@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "cinnabar",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/cinnabar"
+  },
+  "result": {
+    "id": "miststar:cinnabar",
+    "count": 1
+  }
+}

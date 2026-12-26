@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [
       "minecraft:dripstone_cluster",
@@ -76,9 +77,12 @@
     [
       "miststar:cave_fissure_moss",
       "miststar:neural_grove",
-      "miststar:cave_luminous_colony"
+      "miststar:cave_luminous_colony",
+      "miststar:petroleum"
     ],
-    []
+    [
+      "miststar:native_deposits"
+    ]
   ],
   "spawn_costs": {},
   "spawners": {

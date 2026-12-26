@@ -126,6 +126,7 @@ final class Survey {
 
     static {
         var keys=new HashSet<>(LEGACY);
+        keys.addAll(MineralGuide.ENTRIES.keySet());
         keys.addAll(PLANTS);
         keys.addAll(SKY);
         keys.addAll(COCOON);
@@ -330,7 +331,7 @@ final class Survey {
     private static final int HISTORY_SIZE=40;
     private static List<String> recentScans=List.of();
     static List<String> recentScans() { return recentScans; }
-    private static final Map<ServerPlayer,Map<String,Integer>> counts=new WeakHashMap<>();
+    private static final Map<ServerPlayer,Map<ResourceLocation,Integer>> counts=new WeakHashMap<>();
     static final int DURATION=5;
     private static final int RANGE=256;
     private record CompassJump() implements CustomPacketPayload {
@@ -654,6 +655,8 @@ final class Survey {
             if (e.getPlayer() instanceof ServerPlayer p) {
                 var stack=e.getOriginalStack();
                 inscribed(p,stack);
+                String mineral=MineralGuide.source(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+                if (!mineral.isEmpty()) unlock(p,mineral);
                 if (Figurines.index(stack.getItem())>=0) obtainedModel(p);
             }
         });
@@ -810,6 +813,7 @@ final class Survey {
         if (parent==null) parent=CityAtlas.parent(key);
         if (parent!=null) unlock(player,parent);
         if (Bank.CLERKS.contains(key) || key.equals(Bank.OUTPOST)) unlock(player,Bank.ENTRY);
+        if (key.equals(MineralGuide.AMBER)) unlock(player,StasisTree.ID);
         if (key.equals("rare_furball")) unlock(player,"furball");
         if (known(player).contains(key)) return;
         records(player).putBoolean(key,true);
@@ -847,6 +851,9 @@ final class Survey {
     }
 
     static String source(ResourceLocation id) {
+        String mineral=MineralGuide.source(id);
+        if (mineral.equals(MineralGuide.AMBER)) return StasisTree.ID;
+        if (!mineral.isEmpty()) return mineral;
         if (!id.getNamespace().equals("miststar")) return "";
         String name=id.getPath();
         if (FIELD_GEAR.contains(name) || COMPONENTS.contains(name)) return "";
@@ -1208,8 +1215,8 @@ final class Survey {
         };
     }
 
-    private static Map<String,Integer> collect(ServerPlayer p) {
-        var now=new HashMap<String,Integer>();
+    private static Map<ResourceLocation,Integer> collect(ServerPlayer p) {
+        var now=new HashMap<ResourceLocation,Integer>();
         var inventory=p.getInventory();
         inscribed(p,p.containerMenu.getCarried());
         if (p.containerMenu instanceof net.minecraft.world.inventory.EnchantmentMenu menu)
@@ -1219,7 +1226,7 @@ final class Survey {
             if (stack.isEmpty()) continue;
             inscribed(p,stack);
             var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
-            if (!source(id).isEmpty()) now.merge(id.getPath(),stack.getCount(),Integer::sum);
+            if (!source(id).isEmpty()) now.merge(id,stack.getCount(),Integer::sum);
         }
         return now;
     }
@@ -1257,8 +1264,9 @@ final class Survey {
         if (old==null && p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG).contains(TAG)) return;
         for (var item : now.entrySet()) {
             if (old!=null && item.getValue()<=old.getOrDefault(item.getKey(),0)) continue;
-            String key=source(ResourceLocation.fromNamespaceAndPath("miststar",item.getKey()));
-            if (item.getKey().equals(Bubblecap.FOOD)) unlock(p,Bubblecap.ID);
+            String key=source(item.getKey());
+            if (item.getKey().getPath().equals(Bubblecap.FOOD)) unlock(p,Bubblecap.ID);
+            if (key.equals(StasisTree.ID) && item.getKey().getPath().equals(StasisTree.AMBER)) key=MineralGuide.AMBER;
             unlock(p,key);
         }
     }
@@ -1353,9 +1361,18 @@ final class Survey {
     }
 
     private static BlockHitResult scanBlock(net.minecraft.world.entity.player.Player p,Vec3 from,Vec3 end) {
-        // 星海表面也是目标，其他维度仍允许隔水观察水生生物
-        var fluids=p.level().dimension()==Cocoon.KEY?ClipContext.Fluid.ANY:ClipContext.Fluid.NONE;
-        return p.level().clip(new ClipContext(from,end,ClipContext.Block.OUTLINE,fluids,p));
+        // 星海、原油和液态硫可以直接调查，普通水域仍可透过水面观察海床和生物
+        boolean cocoon=p.level().dimension()==Cocoon.KEY;
+        return p.level().clip(new ClipContext(from,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.ANY,p) {
+            @Override public net.minecraft.world.phys.shapes.VoxelShape getFluidShape(
+                    net.minecraft.world.level.material.FluidState state,net.minecraft.world.level.BlockGetter level,
+                    net.minecraft.core.BlockPos pos) {
+                if (state.isEmpty()) return net.minecraft.world.phys.shapes.Shapes.empty();
+                var type=state.getType().getFluidType();
+                return cocoon || type==MineralFluids.OIL.type.get() || type==MineralFluids.SULFUR.type.get()
+                        ? state.getShape(level,pos) : net.minecraft.world.phys.shapes.Shapes.empty();
+            }
+        });
     }
 
     static Focus focus(ServerPlayer p) {
@@ -1374,6 +1391,8 @@ final class Survey {
             var state=world.getBlockState(block.getBlockPos());
             key=state.is(Shore.block(DishBasin.ID)) && DishBasin.planted(state)?DishBloom.ID:
                     source(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+            if (state.getBlock() instanceof StasisTree && state.getValue(StasisTree.PART)==5
+                    && state.getValue(StasisTree.CURE)==2) key=MineralGuide.AMBER;
             // 门牌优先识别营业点，建筑内的其他可调查物仍按本身的来源识别
             if ((key.isEmpty() || state.is(Timber.STRIPE.block("wall_sign"))) && PlanetEcology.nativeWorld(world)) {
                 String building=CityWorld.scan(world,block.getBlockPos());

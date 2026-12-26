@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "apatite",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/apatite"
+  },
+  "result": {
+    "id": "miststar:apatite",
+    "count": 1
+  }
+}

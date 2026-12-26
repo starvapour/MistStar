@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "lead_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/lead"
+  },
+  "result": {
+    "id": "miststar:lead_ingot",
+    "count": 1
+  }
+}

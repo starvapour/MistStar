@@ -63,7 +63,8 @@
       "miststar:crust_basalt",
       "miststar:crust_blackstone",
       "miststar:deep_relic",
-      "miststar:scattered_relic"
+      "miststar:scattered_relic",
+      "miststar:mineral_veins"
     ],
     [],
     [
@@ -81,11 +82,13 @@
       "miststar:tall_grass",
       "miststar:line_leaf_grass",
       "miststar:stone_fissure_moss",
-      "miststar:curtain_anemone"
+      "miststar:curtain_anemone",
+      "miststar:petroleum"
     ],
     [
       "miststar:settlement",
-      "miststar:landmark"
+      "miststar:landmark",
+      "miststar:native_deposits"
     ]
   ],
   "spawn_costs": {},

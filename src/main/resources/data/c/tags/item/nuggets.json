@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:tin_nugget",
+    "miststar:zinc_nugget",
+    "miststar:aluminum_nugget",
+    "miststar:osmium_nugget",
+    "miststar:lead_nugget",
+    "miststar:silver_nugget",
+    "miststar:nickel_nugget",
+    "miststar:uranium_nugget",
+    "miststar:antimony_nugget",
+    "miststar:tungsten_nugget",
+    "miststar:platinum_nugget",
+    "miststar:iridium_nugget",
+    "miststar:cobalt_nugget",
+    "miststar:magnesium_nugget",
+    "miststar:lithium_nugget",
+    "miststar:manganese_nugget"
+  ]
+}

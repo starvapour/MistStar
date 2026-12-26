@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:antimony_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:antimony_nugget",
+    "count": 9
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "magnesium_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/magnesium"
+  },
+  "result": {
+    "id": "miststar:magnesium_ingot",
+    "count": 1
+  }
+}

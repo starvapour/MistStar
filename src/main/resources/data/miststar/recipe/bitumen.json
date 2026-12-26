@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:oil_sand"
+    }
+  ],
+  "result": {
+    "id": "miststar:bitumen",
+    "count": 1
+  }
+}

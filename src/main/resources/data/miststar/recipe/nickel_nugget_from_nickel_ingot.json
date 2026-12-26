@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:nickel_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:nickel_nugget",
+    "count": 9
+  }
+}

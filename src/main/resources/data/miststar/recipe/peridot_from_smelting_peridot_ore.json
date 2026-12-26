@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "peridot",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/peridot"
+  },
+  "result": {
+    "id": "miststar:peridot",
+    "count": 1
+  }
+}

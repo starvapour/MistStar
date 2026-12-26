@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:cinnabar_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:cinnabar",
+    "count": 9
+  }
+}

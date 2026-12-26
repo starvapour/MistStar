@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_magnesium_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_magnesium",
+    "count": 9
+  }
+}

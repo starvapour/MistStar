@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_lead_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_lead",
+    "count": 9
+  }
+}

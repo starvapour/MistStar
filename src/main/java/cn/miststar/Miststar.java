@@ -174,6 +174,9 @@ public final class Miststar {
         Transit.register();
         SkyPillar.register();
         FEATURES.register(HydrothermalVent.ID,HydrothermalVent::new);
+        FEATURES.register("mineral_veins",MineralFeature::new);
+        FEATURES.register("native_deposits",NativeDepositsFeature::new);
+        FEATURES.register("petroleum",PetroleumFeature::new);
         FEATURES.register(NuclearLavaPool.ID,NuclearLavaPool::new);
         FEATURES.register(BlueHole.ID,BlueHole::new);
         FEATURES.register(IceCurtain.ID,()->new Shore(IceCurtain.ID));
@@ -235,6 +238,9 @@ public final class Miststar {
         Timber.register();
         bus.addListener(Timber::registerSigns);
         IronbarkFurnace.register(bus);
+        Minerals.register();
+        MineralTools.register();
+        MineralFluids.register(bus);
         CreativeCatalog.register();
         ENTITIES.register(bus);
         bus.addListener(Furball::placements);

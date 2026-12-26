@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_aluminum_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_aluminum",
+    "count": 9
+  }
+}

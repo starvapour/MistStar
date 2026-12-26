@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "silver_ingot",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/silver"
+  },
+  "result": {
+    "id": "miststar:silver_ingot",
+    "count": 1
+  }
+}

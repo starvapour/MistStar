@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:iridium_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:iridium_nugget",
+    "count": 9
+  }
+}

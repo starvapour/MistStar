@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "niter",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/niter"
+  },
+  "result": {
+    "id": "miststar:niter",
+    "count": 1
+  }
+}

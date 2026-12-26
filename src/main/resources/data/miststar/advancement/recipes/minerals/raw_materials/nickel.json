@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/nickel"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:raw_nickel_block",
+      "miststar:nickel_ingot_from_smelting_raw_nickel",
+      "miststar:nickel_ingot_from_blasting_raw_nickel"
+    ]
+  }
+}

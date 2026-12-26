@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:raw_antimony_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:raw_antimony",
+    "count": 9
+  }
+}

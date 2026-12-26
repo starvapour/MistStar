@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/lignite_coal"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:lignite_coal_from_smelting_lignite_coal_ore",
+      "miststar:lignite_coal_from_blasting_lignite_coal_ore"
+    ]
+  }
+}

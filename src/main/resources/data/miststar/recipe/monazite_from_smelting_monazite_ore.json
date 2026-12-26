@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "group": "monazite",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "tag": "c:ores/monazite"
+  },
+  "result": {
+    "id": "miststar:monazite",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/cinnabar"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cinnabar_from_smelting_cinnabar_ore",
+      "miststar:cinnabar_from_blasting_cinnabar_ore"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:tin_ore",
+    "miststar:deepslate_tin_ore",
+    "miststar:raw_tin_block",
+    "miststar:tin_block",
+    "miststar:aluminum_ore",
+    "miststar:deepslate_aluminum_ore",
+    "miststar:raw_aluminum_block",
+    "miststar:aluminum_block",
+    "miststar:apatite_ore",
+    "miststar:deepslate_apatite_ore",
+    "miststar:apatite_block",
+    "miststar:niter_ore",
+    "miststar:deepslate_niter_ore",
+    "miststar:niter_block",
+    "miststar:sulfur_ore",
+    "miststar:deepslate_sulfur_ore",
+    "miststar:sulfur_block",
+    "miststar:salt_ore",
+    "miststar:deepslate_salt_ore",
+    "miststar:rock_salt_block",
+    "miststar:magnesium_ore",
+    "miststar:deepslate_magnesium_ore",
+    "miststar:raw_magnesium_block",
+    "miststar:magnesium_block"
+  ]
+}

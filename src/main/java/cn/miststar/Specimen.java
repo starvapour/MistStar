@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
@@ -203,6 +204,42 @@ final class Specimen {
         }
     }
 
+    // 各种围岩共享视角和倍率，普通与深层矿可以直接并排比对
+    private void minerals(GuiGraphics g,java.util.List<ResourceLocation> samples,float time,int left,int top) {
+        if (!manual) {
+            pitch=27;
+            yaw=35+time*.4f;
+        }
+        var pose=g.pose();
+        int count=samples.size();
+        for (int i=0;i<count;i++) {
+            boolean single=count==1 || count==3 && i==0;
+            int x=single?237:i==count-1?266:208;
+            int y=count==3?(i==0?87:139):113;
+            // 放大后各自裁切，避免相邻标本穿插
+            if (count>1) g.enableScissor(left+(x>237?237:178),top+(y>113?113:59),
+                    left+(x<237?237:297),top+(y<113?113:167));
+            var item=BuiltInRegistries.ITEM.get(samples.get(i));
+            pose.pushPose();
+            pose.translate(x,y,70);
+            if (item instanceof net.minecraft.world.item.BlockItem host) {
+                float size=(count==1?50:count==2?35:29)*zoom;
+                pose.scale(size,-size,size);
+                pose.mulPose(Axis.XP.rotationDegrees(pitch));
+                pose.mulPose(Axis.YP.rotationDegrees(yaw));
+                pose.translate(-.5,-.5,-.5);
+                block(g,host.getBlock().defaultBlockState(),0,0,0);
+            } else {
+                // 琥珀及采集流体没有可放置的原矿物品
+                pose.scale(4*zoom,4*zoom,1);
+                g.renderItem(item.getDefaultInstance(),-8,-8);
+            }
+            pose.popPose();
+            g.flush();
+            if (count>1) g.disableScissor();
+        }
+    }
+
     void draw(GuiGraphics g,String key,int left,int top) {
         var mc=Minecraft.getInstance();
         long gameTick=mc.level.getGameTime();
@@ -244,10 +281,13 @@ final class Specimen {
             angle=yaw;
         }
         g.fill(178,59,297,167,0xff081923);
-        g.hLine(186,288,153,0xff194456);
+        var samples=MineralGuide.specimens(key);
+        if (samples.isEmpty()) g.hLine(186,288,153,0xff194456);
         g.enableScissor(left+178,top+59,left+297,top+167);
         var role=NPC_PREVIEW.get(key);
-        if (role!=null) {
+        if (!samples.isEmpty()) {
+            minerals(g,samples,time,left,top);
+        } else if (role!=null) {
             drawNpc(g,key,role,time);
         } else if (key.equals("planet") || Survey.SKY.contains(key)) {
             g.pose().pushPose();

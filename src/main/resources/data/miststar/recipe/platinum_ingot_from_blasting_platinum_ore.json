@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "platinum_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:ores/platinum"
+  },
+  "result": {
+    "id": "miststar:platinum_ingot",
+    "count": 1
+  }
+}

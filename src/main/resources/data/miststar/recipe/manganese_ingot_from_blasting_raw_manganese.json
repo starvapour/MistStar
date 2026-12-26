@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "group": "manganese_ingot",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/manganese"
+  },
+  "result": {
+    "id": "miststar:manganese_ingot",
+    "count": 1
+  }
+}

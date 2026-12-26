@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "miststar:flowing_crystal_pickaxe",
-    "miststar:ironbark_pickaxe"
+    "miststar:ironbark_pickaxe",
+    "miststar:copper_pickaxe",
+    "miststar:tin_pickaxe",
+    "miststar:silver_pickaxe",
+    "miststar:lead_pickaxe",
+    "miststar:aluminum_pickaxe",
+    "miststar:nickel_pickaxe",
+    "miststar:cobalt_pickaxe",
+    "miststar:platinum_pickaxe"
   ]
 }

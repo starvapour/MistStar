@@ -43,7 +43,7 @@ final class StripeCrown extends LeavesBlock {
         for (int side=0;side<4;side++,dir=dir.getClockWise()) {
             for (int i=4;i<=13;i++) {
                 var col=origin.relative(dir,i);
-                if (!w.ensureCanWrite(col)) break;
+                if (!Shore.canWrite(w,col)) break;
                 var base=w.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG,col);
                 if (!SaltFlat.salt(w,base.below().relative(dir.getOpposite())) || SaltFlat.salt(w,base.below())) continue;
                 if (grow(w,base,tall)) return;
@@ -54,7 +54,7 @@ final class StripeCrown extends LeavesBlock {
     static boolean grow(WorldGenLevel w,BlockPos base,boolean tall) {
         for (var cell:tall?StripeLayout.TALL_OFFSET:StripeLayout.BROAD_LOW) {
             var p=base.offset(cell[0],cell[1],cell[2]);
-            if (w.isOutsideBuildHeight(p) || !w.ensureCanWrite(p) || !w.isEmptyBlock(p)) return false;
+            if (w.isOutsideBuildHeight(p) || !Shore.canWrite(w,p) || !w.isEmptyBlock(p)) return false;
             if (cell[1]!=0) continue;
             var soil=w.getBlockState(p.below());
             if (!w.getBiome(p).is(SaltFlat.DESERT) || !(soil.is(BlockTags.DIRT) || soil.is(BlockTags.SAND)

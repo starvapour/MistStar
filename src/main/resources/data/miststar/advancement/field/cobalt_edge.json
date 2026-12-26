@@ -1,0 +1,24 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "forge": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:cobalt_pickaxe"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:cobalt_pickaxe"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.cobalt_edge"
+    },
+    "description": {
+      "translate": "advancement.miststar.cobalt_edge.desc"
+    }
+  }
+}
