@@ -298,6 +298,8 @@ final class CityResidents {
         boolean nearby;
         boolean resting, working, patrol;
         private int nextPath, nextMeeting, nextFamily;
+        private int lookUntil;
+        private LanxingNpc neighbor;
 
         Routine(LanxingNpc npc) {
             this.npc = npc;
@@ -328,13 +330,49 @@ final class CityResidents {
 
         @Override public boolean canUse() { return npc.getTradingPlayer() == null; }
 
-        @Override public void stop() { npc.getNavigation().stop(); }
+        @Override public void stop() {
+            if (!npc.getNavigation().isDone()) npc.getNavigation().stop();
+            endGlance();
+        }
+
+        private void endGlance() {
+            lookUntil = 0;
+            neighbor = null;
+        }
+
+        private int glanceDuration() { return neighbor == null ? 20 : 32; }
+
+        private void beginGlance(LanxingNpc other) {
+            neighbor = other;
+            lookUntil = npc.tickCount + glanceDuration();
+            glance();
+        }
+
+        // 目标隔刻运行，注视开始和结束时逐步收放俯仰角
+        private void glance() {
+            int left = lookUntil - npc.tickCount;
+            if (left <= 0 || resting) {
+                endGlance();
+                return;
+            }
+            float pitch = Math.min(22, 3 * Math.min(glanceDuration() - left + 2, left));
+            if (neighbor == null) {
+                var base = npc.workstation();
+                if (working && base.distSqr(npc.blockPosition()) <= 2.25)
+                    npc.getLookControl().setLookAt(base.getX() + .5, base.getY() + .5, base.getZ() + .5, 30, pitch);
+                else endGlance();
+            } else if (!working && neighbor.isAlive() && neighbor.getTradingPlayer() == null && npc.distanceToSqr(neighbor) <= 36
+                    && npc.hasLineOfSight(neighbor)) {
+                npc.getLookControl().setLookAt(neighbor, 35, pitch);
+            } else endGlance();
+        }
 
         @Override public void tick() {
             if (!nearby) {
-                if (!npc.getNavigation().isDone()) npc.getNavigation().stop();
+                stop();
                 return;
             }
+            if (lookUntil != 0) glance();
             if (npc.tickCount < nextPath) return;
             nextPath = npc.tickCount + 60 + npc.getRandom().nextInt(41);
             BlockPos base = working ? npc.workstation() : npc.homePos();
@@ -346,7 +384,7 @@ final class CityResidents {
                     npc.getNavigation().stop();
                     if (working) {
                         npc.swing(InteractionHand.MAIN_HAND);
-                        npc.getLookControl().setLookAt(base.getX() + .5, base.getY() + .5, base.getZ() + .5);
+                        beginGlance(null);
                     }
                 }
                 return;
@@ -356,7 +394,7 @@ final class CityResidents {
                 var neighbors = npc.level().getEntitiesOfClass(LanxingNpc.class, npc.getBoundingBox().inflate(5), other ->
                         other != npc && other.cityResident() && other.isAlive() && other.getTradingPlayer() == null);
                 for (var other : neighbors) if (npc.hasLineOfSight(other)) {
-                    npc.getLookControl().setLookAt(other, 35, 22);
+                    beginGlance(other);
                     npc.triggerExpression();
                     if (!npc.hasCompanion()) NpcBubble.say(npc, Component.translatable("npc.miststar.city.meeting"), null);
                     return;

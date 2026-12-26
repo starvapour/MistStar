@@ -43,7 +43,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
     private final XinglanTrade trades=new XinglanTrade();
     private XinglanBattle battle;
     private ServerPlayer fisher;
-    private Player visitor;
+    private final VisitorGaze gaze=new VisitorGaze(this,20,false);
 
     static void register() {
         TYPE=Miststar.ENTITIES.register(ID,()->EntityType.Builder.<Xinglan>of(Xinglan::new,MobCategory.CREATURE)
@@ -133,14 +133,6 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         if (dest.subtract(position()).horizontalDistanceSqr()>stop*stop)
             getMoveControl().setWantedPosition(dest.x,dest.y,dest.z,speed);
     }
-    private void watchVisitor(ServerLevel w) {
-        // 原版注视只持续两刻，低频寻找访客后逐刻跟随对方的眼睛
-        if (visitor!=null && (!visitor.isAlive() || visitor.isSpectator() || visitor.level()!=w
-                || distanceToSqr(visitor)>(speaking>0?144:49))) visitor=null;
-        if (visitor==null && speaking==0 && tickCount%8==0)
-            visitor=w.getNearestPlayer(getX(),getY(),getZ(),7,p->p.isAlive() && !p.isSpectator());
-        if (visitor!=null) getLookControl().setLookAt(visitor,30,20);
-    }
     void rescue(ServerLevel w) {
         BlockPos feet;
         if (w.dimension()==Cocoon.KEY) feet=XinglanHome.place(w);
@@ -185,7 +177,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
             return;
         }
         if (speaking>0) {
-            watchVisitor(w);
+            gaze.tick(12,false);
             speaking--;
             entityData.set(ACTION,1);
             return;
@@ -200,12 +192,12 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
             }
         }
         if (fisher!=null && fisher.isAlive() && !fisher.isSpectator() && fisher.level()==w) {
-            visitor=null;
+            gaze.clear();
             getLookControl().setLookAt(fisher,30,20);
             approach(fisher.position(),3,1);
         } else {
             approach(center(),3.25,.8);
-            watchVisitor(w);
+            gaze.tick(7,tickCount%8==0);
         }
         entityData.set(ACTION,0);
     }
@@ -224,7 +216,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
             var item=p.drop(stack,false);
             if (item!=null) item.setTarget(p.getUUID());
         }
-        host.visitor=p;
+        host.gaze.focus(p);
         host.speaking=36;
         say(p,"gift");
     }
@@ -236,9 +228,8 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         if (!(guest instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
         if (!formal() || BossAdmin.active(this) || inCombat() || !p.canInteractWithEntity(this,0) || !p.hasLineOfSight(this)) return InteractionResult.FAIL;
         Survey.meetXinglan(p);
-        visitor=p;
+        if (getTradingPlayer()==null) gaze.focus(p);
         speaking=32;
-        getLookControl().setLookAt(p,45,30);
         if (p.isHolding(Wildlife.get(CocoonFish.ID))) say(p,"fish");
         else if (!p.isShiftKeyDown() && p.getMainHandItem().isEmpty()) {
             if (XinglanTrade.open(this,p)) say(p,"trade");
@@ -348,7 +339,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
                 battle=new XinglanBattle(this);
                 speaking=returning=0;
                 fisher=null;
-                visitor=null;
+                gaze.clear();
             }
             if (battle.join(p)) {
                 if (!BossAdmin.active(this)) Survey.meetXinglan(p);
@@ -377,6 +368,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         restore();
     }
     private void restore() {
+        gaze.clear();
         setTarget(null);
         setLastHurtByMob(null);
         lastHurtByPlayer=null;
@@ -400,7 +392,7 @@ public final class Xinglan extends PathfinderMob implements NamedTrade.Seller {
         XinglanTrade.close(this);
         finish(true);
         fisher=null;
-        visitor=null;
+        gaze.clear();
         super.onRemovedFromLevel();
     }
     @Override public void handleEntityEvent(byte event) {

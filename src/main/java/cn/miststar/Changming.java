@@ -45,6 +45,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     private static final EntityDataAccessor<Optional<BlockPos>> LINK=SynchedEntityData.defineId(Changming.class,EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private final Map<UUID,Trail> trails=new HashMap<>();
     private final ChangmingTrade trades=new ChangmingTrade();
+    private final VisitorGaze gaze=new VisitorGaze(this,18,true);
     private ChangmingBattle battle;
     private ChangmingClone clone;
     private BlockPos home;
@@ -203,7 +204,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     }
 
     // 固定挂点只在邻区已加载时读取，不检索整株神经树
-    private void sense(ServerLevel w) {
+    private void checkLink(ServerLevel w) {
         BlockPos link=null;
         if (home!=null && home.distToCenterSqr(position())<1.5) {
             var branch=home.relative(front.getOpposite(),7).relative(front.getCounterClockWise());
@@ -212,11 +213,6 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         if (!Objects.equals(link,link())) {
             entityData.set(LINK,Optional.ofNullable(link));
             setNoGravity(link!=null);
-        }
-        var guest=w.getNearestPlayer(this,8);
-        if (guest!=null && !guest.isSpectator() && hasLineOfSight(guest)) {
-            notice=50;
-            getLookControl().setLookAt(guest,30,18);
         }
     }
 
@@ -251,7 +247,12 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         var fight=battle;
         if (fight!=null && !fight.tick() && battle==fight) endBattle(true);
         if (!isAlive()) return;
-        if (tickCount==1 || (tickCount+getId())%20==0) sense(w);
+        boolean scan=tickCount==1 || (tickCount+getId())%20==0;
+        if (scan) checkLink(w);
+        if (battle==null) {
+            if (getTradingPlayer()!=null) gaze.focus(getTradingPlayer());
+            if (gaze.tick(8,scan && speaking==0) && scan) notice=50;
+        }
         if (notice>0) notice--;
         if (speaking>0) speaking--;
         if (recoil>0) recoil--;
@@ -386,6 +387,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
             if (formal()) {
                 if (battle==null) {
                     ChangmingTrade.close(this);
+                    gaze.clear();
                     trails.clear();
                     battle=new ChangmingBattle(this);
                 }
@@ -414,6 +416,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
 
     private void restore() {
         recoil=speaking=notice=blinkCooldown=movePhase=0;
+        gaze.clear();
         arenaAnchor=null;
         trails.clear();
         entityData.set(ACTION,SLEEP);
@@ -446,6 +449,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
     @Override public void onRemovedFromLevel() {
         endBattle(true);
         ChangmingTrade.close(this);
+        gaze.clear();
         super.onRemovedFromLevel();
     }
 
@@ -545,7 +549,7 @@ public final class Changming extends PathfinderMob implements NamedTrade.Seller 
         say(player,line);
         speaking=55;
         notice=100;
-        getLookControl().setLookAt(player,40,25);
+        if (getTradingPlayer()==null) gaze.focus(player);
         if (!ask && !figure && held.isEmpty()) ChangmingTrade.open(this,player);
         return InteractionResult.CONSUME;
     }
