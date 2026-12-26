@@ -120,6 +120,12 @@ This is far more than a reskinned survival experience. Look up and watch three m
 2. Place the Mist Star JAR file in your instance's `mods` folder. The filename starts with `miststar-` and ends in `.jar`. No additional mods are required.
 3. For multiplayer, install the exact same version on both client and server. Creating a new world is recommended; always back up existing saves first. Do not mix mod loaders or migrate saves from older Forge builds.
 
+## Wearing the Space-Cleaving Ring
+
+Click the button in the top left of your character preview or press `G` to open Accessories. The side panel provides 12 slots of 10 types, including two ring slots and two charm slots. Drag or Shift-click the ring to equip it. By default, press `V` to travel or sneak and press `V` to change the anchor. You can still use the ring in your hand by right-clicking or sneak-right-clicking.
+
+With **Curios** installed, the Curios panel replaces the built-in one. At login, each equipped accessory moves to a matching free slot or returns to your inventory. If your inventory is full, free one slot and close the screen. **Before removing Curios, put your accessories back in your inventory and save the game.** Items stored by Curios may become inaccessible after you remove it.
+
 ## Main Menu Music
 
 The built-in resource pack **Mist Star · Menu Music** is enabled by default on first launch. To restore vanilla menu music or use another music pack, disable it under **Options → Resource Packs** and click **Done**. This toggle only affects the title screen; in-world soundtracks, boss themes, and music discs remain active.

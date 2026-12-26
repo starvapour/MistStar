@@ -12,7 +12,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.ChatFormatting;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import org.lwjgl.glfw.GLFW;
@@ -29,10 +30,24 @@ public final class RingScreen extends AbstractContainerScreen<RiftRing.Socket> {
     }
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) {
-        if (!ModList.get().isLoaded("curios")) return;
-        use=new KeyMapping("key.miststar.ring",GLFW.GLFW_KEY_G,"key.categories.gameplay");
+        use=new KeyMapping("key.miststar.ring.activate",GLFW.GLFW_KEY_V,"key.categories.gameplay");
         e.register(use);
         NeoForge.EVENT_BUS.addListener(RingScreen::onKeyTick);
+    }
+
+    @SubscribeEvent public static void hint(ItemTooltipEvent event) {
+        if (Accessories.builtin()) {
+            var labels=Component.empty();
+            for (String type:AccessoryMenu.categories(event.getItemStack())) {
+                if (!labels.getSiblings().isEmpty()) labels.append(" / ");
+                labels.append(Component.translatable("accessories.miststar."+type));
+            }
+            if (!labels.getSiblings().isEmpty())
+                event.getToolTip().add(Component.translatable("accessories.miststar.slot",labels).withStyle(ChatFormatting.GOLD));
+        }
+        if (use!=null && event.getItemStack().getItem() instanceof RiftRing)
+            event.getToolTip().add(Component.translatable("ring.miststar.worn",use.getTranslatedKeyMessage())
+                    .withStyle(ChatFormatting.GRAY));
     }
 
     private static void onKeyTick(ClientTickEvent.Post event) {

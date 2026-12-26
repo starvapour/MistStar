@@ -71,7 +71,7 @@ final class RiftRing extends Item {
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
     }
 
-    static void useWorn(ServerPlayer player,boolean open) { activate(player,()->WornRing.find(player),open); }
+    static void useWorn(ServerPlayer player,boolean open) { activate(player,WornRing.source(player),open); }
 
     private static void activate(ServerPlayer p,Supplier<ItemStack> source,boolean open) {
         if (!p.isAlive() || p.isSpectator() || p.containerMenu!=p.inventoryMenu || RingTravel.active(p)) return;
@@ -132,6 +132,7 @@ final class RiftRing extends Item {
         }
 
         @Override public ItemStack quickMoveStack(Player player,int index) {
+            if (!stillValid(player) || index<0 || index>=slots.size()) return ItemStack.EMPTY;
             Slot slot=slots.get(index);
             if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
             var stack=slot.getItem();

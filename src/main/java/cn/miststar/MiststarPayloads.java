@@ -23,6 +23,8 @@ final class MiststarPayloads {
         LocalWeather.registerPayloads(registrar);
         NpcBubble.registerPayloads(registrar);
         RiftRing.registerPayloads(registrar);
+        Accessories.registerPayloads(registrar);
+        RingAppearance.registerPayloads(registrar);
         StarMail.registerPayloads(registrar);
         Survey.registerPayloads(registrar);
         Transit.registerPayloads(registrar);

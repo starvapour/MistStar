@@ -225,6 +225,8 @@ public final class Miststar {
         Settlement.register();
         NpcTravel.register();
         RiftRing.register(bus);
+        Accessories.register(bus);
+        RingAppearance.register();
         Figurines.register();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FigurineDrops::death);
         NeoForge.EVENT_BUS.addListener(NaturalRecovery::tick);
