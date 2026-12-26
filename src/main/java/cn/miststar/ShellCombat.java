@@ -99,7 +99,9 @@ final class ShellCombat {
         // 巨蟹横向行进，模型前缘与寻路朝向相差九十度
         var front=Vec3.directionFromRotation(0,mob.yBodyRot-(mob instanceof AncientDrillCrab?90:0));
         var dir=attacker.position().subtract(mob.position()).multiply(1,0,1).normalize();
-        if (front.dot(dir)<FRONT || amount>=7 && attacker.getMainHandItem().is(ItemTags.AXES)) {
+        // 激流可以由副手三叉戟发动，不能借主手斧的破壳效果。
+        var weapon=source.getWeaponItem();
+        if (front.dot(dir)<FRONT || amount>=7 && weapon!=null && weapon.is(ItemTags.AXES)) {
             crack(mob);
             return amount*1.35f;
         }

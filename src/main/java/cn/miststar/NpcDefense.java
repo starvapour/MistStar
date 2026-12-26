@@ -38,6 +38,7 @@ final class NpcDefense extends Goal {
     private void say(String action) {
         String id = action.equals("protect_young") ? "common" : npc.landmark() == Landmark.LODGE ? "hunter" : npc.role().id;
         if (action.equals("low_charge") && npc.role() == XINYU_RESIDENT) id = XINYU_FIELD.id;
+        if (Bank.isClerk(npc) && (action.equals("counter") || action.equals("low_charge"))) id = "city." + npc.cityJob();
         NpcBubble.say(npc, Component.translatable("npc.miststar." + id + "." + action), null);
     }
 

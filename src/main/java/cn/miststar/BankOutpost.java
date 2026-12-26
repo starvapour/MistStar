@@ -1,0 +1,258 @@
+package cn.miststar;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import net.minecraft.world.phys.AABB;
+
+/** 野外银行只利用原有聚落没有选中的地块。建筑、地基和行员均在本区块内落地。 */
+final class BankOutpost {
+    private static final int STEP=16;
+    private static final int[] COLUMNS={8,6,10,4,11,7,9,5,12,3};
+    private static final String MARK="miststar:bank_outpost";
+    private final BlockPos center;
+    private final Direction front;
+    private final NpcRole role;
+    private final Map<BlockPos,BlockState> blocks=new LinkedHashMap<>();
+
+    private BankOutpost(BlockPos center,Direction front,String job) {
+        this.center=center;
+        this.front=front;
+        this.role=CityResidents.role(job);
+    }
+
+    static String job(String biome) {
+        return switch (biome) {
+            case "moonlight_forest","prairie","northern_plains","snow_grove" -> "banker_qiyue";
+            case "abyss","rainbow_shelf" -> "banker_xihai";
+            case "star_isles","xiankong_mountain" -> "banker_xinyu";
+            case "indigo_glade","gulong_rainforest","river" -> "banker_hengguang";
+            default -> null;
+        };
+    }
+
+    private static String region(WorldGenLevel level,BlockPos p) {
+        return Grove.biomeAt(level,p).unwrapKey().map(k->k.location())
+                .filter(k->k.getNamespace().equals("miststar")).map(k->k.getPath()).orElse("");
+    }
+
+    // 复用聚落的偶数区块网格，每格只选一个候选区块，完全不消耗原地物的随机流。
+    static ChunkPos candidate(long seed,int cellX,int cellZ) {
+        long bits=RandomSupport.mixStafford13(seed ^ ChunkPos.asLong(cellX,cellZ) ^ 0x36EF35A9831CE5A7L);
+        return new ChunkPos(cellX*STEP+4+2*((int)bits&3),cellZ*STEP+4+2*((int)(bits>>>2)&3));
+    }
+
+    static boolean place(WorldGenLevel level,ChunkPos chunk) {
+        if (!chunk.equals(candidate(level.getSeed(),Math.floorDiv(chunk.x,STEP),Math.floorDiv(chunk.z,STEP)))
+                || CityFringe.overlaps(level,chunk.getMiddleBlockPosition(level.getSeaLevel()),13)) return false;
+        var front=Direction.from2DDataValue((int)RandomSupport.mixStafford13(level.getSeed()^chunk.toLong())&3);
+        for (int x:COLUMNS) for (int z:COLUMNS) {
+            var p=SettlementFeature.surface(level,chunk.getMinBlockX()+x,chunk.getMinBlockZ()+z);
+            if (!ground(level.getBlockState(p.below()))) continue;
+            var job=job(region(level,p));
+            if (job!=null && new BankOutpost(p,front,job).build(level,null)) return true;
+        }
+        return false;
+    }
+
+    static boolean admin(ServerPlayer player,BlockPos feet) {
+        var w=player.serverLevel();
+        if (!player.isCreative() || !player.isAlive() || !player.isHolding(s->s.getItem() instanceof AdminFeather)
+                || !w.hasChunkAt(feet) || PlanetEcology.nativeWorld(w) && CityFringe.overlaps(w,feet,6)) return false;
+        String job=job(region(w,feet));
+        if (w.isWaterAt(feet)) job="banker_xihai";
+        else if (job==null || job.equals("banker_xihai")) job="banker_qiyue";
+        return new BankOutpost(feet,player.getDirection().getOpposite(),job).build(w,player);
+    }
+
+    private static boolean ground(BlockState s) {
+        return !s.hasBlockEntity() && s.getFluidState().isEmpty()
+                && (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD)
+                || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.CALCITE));
+    }
+
+    private boolean clear(BlockState s) {
+        if (role.aquatic) return s.is(Blocks.WATER) && s.getFluidState().isSource();
+        return s.isAir() || s.is(Blocks.SNOW) || s.getFluidState().isEmpty() && s.canBeReplaced()
+                && !s.hasBlockEntity() && !s.is(BlockTags.LOGS) && !s.is(BlockTags.LEAVES);
+    }
+
+    private boolean prepare(WorldGenLevel level,ServerPlayer player) {
+        if (center.getY()-3<level.getMinBuildHeight() || center.getY()+5>=level.getMaxBuildHeight()) return false;
+        for (int x=-3;x<=3;x++) for (int z=-3;z<=3;z++) {
+            var p=center.offset(x,0,z);
+            if (!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p)) return false;
+            if (player!=null && !player.serverLevel().mayInteract(player,p)) return false;
+            if (CityGrid.Kind.byId(region(level,p))!=null) return false;
+            // 每根柱只允许削去一层天然表土、向下垫一层。遇洞、树干、建筑或半截水面整座换址。
+            var support=p.below(2);
+            var below=level.getBlockState(support);
+            if (clear(below)) {
+                blocks.put(support,Blocks.STONE_BRICKS.defaultBlockState());
+                support=support.below();
+                below=level.getBlockState(support);
+            }
+            if (!ground(below) || !below.isFaceSturdy(level,support,Direction.UP)) return false;
+            var floor=level.getBlockState(p.below());
+            if (!ground(floor) && !clear(floor)) return false;
+            for (int y=0;y<=5;y++) {
+                var q=p.above(y);
+                var s=level.getBlockState(q);
+                if (!clear(s) && !(y==0 && ground(s) && ground(floor))) return false;
+                if (role.aquatic ? !s.is(Blocks.WATER) : !s.isAir())
+                    blocks.put(q,(role.aquatic?Blocks.WATER:Blocks.AIR).defaultBlockState());
+            }
+        }
+        return true;
+    }
+
+    private BlockPos pos(int x,int y,int z) {
+        return center.relative(front,z).relative(front.getCounterClockWise(),x).above(y);
+    }
+
+    private void put(int x,int y,int z,Block block) {
+        var state=block.defaultBlockState();
+        if (role.aquatic && state.hasProperty(BlockStateProperties.WATERLOGGED))
+            state=state.setValue(BlockStateProperties.WATERLOGGED,true);
+        blocks.put(pos(x,y,z),state);
+    }
+
+    private void layout() {
+        var trim=switch (role) {
+            case QIYUE_FORAGER -> Blocks.CYAN_TERRACOTTA;
+            case XIHAI_WANDERER -> Blocks.DARK_PRISMARINE;
+            case HENGGUANG_TRAVELER -> Blocks.ORANGE_TERRACOTTA;
+            default -> Blocks.BLUE_TERRACOTTA;
+        };
+        var glass=switch (role) {
+            case QIYUE_FORAGER -> Blocks.LIME_STAINED_GLASS;
+            case XIHAI_WANDERER -> Blocks.CYAN_STAINED_GLASS;
+            case HENGGUANG_TRAVELER -> Blocks.YELLOW_STAINED_GLASS;
+            default -> Blocks.LIGHT_BLUE_STAINED_GLASS;
+        };
+        for (int x=-3;x<=3;x++) for (int z=-3;z<=3;z++) {
+            int r=Math.max(Math.abs(x),Math.abs(z));
+            put(x,-1,z,r==3 ? Blocks.POLISHED_ANDESITE : Blocks.QUARTZ_BRICKS);
+            put(x,4,z,r==3 ? Blocks.PRISMARINE_BRICK_SLAB : r==2 ? trim : Blocks.SMOOTH_QUARTZ);
+            if (r<2) put(x,5,z,r==0 ? Blocks.SEA_LANTERN : Blocks.SMOOTH_QUARTZ_SLAB);
+        }
+        for (int side:new int[]{-2,2}) {
+            for (int z:new int[]{-2,2}) for (int y=0;y<=3;y++)
+                put(side,y,z,y==3 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
+            for (int z=-1;z<=1;z++) {
+                put(side,0,z,Blocks.QUARTZ_BRICKS);
+                put(side,3,z,trim);
+                for (int y=1;y<=2;y++) put(side,y,z,glass);
+            }
+        }
+        for (int x=-1;x<=1;x++) {
+            for (int y=0;y<=3;y++)
+                put(x,y,-2,x==0 && y==2 ? Blocks.SEA_LANTERN : y==0 ? trim : Blocks.QUARTZ_BRICKS);
+            put(x,0,2,x==0 ? Blocks.SMOOTH_STONE_SLAB : Blocks.SEA_LANTERN);
+            put(x,3,2,trim);
+        }
+        // 小号毛球沿用城市分行的白绒、黑眼和暖粉双颊。两侧降半格，露出中央翘毛。
+        put(0,5,3,Blocks.SMOOTH_QUARTZ);
+        put(0,4,3,Blocks.SMOOTH_QUARTZ);
+        put(0,3,3,Blocks.CALCITE);
+        for (int side:new int[]{-1,1}) {
+            put(side,5,3,Blocks.SMOOTH_QUARTZ_SLAB);
+            put(side,4,3,Blocks.BLACK_CONCRETE);
+            put(2*side,4,3,Blocks.SMOOTH_QUARTZ);
+            put(side,3,3,Blocks.WHITE_TERRACOTTA);
+        }
+        blocks.put(pos(-2,2,3),Timber.STRIPE.block("wall_sign").defaultBlockState()
+                .setValue(WallSignBlock.FACING,front).setValue(BlockStateProperties.WATERLOGGED,role.aquatic));
+    }
+
+    private boolean build(WorldGenLevel level,ServerPlayer player) {
+        if (!prepare(level,player)) return false;
+        layout();
+        // 汐海行员身宽 1.5，后退一格；地面行员紧靠半砖柜台，保持伸手可及。
+        var feet=pos(0,0,role.aquatic ? 0 : 1);
+        var npc=role.type.get().create(level.getLevel());
+        if (npc==null) return false;
+        npc.moveTo(feet.getX()+.5,feet.getY(),feet.getZ()+.5,front.toYRot(),0);
+        npc.bindBankOutpost(feet);
+        if (player!=null) {
+            var world=player.serverLevel();
+            var bounds=AABB.encapsulatingFullBlocks(center.offset(-3,-2,-3),center.offset(3,5,3));
+            for (var e:world.getEntitiesOfClass(LivingEntity.class,bounds)) {
+                if (e.getBoundingBox().intersects(npc.getBoundingBox())) return false;
+                for (var entry:blocks.entrySet()) {
+                    var at=entry.getKey();
+                    if (e.getBoundingBox().intersects(new AABB(at)) && !entry.getValue().getCollisionShape(world,at).isEmpty())
+                        return false;
+                }
+            }
+        }
+        if (!level.addFreshEntity(npc)) return false;
+        var sign=pos(-2,2,3);
+        var plaqueState=blocks.remove(sign);
+        blocks.forEach((at,state)->level.setBlock(at,state,2));
+        level.setBlock(sign,plaqueState,2);
+        if (level.getBlockEntity(sign) instanceof SignBlockEntity plaque) {
+            var text=plaque.getFrontText().setMessage(1,Component.literal(Bank.SIGN_ZH))
+                    .setMessage(2,Component.literal(Bank.SIGN_EN)).setHasGlowingText(true);
+            CityWorld.inscription(level,plaque,text);
+            plaque.getPersistentData().putLong(MARK,center.asLong());
+            if (player!=null) {
+                plaque.setChanged();
+                var state=level.getBlockState(sign);
+                player.serverLevel().sendBlockUpdated(sign,state,state,2);
+            }
+        }
+        return true;
+    }
+
+    // 从模板预计算所选材料对应的墙牌位置。普通地形立即返回，命中建筑材料也不遍历区块实体。
+    private record Marker(BlockPos sign,BlockPos center) {}
+    private static final class Scan {
+        static final Map<Block,Set<Marker>> BY_BLOCK=new HashMap<>();
+        static {
+            for (String job:Bank.CLERKS) for (var face:Direction.Plane.HORIZONTAL) {
+                var booth=new BankOutpost(BlockPos.ZERO,face,job);
+                booth.layout();
+                var sign=booth.pos(-2,2,3);
+                booth.blocks.forEach((at,state)->BY_BLOCK.computeIfAbsent(state.getBlock(),block->new HashSet<>())
+                        .add(new Marker(sign.subtract(at),BlockPos.ZERO.subtract(at))));
+            }
+        }
+    }
+
+    static boolean scan(ServerLevel level,BlockPos hit) {
+        var source=level.getChunkSource();
+        var here=source.getChunkNow(hit.getX()>>4,hit.getZ()>>4);
+        if (here==null) return false;
+        var markers=Scan.BY_BLOCK.get(here.getBlockState(hit).getBlock());
+        if (markers==null) return false;
+        var wallSign=Timber.STRIPE.block("wall_sign");
+        for (var marker:markers) {
+            var p=hit.offset(marker.sign);
+            int x=p.getX()>>4,z=p.getZ()>>4;
+            var chunk=here.getPos().x==x && here.getPos().z==z ? here : source.getChunkNow(x,z);
+            if (chunk!=null && chunk.getBlockState(p).is(wallSign) && chunk.getBlockEntity(p) instanceof SignBlockEntity plaque
+                    && plaque.getPersistentData().contains(MARK)
+                    && plaque.getPersistentData().getLong(MARK)==hit.offset(marker.center).asLong()) return true;
+        }
+        return false;
+    }
+}

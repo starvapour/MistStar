@@ -79,7 +79,7 @@ final class AncestralCity {
     }
 
     private void sign(int x,int z,String zh,String en) {
-        p.sign(east(x,z),1,south(x,z),turn.rotate(Direction.SOUTH),zh,en);
+        p.sign(east(x,z),2,south(x,z),turn.rotate(Direction.SOUTH),zh,en);
     }
 
     private void chest(int x,int z,int level,boolean owned) {
@@ -254,7 +254,7 @@ final class AncestralCity {
         if (!main) npc(QIYUE_CHILD,10,144);
     }
 
-    private void home(boolean stores) {
+    private int home(boolean stores) {
         int w=5+p.random.nextInt(3),d=5+p.random.nextInt(2),h=5+p.random.nextInt(3);
         shell(w,d,h);
         int hand=p.random.nextBoolean() ? 1 : -1;
@@ -289,6 +289,7 @@ final class AncestralCity {
                 put(0,h+3,0,lamp());
             }
         }
+        return d;
     }
 
     private void shell(int w,int d,int h) {
@@ -353,8 +354,8 @@ final class AncestralCity {
         site("procession",0,151,16);
         site("wishes",0,117,13);
         site("square",0,98,11);
-        sign(-4,172,"祈月祖地","Ancestral City");
-        sign(4,125,"祈愿门","Wish Gate");
+        sign(-5,182,"祈月祖地","Ancestral City");
+        sign(5,116,"祈愿门","Wish Gate");
         fill(-9,0,86,9,0,172,POLISHED_DIORITE);
         fill(-2,0,86,2,0,172,SMOOTH_STONE);
         for (int s:SIDES) {
@@ -368,19 +369,20 @@ final class AncestralCity {
         p.job("pilgrim",-3,1,161);
         npc(QIYUE_GUARD,-3,114);
         at(-22,160,Rotation.CLOCKWISE_180).inn();
-        at(24,129,Rotation.NONE).home(true);
+        int depth=at(24,129,Rotation.NONE).home(true);
         site("roof",24,130,9);
         npc(QIYUE_FORAGER,24,131);
-        sign(19,138,"花园石屋","Garden House");
+        sign(23,130+depth,"花园石屋","Garden House");
         at(-24,128,Rotation.NONE).home(false);
         site("market",22,158,12);
-        sign(14,155,"祭服市集","Vestment Market");
         fill(13,0,149,31,0,168,STONE_BRICKS);
-        for (int x:new int[]{18,27}) {
-            at(x,164,Rotation.CLOCKWISE_180).stall(x==18);
-            at(x,153,Rotation.NONE).stall(x==27);
-        }
+        for (int x:new int[]{18,27}) at(x,164,Rotation.CLOCKWISE_180).stall(x==18);
+        at(27,153,Rotation.NONE).stall(true);
         p.job("tailor",18,1,164);
+        // 门廊沿北侧环街开口，台阶前的石路接到街沿，南侧留给市集通行
+        fill(16,0,148,20,0,148,POLISHED_DIORITE);
+        p.bank("banker_qiyue",18,153,Direction.NORTH);
+        sign(24,156,"祭服市集","Vestment Market");
         chest(28,164,2,true);
         wishTree(-11,120);
         pool(11,120,3);
@@ -388,8 +390,8 @@ final class AncestralCity {
 
     private void inn() {
         site("inn",0,4,12);
-        sign(-5,10,"朝圣客舍","Pilgrims' Inn");
         shell(9,8,7);
+        sign(-1,9,"朝圣客舍","Pilgrims' Inn");
         fill(-3,6,-2,3,7,3,AIR);
         fill(-3,0,-2,3,0,3,POLISHED_DIORITE);
         put(0,6,-4,lamp());
@@ -527,7 +529,7 @@ final class AncestralCity {
 
     private void reserve() {
         site("reserve",0,92,14);
-        sign(4,100,"祈福石路","Blessing Walk");
+        sign(14,99,"祈福石路","Blessing Walk");
         fill(-5,0,78,5,0,108,STONE_BRICKS);
         for (int s:SIDES) {
             for (int z=81;z<=105;z+=8) {
@@ -560,7 +562,7 @@ final class AncestralCity {
         fill(-13,0,-12,13,0,12,POLISHED_ANDESITE);
         fill(-12,0,-11,12,0,11,STONE_BRICKS);
         fill(-2,0,-11,2,0,12,POLISHED_DIORITE);
-        sign(-4,13,zh,en);
+        sign(-3,13,zh,en);
         for (int s:SIDES) {
             fill(s*13,1,-12,s*13,1,12,POLISHED_TUFF);
             fill(s*3,1,12,s*12,1,12,POLISHED_TUFF);
@@ -783,14 +785,14 @@ final class AncestralCity {
         put(0,0,21,Shore.block(Grove.ELDER+"_panel"));
         for (int s:SIDES) for (int t:SIDES) {
             int x=s*6,z=21+t*4;
-            put(x,1,z,CHISELED_STONE_BRICKS);
-            fill(x,2,z,x,5,z,s==t ? CYAN_STAINED_GLASS : LIGHT_BLUE_STAINED_GLASS);
+            fill(x,1,z,x,2,z,CHISELED_STONE_BRICKS);
+            fill(x,4,z,x,5,z,s==t ? CYAN_STAINED_GLASS : LIGHT_BLUE_STAINED_GLASS);
             put(x,3,z,lamp());
             put(x,6,z,CALCITE);
             put(x,7,z,POLISHED_DIORITE_SLAB);
         }
         npc(QIYUE_PRIEST,-2,20);
-        sign(-5,27,"树下祭台","Root Altar");
+        sign(-6,26,"树下祭台","Root Altar");
         chest(7,22,4,false);
         pool(21,9,5);
         pool(-22,-9,5);

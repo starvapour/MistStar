@@ -5,6 +5,7 @@ import net.minecraft.core.*;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.*;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -28,11 +29,22 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
         return Math.floorMod(x,n)==Math.floorMod(key,n) && Math.floorMod(z,n)==Math.floorMod(key>>32,n);
     }
 
-    static boolean reserved(long seed,ChunkPos c) {
+    static boolean reserved(WorldGenLevel w,ChunkPos c) {
+        if ((c.x & c.z & 1)==0) return false;
+        long seed=w.getSeed();
         for (int dx:new int[]{-1,1}) for (int dz:new int[]{-1,1}) {
             var adjacent=new ChunkPos(c.x+dx,c.z+dz);
-            for (var settlement:Settlement.values()) if (SettlementFeature.candidate(seed,adjacent,settlement)) return true;
+            for (var settlement:Settlement.values())
+                if (SettlementFeature.candidate(seed,adjacent,settlement) && habitat(w,adjacent,settlement)) return true;
         }
+        return false;
+    }
+
+    private static boolean habitat(WorldGenLevel w,ChunkPos c,Settlement settlement) {
+        // 与群系罗盘同取 Y=192 的地表气候，向外多查一圈覆盖群系边缘的偏移采样
+        int x=c.x*4,z=c.z*4;
+        for (int i=x-1;i<=x+4;i++) for (int j=z-1;j<=z+4;j++)
+            if (settlement.accepts(region(w.getUncachedNoiseBiome(i,48,j)))) return true;
         return false;
     }
 
@@ -45,7 +57,7 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
         String biome=region(w,mid.atY(surface(w,mid)));
         for (var site:Landmark.values()) {
             if ((site==Landmark.TIDE || site==Landmark.HIGHLAND ? site : null)!=early) continue;
-            if (!site.biome.equals(biome) || !candidate(seed,c,site) || reserved(seed,c)) continue;
+            if (!site.biome.equals(biome) || !candidate(seed,c,site) || reserved(w,c)) continue;
             long variant=RandomSupport.mixStafford13(seed^c.toLong()^site.name().hashCode());
             var plan=site.design(variant);
             int first=(int)variant&3;
@@ -79,7 +91,11 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static String region(WorldGenLevel w,BlockPos p) {
-        return Grove.biomeAt(w,p).unwrapKey().map(key->key.location())
+        return region(Grove.biomeAt(w,p));
+    }
+
+    private static String region(Holder<Biome> biome) {
+        return biome.unwrapKey().map(key->key.location())
                 .filter(id->id.getNamespace().equals("miststar")).map(id->id.getPath()).orElse("");
     }
 

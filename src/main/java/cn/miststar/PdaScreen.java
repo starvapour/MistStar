@@ -71,7 +71,9 @@ final class AtlasTree {
         }
         var races=new Node(NpcDirectory.RACES,null,null,branches.toArray(Node[]::new));
         return new Node(directory.subtab_key().substring("atlas.miststar.".length()),Items.MAP,null,
-                races,CityAtlas.node(CityAtlas.PEOPLE),CityAtlas.node(CityAtlas.ROOT));
+                races,CityAtlas.node(CityAtlas.PEOPLE),CityAtlas.node(CityAtlas.ROOT),
+                new Node(Bank.ENTRY,Miststar.BLUE_COIN.get(),null,
+                        new Node(Bank.OUTPOST,Items.QUARTZ_BRICKS,null)));
     }
 
     static final Node[] MAPS = {
@@ -905,6 +907,8 @@ final class AtlasTree {
         link("auk_cake","white_auk","nectar_cake");
         link("life_embryo",OriginSpore.ID,"figurine_guide","flowing_crystal_fishing_rod");
         link("remote_market","furball_wallet","coins","terminal");
+        link(Bank.ENTRY,Bank.OUTPOST,"coins","remote_market","furball_wallet","ancestral_market","sacred_market","xun_market");
+        for (var job:Bank.CLERKS) link(job,Bank.ENTRY,Bank.OUTPOST);
         link("furball_wallet","coins","furball");
         link("dye_atlas","carbon_ink");
         for (String id:StarEnchantments.IDS) link("star_enchanting_table","enchantment_"+id);
@@ -1420,10 +1424,10 @@ final class PdaScreen extends Screen {
     private double pressX,pressY;
     private boolean recentOpen,settingsOpen,restoreSearchFocus;
     private int settingFocus=-1;
-    private boolean mailOpen;
+    private boolean mailOpen,merchantTab;
     private final MerchantMail merchants=new MerchantMail();
     private StarMail.Sender mailSender;
-    private int mailShown,mailScroll,mailContentH,mailSenderScroll;
+    private int mailShown,mailScroll,mailContentH,mailSenderScroll,otherMailScroll;
     private long mailNextAt,mailLastPopAt;
     private int claimBtnX,claimBtnY,claimBtnW,claimBtnH;
     private int claimSlotX,claimSlotY;
@@ -1703,11 +1707,16 @@ final class PdaScreen extends Screen {
     private int sheet;
     private int recipePart,recipeTicks,jarFinish,partOffset;
     private boolean pinned,readingRecipe;
-    private record Visit(int page,Node entry,int sheet,int scroll,int linkIndex,int recipePart,boolean pinned) {}
+    private record Visit(int page,Node entry,int sheet,int scroll,int linkIndex,int recipePart,boolean pinned,
+                         int jarFinish,int partOffset,int recipeTicks,String group,String focus,int sideScroll,int thirdScroll) {}
+    private final ItemStack[] recipeSlots=new ItemStack[10];
+    private int displayedPart,displayedFinish;
+    private Node displayedRecipe;
 
     private void resetRecipe() {
         recipePart=recipeTicks=jarFinish=partOffset=0;
         pinned=readingRecipe=false;
+        displayedRecipe=null;
     }
 
     private java.util.List<String> recipeParts(String key) {
@@ -1911,12 +1920,24 @@ final class PdaScreen extends Screen {
     }
 
     private void follow(Link target) {
+        follow(target,-1,0);
+    }
+
+    private void follow(Link target,int part,int finish) {
         if (locked(target.entry)) return;
         var last=history.peek();
-        if (last!=null && last.entry==target.entry && last.sheet==target.sheet) { back(); return; }
-        if (selected!=null) history.push(new Visit(page,selected,sheet,scroll,linkIndex,recipePart,pinned));
+        if (last!=null && last.entry==target.entry && last.sheet==target.sheet
+                && (part<0 || last.recipePart==part && last.jarFinish==finish)) { back(); return; }
+        if (selected!=null) history.push(new Visit(page,selected,sheet,scroll,linkIndex,recipePart,pinned,
+                jarFinish,partOffset,recipeTicks,activeGroup,highlightKey,sideScroll,thirdTabScroll));
         setPage(target.page);
         openEntry(target.entry,target.sheet);
+        if (part>=0) {
+            jarFinish=finish;
+            recipePart=part;
+            pinned=true;
+            ensurePartVisible(part,recipeParts(target.key()).size());
+        }
     }
 
     private static Component unlockHint(Node node) {
@@ -2282,6 +2303,13 @@ final class PdaScreen extends Screen {
             resetRecipe();
             recipePart=previous.recipePart;
             pinned=previous.pinned;
+            jarFinish=previous.jarFinish;
+            partOffset=previous.partOffset;
+            recipeTicks=previous.recipeTicks;
+            activeGroup=previous.group;
+            highlightKey=previous.focus;
+            sideScroll=previous.sideScroll;
+            thirdTabScroll=previous.thirdScroll;
             linkIndex=previous.linkIndex;
             scroll=previous.scroll;
             preview.reset();
@@ -2317,8 +2345,11 @@ final class PdaScreen extends Screen {
             recentOpen=false;
             mailSender=null;
             merchants.reset();
+            var senders=StarMail.senders();
+            merchantTab=!RemoteTrade.contacts().isEmpty() && (senders.isEmpty()
+                    || RemoteTrade.hasUnread() && senders.stream().noneMatch(StarMail::hasUnread));
             mailScroll=0;
-            mailSenderScroll=0;
+            mailSenderScroll=otherMailScroll=0;
             mailShown=0;
             mailNextAt=0;
             claimVisible=false;
@@ -2326,10 +2357,36 @@ final class PdaScreen extends Screen {
         syncSearchBox();
     }
 
+    private record MailList(int left,int right,int top,int bottom,int rows) {
+        int middle() { return (left+right)/2; }
+        int start() { return top+38; }
+        int height() { return Math.max(1,bottom-start()); }
+        int maxScroll() { return Math.max(0,rows*MAIL_CARD_H-height()); }
+        int cardRight() { return right-(maxScroll()>0?6:2); }
+        boolean overTabs(double x,double y) { return x>=left+2 && x<right-2 && y>=top+20 && y<top+37; }
+        boolean overRows(double x,double y) { return x>=left && x<right && y>=start() && y<bottom; }
+    }
+
+    private MailList mailList(int senders) {
+        int x=8-edge,width=Math.clamp((292+2*edge)/3,98,128);
+        return new MailList(x,x+width,mailTop(),185+extra-2,merchantTab?RemoteTrade.contacts().size():senders);
+    }
+
+    private void switchMailTab(boolean traders) {
+        if (merchantTab==traders) return;
+        // 各页保留自己的选中项和滚动位置，回到通讯录后再计时展开下一封信
+        merchantTab=traders;
+        int current=mailSenderScroll;
+        mailSenderScroll=otherMailScroll;
+        otherMailScroll=current;
+        claimVisible=false;
+        mailNextAt=0;
+        playMailTick();
+    }
+
     private void selectMailSender(StarMail.Sender sender) {
         var all=StarMail.visibleMessages(sender);
         if (all.isEmpty()) return;
-        merchants.clear();
         mailSender=sender;
         claimVisible=false;
         mailLastPopAt=0;
@@ -2372,7 +2429,7 @@ final class PdaScreen extends Screen {
     }
 
     private void stepMail() {
-        if (!mailOpen || mailSender==null) return;
+        if (!mailOpen || merchantTab || mailSender==null) return;
         var all=StarMail.visibleMessages(mailSender);
         if (mailShown>=all.size()) {
             mailNextAt=0;
@@ -2433,6 +2490,12 @@ final class PdaScreen extends Screen {
                 }
             }
             var entryKey=selected.sheets.get(sheet).key;
+            int cell=recipeSlotAt(rx,ry);
+            if (cell>=0) {
+                var target=recipeTarget(recipeSlots[cell]);
+                if (target!=null) follow(target.link,target.part,target.finish);
+                return true;
+            }
             if (StasisJar.ID.equals(entryKey)) {
                 int finish=jarFinishAt(rx,ry);
                 if (finish>=0) {
@@ -2485,40 +2548,33 @@ final class PdaScreen extends Screen {
             }
         }
         if (selected==null && mailOpen) {
-            int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
-            int senderW=Math.clamp((mx2-mx1)/3,98,128);
-            int sx2=mx1+senderW,rx1=sx2+4;
             var senders=StarMail.senders();
-            int sTop=merchants.listTop(my1),sBot=my2-2;
-            if (button==0 && rx>=mx1 && rx<sx2 && ry>=my1+20 && ry<sTop) {
-                merchants.toggle();
-                mailSenderScroll=0;
-                playMailTick();
+            var list=mailList(senders.size());
+            int mx2=300+edge,my1=list.top,my2=185+extra,rx1=list.right+4;
+            if (button==0 && list.overTabs(rx,ry)) {
+                switchMailTab(rx>=list.middle());
                 return true;
             }
-            int rows=merchants.rows()+senders.size();
-            int sMax=Math.max(0,rows*MAIL_CARD_H-Math.max(1,sBot-sTop));
-            mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
-            int row=(int)((ry-sTop+mailSenderScroll)/MAIL_CARD_H);
-            if (button==0 && rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot && row>=0 && row<rows) {
-                if (row<merchants.rows()) {
-                    mailSender=null;
-                    claimVisible=false;
+            mailSenderScroll=Math.clamp(mailSenderScroll,0,list.maxScroll());
+            if (button==0 && list.overRows(rx,ry) && rx>=list.left+2 && rx<list.cardRight()) {
+                int row=(int)((ry-list.start()+mailSenderScroll)/MAIL_CARD_H);
+                if (row>=list.rows) return true;
+                if (merchantTab) {
                     merchants.select(RemoteTrade.contacts().get(row));
                     playMailTick();
-                } else selectMailSender(senders.get(row-merchants.rows()));
+                } else selectMailSender(senders.get(row));
                 return true;
             }
-            if (button==0 && merchants.click(rx,ry,rx1,my1,mx2,my2)) {
+            if (button==0 && merchantTab && merchants.click(rx,ry,mx2,my1)) {
                 playMailTick();
                 return true;
             }
-            if (button==0 && claimVisible && rx>=claimBtnX && rx<claimBtnX+claimBtnW && ry>=claimBtnY && ry<claimBtnY+claimBtnH) {
+            if (button==0 && !merchantTab && claimVisible && rx>=claimBtnX && rx<claimBtnX+claimBtnW && ry>=claimBtnY && ry<claimBtnY+claimBtnH) {
                 StarMail.claimRing();
                 playMailTick();
                 return true;
             }
-            if (button==0 && mailSender!=null && rx>=rx1 && rx<mx2 && ry>=my1+22 && ry<my2) {
+            if (button==0 && !merchantTab && mailSender!=null && rx>=rx1 && rx<mx2 && ry>=my1+22 && ry<my2) {
                 advanceMailMessage();
                 return true;
             }
@@ -2694,6 +2750,7 @@ final class PdaScreen extends Screen {
     private boolean hasPreview() {
         if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
         if (directoryPage()) return false;
+        if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key))) return false;
         if (selected!=null && sheet==0 && Specimen.hasNpcPreview(selected.key)) return true;
         return selected!=null && sheet==0 && !Survey.COCOON.contains(selected.key) && !StellarSpot.ID.equals(selected.key) && !Flyby.ID.equals(selected.key)
                 && (Survey.SCANNABLE.contains(selected.key) || selected.key.equals("planet"));
@@ -2738,20 +2795,17 @@ final class PdaScreen extends Screen {
             }
             if (overAnyTool(rx,ry)) return true;
             if (mailOpen) {
-                int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
-                int senderW=Math.clamp((mx2-mx1)/3,98,128);
-                int sx2=mx1+senderW,sTop=merchants.listTop(my1),sBot=my2-2;
-                if (rx>=mx1 && rx<sx2 && ry>=sTop && ry<sBot) {
-                    int rows=merchants.rows()+StarMail.senders().size();
-                    int sMax=Math.max(0,rows*MAIL_CARD_H-Math.max(1,sBot-sTop));
-                    mailSenderScroll=Math.clamp(mailSenderScroll-(int)Math.signum(dy)*18,0,sMax);
+                var list=mailList(StarMail.senders().size());
+                if (list.overRows(rx,ry)) {
+                    mailSenderScroll=Math.clamp(mailSenderScroll-(int)Math.signum(dy)*18,0,list.maxScroll());
                     return true;
                 }
-                if (merchants.active()!=null) {
-                    merchants.scroll(dy);
+                if (rx<list.right+4 || rx>=300+edge || ry<list.top+22 || ry>=185+extra) return true;
+                if (merchantTab) {
+                    if (merchants.active()!=null) merchants.scroll(dy);
                     return true;
                 }
-                int viewH=Math.max(1,my2-(my1+24));
+                int viewH=Math.max(1,185+extra-(list.top+24));
                 int max=Math.max(0,mailContentH-viewH);
                 mailScroll=Math.clamp(mailScroll-(int)Math.signum(dy)*20,0,max);
                 return true;
@@ -3328,13 +3382,33 @@ final class PdaScreen extends Screen {
         };
     }
 
+    private void drawMailTab(GuiGraphics g,MailList list,boolean traders,boolean unread,int mx,int my) {
+        int x=traders?list.middle()+1:list.left+2,end=traders?list.right-2:list.middle();
+        int y=list.top+20;
+        boolean selected=merchantTab==traders;
+        boolean hot=list.overTabs(mx,my) && (mx>=list.middle())==traders;
+        int tint=traders?0xFFFFD596:MAIL_HEADER;
+        g.fill(x,y,end,y+17,selected?0xFF234254:hot?0xFF1C3848:0xFF132835);
+        if (selected) g.fill(x,y+15,end,y+17,tint);
+        var title=Component.translatable(traders?"mail.miststar.merchant.group":"mail.miststar.contacts");
+        int room=end-x-(unread?13:5);
+        float scale=Math.min(1f,(float)room/font.width(title));
+        g.pose().pushPose();
+        g.pose().translate((x+end)/2-(unread?3:0),y+8-4*scale,0);
+        g.pose().scale(scale,scale,1);
+        g.drawCenteredString(font,title,0,0,selected || hot?tint:DIM);
+        g.pose().popPose();
+        if (unread) drawUnreadDot(g,end-8,y+4);
+    }
+
     private void drawMailView(GuiGraphics g,int mx,int my) {
         stepMail();
         claimVisible=false;
         int accent=pageColor(page);
-        int mx1=8-edge,mx2=300+edge,my1=mailTop(),my2=185+extra;
-        int senderW=Math.clamp((mx2-mx1)/3,98,128);
-        int sx2=mx1+senderW,rx1=sx2+4;
+        var senders=StarMail.senders();
+        var list=mailList(senders.size());
+        int mx1=list.left,mx2=300+edge,my1=list.top,my2=185+extra;
+        int sx2=list.right,rx1=sx2+4;
 
         // 左侧发信人栏
         g.fill(mx1,my1,sx2,my2,0xEE0B1B28);
@@ -3346,25 +3420,22 @@ final class PdaScreen extends Screen {
         g.hLine(mx1+1,sx2-2,my1+18,0xFF234254);
         g.drawString(font,Component.translatable("mail.miststar.inbox"),mx1+6,my1+5,MAIL_HEADER,false);
 
-        var senders=StarMail.senders();
-        merchants.drawHeader(g,mx,my,mx1,my1,sx2);
-        int sTop=merchants.listTop(my1),sBot=my2-2,sViewH=Math.max(1,sBot-sTop);
-        int sTotalH=(merchants.rows()+senders.size())*MAIL_CARD_H;
-        int sMax=Math.max(0,sTotalH-sViewH);
+        drawMailTab(g,list,false,senders.stream().anyMatch(StarMail::hasUnread),mx,my);
+        drawMailTab(g,list,true,RemoteTrade.hasUnread(),mx,my);
+        int sTop=list.start(),sBot=list.bottom,sViewH=list.height();
+        int sTotalH=list.rows*MAIL_CARD_H,sMax=list.maxScroll();
         mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
-        int cardRight=sMax>0 ? sx2-6 : sx2-2;
+        int cardRight=list.cardRight();
         g.enableScissor(left+mx1+1,panelTop()+sTop,left+sx2-1,panelTop()+sBot);
-        for (int row=0;row<merchants.rows();row++) {
+        for (int row=0;row<list.rows;row++) {
             int cy=sTop+row*MAIL_CARD_H-mailSenderScroll;
             if (cy+MAIL_CARD_H<=sTop || cy>=sBot) continue;
-            boolean hot=mx>=mx1 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
-            merchants.drawContact(g,this,RemoteTrade.contacts().get(row),mx1+2,cy,cardRight,hot);
-        }
-        for (int row=0;row<senders.size();row++) {
+            boolean hot=mx>=mx1+2 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
+            if (merchantTab) {
+                merchants.drawContact(g,this,RemoteTrade.contacts().get(row),mx1+2,cy,cardRight,hot);
+                continue;
+            }
             var sender=senders.get(row);
-            int cy=sTop+(row+merchants.rows())*MAIL_CARD_H-mailSenderScroll;
-            if (cy+MAIL_CARD_H<sTop || cy>sBot) continue;
-            boolean hot=mx>=mx1 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
             boolean active=sender==mailSender,unread=StarMail.hasUnread(sender);
             var card=mailCard(sender);
             int cardBg=active ? card.active : hot ? card.hover : 0xFF0F2433;
@@ -3401,9 +3472,9 @@ final class PdaScreen extends Screen {
             g.fill(barX,sTop,barX+2,sBot,0xFF1A3444);
             g.fill(barX,thumbY,barX+2,thumbY+thumbH,MAIL_HEADER);
         }
-        if (senders.isEmpty() && RemoteTrade.contacts().isEmpty()) {
-            var empty=wrapText(Component.translatable("mail.miststar.empty").getString(),senderW-12);
-            for (int i=0;i<empty.size();i++) g.drawString(font,empty.get(i),mx1+6,my1+26+i*10,DIM,false);
+        if (list.rows==0) {
+            var empty=Component.translatable(merchantTab?"mail.miststar.merchant.empty":"mail.miststar.empty");
+            g.drawWordWrap(font,empty,mx1+6,sTop+6,sx2-mx1-12,DIM);
         }
 
         // 右侧消息栏
@@ -3416,12 +3487,18 @@ final class PdaScreen extends Screen {
         g.hLine(rx1+1,mx2-2,my1+21,0xFF234254);
 
         ItemStack hoverItem=ItemStack.EMPTY;
-        var contact=merchants.active();
+        var contact=merchantTab?merchants.active():null;
         if (contact!=null) {
             hoverItem=merchants.drawConversation(g,this,contact,mx,my,left,panelTop(),rx1,my1,mx2,my2);
-        } else if (mailSender==null) {
-            var prompt=Component.translatable(StarMail.hasSender() ? "mail.miststar.pick_sender" : "mail.miststar.empty");
-            g.drawCenteredString(font,prompt,(rx1+mx2)/2,(my1+22+my2)/2-4,DIM);
+        } else if (merchantTab || mailSender==null) {
+            String key=merchantTab ? list.rows==0?"merchant.guide":"merchant.pick"
+                    : list.rows==0?"empty":"pick_sender";
+            var lines=font.split(Component.translatable("mail.miststar."+key),mx2-rx1-20);
+            int y=(my1+22+my2-lines.size()*11)/2;
+            for (var line:lines) {
+                g.drawCenteredString(font,line,(rx1+mx2)/2,y,DIM);
+                y+=11;
+            }
         } else {
             int chatAccent=senderAccent(mailSender);
             g.blit(mailAvatar(mailSender),rx1+5,my1+3,0,0,16,16,16,16);
@@ -3898,8 +3975,12 @@ final class PdaScreen extends Screen {
         return -1;
     }
 
+    private static ResourceLocation recipeId(String key) {
+        return key.contains(":") ? ResourceLocation.parse(key) : ResourceLocation.fromNamespaceAndPath("miststar",key);
+    }
+
     private ItemStack recipeIcon(String key) {
-        var id=key.contains(":") ? ResourceLocation.parse(key) : ResourceLocation.fromNamespaceAndPath("miststar",key);
+        var id=recipeId(key);
         if (minecraft.level!=null) {
             var holder=minecraft.level.getRecipeManager().byKey(id);
             if (holder.isPresent()) {
@@ -3908,6 +3989,87 @@ final class PdaScreen extends Screen {
             }
         }
         return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
+    }
+
+    private record RecipeTarget(Link link,int part,int finish) {}
+    private record Product(ItemStack stack,RecipeTarget target) {}
+    private java.util.Map<net.minecraft.world.item.Item,java.util.List<Product>> products;
+
+    // 只索引终端实际列出的配方，物品名和配方名可能不同
+    private void indexProducts() {
+        products=new java.util.HashMap<>();
+        var manager=minecraft.level.getRecipeManager();
+        // 不同植物的晾晒附页共用标题键，按各自所属词条保留实际产物
+        for (int p=0;p<charts.length;p++) for (var point:charts[p].points) {
+            var entry=point.node;
+            for (int s=0;s<entry.sheets.size();s++) {
+                var node=entry.sheets.get(s);
+                if (node.recipe==null || StasisJar.ID.equals(node.key)) continue;
+                var parts=Survey.recipePages(node.key);
+                var link=new Link(p,entry,s);
+                for (int i=0;i<(parts==null?1:parts.size());i++) {
+                    var holder=manager.byKey(recipeId(parts==null?node.recipe:parts.get(i)));
+                    if (holder.isEmpty()) continue;
+                    var out=holder.get().value().getResultItem(minecraft.level.registryAccess());
+                    if (out.isEmpty()) continue;
+                    var target=new RecipeTarget(link,parts==null?-1:i,0);
+                    products.computeIfAbsent(out.getItem(),k->new java.util.ArrayList<>()).add(new Product(out,target));
+                }
+            }
+        }
+    }
+
+    private RecipeTarget itemDestination(ItemStack stack) {
+        var metal=StasisJar.metal(stack);
+        if (metal!=null) {
+            int mode=stack.is(metal.filled.get()) ? (metal==StasisJar.Metal.NETHERITE?1:2)
+                    : stack.is(metal.spent.get()) && metal!=StasisJar.Metal.NETHERITE ? 1 : 0;
+            return new RecipeTarget(destinations.get(StasisJar.ID),mode,metal.ordinal());
+        }
+        var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        var exact=destinations.get(id.getPath());
+        if (exact!=null && !locked(exact.entry)) {
+            var node=exact.entry.sheets.get(exact.sheet);
+            if (Survey.recipePages(node.key)==null
+                    && (id.getNamespace().equals("miststar") || node.icon!=null && stack.is(node.icon.asItem())))
+                return new RecipeTarget(exact,-1,0);
+        }
+        if (products==null) indexProducts();
+        for (var product:products.getOrDefault(stack.getItem(),java.util.List.of())) {
+            if (!locked(product.target.link.entry) && ItemStack.isSameItemSameComponents(product.stack,stack))
+                return product.target;
+        }
+        var source=destinations.get(Survey.source(id));
+        if (source==null || locked(source.entry)) return null;
+        for (int i=1;i<source.entry.sheets.size();i++) {
+            var sub=source.entry.sheets.get(i);
+            if (sub.recipe==null && (sub.icon!=null && stack.is(sub.icon.asItem())
+                    || sub.key.equals("coins") && Wallet.isCoin(stack.getItem())))
+                return new RecipeTarget(new Link(source.page,source.entry,i),-1,0);
+        }
+        return new RecipeTarget(source,-1,0);
+    }
+
+    private RecipeTarget recipeTarget(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        var target=itemDestination(stack);
+        if (target==null || locked(target.link.entry)) return null;
+        if (target.link.entry==selected && target.link.sheet==sheet
+                && (target.part<0 || target.part==recipePart && target.finish==jarFinish)) return null;
+        return target;
+    }
+
+    private static int recipeX(int i) { return i==9 ? 266 : 174+i%3*20; }
+    private static int recipeY(int i) { return i==9 ? 109 : 89+i/3*20; }
+
+    // 命中沿用上一帧真正画出的材料，轮换边界不重新取样
+    private int recipeSlotAt(double x,double y) {
+        if (displayedRecipe!=selected.sheets.get(sheet) || displayedPart!=recipePart || displayedFinish!=jarFinish) return -1;
+        for (int i=0;i<recipeSlots.length;i++) {
+            int sx=recipeX(i),sy=recipeY(i);
+            if (x>=sx && x<sx+19 && y>=sy && y<sy+19) return i;
+        }
+        return -1;
     }
 
     private Component recipeLabel(String key) {
@@ -4108,7 +4270,7 @@ final class PdaScreen extends Screen {
             jarModeStrip(g,material!=StasisJar.Metal.NETHERITE,mx,my,accent);
         } else if (parts!=null) partStrip(g,parts,recipePart,mx,my,accent);
         var recipeKey=parts==null?current.recipe:parts.get(recipePart);
-        ItemStack tooltip = ItemStack.EMPTY;
+        displayedRecipe=null;
         ItemStack output;
         if (jarPage && "stasis_transfer".equals(recipeKey)) {
             var metals=StasisJar.Metal.values();
@@ -4116,17 +4278,12 @@ final class PdaScreen extends Screen {
             var source=metals[(jarFinish+1+(minecraft.player.tickCount/35)%(metals.length-1))%metals.length];
             var empty=target!=StasisJar.Metal.NETHERITE && (minecraft.player.tickCount/35)%2==1
                     ? new ItemStack(target.spent.get()) : new ItemStack(target.ready.get());
-            for (int i=0;i<9;i++) {
-                int x=174+i%3*20,y=89+i/3*20;
-                var stack=i==0?new ItemStack(source.filled.get()):i==1?empty:ItemStack.EMPTY;
-                slot(g,stack,x,y,0xFF36576A);
-                if (mx>=x && mx<x+19 && my>=y && my<y+19) tooltip=stack;
-            }
+            java.util.Arrays.fill(recipeSlots,ItemStack.EMPTY);
+            recipeSlots[0]=new ItemStack(source.filled.get());
+            recipeSlots[1]=empty;
             output=new ItemStack(target.filled.get());
         } else {
-            var id = recipeKey.contains(":") ? ResourceLocation.parse(recipeKey)
-                    : ResourceLocation.fromNamespaceAndPath("miststar", recipeKey);
-            var holder = minecraft.level.getRecipeManager().byKey(id);
+            var holder = minecraft.level.getRecipeManager().byKey(recipeId(recipeKey));
             if (holder.isEmpty()) {
                 g.drawWordWrap(font, text("missing"), 176, 99, 114, DIM);
                 if (jarPage) jarStrip(g,mx,my,accent);
@@ -4138,8 +4295,6 @@ final class PdaScreen extends Screen {
             if (parts==null)
                 g.drawString(font, text(recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe ? "heat" : recipe instanceof ShapedRecipe ? "shaped" : "mix"), 174, 69, DIM, false);
             for (int i = 0; i < 9; i++) {
-                int x = 174 + i%3*20;
-                int y = 89 + i/3*20;
                 int index = i/3*cols+i%3;
                 var stack = ItemStack.EMPTY;
                 if (i%3 < cols && index < ingredients.size()) {
@@ -4152,14 +4307,21 @@ final class PdaScreen extends Screen {
                         }
                     }
                 }
-                slot(g, stack, x, y, 0xFF36576A);
-                if (mx >= x && mx < x+19 && my >= y && my < y+19) tooltip = stack;
+                recipeSlots[i]=stack;
             }
             output = recipe.getResultItem(minecraft.level.registryAccess());
         }
+        recipeSlots[9]=output;
+        displayedRecipe=current;
+        displayedPart=recipePart;
+        displayedFinish=jarFinish;
+        int hit=recipeSlotAt(mx,my);
+        var tooltip=hit<0?ItemStack.EMPTY:recipeSlots[hit];
+        var destination=recipeTarget(tooltip);
+        for (int i=0;i<recipeSlots.length;i++)
+            slot(g,recipeSlots[i],recipeX(i),recipeY(i),i==hit && destination!=null ? WHITE : i==9 ? accent : 0xFF36576A);
         g.fill(240, 117, 253, 120, accent);
         for (int i = 0; i < 6; i++) g.fill(250+i, 113+i, 251+i, 124-i, accent);
-        slot(g, output, 266, 109, accent);
         g.drawCenteredString(font, text("output"), 275, 137, accent);
         if (parts!=null) {
             var caption=Survey.MULTI_RECIPES.containsKey(current.key)
@@ -4172,12 +4334,17 @@ final class PdaScreen extends Screen {
             for (int i=0;i<name.size();i++) g.drawCenteredString(font,name.get(i),0,i*9,WHITE);
             g.pose().popPose();
         }
-        if (mx >= 266 && mx < 285 && my >= 109 && my < 128) tooltip = output;
         if (jarPage) jarStrip(g,mx,my,accent);
         if (!tooltip.isEmpty()) {
             g.pose().pushPose();
             g.pose().translate(-left, -panelTop(), 0);
-            g.renderTooltip(font, tooltip, mx+left, my+panelTop());
+            if (destination==null) g.renderTooltip(font,tooltip,mx+left,my+panelTop());
+            else {
+                var tip=new java.util.ArrayList<>(getTooltipFromItem(minecraft,tooltip));
+                tip.add(text("click_detail").append(" · ").append(text(destination.link.key()))
+                        .withStyle(net.minecraft.ChatFormatting.AQUA));
+                g.renderComponentTooltip(font,tip,mx+left,my+panelTop());
+            }
             g.pose().popPose();
         }
     }

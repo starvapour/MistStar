@@ -31,6 +31,10 @@
         {
           "id": "xihai_child",
           "avatar": "textures/gui/npc_avatar/xihai_child.png"
+        },
+        {
+          "id": "banker_xihai",
+          "avatar": "textures/gui/npc_avatar/banker_xihai.png"
         }
       ]
     },
@@ -65,6 +69,10 @@
         {
           "id": "qiyue_child",
           "avatar": "textures/gui/npc_avatar/qiyue_child.png"
+        },
+        {
+          "id": "banker_qiyue",
+          "avatar": "textures/gui/npc_avatar/banker_qiyue.png"
         }
       ]
     },
@@ -91,6 +99,10 @@
         {
           "id": "xinyu_child",
           "avatar": "textures/gui/npc_avatar/xinyu_child.png"
+        },
+        {
+          "id": "banker_xinyu",
+          "avatar": "textures/gui/npc_avatar/banker_xinyu.png"
         }
       ]
     },
@@ -113,6 +125,10 @@
         {
           "id": "hengguang_child",
           "avatar": "textures/gui/npc_avatar/hengguang_child.png"
+        },
+        {
+          "id": "banker_hengguang",
+          "avatar": "textures/gui/npc_avatar/banker_hengguang.png"
         }
       ]
     }
@@ -129,28 +145,32 @@
       "grove",
       "torch",
       "marker",
-      "white_tower_coral"
+      "white_tower_coral",
+      "banker_xihai"
     ],
     "race_qiyue": [
       "coins",
       "woods",
       "common_moonprayer_tree",
       "sunback",
-      "furball"
+      "furball",
+      "banker_qiyue"
     ],
     "race_xinyu": [
       "coins",
       "xiankong_mountain",
       "thunderwood_tree_living",
       "eclipse_colony",
-      "furball"
+      "furball",
+      "banker_xinyu"
     ],
     "race_hengguang": [
       "coins",
       "gulong_rainforest",
       "indigo_glade",
       "boat_lotus",
-      "rain_canopy"
+      "rain_canopy",
+      "banker_hengguang"
     ],
     "xihai_wanderer": [
       "race_xihai",
@@ -289,6 +309,30 @@
       "sacred_ward",
       "sacred_harbor",
       "xihai_attendant"
+    ],
+    "banker_xihai": [
+      "race_xihai",
+      "union_bank",
+      "bank_outpost",
+      "sacred_market"
+    ],
+    "banker_qiyue": [
+      "race_qiyue",
+      "union_bank",
+      "bank_outpost",
+      "ancestral_market"
+    ],
+    "banker_xinyu": [
+      "race_xinyu",
+      "union_bank",
+      "bank_outpost",
+      "xun_market"
+    ],
+    "banker_hengguang": [
+      "race_hengguang",
+      "union_bank",
+      "bank_outpost",
+      "xun_market"
     ]
   }
 }

@@ -36,7 +36,7 @@ final class NpcSocial {
     NpcSocial(LanxingNpc npc) { this.npc = npc; }
 
     private Component line(String key, Object... args) {
-        if (!npc.cityJob().isEmpty() && (key.equals("greet") || key.startsWith("chat.")))
+        if (!npc.cityJob().isEmpty() && (key.equals("greet") || key.startsWith("chat.") || Bank.isClerk(npc)))
             return Component.translatable("npc.miststar.city." + npc.cityJob() + "." + key, args);
         String id = npc.landmark() == Landmark.LODGE ? "hunter" : npc.role().id;
         if (npc.role() == XIHAI_ATTENDANT && npc.cityResident() && (key.equals("greet") || key.startsWith("chat.")))
@@ -71,7 +71,7 @@ final class NpcSocial {
     }
 
     void service(ServerPlayer p) {
-        Survey.discoverNpc(p, npc.role());
+        Survey.discoverNpc(p,npc);
         var level = p.serverLevel();
         long now = level.getGameTime();
         // 服务冷却和首鉴记录按玩家保存，换一位同职业居民也不重复加好感
@@ -289,6 +289,7 @@ final class NpcSocial {
     }
 
     private Component pairLine(boolean first, LanxingNpc other) {
+        if (Bank.isClerk(npc)) return line(first ? "chat.0" : "chat.1");
         if (npc.cityResident() || npc.cityChild() || other.cityChild())
             return Component.translatable(npc.role().young() ? "npc.miststar.city.follow" : "npc.miststar.city.guide");
         return switch (npc.role()) {

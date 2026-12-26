@@ -16,6 +16,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
@@ -71,23 +72,35 @@ final class Vinefruit extends Block implements HarvestTempo.Growth {
         if (age==0 && w instanceof ServerLevel server) HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
         return true;
     }
-    // Keep a two-block-high, exposed rock recess free beside the fruit, following GreenVineSnake.habitat.
+    // 装饰阶段尚未结算天空光，依地表高度留出青蔓蛇贴壁所需的两格露天岩龛
     static boolean recess(LevelReader w,BlockPos q,Direction face) {
         var wall=q.relative(face.getOpposite());
-        return w.isEmptyBlock(q) && w.isEmptyBlock(q.above()) && w.canSeeSky(q.above())
-                && w.getBlockState(q.below()).isFaceSturdy(w,q.below(),Direction.UP)
-                && rock(w,wall,face) && rock(w,wall.above(),face);
+        return rock(w,wall,face) && rock(w,wall.above(),face)
+                && w.getHeight(Heightmap.Types.WORLD_SURFACE,q.getX(),q.getZ())==q.getY()
+                && w.getBlockState(q.below()).isFaceSturdy(w,q.below(),Direction.UP);
+    }
+    // 果株与蛇穴的上下两块岩壁均在相邻一格内
+    static boolean nearby(LevelReader w,BlockPos p) {
+        var fruit=Shore.block(ID);
+        for (var near:BlockPos.betweenClosed(p.offset(-1,-1,-1),p.offset(1,1,1)))
+            if (w.getBlockState(near).is(fruit)) return true;
+        return false;
+    }
+    private static boolean attach(WorldGenLevel w,BlockPos p,Direction face) {
+        if (!w.ensureCanWrite(p) || !w.isEmptyBlock(p) || !rock(w,p.relative(face.getOpposite()),face)
+                || !w.getBiome(p).is(HookedVine.HOME) || nearby(w,p)) return false;
+        return w.setBlock(p,plant(face,2),UPDATE_CLIENTS);
     }
     static boolean wild(WorldGenLevel w,BlockPos surface) {
-        for (int i=2;i<=12;i++) {
-            var wall=surface.below(i);
+        // 先找岩龛，再沿同一面或绕过石角挂果，每次候选至多一株
+        for (var column:BlockPos.withinManhattan(surface,2,0,2)) {
+            var q=w.getHeightmapPos(Heightmap.Types.WORLD_SURFACE,column);
+            if (w.isOutsideBuildHeight(q.above())) continue;
             for (var face:Direction.Plane.HORIZONTAL) {
-                var p=wall.relative(face);
-                if (!w.ensureCanWrite(p) || !w.isEmptyBlock(p) || !w.getBiome(p).is(HookedVine.HOME) || !rock(w,wall,face)) continue;
+                if (!recess(w,q,face) || !w.getBiome(q).is(HookedVine.HOME)) continue;
                 for (var side:new Direction[]{face.getClockWise(),face.getCounterClockWise()}) {
-                    var q=p.relative(side);
-                    if (w.getBiome(q).is(HookedVine.HOME) && recess(w,q,face))
-                        return w.setBlock(p,plant(face,2),UPDATE_CLIENTS);
+                    var p=q.relative(side);
+                    if (attach(w,p,face) || attach(w,p.above(),face) || attach(w,p.relative(face.getOpposite()),side)) return true;
                 }
             }
         }

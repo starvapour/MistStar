@@ -7,6 +7,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.*;
@@ -53,12 +54,13 @@ final class CityLoot extends LootPoolSingletonContainer {
 
     @Override public LootPoolEntryType getType() { return TYPE.get(); }
 
-    private record Settings(boolean enabled,double placementMultiplier,double quantityMultiplier,Double discChance,int maxChests,
+    private record Settings(boolean enabled,double placementMultiplier,double quantityMultiplier,Double discChance,Double tridentChance,int maxChests,
                             int maxItems,int maxPerItem,Set<String> banned,List<Tier> tiers,Map<String,Region> regions,
                             Map<String,List<String>> pools,Map<String,Reward> items) {
         private Settings {
             // 已有实例的配置不随版本覆盖，缺项沿用默认概率，显式填零可关闭
             if (discChance==null) discChance=.1;
+            if (tridentChance==null) tridentChance=.08;
         }
         private boolean banned(ResourceLocation key) {
             return banned.contains(key.toString()) || key.getNamespace().equals("miststar") && banned.contains(key.getPath());
@@ -78,6 +80,7 @@ final class CityLoot extends LootPoolSingletonContainer {
                 try (var reader=Files.newBufferedReader(path)) {
                     var rules=new Gson().fromJson(reader,Settings.class);
                     if (!probability(rules.discChance)) throw new IllegalArgumentException("Invalid structure disc chance");
+                    if (!probability(rules.tridentChance)) throw new IllegalArgumentException("Invalid structure trident chance");
                     if (rules.banned==null || !multiplier(rules.placementMultiplier) || !multiplier(rules.quantityMultiplier)
                             || rules.maxChests<0 || rules.maxItems<0 || rules.maxPerItem<0)
                         throw new IllegalArgumentException("Invalid global reward limits, multipliers or banned list");
@@ -191,10 +194,20 @@ final class CityLoot extends LootPoolSingletonContainer {
         var origin=context.getParamOrNull(LootContextParams.ORIGIN);
         if (origin==null || !(context.getLevel().getBlockEntity(BlockPos.containing(origin)) instanceof ChestBlockEntity chest)) return;
         var data=metadata(chest);
-        roll(data.getString("region"),data.getInt("tier"),context.getRandom(),output);
+        roll(data.getString("region"),data.getInt("tier"),data.getString("kind"),chest.getLootTableSeed(),context.getRandom(),output);
     }
 
     static void roll(String city,int level,RandomSource random,Consumer<ItemStack> output) {
+        var region=RULES.regions.get(city);
+        if (region!=null) roll(city,level,region.kind,random,random::nextDouble,output);
+    }
+
+    static void roll(String city,int level,String kind,long seed,RandomSource random,Consumer<ItemStack> output) {
+        // 独立使用箱子的战利品种子，不推进普通补给和原版分槽的随机序列
+        roll(city,level,kind,random,()->RandomSource.create(RandomSupport.mixStafford13(seed)).nextDouble(),output);
+    }
+
+    private static void roll(String city,int level,String kind,RandomSource random,DoubleSupplier tridentRoll,Consumer<ItemStack> output) {
         var c=RULES;
         var r=c.regions.get(city);
         if (r==null || !c.enabled || level<1 || level>5) return;
@@ -232,11 +245,16 @@ final class CityLoot extends LootPoolSingletonContainer {
                 break;
             }
         }
-        amounts.forEach((item,n)->output.accept(new ItemStack(item,n)));
         // 普通补给优先，只有剩余件数和空位都足够时才额外抽一次唱片
         if (remaining>0 && amounts.size()<27 && c.discChance>0 && random.nextDouble()<c.discChance && !Discs.ALL.isEmpty()) {
             var disc=Discs.ALL.get(random.nextInt(Discs.ALL.size()));
-            if (!amounts.containsKey(disc)) output.accept(new ItemStack(disc));
+            if (amounts.putIfAbsent(disc,1)==null) remaining--;
         }
+        // 深海公仓和海树守望台可留有一把三叉戟，同池的私人泊位不参与
+        if (remaining>0 && amounts.size()<27 && c.tridentChance>0 && kind.equals("public")
+                && (city.equals("tide") || city.equals("watch")) && !amounts.containsKey(Items.TRIDENT)
+                && !c.banned(BuiltInRegistries.ITEM.getKey(Items.TRIDENT)) && tridentRoll.getAsDouble()<c.tridentChance)
+            amounts.put(Items.TRIDENT,1);
+        amounts.forEach((item,n)->output.accept(new ItemStack(item,n)));
     }
 }

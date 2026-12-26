@@ -38,6 +38,10 @@ final class TridentCrab extends PathfinderMob {
         digging=0;
         entityData.set(DIG,(byte)0);
     }
+    @Override public boolean checkSpawnObstruction(LevelReader w) {
+        return w.isWaterAt(blockPosition()) ? w.isUnobstructed(this) : super.checkSpawnObstruction(w);
+    }
+
     static boolean habitat(EntityType<TridentCrab> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos pos,RandomSource rng) {
         return w.getBlockState(pos.below()).is(BlockTags.SAND) && Math.abs(pos.getY()-w.getSeaLevel())<=3
                 && (w.isEmptyBlock(pos) || w.isWaterAt(pos));

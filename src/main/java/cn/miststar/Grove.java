@@ -102,6 +102,7 @@ final class Grove {
     private static final class Elder {
         static final Map<BlockPos,BlockState> PLAN=build();
         static final List<BlockPos> ROOTS=PLAN.keySet().stream().filter(p->p.getY()==0).toList();
+        static final List<BlockPos> BASE=PLAN.keySet().stream().filter(p->p.getY()<12).toList();
         private static Map<BlockPos,BlockState> build() {
             var tree=new Crown(ELDER);
             tree.ancestor();
@@ -150,6 +151,15 @@ final class Grove {
 
     // 外支撑遇到缓坡时延伸至土层，遇到已有建筑则取消整株
     static boolean anchor(LevelReader w,BlockPos p,Map<BlockPos,BlockState> plan) {
+        return anchor(w,p,plan,true);
+    }
+
+    private static boolean clearForTree(BlockState state,boolean wild) {
+        return state.isAir() || state.is(BlockTags.REPLACEABLE_BY_TREES)
+                || wild && state.getBlock() instanceof NativeMeadow.Grass;
+    }
+
+    private static boolean anchor(LevelReader w,BlockPos p,Map<BlockPos,BlockState> plan,boolean wild) {
         var log=Shore.block(ELDER+"_log").defaultBlockState();
         for (var root:Elder.ROOTS) {
             var foot=p.offset(root);
@@ -160,12 +170,15 @@ final class Grove {
             var site=w.getBlockState(foot);
             if (plan.get(foot)!=log || site.is(BlockTags.DIRT) || !site.getFluidState().isEmpty()) return false;
             // 低侧从原根逐格续同种直木，只有新脚底需要世界中的实体支撑
-            for (int i=0;i<6 && w.isEmptyBlock(foot.below());i++) {
+            for (int i=0;i<6;i++) {
+                var under=w.getBlockState(foot.below());
+                if (!clearForTree(under,wild) || under.hasBlockEntity() || !under.getFluidState().isEmpty()) break;
                 foot=foot.below();
                 if (plan.putIfAbsent(foot,log)!=null) return false;
             }
             var floor=w.getBlockState(foot.below());
-            if (!floor.getFluidState().isEmpty() || !floor.isFaceSturdy(w,foot.below(),Direction.UP)) return false;
+            if (floor.is(BlockTags.LEAVES) || !floor.getFluidState().isEmpty()
+                    || !floor.isFaceSturdy(w,foot.below(),Direction.UP)) return false;
         }
         return true;
     }
@@ -190,12 +203,12 @@ final class Grove {
         if (wild && MOON.equals(id) && Heartbind.bearsResin(p) && !(w.getBlockState(p).getBlock() instanceof Sprout))
             Heartbind.naturalSeep(plan,p);
         boolean elder=ELDER.equals(id);
-        if (elder && !anchor(w,p,plan)) return false;
+        if (elder && !anchor(w,p,plan,wild)) return false;
         for (var pos:plan.keySet()) {
             if (w.isOutsideBuildHeight(pos) || !w.ensureCanWrite(pos)) return false;
             var old=w.getBlockState(pos);
             if (pos.equals(p) && old.getBlock() instanceof Sprout sprout && id.equals(sprout.id)) continue;
-            if (!old.isAir() && !old.is(BlockTags.REPLACEABLE_BY_TREES)) return false;
+            if (!clearForTree(old,wild)) return false;
             if (!elder && pos.getY()==p.getY() && !w.getBlockState(pos.below()).isFaceSturdy(w,pos.below(),Direction.UP)) return false;
         }
         plan.forEach((at,state)->w.setBlock(at,state,Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
@@ -217,25 +230,60 @@ final class Grove {
         return w.getBiomeManager().withDifferentSource(w::getUncachedNoiseBiome).getBiome(p);
     }
 
+    // 邻区先长出的环树也算成活。核对土上连续的自然树干和树冠，不把散木算作一株。
+    private static boolean ringTree(WorldGenLevel w,BlockPos top) {
+        var leaf=Shore.block(MOON+"_leaves");
+        boolean crown=false;
+        for (int i=1;i<=12;i++) {
+            var q=top.below(i);
+            var state=w.getBlockState(q);
+            if (state.is(leaf) && !state.getValue(LeavesBlock.PERSISTENT)) crown=true;
+            if (crown && state.getBlock() instanceof Heartbind && state.getValue(Heartbind.BAND)==1
+                    && w.getBlockState(q.below()).is(BlockTags.DIRT)) {
+                var second=w.getBlockState(q.above());
+                return second.getBlock() instanceof Heartbind && second.getValue(Heartbind.BAND)==2;
+            }
+        }
+        return false;
+    }
+
+    // 野生祖树在原中心一格内找空隙，先查根盘，避开已有树干，整株通过才落地。
+    private static boolean wildElder(WorldGenLevel w,Heightmap.Types height,BlockPos mid) {
+        candidate: for (var center:BlockPos.withinManhattan(mid,1,0,1)) {
+            var foot=w.getHeightmapPos(height,center);
+            if (w.getBlockState(foot.below()).getBlock() instanceof NativeMeadow.Grass) foot=foot.below();
+            if (!biomeAt(w,foot).is(FOREST) || !w.getBlockState(foot.below()).is(BlockTags.DIRT)) continue;
+            for (var rel:Elder.BASE) {
+                var old=w.getBlockState(foot.offset(rel));
+                if (!clearForTree(old,true) && !(rel.getY()<5 && old.is(BlockTags.DIRT))) continue candidate;
+            }
+            if (grow(w,foot,ELDER,0,true)) return true;
+        }
+        return false;
+    }
+
     static boolean populate(WorldGenLevel w,BlockPos origin,RandomSource random) {
         var height=w instanceof ServerLevel?Heightmap.Types.WORLD_SURFACE:Heightmap.Types.WORLD_SURFACE_WG;
         var chunk=new ChunkPos(origin);
         var mid=chunk.getMiddleBlockPosition(0);
         boolean grove=random.nextInt(5)==0;
-        int made=0;
+        int made=0, existing=0;
         for (int i=0;i<(grove?9:4);i++) {
             if (grove && i==4) continue;
             int x=grove?(i%3-1)*16:(i%2*2-1)*4+random.nextInt(3)-1;
             int z=grove?(i/3-1)*16:(i/2*2-1)*4+random.nextInt(3)-1;
             var foot=w.getHeightmapPos(height,mid.offset(x,0,z));
+            if (grove && w.getBlockState(foot.below()).getBlock() instanceof NativeMeadow.Grass) foot=foot.below();
             var id=grove || random.nextInt(5)<3?MOON:LIGHT;
             int form=random.nextInt(3);
-            if (Grove.biomeAt(w,foot).is(FOREST) && grow(w,foot,id,form,true)) made++;
+            if (!Grove.biomeAt(w,foot).is(FOREST)) continue;
+            // 密植会跨区块。不能抢占邻区预留给祖树的中心柱。
+            if (grove && elderSite(w.getSeed(),new ChunkPos(foot))) continue;
+            if (grow(w,foot,id,form,true)) made++;
+            else if (grove && ringTree(w,foot)) existing++;
         }
-        if (grove && made>=6 && random.nextInt(4)==0 && elderSite(w.getSeed(),chunk)) {
-            var foot=w.getHeightmapPos(height,mid);
-            if (Grove.biomeAt(w,foot).is(FOREST)) grow(w,foot,ELDER,0);
-        }
+        if (grove && made+existing>=6 && random.nextInt(4)==0 && elderSite(w.getSeed(),chunk)
+                && wildElder(w,height,mid)) return true;
         return made>0;
     }
 

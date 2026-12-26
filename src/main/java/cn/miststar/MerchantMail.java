@@ -11,16 +11,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import static cn.miststar.PdaScreen.MAIL_CARD_H;
 
-/** 职业会话与货单筛选，交易和已读记录由服务端结算。 */
+/** 商人页的职业会话和远程交易入口 */
 final class MerchantMail {
     private static final int GOLD=0xFFFFD596, DIM=0xFFA5BDC7, WHITE=0xFFEAF2F1;
     private static final int OPEN_W=68;
-    private static final String[] FILTERS={"all","buy","sell","latest"};
     private record Bubble(RemoteTrade.Letter letter,List<String> lines,int y,int height) {}
 
-    private boolean expanded;
     private String key;
-    private int filter,scroll,maxScroll,jumpTo;
+    private int scroll,maxScroll,jumpTo;
     private final List<Bubble> bubbles=new ArrayList<>();
     private RemoteTrade.Contact layout;
     private int layoutWidth,contentHeight;
@@ -30,23 +28,10 @@ final class MerchantMail {
     }
 
     void reset() {
-        clear();
-        expanded=RemoteTrade.hasUnread() || StarMail.senders().isEmpty();
-    }
-
-    void clear() {
         key=null;
         bubbles.clear();
         layout=null;
     }
-
-    void toggle() {
-        expanded=!expanded;
-        if (!expanded) clear();
-    }
-
-    int listTop(int top) { return top+(RemoteTrade.contacts().isEmpty()?20:38); }
-    int rows() { return expanded?RemoteTrade.contacts().size():0; }
 
     RemoteTrade.Contact active() {
         if (key!=null) for (var contact:RemoteTrade.contacts()) if (contact.key().equals(key)) return contact;
@@ -55,7 +40,7 @@ final class MerchantMail {
 
     void select(RemoteTrade.Contact contact) {
         key=contact.key();
-        filter=scroll=maxScroll=0;
+        scroll=maxScroll=0;
         jumpTo=Math.min(contact.read(),contact.letters().size()-1);
         layout=null;
         if (contact.read()<contact.letters().size()) RemoteTrade.read(key,contact.letters().size());
@@ -65,45 +50,30 @@ final class MerchantMail {
         scroll=Math.clamp(scroll-(int)Math.signum(dy)*20,0,maxScroll);
     }
 
-    private static int count(RemoteTrade.Contact contact,int mode) {
-        return switch (mode) {
-            case 1 -> contact.buying();
-            case 2 -> contact.selling();
-            case 3 -> contact.letters().getLast().items().size();
-            default -> contact.letters().stream().mapToInt(letter -> letter.items().size()).sum();
-        };
+    private static int count(RemoteTrade.Contact contact) {
+        return contact.letters().stream().mapToInt(letter->letter.items().size()).sum();
     }
 
     Component hint(RemoteTrade.Contact contact) {
-        return text("hint",text(FILTERS[filter]),count(contact,filter));
+        if (Bank.KEY.equals(contact.key())) return text("bank_note",Bank.title(),count(contact));
+        return text("hint",count(contact));
     }
 
-    private static int filterX(int left,int right,int i) {
-        return left+3+i*(right-left-6)/FILTERS.length;
+    private static boolean overOpen(double x,double y,int right,int top) {
+        return x>=right-OPEN_W && x<right-3 && y>=top+2 && y<top+20;
     }
 
-    boolean click(double x,double y,int left,int top,int right,int bottom) {
-        var contact=active();
-        if (contact==null || x<left || x>=right || y<top || y>=bottom) return false;
-        if (x>=right-OPEN_W && x<right-3 && y>=top+2 && y<top+20) {
-            RemoteTrade.open(key,filter);
-            return true;
-        }
-        if (y>=bottom-20 && y<bottom-3) {
-            for (int i=0;i<FILTERS.length;i++) {
-                if (x>=filterX(left,right,i) && x<filterX(left,right,i+1)-1 && count(contact,i)>0) {
-                    filter=i;
-                    return true;
-                }
-            }
-        }
-        return false;
+    boolean click(double x,double y,int right,int top) {
+        if (!overOpen(x,y,right,top) || active()==null) return false;
+        RemoteTrade.open(key,0);
+        return true;
     }
 
     private static Item local(String id) { return BuiltInRegistries.ITEM.get(Cocoon.id(id)); }
 
     private static ItemStack icon(String role) {
         Item item=switch (role) {
+            case Bank.KEY -> Miststar.PURPLE_COIN.get();
             case "qiyue_priest" -> local("qiyue_lunar_mirror");
             case "qiyue_forager" -> local("bubble_cap");
             case "qiyue_scout" -> Items.COMPASS;
@@ -149,17 +119,6 @@ final class MerchantMail {
         g.pose().popPose();
     }
 
-    void drawHeader(GuiGraphics g,int mx,int my,int left,int top,int right) {
-        if (RemoteTrade.contacts().isEmpty()) return;
-        int y=top+20;
-        boolean hot=mx>=left && mx<right && my>=y && my<y+18;
-        g.fill(left+2,y,right-2,y+17,hot?0xFF3C4140:0xFF263337);
-        g.hLine(left+7,left+13,y+8,GOLD);
-        if (!expanded) g.vLine(left+10,y+4,y+12,GOLD);
-        label(g,text("group",RemoteTrade.contacts().size()),left+18,y+4,right-left-33,1,GOLD);
-        if (RemoteTrade.hasUnread()) PdaScreen.drawUnreadDot(g,right-12,y+5);
-    }
-
     void drawContact(GuiGraphics g,PdaScreen pda,RemoteTrade.Contact contact,int x,int y,int right,boolean hot) {
         boolean active=contact.key().equals(key);
         int unread=contact.letters().size()-contact.read();
@@ -170,14 +129,15 @@ final class MerchantMail {
         g.renderItem(icon(contact.key()),x+4,y+9);
         if (unread>0) PdaScreen.drawUnreadDot(g,x+15,y+6);
         int width=right-x-27;
-        var title=NpcSpecialty.title(contact.key());
+        boolean bank=Bank.KEY.equals(contact.key());
+        var title=bank?Bank.title():NpcSpecialty.title(contact.key());
         var lines=pda.wrapText(title.getString(),width);
         if (lines.size()==1) label(g,title,x+24,y+7,width,1,WHITE);
         else {
             label(g,Component.literal(lines.getFirst()),x+24,y+3,width,1,WHITE);
             label(g,Component.literal(String.join(" ",lines.subList(1,lines.size()))),x+24,y+13,width,1,WHITE);
         }
-        var sub=unread>0?text("unread",unread):text("stock",count(contact,0));
+        var sub=unread>0?text("unread",unread):text(bank?"bank_stock":"stock",count(contact));
         label(g,sub,x+24,y+23,width,.82F,unread>0?0xFFFF8892:DIM);
     }
 
@@ -205,22 +165,13 @@ final class MerchantMail {
         var font=Minecraft.getInstance().font;
         g.renderItem(icon(contact.key()),left+4,top+3);
         int open=right-OPEN_W;
-        label(g,NpcSpecialty.title(contact.key()),left+24,top+7,open-left-28,1,GOLD);
-        boolean over=mx>=open && mx<right-3 && my>=top+2 && my<top+20;
+        boolean bank=Bank.KEY.equals(contact.key());
+        label(g,bank?Bank.title():NpcSpecialty.title(contact.key()),left+24,top+7,open-left-28,1,GOLD);
+        boolean over=overOpen(mx,my,right,top);
         g.fill(open,top+2,right-3,top+20,over?0xFFFFDDA0:0xFFCB9D62);
         g.fill(open+1,top+3,right-4,top+19,over?0xFF6E5439:0xFF463C35);
-        g.drawCenteredString(font,text("open"),(open+right-3)/2,top+7,over?WHITE:GOLD);
-        int y=bottom-20;
-        for (int i=0;i<FILTERS.length;i++) {
-            int x=filterX(left,right,i),end=filterX(left,right,i+1)-1;
-            boolean enabled=count(contact,i)>0;
-            boolean hot=enabled && mx>=x && mx<end && my>=y && my<bottom-3;
-            g.fill(x,y,end,bottom-3,filter==i?0xFF375653:hot?0xFF234350:0xFF142D3C);
-            if (filter==i) g.fill(x,bottom-5,end,bottom-3,GOLD);
-            g.drawCenteredString(font,text(FILTERS[i]),(x+end)/2,y+4,!enabled?0xFF647885:filter==i?GOLD:hot?WHITE:DIM);
-        }
-
-        int x=left+5,end=right-9,start=top+23,limit=bottom-22;
+        g.drawCenteredString(font,text(bank?"exchange":"open"),(open+right-3)/2,top+7,over?WHITE:GOLD);
+        int x=left+5,end=right-9,start=top+23,limit=bottom-3;
         arrange(pda,contact,end-x);
         int viewH=limit-start;
         maxScroll=Math.max(0,contentHeight-viewH);
@@ -243,7 +194,7 @@ final class MerchantMail {
             }
             boolean first=bubble.y==0;
             var items=bubble.letter.items();
-            label(g,text(first?"stock":"added",items.size()),x+7,by+3,end-x-14,.9F,GOLD);
+            label(g,text(bank?"bank_stock":first?"stock":"added",items.size()),x+7,by+3,end-x-14,.9F,GOLD);
             if (first) continue;
             by+=13;
             for (var item:items) {

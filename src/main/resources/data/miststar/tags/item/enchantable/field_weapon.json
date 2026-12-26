@@ -3,6 +3,7 @@
   "values": [
     "#minecraft:swords",
     "#minecraft:axes",
+    "minecraft:trident",
     "#miststar:enchantable/volley",
     "minecraft:crossbow"
   ]

@@ -116,8 +116,11 @@ final class XunCity {
         }
         p.fill(-1, 0, -13, 1, 0, -11, CALCITE);
         p.put(0, 0, -12, portLight);
-        p.sign(5, 1, -15, SOUTH, "浔城 · 学院街", "Academy Road");
-        p.sign(-5, 1, -9, NORTH, "浔城 · 折海港", "Xun Harbour");
+        // 两盏路口灯用整木承托路牌，十字广场保持开阔
+        p.fill(6, 2, -32, 6, 4, -32, post);
+        p.fill(-6, 2, 7, -6, 4, 7, post);
+        p.sign(6, 2, -31, SOUTH, "浔城 · 学院街", "Academy Road");
+        p.sign(-6, 2, 6, NORTH, "浔城 · 折海港", "Xun Harbour");
     }
 
     // 连续河槽按行铺设，桥和水轮段固定河心，城郊按种子改变弯道
@@ -346,7 +349,7 @@ final class XunCity {
         p.fill(-90, 0, -52, -86, 0, -49, deck);
         p.fill(-89, 1, -52, -89, 1, -49, railZ);
         tree(-84,-49);
-        p.sign(-68,1,-48,SOUTH,"架空街巷","Stilt Quarter");
+        p.sign(-66,2,-54,SOUTH,"架空街巷","Stilt Quarter");
         p.site("xun_lanes",-73,1,-49,16);
         p.npc(XINYU_RESIDENT,-77,1,-50);
         p.npc(XINYU_CHILD,-75,1,-50);
@@ -422,11 +425,11 @@ final class XunCity {
             p.job("innkeeper",x - 4,4,z - 5);
             p.npc(HENGGUANG_TRAVELER,x - 3,4,z + 3);
             p.npc(HENGGUANG_CHILD,x - 3,4,z + 5);
-            p.sign(x - 3,1,z + 13,SOUTH,"迎潮客栈","Tide Inn");
+            p.sign(x - 5,2,z + 11,SOUTH,"迎潮客栈","Tide Inn");
         } else {
             p.site("xun_tavern",x,4,z + 6,17);
             p.npc(XINYU_HOST,x - 4,4,z - 5);
-            p.sign(x - 3,1,z + 13,SOUTH,"海风食肆","Sea Breeze");
+            p.sign(x - 5,2,z + 11,SOUTH,"海风食肆","Sea Breeze");
         }
     }
 
@@ -446,8 +449,11 @@ final class XunCity {
         p.site("xun_market",0,1,26,20);
         p.job("trader",-12,1,22);
         p.job("tailor",12,1,33);
+        p.bank("banker_hengguang",-10,33,EAST);
+        p.bank("banker_xinyu",10,22,WEST);
         p.npc(QIYUE_FORAGER,12,1,11);
-        p.sign(-7,1,49,SOUTH,"石板商街","Flagstone Row");
+        p.fill(-10,1,47,-10,3,47,post);
+        p.sign(-10,2,48,SOUTH,"石板商街","Flagstone Row");
         p.chest(-12,1,45,2,false);
     }
 
@@ -464,7 +470,7 @@ final class XunCity {
         p.fill(-66,5,-84,-58,5,-82,deck);
         p.fill(-65,6,-83,-59,6,-83,axis(log,Direction.Axis.X));
         p.put(-62,5,-82,lamp);
-        p.sign(-58,1,-82,SOUTH,"浔城科学院","Xun Academy");
+        p.sign(-59,2,-82,SOUTH,"浔城科学院","Xun Academy");
 
         stilts(-62,-117,17,12,3);
         wall(-62,3,-117,17,12,CALCITE,1);
@@ -549,7 +555,7 @@ final class XunCity {
         p.fill(-90,4,-107,-85,4,-107,axis(log,Direction.Axis.X));
         p.fill(-89,1,-107,-89,3,-107,post);
         p.fill(-85,1,-107,-85,3,-107,post);
-        p.sign(-88,1,-102,SOUTH,"学院水力工坊","Waterworks");
+        p.sign(-89,2,-106,SOUTH,"学院水力工坊","Waterworks");
         p.job("machinist",-88,1,-105);
         p.site("xun_riverwheel",-88,1,-108,14);
         for (int x : new int[]{-75,-49}) court(x,-94);
@@ -607,7 +613,7 @@ final class XunCity {
         p.npc(XINYU_FIELD,-120,4,-47);
         p.npc(QIYUE_FORAGER,-123,4,-47);
         p.npc(QIYUE_APPRENTICE,-122,4,-47);
-        p.sign(-118,1,-34,SOUTH,"河畔观测屋","River Lab");
+        p.sign(-119,5,-38,SOUTH,"河畔观测屋","River Lab");
         p.site("xun_observatory",-120,4,-46,17);
     }
 
@@ -655,7 +661,7 @@ final class XunCity {
         p.chest(152,1,-59,2,false);
         p.job("botanist",146,1,-63);
         p.site("xun_gardens",146,1,-57,21);
-        p.sign(150,1,-51,SOUTH,"河湾菜圃","Riverside Plots");
+        p.sign(155,2,-55,SOUTH,"河湾菜圃","Riverside Plots");
         house(-182,-128,8,6,1);
         shed(-149,-127,8,6,false);
         p.fill(-157,1,-129,-157,3,-125,board);
@@ -670,7 +676,7 @@ final class XunCity {
         }
         p.site("xun_hunt",-171,1,-119,24);
         p.job("hunter",-176,1,-116);
-        p.sign(-173,1,-115,SOUTH,"林缘猎屋","Hunter's Lodge");
+        p.sign(-174,2,-121,SOUTH,"林缘猎屋","Hunter's Lodge");
     }
 
     private void wharf(int x1, int z1, int x2, int z2) {
@@ -691,7 +697,7 @@ final class XunCity {
         shed(x,87,8,4,true);
         p.fill(x - 6,1,86,x - 4,1,86,step(NORTH));
         p.fill(x + 4,1,86,x + 6,1,86,step(NORTH));
-        p.sign(x + 3,1,93,SOUTH,sign > 0 ? "折海外港" : "内港船埠",sign > 0 ? "Outer Harbour" : "Inner Ferry");
+        p.sign(x + 8,2,92,SOUTH,sign > 0 ? "折海外港" : "内港船埠",sign > 0 ? "Outer Harbour" : "Inner Ferry");
         // 去程和回程停靠位共用低栈台，水线上一格能直接走上台阶
         int left = sign > 0 ? 99 : -108, right = sign > 0 ? 108 : -99;
         p.fill(left,-1,97,right,-1,97,deck);
@@ -738,7 +744,7 @@ final class XunCity {
         p.site("xun_fishmarket",-164,1,82,20);
         p.job("fisher",-163,1,86);
         p.chest(-175,1,89,2,true);
-        p.sign(-168,1,78,NORTH,"洄鱼市","Fish Market");
+        p.sign(-167,2,83,NORTH,"洄鱼市","Fish Market");
     }
 
     private void warehouses() {
@@ -761,7 +767,7 @@ final class XunCity {
             p.chest(x + 4,1,z + 6,3,z == 3);
         }
         p.site("xun_warehouses",-149,1,36,18);
-        p.sign(-145,1,49,SOUTH,"转运仓巷","Storehouses");
+        p.sign(-147,2,46,SOUTH,"转运仓巷","Storehouses");
         p.job("trader",-149,1,40);
     }
 
@@ -799,7 +805,7 @@ final class XunCity {
         p.fill(202,0,104,210,1,108,deck);
         p.fill(190,1,115,190,5,116,log);
         p.site("xun_shipyard",188,1,74,24);
-        p.sign(180,1,78,NORTH,"造船坞","Shipyard");
+        p.sign(174,2,60,NORTH,"造船坞","Shipyard");
     }
 
     private void port() {
@@ -838,7 +844,7 @@ final class XunCity {
             p.fill(160,1,z,162,1,z,deck);
             p.put(161,2,z,CYAN_WOOL);
         }
-        p.sign(154,1,98,NORTH,"海流织坊","Tidal Mill");
+        p.sign(148,2,101,NORTH,"海流织坊","Tidal Mill");
         p.site("xun_weavery",154,1,111,18);
         p.job("machinist",149,1,111);
         p.npc(QIYUE_FORAGER,158,1,111);

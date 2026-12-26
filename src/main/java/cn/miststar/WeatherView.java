@@ -37,6 +37,11 @@ public final class WeatherView {
     private static java.lang.ref.WeakReference<ClientLevel> world=new java.lang.ref.WeakReference<>(null);
 
     private static WeatherSample ambient=new WeatherSample();
+    static boolean rainingAt(net.minecraft.world.level.Level level,BlockPos top) {
+        // 屋里仍能看见外面的雨。用未平滑的同步强度和当前柱顶判断本人是否淋雨。
+        return world.get()==level && expires>0 && ambient.rain() && level.hasChunkAt(top)
+                && level.getHeight(Heightmap.Types.MOTION_BLOCKING,top.getX(),top.getZ())<=top.getY();
+    }
     static boolean visibleSky(net.minecraft.world.level.Level level,BlockPos pos) {
         return LocalWeather.precipitation(level,pos)==net.minecraft.world.level.biome.Biome.Precipitation.NONE
                 && (world.get()!=level || !ambient.obscure());

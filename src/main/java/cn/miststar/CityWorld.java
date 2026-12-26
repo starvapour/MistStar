@@ -51,7 +51,9 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
         if(c==null) return "";
         if(c.kind()==CityGrid.Kind.TREE && pos.getY()>c.kind().base+25 && Math.abs(c.u(pos.getX(),pos.getZ()))<103 &&
                 Math.abs(c.v(pos.getX(),pos.getZ()))<103 && pos.getY()<=c.kind().base+175) return "ancestral_tree";
-        var point=plan(c).closest(pos,true);
+        var plan=plan(c);
+        if(BankBranch.contains(plan,pos)) return Bank.ENTRY;
+        var point=plan.closest(pos,true);
         if(point!=null) return point.id();
         return c.layer(pos.getY())?c.kind().id:"";
     }
@@ -114,7 +116,7 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
     private static void placePoint(WorldGenLevel w,CityPlan plan,CityPlan.Point pt){
         var pos=pt.pos();
         switch(pt.action()){
-            case "person" -> CityResidents.spawn(w,pos,pt.role(),pt.key());
+            case "person" -> CityResidents.spawn(w,pos,pt.role(),pt.key(),plan.jobYaw(pt.key()));
             case "loot" -> CityLoot.place(w,pos,plan.city.kind().id,pt.tier(),pt.owned(),plan.seed^pos.asLong());
             case "fire" -> ColdflameMistbird.roost(w,pos);
             case "library_spirit" -> LibrarySpirit.roost(w,pos);
@@ -125,11 +127,13 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
                     break;
                 }
             }
-            case "sign" -> {
+            case "sign","bank_sign" -> {
                 if(w.getBlockEntity(pos) instanceof SignBlockEntity plaque){
-                    var text=plaque.getFrontText().setMessage(1,Component.literal(pt.key()))
+                    boolean bank=pt.action().equals("bank_sign");
+                    var text=plaque.getFrontText()
+                            .setMessage(1,Component.literal(pt.key()))
                             .setMessage(2,Component.literal(pt.other()));
-                    inscription(w,plaque,text);
+                    inscription(w,plaque,bank?text.setHasGlowingText(true):text);
                 }
             }
         }

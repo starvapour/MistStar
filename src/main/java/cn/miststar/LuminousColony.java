@@ -3,6 +3,7 @@ package cn.miststar;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import net.minecraft.core.*;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -22,6 +23,7 @@ final class LuminousColony extends Block implements LiquidBlockContainer {
     static final String DUST="luminous_colony_powder";
     static final int LIMIT=24, SPAN=7;
     private static final Direction[] SIDES=Direction.values();
+    private static final ResourceLocation CAVE=Cocoon.id("deep_caverns");
     LuminousColony() {
         super(Properties.ofFullCopy(Blocks.GLOW_LICHEN).noCollission().noOcclusion().randomTicks()
                 .lightLevel(s->s.getValue(LIT)?12:3));
@@ -96,20 +98,27 @@ final class LuminousColony extends Block implements LiquidBlockContainer {
         return s.canSurvive(w,p) && fits(w,p) && w.setBlock(p,s,2);
     }
 
+    private static boolean cavern(LevelAccessor w,BlockPos p) {
+        return w instanceof WorldGenLevel level && Grove.biomeAt(level,p).is(CAVE);
+    }
+
     static boolean patch(LevelAccessor w,BlockPos p,RandomSource rng) {
         if (p.getY()>w.getSeaLevel()-14) return false;
-        // 沿海床向下找有实岩顶盖的水腔，菌落从洞顶贴壁生长
-        int lowest=Math.max(w.getMinBuildHeight()+1,p.getY()-56);
-        for (int y=p.getY()-2;y>=lowest;y--) {
+        // 海床下找封顶水腔，幽窟从地下锚点向上多看一段以覆盖高于锚点的洞顶
+        boolean cave=cavern(w,p);
+        int top=cave?Math.min(w.getSeaLevel()-14,p.getY()+12):p.getY()-2;
+        int lowest=Math.max(w.getMinBuildHeight()+1,top-54);
+        for (int y=top;y>=lowest;y--) {
             var q=p.atY(y);
             if (!source(w,q) || !support(w.getBlockState(q.above())) || !source(w,q.below())) continue;
+            if (cave && !cavern(w,q)) continue;
             if (!seed(w,q,Direction.DOWN)) continue;
             var patch=new java.util.ArrayList<BlockPos>();
             patch.add(q);
             int size=7+rng.nextInt(8);
             for (int i=0;i<64 && patch.size()<size;i++) {
                 var next=patch.get(rng.nextInt(patch.size())).relative(SIDES[rng.nextInt(SIDES.length)]);
-                if (!source(w,next) || next.getY()>=p.getY()-1) continue;
+                if (next.getY()>top || !source(w,next) || cave && !cavern(w,next)) continue;
                 for (var face:SIDES) {
                     if (face==Direction.UP || !seed(w,next,face)) continue;
                     patch.add(next);

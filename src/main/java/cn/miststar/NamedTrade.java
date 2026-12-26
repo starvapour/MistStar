@@ -30,7 +30,10 @@ abstract class NamedTrade {
         @Override default void setTradingPlayer(Player player) { tradeSession().select(player); }
         @Override default Player getTradingPlayer() { return tradeSession().guest; }
         @Override default MerchantOffers getOffers() { return tradeSession().offers; }
-        @Override default void overrideOffers(MerchantOffers offers) { tradeSession().offers = offers; }
+        @Override default void overrideOffers(MerchantOffers offers) {
+            offers.removeIf(NpcTrades::exchange);
+            tradeSession().offers = offers;
+        }
         @Override default void notifyTrade(MerchantOffer offer) { tradeSession().paid(offer); }
         @Override default void notifyTradeUpdated(ItemStack stack) {}
         @Override default int getVillagerXp() { return tradeSession().xp; }
@@ -42,6 +45,7 @@ abstract class NamedTrade {
     }
 
     private static final int PERIOD = 24000;
+    private static final int MAX_XP = 250;
     private ServerPlayer guest;
     private MerchantMenu menu;
     private CompoundTag account;
@@ -53,8 +57,17 @@ abstract class NamedTrade {
     abstract CompoundTag account(ServerPlayer p);
     abstract void supply(int tier);
     abstract void onPurchase(ServerPlayer p, Item result);
-    int tier() { return xp < 10 ? 1 : xp < 70 ? 2 : xp < 150 ? 3 : xp < 250 ? 4 : 5; }
+    int tier() { return xp < 10 ? 1 : xp < 70 ? 2 : xp < 150 ? 3 : xp < MAX_XP ? 4 : 5; }
     long totalXp() { return totalXp; }
+
+    // 羽毛只写当前玩家的经验。下次打开窗口时按原有商品余量和补货时钟供货。
+    final boolean maximize(ServerPlayer player) {
+        var saved = account(player);
+        if (saved.getInt("Xp") >= MAX_XP || saved.getLong("TotalXp") >= MAX_XP) return false;
+        saved.putInt("Xp", MAX_XP);
+        saved.putLong("TotalXp", MAX_XP);
+        return true;
+    }
 
     static <T extends PathfinderMob & Seller> boolean open(T avatar, ServerPlayer p) {
         if (!available(avatar, p) || p.containerMenu != p.inventoryMenu) return false;
@@ -74,8 +87,9 @@ abstract class NamedTrade {
         return false;
     }
 
-    private static <T extends PathfinderMob & Seller> boolean available(T avatar, ServerPlayer p) {
-        return avatar.formal() && avatar.isAlive() && !avatar.inCombat() && !BossAdmin.active(avatar)
+    static boolean available(Seller seller, ServerPlayer p) {
+        var avatar = (PathfinderMob)seller;
+        return seller.formal() && avatar.isAlive() && !seller.inCombat() && !BossAdmin.active(avatar)
                 && p.isAlive() && !p.isSpectator() && p.level() == avatar.level() && avatar.distanceToSqr(p) <= 64;
     }
 
@@ -104,9 +118,10 @@ abstract class NamedTrade {
         nextRestock = Long.MAX_VALUE;
         if (guest == null) return;
         account = account(guest);
+        account.remove("Change");
         // 旧账只有封顶的 Xp，保留已有等级和所有商品余量。
-        totalXp = Math.max(Math.clamp(account.getInt("Xp"), 0, 250), account.getLong("TotalXp"));
-        xp = Math.clamp(totalXp, 0, 250);
+        totalXp = Math.max(Math.clamp(account.getInt("Xp"), 0, MAX_XP), account.getLong("TotalXp"));
+        xp = Math.clamp(totalXp, 0, MAX_XP);
         while (supplied < tier()) supply(++supplied);
     }
 
@@ -169,7 +184,7 @@ abstract class NamedTrade {
         int old = tier();
         totalXp = Math.min(totalXp, Long.MAX_VALUE - earned) + earned;
         earned = 0;
-        xp = Math.min(value, 250);
+        xp = Math.min(value, MAX_XP);
         account.putLong("TotalXp", totalXp);
         account.putInt("Xp", xp);
         if (old < tier()) {

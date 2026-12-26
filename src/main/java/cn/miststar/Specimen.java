@@ -90,6 +90,7 @@ final class Specimen {
     private static final java.util.Map<String,NpcRole> NPC_PREVIEW=new java.util.HashMap<>();
     static {
         for (var role:NpcRole.values()) NPC_PREVIEW.put(role.id,role);
+        for (var job:Bank.CLERKS) NPC_PREVIEW.put(job,CityResidents.role(job));
         NPC_PREVIEW.put("race_xihai",NpcRole.XIHAI_WANDERER);
         NPC_PREVIEW.put("race_qiyue",NpcRole.QIYUE_PRIEST);
         NPC_PREVIEW.put("race_xinyu",NpcRole.XINYU_RESIDENT);
@@ -98,9 +99,11 @@ final class Specimen {
 
     static boolean hasNpcPreview(String key) { return NPC_PREVIEW.containsKey(key); }
 
-    private void drawNpc(GuiGraphics g,NpcRole role,float time) {
+    private void drawNpc(GuiGraphics g,String key,NpcRole role,float time) {
         if (mob==null) {
-            mob=role.type.get().create(Minecraft.getInstance().level);
+            var npc=role.type.get().create(Minecraft.getInstance().level);
+            if (Bank.CLERKS.contains(key)) npc.bindCity(key,net.minecraft.core.BlockPos.ZERO);
+            mob=npc;
             mob.setNoAi(true);
             mob.setSilent(true);
         }
@@ -124,6 +127,13 @@ final class Specimen {
                 center=role.height*.5f+.05f;
                 depth=role.young()?.25f:.35f;
                 size=role.young()?46:37;
+                // 窗口内为行员后方展开的长发留白，随视角一起转动
+                if (key.equals("banker_hengguang")) {
+                    if (!manual) yaw=180;
+                    center=1.00f;
+                    depth=1.20f;
+                    size=25;
+                }
             }
         }
         var rotation=new Quaternionf().rotateZ((float)Math.PI).rotateX((float)Math.toRadians(pitch))
@@ -238,7 +248,7 @@ final class Specimen {
         g.enableScissor(left+178,top+59,left+297,top+167);
         var role=NPC_PREVIEW.get(key);
         if (role!=null) {
-            drawNpc(g,role,time);
+            drawNpc(g,key,role,time);
         } else if (key.equals("planet") || Survey.SKY.contains(key)) {
             g.pose().pushPose();
             g.pose().translate(237,113,0);

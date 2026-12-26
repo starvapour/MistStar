@@ -50,8 +50,7 @@ final class LunarWeather {
         var bolt=EntityType.LIGHTNING_BOLT.create(level);
         if (bolt==null) return null;
         bolt.moveTo(Vec3.atBottomCenterOf(target));
-        // Vanilla couples fire and damage via thunderHit. The real bolt handles sound, flash and rods only.
-        visual(bolt);
+        visual(bolt,kind);
         if (!level.addFreshEntity(bolt)) return null;
         consequences(level,target,kind,bolt);
         return bolt;
@@ -62,22 +61,22 @@ final class LunarWeather {
         bolt.setVisualOnly(true);
     }
 
+    private static void visual(LightningBolt bolt,cn.miststar.weather.WeatherKind kind) {
+        visual(bolt);
+        if (kind.strength()>0 && kind.igniteFire.get()) bolt.getPersistentData().putBoolean("miststar_vanilla_fire",true);
+    }
+
     // Vanilla can also roll a strike during an ordinary thunderstorm in the star dimension.
     static void natural(ServerLevel w,LightningBolt bolt) {
         if (!PlanetEcology.nativeWorld(w) || !w.isThundering() || bolt.getCause()!=null
-                || bolt.getPersistentData().getBoolean("miststar_controlled")) return;
-        visual(bolt);
+                || bolt.getPersistentData().getBoolean("miststar_controlled") || TridentChanneling.summoned(w,bolt)) return;
+        visual(bolt,STAR_THUNDER);
         var p=bolt.blockPosition();
         if (STAR_THUNDER.strength()>0 && w.hasChunkAt(p) && w.getWorldBorder().isWithinBounds(p) && !w.isOutsideBuildHeight(p))
             consequences(w,p,STAR_THUNDER,bolt);
     }
 
     private static void consequences(ServerLevel level,BlockPos target,cn.miststar.weather.WeatherKind kind,LightningBolt bolt) {
-        if (kind.igniteFire.get() && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOFIRETICK)
-                && level.isEmptyBlock(target)) {
-            var fire=net.minecraft.world.level.block.BaseFireBlock.getState(level,target);
-            if (fire.canSurvive(level,target)) level.setBlockAndUpdate(target,fire);
-        }
         if (kind.damageEntities.get() || kind.moveEntities.get() || kind.breakBlocks.get())
             WeatherPhysics.impact(level,target,kind,bolt);
     }

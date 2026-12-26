@@ -108,8 +108,31 @@ final class RemoteTrade {
 
     private static MerchantOffers load(ServerPlayer player, CompoundTag shop) {
         if (!shop.contains("Offers")) return new MerchantOffers();
-        return MerchantOffers.CODEC.parse(player.registryAccess().createSerializationContext(NbtOps.INSTANCE),
+        var offers = MerchantOffers.CODEC.parse(player.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                 shop.get("Offers")).getOrThrow();
+        if (offers.stream().anyMatch(NpcTrades::exchange)) {
+            // 旧信按货单下标分段，删除兑换时同步压缩下标和已读数。
+            var letters = shop.getList("Letters", Tag.TAG_COMPOUND);
+            var kept = new ListTag();
+            var goods = new MerchantOffers();
+            int read = 0;
+            for (int i = 0; i < letters.size(); ++i) {
+                var letter = letters.getCompound(i);
+                int end = i + 1 < letters.size() ? letters.getCompound(i + 1).getInt("Start") : offers.size();
+                int start = goods.size();
+                for (var row : offers.subList(letter.getInt("Start"), end))
+                    if (!NpcTrades.exchange(row)) goods.add(row);
+                if (start == goods.size()) continue;
+                letter.putInt("Start", start);
+                kept.add(letter);
+                if (i < shop.getInt("Read")) read++;
+            }
+            shop.put("Letters", kept);
+            shop.putInt("Read", read);
+            store(player, shop, goods);
+            return goods;
+        }
+        return offers;
     }
 
     private static void store(ServerPlayer player, CompoundTag shop, MerchantOffers offers) {
@@ -141,11 +164,41 @@ final class RemoteTrade {
         return window(player.getServer().overworld().getDayTime());
     }
 
-    // 原版结果槽扣款成功后才进入这里，商人经验仍是成交前的数值
-    static void purchased(ServerPlayer player, LanxingNpc npc, MerchantOffer offer) {
-        if (npc.tier() < NpcSpecialty.maxTier(npc.role()) || currency(offer.getResult())
-                || npc.getTradingPlayer() != player || !(player.containerMenu instanceof MerchantMenu menu)
-                || menu.getOffers() != npc.getOffers() || !menu.getOffers().contains(offer)) return;
+    static void hint(ServerPlayer player, LanxingNpc npc) {
+        if (Bank.isClerk(npc)) {
+            if (!shops(player).contains(Bank.KEY))
+                player.displayClientMessage(Component.translatable("mail.miststar.merchant.bank_hint"), false);
+        } else if (npc.tier() == NpcSpecialty.maxTier(npc.role()) && !shops(player).contains(NpcSpecialty.key(npc)))
+            player.displayClientMessage(Component.translatable("mail.miststar.merchant.qualify"), false);
+    }
+
+    private static boolean current(ServerPlayer player, LanxingNpc npc, MerchantOffer offer) {
+        return npc.getTradingPlayer() == player && player.containerMenu instanceof MerchantMenu menu
+                && menu.getOffers() == npc.getOffers() && menu.getOffers().contains(offer);
+    }
+
+    // 原版结果槽已扣款，稍后才写入本笔经验。银行在升满当笔开户。
+    static void exchanged(ServerPlayer player, LanxingNpc npc, MerchantOffer offer) {
+        if (!Bank.isClerk(npc) || !NpcTrades.exchange(offer) || !current(player, npc, offer)
+                || npc.getVillagerXp() + offer.getXp() < Bank.MAX_XP) return;
+        var shops = shops(player);
+        if (shops.contains(Bank.KEY)) return;
+        var bank = new CompoundTag();
+        var letters = new ListTag();
+        var letter = new CompoundTag();
+        letter.putString("Time", StarMail.nowStamp());
+        letters.add(letter);
+        bank.put("Letters", letters);
+        shops.put(Bank.KEY, bank);
+        sync(player);
+        StarMail.alert(player);
+        player.displayClientMessage(Component.translatable("mail.miststar.merchant.banked"), false);
+    }
+
+    // 结果槽已扣款，等级仍是成交前的数值。买入和卖出都能收到邀请。
+    static void traded(ServerPlayer player, LanxingNpc npc, MerchantOffer offer) {
+        if (npc.tier() < NpcSpecialty.maxTier(npc.role()) || NpcTrades.exchange(offer)
+                || Bank.isClerk(npc) || !current(player, npc, offer)) return;
         var shops = shops(player);
         String key = NpcSpecialty.key(npc);
         var shop = shops.getCompound(key);
@@ -170,6 +223,8 @@ final class RemoteTrade {
         shops.put(key, shop);
         sync(player);
         StarMail.alert(player);
+        if (before == 0)
+            player.displayClientMessage(Component.translatable("mail.miststar.merchant.joined", NpcSpecialty.title(key)), false);
     }
 
     static List<Contact> contacts(ServerPlayer player) {
@@ -177,8 +232,9 @@ final class RemoteTrade {
         var shops = shops(player);
         for (var key : shops.getAllKeys().stream().sorted().toList()) {
             var shop = shops.getCompound(key);
-            var offers = load(player, shop);
+            var offers = Bank.KEY.equals(key) ? Bank.remoteOffers() : load(player, shop);
             var records = shop.getList("Letters", Tag.TAG_COMPOUND);
+            if (records.isEmpty()) continue;
             List<Letter> letters = new ArrayList<>();
             for (int i = 0; i < records.size(); ++i) {
                 var record = records.getCompound(i);
@@ -213,11 +269,13 @@ final class RemoteTrade {
         if (filter < 0 || filter > 3 || player.isSpectator() || !player.isAlive()
                 || player.containerMenu != player.inventoryMenu || !StarMail.hasPda(player)) return false;
         var shop = shops(player).getCompound(key);
+        boolean bank = Bank.KEY.equals(key);
+        if (bank && filter != 0) return false;
+        var all = bank ? Bank.remoteOffers() : load(player, shop);
         var records = shop.getList("Letters", Tag.TAG_COMPOUND);
         if (records.isEmpty()) return false;
-        var all = load(player, shop);
         long window = window(player);
-        if (window > shop.getLong("Window")) {
+        if (!bank && window > shop.getLong("Window")) {
             all.forEach(MerchantOffer::resetUses);
             store(player, shop, all);
             shop.putLong("Window", window);
@@ -236,7 +294,7 @@ final class RemoteTrade {
         }
         var session = new Session(player, shop, all, shown);
         var id = player.openMenu(new SimpleMenuProvider((container, inventory, guest) ->
-                new Menu(container, inventory, session), NpcSpecialty.title(key)));
+                new Menu(container, inventory, session), bank ? Bank.title() : NpcSpecialty.title(key)));
         if (id.isEmpty()) return false;
         player.sendMerchantOffers(id.getAsInt(), shown, 0, 0, false, true);
         return true;
@@ -268,6 +326,7 @@ final class RemoteTrade {
         @Override public SoundEvent getNotifyTradeSound() { return SoundEvents.AMETHYST_BLOCK_CHIME; }
 
         @Override public void notifyTrade(MerchantOffer offer) {
+            if (NpcTrades.exchange(offer)) return;
             offer.increaseUses();
             store(buyer, shop, all);
             buyer.playNotifySound(getNotifyTradeSound(), net.minecraft.sounds.SoundSource.PLAYERS, .6F, 1F);

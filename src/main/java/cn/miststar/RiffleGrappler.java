@@ -136,7 +136,7 @@ final class RiffleGrappler extends PathfinderMob {
     }
     static Vec3 top(BlockPos p) { return Vec3.atBottomCenterOf(p.above()); }
 
-    private static boolean exposed(LevelReader w,BlockPos p) {
+    static boolean exposed(LevelReader w,BlockPos p) {
         if (!w.hasChunkAt(p)) return false;
         var base=w.getBlockState(p);
         if (!(base.is(BlockTags.BASE_STONE_OVERWORLD) || base.is(Blocks.GRAVEL) || base.is(Blocks.COBBLESTONE))

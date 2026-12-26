@@ -12,6 +12,7 @@ final class NpcLedger {
     private CompoundTag relations = new CompoundTag();
     private long lastWindow = -1;
     private int unlocked;
+    private boolean bankStock;
     int branch;
     MerchantOffers offers = new MerchantOffers();
 
@@ -20,10 +21,33 @@ final class NpcLedger {
     int tier() {
         int xp = npc.getVillagerXp();
         int rank = xp < 10 ? 1 : xp < 70 ? 2 : xp < 150 ? 3 : xp < 250 ? 4 : 5;
-        return Math.min(rank, NpcSpecialty.maxTier(npc.role()));
+        return Bank.isClerk(npc) ? rank : Math.min(rank, NpcSpecialty.maxTier(npc.role()));
+    }
+
+    // 银行只按当前汇率建单，同一交易窗口复用同一份报价。
+    private void rebuildBank() {
+        offers = Bank.offers();
+        bankStock = true;
+        unlocked = branch = 0;
+    }
+
+    void overrideOffers(MerchantOffers value) {
+        if (Bank.isClerk(npc)) {
+            rebuildBank();
+            return;
+        }
+        bankStock = false;
+        value.removeIf(NpcTrades::exchange);
+        offers = value;
+        if (offers.isEmpty()) unlocked = 0;
     }
 
     MerchantOffers stock() {
+        if (Bank.isClerk(npc)) {
+            if (!bankStock) rebuildBank();
+            return offers;
+        }
+        if (bankStock) overrideOffers(new MerchantOffers());
         if (npc.cityChild() || npc.role().cityGuard()) return offers;
         if (npc.level() instanceof ServerLevel level) {
             if (branch == 0) {
@@ -68,6 +92,7 @@ final class NpcLedger {
     }
 
     void price(ServerPlayer player) {
+        if (Bank.isClerk(npc)) return;
         CompoundTag record = account(player);
         int favor = record.getInt("Favor");
         if (favor >= 0 && record.getLong("Bonus") > npc.level().getGameTime()) favor = 5;
@@ -75,14 +100,13 @@ final class NpcLedger {
         // 价格仅在打开窗口时结算，避免快捷交易中途改变输入数量
         for (var offer : stock()) {
             offer.resetSpecialPriceDiff();
-            if (NpcTrades.exchange(offer)) continue;
             int count = offer.getBaseCostA().getCount();
             offer.setSpecialPriceDiff(-count * favor / 20);
         }
     }
 
     void restock(long day) {
-        if (npc.tickCount % 20 != 0 || npc.getTradingPlayer() != null || offers.isEmpty()) return;
+        if (npc.tickCount % 20 != 0 || npc.getTradingPlayer() != null || offers.isEmpty() || Bank.isClerk(npc)) return;
         int time = (int)(day % 24000);
         if (time < 2000 || time >= 12000) return;
         long window = day / 24000 * 2 + (time >= 8000 ? 1 : 0);
@@ -103,6 +127,7 @@ final class NpcLedger {
 
     void save(CompoundTag tag) {
         tag.put("Relations", relations.copy());
+        if (Bank.isClerk(npc)) return;
         tag.putLong("LastSupply", lastWindow);
         tag.putInt("Unlocked", unlocked);
         if (branch != 0) tag.putInt("TradeBranch", branch);
@@ -112,11 +137,17 @@ final class NpcLedger {
 
     void load(CompoundTag tag) {
         relations = tag.getCompound("Relations").copy();
+        if (Bank.isClerk(npc)) {
+            rebuildBank();
+            return;
+        }
         lastWindow = tag.contains("LastSupply") ? tag.getLong("LastSupply") : -1;
         unlocked = tag.getInt("Unlocked");
         branch = tag.getInt("TradeBranch");
-        if (!npc.role().cityGuard() && tag.contains("Offers")) offers = MerchantOffers.CODEC.parse(
-                npc.registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.get("Offers")).getOrThrow();
+        overrideOffers(!npc.role().cityGuard() && tag.contains("Offers")
+                ? MerchantOffers.CODEC.parse(npc.registryAccess().createSerializationContext(NbtOps.INSTANCE),
+                        tag.get("Offers")).getOrThrow()
+                : new MerchantOffers());
         offers.forEach(o -> o.resetSpecialPriceDiff());
     }
 }

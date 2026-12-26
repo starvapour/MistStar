@@ -41,14 +41,14 @@ class FissureMoss extends Block {
                 var bed=at.below();
                 if (world.getBlockState(bed).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
                         && world.getBiome(bed).is(GlowEyeVulture.CAVE) && world.ensureCanWrite(bed))
-                    return world.setBlock(bed,colony,2);
+                    return !Vinefruit.nearby(world,bed) && world.setBlock(bed,colony,2);
             }
             return false;
         }
         if (!world.isEmptyBlock(p) || !world.ensureCanWrite(p.below())) return false;
         var below=world.getBlockState(p.below());
         if (below.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD))
-            return world.setBlock(p.below(),colony,2);
+            return !Vinefruit.nearby(world,p.below()) && world.setBlock(p.below(),colony,2);
         if (!world.getBiome(p).is(GlowEyeVulture.FOREST) || !below.is(Blocks.GRASS_BLOCK) || random.nextInt(7)!=0)
             return false;
         // On deep soil, expose the tip of a short rock outcrop, never overwrite a trunk or a pond.

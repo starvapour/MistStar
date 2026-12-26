@@ -3,7 +3,6 @@ package cn.miststar;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -23,7 +22,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class GreenVineSnake extends PathfinderMob {
     static final String ID="green_vine_snake", DROP=ID+"_specimen";
     static DeferredHolder<EntityType<?>, EntityType<GreenVineSnake>> TYPE;
-    private static final ResourceLocation BARRENS=ResourceLocation.parse("miststar:tianhuang_barrens");
     private static final EntityDimensions HANGING=EntityDimensions.scalable(.76f,1.70f);
     private static final EntityDataAccessor<Byte> WALL=SynchedEntityData.defineId(GreenVineSnake.class,EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> GRIP=SynchedEntityData.defineId(GreenVineSnake.class,EntityDataSerializers.INT);
@@ -88,7 +86,7 @@ final class GreenVineSnake extends PathfinderMob {
         var near=p.relative(side);
         return rock(w,near,side) && rock(w,near.above(),side);
     }
-    private static Direction face(LevelReader w,BlockPos p) {
+    static Direction face(LevelReader w,BlockPos p) {
         for (Direction side:Direction.Plane.HORIZONTAL) if (cliff(w,p,side)) return side;
         return null;
     }
@@ -99,7 +97,7 @@ final class GreenVineSnake extends PathfinderMob {
         var box=(natural?HANGING:type.getDimensions()).makeBoundingBox(pos);
         if (!w.noCollision(box) || w.containsAnyLiquid(box)) return false;
         if (!natural) return true;
-        return w.getBiome(p).is(BARRENS) && w.canSeeSky(p.above()) && face(w,p)!=null
+        return w.getBiome(p).is(Habitat.BARRENS) && w.canSeeSky(p.above()) && face(w,p)!=null
                 && w.getEntitiesOfClass(GreenVineSnake.class,new AABB(p).inflate(18),Entity::isAlive).size()<6;
     }
     private void cling(ServerLevelAccessor w) {

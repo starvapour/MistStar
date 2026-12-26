@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -139,8 +140,54 @@ final class CliffSpring extends Feature<NoneFeatureConfiguration> {
         }
         return best;
     }
+    // 河中先验整片礁脚和落水区，只从原生河床向上填水格，不切岸或覆盖植被
+    static boolean reef(WorldGenLevel w,BlockPos p,Direction out,int lift) {
+        var mouth=p.relative(out);
+        if (!inside(p) || !inside(mouth) || !w.getBiome(p).is(CliffBubble.RIVER)
+                || !w.getBiome(mouth.above(lift)).is(CliffBubble.RIVER)) return false;
+        for (var q:BlockPos.betweenClosed(mouth.offset(-1,0,-1),mouth.offset(1,0,1))) {
+            if (!source(w.getBlockState(q)) || !source(w.getBlockState(q.below()))) return false;
+            for (int i=1;i<=lift+1;i++) if (!w.getBlockState(q.above(i)).is(Blocks.AIR)) return false;
+        }
+        var side=out.getClockWise();
+        var rear=p.relative(out.getOpposite());
+        BlockPos[] foot={p,rear,p.relative(side),p.relative(side.getOpposite()),
+                rear.relative(side),rear.relative(side.getOpposite()),p.relative(side,2)};
+        int[] crests={lift+1,lift,lift,lift,Math.max(0,lift-1),0,0};
+        int[] depth=new int[foot.length];
+        for (int i=0;i<foot.length;i++) {
+            var q=foot[i];
+            if (!w.ensureCanWrite(q) || !w.getBiome(q).is(CliffBubble.RIVER)) return false;
+            for (int y=1;y<=crests[i]+1;y++) if (!w.getBlockState(q.above(y)).is(Blocks.AIR)) return false;
+            while (depth[i]<8 && source(w.getBlockState(q.below(depth[i])))) depth[i]++;
+            var bed=q.below(depth[i]);
+            if (depth[i]==0 || !bank(w.getBlockState(bed)) || !w.ensureCanWrite(bed)) return false;
+        }
+        // 低礁的侧翼露出水面供据岩停驻，高礁的单面泉口由真实流体刻形成跌水
+        for (int i=0;i<foot.length;i++) {
+            var stone=i==1 || i==4 || i==6?Blocks.ANDESITE:Blocks.STONE;
+            for (int y=1-depth[i];y<=crests[i];y++) w.setBlock(foot[i].above(y),stone.defaultBlockState(),2);
+        }
+        if (lift>0) {
+            var spring=p.above(lift);
+            w.setBlock(spring,Blocks.WATER.defaultBlockState(),2);
+            w.scheduleTick(spring,Fluids.WATER,Fluids.WATER.getTickDelay(w));
+        }
+        return true;
+    }
+    private static boolean river(WorldGenLevel w,BlockPos origin,RandomSource random) {
+        if (random.nextInt(4)!=0) return false;
+        var chunk=new ChunkPos(origin);
+        int lift=random.nextInt(3)==0?0:2+random.nextInt(2);
+        for (int i=0;i<8;i++) {
+            var p=chunk.getBlockAt(3+random.nextInt(10),w.getSeaLevel()-1,3+random.nextInt(10));
+            if (reef(w,p,Direction.Plane.HORIZONTAL.getRandomDirection(random),lift)) return true;
+        }
+        return false;
+    }
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var w=context.level();
+        if (w.getBiome(context.origin()).is(CliffBubble.RIVER)) return river(w,context.origin(),context.random());
         var spring=find(w,context.origin());
         if (spring==null || !w.setBlock(spring,Blocks.WATER.defaultBlockState(),2)) return false;
         w.scheduleTick(spring,Fluids.WATER,Fluids.WATER.getTickDelay(w));

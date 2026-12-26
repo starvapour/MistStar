@@ -2,6 +2,7 @@ package cn.miststar;
 
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -100,21 +102,27 @@ public enum Settlement {
     }
 
     boolean place(WorldGenLevel level,BlockPos feet,RandomSource random) {
+        return place(level,feet,random,Rotation.NONE);
+    }
+
+    boolean place(WorldGenLevel level,BlockPos feet,RandomSource random,Rotation rotation) {
         var key = Grove.biomeAt(level,feet).unwrapKey().orElseThrow().location();
         if (!key.getNamespace().equals("miststar") || !accepts(key.getPath())) return false;
-        return construct(level,feet,random,false);
+        return construct(level,feet,random,false,rotation);
     }
 
     boolean admin(ServerLevel level,BlockPos feet) {
-        return construct(level,feet,level.random,true);
+        return construct(level,feet,level.random,true,Rotation.NONE);
     }
 
-    private boolean construct(WorldGenLevel level,BlockPos feet,RandomSource random,boolean admin) {
+    private boolean construct(WorldGenLevel level,BlockPos feet,RandomSource random,boolean admin,Rotation rotation) {
         if (feet.getY()+height>=level.getMaxBuildHeight() || feet.getY()-2<level.getMinBuildHeight()) return false;
-        var floor = BlockPos.betweenClosed(feet.offset(-width/2,-1,-depth/2),feet.offset((width-1)/2,-1,(depth-1)/2));
+        var floor = BlockPos.betweenClosed(feet.offset(new BlockPos(-width/2,-1,-depth/2).rotate(rotation)),
+                feet.offset(new BlockPos((width-1)/2,-1,(depth-1)/2).rotate(rotation)));
         var roots = new ArrayList<BlockPos>();
         // 先检查全部柱面与承托，避免在禁区边缘或深洞上方留下半座建筑
         for (var p : floor) {
+            if (admin && (!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p))) return false;
             if (primary.aquatic && !level.isWaterAt(p.above(height))) return false;
             var base = p.below();
             while (true) {
@@ -125,8 +133,12 @@ public enum Settlement {
             }
             for (var q = base.above(); q.getY()<p.getY()+height; q=q.above()) {
                 var key = level.getBiome(q).unwrapKey().orElseThrow().location();
-                if ((!admin || key.getNamespace().equals("miststar")) && !allowed(key.getPath())) return false;
-                if (level.getBlockState(q).hasBlockEntity()) return false;
+                // 羽毛允许跨群系展示样板，但仍避开四座城市。
+                if (admin ? key.getNamespace().equals("miststar") && CityGrid.Kind.byId(key.getPath())!=null
+                        : !allowed(key.getPath())) return false;
+                // 码头整地可能只切掉一侧藤根，发现任何一节都换落点
+                var previous=level.getBlockState(q);
+                if (previous.hasBlockEntity() || previous.is(JawreedArch.BLOCK.get())) return false;
             }
             roots.add(base);
         }
@@ -139,7 +151,7 @@ public enum Settlement {
             }
             for (int y=0;y<height;y++) level.setBlock(q.above(y),fill,2);
         }
-        BlockPos station = SettlementBuildings.build(level,feet,this,random);
+        BlockPos station = SettlementBuildings.build(level,feet,this,random,rotation);
         if(!admin) CityDiscoveries.mark(level,feet,null,this);
         int chance = switch (this) {
             case CLINIC -> 25;
@@ -147,27 +159,32 @@ public enum Settlement {
             case LOFT -> 50;
             default -> 100;
         };
-        return spawn(level,feet,primary,partner!=null && random.nextInt(100)<chance ? partner : null,this,station);
+        return spawn(level,feet,primary,partner!=null && random.nextInt(100)<chance ? partner : null,this,station,rotation);
     }
 
     static boolean adminNpc(ServerLevel level,BlockPos feet,NpcRole role,boolean paired) {
-        if (role.young()) return spawn(level,feet,role.guardian(),role,null,null);
+        if (role.young()) return spawn(level,feet,role.guardian(),role,null,null,Rotation.NONE);
         if (paired) {
             for (var site : values()) {
                 if (site.primary==role || site.partner==role) return spawn(level,feet,role,
-                        site.primary==role ? site.partner : site.primary,null,null);
+                        site.primary==role ? site.partner : site.primary,null,null,Rotation.NONE);
             }
         }
-        return spawn(level,feet,role,null,null,null);
+        return spawn(level,feet,role,null,null,null,Rotation.NONE);
     }
 
-    private static boolean spawn(WorldGenLevel level,BlockPos feet,NpcRole first,NpcRole second,Settlement site,BlockPos station) {
+    private static boolean spawn(WorldGenLevel level,BlockPos feet,NpcRole first,NpcRole second,Settlement site,
+                                 BlockPos station,Rotation rotation) {
         var group = new ArrayList<LanxingNpc>();
+        var across = rotation.rotate(Direction.EAST);
+        var front = rotation.rotate(Direction.SOUTH);
         for (int i=0;i<(second==null ? 1 : 2);i++) {
             var role = i==0 ? first : second;
             var npc = role.type.get().create(level.getLevel());
             double x = second==null ? 0 : (i==0 ? -1.25 : 1.25);
-            npc.moveTo(feet.getX()+.5+x,feet.getY(),feet.getZ()+.5+(i==1 ? .375 : 0),0,0);
+            double z = i==1 ? .375 : 0;
+            npc.moveTo(feet.getX()+.5+x*across.getStepX()+z*front.getStepX(),feet.getY(),
+                    feet.getZ()+.5+x*across.getStepZ()+z*front.getStepZ(),front.toYRot(),0);
             if (site!=null) npc.bindHome(site,feet.immutable(),station.immutable());
             else {
                 var server = level.getLevel();

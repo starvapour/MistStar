@@ -34,6 +34,7 @@ final class NpcTrades {
     }
 
     static void append(LanxingNpc npc, int tier, MerchantOffers offers, ServerLevel level, boolean unlock) {
+        if (Bank.isClerk(npc)) return;
         NpcTrades table = new NpcTrades(npc.role(), tier, offers, level);
         if (unlock) table.regular(npc);
         NpcSpecialty.append(table, npc, tier);
@@ -41,7 +42,6 @@ final class NpcTrades {
 
     private void regular(LanxingNpc npc) {
         NpcRole role = npc.role();
-        if (tier == 1 && !role.young()) pair(Items.EMERALD, 1, currency, currency == BLUE ? 6 : 5);
         if (!npc.cityJob().isEmpty()) {
             city(npc.cityJob());
             return;
@@ -122,9 +122,8 @@ final class NpcTrades {
             case "trader" -> {
                 switch (tier) {
                     case 1 -> { buy(local("sea_salt_tree_crystals"), 8, 2); sell(3, local("cooked_whitestone_clam"), 4); }
-                    case 2 -> pair(WHITE, 5, BLUE, 6);
                     case 3 -> sell(9, Items.LEAD, 3);
-                    case 4 -> pair(WHITE, 64, PURPLE, 1);
+                    case 4 -> sell(16, Items.CLOCK, 1);
                     case 5 -> sell(18, Items.NAME_TAG, 1);
                 }
             }
@@ -186,10 +185,11 @@ final class NpcTrades {
         }
     }
 
+    // 旧商单也有树心币兑白球，迁移时与其他货币兑换一同识别。
     static boolean exchange(MerchantOffer offer) {
         Item item = offer.getBaseCostA().getItem();
-        return money(offer.getResult().getItem()) && (money(item)
-                || BuiltInRegistries.ITEM.getKey(item).getPath().startsWith(HeartwoodCoin.BASE));
+        return offer.getItemCostB().isEmpty() && money(offer.getResult().getItem())
+                && (money(item) || item instanceof HeartwoodCoin);
     }
 
     private static boolean money(Item item) {
@@ -212,15 +212,6 @@ final class NpcTrades {
             default -> 30;
         };
         offers.add(new MerchantOffer(cost, extra, result, stock, xp, 0F));
-    }
-
-    private void convert(Item from, int count, Item to, int amount) {
-        add(new ItemCost(from, count), Optional.empty(), new ItemStack(to, amount), 16);
-    }
-
-    private void pair(Item a, int count, Item b, int amount) {
-        convert(a, count, b, amount);
-        convert(b, amount, a, count);
     }
 
     void buy(Item item, int count, int price) {
@@ -283,14 +274,12 @@ final class NpcTrades {
                         if (landmark == Landmark.TIDE) sell(3, local("anchorgrass_harvest"), 4);
                     }
                     case 2 -> {
-                        convert(WHITE, 5, BLUE, 6);
                         buy(local("ribbonweed_harvest"), 10, 2);
                         sell(4, local("sea_sapling"), 2);
                         sell(4, local("glow_post"), 2);
                         if (landmark == Landmark.TIDE) sell(5, local("bipolar_eel_small_bones"), 2);
                     }
                     case 3 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         sell(8, local("flamefish_bucket"), 1);
                         sell(6, local("sea_carved_lamp"), 1);
                     }
@@ -312,7 +301,6 @@ final class NpcTrades {
                         sell(4, local("resin_grass_harvest"), 4);
                     }
                     case 2 -> {
-                        convert(WHITE, 5, BLUE, 6);
                         buy(local("roost_leather"), 3, 4);
                         buy(Items.COPPER_INGOT, 6, 2);
                         sell(6, Items.IRON_INGOT, 4);
@@ -329,6 +317,7 @@ final class NpcTrades {
                     case 5 -> {
                         book(BLUE, 36, Enchantments.AQUA_AFFINITY, 1, Enchantments.DEPTH_STRIDER, 2);
                         special(PURPLE, 1, 16, "xihai_gill_rebreather");
+                        sell(42, Items.TRIDENT, 1);
                     }
                 }
             }
@@ -339,7 +328,6 @@ final class NpcTrades {
                         sell(2, local("luminous_colony_powder"), 4);
                     }
                     case 2 -> {
-                        convert(WHITE, 5, BLUE, 6);
                         buy(local("porous_tubeworm_tissue"), 4, 4);
                         sell(4, local("luminous_colony_harvest"), 3);
                         sell(4, local("glow_torch"), 6);
@@ -367,7 +355,6 @@ final class NpcTrades {
                         sell(4, local("cooked_flamefish"), 4);
                     }
                     case 2 -> {
-                        pair(WHITE, 5, BLUE, 6);
                         sell(6, local("pda"), 1);
                     }
                     case 3 -> {
@@ -376,12 +363,10 @@ final class NpcTrades {
                         sell(12, local("common_moonprayer_tree_seed"), 2);
                     }
                     case 4 -> {
-                        pair(WHITE, 64, PURPLE, 1);
                         sell(20, local("prismatic_towel"), 1);
                         sell(24, Miststar.RECORDS.get(level.random.nextInt(Miststar.RECORDS.size())).get(), 1);
                     }
                     case 5 -> {
-                        convert(RED, 1, PURPLE, 16);
                         sell(36, enchant(new ItemStack(Items.IRON_CHESTPLATE), Enchantments.PROTECTION, 3));
                         special(PURPLE, 1, 16, "xihai_gill_rebreather");
                     }
@@ -395,18 +380,13 @@ final class NpcTrades {
                         sell(4, local("common_moonprayer_tree_seed"), 2);
                     }
                     case 2 -> {
-                        convert(local("moonprayer_heartwood_coin_copper"), 2, WHITE, 1);
-                        convert(local("moonprayer_heartwood_coin_silver"), 1, WHITE, 2);
                         sell(6, local("moonprayer_tree_cured_resin"), 2);
                     }
                     case 3 -> {
-                        convert(local("moonprayer_heartwood_coin_gold"), 1, WHITE, 8);
-                        pair(WHITE, 5, BLUE, 6);
                         sell(10, local("starphantom_silver_leaf_sample"), 3);
                         sell(12, local("line_leaf_ink_bottle"), 3);
                     }
                     case 4 -> {
-                        pair(WHITE, 64, PURPLE, 1);
                         sell(18, local("shadow_fox_ceremonial_garment"), 1);
                         sell(20, local("starplate_projector"), 1);
                     }
@@ -426,7 +406,6 @@ final class NpcTrades {
                         if (landmark == Landmark.STREAM) sell(4, local("glimmerstripe_tree_resin"), 2);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("silkbind_spider_silk"), 6, 2);
                         buy(local("furball_fur"), 8, 2);
                         sell(4, local("leaf_soup"), 2);
@@ -455,7 +434,6 @@ final class NpcTrades {
                         sell(2, local("honey_crisp"), 4);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("furball_hide"), 4, 2);
                         sell(4, local("cooked_furball"), 4);
                         sell(6, Items.LEAD, 2);
@@ -484,7 +462,6 @@ final class NpcTrades {
                         }
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("sunback_leather"), 3, 4);
                         if (landmark == Landmark.LODGE) sell(8, local(Whiplash.HIDE), 2);
                         else buy(local(Whiplash.HIDE), 2, 4);
@@ -500,7 +477,6 @@ final class NpcTrades {
                     }
                     case 5 -> {
                         book(WHITE, 32, Enchantments.FROST_WALKER, 2, Enchantments.FEATHER_FALLING, 3);
-                        convert(local("moonprayer_heartwood_coin_gold"), 1, WHITE, 8);
                     }
                 }
             }
@@ -531,14 +507,12 @@ final class NpcTrades {
                         if (landmark == Landmark.HIGHLAND) sell(4, local("moss_crawler_turf"), 2);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("stone_fissure_moss_sprig"), 6, 2);
                         sell(4, local("thunderwood_wrapped_ration"), 3);
                         sell(6, local("thunderwood_tree_branch"), 1);
                         if (landmark == Landmark.HIGHLAND) sell(7, local("wind_tube_knot_tube"), 2);
                     }
                     case 3 -> {
-                        pair(WHITE, 64, PURPLE, 1);
                         sell(8, local("thunderwood_inverted_chime"), 1);
                         sell(10, Items.COPPER_BLOCK, 3);
                     }
@@ -547,7 +521,6 @@ final class NpcTrades {
                         sell(16, Items.REDSTONE_BLOCK, 3);
                     }
                     case 5 -> {
-                        convert(PURPLE, 16, RED, 1);
                         book(WHITE, 32, Enchantments.CHANNELING, 1, Enchantments.EFFICIENCY, 3);
                         sell(12, Items.LIGHTNING_ROD, 2);
                         special(PURPLE, 2, 0, "xinyu_magnet_glider");
@@ -562,7 +535,6 @@ final class NpcTrades {
                         sell(4, Items.BRUSH, 1);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("flamefish_rift_fossil"), 1, 8);
                         buy(local("mirror_snake_specimen"), 1, 8);
                         sell(6, Items.WRITABLE_BOOK, 2);
@@ -586,21 +558,17 @@ final class NpcTrades {
                         sell(2, local("honey_crisp"), 4);
                     }
                     case 2 -> {
-                        pair(WHITE, 5, BLUE, 6);
                         buy(local("prismatic_furball_fur"), 2, 8);
                         sell(6, Items.LEAD, 3);
                     }
                     case 3 -> {
-                        pair(WHITE, 64, PURPLE, 1);
                         sell(10, local("golden_confection"), 2);
                     }
                     case 4 -> {
-                        convert(PURPLE, 16, RED, 1);
                         sell(14, local("prismatic_towel"), 1);
                         sell(10, Items.NAME_TAG, 1);
                     }
                     case 5 -> {
-                        convert(RED, 1, PURPLE, 16);
                         sell(28, local("enchanted_confection"), 1);
                         special(RED, 1, 0, "furball_whistle_bell");
                     }
@@ -614,7 +582,6 @@ final class NpcTrades {
                         sell(4, local("thunderwood_wrapped_ration_open"), 4);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("eclipse_bee_hive_fragment"), 4, 4);
                         buy(local("trident_crab_shell_fragment"), 2, 6);
                         sell(6, local("thunderwood_tree_branch"), 1);
@@ -645,23 +612,19 @@ final class NpcTrades {
                         sell(4, local("indigo_mat_soil"), 6);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("dish_bloom_disc"), 4, 4);
                         sell(6, local("cloud_bloom_indigo_planter"), 1);
                         sell(6, local("dish_bloom_stone_basin"), 1);
                     }
                     case 3 -> {
-                        pair(WHITE, 64, PURPLE, 1);
                         sell(8, local("dawn_mist_dew_leaf_branch"), 1);
                         sell(10, local("glowdance_resin_lamp"), 2);
                     }
                     case 4 -> {
-                        convert(PURPLE, 16, RED, 1);
                         sell(14, local("dream_pollen_tree_pollen"), 3);
                         sell(18, local("gilded_lumen"), 1);
                     }
                     case 5 -> {
-                        convert(RED, 1, PURPLE, 16);
                         sell(28, local("stasis_tree_amber"), 2);
                         sell(24, local("golden_nectar"), 3);
                         special(PURPLE, 2, 0, "hengguang_silk_tether");
@@ -676,7 +639,6 @@ final class NpcTrades {
                         sell(4, local("vinefruit_juice"), 2);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("radiant_sea_scorpion_shell_fragment"), 2, 6);
                         buy(local("stasis_tree_amber"), 2, 6);
                         sell(6, PotionContents.createItemStack(Items.POTION, Potions.HEALING));
@@ -705,7 +667,6 @@ final class NpcTrades {
                         sell(4, local("boat_lotus_pad"), 4);
                     }
                     case 2 -> {
-                        convert(BLUE, 6, WHITE, 5);
                         buy(local("cracklefruit"), 6, 2);
                         buy(local("silkbind_spider_silk"), 6, 2);
                         sell(6, local("forgewire_arcbamboo_raft"), 1);

@@ -3,6 +3,7 @@
   "placementMultiplier": 1.0,
   "quantityMultiplier": 1.0,
   "discChance": 0.1,
+  "tridentChance": 0.08,
   "maxChests": 3,
   "maxItems": 18,
   "maxPerItem": 6,

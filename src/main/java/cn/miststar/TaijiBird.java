@@ -30,6 +30,7 @@ final class TaijiBird extends PathfinderMob {
     static boolean habitat(EntityType<TaijiBird> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos pos,RandomSource rng) {
         var floor=w.getBlockState(pos.below());
         return floor.is(BlockTags.DIRT) || floor.is(BlockTags.LEAVES) || floor.is(BlockTags.LOGS)
+                || Habitat.valleyLedge(w,pos)
                 || w.getBiome(pos).is(Cocoon.id("xiankong_mountain")) && w.canSeeSky(pos)
                 && floor.is(net.minecraft.world.level.block.Blocks.STONE);
     }

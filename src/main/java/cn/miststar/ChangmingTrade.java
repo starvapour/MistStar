@@ -41,7 +41,6 @@ final class ChangmingTrade extends NamedTrade {
             case 4 -> {
                 add("Spyglass", white, 18, new ItemStack(Items.SPYGLASS), 4, 15);
                 add("Tree", white, 12, new ItemStack(item("longlight_tree_living_sapling")), 4, 15);
-                add("Change", white, 64, new ItemStack(purple), 8, 0);
                 add("Pillow", white, 15, new ItemStack(item("bellhart_pillow")), 4, 15);
             }
             case 5 -> {

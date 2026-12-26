@@ -64,7 +64,7 @@ final class DeadThunderwood extends RotatedPillarBlock {
     }
 
     static boolean wild(WorldGenLevel w,BlockPos p) {
-        // 保留活树生成次序与随机流，仅在未成林的旧点位试放枯树
+        // 孤树候选中五分之一先试枯树，放不下仍可长出活树
         return Math.floorMod(net.minecraft.util.Mth.getSeed(p)^w.getSeed(),5)==0
                 && Thunderwood.site(w,p) && place(w,p,null);
     }

@@ -27,6 +27,9 @@ import org.joml.Vector3f;
 @EventBusSubscriber(modid = "miststar", value = Dist.CLIENT)
 public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpcRenderer.Body> {
     private final ResourceLocation texture;
+    private final Body regular;
+    private final Body banker;
+    private final ResourceLocation bankerTexture;
     private static final DustParticleOptions BLUE = new DustParticleOptions(new Vector3f(.37F, .74F, 1F), .36F);
     private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1F, .81F, .4F), .32F);
     private final WeakHashMap<LanxingNpc, Integer> lastSpark = new WeakHashMap<>();
@@ -64,9 +67,27 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
         return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("miststar", "npc/" + role.id), "main");
     }
 
+    private static Rig bankerRig(NpcRole role) {
+        return switch (role) {
+            case QIYUE_FORAGER -> new Rig(BankerQiyueMotionModel::createBodyLayer, BankerQiyueMotionModel::new);
+            case XIHAI_WANDERER -> new Rig(BankerXihaiMotionModel::createBodyLayer, BankerXihaiMotionModel::new);
+            case HENGGUANG_TRAVELER -> new Rig(BankerHengguangMotionModel::createBodyLayer, BankerHengguangMotionModel::new);
+            case XINYU_RESIDENT -> new Rig(BankerXinyuMotionModel::createBodyLayer, BankerXinyuMotionModel::new);
+            default -> null;
+        };
+    }
+
+    private static ModelLayerLocation bankerLayer(NpcRole role) {
+        return new ModelLayerLocation(Cocoon.id("npc/banker_" + role.race), "main");
+    }
+
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        for (NpcRole role : NpcRole.values()) event.registerLayerDefinition(layer(role), rig(role).layer());
+        for (NpcRole role : NpcRole.values()) {
+            event.registerLayerDefinition(layer(role), rig(role).layer());
+            var clerk = bankerRig(role);
+            if (clerk != null) event.registerLayerDefinition(bankerLayer(role), clerk.layer());
+        }
     }
 
     @SubscribeEvent
@@ -76,36 +97,52 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
     }
 
     private LanxingNpcRenderer(EntityRendererProvider.Context context, NpcRole role) {
-        super(context, new Body(rig(role).bind().apply(context.bakeLayer(layer(role))), role), role.width * 0.55F);
+        super(context, new Body(rig(role).bind().apply(context.bakeLayer(layer(role))), role, false), role.width * 0.55F);
+        regular = model;
+        var clerk = bankerRig(role);
+        banker = clerk == null ? null : new Body(clerk.bind().apply(context.bakeLayer(bankerLayer(role))), role, true);
+        bankerTexture = clerk == null ? null : Cocoon.id("textures/entity/npc/banker_" + role.race + ".png");
         texture = ResourceLocation.fromNamespaceAndPath("miststar", "textures/entity/npc/" + role.id + ".png");
+    }
+
+    Body bodyFor(LanxingNpc npc) {
+        return banker != null && Bank.isClerk(npc) ? banker : regular;
     }
 
     @Override
     public ResourceLocation getTextureLocation(LanxingNpc npc) {
-        return model.outfit.texture(npc, texture);
+        return bodyFor(npc) == banker ? bankerTexture : regular.outfit.texture(npc, texture);
     }
 
     @Override
     public void render(LanxingNpc npc, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (model.xinyu) model.lift = hover(npc, partial);
-        super.render(npc, yaw, partial, pose, buffers, light);
-        if (npc.isAddedToLevel()) NpcBubbleView.draw(npc, partial, pose, buffers, entityRenderDispatcher.cameraOrientation(), model.lift);
+        // 行员与同族居民共用实体类型，职业骨架只在本次绘制期间生效
+        var previous = model;
+        model = bodyFor(npc);
+        try {
+            if (model.xinyu) model.lift = hover(npc, partial);
+            super.render(npc, yaw, partial, pose, buffers, light);
+            if (npc.isAddedToLevel()) NpcBubbleView.draw(npc, partial, pose, buffers, entityRenderDispatcher.cameraOrientation(), model.lift);
+        } finally {
+            model = previous;
+        }
     }
 
     private float hover(LanxingNpc npc, float partial) {
-        float lift = npc.hoverHeight(partial);
-        if (!npc.isAddedToLevel()) return lift;
+        // 图鉴样本没有物理移动，世界内的悬浮已计入实际脚位和眼高
+        if (!npc.isAddedToLevel()) return npc.hoverTarget(partial);
         // 同一刻的多次绘制只发射一次
         int phase = npc.tickCount + npc.getId();
-        if (lift > .18F && !npc.isInvisible() && phase % 11 == 0 && lastSpark.getOrDefault(npc, -1) != npc.tickCount) {
+        if (phase % 11 == 0 && !npc.isInvisible() && !npc.onGround() && !npc.isPassenger() && !npc.isSleeping()
+                && !npc.isInLiquid() && lastSpark.getOrDefault(npc, -1) != npc.tickCount) {
             lastSpark.put(npc, npc.tickCount);
             float time = npc.tickCount + partial + (npc.getId() & 127);
             var feet = npc.getPosition(partial);
             float x = Mth.cos(time) * .11F, z = Mth.sin(time) * .11F;
             npc.level().addParticle((phase & 1) == 0 ? BLUE : GOLD,
-                    feet.x + x, feet.y + lift - .05, feet.z + z, x * .1, -.01, z * .1);
+                    feet.x + x, feet.y - .05, feet.z + z, x * .1, -.01, z * .1);
         }
-        return lift;
+        return 0;
     }
 
     static final class Body extends EntityModel<LanxingNpc> {
@@ -119,7 +156,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
         private final CityYouth outfit;
         private final ModelPart head, leftArm, rightArm, leftLeg, rightLeg;
 
-        Body(NpcMotion motion, NpcRole role) {
+        Body(NpcMotion motion, NpcRole role, boolean banker) {
             this.motion = motion;
             xihai = role.id.startsWith("xihai_");
             qiyue = role.id.startsWith("qiyue_");
@@ -127,7 +164,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
             torso = xinyu ? motion.bone("body") : null;
             hair = role.id.startsWith("hengguang_") ? new HengguangHair(motion) : null;
             idle = new NpcIdleMotion(motion, role);
-            outfit = new CityYouth(motion, role);
+            outfit = banker ? null : new CityYouth(motion, role);
             head = motion.bone("head");
             leftArm = motion.bone(xihai ? "armL" : "left_arm");
             rightArm = motion.bone(xihai ? "armR" : "right_arm");
@@ -147,7 +184,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
             int lids = xihai || blink >= 4 ? 0 : blink == 0 || blink == 3 ? 1 : 2;
             int remaining = npc.expressionTicks();
             // 拟态解除时从当地植被色逐渐恢复
-            if (npc.role() == NpcRole.QIYUE_PRIEST || npc.role() == NpcRole.QIYUE_FORAGER) {
+            if (outfit != null && (npc.role() == NpcRole.QIYUE_PRIEST || npc.role() == NpcRole.QIYUE_FORAGER)) {
                 skinTint = remaining > 0 && remaining <= 40
                         ? net.minecraft.util.FastColor.ARGB32.lerp(remaining / 50F, -1,
                             0xff000000 | net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(npc.level(), npc.blockPosition()))
@@ -189,14 +226,14 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
             if (hair != null) hair.animate(time, walk, speed, Math.max(0, npc.hurtTime - (age - npc.tickCount)) * .1F,
                     swing, npc.role() == NpcRole.HENGGUANG_PHYSICIAN);
             if (npc.role() == NpcRole.QIYUE_PRIEST) head.xRot += .45F * swing;
-            outfit.pose(npc, time, walk, speed, still);
+            if (outfit != null) outfit.pose(npc, time, walk, speed, still);
         }
 
         @Override
         public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay, int color) {
             int tint = net.minecraft.util.FastColor.ARGB32.multiply(color, skinTint);
             motion.root().render(pose, buffer, light, overlay, tint);
-            outfit.render(pose, buffer, light, overlay, tint);
+            if (outfit != null) outfit.render(pose, buffer, light, overlay, tint);
         }
     }
 }

@@ -210,7 +210,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
         if (id.equals(IceCurtain.ID)) return IceCurtain.place(world,p);
         if (id.equals(NeuralGrove.ID)) return NeuralGrove.place(world,p,context.random());
         if (id.equals("mixed_grove")) return Grove.populate(world,p,context.random());
-        if (id.equals(Thunderwood.ID)) return Thunderwood.grow(world,p,0) || DeadThunderwood.wild(world,p);
+        if (id.equals(Thunderwood.ID)) return DeadThunderwood.wild(world,p) || Thunderwood.grow(world,p,0);
         if (id.equals(CliffShadowTree.ID)) return CliffShadowTree.wild(world,p);
         if (id.equals(SnowMembrane.ID)) return SnowMembrane.fissure(world,p);
         if (id.equals(Starplate.VALLEY)) return TianmingValley.place(world,p,context.random());
@@ -244,7 +244,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
         if (id.equals(LuminousColony.ID)) return LuminousColony.patch(world,p,context.random());
         if (id.equals(Frontier.GRASS)) return Frontier.patch(world,p);
         if (id.equals("starphantom_tree")) return PhantomTree.wild(world,p,context.random());
-        if (id.equals("sea_salt_tree")) return SaltTree.grow(world,p,true);
+        if (id.equals("sea_salt_tree")) return SaltTree.wild(world,p);
         if (id.equals(Ironbark.ID)) return Ironbark.grow(world,p,context.random());
         if (id.equals(InvertedRoot.ID)) return InvertedRoot.grow(world,p,context.random());
         if (id.equals(Hostwood.ID)) return Hostwood.grow(world,p,context.random().nextInt(2),context.random().nextInt(4));

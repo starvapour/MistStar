@@ -35,6 +35,8 @@ import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
@@ -1017,15 +1019,16 @@ final class Wildlife {
         var replace = RegisterSpawnPlacementsEvent.Operation.REPLACE;
         event.register(SUN.get(),SpawnPlacementTypes.ON_GROUND,height,Habitat::herd,replace);
         event.register(VOLT.get(),SpawnPlacementTypes.ON_GROUND,height,Habitat::herd,replace);
-        for (var type : java.util.List.of(LEAF, BOAR, RIDGE))
+        event.register(LEAF.get(),SpawnPlacementTypes.ON_GROUND,height,Habitat::herd,replace);
+        for (var type : java.util.List.of(BOAR, RIDGE))
             event.register(type.get(), SpawnPlacementTypes.ON_GROUND, height, Animal::checkAnimalSpawnRules, replace);
         event.register(NIGHT.get(),SpawnPlacementTypes.ON_GROUND,height,Night::habitat,replace);
         event.register(DEER.get(),SpawnPlacementTypes.ON_GROUND,height,Bellhart::habitat,replace);
         event.register(GULL.get(),SpawnPlacementTypes.NO_RESTRICTIONS,Heightmap.Types.MOTION_BLOCKING,PolarGull::habitat,replace);
         event.register(TAIJI.get(),SpawnPlacementTypes.ON_GROUND,height,TaijiBird::habitat,replace);
-        event.register(TRIDENT_CRAB.get(),SpawnPlacementTypes.ON_GROUND,height,TridentCrab::habitat,replace);
-        event.register(TIDAL.get(),SpawnPlacementTypes.ON_GROUND,height,TidalHorseshoe::habitat,replace);
-        event.register(SAND_SPONGE.get(),SpawnPlacementTypes.ON_GROUND,height,SandSponge::habitat,replace);
+        event.register(TRIDENT_CRAB.get(),Habitat.TIDAL_SHORE,Heightmap.Types.OCEAN_FLOOR,TridentCrab::habitat,replace);
+        event.register(TIDAL.get(),Habitat.TIDAL_SHORE,Heightmap.Types.OCEAN_FLOOR,TidalHorseshoe::habitat,replace);
+        event.register(SAND_SPONGE.get(),Habitat.TIDAL_SHORE,Heightmap.Types.OCEAN_FLOOR,SandSponge::habitat,replace);
         event.register(THORNFRUIT.get(),SpawnPlacementTypes.NO_RESTRICTIONS,height,Thornfruit::habitat,replace);
         event.register(RUST.get(),SpawnPlacementTypes.ON_GROUND,height,Ruststone::habitat,replace);
         event.register(FRUIT_BUG.get(),SpawnPlacementTypes.ON_GROUND,height,FruitMimicBug::habitat,replace);
@@ -1927,6 +1930,9 @@ final class Wildlife {
     }
 
     static class Sunback extends Cow {
+        @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
+            return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
+        }
         @Override public boolean isFood(ItemStack stack) { return stack.is(FORAGE); }
         Sunback(EntityType<? extends Sunback> type, Level level) { super(type, level); }
         @Override public int getAmbientSoundInterval() { return 180; }
@@ -1948,6 +1954,9 @@ final class Wildlife {
     }
 
     static final class Leafback extends Sheep {
+        @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
+            return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
+        }
         private static final EntityDataAccessor<Boolean> DOWN=SynchedEntityData.defineId(Leafback.class,EntityDataSerializers.BOOLEAN);
         private int shelterUntil;
         private float previousFold,fold;
@@ -2141,10 +2150,14 @@ final class Wildlife {
     }
 
     static final class Bellhart extends Sheep {
+        @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
+            return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
+        }
         static boolean habitat(EntityType<? extends Bellhart> type,net.minecraft.world.level.LevelAccessor level,
                                MobSpawnType reason,BlockPos pos,net.minecraft.util.RandomSource random) {
             return Animal.checkAnimalSpawnRules(type,level,reason,pos,random)
                     || (level.getBlockState(pos.below()).is(Shore.block("indigo_mat_soil"))
+                        || Habitat.barrensGround(level,pos)
                         || level.getBiome(pos).is(DragonVolcano.BIOME) && level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP))
                         && isBrightEnoughToSpawn(level,pos);
         }
@@ -2400,6 +2413,9 @@ final class Wildlife {
     }
 
     static final class Volt extends Horse {
+        @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
+            return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
+        }
         Volt(EntityType<? extends Volt> type, Level level) { super(type, level); }
         @Override public int getAmbientSoundInterval() { return 180; }
         @Override protected SoundEvent getAmbientSound() { return isTamed() ? WildSound.VOLT_RUNNER.sound() : null; }
@@ -2789,11 +2805,22 @@ final class Wildlife {
 
     static final class Night extends Cat {
         Night(EntityType<? extends Night> type, Level level) { super(type, level); }
-        static boolean habitat(EntityType<Night> type,net.minecraft.world.level.ServerLevelAccessor w,
+        private static boolean valleyFloor(LevelAccessor w,BlockPos p) {
+            return w.getBlockState(p.below()).is(net.minecraft.tags.BlockTags.DIRT) || Habitat.valleyLedge(w,p);
+        }
+        @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
+            // 夜猫在谷地不依赖原版草方块的寻路加分，首轮抽签和密度上限只检查一次
+            if ((reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION)
+                    && w instanceof ServerLevelAccessor server && w.getBiome(blockPosition()).is(Habitat.VALLEY))
+                return DayNightEcology.active(server.getLevel()) && DayNightEcology.night(server.getLevel())
+                        && valleyFloor(w,blockPosition());
+            return super.checkSpawnRules(w,reason);
+        }
+        static boolean habitat(EntityType<Night> type,ServerLevelAccessor w,
                                MobSpawnType reason,BlockPos p,net.minecraft.util.RandomSource random) {
             boolean night=DayNightEcology.active(w.getLevel()) && DayNightEcology.night(w.getLevel());
-            if (w.getBiome(p).is(Cocoon.id(Starplate.VALLEY)))
-                return night && random.nextInt(6)==0 && w.getBlockState(p.below()).is(net.minecraft.tags.BlockTags.DIRT)
+            if (w.getBiome(p).is(Habitat.VALLEY))
+                return night && random.nextInt(6)==0 && valleyFloor(w,p)
                         && w.getEntitiesOfClass(Night.class,new net.minecraft.world.phys.AABB(p).inflate(48),Entity::isAlive).isEmpty();
             return night && w.getBlockState(p.below()).is(net.minecraft.tags.BlockTags.ANIMALS_SPAWNABLE_ON)
                     || Animal.checkAnimalSpawnRules(type,w,reason,p,random);

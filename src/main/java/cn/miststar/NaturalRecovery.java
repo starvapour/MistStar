@@ -3,6 +3,7 @@ package cn.miststar;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -42,12 +43,19 @@ final class NaturalRecovery {
                     (int)Math.round(radius*Math.sin(angle)));
             if (!ready(w,col)) continue;
             if (attempt==0 && w.random.nextInt(3)==0 && poolInChunk(w,col)) return;
-            var pos=site(w,col);
+            int roll=w.random.nextInt(12);
+            if (attempt==1 && roll>=2) {
+                var ledge=ledge(w,col);
+                if (ledge!=null && ledge.attempt(w)) return;
+            }
+            var pos=site(w,col,roll);
             if (pos==null || !inRange(w,pos)) continue;
             boolean water=w.isWaterAt(pos);
             MobCategory group;
             // Wet banks and cave ledges can be shared by animals of different spawn groups.
             if (w.random.nextInt(10)==0) group=GROUPS.get(w.random.nextInt(GROUPS.size()));
+            else if (water && w.getBiome(pos).is(DrakeNook.ISLES) && Habitat.tidalSand(w,pos)
+                    && w.random.nextBoolean()) group=MobCategory.CREATURE;
             else if (water) {
                 group=switch(w.random.nextInt(8)) {
                     case 0,1 -> MobCategory.UNDERGROUND_WATER_CREATURE;
@@ -79,12 +87,70 @@ final class NaturalRecovery {
         return nearby && !p.closerToCenterThan(w.getSharedSpawnPos().getCenter(),24);
     }
 
+    record Ledge(BlockPos pos,EntityType<?> type) {
+        // 候选无效时保留原抽柱，发出生成事件后即消耗本次机会，不能绕过事件否决
+        boolean attempt(ServerLevel w) {
+            if (!enabled(w) || !ready(w,pos) || !inRange(w,pos) || !Habitat.listed(type,w,NATURAL,pos)
+                    || !sparse(w,pos,type) || !SpawnPlacements.isSpawnPositionOk(type,w,pos)) return false;
+            var group=type.getCategory();
+            var table=w.getBiome(pos).value().getMobSettings().getMobs(group);
+            var rows=EventHooks.getPotentialSpawns(w,group,pos,table).unwrap();
+            if (rows.stream().anyMatch(e->e.type==type && e.maxCount>0 && e.getWeight().asInt()>0)) spawn(w,pos,type);
+            return true;
+        }
+    }
+
+    // 第二次抽柱遇到目标群系时只查本区块的地表高度图，找到一处就交回原有生成与数量检查
+    static Ledge ledge(ServerLevel w,BlockPos col) {
+        var chunk=w.getChunkSource().getChunkNow(col.getX()>>4,col.getZ()>>4);
+        if (chunk==null) return null;
+        var surface=Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        if (col.getY()<chunk.getHeight(Heightmap.Types.MOTION_BLOCKING,col.getX(),col.getZ())+1-14) return null;
+        var biome=w.getBiome(col.atY(chunk.getHeight(surface,col.getX(),col.getZ())+1));
+        boolean snake=biome.is(Habitat.BARRENS),river=biome.is(CliffBubble.RIVER);
+        if (!snake && !river && !biome.is(CliffBubble.PEAK)) return null;
+        boolean hunt=river && w.random.nextBoolean();
+        int start=w.random.nextInt(256);
+        for (int i=0;i<256;i++) {
+            int index=(start+i*73)&255,x=index&15,z=index>>4;
+            var top=chunk.getPos().getBlockAt(x,chunk.getHeight(surface,x,z),z);
+            if (snake) {
+                var feet=top.above();
+                if (GreenVineSnake.face(w,feet)!=null && w.getBiome(feet).is(Habitat.BARRENS))
+                    return new Ledge(feet,GreenVineSnake.TYPE.get());
+            } else if (hunt) {
+                if (!RiffleGrappler.exposed(w,top)) continue;
+                for (var side:Direction.Plane.HORIZONTAL) {
+                    var p=top.relative(side);
+                    if (!w.hasChunkAt(p)) continue;
+                    if (w.isEmptyBlock(p)) p=p.below();
+                    if (w.isWaterAt(p) && w.canSeeSky(p.above()) && w.getBiome(p).is(CliffBubble.RIVER))
+                        return new Ledge(p,RiffleGrappler.TYPE.get());
+                }
+            } else {
+                var water=chunk.getBlockState(top);
+                if (!water.is(Blocks.WATER) || water.getFluidState().isSource()) continue;
+                // 泉口正前方没有石壁，沿落水柱向下找贴岩的一段
+                for (int k=0;k<=4;k++) {
+                    var p=top.below(k);
+                    if (!w.getBlockState(p).is(Blocks.WATER)) break;
+                    if (CliffBubble.waterfall(w,p)) return new Ledge(p,CliffBubble.TYPE.get());
+                    if (w.getFluidState(p).isSource()) break;
+                }
+            }
+        }
+        return null;
+    }
+
     // Sample a column, never move a failed candidate to a different biome or medium.
     static BlockPos site(ServerLevel w,BlockPos col) {
+        return site(w,col,w.random.nextInt(12));
+    }
+
+    private static BlockPos site(ServerLevel w,BlockPos col,int roll) {
         var r=w.random;
         var top=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,col);
         if (w.isOutsideBuildHeight(top) || w.isOutsideBuildHeight(top.below())) return null;
-        int roll=r.nextInt(12);
         if (roll<2 || col.getY()<top.getY()-14 && roll<8) {
             int y=Math.min(top.getY()-1,col.getY()+r.nextInt(53)-26);
             boolean roof=r.nextBoolean();

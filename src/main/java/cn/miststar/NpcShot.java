@@ -88,13 +88,10 @@ final class NpcShot {
     }
 
     private static boolean bystander(LanxingNpc npc, Player target, Vec3 from, Vec3 to) {
-        // 昕羽悬浮时头部高于通行碰撞箱，守卫也要避让
-        var area = new AABB(from, to).inflate(.05).expandTowards(0, -LanxingNpc.HOVER_BASE - .08, 0);
+        var area = new AABB(from, to).inflate(.05);
         for (var other : npc.level().getEntitiesOfClass(LivingEntity.class, area,
                 e -> e != npc && e != target && e.isAlive() && !e.isSpectator())) {
             var box = other.getBoundingBox().inflate(.05);
-            if (other instanceof LanxingNpc resident && resident.role().race.equals("xinyu"))
-                box = box.expandTowards(0, resident.hoverHeight(1), 0);
             if (box.contains(from) || box.clip(from, to).isPresent()) return true;
         }
         return false;

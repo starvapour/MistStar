@@ -6,6 +6,7 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /** Short lived, world-local overrides. A feather never edits the world's weather timer. */
@@ -65,6 +66,20 @@ public final class WeatherControl {
                 Component.translatable("weather.miststar."+option)),true);
         return 1;
     }
+    public static boolean riptide(Player player) {
+        if (player.isInWater()) return true;
+        var w=player.level();
+        if (Transit.lunar(w)) return false;
+        var feet=player.blockPosition();
+        var top=BlockPos.containing(feet.getX(),player.getBoundingBox().maxY,feet.getZ());
+        if (w instanceof ServerLevel server) {
+            if (!PlanetEcology.nativeWorld(w) && area(server,feet)==null) return player.isInWaterOrRain();
+            // 局部晴天也能覆盖原版大雨。沿用原版脚下与碰撞箱顶部两处采样。
+            return LocalWeather.wet(server,feet) || !feet.equals(top) && LocalWeather.wet(server,top);
+        }
+        return !masked(w) && player.isInWaterOrRain() || w.isClientSide && WeatherView.rainingAt(w,top);
+    }
+
     // This reference is set by the receiving client only. Integrated server levels are distinct.
     private static java.lang.ref.WeakReference<Level> masked=new java.lang.ref.WeakReference<>(null);
     static void mask(Level w) {

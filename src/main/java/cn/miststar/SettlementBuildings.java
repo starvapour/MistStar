@@ -17,14 +17,16 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class SettlementBuildings {
     private final WorldGenLevel level;
     private final BlockPos feet;
+    private final Rotation rotation;
     private final boolean wet;
     private final Timber wood;
     private final Block plank, log, fence, slab;
     private final List<BlockPos> rails = new ArrayList<>();
 
-    private SettlementBuildings(WorldGenLevel level, BlockPos feet, Settlement site) {
+    private SettlementBuildings(WorldGenLevel level, BlockPos feet, Settlement site, Rotation rotation) {
         this.level = level;
         this.feet = feet;
+        this.rotation = rotation;
         wet = site == Settlement.BERTH || site == Settlement.WATCH;
         String family = switch (site) {
             case BERTH, WATCH -> "sea";
@@ -44,8 +46,8 @@ final class SettlementBuildings {
         slab = wet ? Miststar.SLAB.get() : wood.block("slab");
     }
 
-    static BlockPos build(WorldGenLevel level, BlockPos feet, Settlement site, RandomSource random) {
-        var b = new SettlementBuildings(level, feet, site);
+    static BlockPos build(WorldGenLevel level, BlockPos feet, Settlement site, RandomSource random, Rotation rotation) {
+        var b = new SettlementBuildings(level, feet, site, rotation);
         b.fill(-site.width/2,-1,-site.depth/2,(site.width-1)/2,-1,(site.depth-1)/2,b.plank);
         var station = switch (site) {
             case BERTH -> b.berth();
@@ -89,8 +91,12 @@ final class SettlementBuildings {
             case DYE -> new int[][]{{-3,-3},{3,-3},{3,0}};
         };
         var positions=new ArrayList<BlockPos>(slots.length);
-        for (var slot:slots) positions.add(feet.offset(slot[0],0,slot[1]));
+        for (var slot:slots) positions.add(at(slot[0],0,slot[1]));
         CityLoot.candidates(level,site.id,level.getSeed()^feet.asLong(),positions);
+    }
+
+    private BlockPos at(int x,int y,int z) {
+        return feet.offset(new BlockPos(x,y,z).rotate(rotation));
     }
 
     private BlockPos put(int x,int y,int z,Block block) {
@@ -98,11 +104,11 @@ final class SettlementBuildings {
     }
 
     private BlockPos put(int x,int y,int z,BlockState state) {
-        var p = feet.offset(x,y,z);
+        var p = at(x,y,z);
         if (wet && state.hasProperty(BlockStateProperties.WATERLOGGED))
             state = state.setValue(BlockStateProperties.WATERLOGGED,true);
         if (state.is(fence)) rails.add(p);
-        level.setBlock(p,state,2);
+        level.setBlock(p,state.rotate(rotation),2);
         return p;
     }
 
@@ -121,7 +127,7 @@ final class SettlementBuildings {
     }
 
     private void display(int x,int y,int z,Direction face,String item) {
-        var frame = new ItemFrame(level.getLevel(),feet.offset(x,y,z),face);
+        var frame = new ItemFrame(level.getLevel(),at(x,y,z),rotation.rotate(face));
         frame.setItem(new ItemStack(Wildlife.get(item)),false);
         level.addFreshEntity(frame);
     }
@@ -159,7 +165,7 @@ final class SettlementBuildings {
     private BlockPos watch(RandomSource random) {
         // 北侧留出完整树冠及高低两层侧枝的生长空间
         for (int x : new int[]{-3,3}) {
-            SeaTree.grow(level,feet.offset(x,0,-3),random.nextBoolean(),null);
+            SeaTree.grow(level,at(x,0,-3),random.nextBoolean(),null);
             fill(x,0,0,x,0,3,fence);
             fill(x,0,3,x,3,3,log);
             put(x,4,3,Miststar.SEA_LAMP.get());
@@ -186,7 +192,7 @@ final class SettlementBuildings {
             put(x/2,3,4,plank);
         }
         fill(-1,0,-4,1,0,-4,Blocks.POLISHED_ANDESITE);
-        var sign = put(0,1,-4,wood.block("sign"));
+        var sign = put(-2,1,5,wood.block("wall_sign").defaultBlockState().setValue(WallSignBlock.FACING,Direction.SOUTH));
         if (level.getBlockEntity(sign) instanceof SignBlockEntity plaque)
             CityWorld.inscription(level,plaque,plaque.getFrontText().setMessage(1,Component.translatable("projection.miststar.site_memorial")));
         return put(0,0,-3,Blocks.LECTERN);
@@ -274,7 +280,8 @@ final class SettlementBuildings {
             put(x,1,3,Blocks.LANTERN);
         }
         var boat = Timber.SEA.boats.get("boat").get().create(level.getLevel());
-        boat.moveTo(feet.getX()-3.5,feet.getY()-.12,feet.getZ()+2.5,0,0);
+        var mooring = at(-4,0,2);
+        boat.moveTo(mooring.getX()+.5,feet.getY()-.12,mooring.getZ()+.5,rotation.rotate(Direction.SOUTH).toYRot(),0);
         level.addFreshEntity(boat);
         put(-3,0,-3,Blocks.BARREL);
         lamp(4,2,0);
@@ -339,7 +346,7 @@ final class SettlementBuildings {
         basin(3,1,-4);
         lamp(5,2,1);
         display(-5,1,2,Direction.SOUTH,"arcbamboo");
-        level.scheduleTick(feet.offset(-2,1,-4),Shore.block(DewBranch.ID),20);
+        level.scheduleTick(at(-2,1,-4),Shore.block(DewBranch.ID),20);
         return put(0,1,-4,Blocks.BREWING_STAND);
     }
 
@@ -352,7 +359,8 @@ final class SettlementBuildings {
         fill(-4,-1,2,4,-1,4,Blocks.WATER);
         for (int x : new int[]{-3,0,3}) {
             var lotus = BoatLotus.TYPE.get().create(level.getLevel());
-            lotus.moveTo(feet.getX()+x+.5,feet.getY()-.13,feet.getZ()+3.5,0,0);
+            var pad = at(x,0,3);
+            lotus.moveTo(pad.getX()+.5,feet.getY()-.13,pad.getZ()+.5,rotation.rotate(Direction.SOUTH).toYRot(),0);
             lotus.setPersistenceRequired();
             level.addFreshEntity(lotus);
         }

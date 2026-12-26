@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "#miststar:enchantable/field_weapon",
-    "minecraft:trident"
+    "#miststar:enchantable/field_weapon"
   ]
 }

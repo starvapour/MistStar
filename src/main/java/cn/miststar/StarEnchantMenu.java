@@ -21,7 +21,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.*;
 
 final class StarEnchantMenu extends AbstractContainerMenu {
-    private static final Set<String> EXCLUDED=Set.of("smite","bane_of_arthropods","soul_speed","impaling","channeling");
+    private static final Set<String> EXCLUDED=Set.of("smite","bane_of_arthropods","soul_speed");
     private final ContainerLevelAccess access;
     private final SimpleContainer input=new SimpleContainer(2);
     private final Player owner;

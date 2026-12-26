@@ -408,6 +408,7 @@ final class AdminFeatherScreen extends Screen {
                 new Group("survey",
                         new Entry("unlock_all", Items.KNOWLEDGE_BOOK),
                         new Entry("lock_all", Items.BARRIER),
+                        new Entry(AdminFeather.MERCHANT_MAX, Miststar.RED_COIN.get()),
                         new Entry("weather", Items.CLOCK),
                         new Entry("cocoon_sky", Items.ENDER_EYE),
                         new Entry("fill_10_figurines", Figurines.item(9)),
@@ -451,6 +452,7 @@ final class AdminFeatherScreen extends Screen {
             case FERRY -> Items.LANTERN;
             case DYE -> Items.CAULDRON;
         }));
+        entries.add(new Entry(Bank.OUTPOST,Items.QUARTZ_BRICKS));
         return entries.toArray(Entry[]::new);
     }
 
@@ -611,6 +613,11 @@ final class AdminFeatherScreen extends Screen {
                     Component.translatable("reset.miststar.confirm"),net.minecraft.network.chat.CommonComponents.GUI_CANCEL);
             minecraft.setScreen(dialog);
             dialog.setDelay(30);
+            return true;
+        }
+        if(entry.key.equals(SpireSkein.ID) && (hasControlDown() || hasShiftDown())){
+            minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" "+entry.key+(hasControlDown()?" full":" section"));
+            onClose();
             return true;
         }
         if(entry.key.equals(RoamingReef.ID) && (hasShiftDown() || hasControlDown())){

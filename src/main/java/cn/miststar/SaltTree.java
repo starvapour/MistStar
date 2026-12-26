@@ -12,6 +12,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.*;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
@@ -81,6 +82,21 @@ final class SaltTree extends TreePart implements SimpleWaterloggedBlock, Harvest
     private static boolean wetRoot(LevelAccessor w,BlockPos base) {
         if (w.isWaterAt(base)) return true;
         for (var dir:Direction.Plane.HORIZONTAL) if (w.isWaterAt(base.relative(dir))) return true;
+        return false;
+    }
+
+    static boolean wild(WorldGenLevel w,BlockPos origin) {
+        // 在本区块沿潮线找湿根位置，不把深水或邻近的其他群系改成海岸
+        var region=Grove.biomeAt(w,origin);
+        if (!region.is(Cocoon.id("star_isles")) && !region.is(Cocoon.id("rainbow_shelf"))) return false;
+        var chunk=new ChunkPos(origin);
+        var height=w instanceof ServerLevel ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.OCEAN_FLOOR_WG;
+        for (var column:BlockPos.spiralAround(origin,5,Direction.EAST,Direction.SOUTH)) {
+            if ((column.getX()>>4)!=chunk.x || (column.getZ()>>4)!=chunk.z) continue;
+            var base=w.getHeightmapPos(height,column);
+            if (Math.abs(base.getY()-w.getSeaLevel())>3 || !wetRoot(w,base)) continue;
+            if (Grove.biomeAt(w,base).equals(region) && grow(w,base,true)) return true;
+        }
         return false;
     }
 

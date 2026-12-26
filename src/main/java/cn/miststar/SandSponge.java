@@ -19,6 +19,10 @@ final class SandSponge extends PathfinderMob {
 
     SandSponge(EntityType<? extends SandSponge> type,Level level) { super(type,level); }
 
+    @Override public boolean checkSpawnObstruction(LevelReader w) {
+        return w.isWaterAt(blockPosition()) ? w.isUnobstructed(this) : super.checkSpawnObstruction(w);
+    }
+
     static boolean habitat(EntityType<SandSponge> type,ServerLevelAccessor world,MobSpawnType reason,BlockPos p,RandomSource rng) {
         return world.getBlockState(p.below()).is(BlockTags.SAND)
             && (world.getFluidState(p).isEmpty() || world.isWaterAt(p));

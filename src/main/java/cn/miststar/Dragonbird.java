@@ -25,8 +25,6 @@ public final class Dragonbird extends FlyingMob {
     static final String ID="crimson_ring_dragonbird",DROP=ID+"_feather_observation";
     static final float WIDTH=.9375f,HEIGHT=.9375f;
     static DeferredHolder<EntityType<?>, EntityType<Dragonbird>> TYPE;
-    private static final ResourceLocation GROVE=ResourceLocation.parse("miststar:gulong_rainforest");
-    private static final ResourceLocation ROCK=ResourceLocation.parse("miststar:tianhuang_barrens");
     private static final ResourceLocation SEA=ResourceLocation.parse("miststar:rainbow_shelf");
     private static final ResourceLocation PLAIN=ResourceLocation.parse("miststar:prairie");
     private static final EntityDataAccessor<Boolean> OPEN=SynchedEntityData.defineId(Dragonbird.class,EntityDataSerializers.BOOLEAN);
@@ -76,8 +74,12 @@ public final class Dragonbird extends FlyingMob {
         int surface=w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ());
         if(p.getY()<surface || p.getY()>surface+16)return false;
         var b=w.getBiome(p);
-        if(!(b.is(GROVE) || b.is(ROCK)) && !(season(w.getLevel().getDayTime()) && coastal(w,p)
-                && w.getEntitiesOfClass(Baitfish.class,new AABB(p).inflate(32),Dragonbird::wildFish).size()>=3))return false;
+        // 龙火山岛是迁徙季的停歇地，沿海觅食仍需附近的野生饵鱼群
+        if(!b.is(Habitat.GROVE) && !b.is(Habitat.BARRENS)){
+            if(!season(w.getLevel().getDayTime()))return false;
+            if(!b.is(DragonVolcano.BIOME) && (!coastal(w,p)
+                    || w.getEntitiesOfClass(Baitfish.class,new AABB(p).inflate(32),Dragonbird::wildFish).size()<3))return false;
+        }
         return w.getEntitiesOfClass(Dragonbird.class,new AABB(p).inflate(30),Entity::isAlive).size()<6;
     }
     // Seasonal visitors join loaded baitfish shoals, without searching unloaded coastline.
@@ -109,8 +111,9 @@ public final class Dragonbird extends FlyingMob {
     }
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor w,DifficultyInstance d,MobSpawnType reason,SpawnGroupData data){
         var group=super.finalizeSpawn(w,d,reason,data);
+        var biome=w.getBiome(blockPosition());
         visitor=(reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION)
-                && (w.getBiome(blockPosition()).is(SEA)||w.getBiome(blockPosition()).is(PLAIN));
+                && (biome.is(SEA) || biome.is(PLAIN) || biome.is(DragonVolcano.BIOME));
         return group;
     }
     @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putBoolean("CoastalVisitor",visitor);}

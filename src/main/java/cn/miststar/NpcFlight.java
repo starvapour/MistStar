@@ -12,10 +12,12 @@ final class NpcFlight {
     private final LanxingNpc npc;
     private int charge = CAPACITY, recovery, glide;
     private Vec3 away = Vec3.ZERO;
+    private boolean flying;
 
     NpcFlight(LanxingNpc npc) { this.npc = npc; }
 
     boolean empty() { return charge == 0; }
+    boolean flying() { return flying; }
 
     boolean discharge() {
         // 放电瞬间重新核对树冠与树干，离开供电范围后只能消耗自身储备
@@ -28,6 +30,7 @@ final class NpcFlight {
 
     void tick(Player target) {
         if (!npc.role().race.equals("xinyu")) return;
+        flying = glide > 0 || target != null && !empty();
         if (glide > 0) {
             glide--;
             npc.getNavigation().stop();

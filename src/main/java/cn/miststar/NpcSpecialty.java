@@ -165,6 +165,7 @@ enum NpcSpecialty {
     }
 
     static Component heading(LanxingNpc npc) {
+        if (Bank.isClerk(npc)) return npc.getDisplayName();
         String prefix = "npc.miststar.specialty." + key(npc) + ".";
         Component name = npc.hasCustomName() ? npc.getDisplayName() : Component.translatable(prefix + "title");
         return Component.translatable("npc.miststar.specialty.shop", name, Component.translatable(prefix + npc.ledger.branch));

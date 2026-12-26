@@ -44,7 +44,6 @@ final class XinglanTrade extends NamedTrade {
             case 4 -> {
                 add("Mist", item("charged_mist"), 2, new ItemStack(white, 5), 6, 15);
                 add("Siphon", white, 24, new ItemStack(item(SiphonAlgae.ID)), 4, 15);
-                add("Change", white, 64, new ItemStack(purple), 8, 0);
             }
             case 5 -> add("Spore", purple, 1, new ItemStack(item(OriginSpore.DROP)), 9, 15);
         }

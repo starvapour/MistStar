@@ -221,25 +221,29 @@ final class CityResidents {
 
     static NpcRole role(String job) {
         return switch (job) {
-            case "teacher" -> XIHAI_WANDERER;
+            case "teacher", "banker_xihai" -> XIHAI_WANDERER;
             case "engineer" -> XIHAI_MECHANIC;
             case "scholar" -> XIHAI_CONVOY;
             case "pilgrim" -> QIYUE_PRIEST;
-            case "tailor", "trader" -> QIYUE_FORAGER;
+            case "tailor", "trader", "banker_qiyue" -> QIYUE_FORAGER;
             case "innkeeper", "fisher" -> QIYUE_SCOUT;
             case "shipwright" -> XINYU_VOYAGER;
             case "researcher" -> XINYU_FIELD;
             case "hunter" -> QIYUE_SENTINEL;
-            case "machinist" -> XINYU_RESIDENT;
-            case "botanist" -> HENGGUANG_TRAVELER;
+            case "machinist", "banker_xinyu" -> XINYU_RESIDENT;
+            case "botanist", "banker_hengguang" -> HENGGUANG_TRAVELER;
             default -> throw new IllegalArgumentException(job);
         };
     }
 
     static boolean spawn(WorldGenLevel w, BlockPos feet, NpcRole role, String job) {
+        return spawn(w, feet, role, job, 0);
+    }
+
+    static boolean spawn(WorldGenLevel w, BlockPos feet, NpcRole role, String job, float yaw) {
         if (!job.isEmpty()) role = role(job);
         var npc = role.type.get().create(w.getLevel());
-        npc.moveTo(feet.getX() + .5, feet.getY(), feet.getZ() + .5, 0, 0);
+        npc.moveTo(feet.getX() + .5, feet.getY(), feet.getZ() + .5, yaw, 0);
         npc.bindCity(job, feet);
         if (!suitable(w, npc)) return false;
         return w.addFreshEntity(npc);
@@ -377,7 +381,7 @@ final class CityResidents {
             nextPath = npc.tickCount + 60 + npc.getRandom().nextInt(41);
             BlockPos base = working ? npc.workstation() : npc.homePos();
             if (!npc.level().hasChunkAt(base)) return;
-            if (resting || working || base.distSqr(npc.blockPosition()) > 144) {
+            if (resting || working || Bank.isClerk(npc) || base.distSqr(npc.blockPosition()) > 144) {
                 if (base.distSqr(npc.blockPosition()) > 2.25) {
                     npc.getNavigation().moveTo(base.getX() + .5, base.getY(), base.getZ() + .5, 1);
                 } else {

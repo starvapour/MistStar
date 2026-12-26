@@ -300,6 +300,8 @@ final class Survey {
         for (var type:Wildlife.UNDERSTORY) keys.add(type.getId().getPath());
         keys.add("rare_furball");
         keys.addAll(NpcDirectory.PARENTS.keySet());
+        keys.add(Bank.ENTRY);
+        keys.add(Bank.OUTPOST);
         keys.addAll(CityAtlas.CITIES);
         for (var city:CityAtlas.CITIES) keys.addAll(CityAtlas.CHILDREN.get(city));
         keys.add(Changming.ID);
@@ -621,6 +623,8 @@ final class Survey {
             }
             if (start.key.equals("stonehide") && p.serverLevel().getEntity(start.entity) instanceof Wildlife.Stonehide boar
                     && boar.moltPose()>0) Wildlife.award(p,"stonehide_scrub");
+            if (Bank.CLERKS.contains(start.key) && p.serverLevel().getEntity(start.entity) instanceof LanxingNpc clerk
+                    && clerk.bankOutpost()) unlock(p,Bank.OUTPOST);
             complete(p,start.key,note);
         }
     }
@@ -783,6 +787,15 @@ final class Survey {
         unlock(player,role.id);
     }
 
+    private static String identity(LanxingNpc npc) {
+        return Bank.isClerk(npc) ? npc.cityJob() : npc.role().id;
+    }
+
+    static void discoverNpc(ServerPlayer player,LanxingNpc npc) {
+        if (npc.bankOutpost()) unlock(player,Bank.OUTPOST);
+        unlock(player,identity(npc));
+    }
+
     static void unlock(ServerPlayer player,String key) {
         if (CityAtlas.CHARACTERS.contains(key) && !CityAtlas.signed(player,key)) return;
         recordEntry(player,key);
@@ -796,6 +809,7 @@ final class Survey {
         var parent=NpcDirectory.PARENTS.get(key);
         if (parent==null) parent=CityAtlas.parent(key);
         if (parent!=null) unlock(player,parent);
+        if (Bank.CLERKS.contains(key) || key.equals(Bank.OUTPOST)) unlock(player,Bank.ENTRY);
         if (key.equals("rare_furball")) unlock(player,"furball");
         if (known(player).contains(key)) return;
         records(player).putBoolean(key,true);
@@ -1330,10 +1344,6 @@ final class Survey {
         var end=hit==null?block.getLocation():hit.getLocation();
         for (var npc:residents) {
             var box=npc.getBoundingBox().inflate(.125,0,.125).expandTowards(0,.125,0);
-            if (npc.role().race.equals("xinyu")) {
-                if (box.expandTowards(0,LanxingNpc.HOVER_BASE+.08,0).clip(from,end).isEmpty()) continue;
-                box=box.expandTowards(0,npc.hoverHeight(1),0);
-            }
             var point=box.clip(from,end);
             if (point.isEmpty()) continue;
             end=point.get();
@@ -1357,17 +1367,18 @@ final class Survey {
         String vine=VineSight.before(world,from,hit==null?block.getLocation():hit.getLocation());
         if (vine!=null) return new Focus(vine,-1,world.getGameTime());
         String key="";
-        if (hit!=null && hit.getEntity() instanceof LanxingNpc npc) key=npc.role().id;
+        if (hit!=null && hit.getEntity() instanceof LanxingNpc npc) key=identity(npc);
         else if (hit!=null && hit.getEntity() instanceof Furball ball && (ball.giant() || ball.prismatic())) key="rare_furball";
         else if (hit!=null) key=source(BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType()));
         else if (block.getType()==HitResult.Type.BLOCK) {
             var state=world.getBlockState(block.getBlockPos());
             key=state.is(Shore.block(DishBasin.ID)) && DishBasin.planted(state)?DishBloom.ID:
                     source(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
-            // 保留生物和采集目标的优先级，建筑只查当前命中方块所在的已加载城区
-            if (key.isEmpty() && PlanetEcology.nativeWorld(world)) {
+            // 门牌优先识别营业点，建筑内的其他可调查物仍按本身的来源识别
+            if ((key.isEmpty() || state.is(Timber.STRIPE.block("wall_sign"))) && PlanetEcology.nativeWorld(world)) {
                 String building=CityWorld.scan(world,block.getBlockPos());
-                if (SCANNABLE.contains(building)) key=building;
+                if (building.equals(Bank.ENTRY) || key.isEmpty() && SCANNABLE.contains(building)) key=building;
+                else if (building.isEmpty() && BankOutpost.scan(world,block.getBlockPos())) key=Bank.OUTPOST;
             }
         } else if (world.dimension()==Cocoon.KEY) {
             // 海面在已加载范围外仍有倒影，不能把它当成地平线或天穹

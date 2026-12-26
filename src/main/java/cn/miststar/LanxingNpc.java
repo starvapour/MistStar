@@ -15,11 +15,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -61,6 +63,11 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         social = new NpcSocial(this);
         // Mob 在父构造中创建默认导航并调用 registerGoals，此时身份尚未赋值
         if (role.aquatic) swimNavigation();
+        if (role.race.equals("xinyu")) navigation = new GroundPathNavigation(this, level) {
+            // 磁悬浮有地面支撑，但实体自身不接地，仍沿下方的步行路径前进
+            @Override protected boolean canUpdatePath() { return hovering || super.canUpdatePath(); }
+            @Override protected Vec3 getTempMobPos() { return hovering ? mob.position() : super.getTempMobPos(); }
+        };
         if (role == NpcRole.QIYUE_SENTINEL) setPathfindingMalus(PathType.DANGER_POWDER_SNOW, 0);
         if (level.isClientSide) return;
         goalSelector.addGoal(0, defense);
@@ -104,22 +111,32 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     int aimTicks() { return (int)Math.max(0, entityData.get(AIM_END) - level().getGameTime()); }
 
     static final float HOVER_BASE = .58F;
+    private boolean hovering;
 
-    float hoverHeight(float partial) {
+    float hoverTarget(float partial) {
         float time = tickCount + partial + (getId() & 127);
-        float wave = HOVER_BASE + .08F * Mth.sin(time * .09F);
-        if (!isAddedToLevel()) return wave;
-        var feet = getPosition(partial);
-        var box = getBoundingBox().move(feet.subtract(position()));
-        // 同一渲染位置向上下探测碰撞形状，起飞时按实际离地距离平滑淡出浮高
-        double above = .76, below = -1.6;
+        return HOVER_BASE + .08F * Mth.sin(time * .09F);
+    }
+
+    private boolean hover() {
+        if (!isEffectiveAi() || !isAlive() || isNoGravity() || isPassenger() || isSleeping() || isInLiquid()
+                || defense.flight.flying() || hasEffect(MobEffects.LEVITATION) || onClimbable()) return false;
+        Vec3 velocity = getDeltaMovement();
+        if (velocity.y > 0 || velocity.y < -.35 || fallDistance > 1.5F) return false;
+        var box = getBoundingBox();
+        double above = .76, below = -.8;
         for (var shape : level().getBlockCollisions(this, box.expandTowards(0, above, 0).expandTowards(0, below, 0))) {
             above = shape.collide(Direction.Axis.Y, box, above);
             below = shape.collide(Direction.Axis.Y, box, below);
         }
-        float near = Mth.clamp((float)(1 + below / 1.6), 0F, 1F);
-        float lift = wave * near * near * (3 - 2 * near);
-        return Math.min(lift, Math.max(0F, (float)above - .10F));
+        if (below <= -.8) return false;
+        // 每刻从实际支撑面量起，低顶留出头饰净空，碰到低门楣先缓降通过
+        double dy = Math.min(hoverTarget(0) + below, above - .10);
+        if (horizontalCollision) dy = Math.min(dy, -.10);
+        setDeltaMovement(velocity.x, Mth.clamp(Math.max(below, dy), -.10, .10), velocity.z);
+        // 本次移动沿用地面加速和跨阶，原版 move 会按真实碰撞重算接地状态
+        setOnGround(true);
+        return true;
     }
 
     private void swimNavigation() {
@@ -130,11 +147,24 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
 
     boolean aquatic() { return role.aquatic; }
 
-    public boolean cityResident() { return !entityData.get(CITY_JOB).isEmpty(); }
+    private static final String FIELD_BANK = "field:banker_";
+
+    boolean bankOutpost() { return entityData.get(CITY_JOB).startsWith(FIELD_BANK); }
+
+    public boolean cityResident() { return !entityData.get(CITY_JOB).isEmpty() && !bankOutpost(); }
 
     public String cityJob() {
         String name = entityData.get(CITY_JOB);
+        if (name.startsWith(FIELD_BANK)) return "banker_" + role.race;
         return name.equals("resident") ? "" : name;
+    }
+
+    // 野外柜台沿用同族银行职业，不进入城市作息、住宅和补员队列。
+    void bindBankOutpost(BlockPos feet) {
+        bindHome(null, feet, feet);
+        entityData.set(CITY_JOB, FIELD_BANK + role.race);
+        restrictTo(feet, 2);
+        removeAllGoals(goal -> goal instanceof RandomStrollGoal);
     }
 
     public void bindCity(String job, BlockPos feet) {
@@ -238,6 +268,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             if (homePos == null || routine != null || tickCount < nextCheck || customer != null) return false;
             nextCheck = tickCount + 60;
             double distance = homePos.distSqr(blockPosition());
+            if (bankOutpost()) return distance > 0;
             return distance > 16 * 16 || distance > 4 && (level().isNight()
                     || LocalWeather.obscured((ServerLevel)level(), blockPosition()));
         }
@@ -245,7 +276,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             navigation.moveTo(homePos.getX() + .5, homePos.getY(), homePos.getZ() + .5, 1);
         }
         @Override public boolean canContinueToUse() {
-            return customer == null && !navigation.isDone() && homePos.distSqr(blockPosition()) > 4;
+            return customer == null && !navigation.isDone() && homePos.distSqr(blockPosition()) > (bankOutpost() ? 0 : 4);
         }
         @Override public void stop() { navigation.stop(); }
     }
@@ -256,11 +287,17 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     }
 
     @Override public void travel(Vec3 input) {
+        hovering = role.race.equals("xinyu") && hover();
         if (aquatic() && isEffectiveAi() && isInWater()) {
             moveRelative(getSpeed(), input);
             move(MoverType.SELF, getDeltaMovement());
             setDeltaMovement(getDeltaMovement().scale(.9));
         } else super.travel(input);
+        if (hovering) {
+            // 下刻重新按支撑面求竖直位移，不累加重力和上次的浮动速度
+            setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
+            fallDistance = 0;
+        }
     }
 
     public boolean hasCompanion() { return companion != null; }
@@ -320,7 +357,8 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         super.addAdditionalSaveData(tag);
         if (companion != null) tag.putUUID("Companion", companion);
         if (homePos != null) {
-            if (cityResident()) {
+            if (bankOutpost()) tag.putBoolean("BankOutpost", true);
+            else if (cityResident()) {
                 tag.putString("CityJob", entityData.get(CITY_JOB));
                 if (role == NpcRole.XIHAI_ATTENDANT) tag.putBoolean("LandDuty", true);
                 tag.putString("CityLevel",cityLevel.location().toString());
@@ -342,7 +380,8 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         companion = tag.hasUUID("Companion") ? tag.getUUID("Companion") : null;
-        if (tag.contains("Settlement")) bindHome(Settlement.valueOf(tag.getString("Settlement")),
+        if (tag.getBoolean("BankOutpost")) bindBankOutpost(BlockPos.of(tag.getLong("HomePos")));
+        else if (tag.contains("Settlement")) bindHome(Settlement.valueOf(tag.getString("Settlement")),
                 BlockPos.of(tag.getLong("HomePos")), BlockPos.of(tag.getLong("Workstation")));
         else if (tag.contains("CityJob")) {
             String job = tag.getString("CityJob");
@@ -404,7 +443,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     void bellBonus(ServerPlayer player) { ledger.bonus(player); }
 
     private Component line(String key) {
-        if (!cityJob().isEmpty() && key.startsWith("trade_"))
+        if (!cityJob().isEmpty() && (key.startsWith("trade_") || Bank.isClerk(this)))
             return Component.translatable("npc.miststar.city."+cityJob()+"."+key);
         if (landmark()==Landmark.LODGE) return Component.translatable("npc.miststar.hunter."+key);
         return Component.translatable("npc.miststar." + role.id + "." + key);
@@ -468,13 +507,14 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
                     if (ledger.offers.stream().anyMatch(o -> o.getSpecialPriceDiff() < 0))
                         NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.discount"));
                     onOpenTrade(server);
+                    RemoteTrade.hint(server, this);
                 } else setTradingPlayer(null);
             }
         }
         return InteractionResult.sidedSuccess(isClientSide());
     }
 
-    public void onOpenTrade(ServerPlayer player) { Survey.discoverNpc(player, role); }
+    public void onOpenTrade(ServerPlayer player) { Survey.discoverNpc(player, this); }
 
     @Override public void setTradingPlayer(Player player) {
         customer = player;
@@ -483,19 +523,29 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     }
     @Override public Player getTradingPlayer() { return customer; }
     @Override public MerchantOffers getOffers() { return ledger.stock(); }
-    @Override public void overrideOffers(MerchantOffers value) { ledger.offers = value; }
+    @Override public void overrideOffers(MerchantOffers value) {
+        ledger.overrideOffers(value);
+    }
     @Override public void notifyTrade(MerchantOffer offer) {
+        if (Bank.isClerk(this)) {
+            if (customer instanceof ServerPlayer player) {
+                RemoteTrade.exchanged(player, this, offer);
+                Survey.discoverNpc(player, this);
+                NpcBubble.say(this, line("trade_done"), player);
+                triggerExpression();
+            }
+            return;
+        }
+        if (NpcTrades.exchange(offer)) return;
         offer.increaseUses();
         markTraded();
         triggerExpression();
         if (customer instanceof ServerPlayer player) {
-            RemoteTrade.purchased(player, this, offer);
+            RemoteTrade.traded(player, this, offer);
             recordCommerce(player);
-            if (landmark()!=null && !NpcTrades.exchange(offer)) Wildlife.award(player,"local_market");
-            if (!NpcTrades.exchange(offer)) {
-                befriend(player);
-                if (homePos != null) CityProperty.trade(player, this);
-            }
+            if (landmark()!=null) Wildlife.award(player,"local_market");
+            befriend(player);
+            if (homePos != null) CityProperty.trade(player, this);
             NpcBubble.say(this, line("trade_done"), player);
             if (offer.shouldRewardExp()) net.minecraft.world.entity.ExperienceOrb.award(
                     player.serverLevel(), position(), 3 + random.nextInt(4));
@@ -526,10 +576,11 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     // 原版结果槽扣款后通过 overrideXp 统一结算经验
     @Override public void overrideXp(int value) {
         int previous = tier();
-        xp = value;
+        xp = Bank.isClerk(this) ? Math.clamp(value, 0, Bank.MAX_XP) : value;
         if (tier() > previous && customer instanceof ServerPlayer player) {
             ledger.price(player);
             player.sendMerchantOffers(player.containerMenu.containerId, getOffers(), tier(), xp, true, true);
+            if (!Bank.isClerk(this)) RemoteTrade.hint(player, this);
         }
     }
     @Override public boolean canRestock() { return true; }

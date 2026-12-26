@@ -3,11 +3,13 @@ package cn.miststar;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.shapes.*;
 
 final class CoastalFlora extends BushBlock implements BonemealableBlock {
@@ -62,6 +64,7 @@ final class CoastalFlora extends BushBlock implements BonemealableBlock {
     }
 
     static boolean patch(LevelAccessor w,BlockPos p,String key) {
+        if (key.equals(FELT) && w instanceof WorldGenRegion region) return feltPatch(region,p);
         // 在落点附近找边界，每一株都重新判定基底和水位
         var state=Shore.block(key).defaultBlockState();
         boolean placed=false;
@@ -72,6 +75,23 @@ final class CoastalFlora extends BushBlock implements BonemealableBlock {
             placed|=w.setBlock(q,state,2);
         }
         return placed;
+    }
+
+    // 焦岩间的土斑很小，按实际地表从近到远找一簇，仍最多两格
+    static boolean feltPatch(WorldGenLevel w,BlockPos p) {
+        var biome=Grove.biomeAt(w,p);
+        var surface=w instanceof WorldGenRegion?Heightmap.Types.WORLD_SURFACE_WG:Heightmap.Types.WORLD_SURFACE;
+        var state=Shore.block(FELT).defaultBlockState();
+        BlockPos first=null;
+        for (var column:BlockPos.spiralAround(p,6,Direction.EAST,Direction.SOUTH)) {
+            if (!w.hasChunkAt(column) || !w.ensureCanWrite(column)) continue;
+            var q=w.getHeightmapPos(surface,column);
+            if (first!=null && first.distSqr(q)>9 || !habitat(w,q,FELT) || !state.canSurvive(w,q)) continue;
+            if (!biome.equals(Grove.biomeAt(w,q)) || !w.setBlock(q,state,2)) continue;
+            if (first!=null) return true;
+            first=q;
+        }
+        return first!=null;
     }
 
     private static final class Meadow extends SeagrassBlock {

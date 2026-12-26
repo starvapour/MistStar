@@ -21,6 +21,10 @@ final class TidalHorseshoe extends PathfinderMob {
 
     TidalHorseshoe(EntityType<? extends TidalHorseshoe> type,Level level) { super(type,level); }
 
+    @Override public boolean checkSpawnObstruction(LevelReader w) {
+        return w.isWaterAt(blockPosition()) ? w.isUnobstructed(this) : super.checkSpawnObstruction(w);
+    }
+
     static boolean habitat(EntityType<TidalHorseshoe> type,ServerLevelAccessor world,MobSpawnType reason,BlockPos p,RandomSource rng) {
         return world.getBlockState(p.below()).is(BlockTags.SAND)
             && (world.getFluidState(p).isEmpty() || world.isWaterAt(p));

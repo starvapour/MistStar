@@ -288,7 +288,7 @@ final class SacredCity {
         }
         p.fill(12,2,z+3,12,7,z+3,WHITE);
         for (int i=-15;i<=15;i+=3) p.put(i,20,z,Blocks.GREEN_TERRACOTTA);
-        p.sign(0,1,z+3,Direction.SOUTH,"基本法","Basic Law");
+        p.sign(0,2,z+3,Direction.SOUTH,"基本法","Basic Law");
         p.site("sacred_balance",0,2,z+5,21);
         p.job("teacher",0,1,z+7);
         p.npc(XIHAI_CHILD,5,1,z+7);
@@ -629,7 +629,7 @@ final class SacredCity {
                 for (int t:BOTH) p.fill(x+4*t-1,1,q,x+4*t+1,1,q,Miststar.SLAB.get());
             }
             marker(p,x+9*s,78,11);
-            p.sign(x+6*s,1,72,Direction.SOUTH,"深潜器泊站","Submersibles");
+            p.sign(x+8*s,2,73,Direction.SOUTH,"深潜器泊站","Submersibles");
             p.npc(XIHAI_CONVOY,x,1,69);
             p.chest(x+6*s,1,87,2,true);
             p.special("ferry",x,2,78);
@@ -771,21 +771,22 @@ final class SacredCity {
             p.put(x+20*s,7,0,LAMP);
         }
         p.site("sacred_market",x,1,0,20);
+        p.bank("banker_xihai",x+13,10,Direction.NORTH);
         p.npc(XIHAI_WANDERER,x,1,2);
         p.npc(XIHAI_CONVOY,x+10,1,-2);
     }
 
     private static void wayfinding(CityPlan p) {
-        p.sign(4,1,132,Direction.SOUTH,"圣城","Sacred City");
-        p.sign(-4,1,84,Direction.SOUTH,"深潜器泊站","Submersibles");
-        p.sign(-3,1,62,Direction.SOUTH,"圣城学舍","Academy");
-        p.sign(-21,1,59,Direction.SOUTH,"学生宿舍","Dormitories");
-        p.sign(4,1,23,Direction.SOUTH,"人造太阳","Sun Tower");
-        p.sign(-3,1,-32,Direction.SOUTH,"白石图书馆","Library");
-        p.sign(-5,1,-96,Direction.SOUTH,"海树庭院","Sea Garden");
-        p.sign(-31,1,4,Direction.EAST,"执法队驻地","City Guard");
-        p.sign(-92,1,-4,Direction.EAST,"海市","Sea Market");
-        p.sign(31,1,4,Direction.WEST,"胶草工坊","Resin Lab");
-        p.sign(100,1,-4,Direction.WEST,"银丝网塘公仓","Fish Stores");
+        p.sign(10,2,143,Direction.SOUTH,"圣城","Sacred City");
+        p.sign(-86,2,83,Direction.NORTH,"深潜器泊站","Submersibles");
+        p.sign(-4,2,61,Direction.SOUTH,"圣城学舍","Academy");
+        p.sign(-24,2,58,Direction.SOUTH,"学生宿舍","Dormitories");
+        p.sign(4,2,15,Direction.SOUTH,"人造太阳","Sun Tower");
+        p.sign(-2,2,-36,Direction.SOUTH,"白石图书馆","Library");
+        p.sign(-4,2,-111,Direction.SOUTH,"海树庭院","Sea Garden");
+        p.sign(-35,2,8,Direction.EAST,"执法队驻地","City Guard");
+        p.sign(-94,2,-6,Direction.EAST,"海市","Sea Market");
+        p.sign(35,2,8,Direction.WEST,"胶草工坊","Resin Lab");
+        p.sign(109,2,-11,Direction.WEST,"银丝网塘公仓","Fish Stores");
     }
 }

@@ -23,6 +23,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
 
 @EventBusSubscriber(modid="miststar")
 public final class SpireSkein extends Block {
@@ -97,32 +98,45 @@ public final class SpireSkein extends Block {
         }
     }
 
-    // 在天荒古地可重复自然生成（不限单世界次数，相互间隔至少 320 格）。只查已加载地表，不为寻找地标强载新区块。
+    // 同次到访只建一株，所有玩家共用地标间距记录
     @SubscribeEvent public static void approach(PlayerTickEvent.Post e) {
         var player=e.getEntity();
         if (player.tickCount%120!=0 || player.isSpectator() || !player.isAlive()
                 || !(player.level() instanceof ServerLevel w) || !PlanetEcology.nativeWorld(w)
                 || !w.getBiome(player.blockPosition()).is(HookedVine.HOME)) return;
-        var dir=Direction.Plane.HORIZONTAL.getRandomDirection(w.random);
-        var p=player.blockPosition().relative(dir,40+w.random.nextInt(20)).relative(dir.getClockWise(),w.random.nextInt(49)-24);
-        if (Record.get(w).tooClose(p)) return;
-        if (!w.hasChunksAt(p.offset(-14,0,-14),p.offset(14,0,14))) return;
+        var record=Record.get(w);
+        for (int i=0;i<4;i++) {
+            var dir=Direction.Plane.HORIZONTAL.getRandomDirection(w.random);
+            var p=player.blockPosition().relative(dir,40+w.random.nextInt(20)).relative(dir.getClockWise(),w.random.nextInt(49)-24);
+            if (!record.tooClose(p) && trySite(w,p)) return;
+        }
+    }
+    private static boolean trySite(ServerLevel w,BlockPos p) {
+        // 连同群系采样的边缘检查完整区块，不等待仍在生成的地形
+        for (int x=(p.getX()-14)>>4;x<=(p.getX()+14)>>4;x++)
+            for (int z=(p.getZ()-14)>>4;z<=(p.getZ()+14)>>4;z++)
+                if (w.getChunkSource().getChunkNow(x,z)==null) return false;
         int top=Integer.MIN_VALUE,bottom=Integer.MAX_VALUE;
         for (int x=-12;x<=12;x++) for (int z=-12;z<=12;z++) {
             var q=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,p.offset(x,0,z));
             var ground=w.getBlockState(q.below());
-            if (!w.getBiome(q).is(HookedVine.HOME) || !w.getWorldBorder().isWithinBounds(q)
-                    || !(ground.is(BlockTags.SAND) || ground.is(BlockTags.DIRT) || ground.is(BlockTags.BASE_STONE_OVERWORLD)
-                    || ground.is(BlockTags.TERRACOTTA) || ground.is(Blocks.GRAVEL) || ground.is(Blocks.SANDSTONE))) return;
+            if (!terrain(ground) || !w.getWorldBorder().isWithinBounds(q) || !w.getBiome(q).is(HookedVine.HOME)) return false;
             top=Math.max(top,q.getY());
             bottom=Math.min(bottom,q.getY());
-            if (top-bottom>6) return;
+            if (top-bottom>6) return false;
         }
         var base=new BlockPos(p.getX(),top,p.getZ());
         if (w.isOutsideBuildHeight(base.above(119)) ||
                 !w.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                        new AABB(base.offset(-12,-6,-12)).expandTowards(24,125,24)).isEmpty()) return;
-        establish(w,base);
+                        new AABB(base.offset(-12,-6,-12)).expandTowards(24,125,24)).isEmpty()) return false;
+        return establish(w,base);
+    }
+    private static boolean terrain(BlockState ground) {
+        // 露头矿石与石缝苔会替换天然岩石，根脚只能落在它们上面
+        return !ground.hasBlockEntity() && ground.getFluidState().isEmpty()
+                && (ground.is(BlockTags.SAND) || ground.is(BlockTags.DIRT) || ground.is(BlockTags.BASE_STONE_OVERWORLD)
+                || ground.is(BlockTags.TERRACOTTA) || ground.is(Blocks.GRAVEL) || ground.is(Blocks.SANDSTONE)
+                || ground.is(Shore.block(FissureMoss.WILD)) || ground.is(Tags.Blocks.ORES_IN_GROUND_STONE));
     }
     static boolean establish(ServerLevel w,BlockPos base) {
         var record=Record.get(w);
@@ -132,13 +146,74 @@ public final class SpireSkein extends Block {
         return true;
     }
     static boolean admin(ServerPlayer player,BlockPos base) {
-        int form=player.isShiftKeyDown()?2:player.getOffhandItem().is(Items.PAPER)?1:player.getOffhandItem().is(Items.BRUSH)?3:0;
-        return assemble(player.serverLevel(),base,form,player);
+        return placePreview(player,base,-1)!=null;
+    }
+    private static boolean grass(BlockState s) {
+        return s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN) || s.getBlock() instanceof NativeMeadow.Grass
+                || s.is(Shore.block("dune_pattern_grass")) || s.is(Shore.block("line_leaf_grass"));
+    }
+    private static int reach(int form) {
+        return form==3?6:form==2?1:3;
+    }
+    // 以点中处为准，优先朝视线前方避让。调试株不登记为自然地标。
+    static BlockPos placePreview(ServerPlayer player,BlockPos base,int form) {
+        var w=player.serverLevel();
+        if (!player.isCreative() || player.isSpectator() || !player.isAlive() || !player.mayBuild()
+                || !w.hasChunkAt(base) || !w.mayInteract(player,base.below())) return null;
+        if (grass(w.getBlockState(base.below()))) base=base.below();
+        if (form<0) form=player.isShiftKeyDown()?2:player.getOffhandItem().is(Items.PAPER)?1:player.getOffhandItem().is(Items.BRUSH)?3:0;
+        int radius=form==3?12:form==2?1:3;
+        int height=form==3?120:form==2?5:form==1?16:24;
+        var front=player.getDirection();
+        var right=front.getClockWise();
+        int[] steps=form==3?new int[]{0,4,8,12,14,16}:form==2?new int[]{0,1,2,3}:new int[]{0,1,2,3,4,6,8};
+        for (int step:steps) {
+            int diagonal=Math.round(step*.7071f);
+            for (int i=0;i<(step==0?1:8);i++) {
+                int f=switch(i) {case 0->step;case 1,2->diagonal;case 5,6->-diagonal;case 7->-step;default->0;};
+                int r=switch(i) {case 1,5->diagonal;case 2,6->-diagonal;case 3->step;case 4->-step;default->0;};
+                var center=base.relative(front,f).relative(right,r);
+                var box=new AABB(center.offset(-radius,-reach(form),-radius)).expandTowards(2*radius,height+reach(form)-1,2*radius);
+                if (box.intersects(player.getBoundingBox())) continue;
+                var spot=fit(w,center,form);
+                if (spot==null || w.isOutsideBuildHeight(spot.above(height-1))) continue;
+                var bounds=box.move(0,spot.getY()-base.getY(),0);
+                if (bounds.intersects(player.getBoundingBox()) ||
+                        !w.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,bounds).isEmpty()) continue;
+                if (assemble(w,spot,form,player)) return spot;
+            }
+        }
+        return null;
+    }
+
+    // 只量模板真正落根的列，保留原地面，低处向下续根，空心处无需铺平台。
+    private static BlockPos fit(ServerLevel w,BlockPos center,int form) {
+        int limit=reach(form),low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
+        for (var c:cells(form)) {
+            if (c[1]!=0) continue;
+            var p=center.offset(c[0],limit-1,c[2]);
+            if (!w.hasChunkAt(p) || !w.getWorldBorder().isWithinBounds(p)) return null;
+            while (true) {
+                if (p.getY()<center.getY()-limit-1 || w.isOutsideBuildHeight(p)) return null;
+                var s=w.getBlockState(p);
+                if (!s.isAir() && !grass(s)) {
+                    if (!s.getFluidState().isEmpty() || s.hasBlockEntity() || s.getBlock() instanceof SpireSkein
+                            || s.is(BlockTags.LEAVES) || !s.isFaceSturdy(w,p,Direction.UP)) return null;
+                    if (p.getY()>=center.getY() && !terrain(s)) return null;
+                    break;
+                }
+                p=p.below();
+            }
+            high=Math.max(high,p.getY()+1);
+            low=Math.min(low,p.getY()+1);
+            if (high-low>limit) return null;
+        }
+        return center.atY(high);
     }
     private static boolean clear(ServerLevel w,BlockPos p,Player player) {
         if (!w.hasChunkAt(p) || w.isOutsideBuildHeight(p) || !w.getWorldBorder().isWithinBounds(p)) return false;
         var s=w.getBlockState(p);
-        if (player!=null) return s.isAir() && w.mayInteract(player,p);
+        if (player!=null) return (s.isAir() || grass(s)) && w.mayInteract(player,p);
         return s.isAir() || s.is(Shore.block("line_leaf_grass")) || s.is(Shore.block("dune_pattern_grass"));
     }
     static boolean assemble(ServerLevel w,BlockPos base,int form,Player player) {
@@ -148,10 +223,12 @@ public final class SpireSkein extends Block {
             if (!clear(w,p,player)) return false;
             if (c[1]==0) {
                 var q=p.below();
-                if (form==3) while (q.getY()>=base.getY()-6 && clear(w,q,player)) {
+                if (form==3 || player!=null) while (q.getY()>=base.getY()-reach(form) && clear(w,q,player)) {
+                    if (player!=null && !w.isUnobstructed(state(0),q,CollisionContext.empty())) return false;
                     blocks.put(q,state(0));
                     q=q.below();
                 }
+                if (w.isOutsideBuildHeight(q) || !w.getBlockState(q).getFluidState().isEmpty()) return false;
                 if (!w.getBlockState(q).isFaceSturdy(w,q,Direction.UP)) return false;
             }
             var s=state(c[3]);

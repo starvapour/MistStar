@@ -67,11 +67,19 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        if (name.equals("jawreed") && JawreedArch.natural(context.level(),context.origin())) return true;
         return plant(context.level(),context.origin(),name,null);
     }
 
     static boolean summon(ServerPlayer player, BlockPos pos, String id) {
-        return PLANTS.containsKey(id) && plant(player.serverLevel(),pos,id,player);
+        var level=player.serverLevel();
+        if (id.equals("jawreed")) {
+            if (!player.mayBuild() || player.isSpectator() || level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos)
+                    || !level.mayInteract(player,pos.below())) return false;
+            // 藤拱有独立的双岸支撑，失败后才检查直株的甘蔗式存活条件
+            if (JawreedArch.grow(level,pos,player,false)) return true;
+        }
+        return PLANTS.containsKey(id) && plant(level,pos,id,player);
     }
 
     private static boolean plant(LevelAccessor level, BlockPos base, String id, ServerPlayer player) {
@@ -80,7 +88,6 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
         if (!level.getBlockState(base.below()).isFaceSturdy(level,base.below(),Direction.UP)
                 || !head.canSurvive(level,base)) return false;
         if (player==null && wet && AbyssBed.poor(level,base)) return false;
-        if (id.equals("jawreed") && JawreedArch.grow(level,base,player,false)) return true;
         int limit = switch (id) {
             case "anchorgrass" -> 18;
             case "ribbonweed" -> 3+level.getRandom().nextInt(4);

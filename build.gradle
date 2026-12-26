@@ -8,6 +8,19 @@ group = 'cn.miststar'
 base.archivesName = 'miststar'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://maven.blamejared.com' }
+        }
+        filter { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+}
+
 neoForge {
     version = neo_version
     runs {

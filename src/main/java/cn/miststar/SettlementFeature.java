@@ -1,12 +1,15 @@
 package cn.miststar;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -14,6 +17,11 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
+    private static final int[] COLUMNS = {8, 4, 12, 2, 13};
+    private static final int[] DENSE_COLUMNS = {8, 4, 12, 2, 13, 6, 10, 1, 14, 3, 5, 7, 9, 11};
+    private static final Rotation[] TURNS = Rotation.values();
+    private static final Rotation[] FIXED = {Rotation.NONE};
+
     SettlementFeature() { super(NoneFeatureConfiguration.CODEC); }
 
     // 同类每行独立错位，步长扣去块内寻址偏移后仍满足间距，异类共用隔块网格避免相交
@@ -30,14 +38,23 @@ final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
                 .filter(id -> id.getNamespace().equals("miststar")).map(id -> id.getPath()).orElse("");
     }
 
-    private static boolean edge(WorldGenLevel level, BlockPos p, String target) {
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            if ((dx != 0 || dz != 0) && biome(level, p.offset(dx * 32, 0, dz * 32)).equals(target)) return true;
+    private static boolean edge(WorldGenLevel level, BlockPos p, Settlement site, String region) {
+        // 北元两地之间常隔着一带耀月林，雪林外缘与原野北缘均可驻守
+        for (int radius = 32; radius <= 64; radius += 32) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                String other = biome(level, p.offset(dx * radius, 0, dz * radius));
+                if (!other.equals(region) && site.accepts(other)) return true;
+                if (site == Settlement.OUTPOST && other.equals("moonlight_forest")
+                        && (region.equals("snow_grove") || dz < 0)) return true;
+            }
+        }
         return false;
     }
 
-    private static BlockPos surface(WorldGenLevel level, int x, int z) {
-        var p = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
+    static BlockPos surface(WorldGenLevel level, int x, int z) {
+        var type = level instanceof WorldGenRegion ? Heightmap.Types.OCEAN_FLOOR_WG : Heightmap.Types.OCEAN_FLOOR;
+        var p = new BlockPos(x, level.getHeight(type, x, z), z);
         while (p.getY() > level.getMinBuildHeight()) {
             var state = level.getBlockState(p.below());
             if (!state.is(BlockTags.LEAVES) && !state.is(Blocks.SNOW) && !state.isAir()) break;
@@ -46,60 +63,58 @@ final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
         return p;
     }
 
-    private static boolean nearTree(WorldGenLevel level, BlockPos p, Settlement site, Block log) {
+    private static boolean nearTree(WorldGenLevel level, BlockPos p, Settlement site, Block log, Rotation rotation) {
         // 只认建筑用地外的原生树干，避免整地后失去邻树
+        boolean turned = rotation.rotate(Direction.SOUTH).getAxis() == Direction.Axis.X;
+        int rx = (turned ? site.depth : site.width) / 2;
+        int rz = (turned ? site.width : site.depth) / 2;
         for (var q : BlockPos.betweenClosed(p.offset(-14, -2, -14), p.offset(14, 3, 14))) {
-            if (Math.abs(q.getX() - p.getX()) <= site.width / 2 && Math.abs(q.getZ() - p.getZ()) <= site.depth / 2) continue;
+            if (Math.abs(q.getX() - p.getX()) <= rx && Math.abs(q.getZ() - p.getZ()) <= rz) continue;
             if (level.getBlockState(q).is(log) && level.getBlockState(q.above()).is(log)) return true;
         }
         return false;
     }
 
-    private static boolean terrain(WorldGenLevel level, BlockPos p, Settlement site, String region) {
-        if (!site.accepts(region) || CityFringe.overlaps(level,p,(site.width+site.depth+1)/2)) return false;
+    private static int waterline(WorldGenLevel level, BlockPos p) {
+        var type = level instanceof WorldGenRegion ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.WORLD_SURFACE;
+        int y = level.getHeight(type, p.getX(), p.getZ());
+        return level.getFluidState(p.atY(y - 1)).is(FluidTags.WATER) ? y : level.getMinBuildHeight();
+    }
+
+    static boolean terrain(WorldGenLevel level, BlockPos p, Settlement site, Rotation rotation, boolean shore) {
         boolean sea = site.primary.aquatic;
-        boolean shore = switch (site) {
-            case DOCK, LAB, FERRY, DYE -> true;
-            default -> false;
-        };
         if (sea) {
             int depth = site == Settlement.BERTH ? 14 : 8;
             for (int i = 0; i < depth; i++) if (!level.getFluidState(p.above(i)).is(FluidTags.WATER)) return false;
         } else if (!level.getFluidState(p).isEmpty()) return false;
         if (shore) {
-            // 栈桥朝南，末端外须有开敞水面
-            var bank = p.south(site.depth / 2 + 1);
-            int waterline = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, bank.getX(), bank.getZ());
-            if (waterline > p.getY() || waterline < p.getY() - 3
-                    || !level.getFluidState(bank.atY(waterline - 1)).is(FluidTags.WATER)) return false;
+            // 栈桥伸入开敞水面，背面接陆，允许中段在浅水补墩
+            var front = rotation.rotate(Direction.SOUTH);
+            int waterline = waterline(level, p.relative(front, site.depth / 2 + 1));
+            if (waterline > p.getY() || waterline < p.getY() - 3) return false;
         }
         for (int dx : new int[]{-site.width / 2, 0, (site.width - 1) / 2})
             for (int dz : new int[]{-site.depth / 2, 0, (site.depth - 1) / 2}) {
-                var q = surface(level, p.getX() + dx, p.getZ() + dz);
+                var at = p.offset(new BlockPos(dx,0,dz).rotate(rotation));
+                var q = surface(level, at.getX(), at.getZ());
                 int rise = q.getY() - p.getY();
-                if (rise > 2 || rise < (shore && dz > 0 ? -8 : -2)) return false;
-                if (!sea && (!shore || dz <= 0) && !level.getFluidState(q).isEmpty()) return false;
+                if (shore) {
+                    if (rise > 2 || rise < (dz > 0 ? -10 : dz == 0 ? -6 : -3)) return false;
+                    if (dz < 0 && dx == 0 && !level.getFluidState(q).isEmpty()) return false;
+                } else if (site == Settlement.LOFT) {
+                    if (rise > 3 || rise < (dz > 0 ? -6 : -3) || !level.getFluidState(q).isEmpty()) return false;
+                } else if (Math.abs(rise) > 2 || !sea && !level.getFluidState(q).isEmpty()) return false;
                 if (sea && !level.getFluidState(q.above(site.height - 1)).is(FluidTags.WATER)) return false;
             }
         // 避免截断穿出屋顶的树干或留下贴着诊疗院的针刺
         for (int x = -site.width / 2; x <= (site.width - 1) / 2; x++)
             for (int z = -site.depth / 2; z <= (site.depth - 1) / 2; z++)
-                if (level.getBlockState(p.offset(x, site.height - 1, z)).is(BlockTags.LOGS)) return false;
+                if (level.getBlockState(p.offset(new BlockPos(x, site.height - 1, z).rotate(rotation))).is(BlockTags.LOGS)) return false;
         if (site == Settlement.CLINIC)
             for (var q : BlockPos.betweenClosed(p.offset(-7, 0, -6), p.offset(7, 2, 6)))
                 if ((Math.abs(q.getX() - p.getX()) == 7 || Math.abs(q.getZ() - p.getZ()) == 6)
                         && Needlewood.host(level.getBlockState(q))) return false;
-        var climate = level.getLevel().getChunkSource().randomState().sampler().sample(p.getX() >> 2, p.getY() >> 2, p.getZ() >> 2);
-        return switch (site) {
-            case ALTAR -> climate.humidity() > 800;
-            case CAMP -> edge(level, p, region.equals("prairie") ? "moonlight_forest" : "prairie");
-            case OUTPOST -> region.equals("snow_grove") ? edge(level, p, "northern_plains")
-                    : biome(level, p.north(32)).equals("snow_grove");
-            case LOFT -> nearTree(level, p, site, Shore.block(Thunderwood.LOG));
-            case FERRY -> region.equals("gulong_rainforest") || edge(level, p, "gulong_rainforest");
-            case LAB -> climate.temperature() >= -3500 && climate.temperature() <= 3000;
-            default -> true;
-        };
+        return site != Settlement.LOFT || nearTree(level, p, site, Shore.block(Thunderwood.LOG), rotation);
     }
 
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
@@ -109,22 +124,43 @@ final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
         for (var site : Settlement.values()) {
             if (!candidate(level.getSeed(), chunk, site)) continue;
             BlockPos fallback = null;
-            // 逐列寻找实际干岸，江河群系不一定有水道
-            for (int x : new int[]{8, 4, 12, 2, 13}) for (int z = 1; z <= 14; z++) {
+            boolean shore = switch (site) {
+                case DOCK, LAB, FERRY, DYE -> true;
+                default -> false;
+            };
+            boolean turn = shore || site == Settlement.LOFT;
+            for (int x : turn ? DENSE_COLUMNS : COLUMNS) for (int z = 1; z <= 14; z++) {
                 var p = surface(level, chunk.getMinBlockX() + x, chunk.getMinBlockZ() + z);
                 if (p.getY() <= level.getMinBuildHeight() || p.getY() + site.height >= level.getMaxBuildHeight()) continue;
                 var ground = level.getBlockState(p.below());
                 if (ground.is(BlockTags.LOGS) || !ground.isSolidRender(level, p.below())) continue;
-                String region = biome(level, p);
-                if (!terrain(level, p, site, region)) continue;
-                if (site == Settlement.MEMORIAL && !nearTree(level, p, site, Shore.block(Grove.MOON + "_log"))) {
-                    fallback = p;
-                    continue;
+                if (shore && level.isWaterAt(p)) {
+                    int y = waterline(level, p);
+                    if (y <= p.getY() || y > p.getY() + 6) continue;
+                    p = p.atY(y);
                 }
-                if (site.place(level, p, context.random())) return true;
+                String region = biome(level, p);
+                if (!site.accepts(region) || CityFringe.overlaps(level,p,(site.width+site.depth+1)/2)) continue;
+                if (site == Settlement.ALTAR || site == Settlement.LAB) {
+                    var climate = level.getLevel().getChunkSource().randomState().sampler().sample(p.getX() >> 2, p.getY() >> 2, p.getZ() >> 2);
+                    if (site == Settlement.ALTAR && climate.humidity() <= 800) continue;
+                    if (site == Settlement.LAB && (climate.temperature() < -3500 || climate.temperature() >= 6500)) continue;
+                }
+                // 织染院自带小水池，找不到开敞岸线时再用溪谷干地
+                if (site == Settlement.DYE && fallback == null && terrain(level, p, site, Rotation.NONE, false)) fallback = p;
+                for (var rotation : turn ? TURNS : FIXED) {
+                    if (!terrain(level, p, site, rotation, shore)) continue;
+                    if ((site == Settlement.CAMP || site == Settlement.OUTPOST || site == Settlement.FERRY && region.equals("river"))
+                            && !edge(level, p, site, region)) break;
+                    if (site == Settlement.MEMORIAL && !nearTree(level, p, site, Shore.block(Grove.MOON + "_log"), rotation)) {
+                        fallback = p;
+                        continue;
+                    }
+                    if (site.place(level, p, context.random(), rotation)) return true;
+                }
             }
             if (fallback != null && site.place(level, fallback, context.random())) return true;
         }
-        return false;
+        return BankOutpost.place(level,chunk);
     }
 }

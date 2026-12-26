@@ -142,7 +142,7 @@ final class CityYouth {
                 motion.bone("litter").visible = active == null;
                 motion.bone("shoulder_yoke").visible = active == null;
             }
-            case QIYUE_FORAGER -> motion.bone("creel").visible = !npc.cityJob().equals("tailor");
+            case QIYUE_FORAGER -> motion.bone("creel").visible = active == null || active == looks.get("trader");
             case QIYUE_SCOUT -> motion.bone("leaf_pack").visible = !npc.cityJob().equals("innkeeper");
             case QIYUE_CHILD -> {
                 motion.bone("pack").visible = active == looks.get("a");

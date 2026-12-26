@@ -24,8 +24,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class CliffBubble extends WaterAnimal {
     static final String ID="cliff_bubble", DROP=ID+"_specimen";
     static DeferredHolder<EntityType<?>, EntityType<CliffBubble>> TYPE;
-    private static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");
-    private static final ResourceLocation PEAK=ResourceLocation.parse("miststar:xiankong_mountain");
+    static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");
+    static final ResourceLocation PEAK=ResourceLocation.parse("miststar:xiankong_mountain");
     private static final EntityDataAccessor<Direction> WALL=SynchedEntityData.defineId(CliffBubble.class,EntityDataSerializers.DIRECTION);
     private static final EntityDataAccessor<Boolean> PRESS=SynchedEntityData.defineId(CliffBubble.class,EntityDataSerializers.BOOLEAN);
     private int brood,contact;
@@ -55,20 +55,29 @@ final class CliffBubble extends WaterAnimal {
     @Override public int getMaxSpawnClusterSize() { return 4; }
     static Direction support(LevelReader w,BlockPos p) {
         if (!w.hasChunkAt(p) || !w.getBlockState(p).is(Blocks.WATER)) return null;
+        Direction fallback=null;
         for (var side:Direction.Plane.HORIZONTAL) {
             var q=p.relative(side);
-            if (w.hasChunkAt(q) && w.getBlockState(q).isFaceSturdy(w,q,side.getOpposite())) return side;
+            if (!w.hasChunkAt(q)) continue;
+            var state=w.getBlockState(q);
+            if (!state.isFaceSturdy(w,q,side.getOpposite())) continue;
+            if (state.is(BlockTags.BASE_STONE_OVERWORLD)) return side;
+            if (fallback==null) fallback=side;
         }
-        return null;
+        return fallback;
+    }
+    static boolean waterfall(LevelReader w,BlockPos p) {
+        var wall=support(w,p);
+        if (wall==null || !w.getBlockState(p.relative(wall)).is(BlockTags.BASE_STONE_OVERWORLD)) return false;
+        var biome=w.getBiome(p);
+        return (biome.is(RIVER) || biome.is(PEAK))
+                && (!w.getFluidState(p).isSource() || w.isWaterAt(p.above()) && !w.getFluidState(p.above()).isSource());
     }
     static boolean habitat(EntityType<CliffBubble> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource rng) {
-        var wall=support(w,p);
-        if (wall==null || !w.getEntitiesOfClass(CliffBubble.class,new AABB(p),Entity::isAlive).isEmpty()) return false;
-        if (reason!=MobSpawnType.NATURAL && reason!=MobSpawnType.CHUNK_GENERATION) return true;
-        var biome=w.getBiome(p);
-        return (biome.is(RIVER) || biome.is(PEAK)) && w.getBlockState(p.relative(wall)).is(BlockTags.BASE_STONE_OVERWORLD)
-                && (!w.getFluidState(p).isSource() || w.isWaterAt(p.above()) && !w.getFluidState(p.above()).isSource())
-                && w.getEntitiesOfClass(CliffBubble.class,new AABB(p).inflate(10),Entity::isAlive).size()<12;
+        boolean natural=reason==MobSpawnType.NATURAL || reason==MobSpawnType.CHUNK_GENERATION;
+        if (natural ? !waterfall(w,p) : support(w,p)==null) return false;
+        return w.getEntitiesOfClass(CliffBubble.class,new AABB(p),Entity::isAlive).isEmpty()
+                && (!natural || w.getEntitiesOfClass(CliffBubble.class,new AABB(p).inflate(10),Entity::isAlive).size()<12);
     }
     @Override public boolean checkSpawnObstruction(LevelReader w) {
         return support(w,blockPosition())!=null && w.isUnobstructed(this);

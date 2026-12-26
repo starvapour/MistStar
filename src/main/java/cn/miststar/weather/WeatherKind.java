@@ -59,7 +59,8 @@ public enum WeatherKind {
         damageEntities=b.comment("Allow direct damage from this weather, including impacts.").define("damageEntities",false);
         moveEntities=b.comment("Allow this weather to push exposed living entities.").define("moveEntities",false);
         breakBlocks=b.comment("Allow this weather to erode loose exposed surface blocks or ice at impact.").define("breakBlocks",false);
-        if (this==STAR_THUNDER || chance!=null && this!=METEOR) igniteFire=b.comment("Allow this weather's lightning to ignite air above the strike. Requires doFireTick.").define("igniteFire",false);
+        if (this==STAR_THUNDER || chance!=null && this!=METEOR)
+            igniteFire=b.comment("Use vanilla lightning fire for this weather, including nearby ignition and later flashes. Requires doFireTick.").define("igniteFire",true);
         if (this==RADIATION)
             nuclearDamage=b.comment("Nuclear Continent Wasteland exposure damage per interval. Zero disables this source of damage.")
                     .defineInRange("nuclearDamage",1.,0.,100.);

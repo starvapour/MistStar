@@ -25,6 +25,7 @@ final class CityPlan {
     final List<Site> sites=new ArrayList<>();
     final List<BlockPos> dens=new ArrayList<>();
     final List<BlockPos> docks=new ArrayList<>();
+    final List<BankBranch> branches=new ArrayList<>();
     private final List<Point> rewards=new ArrayList<>();
     CityPlan(CityGrid.City c) {
         city=c; seed=c.seed(); base=c.kind().base; radius=c.kind().radius;
@@ -93,9 +94,24 @@ final class CityPlan {
         if(id.equals("ferry")) docks.add(pos);
         add(new Point(pos,id,null,"","",0,false));
     }
+    void bank(String profession,int x,int z,Direction facing){
+        var branch=new BankBranch(this,profession,x,z,facing);
+        branches.add(branch);
+        branch.build();
+    }
+    float jobYaw(String job){
+        for(var branch:branches)
+            if(branch.profession().equals(job)) return city.rotation().rotate(branch.facing()).toYRot();
+        return 0;
+    }
     void sign(int x,int y,int z,Direction facing,String zh,String en){
-        Block sign=Timber.STRIPE.block("sign");
-        put(x,y,z,sign.defaultBlockState().setValue(StandingSignBlock.ROTATION,facing.get2DDataValue()*4));
-        add(new Point(city.pos(x,y,z),"sign",null,zh,en,0,false));
+        sign(x,y,z,facing,"sign",zh,en);
+    }
+    void bankSign(int x,int y,int z,Direction facing){
+        sign(x,y,z,facing,"bank_sign",Bank.SIGN_ZH,Bank.SIGN_EN);
+    }
+    private void sign(int x,int y,int z,Direction facing,String action,String top,String bottom){
+        put(x,y,z,Timber.STRIPE.block("wall_sign").defaultBlockState().setValue(WallSignBlock.FACING,facing));
+        add(new Point(city.pos(x,y,z),action,null,top,bottom,0,false));
     }
 }

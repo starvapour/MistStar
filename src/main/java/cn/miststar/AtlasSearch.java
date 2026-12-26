@@ -99,6 +99,7 @@ final class AtlasSearch {
                     String id=key.substring("atlas.miststar.".length());
                     String entry=id.endsWith(".desc")?id.substring(0,id.length()-5):id;
                     if (CityAtlas.ENTRIES.containsKey(entry) || NpcDirectory.AVATARS.containsKey(entry)
+                            || entry.equals(Bank.ENTRY) || entry.equals(Bank.OUTPOST)
                             || entry.equals(NpcDirectory.RACES) || entry.equals("subtab4")
                             || key.startsWith("atlas.miststar.enchantment_") || key.startsWith("atlas.miststar.status_")
                             || key.startsWith("atlas.miststar.star_enchanting_table") || key.startsWith("atlas.miststar.cond_enchantments_overview")
