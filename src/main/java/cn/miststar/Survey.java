@@ -328,6 +328,7 @@ final class Survey {
         keys.add("figurine_guide");
         keys.addAll(FLIGHT.subList(1,FLIGHT.size()));
         keys.add("star_enchanting_table");
+        keys.addAll(MachineGuide.AGES.subList(1,MachineGuide.AGES.size()));
         keys.addAll(AEROSPACE);
         for (String id:StarEnchantments.IDS) keys.add("enchantment_"+id);
         for (String id:Conditions.IDS) keys.add("status_"+id);
@@ -894,6 +895,8 @@ final class Survey {
         if (!alloy.isEmpty()) return alloy;
         if (!id.getNamespace().equals("miststar")) return "";
         String name=id.getPath();
+        String machine=MachineGuide.source(name);
+        if (!machine.isEmpty()) return machine;
         if (FIELD_GEAR.contains(name) || COMPONENTS.contains(name)) return "";
         if (name.equals("star_enchanting_table")) return name;
         String harvest=PlantMaterials.source(name);
@@ -1268,6 +1271,9 @@ final class Survey {
             if (stack.getItem() instanceof PhaseTankItem) {
                 String page=source(stack);
                 if (!page.isEmpty()) unlock(p,page);
+            } else if (id.getNamespace().equals("miststar") && !MachineGuide.source(id.getPath()).isEmpty()) {
+                // 机型页公开，拾取、交易或拆下成品均不推进制作记录。
+                continue;
             } else if (!source(id).isEmpty()) now.merge(id,stack.getCount(),Integer::sum);
         }
         return now;
@@ -1289,6 +1295,7 @@ final class Survey {
 
     private static void crafted(ServerPlayer player,ItemStack stack,net.minecraft.world.Container input) {
         inscribed(player,stack);
+        MachineGuide.crafted(player,stack,input);
         var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!id.getNamespace().equals("miststar")) return;
         String alloy=AlloyGuide.source(id);
@@ -1495,7 +1502,7 @@ final class Survey {
         if (fresh && (key.equals(Changming.ID) || key.equals(Xinglan.ID))) recordEntry(p,key);
         else if (fresh) unlock(p,key);
         // 新解锁已由 recordEntry 记入历史；重扫已知词条与母星提示仍置顶记录
-        if (!fresh && (SCANNABLE.contains(key) || key.equals("planet"))) recordScan(p,key);
+        if (!fresh && (SCANNABLE.contains(key) || key.equals("planet") || MachineGuide.machine(key))) recordScan(p,key);
         if (key.equals(LivingSpire.ID))
             p.displayClientMessage(Component.translatable(fresh?"spire.miststar.new":"spire.miststar.heat"),true);
         else showTarget(p,key,fresh,note);

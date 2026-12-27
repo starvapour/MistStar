@@ -544,6 +544,12 @@
     "miststar:thunderwood_tree_living_log",
     "miststar:moonprayer_ancestor_panel",
     "miststar:stripe_tree_branch_stone_strings",
-    "miststar:thunderwood_inverted_chime"
+    "miststar:thunderwood_inverted_chime",
+    "miststar:wood_mill",
+    "miststar:wood_kiln",
+    "miststar:wood_press",
+    "miststar:wood_sifter",
+    "miststar:wood_alloy",
+    "miststar:wood_freezer"
   ]
 }

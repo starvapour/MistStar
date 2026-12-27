@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/tin"
+  },
+  "first_count": 3,
+  "second": {
+    "tag": "c:dusts/lead"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:solder_ingot",
+    "count": 5
+  }
+}

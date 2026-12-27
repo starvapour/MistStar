@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:sandstone/red_blocks"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:red_sand",
+    "count": 1
+  }
+}

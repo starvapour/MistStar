@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/hard_lead"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:hard_lead_ingot",
+    "count": 1
+  }
+}

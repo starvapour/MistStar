@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:ores/cobalt"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:cobalt_dust",
+    "count": 2
+  }
+}

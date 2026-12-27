@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "W W",
+    "WSW"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "miststar:wood_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_sifter",
+    "count": 1
+  }
+}

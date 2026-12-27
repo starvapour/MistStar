@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/aluminum"
+  },
+  "first_count": 7,
+  "second": {
+    "tag": "c:dusts/silicon"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:silumin_ingot",
+    "count": 8
+  }
+}

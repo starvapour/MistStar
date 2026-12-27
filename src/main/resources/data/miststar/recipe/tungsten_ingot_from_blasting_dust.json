@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "miststar:tungsten_dust"
+  },
+  "result": {
+    "id": "miststar:tungsten_ingot",
+    "count": 1
+  }
+}

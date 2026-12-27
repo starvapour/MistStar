@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:storage_blocks/raw_lithium"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:lithium_dust",
+    "count": 18
+  }
+}

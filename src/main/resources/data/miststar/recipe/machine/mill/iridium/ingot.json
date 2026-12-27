@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:ingots/iridium"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:iridium_dust",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:wood_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:wood_mill",
+      "miststar:wood_kiln",
+      "miststar:wood_press",
+      "miststar:wood_sifter",
+      "miststar:wood_alloy",
+      "miststar:wood_freezer"
+    ]
+  }
+}

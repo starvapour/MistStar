@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/iridium"
+  },
+  "first_count": 3,
+  "second": {
+    "tag": "c:dusts/osmium"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:osmiridium_ingot",
+    "count": 4
+  }
+}

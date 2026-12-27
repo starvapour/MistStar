@@ -18,6 +18,8 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
@@ -31,7 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** 由 JEI 在客户端发现。查询静态索引，不创建生物或模拟击杀。 */
+/** 由 JEI 在客户端发现。掉落使用静态索引，工坊使用当前世界同步的配方。 */
 @JeiPlugin
 public final class MiststarJei implements IModPlugin {
     private static final String KEY = "jei.miststar.drop.";
@@ -50,9 +52,19 @@ public final class MiststarJei implements IModPlugin {
         registration.addRecipeCategories(
                 new Category(gui, ENTITIES, "entities", new ItemStack(Wildlife.egg("furball"))),
                 new Category(gui, BLOCKS, "blocks", new ItemStack(Miststar.STRIPE_LOG.get())));
+        MachineJei.categories(registration, gui);
+    }
+
+    @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        MachineJei.catalysts(registration);
+    }
+
+    @Override public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        MachineJei.handlers(registration);
     }
 
     @Override public void registerRecipes(IRecipeRegistration registration) {
+        MachineJei.recipes(registration);
         List<Drop> entities = new ArrayList<>(), blocks = new ArrayList<>();
         try (var reader = Minecraft.getInstance().getResourceManager().openAsReader(INDEX)) {
             var rows = JsonParser.parseReader(reader).getAsJsonArray();

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "W W",
+    "WWW"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "miststar:wood_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_freezer",
+    "count": 1
+  }
+}

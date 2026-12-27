@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:storage_blocks/raw_gold"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:gold_dust",
+    "count": 18
+  }
+}

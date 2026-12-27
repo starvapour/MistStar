@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:storage_blocks/platinum"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:platinum_dust",
+    "count": 9
+  }
+}

@@ -12,12 +12,54 @@
       "conditions": {
         "recipe_id": "miststar:gas_tank_wood"
       }
+    },
+    "wood_mill": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_mill"
+      }
+    },
+    "wood_kiln": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_kiln"
+      }
+    },
+    "wood_press": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_press"
+      }
+    },
+    "wood_sifter": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_sifter"
+      }
+    },
+    "wood_alloy": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_alloy"
+      }
+    },
+    "wood_freezer": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_freezer"
+      }
     }
   },
   "requirements": [
     [
       "liquid_tank_wood",
-      "gas_tank_wood"
+      "gas_tank_wood",
+      "wood_mill",
+      "wood_kiln",
+      "wood_press",
+      "wood_sifter",
+      "wood_alloy",
+      "wood_freezer"
     ]
   ],
   "display": {

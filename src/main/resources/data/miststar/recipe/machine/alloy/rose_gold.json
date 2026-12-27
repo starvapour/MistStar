@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/gold"
+  },
+  "first_count": 3,
+  "second": {
+    "tag": "c:dusts/copper"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:rose_gold_ingot",
+    "count": 4
+  }
+}

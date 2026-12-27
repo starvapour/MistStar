@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/silumin"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:silumin_ingot",
+    "count": 1
+  }
+}

@@ -259,6 +259,7 @@ public final class Miststar {
         Wildlife.item("metal_file", MetalFile::new);
         MineralTools.register();
         MineralFluids.register(bus);
+        Machines.register(bus);
         CreativeCatalog.register();
         ENTITIES.register(bus);
         bus.addListener(Furball::placements);

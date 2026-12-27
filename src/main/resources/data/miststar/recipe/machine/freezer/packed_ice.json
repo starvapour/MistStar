@@ -1,0 +1,14 @@
+{
+  "type": "miststar:machine",
+  "kind": "freezer",
+  "ticks": 200,
+  "first": {
+    "item": "minecraft:ice"
+  },
+  "first_count": 9,
+  "mode": 4,
+  "result": {
+    "id": "minecraft:packed_ice",
+    "count": 1
+  }
+}

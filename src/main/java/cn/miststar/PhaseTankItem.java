@@ -38,6 +38,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 final class PhaseTankItem extends BlockItem {
     private static final int VOLUME=FluidType.BUCKET_VOLUME;
@@ -144,8 +145,22 @@ final class PhaseTankItem extends BlockItem {
     }
 
     private boolean canCollect(FluidStack current,FluidStack unit) {
-        return PhaseTank.accepts(gas,tier,unit) && current.getAmount()<=PhaseTank.capacity(tier)-VOLUME
+        return PhaseTank.accepts(gas,unit) && current.getAmount()<=PhaseTank.capacity(tier)-unit.getAmount()
                 && (current.isEmpty() || FluidStack.isSameFluidSameComponents(current,unit));
+    }
+
+    // 只在服务端确认玩家能取到这一份介质后判热，烧罐不扣原料
+    private boolean burnIfHot(Player player,ItemStack held,FluidStack unit) {
+        if (tier!=0 || PhaseTank.allowsTemperature(tier,unit.getFluidType().getTemperature(unit))) return false;
+        held.shrink(1);
+        player.igniteForSeconds(4);
+        return true;
+    }
+
+    boolean burnFrom(Player player,ItemStack held,PhaseTank.Vessel source) {
+        if (tier!=0 || !canUse(player,held)) return false;
+        var unit=source.drain(PhaseTank.capacity(tier),IFluidHandler.FluidAction.SIMULATE);
+        return canCollect(PhaseTank.contents(held),unit) && burnIfHot(player,held,unit);
     }
 
     private record Target(BlockPos pos,Direction face) {}
@@ -218,12 +233,6 @@ final class PhaseTankItem extends BlockItem {
         return true;
     }
 
-    private boolean recover(Level level,Player player,BlockPos pos,BlockState state) {
-        var event=new BlockEvent.BreakEvent(level,pos,state,player);
-        if (NeoForge.EVENT_BUS.post(event).isCanceled() || level.getBlockState(pos)!=state) return false;
-        return level.setBlock(pos,Blocks.AIR.defaultBlockState(),gas?VaporCloud.FLAGS:Block.UPDATE_ALL);
-    }
-
     private void feedback(Level level,Player player,BlockPos pos,FluidStack unit,boolean pour) {
         SoundEvent sound=gas?(pour?SoundEvents.CANDLE_EXTINGUISH:SoundEvents.BUCKET_FILL)
                 :unit.getFluidType().getSound(unit,pour?SoundActions.BUCKET_EMPTY:SoundActions.BUCKET_FILL);
@@ -247,8 +256,18 @@ final class PhaseTankItem extends BlockItem {
         if (!pour && !canCollect(current,unit)) return InteractionResultHolder.pass(held);
         if (level.isClientSide) return InteractionResultHolder.success(held);
 
-        boolean changed=pour?place(level,player,target,unit):recover(level,player,target.pos,state);
-        if (!changed) return InteractionResultHolder.fail(held);
+        if (pour) {
+            if (!place(level,player,target,unit)) return InteractionResultHolder.fail(held);
+        } else {
+            // 领地保护可否决取料，回调中被替换的源或手持罐也不能参与结算
+            var event=new BlockEvent.BreakEvent(level,target.pos,state,player);
+            if (NeoForge.EVENT_BUS.post(event).isCanceled() || level.getBlockState(target.pos)!=state
+                    || player.getItemInHand(hand)!=held || !canUse(player,held) || !FluidStack.matches(current,PhaseTank.contents(held)))
+                return InteractionResultHolder.fail(player.getItemInHand(hand));
+            if (burnIfHot(player,held,unit)) return InteractionResultHolder.consume(held);
+            if (!level.setBlock(target.pos,Blocks.AIR.defaultBlockState(),gas?VaporCloud.FLAGS:Block.UPDATE_ALL))
+                return InteractionResultHolder.fail(held);
+        }
         feedback(level,player,target.pos,unit,pour);
         if (pour && player.hasInfiniteMaterials()) return InteractionResultHolder.consume(held);
         var result=held.copy();

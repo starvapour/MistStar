@@ -935,10 +935,23 @@ final class AtlasTree {
                 new Node("woven_web", Items.COBWEB, "woven_web"),
                 new Node("press_comb", Items.HONEYCOMB, "press_comb"))),
         new Node("tech1_machines", IronbarkFurnace.ITEM.get(), null,
+            new Node("machine_age_wood", MachineGuide.item("wood_mill"), null,
+                new Node("machine_age_stone", MachineGuide.item("stone_mill"), null,
+                    new Node("machine_age_iron", MachineGuide.item("iron_mill"), null,
+                        new Node("machine_age_cnc", MachineGuide.item("cnc_mill"), null,
+                            new Node("machine_age_super", MachineGuide.item("super_mill"), null,
+                                new Node("machine_age_vein", MachineGuide.item("vein_mill"), null)))))),
             new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"),
             new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
             new Node("liquid_tank", Wildlife.get("liquid_tank_wood"), "liquid_tank_wood"),
-            new Node("gas_tank", Wildlife.get("gas_tank_wood"), "gas_tank_wood")),
+            new Node("gas_tank", Wildlife.get("gas_tank_wood"), "gas_tank_wood"),
+            new Node("machine_mill", MachineGuide.item("wood_mill"), null),
+            new Node("machine_kiln", MachineGuide.item("wood_kiln"), null),
+            new Node("machine_alloy", MachineGuide.item("wood_alloy"), null),
+            new Node("machine_sifter", MachineGuide.item("wood_sifter"), null),
+            new Node("machine_press", MachineGuide.item("wood_press"), null),
+            new Node("machine_freezer", MachineGuide.item("iron_freezer"), null),
+            new Node("metal_crafting_table", MachineGuide.item("metal_crafting_table"), null)),
         new Node("tech1_building", SlidingGlass.GLASS.get(), null,
             new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
                 new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
@@ -1012,6 +1025,10 @@ final class AtlasTree {
         }
         link("star_enchanting_table","cond_enchantments_overview","flowing_crystal");
         link(PhaseTank.LIQUID,PhaseTank.GAS);
+        link("alloys","machine_alloy");
+        link("machine_press","machine_freezer");
+        link("machine_mill","machine_kiln","machine_alloy","mineral_quartz");
+        link("machine_kiln","machine_alloy");
         link("lacquer_line","lacquer_borer");
         link("bone_compass","shatterbone_squid");
         link("spire_divider","spire_tree");
@@ -1818,21 +1835,52 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutMachines(Node root,Point origin) {
-            // 左侧成对放置工坊设施（炉与附魔台），右侧成对放置液/气储罐；后续新增机器按左右对称顺延
-            int n=root.children.length;
-            int leftCount=(n+1)/2,rightCount=n-leftCount;
-            for (int i=0;i<n;i++) {
-                boolean left=i<leftCount;
-                int idx=left?i:i-leftCount;
-                int count=left?leftCount:rightCount;
-                int x=left?-125:125;
-                int y=(int)Math.round((idx-(count-1)*.5)*104.);
-                var ch=root.children[i];
-                addPoint(new Point(ch,origin,x,y,1,ch.key));
-                var cl=new Cluster(ch,x-33,x+33,y-26,y+28);
-                clusters.add(cl);
-                byGroup.put(ch.key,cl);
+            // 上方六大时代居中排作对称时间轴，下方左翼排六类加工产线、右翼排基础工坊与液气储罐
+            var parent=origin;
+            for (int i=0;i<MachineGuide.AGES.size();i++) {
+                var age=parent.node.children[0];
+                parent=machinePoint(age,parent,-230+i*92,-112);
             }
+            var byKeyMap=new java.util.LinkedHashMap<String,Node>();
+            for (int i=1;i<root.children.length;i++) byKeyMap.put(root.children[i].key,root.children[i]);
+            var procOrder=java.util.List.of("machine_press","machine_mill","machine_sifter","machine_kiln","machine_alloy","machine_freezer");
+            var workOrder=java.util.List.of("ironbark_furnace","star_enchanting_table",MachineGuide.TABLE,PhaseTank.LIQUID,PhaseTank.GAS);
+            var placed=new java.util.HashSet<String>();
+            int pi=0;
+            for (String k:procOrder) {
+                var node=byKeyMap.get(k);
+                if (node==null) continue;
+                double ang=Math.toRadians(174.-pi*13.);
+                double rx=pi%2==0?178.:262.,ry=pi%2==0?114.:166.;
+                machinePoint(node,origin,(int)Math.round(rx*Math.cos(ang)),(int)Math.round(ry*Math.sin(ang)));
+                placed.add(k);
+                pi++;
+            }
+            int wi=0;
+            for (String k:workOrder) {
+                var node=byKeyMap.get(k);
+                if (node==null) continue;
+                double ang=Math.toRadians(8.+wi*17.);
+                double rx=wi%2==0?178.:256.,ry=wi%2==0?114.:162.;
+                machinePoint(node,origin,(int)Math.round(rx*Math.cos(ang)),(int)Math.round(ry*Math.sin(ang)));
+                placed.add(k);
+                wi++;
+            }
+            int extra=0;
+            for (var node:byKeyMap.values()) {
+                if (placed.contains(node.key)) continue;
+                machinePoint(node,origin,(extra-1)*90,210);
+                extra++;
+            }
+        }
+
+        private Point machinePoint(Node node,Point parent,int x,int y) {
+            var pt=new Point(node,parent,x,y,parent.depth+1,node.key);
+            addPoint(pt);
+            var cl=new Cluster(node,x-35,x+35,y-27,y+30);
+            clusters.add(cl);
+            byGroup.put(node.key,cl);
+            return pt;
         }
 
         private static void expand(int[] box,int x,int y) {
@@ -1885,7 +1933,13 @@ final class PdaScreen extends Screen {
             branch.key.equals(CityAtlas.PEOPLE) ? java.util.stream.Stream.of(branch)
                     : java.util.stream.Stream.concat(java.util.stream.Stream.of(branch),java.util.Arrays.stream(branch.children)))
             .toArray(Node[]::new);
-    private Node[] sideGroups() { return page==4?civilizationMenu:maps[page].children; }
+    private final Node[] machineMenu=java.util.Arrays.stream(charts)
+            .filter(c->c.byKey.containsKey(MachineGuide.ROOT))
+            .flatMap(c->c.clusters.stream()).map(Cluster::branch).toArray(Node[]::new);
+    private Node[] sideGroups() {
+        if (maps[page].key.equals(MachineGuide.ROOT)) return machineMenu;
+        return page==4?civilizationMenu:maps[page].children;
+    }
     private Chart chart() { return charts[page]; }
     private int edge,extra;
     private int thirdTabScroll;
@@ -2125,6 +2179,10 @@ final class PdaScreen extends Screen {
     // 单件名称仍可检索，但同一套装备只返回一条记录
     private String searchTitle(Node node) {
         var title=new StringBuilder(text(node.key).getString());
+        for (String id:MachineGuide.models(node.key)) {
+            title.append(' ').append(MachineGuide.item(id).getDescription().getString());
+            title.append(' ').append(id.replace('_',' '));
+        }
         for (String id:java.util.Objects.requireNonNullElse(Survey.recipePages(node.key),java.util.List.<String>of())) {
             var res=id.contains(":") ? ResourceLocation.parse(id) : ResourceLocation.fromNamespaceAndPath("miststar",id);
             var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(res);
@@ -2238,6 +2296,7 @@ final class PdaScreen extends Screen {
 
     private static final java.util.Set<String> known=new java.util.HashSet<>();
     private final Specimen preview=new Specimen();
+    private final PdaMachinePreview machines=new PdaMachinePreview();
     private int scroll;
     private int sheet;
     private int recipePart,recipeTicks,jarFinish,partOffset;
@@ -2250,8 +2309,14 @@ final class PdaScreen extends Screen {
 
     private void resetRecipe() {
         recipePart=recipeTicks=jarFinish=partOffset=0;
+        if (selected!=null && selected.key.equals("machine_freezer")) recipePart=2;
         pinned=readingRecipe=false;
         displayedRecipe=null;
+        machines.reset();
+    }
+
+    private static java.util.List<String> bookmarkParts(String key) {
+        return MachineGuide.machine(key)?MachineGuide.models(key):Survey.recipePages(key);
     }
 
     private java.util.List<String> recipeParts(String key) {
@@ -2480,6 +2545,8 @@ final class PdaScreen extends Screen {
     }
 
     private static Component unlockHint(Node node) {
+        int age=MachineGuide.AGES.indexOf(node.key);
+        if (age>0) return Component.translatable("pda.miststar.craft_machine_age",text(MachineGuide.AGES.get(age-1)));
         if (AlloyGuide.RARE_EARTHS.contains(node.key)) return Component.translatable("pda.miststar.find_rare_earth");
         if (AlloyGuide.KEYS.contains(node.key)) return Component.translatable("pda.miststar.find_alloy");
         if (node.key.equals(MineralGuide.AMBER)) return Component.translatable("pda.miststar.find_amber");
@@ -2588,7 +2655,7 @@ final class PdaScreen extends Screen {
             String key=selected.sheets.get(sheet).key;
             data.putString("sheet",key);
             data.putInt("scroll",scroll);
-            var parts=Survey.recipePages(key);
+            var parts=bookmarkParts(key);
             if (parts!=null && recipePart<parts.size()) {
                 data.putString("part",parts.get(recipePart));
                 data.putBoolean("pinned",pinned);
@@ -2641,7 +2708,7 @@ final class PdaScreen extends Screen {
         for (int i=0;i<pt.node.sheets.size();i++) if (pt.node.sheets.get(i).key.equals(key)) {
             openEntry(pt.node,i);
             scroll=Math.max(0,data.getInt("scroll"));
-            var parts=Survey.recipePages(key);
+            var parts=bookmarkParts(key);
             int part=parts==null?-1:parts.indexOf(data.getString("part"));
             if (part>=0) {
                 recipePart=part;
@@ -3057,6 +3124,18 @@ final class PdaScreen extends Screen {
                 }
             }
             var entryKey=selected.sheets.get(sheet).key;
+            if (PdaMachinePreview.toggle(entryKey,rx,ry)) {
+                pinned=!pinned;
+                displayedRecipe=null;
+                return true;
+            }
+            if (PdaMachinePreview.visible(entryKey,pinned)) {
+                int part=PdaMachinePreview.partAt(entryKey,rx,ry);
+                if (part>=0) {
+                    recipePart=part;
+                    return true;
+                }
+            }
             int cell=recipeSlotAt(rx,ry);
             if (cell>=0) {
                 var target=recipeTarget(recipeSlots[cell]);
@@ -3315,6 +3394,7 @@ final class PdaScreen extends Screen {
     }
 
     private boolean hasPreview() {
+        if (machinePreview()) return true;
         if (selected!=null && (MineralGuide.ENTRIES.containsKey(selected.key) || AlloyGuide.KEYS.contains(selected.key)))
             return sheet==0 && !locked(selected);
         if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
@@ -3325,8 +3405,13 @@ final class PdaScreen extends Screen {
                 && (Survey.SCANNABLE.contains(selected.key) || selected.key.equals("planet"));
     }
 
+    private boolean machinePreview() {
+        return selected!=null && sheet==0 && !locked(selected) && PdaMachinePreview.visible(selected.key,pinned);
+    }
+
     private boolean overPreview(double x,double y) {
         int py=panelTop();
+        if (machinePreview()) return PdaMachinePreview.viewport(selected.key,x-left,y-py);
         return hasPreview() && x-left>=178 && x-left<297 && y-py>=59 && y-py<(sentinelEchoPage()?164:167);
     }
 
@@ -3343,7 +3428,8 @@ final class PdaScreen extends Screen {
             return true;
         }
         if (button==0 && overPreview(x,y)) {
-            if (xiPage()) xiRelics.rotate(dx,dy);
+            if (machinePreview()) machines.drag(dx,dy);
+            else if (xiPage()) xiRelics.rotate(dx,dy);
             else if (changmingPage()) changming.drag(dx,dy);
             else if (characterPage()) portraits.drag(dx,dy);
             else if (barkPage()) barkStudy.rotate(dx,dy); else preview.drag(dx,dy);
@@ -3395,7 +3481,8 @@ final class PdaScreen extends Screen {
             return true;
         }
         if (overPreview(x,y)) {
-            if (xiPage()) xiRelics.zoom(dy);
+            if (machinePreview()) machines.zoom(dy);
+            else if (xiPage()) xiRelics.zoom(dy);
             else if (changmingPage()) changming.zoom(dy);
             else if (characterPage()) portraits.zoom(dy);
             else if (barkPage()) barkStudy.zoom(dy); else preview.zoom(dy);
@@ -4796,9 +4883,9 @@ final class PdaScreen extends Screen {
         if (sheet>0) {
             detailTitle(g,text(selected.key),58,DIM,current.recipe!=null);
             detailTitle(g,title,69,accent,current.recipe!=null);
-        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district || MineralGuide.ENTRIES.containsKey(current.key)
+        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district || machinePreview() || MineralGuide.ENTRIES.containsKey(current.key)
                 || AlloyGuide.KEYS.contains(current.key));
-        int wrap=model || district || skyPlate!=null ? 155 : current.recipe==null ? 267 : 144;
+        int wrap=machinePreview()?144:model || district || skyPlate!=null ? 155 : current.recipe==null ? 267 : 144;
         var bodyText=text(current.key+".desc");
         var description=bodyText.getString().replaceAll("(?m)^(?=\\S)","　　");
         var lines=wrapText(description,wrap);
@@ -4819,6 +4906,7 @@ final class PdaScreen extends Screen {
         else if (district) drawDistrict(g,mx,my,accent);
         else if (changmingPage()) changming.draw(g,left,pt);
         else if (characterPage()) portraits.draw(g,left,pt,current.key);
+        else if (machinePreview()) machines.draw(g,current.key,recipePart,left,pt,mx,my,accent);
         else if (model) preview.draw(g,current.key,left,pt);
         else if (skyPlate!=null) Specimen.drawSkyPlate(g,skyPlate);
         if (paged) pageStrip(g,mx,my,accent);
@@ -4847,7 +4935,9 @@ final class PdaScreen extends Screen {
             g.drawCenteredString(font,label,0,0,blocked ? DIM : accent);
             g.pose().popPose();
         }
-        if (current.recipe == null) return;
+        if (PdaMachinePreview.tank(current.key))
+            PdaMachinePreview.tankButton(g,font,current.key,pinned,mx,my,accent);
+        if (current.recipe == null || machinePreview()) return;
 
         // 用当前世界同步的配方显示实际材料、替代选项和产出数量
         boolean jarPage=StasisJar.ID.equals(current.key);

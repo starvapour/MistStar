@@ -83,7 +83,7 @@ final class CreativeCatalog {
             "leaf_bale", "dried_jawreed_block", "dried_ribbonweed_block", "dried_anchorgrass_block");
 
     private static final List<String> MATERIALS_ORDER = List.of(
-            "wood_ingot",
+            "wood_ingot", "stone_ingot", "ice_ingot",
             "tianming_crystal_frost_shard", "tianming_crystal_amber_shard", "tianming_crystal_magenta_shard",
             "tianming_crystal_light_blue_shard", "tianming_crystal_yellow_shard", "tianming_crystal_lime_shard",
             "tianming_crystal_rose_shard", "tianming_crystal_gray_shard", "tianming_crystal_light_gray_shard",
@@ -269,6 +269,8 @@ final class CreativeCatalog {
         ids.addAll(LunarMinerals.ids());
         var products = new ArrayList<>(Minerals.PRODUCTS);
         products.add(StasisTree.AMBER);
+        products.add("quartz_dust");
+        products.add("silicon");
         products.sort(Comparator.comparingInt(CreativeCatalog::productGroup));
         ids.addAll(products);
         ids.addAll(Minerals.STORAGE);
@@ -283,11 +285,16 @@ final class CreativeCatalog {
         var ids=new ArrayList<String>();
         ids.add("ironbark_furnace");
         ids.add("star_enchanting_table");
+        ids.add(MetalTable.ID);
         for (int tier=0;tier<PhaseTank.TIERS;tier++) {
             ids.add(PhaseTank.tank(false,tier));
             ids.add(PhaseTank.tank(true,tier));
         }
         ids.add(HyperParticles.TANK);
+        for (String kind:MachineGuide.TYPES)
+            for (String tier:MachineGuide.TIERS) ids.add(tier+"_"+kind);
+        for (String kind:MachineGuide.TYPES) ids.add("ice_"+kind);
+        ids.addAll(List.of("ice_metal_crafting_table","liquid_tank_ice","gas_tank_ice"));
         return List.copyOf(ids);
     }
 

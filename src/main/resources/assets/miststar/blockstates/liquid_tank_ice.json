@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"miststar:block/liquid_tank_ice","y":0},"facing=west":{"model":"miststar:block/liquid_tank_ice","y":90},"facing=north":{"model":"miststar:block/liquid_tank_ice","y":180},"facing=east":{"model":"miststar:block/liquid_tank_ice","y":270}}}

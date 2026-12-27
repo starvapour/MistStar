@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/iron"
+  },
+  "first_count": 2,
+  "second": {
+    "tag": "c:dusts/nickel"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:invar_ingot",
+    "count": 3
+  }
+}

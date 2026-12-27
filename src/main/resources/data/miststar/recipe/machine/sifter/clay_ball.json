@@ -1,0 +1,14 @@
+{
+  "type": "miststar:machine",
+  "kind": "sifter",
+  "ticks": 80,
+  "first": {
+    "item": "minecraft:dirt"
+  },
+  "first_count": 1,
+  "chance": 0.125,
+  "result": {
+    "id": "minecraft:clay_ball",
+    "count": 1
+  }
+}

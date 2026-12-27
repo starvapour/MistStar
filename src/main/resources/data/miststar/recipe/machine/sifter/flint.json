@@ -1,0 +1,14 @@
+{
+  "type": "miststar:machine",
+  "kind": "sifter",
+  "ticks": 80,
+  "first": {
+    "item": "minecraft:gravel"
+  },
+  "first_count": 1,
+  "chance": 0.25,
+  "result": {
+    "id": "minecraft:flint",
+    "count": 1
+  }
+}

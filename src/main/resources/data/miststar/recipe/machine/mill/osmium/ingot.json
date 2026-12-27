@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:ingots/osmium"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:osmium_dust",
+    "count": 1
+  }
+}

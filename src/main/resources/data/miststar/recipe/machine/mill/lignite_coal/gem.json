@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:gems/lignite_coal"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:lignite_coal_dust",
+    "count": 1
+  }
+}

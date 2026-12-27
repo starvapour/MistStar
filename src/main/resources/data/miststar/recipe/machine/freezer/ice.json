@@ -1,0 +1,11 @@
+{
+  "type": "miststar:machine",
+  "kind": "freezer",
+  "ticks": 100,
+  "water": 1000,
+  "mode": 0,
+  "result": {
+    "id": "minecraft:ice",
+    "count": 1
+  }
+}

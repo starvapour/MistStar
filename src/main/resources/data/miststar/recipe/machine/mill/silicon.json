@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "item": "miststar:silicon"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:silicon_dust",
+    "count": 1
+  }
+}

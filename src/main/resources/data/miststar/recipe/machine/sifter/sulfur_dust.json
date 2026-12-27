@@ -1,0 +1,14 @@
+{
+  "type": "miststar:machine",
+  "kind": "sifter",
+  "ticks": 80,
+  "first": {
+    "item": "miststar:gangli_scoria"
+  },
+  "first_count": 1,
+  "chance": 0.25,
+  "result": {
+    "id": "miststar:sulfur_dust",
+    "count": 1
+  }
+}

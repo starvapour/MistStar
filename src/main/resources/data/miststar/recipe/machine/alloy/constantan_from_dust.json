@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/constantan"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:constantan_ingot",
+    "count": 1
+  }
+}

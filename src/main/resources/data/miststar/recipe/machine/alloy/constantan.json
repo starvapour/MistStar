@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/copper"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:dusts/nickel"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:constantan_ingot",
+    "count": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:raw_materials/zinc"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:zinc_dust",
+    "count": 2
+  }
+}

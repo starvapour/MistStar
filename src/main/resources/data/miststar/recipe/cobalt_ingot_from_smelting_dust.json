@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "miststar:cobalt_dust"
+  },
+  "result": {
+    "id": "miststar:cobalt_ingot",
+    "count": 1
+  }
+}

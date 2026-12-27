@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/gold"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:dusts/silver"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:electrum_ingot",
+    "count": 2
+  }
+}

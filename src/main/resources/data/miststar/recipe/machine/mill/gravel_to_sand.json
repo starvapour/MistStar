@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:gravels"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:sand",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "item": "miststar:rock_salt"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:salt_dust",
+    "count": 1
+  }
+}

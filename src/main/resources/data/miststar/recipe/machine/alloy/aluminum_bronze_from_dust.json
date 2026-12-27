@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/aluminum_bronze"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:aluminum_bronze_ingot",
+    "count": 1
+  }
+}

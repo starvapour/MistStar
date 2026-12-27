@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/osmiridium"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:osmiridium_ingot",
+    "count": 1
+  }
+}

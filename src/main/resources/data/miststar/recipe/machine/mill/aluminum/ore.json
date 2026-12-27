@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:ores/aluminum"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:aluminum_dust",
+    "count": 2
+  }
+}

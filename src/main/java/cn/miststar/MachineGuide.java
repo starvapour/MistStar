@@ -1,0 +1,78 @@
+package cn.miststar;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.FakePlayer;
+
+/** 机型目录可直接阅读，制作记录只开启下一个时代的介绍。 */
+final class MachineGuide {
+    private MachineGuide() {}
+
+    static final String ROOT="tech1_machines";
+    static final String TABLE="metal_crafting_table";
+    static final List<String> TYPES=List.of("mill","kiln","alloy","sifter","press","freezer");
+    static final List<String> TIERS=List.of("wood","stone","iron","cnc","super","vein");
+    static final List<String> AGES=TIERS.stream().map(t->"machine_age_"+t).toList();
+
+    // Survey 建立可解锁集合时不访问任何注册对象，机型表在首次按物品查询时初始化。
+    private static final class Index {
+        static final Map<String,List<String>> MODELS=models();
+        static final Map<String,String> PAGES=pages();
+
+        private static Map<String,List<String>> models() {
+            var result=new LinkedHashMap<String,List<String>>();
+            for (String type:TYPES) {
+                var variants=new ArrayList<String>();
+                for (String tier:TIERS) variants.add(tier+"_"+type);
+                variants.add("ice_"+type);
+                result.put("machine_"+type,List.copyOf(variants));
+            }
+            for (boolean gas:new boolean[]{false,true}) {
+                String key=gas?PhaseTank.GAS:PhaseTank.LIQUID;
+                var variants=new ArrayList<String>();
+                for (int tier=0;tier<PhaseTank.TIERS;tier++) variants.add(PhaseTank.tank(gas,tier));
+                variants.add(key+"_ice");
+                result.put(key,List.copyOf(variants));
+            }
+            result.put(TABLE,List.of(TABLE,"ice_"+TABLE));
+            return Map.copyOf(result);
+        }
+
+        private static Map<String,String> pages() {
+            var pages=new LinkedHashMap<String,String>();
+            MODELS.forEach((page,ids)->ids.forEach(id->pages.put(id,page)));
+            return Map.copyOf(pages);
+        }
+    }
+
+    static String source(String id) { return Index.PAGES.getOrDefault(id,""); }
+    static boolean machine(String page) { return Index.MODELS.containsKey(page); }
+    static List<String> models(String page) { return Index.MODELS.getOrDefault(page,List.of()); }
+    static Item item(String id) { return BuiltInRegistries.ITEM.get(Cocoon.id(id)); }
+
+    static String nextAge(String id) {
+        var page=source(id);
+        if (page.isEmpty() || page.equals(TABLE)) return "";
+        int tier=models(page).indexOf(id);
+        return tier>=0 && tier+1<AGES.size()?AGES.get(tier+1):"";
+    }
+
+    static void crafted(ServerPlayer player,ItemStack output,Container input) {
+        if (output.isEmpty() || player instanceof FakePlayer) return;
+        var id=BuiltInRegistries.ITEM.getKey(output.getItem());
+        if (!id.getNamespace().equals("miststar")) return;
+        var next=nextAge(id.getPath());
+        if (next.isEmpty() || Survey.known(player).contains(next)) return;
+        // 原机修补、改装后出同款的事件不算制成一台新机。
+        for (int i=0;i<input.getContainerSize();i++)
+            if (input.getItem(i).is(output.getItem())) return;
+        Survey.unlock(player,next);
+    }
+}

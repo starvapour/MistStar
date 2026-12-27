@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "item": "minecraft:charcoal"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:carbon_dust",
+    "count": 1
+  }
+}

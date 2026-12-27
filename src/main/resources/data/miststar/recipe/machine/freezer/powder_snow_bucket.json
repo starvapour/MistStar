@@ -1,0 +1,15 @@
+{
+  "type": "miststar:machine",
+  "kind": "freezer",
+  "ticks": 100,
+  "first": {
+    "item": "minecraft:bucket"
+  },
+  "first_count": 1,
+  "water": 1000,
+  "mode": 3,
+  "result": {
+    "id": "minecraft:powder_snow_bucket",
+    "count": 1
+  }
+}

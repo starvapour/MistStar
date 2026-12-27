@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "mill",
+  "ticks": 100,
+  "first": {
+    "tag": "c:gems/quartz"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:quartz_dust",
+    "count": 1
+  }
+}

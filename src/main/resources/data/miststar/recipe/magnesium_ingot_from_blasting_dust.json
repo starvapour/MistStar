@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "miststar:magnesium_dust"
+  },
+  "result": {
+    "id": "miststar:magnesium_ingot",
+    "count": 1
+  }
+}

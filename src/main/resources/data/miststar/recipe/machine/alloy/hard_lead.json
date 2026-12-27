@@ -1,0 +1,17 @@
+{
+  "type": "miststar:machine",
+  "kind": "alloy",
+  "ticks": 200,
+  "first": {
+    "tag": "c:dusts/lead"
+  },
+  "first_count": 8,
+  "second": {
+    "tag": "c:dusts/antimony"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:hard_lead_ingot",
+    "count": 9
+  }
+}

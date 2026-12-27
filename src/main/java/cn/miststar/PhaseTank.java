@@ -511,6 +511,8 @@ final class PhaseTank extends Block implements EntityBlock {
             var mode=vessel.mode(hit.getDirection());
             if (pour?!mode.input():!mode.output()) return ItemInteractionResult.CONSUME;
         }
+        if (!pour && stack.getItem() instanceof PhaseTankItem tank && tank.burnFrom(player,stack,vessel))
+            return ItemInteractionResult.CONSUME;
         // 普通桶无法携带任意流体组件。仅在装桶后能原样读回时取出
         if (!pour && stack.is(Items.BUCKET)) {
             var sample=vessel.contents();
