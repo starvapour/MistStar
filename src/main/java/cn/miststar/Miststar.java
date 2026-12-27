@@ -199,6 +199,7 @@ public final class Miststar {
         FEATURES.register("civilization",CityWorld::new);
         CityWorld.register();
         CityLoot.register(bus);
+        Underdeep.register(bus);
         CityFerry.register();
         Changming.register();
         Xinglan.register();

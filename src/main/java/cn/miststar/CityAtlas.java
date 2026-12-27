@@ -75,6 +75,12 @@ final class CityAtlas {
         discover(player,"site_"+site.id);
     }
 
+    static void visitUnderdeep(ServerPlayer player) {
+        if (Survey.known(player).containsAll(Underdeep.IDS)) return;
+        String site=Underdeep.site(player.serverLevel(),player.blockPosition());
+        if (!site.isEmpty()) discover(player,site);
+    }
+
     private static void discover(ServerPlayer player,String key) {
         if (player.isAlive() && !player.isSpectator() && PLACES.contains(key) && !Survey.known(player).contains(key))
             Survey.unlock(player,key);

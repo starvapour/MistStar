@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:lignite_line",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 10,
+    "salt": 9460353,
+    "frequency": 0.75
+  }
+}

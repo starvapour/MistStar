@@ -94,11 +94,12 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 ### 🌌 Multiple Worlds & Thirty-Plus Layered Biomes
 - **From Deep Ocean to Stratosphere**: Journey across the serene **Moonlight Forest**, **South Yuan Prairie**, and **Indigo Creek Glade**; scale **Tianzhu Mountain**, **Xiankong Mountain**, **Wailing Gorge**, and **Xundi Great Rift**; brave **Qiumo Desert**, **Dragon Volcano**, and **Nuclear Continent Wasteland**; dive through the **Polar Continent Ice Sheet**, **Rime-Ice Sea**, **Rainbow Shelf**, **Deep Ocean**, and **Deep Caverns**; or ascend into the 3D high-altitude **Cloud Vault**.
+- **Underground Ruins**: Follow a cavern onto the Lignite Trestle's broken track or descend the Three-Way Transfer Shaft, watching for ambushes on the way to the remaining supply chests.
 - **Moons & the Cocoon of Ages**: Venture beyond Mist Star to explore **Shuanglin Ice Lake**, **Gangli Lava Sea**, and **Qingshang Barrens** — surveying lunar landing domes, lava stations, lightning-tower archives, and distinct lunar rock strata and ores — and step inside the sky-swept **Cocoon of Ages**.
 
 ### 🦋 Over Three Hundred Alien Species & Interactive PDA
 - **A Living Alien Biosphere**: Flora and fauna are modeled individually to reflect the novel's anatomy, scale, and behavior — deep-sea leviathans patrolling hydrothermal vents and blue holes, canopy gliders, bio-electric and acoustic aquatic shoals, and free-drifting mobile plants, each with dedicated ecological habits and species-unique drops.
-- **Mist Star PDA**: Carry a field survey terminal organized into five tabs — **Ecology, Conditions, Weather, Astronomy, and Craft**. Switch to scan mode, zoom with the scroll wheel, and photograph wildlife, flora, or all three moons in the night sky. Features live 3D previews, bilingual entries, built-in Chinese/Pinyin & English search, and automatic codex unlocks from signature drops.
+- **Mist Star PDA**: Carry a field survey terminal organized into five tabs — **Ecology, Conditions, Weather, Astronomy, and Craft**. Switch to scan mode, zoom with the scroll wheel, and photograph wildlife, flora, or all three moons in the night sky. Features live 3D previews, bilingual entries, built-in Chinese/Pinyin & English search, automatic codex unlocks from signature drops, and unread markers across tabs with a one-click mark-all-read button in the top right.
 
 ### ⛈️ Localized Weather & Real-Time Astronomy
 - **Weather That Truly Moves Through the World**: Blizzards, Tornadoes, Sandstorms, Fire Rain, Meteor Showers, Thunderheads, Sea Storms, Vortex Storms, Cloud Grazer Rain, Grove Mist, Sea Fog, and ambient Radiation each carry their own spatial bounds, movement paths, soundscapes, and ground effects.

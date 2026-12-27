@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_world",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:rail"
+    },
+    "title": {
+      "translate": "advancement.miststar.underdeep"
+    },
+    "description": {
+      "translate": "advancement.miststar.underdeep.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

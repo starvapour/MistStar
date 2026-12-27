@@ -60,8 +60,6 @@ final class AtlasTree {
             var samples=region.samples().stream().map(id->new Node(id,Wildlife.get(id),null)).toArray(Node[]::new);
             children.add(new Node(region.key(),samples[0].icon,null,samples));
         }
-        children.add(new Node(LunarSurface.MAIN.get(moon),Items.CHEST,null));
-        children.add(new Node(LunarSurface.REMOTE.get(moon),Items.SPYGLASS,null));
         String key="lunar_"+moon;
         return new Node(key,null,null,children.toArray(Node[]::new));
     }
@@ -83,9 +81,21 @@ final class AtlasTree {
         }
         var races=new Node(NpcDirectory.RACES,null,null,branches.toArray(Node[]::new));
         return new Node(directory.subtab_key().substring("atlas.miststar.".length()),Items.MAP,null,
-                races,CityAtlas.node(CityAtlas.PEOPLE),CityAtlas.node(CityAtlas.ROOT),
-                new Node(Bank.ENTRY,Miststar.BLUE_COIN.get(),null,
-                        new Node(Bank.OUTPOST,Items.QUARTZ_BRICKS,null)));
+                races,CityAtlas.node(CityAtlas.PEOPLE));
+    }
+
+    private static Node architecture() {
+        var groups=new java.util.ArrayList<Node>();
+        for (var child:CityAtlas.node(CityAtlas.ROOT).children) groups.add(child);
+        groups.add(new Node(Bank.ENTRY,Miststar.BLUE_COIN.get(),null,
+                new Node(Bank.OUTPOST,Items.QUARTZ_BRICKS,null)));
+        var lunarSites=new java.util.ArrayList<Node>();
+        for (String moon:java.util.List.of("shuanglin","gangli","qingshang")) {
+            lunarSites.add(new Node(LunarSurface.MAIN.get(moon),Items.CHEST,null));
+            lunarSites.add(new Node(LunarSurface.REMOTE.get(moon),Items.SPYGLASS,null));
+        }
+        groups.add(new Node("lunar_sites",Items.LODESTONE,null,lunarSites.toArray(Node[]::new)));
+        return new Node(CityAtlas.ROOT,Items.STONE_BRICKS,null,groups.toArray(Node[]::new));
     }
 
     private static final java.util.Set<String> NON_ORE_GUIDES=java.util.Set.of(
@@ -741,6 +751,7 @@ final class AtlasTree {
                 new Node("flowing_crystal", Wildlife.get(FlowingCrystal.SHARD), null),
                 new Node("celestial_demon", Wildlife.get("celestial_demon_observation"), null))),
         civilization(),
+        architecture(),
         new Node("conditions", Wildlife.get(BeastMilk.SUNBACK), null,
                 new Node("status_frostbite", Items.POWDER_SNOW_BUCKET, null),
                 new Node("status_electric_shock", Items.LIGHTNING_ROD, null),
@@ -1088,10 +1099,11 @@ final class AtlasTree {
         link(FlowingCrystal.ID,"flowing_crystal_sword","flowing_crystal_pickaxe","flowing_crystal_chestplate","flowing_crystal_fishing_rod");
         link("flowing_crystal_sword","flowing_crystal_pickaxe","flowing_crystal_chestplate");
         link("flowing_crystal_pickaxe","flowing_crystal_chestplate");
-        link("lunar_voyage","lunar_shuanglin","lunar_gangli","lunar_qingshang","rare_furball","terminal");
-        link("lunar_shuanglin","shuanglin","glacier_shadow_beast","weather_meteor");
-        link("lunar_gangli","gangli","geothermal_drake","weather_fire_rain");
-        link("lunar_qingshang","qingshang","thunder_shock","weather_moon_storm");
+        link("lunar_voyage","lunar_shuanglin","lunar_gangli","lunar_qingshang","lunar_sites","rare_furball","terminal");
+        link("lunar_shuanglin","shuanglin","glacier_shadow_beast","weather_meteor","mirror_dome","ice_lookout");
+        link("lunar_gangli","gangli","geothermal_drake","weather_fire_rain","lava_station","crust_overlook");
+        link("lunar_qingshang","qingshang","thunder_shock","weather_moon_storm","lightning_archive","assembly_pit");
+        link("lunar_sites","lunar_shuanglin","lunar_gangli","lunar_qingshang");
         link("ghost_mouse_glider","glide_ghost_mouse","thornfruit_jet_pack");
         link("thornfruit_jet_pack",Thornfruit.ID,"canopy_pulse_wings");
         link("canopy_pulse_wings","canopy_star_wings");
@@ -1130,16 +1142,16 @@ final class PdaScreen extends Screen {
     private static final int WHITE = 0xFFEAF2F1;
     private static final int DIM = 0xFFAAC2C9;
     private record TechTier(String key,int firstPage,int pageCount,int color) {}
-    private static final int TERMINAL_PAGE = 9;
+    private static final int TERMINAL_PAGE = 10;
     private static final TechTier[] TECH_TIERS = {
-        new TechTier("terminal", 9, 1, 0xFF7BE8D0),
-        new TechTier("tech_tier1", 10, 11, 0xFFFFBC71),
-        new TechTier("tech_tier2", 21, 1, 0xFF6EE7FF),
-        new TechTier("tech_tier3", 22, 1, 0xFFFFD86B),
-        new TechTier("tech_tier4", 23, 1, 0xFF9ED4FF)
+        new TechTier("terminal", 10, 1, 0xFF7BE8D0),
+        new TechTier("tech_tier1", 11, 11, 0xFFFFBC71),
+        new TechTier("tech_tier2", 22, 1, 0xFF6EE7FF),
+        new TechTier("tech_tier3", 23, 1, 0xFFFFD86B),
+        new TechTier("tech_tier4", 24, 1, 0xFF9ED4FF)
     };
     private static final int[] COLORS = {
-        0xFFB9E578, 0xFF64D9DD, 0xFFADC7FF, 0xFFE6AEFF, 0xFFFFD994,
+        0xFFB9E578, 0xFF64D9DD, 0xFFADC7FF, 0xFFE6AEFF, 0xFFFFD994, 0xFFD8C6A0,
         0xFFFF8897, 0xFF91CFFF, 0xFF7BE8D0, 0xFFD5B3FF
     };
     private static TechTier techTierOf(int p) {
@@ -1196,6 +1208,14 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals("subtab4")) {
                 layoutCivilization(root,origin);
+                return;
+            }
+            if (root.key.equals(CityAtlas.ROOT)) {
+                layoutArchitecture(root,origin);
+                return;
+            }
+            if (root.key.equals("tech1_aerospace")) {
+                layoutAerospace(root,origin);
                 return;
             }
             // 按宽度降序均衡分配上下半区（保持原序展示），避免单页出现极宽单侧或超长拉线
@@ -1342,7 +1362,6 @@ final class PdaScreen extends Screen {
                 boolean gear=branch.key.equals("hide_armor") || branch.key.equals("field_archery")
                         || branch.key.equals("sliding_doors") || branch.key.equals("artisan_gear");
                 if (gear) r0=Math.max(r0,205.);
-                if (branch.key.equals(NpcDirectory.RACES)) r0=Math.max(r0,294.);
                 int slot=0;
                 int leafIdx=0;
                 for (var ch:branch.children) {
@@ -1479,55 +1498,187 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutCivilization(Node root,Point origin) {
-            var people=new java.util.ArrayList<Fan>();
-            for (var child:root.children) {
-                if (child.key.equals(CityAtlas.ROOT)) continue;
-                people.add(buildFan(child,-1));
+            // 建筑与银行迁出后重新按宽屏比例紧凑排布：上方四族呈舒展宽拱，下方人物居中对称
+            var races=root.children[0];
+            var characters=root.children[1];
+            var charHub=new Point(characters,origin,0,64,1,characters.key);
+            addPoint(charHub);
+            int[] charBox={charHub.x,charHub.x,charHub.y,charHub.y};
+            int chCount=characters.children.length;
+            for (int i=0;i<chCount;i++) {
+                double a=Math.PI/2+(i-(chCount-1)*.5)*.62;
+                int cx=(int)Math.round(Math.cos(a)*82),cy=charHub.y+(int)Math.round(Math.sin(a)*76);
+                addPoint(new Point(characters.children[i],charHub,cx,cy,2,characters.key));
+                expand(charBox,cx,cy);
             }
-            placeSide(people,origin,-1);
-            // 侧栏仍可聚焦单族。职业的书签和搜索结果沿用各自种族的分组键。
-            for (var race:byKey.get(NpcDirectory.RACES).node.children) {
-                Point anchor=byKey.get(race.key);
-                int[] bounds={anchor.x,anchor.x,anchor.y,anchor.y};
-                expandSubtree(bounds,race);
-                var cluster=new Cluster(race,bounds[0]-33,bounds[1]+33,bounds[2]-26,bounds[3]+28);
+            var charCluster=new Cluster(characters,charBox[0]-33,charBox[1]+33,charBox[2]-26,charBox[3]+28);
+            clusters.add(charCluster);
+            byGroup.put(characters.key,charCluster);
+
+            var racesHub=new Point(races,origin,0,-58,1,races.key);
+            addPoint(racesHub);
+            int[] allRaceBox={racesHub.x,racesHub.x,racesHub.y,racesHub.y};
+            int[][] offsets={{-285,-18},{-112,-148},{112,-148},{285,-18}};
+            double[] dirs={Math.PI,-Math.PI*.63,-Math.PI*.37,0.};
+            for (int i=0;i<races.children.length;i++) {
+                var race=races.children[i];
+                int rx,ry;
+                double fdir;
+                if (i<offsets.length) {
+                    rx=offsets[i][0];
+                    ry=racesHub.y+offsets[i][1];
+                    fdir=dirs[i];
+                } else {
+                    fdir=-Math.PI/2+(i-(races.children.length-1)*.5)*.7;
+                    rx=(int)Math.round(Math.cos(fdir)*240);
+                    ry=racesHub.y+(int)Math.round(Math.sin(fdir)*160);
+                }
+                var racePt=new Point(race,racesHub,rx,ry,2,race.key);
+                addPoint(racePt);
+                int[] box={rx,rx,ry,ry};
+                int cnt=race.children.length;
+                double span=Math.min(2.35,Math.max(1.65,(cnt-1)*.30));
+                double step=cnt>1?span/(cnt-1):0.;
+                double start=fdir-span/2.;
+                for (int j=0;j<cnt;j++) {
+                    var ch=race.children[j];
+                    double ang=start+j*step;
+                    double rr=ch.children.length>0?144.:(j%2==0?84.:134.);
+                    int cx=rx+(int)Math.round(Math.cos(ang)*rr);
+                    int cy=ry+(int)Math.round(Math.sin(ang)*rr);
+                    var chPt=new Point(ch,racePt,cx,cy,3,race.key);
+                    addPoint(chPt);
+                    expand(box,cx,cy);
+                    if (ch.children.length>0) {
+                        int scnt=ch.children.length;
+                        double sspan=1.65,sstep=scnt>1?sspan/(scnt-1):0.,sstart=ang-sspan/2.;
+                        for (int k=0;k<scnt;k++) {
+                            double sang=sstart+k*sstep;
+                            double srr=k%2==0?72.:108.;
+                            int sx=cx+(int)Math.round(Math.cos(sang)*srr);
+                            int sy=cy+(int)Math.round(Math.sin(sang)*srr);
+                            addPoint(new Point(ch.children[k],chPt,sx,sy,4,race.key));
+                            expand(box,sx,sy);
+                        }
+                    }
+                }
+                var cluster=new Cluster(race,box[0]-33,box[1]+33,box[2]-26,box[3]+28);
                 clusters.add(cluster);
                 byGroup.put(race.key,cluster);
+                expand(allRaceBox,box[0],box[2]);
+                expand(allRaceBox,box[1],box[3]);
             }
-            var buildings=java.util.Arrays.stream(root.children).filter(n->n.key.equals(CityAtlas.ROOT)).findFirst().orElseThrow();
-            var hub=new Point(buildings,origin,0,84,1,buildings.key);
-            addPoint(hub);
-            addDistrict(buildings,0,84,35);
-            // 六组各自有独立的侧栏焦点，靠向中央的扇口留给上级连线
-            for (int i=0;i<buildings.children.length;i++) {
-                var area=buildings.children[i];
-                double angle=Math.PI*(1-(i+.5)/buildings.children.length);
-                int x=(int)Math.round(700*Math.cos(angle)),y=84+(int)Math.round(700*Math.sin(angle));
-                var center=new Point(area,hub,x,y,2,area.key);
-                addPoint(center);
-                int count=area.children.length;
-                for (int j=0;j<count;j++) {
-                    double a=angle+(j-(count-1)*.5)*5.06/Math.max(1,count-1);
-                    int r=j%2==0?94:151;
-                    addPoint(new Point(area.children[j],center,x+(int)Math.round(r*Math.cos(a)),
-                            y+(int)Math.round(r*Math.sin(a)),3,area.key));
+            var racesCluster=new Cluster(races,allRaceBox[0]-33,allRaceBox[1]+33,allRaceBox[2]-26,allRaceBox[3]+28);
+            clusters.add(racesCluster);
+            byGroup.put(races.key,racesCluster);
+        }
+
+        private void layoutArchitecture(Node root,Point origin) {
+            // 适配宽屏视野的上下两排星团排布：上排四大城邦、下排聚落/银行/月面/遗迹，连线无交叉且默认缩放更大
+            var hubs=java.util.Map.of(
+                    "sacred_city",new int[]{-515,-135},
+                    "qiyue_ancestral_land",new int[]{-175,-285},
+                    "underground_great_wall",new int[]{175,-285},
+                    "xun_city",new int[]{515,-135},
+                    "field_settlements",new int[]{-500,195},
+                    Bank.ENTRY,new int[]{-135,165},
+                    "lunar_sites",new int[]{135,225},
+                    "field_landmarks",new int[]{500,195});
+            int total=root.children.length;
+            for (int i=0;i<total;i++) {
+                var area=root.children[i];
+                var pos=hubs.get(area.key);
+                int x,y;
+                if (pos!=null) {
+                    x=pos[0];
+                    y=pos[1];
+                } else {
+                    double fallback=-Math.PI/2+2*Math.PI*i/total;
+                    x=(int)Math.round(520*Math.cos(fallback));
+                    y=(int)Math.round(300*Math.sin(fallback));
                 }
-                addDistrict(area,x,y,179);
+                double angle=Math.atan2(y,x);
+                var center=new Point(area,origin,x,y,1,area.key);
+                addPoint(center);
+                int[] box={x,x,y,y};
+                int count=area.children.length;
+                if (count==1) {
+                    int cx=x+(int)Math.round(80*Math.cos(angle)),cy=y+(int)Math.round(80*Math.sin(angle));
+                    addPoint(new Point(area.children[0],center,cx,cy,2,area.key));
+                    expand(box,cx,cy);
+                } else if (count<=6) {
+                    for (int j=0;j<count;j++) {
+                        double a=angle+(j-(count-1)*.5)*2.85/Math.max(1,count-1);
+                        int r=j%2==0?84:120;
+                        int cx=x+(int)Math.round(r*Math.cos(a)),cy=y+(int)Math.round(r*Math.sin(a));
+                        addPoint(new Point(area.children[j],center,cx,cy,2,area.key));
+                        expand(box,cx,cy);
+                    }
+                } else {
+                    double span=count>=17?4.95:4.75;
+                    int rIn=count>=17?92:86,rOut=count>=17?146:138;
+                    for (int j=0;j<count;j++) {
+                        double a=angle+(j-(count-1)*.5)*span/Math.max(1,count-1);
+                        int r=j%2==0?rIn:rOut;
+                        int cx=x+(int)Math.round(r*Math.cos(a)),cy=y+(int)Math.round(r*Math.sin(a));
+                        addPoint(new Point(area.children[j],center,cx,cy,2,area.key));
+                        expand(box,cx,cy);
+                    }
+                }
+                var cl=new Cluster(area,box[0]-33,box[1]+33,box[2]-26,box[3]+28);
+                clusters.add(cl);
+                byGroup.put(area.key,cl);
             }
         }
 
-        private void addDistrict(Node branch,int x,int y,int radius) {
-            var cl=new Cluster(branch,x-radius,x+radius,y-radius,y+radius);
+        private void layoutAerospace(Node root,Point origin) {
+            // 月面建筑迁出后，登月方式与三颗卫星以左/上/右三向均衡展开
+            var voyage=root.children[0];
+            var voyPt=new Point(voyage,origin,0,-52,1,voyage.key);
+            addPoint(voyPt);
+            int[] box={voyPt.x,voyPt.x,voyPt.y,voyPt.y};
+            int[][] offsets={{-210,28},{0,-130},{210,28}};
+            double[] dirs={Math.PI*.96,-Math.PI*.5,Math.PI*.04};
+            for (int m=0;m<voyage.children.length;m++) {
+                var moon=voyage.children[m];
+                int mx=voyPt.x+(m<offsets.length?offsets[m][0]:(m-1)*210);
+                int my=voyPt.y+(m<offsets.length?offsets[m][1]:28);
+                double mdir=m<dirs.length?dirs[m]:-Math.PI/2;
+                var moonPt=new Point(moon,voyPt,mx,my,2,voyage.key);
+                addPoint(moonPt);
+                expand(box,mx,my);
+                int rcnt=moon.children.length;
+                double rspan=1.95,rstep=rcnt>1?rspan/(rcnt-1):0.;
+                for (int i=0;i<rcnt;i++) {
+                    var reg=moon.children[i];
+                    double ra=mdir-rspan/2.+i*rstep;
+                    double rr=i==1?102.:92.;
+                    int rx=mx+(int)Math.round(Math.cos(ra)*rr);
+                    int ry=my+(int)Math.round(Math.sin(ra)*rr);
+                    var regPt=new Point(reg,moonPt,rx,ry,3,voyage.key);
+                    addPoint(regPt);
+                    expand(box,rx,ry);
+                    int scnt=reg.children.length;
+                    if (scnt==1) {
+                        int sx=rx+(int)Math.round(Math.cos(ra)*64),sy=ry+(int)Math.round(Math.sin(ra)*64);
+                        addPoint(new Point(reg.children[0],regPt,sx,sy,4,voyage.key));
+                        expand(box,sx,sy);
+                    } else if (scnt>1) {
+                        double sspan=.78*(scnt-1),sstep=sspan/(scnt-1);
+                        for (int j=0;j<scnt;j++) {
+                            double sa=ra-sspan/2.+j*sstep;
+                            double sr=scnt==2?68.:(j==1?88.:68.);
+                            int sx=rx+(int)Math.round(Math.cos(sa)*sr);
+                            int sy=ry+(int)Math.round(Math.sin(sa)*sr);
+                            addPoint(new Point(reg.children[j],regPt,sx,sy,4,voyage.key));
+                            expand(box,sx,sy);
+                        }
+                    }
+                }
+            }
+            var cl=new Cluster(voyage,box[0]-33,box[1]+33,box[2]-26,box[3]+28);
             clusters.add(cl);
-            byGroup.put(branch.key,cl);
-        }
-
-        private void expandSubtree(int[] bounds,Node node) {
-            for (var child:node.children) {
-                Point p=byKey.get(child.key);
-                if (p!=null) expand(bounds,p.x,p.y);
-                expandSubtree(bounds,child);
-            }
+            byGroup.put(voyage.key,cl);
         }
 
         private static void expand(int[] box,int x,int y) {
@@ -1584,14 +1735,14 @@ final class PdaScreen extends Screen {
     private Chart chart() { return charts[page]; }
     private int edge,extra;
     private int thirdTabScroll;
-    private boolean isEco() { return page < 5; }
-    private boolean isCondition() { return page==5 || page==6; }
+    private boolean isEco() { return page < 6; }
+    private boolean isCondition() { return page==6 || page==7; }
     private boolean isCraft() { return page >= TERMINAL_PAGE; }
     private boolean hasSubTabs() { return isEco() || isCondition() || isCraft(); }
     private boolean hasThirdTabs() { return selected==null && !mailOpen && isCraft() && techTierOf(page).pageCount>1; }
-    private int subBase() { return isEco()?0:isCondition()?5:TERMINAL_PAGE; }
-    private int subCount() { return isEco()?5:isCondition()?2:TECH_TIERS.length; }
-    private int topTab() { return isEco() ? 0 : isCondition() ? 1 : isCraft() ? 4 : page-5; }
+    private int subBase() { return isEco()?0:isCondition()?6:TERMINAL_PAGE; }
+    private int subCount() { return isEco()?6:isCondition()?2:TECH_TIERS.length; }
+    private static int topTab(int index) { return index<6?0:index<8?1:index>=TERMINAL_PAGE?4:index-6; }
     private int viewTop() { return hasThirdTabs() ? 69 : hasSubTabs() ? 55 : 42; }
     private int panelTop() { return top-extra/2; }
     private int sideLeft() { return 8-edge; }
@@ -1631,7 +1782,7 @@ final class PdaScreen extends Screen {
     private int claimSlotX,claimSlotY;
     private boolean claimVisible;
     private int savedSearchScroll;
-    private record ScanRow(int page,Point target) {}
+    private record ScanRow(int page,Point target,int sheetIndex) {}
     private final java.util.List<ScanRow> scans=new java.util.ArrayList<>();
     private java.util.List<String> scanKeys=java.util.List.of();
     private EditBox searchBox;
@@ -1716,11 +1867,11 @@ final class PdaScreen extends Screen {
         c.y=Math.clamp(c.y,-c.maxY*c.zoom-50,-c.minY*c.zoom+50);
     }
 
-    private int page=TERMINAL_PAGE,ecoPage,conditionPage=5,craftPage=TERMINAL_PAGE;
-    private final int[] tierPages={9,10,21,22,23};
+    private int page=TERMINAL_PAGE,ecoPage,conditionPage=6,craftPage=TERMINAL_PAGE;
+    private final int[] tierPages={10,11,22,23,24};
     private void setPage(int p) {
-        if (p<5) ecoPage=p;
-        else if (p<7) conditionPage=p;
+        if (p<6) ecoPage=p;
+        else if (p<8) conditionPage=p;
         else if (p>=TERMINAL_PAGE) {
             craftPage=p;
             tierPages[techTierIndex(p)]=p;
@@ -1763,12 +1914,9 @@ final class PdaScreen extends Screen {
         scanKeys=keys;
         scans.clear();
         for (var key:keys) {
-            for (int i=0;i<charts.length;i++) {
-                var pt=charts[i].byKey.get(key);
-                if (pt==null || locked(pt.node)) continue;
-                scans.add(new ScanRow(i,pt));
-                break;
-            }
+            var link=destinations.get(key);
+            if (link!=null && !locked(link.entry))
+                scans.add(new ScanRow(link.page,charts[link.page].byKey.get(link.entry.key),link.sheet));
         }
     }
 
@@ -1804,7 +1952,7 @@ final class PdaScreen extends Screen {
         var list=new java.util.ArrayList<SearchEntry>();
         for (int p=0;p<maps.length;p++) {
             for (var pt:charts[p].points) {
-                if (pt.depth==0 && p>=7) continue;
+                if (pt.depth==0 && p>=8) continue;
                 var n=pt.node;
                 var titleIdx=AtlasSearch.title(n.key,searchTitle(n));
                 var descIdx=AtlasSearch.bilingual(n.key+".desc",text(n.key+".desc").getString());
@@ -1900,6 +2048,40 @@ final class PdaScreen extends Screen {
     private int left;
     private int top;
     private Node selected;
+    private final java.util.Set<Node> unreadBranches=new java.util.HashSet<>();
+    private final boolean[] unreadTabs=new boolean[TOP_COLORS.length],unreadTiers=new boolean[TECH_TIERS.length];
+    private long branchRevision=Long.MIN_VALUE,detailRevision=Long.MIN_VALUE;
+
+    // 分支只汇总提示，打开目录不会连带读掉下属词条或附页
+    private boolean collectUnread(Node node) {
+        boolean found=false;
+        for (var leaf:node.sheets) found|=AtlasUnread.unread(leaf.key);
+        for (var child:node.children) found|=collectUnread(child);
+        if (found) unreadBranches.add(node);
+        return found;
+    }
+
+    private void refreshUnread() {
+        long revision=AtlasUnread.revision();
+        if (branchRevision==revision) return;
+        branchRevision=revision;
+        unreadBranches.clear();
+        java.util.Arrays.fill(unreadTabs,false);
+        java.util.Arrays.fill(unreadTiers,false);
+        if (!AtlasUnread.any()) return;
+        for (int i=0;i<maps.length;i++) if (collectUnread(maps[i])) {
+            unreadTabs[topTab(i)]=true;
+            if (i>=TERMINAL_PAGE) unreadTiers[techTierIndex(i)]=true;
+        }
+    }
+
+    private void readDetail() {
+        if (selected==null || settingsOpen || mailOpen || locked(selected) || minecraft.screen!=this) return;
+        String key=selected.sheets.get(sheet).key;
+        if (AtlasUnread.unread(key)) AtlasUnread.read(key);
+        detailRevision=AtlasUnread.revision();
+    }
+
     private static final java.util.Set<String> known=new java.util.HashSet<>();
     private final Specimen preview=new Specimen();
     private int scroll;
@@ -1928,6 +2110,8 @@ final class PdaScreen extends Screen {
 
     @Override public void tick() {
         super.tick();
+        // 登录时未读列表可能晚于详情书签到达
+        if (selected!=null && detailRevision!=AtlasUnread.revision()) readDetail();
         if (selected==null || settingsOpen || pinned || readingRecipe) return;
         var key=selected.sheets.get(sheet).key;
         var parts=recipeParts(key);
@@ -1960,6 +2144,7 @@ final class PdaScreen extends Screen {
         xiRelics.reset();
         barkStudy.reset();
         syncSearchBox();
+        readDetail();
     }
 
     private void turn(int index) {
@@ -1971,6 +2156,7 @@ final class PdaScreen extends Screen {
         if (barkPage()) barkStudy.reset();
         if (sentinelEchoPage()) preview.reset();
         scroll=0;
+        readDetail();
     }
     private final java.util.Deque<Visit> history=new java.util.ArrayDeque<>();
 
@@ -2158,6 +2344,7 @@ final class PdaScreen extends Screen {
         var previous=Survey.previousFlight(node.key);
         if (!previous.isEmpty()) return Component.translatable("atlas.miststar.craft_previous_wings",text(previous));
         if (LunarJournal.site(node.key)) return Component.translatable("pda.miststar.find_lunar_site");
+        if (Underdeep.IDS.contains(node.key)) return Component.translatable("pda.miststar.find_underdeep");
         if (CityAtlas.PLACES.contains(node.key)) return Component.translatable(
                 node.key.startsWith("site_") || node.key.startsWith("landmark_")?"pda.miststar.visit_site":"pda.miststar.visit_city");
         if (Survey.PLACES.contains(node.key)) return text(node.key.equals("low_sky")?"visit_low_sky":"visit");
@@ -2269,8 +2456,8 @@ final class PdaScreen extends Screen {
         history.clear();
         activeGroup="";
         highlightKey="";
-        ecoPage=pageIndex(data.getString("eco"),0,5);
-        conditionPage=pageIndex(data.getString("condition"),5,7);
+        ecoPage=pageIndex(data.getString("eco"),0,6);
+        conditionPage=pageIndex(data.getString("condition"),6,8);
         craftPage=pageIndex(data.getString("craft"),TERMINAL_PAGE,maps.length);
         tierPages[techTierIndex(craftPage)]=craftPage;
         setPage(pageIndex(data.getString("page"),0,maps.length));
@@ -2459,6 +2646,7 @@ final class PdaScreen extends Screen {
             g.drawCenteredString(font,">",x2-6,y1+2,canR ? (hover==-3 ? WHITE : tier.color) : 0xFF475C68);
         }
         int cur=scrollable ? viewLeft-thirdTabScroll : x1+(barW-total)/2;
+        boolean unreadLeft=false,unreadRight=false;
         g.enableScissor(left+viewLeft,panelTop()+y1,left+viewRight,panelTop()+y2);
         for (int i=0;i<widths.length;i++) {
             int w=widths[i];
@@ -2471,10 +2659,23 @@ final class PdaScreen extends Screen {
                 g.hLine(cur,cur+w-1,y1+1,0x55000000|(tier.color&0xFFFFFF));
             }
             var label=text(maps[target].key);
-            g.drawCenteredString(font,label,cur+w/2,y1+2,active ? tier.color : hot ? WHITE : DIM);
+            int color=active ? tier.color : hot ? WHITE : DIM;
+            if (unreadBranches.contains(maps[target])) {
+                float scale=Math.min(1f,(w-11f)/Math.max(1,font.width(label)));
+                g.pose().pushPose();
+                g.pose().translate(cur+w/2-3,y1+6-4*scale,0);
+                g.pose().scale(scale,scale,1);
+                g.drawCenteredString(font,label,0,0,color);
+                g.pose().popPose();
+                drawUnreadDot(g,cur+w-7,y1+2);
+                unreadLeft|=cur+w-7<viewLeft;
+                unreadRight|=cur+w-1>viewRight;
+            } else g.drawCenteredString(font,label,cur+w/2,y1+2,color);
             cur+=w+2;
         }
         g.disableScissor();
+        if (scrollable && unreadLeft) atlasDot(g,x1,y1,true);
+        if (scrollable && unreadRight) atlasDot(g,x2-4,y1,true);
     }
 
     private Point pointAt(double x,double y) {
@@ -2520,6 +2721,7 @@ final class PdaScreen extends Screen {
             xiRelics.reset();
             barkStudy.reset();
             syncSearchBox();
+            readDetail();
         } else if (selected != null) {
             selected = null;
             syncSearchBox();
@@ -2663,6 +2865,13 @@ final class PdaScreen extends Screen {
             else if (button==0 && slot>=0) {
                 settingFocus=-1;
                 chooseSetting(slot);
+            }
+            return true;
+        }
+        if (button==0 && overReadAll(rx,ry)) {
+            if (AtlasUnread.any()) {
+                AtlasUnread.readAll();
+                playMailTick();
             }
             return true;
         }
@@ -2813,7 +3022,7 @@ final class PdaScreen extends Screen {
                     var row=scans.get(idx);
                     setPage(row.page);
                     focusNode(row.target);
-                    if (!locked(row.target.node)) openEntry(row.target.node);
+                    if (!locked(row.target.node)) openEntry(row.target.node,row.sheetIndex);
                 }
             } else if (!query.isEmpty()) {
                 int idx=(localY-14)/23;
@@ -2881,7 +3090,7 @@ final class PdaScreen extends Screen {
         if (topTarget>=0) {
             history.clear();
             mailOpen=false;
-            int dest=topTarget==0 ? ecoPage : topTarget==1 ? conditionPage : topTarget==4 ? craftPage : topTarget+5;
+            int dest=topTarget==0 ? ecoPage : topTarget==1 ? conditionPage : topTarget==4 ? craftPage : topTarget+6;
             setPage(dest);
             selected=null;
             syncSearchBox();
@@ -3283,11 +3492,12 @@ final class PdaScreen extends Screen {
             int y=listTop-sideScroll;
             for (var row:scans) {
                 if (y+20>listTop && y<bot) {
-                    var node=row.target.node;
+                    var node=row.target.node.sheets.get(row.sheetIndex);
                     boolean hot=insideSide(mx,my) && my>=y && my<y+20;
                     if (hot) g.fill(sx+1,y,se-3,y+19,0xFF1F4558);
                     g.fill(sx+1,y+2,sx+3,y+17,pageColor(row.page));
                     miniIcon(g,node,sx+5,y+3,.82f);
+                    if (AtlasUnread.unread(node.key)) atlasDot(g,sx+14,y+1,false);
                     var label=text(node.key);
                     float scale=Math.min(1f,(sw-26f)/Math.max(1,font.width(label)));
                     g.pose().pushPose();
@@ -3314,6 +3524,7 @@ final class PdaScreen extends Screen {
                     if (active || hot) g.fill(sx+1,y,se-3,y+21,active ? 0xFF1F4558 : 0xFF143142);
                     if (active) g.fill(sx+1,y,sx+3,y+21,rowAccent);
                     miniIcon(g,e.node,sx+4,y+4,.75f);
+                    if (AtlasUnread.unread(e.sheetKey)) atlasDot(g,sx+12,y+1,false);
                     var mainLabel=e.sheetIndex==0 ? text(e.node.key)
                             : text(e.node.key).append(" · ").append(text(e.sheetKey));
                     float s1=Math.min(.92f,(sw-24f)/Math.max(1,font.width(mainLabel)));
@@ -3362,6 +3573,7 @@ final class PdaScreen extends Screen {
                     if (active) g.fill(sx+1,y,sx+3,y+18,accent);
                     int indent=page==4 && chart().byKey.get(branch.key).depth==2 ? 8 : 0;
                     miniIcon(g,branch,sx+4+indent,y+3,.75f);
+                    if (unreadBranches.contains(branch)) atlasDot(g,sx+12+indent,y+1,false);
                     var cnt=countBranch(branch);
                     String badgeStr=cnt[1]>0 ? cnt[0]+"/"+cnt[1] : (branch.children.length>0 ? String.valueOf(countLeaves(branch)) : "");
                     int bw=badgeStr.isEmpty() ? 0 : font.width(badgeStr)+4;
@@ -3483,6 +3695,18 @@ final class PdaScreen extends Screen {
         g.fill(x+1,y,x+5,y+6,0xFF7A0D18);
         g.fill(x+1,y+1,x+5,y+5,0xFFFF2B3A);
         g.fill(x+2,y+1,x+3,y+2,0xFFFFB8C0);
+    }
+
+    // 红点独立于物品图标的深度和星图缩放，缩到全图时仍留出四像素标记
+    private static void atlasDot(GuiGraphics g,int x,int y,boolean small) {
+        g.pose().pushPose();
+        g.pose().translate(0,0,210);
+        if (small) {
+            g.fill(x,y+1,x+4,y+3,0xFF7A0D18);
+            g.fill(x+1,y,x+3,y+4,0xFF7A0D18);
+            g.fill(x+1,y+1,x+3,y+3,0xFFFF2B3A);
+        } else drawUnreadDot(g,x,y);
+        g.pose().popPose();
     }
 
     private void drawToolButton(GuiGraphics g,int mx,int my,int slot) {
@@ -3929,6 +4153,12 @@ final class PdaScreen extends Screen {
                 g.pose().scale(scale,scale,1);
                 badge(g,p,p.node==hover,p.node.key.equals(highlightKey),scale);
                 g.pose().popPose();
+                if (unreadBranches.contains(p.node)) {
+                    boolean small=scale<.48f;
+                    int d=Math.max(2,Math.round((p.depth==0?14:p.depth==1?12:10)*scale));
+                    int half=small?2:3;
+                    atlasDot(g,(int)Math.round(x)+d-half,(int)Math.round(y)-d-half,small);
+                }
             }
         }
         g.disableScissor();
@@ -3988,6 +4218,7 @@ final class PdaScreen extends Screen {
             if (i==0 && Wildlife.SPECIES.containsKey(item.key))
                 g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+item.key+".png"),x+1,py+2,0,0,16,16,16,16);
             else icon(g,item,x+1,py+2);
+            if (AtlasUnread.unread(item.key)) atlasDot(g,x+13,py+1,false);
         }
         for (int step:new int[]{-1,1}) {
             int x=step<0?12:277;
@@ -4317,11 +4548,14 @@ final class PdaScreen extends Screen {
     private boolean characterPage() { return selected!=null && CityAtlas.CHARACTERS.contains(selected.key); }
     private boolean directoryPage() {
         return selected!=null && !characterPage() && (selected.key.equals(NpcDirectory.RACES)
+                || selected.key.equals("lunar_sites") || LunarJournal.site(selected.key)
                 || CityAtlas.ENTRIES.containsKey(selected.key));
     }
 
     private Node district() {
-        return selected.children.length!=0 ? selected : destinations.get(CityAtlas.ENTRIES.get(selected.key).parent()).entry;
+        if (selected.children.length!=0) return selected;
+        if (LunarJournal.site(selected.key)) return destinations.get("lunar_sites").entry;
+        return destinations.get(CityAtlas.ENTRIES.get(selected.key).parent()).entry;
     }
 
     private Link districtTarget(double x,double y) {
@@ -4363,6 +4597,7 @@ final class PdaScreen extends Screen {
                 icon(g,site,x+2,y+2);
                 count++;
             }
+            if (unreadBranches.contains(site)) atlasDot(g,x+14,y,false);
         }
         if (hover==null) {
             districtLabel(g,Component.translatable("pda.miststar.site_count",count,group.children.length),166,accent);
@@ -4447,9 +4682,11 @@ final class PdaScreen extends Screen {
                 g.drawCenteredString(font,"<",117,barY+6,accent);
                 g.drawCenteredString(font,">",289,barY+6,accent);
             }
-            float scale=Math.min(1f,(many?150f:186f)/font.width(label));
+            boolean unread=!blocked && AtlasUnread.unread(link.key());
+            if (unread) drawUnreadDot(g,many?272:290,barY+2);
+            float scale=Math.min(1f,((many?150f:186f)-(unread?8:0))/font.width(label));
             g.pose().pushPose();
-            g.pose().translate(203,barY+10-4*scale,0);
+            g.pose().translate(unread?199:203,barY+10-4*scale,0);
             g.pose().scale(scale,scale,1);
             g.drawCenteredString(font,label,0,0,blocked ? DIM : accent);
             g.pose().popPose();
@@ -4571,6 +4808,38 @@ final class PdaScreen extends Screen {
     }
 
     private int gearX() {return 282+edge;}
+    private int readAllX() { return gearX()-20; }
+    private boolean overReadAll(double x,double y) {
+        return !mailOpen && !settingsOpen && x>=readAllX() && x<readAllX()+18 && y>=3 && y<21;
+    }
+
+    private void drawReadAll(GuiGraphics g,int mx,int my) {
+        int x=readAllX();
+        boolean enabled=AtlasUnread.any(),hot=overReadAll(mx,my);
+        int tint=enabled?(hot?WHITE:COLORS[1]):0xFF658494;
+        int frame=enabled?(hot?0xFFBFE9EE:0xFF4F879A):0xFF425E6D;
+        int line=enabled?(hot?0xFF8CD3DC:0xFF3E6F82):0xFF354F5D;
+        int bg=enabled?(hot?0xFF287879:0xFF153444):0xFF102735;
+        g.fill(x,3,x+18,21,enabled && hot?tint:0xFF2E566A);
+        g.fill(x+1,4,x+17,20,bg);
+        // 清单卡 + 右下锐利对勾，与设置齿轮保持同样的像素质感与层次
+        g.fill(x+3,6,x+12,18,frame);
+        g.fill(x+4,7,x+11,17,enabled?0xFF0C2230:0xFF0A1B26);
+        g.fill(x+5,9,x+10,10,line);
+        g.fill(x+5,11,x+10,12,line);
+        g.fill(x+5,13,x+8,14,line);
+        g.fill(x+8,14,x+13,18,bg);
+        g.fill(x+8,14,x+9,16,tint);
+        g.fill(x+9,15,x+10,17,tint);
+        g.fill(x+10,16,x+11,18,tint);
+        g.fill(x+11,15,x+12,17,tint);
+        g.fill(x+12,14,x+13,16,tint);
+        g.fill(x+13,13,x+14,15,tint);
+        g.fill(x+14,12,x+15,14,tint);
+        g.fill(x+15,11,x+16,13,tint);
+        if (enabled) drawUnreadDot(g,x+11,4);
+    }
+
     private boolean overGear(double x,double y) {
         return x>=gearX() && x<gearX()+18 && y>=3 && y<21;
     }
@@ -4647,7 +4916,8 @@ final class PdaScreen extends Screen {
         g.drawString(font, title, titleX, 9, WHITE, false);
         var credit = Component.literal("——").append(text("source"));
         int start = titleX+font.width(title);
-        float scale = Math.min(.8F,(Math.min(tabL+tabW-4,gearX()-4)-start)/(float)Math.max(1,font.width(credit)));
+        int titleEnd=mailOpen || settingsOpen?gearX():readAllX();
+        float scale = Math.min(.8F,(Math.min(tabL+tabW-4,titleEnd-4)-start)/(float)Math.max(1,font.width(credit)));
         g.pose().pushPose();
         g.pose().translate(start,9+font.lineHeight*(1-scale),0);
         g.pose().scale(scale,scale,1);
@@ -4659,6 +4929,10 @@ final class PdaScreen extends Screen {
             g.pose().popPose();
             return;
         }
+        if (!mailOpen) {
+            refreshUnread();
+            drawReadAll(g,mx,my);
+        }
         g.pose().pushPose();
         g.pose().translate(0,more,0);
         my-=more;
@@ -4669,7 +4943,7 @@ final class PdaScreen extends Screen {
         footer(g,mx,my,155,298,text(route));
         g.pose().popPose();
         my+=more;
-        int activeTop = topTab();
+        int activeTop = topTab(page);
         for (int i = 0; i < TOP_COLORS.length; i++) {
             int x=tabL+i*tabW/TOP_COLORS.length, end=tabL-1+(i+1)*tabW/TOP_COLORS.length;
             int color = i == 0 ? pageColor(ecoPage) : i == 4 ? pageColor(craftPage) : TOP_COLORS[i];
@@ -4677,9 +4951,11 @@ final class PdaScreen extends Screen {
             g.fill(x, 22, end, 38, active ? 0xFF244254 : 0xFF132835);
             if (activeTop == i) g.fill(x, 36, end, 38, color);
             var label=text("tab"+i);
-            float topScale=Math.min(1f,(end-x-4f)/Math.max(1,font.width(label)));
+            boolean unread=!mailOpen && unreadTabs[i];
+            if (unread) drawUnreadDot(g,end-7,23);
+            float topScale=Math.min(1f,(end-x-(unread?10f:4f))/Math.max(1,font.width(label)));
             g.pose().pushPose();
-            g.pose().translate((x+end)/2f,30f-4*topScale,0);
+            g.pose().translate((x+end)/2f-(unread?3:0),30f-4*topScale,0);
             g.pose().scale(topScale,topScale,1);
             g.drawCenteredString(font, label, 0, 0, active ? color : DIM);
             g.pose().popPose();
@@ -4696,9 +4972,11 @@ final class PdaScreen extends Screen {
                 g.fill(x, 40, end, 53, active ? 0xFF1C3848 : 0xFF0E202C);
                 if (selectedSub) g.fill(x, 52, end, 53, tabCol);
                 var label=text(prefix+i);
-                float subScale=Math.min(1f,(end-x-4f)/Math.max(1,font.width(label)));
+                boolean unread=!mailOpen && (isCraft()?unreadTiers[i]:unreadBranches.contains(maps[base+i]));
+                if (unread) drawUnreadDot(g,end-7,41);
+                float subScale=Math.min(1f,(end-x-(unread?10f:4f))/Math.max(1,font.width(label)));
                 g.pose().pushPose();
-                g.pose().translate((x+end)/2f,46.5f-4*subScale,0);
+                g.pose().translate((x+end)/2f-(unread?3:0),46.5f-4*subScale,0);
                 g.pose().scale(subScale,subScale,1);
                 g.drawCenteredString(font, label, 0, 0, active ? tabCol : DIM);
                 g.pose().popPose();
@@ -4720,7 +4998,9 @@ final class PdaScreen extends Screen {
             var hint=overTool(mx,my,BTN_MAIL) ? "toggle_mail" : overTool(mx,my,BTN_CODEX) ? "toggle_codex"
                     : overTool(mx,my,BTN_SEARCH) ? "toggle_search" : "toggle_recent";
             g.renderTooltip(font,text(hint),mouseX,mouseY);
-        } else if (overGear(mx,my)) g.renderTooltip(font,Component.translatable("pda.miststar.settings"),mouseX,mouseY);
+        } else if (overReadAll(mx,my)) g.renderTooltip(font,
+                Component.translatable(AtlasUnread.any()?"pda.miststar.read_all":"pda.miststar.no_unread"),mouseX,mouseY);
+        else if (overGear(mx,my)) g.renderTooltip(font,Component.translatable("pda.miststar.settings"),mouseX,mouseY);
         else if (selected!=null && mx>=10 && mx<101 && my>=190+extra && my<209+extra && !minecraft.options.keyInventory.isUnbound())
             g.renderTooltip(font,Component.translatable("atlas.miststar.bookmark_close",
                     minecraft.options.keyInventory.getTranslatedKeyMessage()),mouseX,mouseY);

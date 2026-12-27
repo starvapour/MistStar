@@ -31,6 +31,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -94,6 +95,7 @@ final class PhaseTank extends Block implements EntityBlock {
         for (var block:BLOCKS)
             Wildlife.item(block.getId().getPath(),()->new PhaseTankItem(block.get(),block.get().gas));
         bus.addListener(PhaseTank::capabilities);
+        if (ModList.get().isLoaded("mekanism")) MekGasPort.register(bus);
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
@@ -141,7 +143,7 @@ final class PhaseTank extends Block implements EntityBlock {
     }
 
     // 方块和物品共用转移规则。每次读都得到副本，模拟不会污染组件或触发同步
-    private interface Port extends IFluidHandler {
+    interface Port extends IFluidHandler {
         boolean gas();
         int tier();
         boolean active();

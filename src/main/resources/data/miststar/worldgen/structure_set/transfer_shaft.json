@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:transfer_shaft",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 39,
+    "separation": 14,
+    "salt": 9531252,
+    "frequency": 0.62
+  }
+}

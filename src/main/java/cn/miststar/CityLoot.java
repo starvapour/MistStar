@@ -43,6 +43,11 @@ final class CityLoot extends LootPoolSingletonContainer {
     // 实例启动时读取一次，每个生成线程共用同一份只读规则
     private static final Settings RULES=Settings.load();
 
+    static UnderdeepLoot.Policy underdeepPolicy() {
+        return new UnderdeepLoot.Policy(RULES.enabled,RULES.placementMultiplier,RULES.quantityMultiplier,
+                RULES.maxChests,RULES.maxItems,RULES.maxPerItem,RULES.banned);
+    }
+
     private CityLoot(int weight,int quality,List<LootItemCondition> conditions,List<LootItemFunction> functions) {
         super(weight,quality,conditions,functions);
     }

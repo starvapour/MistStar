@@ -1,0 +1,13 @@
+{
+  "type": "miststar:underdeep",
+  "site": "lignite_line",
+  "surface": "miststar:prairie",
+  "bottom": -15,
+  "top": 21,
+  "biomes": [
+    "miststar:prairie",
+    "miststar:deep_caverns"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

@@ -1,6 +1,10 @@
 package cn.miststar;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +45,7 @@ final class SacredCity {
         balance(p);
         library(p);
         stacks(p);
+        for (var lamp:LIBRARY_LIGHTS) p.special(LibrarySpirit.ID,lamp.getX(),lamp.getY(),lamp.getZ());
         schools(p);
         apartments(p);
         harbor(p);
@@ -354,8 +359,6 @@ final class SacredCity {
             p.fill(x-1,-1,z+5,x+1,0,z+7,WATER);
             for (int s:BOTH) p.fill(x+s*2,0,z+5,x+s*2,0,z+10,s<0?AQUA:BLUE);
         }
-        for (int x:new int[]{-6,0,6}) p.special("library_spirit",x,3,z+8);
-        for (int y:new int[]{3,11,19}) p.special("library_spirit",y/4,y,z);
         p.site("sacred_library",0,2,z+10,14);
         p.job("scholar",0,1,z+14);
         p.chest(3,9,z-5,3,false);
@@ -363,6 +366,45 @@ final class SacredCity {
 
     private static int mx(int n) { return (n%9-4)*6; }
     private static int mz(int n) { return (n/9-4)*6-48; }
+
+    static final List<BlockPos> LIBRARY_LIGHTS=libraryLights();
+    private static List<BlockPos> libraryLights() {
+        var lights=new ArrayList<BlockPos>();
+        for (int x:new int[]{-6,0,6}) lights.add(new BlockPos(x,3,-40));
+        for (int y:new int[]{3,11,19}) lights.add(new BlockPos(y/4,y,-48));
+        for (int n:new int[]{10,24,38,48,49,50,60,70}) lights.add(new BlockPos(mx(n),-4,mz(n)));
+        for (int s:BOTH) lights.add(new BlockPos(2*s,-9,-82));
+        return List.copyOf(lights);
+    }
+
+    // 图鉴的两个调查点只标入口，馆内还包括晶体楼层、下潜井、书海和密室
+    static boolean insideLibrary(CityGrid.City city,BlockPos pos) {
+        if (city.kind()!=CityGrid.Kind.SEA) return false;
+        int x=city.u(pos.getX(),pos.getZ()),z=city.v(pos.getX(),pos.getZ()),y=pos.getY()-city.kind().base;
+        if (y<-11 || y>38) return false;
+        if (y<-6) return Math.abs(x)<=10 && z>=-88 && z<=-77 || Math.abs(x)<=1 && z>=-78 && z<=-71;
+        if (y<-1) return Math.abs(x)<=26 && Math.abs(z+48)<=26;
+        if (y<=5 && (Math.abs(x)<=1 || Math.abs(Math.abs(x)-6)<=1) &&
+                (y<=0 ? Math.abs(z+42)<=1 : z>=-46 && z<=-35)) return true;
+        int r=y<17?10+y/4:Math.max(0,(38-y)*2/3),d=Math.abs(z+48);
+        return y>0 && d<r-1 && Math.abs(x-y/4)<=r-Math.max(0,d-r/2)-2;
+    }
+
+    private static boolean fixture(ServerLevel level,BlockPos pos,Block block) {
+        return level.hasChunkAt(pos) && level.getBlockState(pos).is(block);
+    }
+
+    // 只在仍有原馆设施的水道补充，拆掉门拱、读书台、书墙或密室后不会在空水中重建
+    static boolean hasLampStand(ServerLevel level,CityGrid.City city,BlockPos local) {
+        int x=local.getX(),y=local.getY(),z=local.getZ();
+        if (z==-40) return fixture(level,city.pos(x-2,3,-37),BLUE) && fixture(level,city.pos(x+2,3,-37),BLUE);
+        if (y>0) {
+            int center=(y+5)/4;
+            return fixture(level,city.pos(center-4,y+6,z),BLUE) && fixture(level,city.pos(center+4,y+6,z),BLUE);
+        }
+        if (y==-4) return fixture(level,city.pos(x-2,-2,z),INSET) && fixture(level,city.pos(x+2,-2,z),INSET);
+        return fixture(level,city.pos(x*2,-9,z),CityBlocks.books()) && fixture(level,city.pos(x,-7,z),WHITE);
+    }
 
     private static void link(CityPlan p,int a,int b) {
         int x=(mx(a)+mx(b))/2,z=(mz(a)+mz(b))/2;
@@ -445,9 +487,6 @@ final class SacredCity {
         p.fill(-1,-11,-83,1,-11,-83,BLUE);
         p.fill(-1,-10,-83,1,-10,-83,CityBlocks.books());
         p.put(0,-9,-83,LAMP);
-        for (int n:new int[]{10,24,38,48,49,50,60,70}) p.special("library_spirit",mx(n),-4,mz(n));
-        p.special("library_spirit",-4,-9,-82);
-        p.special("library_spirit",4,-9,-82);
         p.site("sacred_stacks",0,-5,-48,21);
         p.special("baisui",0,-10,-81);
         p.chest(6,-11,-86,5,false);

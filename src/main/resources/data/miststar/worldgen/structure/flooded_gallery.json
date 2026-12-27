@@ -1,0 +1,13 @@
+{
+  "type": "miststar:underdeep",
+  "site": "flooded_gallery",
+  "surface": "miststar:abyss",
+  "bottom": -29,
+  "top": 3,
+  "biomes": [
+    "miststar:abyss",
+    "miststar:deep_caverns"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

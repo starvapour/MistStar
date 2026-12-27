@@ -1,0 +1,13 @@
+{
+  "type": "miststar:underdeep",
+  "site": "salt_crescent",
+  "surface": "miststar:qiumo_desert",
+  "bottom": -20,
+  "top": 16,
+  "biomes": [
+    "miststar:qiumo_desert",
+    "miststar:deep_caverns"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:refraction_shaft",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 27,
+    "separation": 11,
+    "salt": 9507619,
+    "frequency": 0.6
+  }
+}

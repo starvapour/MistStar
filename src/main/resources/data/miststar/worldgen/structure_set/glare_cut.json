@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:glare_cut",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 17,
+    "separation": 9,
+    "salt": 9436720,
+    "frequency": 0.62
+  }
+}

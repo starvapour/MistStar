@@ -313,6 +313,7 @@ final class Survey {
         keys.addAll(LunarJournal.ROCKS);
         keys.addAll(LunarSurface.MAIN.values());
         keys.addAll(LunarSurface.REMOTE.values());
+        keys.addAll(Underdeep.IDS);
         SCANNABLE=Set.copyOf(keys);
         var places=new HashSet<String>();
         for (var biome:BiomeCompass.BIOMES) places.add(place(biome));
@@ -675,6 +676,7 @@ final class Survey {
             if (e.getEntity() instanceof ServerPlayer p) {
                 BiomeCompass.changedWorld(p);
                 visit(p);
+                AtlasUnread.sync(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e)->{
@@ -693,10 +695,12 @@ final class Survey {
         });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e)->{
             if (!scans.isEmpty()) for (var p : List.copyOf(scans.keySet())) progress(p);
+            AtlasUnread.flush();
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e)->{
             scans.remove(e.getEntity());
             counts.remove(e.getEntity());
+            if (e.getEntity() instanceof ServerPlayer p) AtlasUnread.logout(p);
         });
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e)->{
             if (e.getEntity() instanceof ServerPlayer p) {
@@ -728,7 +732,7 @@ final class Survey {
         return entries;
     }
 
-    private static CompoundTag persisted(ServerPlayer player) {
+    static CompoundTag persisted(ServerPlayer player) {
         var root=player.getPersistentData();
         var saved=root.getCompound(ServerPlayer.PERSISTED_NBT_TAG);
         if (!root.contains(ServerPlayer.PERSISTED_NBT_TAG)) root.put(ServerPlayer.PERSISTED_NBT_TAG,saved);
@@ -740,7 +744,8 @@ final class Survey {
     static Set<String> known(ServerPlayer player) { return records(player).getAllKeys(); }
 
     private static void sync(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new Sync(true,List.copyOf(known(player))));
+        if (player.connection!=null) PacketDistributor.sendToPlayer(player, new Sync(true,List.copyOf(known(player))));
+        AtlasUnread.sync(player);
         sendHistory(player,persisted(player).getList(HISTORY,Tag.TAG_STRING));
     }
 
@@ -778,6 +783,7 @@ final class Survey {
         if (!PlanetEcology.nativeWorld(w)) return;
         var pos=p.blockPosition();
         if (!w.hasChunkAt(pos)) return;
+        CityAtlas.visitUnderdeep(p);
         var id=w.getBiome(pos).unwrapKey().orElseThrow().location();
         if (!id.getNamespace().equals("miststar") || !BiomeCompass.BIOMES.contains(id.getPath())) return;
         // 城市的边界与楼层由实际建筑判定，避免飞越屋顶或地下长城时提前发现
@@ -832,7 +838,10 @@ final class Survey {
         if (key.equals("rare_furball")) unlock(player,"furball");
         if (known(player).contains(key)) return;
         records(player).putBoolean(key,true);
-        if (KEYS.contains(key)) recordScan(player,key);
+        if (KEYS.contains(key)) {
+            AtlasUnread.discovered(player,key);
+            recordScan(player,key);
+        }
         if (key.startsWith("enchantment_")) FieldAwards.inscribed(player);
         if (key.equals(CoastalFlora.FELT)) Wildlife.award(player,"red_velvet");
         if (CoastalFlora.SAMPLES.containsKey(key) && known(player).containsAll(CoastalFlora.SAMPLES.keySet()))
@@ -850,9 +859,11 @@ final class Survey {
         scans.remove(player);
         counts.put(player,collect(player));
         var entries=records(player);
-        for (var id : Set.copyOf(entries.getAllKeys())) entries.remove(id);
+        var previous=Set.copyOf(entries.getAllKeys());
+        for (var id : previous) entries.remove(id);
         if (!all) persisted(player).remove(HISTORY);
         if (all) for (var id : KEYS) entries.putBoolean(id,true);
+        AtlasUnread.admin(player,all,previous);
         sync(player);
         player.displayClientMessage(Component.translatable(all ? "survey.miststar.opened" : "survey.miststar.reset"),true);
         return 1;
@@ -1428,6 +1439,8 @@ final class Survey {
                     && state.getValue(StasisTree.CURE)==2) key=MineralGuide.AMBER;
             if (state.is(net.minecraft.world.level.block.Blocks.CHEST) && Transit.lunar(world))
                 key=LunarJournal.scan(world,block.getBlockPos());
+            else if (state.is(net.minecraft.world.level.block.Blocks.CHEST) && PlanetEcology.nativeWorld(world))
+                key=UnderdeepJournal.scan(world,block.getBlockPos());
             // 门牌优先识别营业点，建筑内的其他可调查物仍按本身的来源识别
             if ((key.isEmpty() || state.is(Timber.STRIPE.block("wall_sign"))) && PlanetEcology.nativeWorld(world)) {
                 String building=CityWorld.scan(world,block.getBlockPos());

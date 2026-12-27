@@ -1,6 +1,8 @@
 package cn.miststar;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -26,7 +28,9 @@ final class LibrarySpirit extends WaterAnimal {
     static DeferredHolder<EntityType<?>, EntityType<LibrarySpirit>> TYPE;
     private static final EntityDataAccessor<Integer> POSE_ID=SynchedEntityData.defineId(LibrarySpirit.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LOW=SynchedEntityData.defineId(LibrarySpirit.class,EntityDataSerializers.BOOLEAN);
-    private BlockPos hook;
+    private static final Map<ServerLevel,Map<CityGrid.City,Long>> refills=new WeakHashMap<>();
+    private BlockPos hook,station;
+    private boolean visitors;
     private UUID reader;
     private Vec3 course=Vec3.ZERO;
     private int escort,fright;
@@ -64,28 +68,56 @@ final class LibrarySpirit extends WaterAnimal {
                 || w.isOutsideBuildHeight(p) || !w.getBlockState(p).getCollisionShape(w,p).isEmpty()) return false;
         return w.isWaterAt(p) || w.getFluidState(p).isEmpty() && roof(w,p.above());
     }
-    static void roost(WorldGenLevel level,BlockPos p) {
-        if (!level.isWaterAt(p) || !level.getBlockState(p).getCollisionShape(level,p).isEmpty()) return;
+    static boolean roost(WorldGenLevel level,BlockPos p) {
+        if (!level.getLevel().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+                || !level.isWaterAt(p) || !level.getBlockState(p).getCollisionShape(level,p).isEmpty()) return false;
         var light=TYPE.get().create(level.getLevel());
-        if (light==null) return;
+        if (light==null) return false;
         light.moveTo(Vec3.atCenterOf(p),level.getRandom().nextFloat()*360,0);
+        light.station=p.immutable();
         light.setPersistenceRequired();
-        level.addFreshEntity(light);
+        return level.addFreshEntity(light);
     }
+
+    private static boolean ready(ServerLevel level,BlockPos pos) {
+        if (!level.hasChunkAt(pos) || !level.isPositionEntityTicking(pos)) return false;
+        // 巡游会跨过区块边界，等相邻水格中的实体读回后再判空
+        for (int x=(pos.getX()-1)>>4;x<=(pos.getX()+1)>>4;x++)
+            for (int z=(pos.getZ()-1)>>4;z<=(pos.getZ()+1)>>4;z++)
+                if (!level.areEntitiesLoaded(ChunkPos.asLong(x,z))) return false;
+        return level.isWaterAt(pos) && level.getBlockState(pos).getCollisionShape(level,pos).isEmpty();
+    }
+
+    private boolean occupies(BlockPos pos) {
+        if (station!=null) return station.equals(pos);
+        var d=position().subtract(Vec3.atCenterOf(pos));
+        if (d.horizontalDistanceSqr()>3 || Math.abs(d.y)>3) return false;
+        // 旧馆中已经吸顶的常驻灯沿用原位，读者带来的灯不绑定
+        if (d.horizontalDistanceSqr()<.01 && mode()==GRIP && isPersistenceRequired()
+                && !hasCustomName() && !guiding() && !low()) station=pos;
+        return true;
+    }
+
     static void populate(ServerLevel w,CityPlan plan,BlockPos near) {
-        if (!w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || w.random.nextInt(10)!=0) return;
-        if (w.getEntitiesOfClass(LibrarySpirit.class,new AABB(near).inflate(36),Entity::isAlive).size()>=8) return;
-        for (var part:plan.parts.values()) {
-            for (var pt:part.points) {
-                if (!pt.action().equals(ID)) continue;
-                var pos=pt.pos();
-                if (pos.distSqr(near)>36*36 || !w.hasChunkAt(pos) || !w.isWaterAt(pos)
-                        || !w.getBlockState(pos).getCollisionShape(w,pos).isEmpty()) continue;
-                if (!w.getEntitiesOfClass(LibrarySpirit.class,new AABB(pos).inflate(6),Entity::isAlive).isEmpty()) continue;
-                roost(w,pos);
-                return;
-            }
+        var city=plan.city;
+        if (!SacredCity.insideLibrary(city,near) || !w.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
+        var timers=refills.computeIfAbsent(w,k->new WeakHashMap<>());
+        long now=w.getGameTime();
+        if (now<timers.getOrDefault(city,0L)) return;
+        // 全馆共用上限与补充间隔，跟随读者离开本层的灯仍占原位
+        var lights=w.getEntitiesOfClass(LibrarySpirit.class,new AABB(city.pos(0,0,-54)).inflate(40),Entity::isAlive);
+        if (lights.size()>=SacredCity.LIBRARY_LIGHTS.size()) return;
+        BlockPos vacant=null;
+        double best=36*36;
+        for (var local:SacredCity.LIBRARY_LIGHTS) {
+            var pos=city.pos(local.getX(),local.getY(),local.getZ());
+            double distance=pos.distSqr(near);
+            if (distance>best || !ready(w,pos) || lights.stream().anyMatch(lamp->lamp.occupies(pos))
+                    || !SacredCity.hasLampStand(w,city,local)) continue;
+            vacant=pos;
+            best=distance;
         }
+        if (vacant!=null && roost(w,vacant)) timers.put(city,now+100);
     }
     private void release() {
         hook=null;
@@ -116,10 +148,12 @@ final class LibrarySpirit extends WaterAnimal {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("LowLamp",low());
         if (hook!=null) tag.putLong("CeilingHook",hook.asLong());
+        if (station!=null) tag.putLong("LibraryStation",station.asLong());
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(LOW,tag.getBoolean("LowLamp"));
+        station=tag.contains("LibraryStation")?BlockPos.of(tag.getLong("LibraryStation")):null;
         hook=tag.contains("CeilingHook")?BlockPos.of(tag.getLong("CeilingHook")):null;
         if (hook==null || distanceToSqr(seat(hook))>.0625) release();
         else entityData.set(POSE_ID,GRIP);
@@ -168,8 +202,12 @@ final class LibrarySpirit extends WaterAnimal {
     }
     private boolean canSwim(Vec3 delta) {
         var box=getBoundingBox().move(delta).deflate(.00001);
-        for(var p:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))
+        for(var p:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))) {
             if (!level().hasChunkAt(p) || !level().isWaterAt(p)) return false;
+            // 邻区水体可能先于实体区段就绪，常驻灯此时不能游出当前活动区
+            if (station!=null && level() instanceof ServerLevel w &&
+                    (!w.isPositionEntityTicking(p) || !w.areEntitiesLoaded(ChunkPos.asLong(p)))) return false;
+        }
         return level().noCollision(this,box);
     }
     private boolean swim(Vec3 delta) {
@@ -215,8 +253,21 @@ final class LibrarySpirit extends WaterAnimal {
         }
         return false;
     }
+    private void patrol() {
+        // 在分流口与书墙之间绕小圈，让微型灯经过读者视线，受阻时仍须逐格游回
+        double angle=(tickCount+getId()*31L)*.045;
+        var home=Vec3.atCenterOf(station).subtract(position());
+        var d=home.add(.86*Math.cos(angle),.28*Math.sin(angle*2),.86*Math.sin(angle));
+        if (!swim(d.lengthSqr()>.0025?d.normalize().scale(.05):d))
+            swim(home.lengthSqr()>.0025?home.normalize().scale(.05):home);
+    }
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi() || !(level() instanceof ServerLevel w)) { super.travel(input); return; }
+        if (station!=null && (tickCount<=1 || (tickCount+getId())%20==0)) {
+            if (!guiding() && station.distSqr(blockPosition())>64) station=null;
+            visitors=w.getNearestPlayer(this,12)!=null;
+        }
+        if (station!=null && visitors && hook!=null && !low() && wet()) release();
         if (hook!=null) {
             if (!isPassenger() && distanceToSqr(seat(hook))<=.0625 && roof(w,hook)) {
                 if (distanceToSqr(seat(hook))<1.e-10 && isNoGravity()) {
@@ -235,7 +286,13 @@ final class LibrarySpirit extends WaterAnimal {
             return;
         }
         entityData.set(POSE_ID,WATER);
-        if (fright==0 && (follow(w) || moor())) return;
+        if (fright==0) {
+            if (follow(w) || (station==null || !visitors || low()) && moor()) return;
+            if (station!=null) {
+                patrol();
+                return;
+            }
+        }
         boolean alarm=fright>0;
         if (alarm) fright--;
         if (course.lengthSqr()<.01 || !alarm && (tickCount+getId())%51==0)

@@ -801,5 +801,66 @@
     "related": [
       "tianming_valley"
     ]
+  },
+  {
+    "id": "salt_crescent",
+    "parent": "field_landmarks",
+    "icon": "miststar:rock_salt",
+    "related": [
+      "qiumo_desert",
+      "mineral_salt",
+      "mirror_snake"
+    ]
+  },
+  {
+    "id": "glare_cut",
+    "parent": "field_landmarks",
+    "icon": "miststar:raw_aluminum",
+    "related": [
+      "tianhuang_barrens",
+      "mineral_aluminum",
+      "darkeye_vault_runner"
+    ]
+  },
+  {
+    "id": "lignite_line",
+    "parent": "field_landmarks",
+    "icon": "miststar:lignite_coal",
+    "related": [
+      "meadow",
+      "mineral_lignite_coal",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "flooded_gallery",
+    "parent": "field_landmarks",
+    "icon": "miststar:raw_silver",
+    "related": [
+      "ocean",
+      "mineral_silver",
+      "silt_mimic",
+      "cavern_mantis_crab"
+    ]
+  },
+  {
+    "id": "refraction_shaft",
+    "parent": "field_landmarks",
+    "icon": "miststar:fluorite",
+    "related": [
+      "polar_ice",
+      "mineral_fluorite",
+      "pale_hover_orb"
+    ]
+  },
+  {
+    "id": "transfer_shaft",
+    "parent": "field_landmarks",
+    "icon": "miststar:raw_zinc",
+    "related": [
+      "snow_grove",
+      "mineral_zinc",
+      "deep_caverns"
+    ]
   }
 ]

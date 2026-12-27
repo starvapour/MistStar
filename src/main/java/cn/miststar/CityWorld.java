@@ -67,12 +67,12 @@ final class CityWorld extends Feature<NoneFeatureConfiguration> {
             CityDiscoveries.near(p);
             var c=find(p.serverLevel(),pos);
             if(c==null) return;
-            var site=plan(c).closest(pos,true);
+            var cityPlan=plan(c);
+            var site=cityPlan.closest(pos,true);
             if(c.layer(pos.getY()) || site!=null) CityAtlas.visit(p,c.kind().id,site==null?"":site.id());
             if(c.kind()==SEA) {
                 CityBlocks.guide(p,c);
-                if(site!=null && (site.id().equals("sacred_library") || site.id().equals("sacred_stacks")))
-                    LibrarySpirit.populate(p.serverLevel(),plan(c),pos);
+                if(p.isAlive() && !p.isSpectator()) LibrarySpirit.populate(p.serverLevel(),cityPlan,pos);
             }
         });
     }

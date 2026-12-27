@@ -27,6 +27,7 @@ final class MiststarPayloads {
         RingAppearance.registerPayloads(registrar);
         StarMail.registerPayloads(registrar);
         Survey.registerPayloads(registrar);
+        AtlasUnread.registerPayloads(registrar);
         Transit.registerPayloads(registrar);
         TravelGear.registerPayloads(registrar);
     }

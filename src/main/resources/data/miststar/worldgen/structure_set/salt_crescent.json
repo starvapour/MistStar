@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:salt_crescent",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 13,
+    "separation": 8,
+    "salt": 9413087,
+    "frequency": 0.65
+  }
+}
