@@ -2,6 +2,8 @@ package cn.miststar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import cn.miststar.PhaseTank.Mode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -11,11 +13,14 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,22 +28,23 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class TankRenderer {
+    private static final ResourceLocation WHITE=ResourceLocation.withDefaultNamespace("block/snow");
+
     private TankRenderer() {}
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Miststar.VAPOR_LIFT.get(),context->new VaporCloudRenderer());
-        event.registerBlockEntityRenderer(PhaseTank.TYPE.get(),context->(tank,partial,pose,buffers,light,overlay)->{
-            fill(tank.contents(),tank.tier(),tank.gas(),pose,buffers,light,overlay);
-            TankLight.suspend(tank.gas(),tank.tier(),partial,pose,buffers);
-        });
+        event.registerBlockEntityRenderer(PhaseTank.TYPE.get(),context->(tank,partial,pose,buffers,light,overlay)->
+                render(tank.getBlockState(),tank.contents(),tank.mode(Direction.UP),tank.mode(Direction.DOWN),
+                        partial,pose,buffers,light,overlay,false));
         event.registerBlockEntityRenderer(HyperParticles.TYPE.get(),context->(tank,partial,pose,buffers,light,overlay)->
-                AggregationField.render(tank.id(),tank.amount(),HyperParticles.tier(tank.getBlockState()),
-                        partial,pose,buffers,overlay,false));
+                AggregationField.render(tank.id(),tank.amount(),partial,pose,light,null));
     }
 
     @SubscribeEvent public static void items(RegisterClientExtensionsEvent event) {
@@ -51,8 +57,7 @@ final class TankRenderer {
         };
         for (int tier=0;tier<PhaseTank.TIERS;tier++)
             event.registerItem(extension,Wildlife.get(PhaseTank.tank(false,tier)),Wildlife.get(PhaseTank.tank(true,tier)));
-        for (int tier=0;tier<HyperParticles.TIERS;tier++)
-            event.registerItem(extension,Wildlife.get(HyperParticles.tank(tier)));
+        event.registerItem(extension,HyperParticles.BLOCK.get().asItem());
     }
 
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
@@ -76,59 +81,200 @@ final class TankRenderer {
         @Override public void renderByItem(ItemStack stack,ItemDisplayContext context,PoseStack pose,
                                            MultiBufferSource buffers,int light,int overlay) {
             var mc=Minecraft.getInstance();
-            var state=Block.byItem(stack.getItem()).defaultBlockState();
-            mc.getBlockRenderer().renderSingleBlock(state,pose,buffers,light,overlay);
             float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);
-            if (state.getBlock() instanceof PhaseTank tank) {
-                fill(PhaseTank.contents(stack),tank.tier,tank.gas,pose,buffers,light,overlay);
-                TankLight.suspend(tank.gas,tank.tier,partial,pose,buffers);
-            } else AggregationField.render(HyperParticles.id(stack),HyperParticles.amount(stack),HyperParticles.tier(state),
-                    partial,pose,buffers,overlay,context==ItemDisplayContext.GUI);
+            if (stack.is(HyperParticles.BLOCK.get().asItem())) {
+                AggregationField.render(HyperParticles.id(stack),HyperParticles.amount(stack),partial,pose,light,context);
+                return;
+            }
+            var state=Block.byItem(stack.getItem()).defaultBlockState().setValue(PhaseTank.FACING,Direction.SOUTH);
+            mc.getBlockRenderer().renderSingleBlock(state,pose,buffers,light,overlay,ModelData.EMPTY,null);
+            render(state,PhaseTank.contents(stack),PhaseTank.mode(stack,Direction.UP),PhaseTank.mode(stack,Direction.DOWN),
+                    partial,pose,buffers,light,overlay,context==ItemDisplayContext.GUI);
         }
     }
 
-    // 各级玻璃内壁共用同一净空。气体从上向下计量，极小余量保留一线可见色带
-    private static void fill(FluidStack fluid,int tier,boolean gas,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
-        if (fluid.isEmpty()) return;
+    // 原点在底面中心，单位为半个纹素，量管和接缝随朝南的外壳一起转动
+    private static void render(BlockState state,FluidStack fluid,Mode top,Mode bottom,float partial,PoseStack pose,
+                               MultiBufferSource buffers,int light,int overlay,boolean gui) {
+        var tank=(PhaseTank)state.getBlock();
+        if (fluid.isEmpty() && tank.tier<2) return;
+        pose.pushPose();
+        pose.translate(.5,0,.5);
+        var facing=state.getValue(PhaseTank.FACING);
+        if (facing!=Direction.SOUTH) pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+        pose.scale(1f/32,1f/32,1f/32);
+        if (tank.tier>=2) {
+            var white=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WHITE);
+            var out=buffers.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
+            var ports=new Ports(pose.last(),out,overlay,white.getU(.5f),white.getV(.5f));
+            ports.mark(tank,top,true);
+            ports.mark(tank,bottom,false);
+        }
+        if (!fluid.isEmpty()) fill(fluid,tank,pose.last(),buffers,light,overlay,partial);
+        if (tank.tier>=4) TankLight.suspend(tank.gas,tank.tier,partial,pose.last(),buffers,gui);
+        pose.popPose();
+    }
+
+    private record Ports(PoseStack.Pose pose,VertexConsumer out,int overlay,float u,float v) {
+        // 各款顶底最后半纹素的外壁距轴心的距离，按南、西、北、东排列
+        private static final int[][] LIQUID_TOP={{5,5,5,5},{6,6,6,6},{12,12,12,12},{9,9,9,9}};
+        private static final int[][] LIQUID_BASE={{6,6,6,6},{6,6,6,6},{14,12,12,12},{12,12,12,12}};
+        private static final int[][] GAS_TOP={{5,5,5,5},{5,6,6,6},{5,5,5,9},{7,7,7,7}};
+        private static final int[][] GAS_BASE={{11,11,11,11},{12,12,12,12},{13,13,13,13},{11,11,11,11}};
+
+        private void mark(PhaseTank tank,Mode mode,boolean top) {
+            int[][] radii=tank.gas?(top?GAS_TOP:GAS_BASE):(top?LIQUID_TOP:LIQUID_BASE);
+            int[] rim=radii[tank.tier-2];
+            int left=mode==Mode.BOTH?Mode.INPUT.color():mode.color();
+            int right=mode==Mode.BOTH?Mode.OUTPUT.color():mode.color();
+            boolean active=mode==Mode.PULL || mode==Mode.PUSH;
+            int normal=top?1:-1;
+            float y=top?32.04f:-.04f;
+            // 端面避开中央开口，主动输送在密封圈外缘多一道亮线
+            ring(y,normal,2,active?2.95f:3.68f,left,right);
+            int accent=active?ARGB32.lerp(.55f,left,-1):left;
+            if (active) ring(y,normal,3.24f,3.84f,accent,accent);
+            // 侧面短标贴合各自的端盖，不盖过表头、阀杆和罐身
+            for (var dir:Direction.Plane.HORIZONTAL) {
+                float radius=rim[dir.get2DDataValue()]+.04f;
+                float base=top?31:0;
+                if (mode==Mode.BOTH) {
+                    strip(dir,radius,base,-2,0,left,left);
+                    strip(dir,radius,base,0,2,right,right);
+                } else strip(dir,radius,base,-2,2,top?left:accent,top?accent:left);
+            }
+        }
+
+        private void ring(float y,int normal,float inner,float outer,int left,int right) {
+            cap(y,normal,-outer,-inner,-inner,inner,left);
+            cap(y,normal,inner,-inner,outer,inner,right);
+            for (int sign=-1;sign<=1;sign+=2) {
+                float z=sign<0?-outer:inner,end=sign<0?-inner:outer;
+                if (left==right) cap(y,normal,-outer,z,outer,end,left);
+                else {
+                    cap(y,normal,-outer,z,0,end,left);
+                    cap(y,normal,0,z,outer,end,right);
+                }
+            }
+        }
+
+        private void cap(float y,int normal,float x,float z,float endX,float endZ,int tint) {
+            float near=normal>0?endZ:z,far=normal>0?z:endZ;
+            vertex(x,y,near,tint,0,normal,0);
+            vertex(endX,y,near,tint,0,normal,0);
+            vertex(endX,y,far,tint,0,normal,0);
+            vertex(x,y,far,tint,0,normal,0);
+        }
+
+        private void strip(Direction dir,float r,float base,int from,int to,int low,int high) {
+            int dx=dir.getStepX(),dz=dir.getStepZ();
+            float x=dx*r+dz*from,z=dz*r-dx*from,endX=dx*r+dz*to,endZ=dz*r-dx*to;
+            vertex(x,base+.04f,z,low,dx,0,dz);
+            vertex(endX,base+.04f,endZ,low,dx,0,dz);
+            vertex(endX,base+.96f,endZ,high,dx,0,dz);
+            vertex(x,base+.96f,z,high,dx,0,dz);
+        }
+
+        private void vertex(float x,float y,float z,int tint,int nx,int ny,int nz) {
+            out.addVertex(pose,x,y,z).setColor(tint).setUv(u,v).setOverlay(overlay)
+                    .setLight(LightTexture.FULL_BRIGHT).setNormal(pose,nx,ny,nz);
+        }
+    }
+
+    private static void fill(FluidStack fluid,PhaseTank tank,PoseStack.Pose pose,MultiBufferSource buffers,
+                             int light,int overlay,float partial) {
         var style=IClientFluidTypeExtensions.of(fluid.getFluid());
         var texture=style.getStillTexture(fluid);
-        if (texture==null) return;
         var atlas=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         int rgb=style.getTintColor(fluid);
         int emission=fluid.getFluidType().getLightLevel(fluid);
         int lit=LightTexture.pack(Math.max(LightTexture.block(light),emission),LightTexture.sky(light));
-        var out=buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
-        float half=5.46f/16;
-        float height=2*half*Math.clamp(fluid.getAmount()/(float)PhaseTank.capacity(tier),.068f,1f);
-        float bottom=.5f+(gas?half-height:-half);
-        if (gas) {
-            var core=atlas.apply(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/white_concrete"));
-            new Volume(pose.last(),out,lit,overlay,core,rgb&0xffffff|0x95000000)
-                    .draw(half-.007f,bottom+.007f,height-.014f);
+        float level=fluid.getAmount()/(float)PhaseTank.capacity(tank.tier);
+        var sprite=atlas.apply(texture==null?WHITE:texture);
+        if (tank.gas) {
+            var mist=buffers.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
+            new Volume(pose,mist,lit,overlay,sprite,rgb).gas(tank.tier,level,TankLight.angle(partial));
+            var meter=buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
+            new Volume(pose,meter,lit,overlay,atlas.apply(WHITE),rgb).meter(level);
+        } else {
+            var out=buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
+            new Volume(pose,out,lit,overlay,sprite,rgb).liquid(tank.tier,level);
         }
-        new Volume(pose.last(),out,lit,overlay,atlas.apply(texture),rgb).draw(half,bottom,height);
     }
 
     private record Volume(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,TextureAtlasSprite sprite,int color) {
-        private void draw(float half,float bottom,float height) {
+        private static final float R=8.92f;
+        private static final int[] CEILING={26,25,26,25,26,24};
+
+        private void liquid(int tier,float level) {
+            float bottom=6.06f,top=bottom+(CEILING[tier]-.06f-bottom)*level;
+            float rim=Math.max(bottom,top-.50f);
+            int side=ARGB32.multiply(color,0xe4f4f4f4);
+            int deep=ARGB32.multiply(color,0xe4b0b0b0);
+            int shine=ARGB32.lerp(.15f,color,0xffffffff);
             for (Direction dir:Direction.Plane.HORIZONTAL) {
-                int dx=dir.getStepX(), dz=dir.getStepZ();
-                for (int i=0;i<4;i++) {
-                    float u=i==1 || i==2?half:-half;
-                    float h=bottom+(i<2?0:height);
-                    vertex(.5f+half*dx+u*dz,h,.5f+half*dz-u*dx,dir,.5f+u,1-h);
-                }
+                int dx=dir.getStepX(),dz=dir.getStepZ();
+                float x=(dx-dz)*R,z=(dz+dx)*R;
+                if (rim>bottom) wall(x,z,z,-x,bottom,rim,deep,side,dx,dz);
+                wall(x,z,z,-x,rim,top,side,shine,dx,dz);
             }
-            for (int side=-1;side<=1;side+=2) {
-                for (int i=0;i<4;i++) {
-                    float x=.5f+(i==1 || i==2?half:-half),z=.5f+(i>=2?-side:side)*half;
-                    vertex(x,bottom+(side==1?height:0),z,side==1?Direction.UP:Direction.DOWN,x,z);
+            for (int i=0;i<4;i++) {
+                float x=i==1 || i==2?R:-R,z=i<2?R:-R;
+                vertex(x,top,z,.5f+x/32,.5f+z/32,shine,0,1,0);
+            }
+        }
+
+        private void wall(float x,float z,float endX,float endZ,float bottom,float top,int low,int high,int dx,int dz) {
+            float left=.5f-R/32,right=.5f+R/32;
+            vertex(x,bottom,z,left,1-bottom/32,low,dx,0,dz);
+            vertex(endX,bottom,endZ,right,1-bottom/32,low,dx,0,dz);
+            vertex(endX,top,endZ,right,1-top/32,high,dx,0,dz);
+            vertex(x,top,z,left,1-top/32,high,dx,0,dz);
+        }
+
+        // 两层错开的八角雾壳共用侧面动画，肩部较浓，存量只改变雾密度
+        private void gas(int tier,float level,double time) {
+            float bottom=tier==5?6.06f:5.06f,top=20.94f;
+            float density=(.35f+.65f*level)*Math.min(1,level*12);
+            for (int layer=0;layer<2;layer++) {
+                float r=R-layer*2.2f,c=r-4+layer;
+                float v=.08f+.16f*layer;
+                double phase=time*(layer==0?2:-3)+layer;
+                for (Direction dir:Direction.Plane.HORIZONTAL) {
+                    int dx=dir.getStepX(),dz=dir.getStepZ();
+                    float x=dx*r-dz*c,z=dz*r+dx*c;
+                    float a=dx*r+dz*c,b=dz*r-dx*c;
+                    float u=.5f+.11f*(float)Math.sin(phase+dx+2*dz);
+                    float skew=.08f*(float)Math.cos(phase-dx+dz);
+                    int low=ARGB32.color((int)(density*(27+level*52)),color);
+                    int high=ARGB32.color((int)(density*(229+23*Math.sin(phase+dx-dz))),ARGB32.lerp(.10f,color,-1));
+                    vertex(x,bottom,z,u-.31f,v+.7f,low,dx,0,dz);
+                    vertex(a,bottom,b,u+.31f,v+.7f,low,dx,0,dz);
+                    vertex(a,top,b,u+.31f+skew,v,high,dx,0,dz);
+                    vertex(x,top,z,u-.31f+skew,v,high,dx,0,dz);
+                    float nx=(dx+dz)*.707107f,nz=(dz-dx)*.707107f;
+                    vertex(a,bottom,b,.15f,v+.7f,low,nx,0,nz);
+                    vertex(z,bottom,-x,.45f,v+.7f,low,nx,0,nz);
+                    vertex(z,top,-x,.45f+skew,v,high,nx,0,nz);
+                    vertex(a,top,b,.15f+skew,v,high,nx,0,nz);
                 }
             }
         }
-        private void vertex(float x,float y,float z,Direction dir,float u,float v) {
-            out.addVertex(pose,x,y,z).setColor(color).setUv(sprite.getU(u),sprite.getV(v)).setOverlay(overlay)
-                    .setLight(light).setNormal(pose,dir.getStepX(),dir.getStepY(),dir.getStepZ());
+
+        // 量管正面是一块完整矩形，端点独立于旁边的五条刻线
+        private void meter(float level) {
+            float top=6+14*level,z=11.035f;
+            int ink=ARGB32.lerp(.12f,ARGB32.opaque(color),-1);
+            int edge=ARGB32.lerp(.34f,ink,-1);
+            vertex(-4,6,z,.5f,.5f,edge,0,0,1);
+            vertex(-2,6,z,.5f,.5f,ink,0,0,1);
+            vertex(-2,top,z,.5f,.5f,ink,0,0,1);
+            vertex(-4,top,z,.5f,.5f,edge,0,0,1);
+        }
+
+        private void vertex(float x,float y,float z,float u,float v,int tint,float nx,float ny,float nz) {
+            out.addVertex(pose,x,y,z).setColor(tint).setUv(sprite.getU(u),sprite.getV(v))
+                    .setOverlay(overlay).setLight(light).setNormal(pose,nx,ny,nz);
         }
     }
 }

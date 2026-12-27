@@ -1,0 +1,95 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "textures": {
+    "particle": "miststar:block/liquid_tank_wood"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.1307,
+        0
+      ],
+      "scale": [
+        0.6165,
+        0.6036,
+        0.6165
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -14,
+        0
+      ],
+      "translation": [
+        0.25,
+        3.7,
+        -0.6
+      ],
+      "scale": [
+        0.41,
+        0.41,
+        0.41
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -14,
+        0
+      ],
+      "translation": [
+        0.25,
+        3.7,
+        -0.6
+      ],
+      "scale": [
+        0.41,
+        0.41,
+        0.41
+      ]
+    }
+  }
+}

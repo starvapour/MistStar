@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "miststar:block/gas_tank"
+    "facing=south": {
+      "model": "miststar:block/gas_tank",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "miststar:block/gas_tank",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "miststar:block/gas_tank",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "miststar:block/gas_tank",
+      "y": 270
     }
   }
 }

@@ -7,7 +7,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomModelData;
 
 final class CreativeCatalog {
-    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, FOOD, TOOLS, MODELS, RECORDS, EGGS }
+    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, MACHINES, FOOD, TOOLS, MODELS, RECORDS, EGGS }
 
     private static final List<String> MODEL_ORDER=Figurines.KEYS.stream().map(k->"figurine_"+k).toList();
 
@@ -83,6 +83,7 @@ final class CreativeCatalog {
             "leaf_bale", "dried_jawreed_block", "dried_ribbonweed_block", "dried_anchorgrass_block");
 
     private static final List<String> MATERIALS_ORDER = List.of(
+            "wood_ingot",
             "tianming_crystal_frost_shard", "tianming_crystal_amber_shard", "tianming_crystal_magenta_shard",
             "tianming_crystal_light_blue_shard", "tianming_crystal_yellow_shard", "tianming_crystal_lime_shard",
             "tianming_crystal_rose_shard", "tianming_crystal_gray_shard", "tianming_crystal_light_gray_shard",
@@ -159,7 +160,7 @@ final class CreativeCatalog {
             "xihai_gill_rebreather", "qiyue_lunar_mirror", "xinyu_magnet_glider", "hengguang_silk_tether", "furball_whistle_bell",
             ThunderRation.BRANCH,ThunderRation.SEALED,ThunderRation.OPEN,ThunderRation.BATON,
             "prismatic_towel", "glowdance_resin_lamp", RiftRing.ID, RiftRing.COCOON,
-            "star_enchanting_table", "thorn_blowpipe", "thorn_dart", "venom_dart", "frost_dart",
+            "thorn_blowpipe", "thorn_dart", "venom_dart", "frost_dart",
             "arcbamboo_bow","silverweb_bow","qiyue_longbow","firegod_burst_arrow","silkbind_arrow",
             "prismcoat_arrow","echo_lure_arrow","bell_crown_arrow",
             "bounce_sling", "spinner_boomerang", "ghost_mouse_glider", "thornfruit_jet_pack",
@@ -172,7 +173,7 @@ final class CreativeCatalog {
             "oronde_villager_observation","cranial_dome_folk_observation","lingting_observation","clan_wake_rubbing","iridescent_star_folk_gauge","driftform_soft_ripple_specimen_folio","youhai_sounding_card","ancient_tianyuan_folk_codex","dune_hookvine", "living_timewheel",
             "pinnacle_bird_feather", "ironbark_sword", "ironbark_pickaxe", "ironbark_axe", "ironbark_shovel", "ironbark_hoe",
             "ironbark_helmet", "ironbark_chestplate", "ironbark_leggings", "ironbark_boots",
-            "ironbark_furnace", "siphon_algae_laminate", "quasar_gel_folk_observation","ironspine_report","black_mountain_mask","primordial_trace","whisperer_signal_crystal", "yixing_greeting_chip","imitation_duet","trifocal_ruler","landing_glint","eversleeper_signal_strip","coldflame_mistbird_observation","refuge_moon_dial","cloud_folk_oxygen_lens","horizon_fin_dust","endseer_chimes","ocean_star_gesture_sheet","star_envoy_sampler","star_elf_palette","flowing_crystal_fishing_rod",
+            "siphon_algae_laminate", "quasar_gel_folk_observation","ironspine_report","black_mountain_mask","primordial_trace","whisperer_signal_crystal", "yixing_greeting_chip","imitation_duet","trifocal_ruler","landing_glint","eversleeper_signal_strip","coldflame_mistbird_observation","refuge_moon_dial","cloud_folk_oxygen_lens","horizon_fin_dust","endseer_chimes","ocean_star_gesture_sheet","star_envoy_sampler","star_elf_palette","flowing_crystal_fishing_rod",
             "flowing_crystal_sword", "flowing_crystal_pickaxe", "flowing_crystal_axe",
             "flowing_crystal_shovel", "flowing_crystal_hoe",
             "heartbind_inner_vine_garment", "shadow_fox_ceremonial_garment",
@@ -273,11 +274,20 @@ final class CreativeCatalog {
         ids.addAll(Minerals.STORAGE);
         ids.addAll(Alloys.PRODUCTS);
         for (String material:MaterialPhases.MATERIALS) ids.add(MaterialPhases.liquidId(material)+"_bucket");
+        return List.copyOf(ids);
+    }
+
+    private static final List<String> MACHINE_ORDER = machineOrder();
+
+    private static List<String> machineOrder() {
+        var ids=new ArrayList<String>();
+        ids.add("ironbark_furnace");
+        ids.add("star_enchanting_table");
         for (int tier=0;tier<PhaseTank.TIERS;tier++) {
             ids.add(PhaseTank.tank(false,tier));
             ids.add(PhaseTank.tank(true,tier));
-            ids.add(HyperParticles.tank(tier));
         }
+        ids.add(HyperParticles.TANK);
         return List.copyOf(ids);
     }
 
@@ -297,6 +307,7 @@ final class CreativeCatalog {
         FOOD_ORDER.forEach(id -> EXPLICIT.put(id, Tab.FOOD));
         MODEL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MODELS));
         TOOLS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
+        MACHINE_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MACHINES));
         MINERAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MINERALS));
         LunarMaterials.NATURAL.forEach(id -> EXPLICIT.put(id, Tab.NATURAL));
         LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
@@ -356,6 +367,7 @@ final class CreativeCatalog {
             case BUILDING -> buildingOrder();
             case MATERIALS -> MATERIALS_ORDER;
             case MINERALS -> MINERAL_ORDER;
+            case MACHINES -> MACHINE_ORDER;
             case FOOD -> FOOD_ORDER;
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
@@ -388,11 +400,10 @@ final class CreativeCatalog {
                 output.accept(item);
             }
         }
-        if (tab==Tab.MINERALS) {
-            // 先列空罐，再按档位陈列封存样本，避免大批蒸气将同一系列的罐体隔开
-            for (int tier=0;tier<HyperParticles.TIERS;tier++)
-                for (String particle:HyperParticles.ids())
-                    output.accept(HyperParticles.filled(particle,HyperParticles.capacity(tier),tier));
+        if (tab==Tab.MACHINES) {
+            // 五种粒子样本紧随空的聚集形储罐，蒸气样本单独排列
+            for (String particle:HyperParticles.ids())
+                output.accept(HyperParticles.filled(particle,HyperParticles.CAPACITY));
             for (String material:MaterialPhases.MATERIALS)
                 output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
                         MaterialPhases.vapor(material),PhaseTank.CAPACITY)));
@@ -426,6 +437,10 @@ final class CreativeCatalog {
                 .title(Component.translatable("itemGroup.miststar.minerals"))
                 .icon(() -> Minerals.item("cobalt_ore").getDefaultInstance())
                 .displayItems((p, out) -> fill(Tab.MINERALS, out)).build());
+        Miststar.TABS.register("machines", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.miststar.machines"))
+                .icon(() -> new ItemStack(Wildlife.get(PhaseTank.tank(false,3))))
+                .displayItems((p, out) -> fill(Tab.MACHINES, out)).build());
         Miststar.TABS.register("food", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.miststar.food"))
                 .icon(() -> Wildlife.get("golden_confection").getDefaultInstance())

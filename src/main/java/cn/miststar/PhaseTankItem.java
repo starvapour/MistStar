@@ -70,7 +70,14 @@ final class PhaseTankItem extends BlockItem {
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
         super.appendHoverText(stack,context,lines,flag);
         lines.add(PhaseTank.reading(PhaseTank.contents(stack),tier).copy().withStyle(ChatFormatting.AQUA));
-        lines.add(Component.translatable("hint.miststar.tank_use").withStyle(ChatFormatting.GRAY));
+        if (tier==0) lines.add(Component.translatable("hint.miststar.tank_cold").withStyle(ChatFormatting.GOLD));
+        if (tier==1) lines.add(Component.translatable("hint.miststar.tank_manual").withStyle(ChatFormatting.GRAY));
+        if (tier>=2) {
+            lines.add(Component.translatable("hint.miststar.tank_configure").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable(tier==2?"hint.miststar.tank_passive":"hint.miststar.tank_flow",
+                    PhaseTank.rate(gas,tier)).withStyle(ChatFormatting.GRAY));
+        }
+        lines.add(Component.translatable(PhaseTank.contents(stack).isEmpty()?"hint.miststar.tank_use":"hint.miststar.tank_filled").withStyle(ChatFormatting.GRAY));
     }
 
     private boolean canUse(Player player,ItemStack held) {
@@ -84,9 +91,9 @@ final class PhaseTankItem extends BlockItem {
 
     // 普通准星会选中液面后的实心方块。两端在 useOn 里只分流，PASS 后由 use 核对射线并收取一次。
     @Override public InteractionResult useOn(UseOnContext context) {
-        if (!context.isSecondaryUseActive()) return InteractionResult.PASS;
         var player=context.getPlayer();
         var held=context.getItemInHand();
+        if (!context.isSecondaryUseActive() && !PhaseTank.contents(held).isEmpty()) return InteractionResult.PASS;
         if (!canUse(player,held)) return InteractionResult.FAIL;
         var level=context.getLevel();
         var clicked=context.getClickedPos();
@@ -94,7 +101,7 @@ final class PhaseTankItem extends BlockItem {
                 || !level.mayInteract(player,clicked)) return InteractionResult.FAIL;
         var eye=player.getEyePosition();
         var end=eye.lerp(context.getClickLocation(),1.001);
-        var hit=trace(player,eye,end);
+        var hit=trace(player,eye,end,true);
         if (hit==null || hit.getType()!=HitResult.Type.BLOCK) return InteractionResult.FAIL;
         var state=level.getBlockState(hit.getBlockPos());
         if (medium(state))
@@ -111,7 +118,7 @@ final class PhaseTankItem extends BlockItem {
         return super.useOn(context);
     }
 
-    // 液罐不会激活气体选框。潜行时仍需挡住气体后面的放置面和液源，包括升入上格的部分。
+    // 液罐不会激活气体选框。放罐时挡住气体后面的放置面，包括升入上格的部分。
     private static boolean crossesGas(Level level,BlockPos pos,Vec3 eye,Vec3 end) {
         var state=level.getBlockState(pos);
         if (!(state.getBlock() instanceof VaporCloud)) return false;
@@ -121,13 +128,13 @@ final class PhaseTankItem extends BlockItem {
         return box.contains(eye) || box.clip(eye,end).isPresent();
     }
 
-    private BlockHitResult trace(Player player,Vec3 eye,Vec3 end) {
+    private BlockHitResult trace(Player player,Vec3 eye,Vec3 end,boolean placing) {
         var level=player.level();
         if (!BlockGetter.traverseBlocks(eye,end,level,(w,p)->VaporCloud.loaded(w,p)?null:Boolean.FALSE,w->Boolean.TRUE))
             return null;
         var hit=gas?VaporCloud.clip(level,player,eye,end)
                 :level.clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.ANY,player));
-        if (!gas && player.isSecondaryUseActive()) {
+        if (!gas && (placing || player.isSecondaryUseActive())) {
             var stop=hit.getLocation();
             if (BlockGetter.traverseBlocks(eye,stop,level,(w,p)->
                     crossesGas(w,p,eye,stop) || crossesGas(w,p.below(),eye,stop)?Boolean.TRUE:null,w->Boolean.FALSE))
@@ -137,7 +144,7 @@ final class PhaseTankItem extends BlockItem {
     }
 
     private boolean canCollect(FluidStack current,FluidStack unit) {
-        return PhaseTank.accepts(gas,unit) && current.getAmount()<=PhaseTank.capacity(tier)-VOLUME
+        return PhaseTank.accepts(gas,tier,unit) && current.getAmount()<=PhaseTank.capacity(tier)-VOLUME
                 && (current.isEmpty() || FluidStack.isSameFluidSameComponents(current,unit));
     }
 
@@ -149,7 +156,7 @@ final class PhaseTankItem extends BlockItem {
         var look=player.getLookAngle();
         double reach=player.blockInteractionRange();
         var end=eye.add(look.scale(reach));
-        var hit=trace(player,eye,end);
+        var hit=trace(player,eye,end,false);
         if (hit==null) return null;
         BlockPos pos;
         Direction face;

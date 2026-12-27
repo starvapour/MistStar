@@ -130,6 +130,8 @@ public final class Miststar {
             ()->new net.minecraft.world.inventory.MenuType<>(TowelMenu::new,net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<FigurineLightMenu>> FIGURINE_LIGHT_MENU=MENUS.register("figurine_light",
             ()->new net.minecraft.world.inventory.MenuType<>(FigurineLightMenu::new,net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<TankPortMenu>> TANK_PORT_MENU=MENUS.register("tank_ports",
+            ()->new net.minecraft.world.inventory.MenuType<>(TankPortMenu::new,net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     static final DeferredHolder<Item, Item> PELT = ITEMS.register("furball_hide", () -> new Item(new Item.Properties()));
     static final DeferredHolder<Item, Item> MEAT = ITEMS.register("furball_meat", () -> new Item(new Item.Properties().food(Foods.RABBIT)));
     static final DeferredHolder<Item, Item> ROAST = ITEMS.register("cooked_furball", () -> new Item(new Item.Properties().food(Foods.COOKED_RABBIT)));

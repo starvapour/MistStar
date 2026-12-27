@@ -1,0 +1,12 @@
+{
+  "vertex": "miststar:aggregation_field",
+  "fragment": "miststar:aggregation_field",
+  "samplers": [{"name":"Sampler0"}],
+  "uniforms": [
+    {"name":"Area","type":"float","count":4,"values":[0,0,1,1]},
+    {"name":"Radius","type":"float","count":2,"values":[0,0]},
+    {"name":"Phase","type":"float","count":1,"values":[0]},
+    {"name":"Kind","type":"int","count":1,"values":[0]},
+    {"name":"Capture","type":"int","count":1,"values":[0]}
+  ]
+}

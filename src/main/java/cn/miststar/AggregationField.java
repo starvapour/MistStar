@@ -1,245 +1,168 @@
 package cn.miststar;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.google.gson.Gson;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
+import java.io.IOException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
 
-// 同一束缚腔内的五种稳定聚集形，长度以方块纹素计
+@EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class AggregationField {
-    private static final double TAU=2*Math.PI;
-    private static final Vec3 UP=new Vec3(0,1,0);
-    private static final Vec3 EAST=new Vec3(1,0,0);
-    private static final ResourceLocation WHITE=ResourceLocation.withDefaultNamespace("block/white_concrete");
+    private static final ResourceLocation SKIN=Cocoon.id("textures/block/aggregation_tank.png");
+    private static final float DEG=(float)(Math.PI/180);
+    private static ShaderInstance shader;
+    private static Rig rig;
 
-    private final PoseStack.Pose pose;
-    private final VertexConsumer out;
-    private final int overlay,steps;
-    private final float u,v;
-    private final double time;
-    private final boolean small;
+    // 每行是四个顶点、外法线、纹理矩形和独立灯带标记
+    private record Rig(float[][] base,float[][] outer,float[][] middle,float[][] inner) {}
 
-    static void render(String id,int amount,int tier,float partial,PoseStack stack,MultiBufferSource buffers,
-                       int overlay,boolean gui) {
-        if (amount<=0 || tier<0) return;
-        double time=TankLight.angle(partial);
-        var m=stack.last().pose();
-        boolean small=gui || m.m30()*m.m30()+m.m31()*m.m31()+m.m32()*m.m32()>144;
-        float fraction=(float)amount/HyperParticles.capacity(tier);
-        float scale=(float)(gui?.68+.32*Math.cbrt(fraction):.34+.66*Math.cbrt(fraction))/16;
-        stack.pushPose();
-        stack.translate(.5,.5,.5);
-        stack.scale(scale,scale,scale);
-        var field=new AggregationField(stack.last(),buffers,overlay,small,time);
-        int color=HyperParticles.color(id);
-        switch (id) {
-            case "hyperkineton" -> field.accelerator(color);
-            case "negaton" -> field.redshift(color);
-            case "cohesionon" -> field.lattice(color);
-            case "baseffecton" -> field.throat(color);
-            case "polaron" -> field.link(color);
+    @SubscribeEvent public static void register(RegisterShadersEvent event) throws IOException {
+        var resources=event.getResourceProvider();
+        try (var reader=resources.openAsReader(Cocoon.id("geometry/aggregation_tank.json"))) {
+            rig=new Gson().fromJson(reader,Rig.class);
         }
-        field.light(new TankLight(stack.last(),buffers),id,color);
-        stack.popPose();
-        // 底部一周标示相对储量，中心区域按体积改变
-        stack.pushPose();
-        stack.translate(.5,.5,.5);
-        stack.scale(.0625f,.0625f,.0625f);
-        var indicator=new AggregationField(stack.last(),buffers,overlay,small,time);
-        indicator.arc(3.15,-3.95,0,0,-Math.PI/2,TAU*Math.max(.025,fraction),.23,color,235);
-        stack.popPose();
+        event.registerShader(new ShaderInstance(resources,Cocoon.id("aggregation_field"),DefaultVertexFormat.POSITION),
+                loaded->shader=loaded);
     }
 
-    private AggregationField(PoseStack.Pose pose,MultiBufferSource buffers,int overlay,boolean small,double time) {
-        this.pose=pose;
-        this.out=buffers.getBuffer(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS));
-        this.overlay=overlay;
-        var white=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WHITE);
-        u=white.getU(.5f);
-        v=white.getV(.5f);
-        this.small=small;
-        steps=small?12:36;
-        this.time=time;
-    }
-
-    private void light(TankLight glow,String id,int color) {
-        double pulse=.5+.5*Math.sin(time*4);
-        double radius=small?4.35:3.75+.35*pulse;
-        glow.halo(Vec3.ZERO,radius,radius,color,small?178:94,small?8:18);
-        if (id.equals("polaron")) {
-            for (int i=-1;i<=1;i+=2)
-                flare(glow,pole().scale(i),color,1.8);
-        } else if (id.equals("negaton")) {
-            glow.halo(Vec3.ZERO,4.8,.3,0xff2830,156,12);
-            for (int i=0;i<3;i++)
-                flare(glow,point(2.16,-.5,time*2+i*TAU/3+4.25,.42,-.32),0xff3948,1.2);
-        } else if (id.equals("baseffecton")) {
-            for (int i=-1;i<=1;i+=2)
-                glow.halo(UP.scale(i*3.08),3.5,.46,color,200,12);
-            flare(glow,Vec3.ZERO,color,1.72);
-        } else {
-            flare(glow,Vec3.ZERO,color,2.25+.27*pulse);
-            if (!small && id.equals("hyperkineton"))
-                for (int i=-1;i<=1;i+=2) flare(glow,point(4.35,0,time*3*i,i*.87,0),color,1);
-        }
-    }
-
-    private void flare(TankLight glow,Vec3 point,int color,double span) {
-        glow.halo(point,span,span,color,157,12);
-        glow.halo(point,span*.47,span*.47,0xeaffff,254,8);
-        if (!small) {
-            glow.halo(point,span*1.68,.13,color,190,8);
-            glow.halo(point,.09,span*.86,0xe2ffff,133,8);
-        }
-    }
-
-    // 超动子在两条倾斜加速轨道上追逐，尾迹逐段变细
-    private void accelerator(int cyan) {
-        gem(Vec3.ZERO,1.6,2.25,time*2,0x48ffdf,210);
-        for (int i=0;i<4;i++) {
-            var point=point(1.85,0,time*2+i*Math.PI/2,0,0);
-            beam(UP.scale(2.76),point,.09,0x9effff,198);
-            beam(UP.scale(-2.76),point,.09,0x9effff,198);
-        }
-        for (int i=-1;i<=1;i+=2) {
-            double head=time*3*i, pitch=i*.87;
-            arc(4.35,0,pitch,0,head,TAU,.14,cyan,128);
-            for (int k=0;k<(small?2:6);k++) {
-                double sweep=small?1.1:.44;
-                arc(4.36,0,pitch,0,head-i*(k+1)*sweep,i*sweep,.45-k*.062,
-                        k==0?0xe6ffff:cyan,245-k*32);
+    static void render(String id,int amount,float partial,PoseStack stack,int light,ItemDisplayContext context) {
+        if (rig==null || shader==null) return;
+        var level=Minecraft.getInstance().level;
+        boolean gui=context==ItemDisplayContext.GUI;
+        float t=((level==null?0:level.getGameTime()%240)+partial)*(float)(Math.PI/120);
+        var model=new Matrix4f(stack.last().pose()).translate(.5f,8.5f/16,.5f).scale(1f/16);
+        var view=new Matrix4f(RenderSystem.getModelViewMatrix()).mul(model);
+        var projection=RenderSystem.getProjectionMatrix();
+        var clip=new Matrix4f(projection).mul(view);
+        if (clip.m33()<=0) return;
+        float x=clip.m30()/clip.m33(),y=clip.m31()/clip.m33(),z=clip.m32()/clip.m33();
+        float unit=(float)Math.sqrt(view.m00()*view.m00()+view.m01()*view.m01()+view.m02()*view.m02());
+        float sx=Math.abs(projection.m00())*unit/clip.m33(),sy=Math.abs(projection.m11())*unit/clip.m33();
+        if (Math.abs(x)>1+13*sx || Math.abs(y)>1+13*sy) return;
+        // 三条轨道分别进动，内外环的锁扣沿相反方向经过
+        float a=(float)Math.sin(t),b=(float)Math.cos(t);
+        // 小图标固定交叉角度并保留环的自转，避免三环侧向重合
+        var axis=gui?new Matrix4f(model).rotateY(-32*DEG).rotateX(-18*DEG):model;
+        var outer=orbit(axis,gui?61:23*b-6,gui?33:17+7*a,t);
+        var middle=orbit(axis,gui?-56:-46+19*a,gui?41:29+10*b,-2*t);
+        var inner=orbit(axis,gui?4:61+14*(float)Math.cos(t+.6),gui?27:37-13*a,3*t);
+        int lamp=HyperParticles.color(id)|0xff000000;
+        float ambient=gui?1:.54f+.46f*Math.max(LightTexture.block(light),LightTexture.sky(light))/15f;
+        int texture=RenderSystem.getShaderTexture(0);
+        var previous=RenderSystem.getShader();
+        boolean cull=GL11.glIsEnabled(GL11.GL_CULL_FACE),blend=GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean depth=GL11.glIsEnabled(GL11.GL_DEPTH_TEST),write=GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(true);
+        try {
+            // 先写后环和底座，再采样其后景，前环始终由自己的深度遮住光场
+            var mesh=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
+            faces(mesh,rig.base,model,lamp,ambient,context==null,0);
+            int side=amount==0?0:-1;
+            faces(mesh,rig.outer,outer,lamp,ambient,false,side);
+            faces(mesh,rig.middle,middle,lamp,ambient,false,side);
+            faces(mesh,rig.inner,inner,lamp,ambient,false,side);
+            finish(mesh);
+            if (amount==0) return;
+            float fill=(float)Math.cbrt((double)amount/HyperParticles.CAPACITY);
+            float size=4.48f*(gui?.61f+.39f*fill:.32f+.68f*fill);
+            int kind=HyperParticles.ids().indexOf(id)+1;
+            field(kind,t,x,y,z,sx*size,sy*size,context==null);
+            if (kind==3) {
+                var plane=new Matrix4f(RenderSystem.getModelViewMatrix()).invert()
+                        .translate(view.m30(),view.m31(),view.m32())
+                        .scale(size*unit,-Math.copySign(size*unit,projection.m11()),1);
+                CohesionCrystal.draw(plane,t,gui);
             }
-            gem(point(4.35,0,head,pitch,0),.57,.72,time,0xdcffff,255);
+            RenderSystem.depthMask(true);
+            mesh=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
+            faces(mesh,rig.outer,outer,lamp,ambient,false,1);
+            faces(mesh,rig.middle,middle,lamp,ambient,false,1);
+            faces(mesh,rig.inner,inner,lamp,ambient,false,1);
+            finish(mesh);
+        } finally {
+            RenderSystem.depthMask(write);
+            if (cull) RenderSystem.enableCull();
+            if (!depth) RenderSystem.disableDepthTest();
+            if (blend) RenderSystem.enableBlend();
+            else RenderSystem.disableBlend();
+            RenderSystem.setShaderTexture(0,texture);
+            RenderSystem.setShader(()->previous);
         }
     }
 
-    // 负向子的暗核和两侧向内卷落的红移弧
-    private void redshift(int red) {
-        gem(Vec3.ZERO,2.16,2.6,-time,0x200722,255);
-        for (int i=0;i<3;i++) {
-            double start=time*2+i*TAU/3;
-            Vec3 last=point(4.92,.58,start,.42,-.32);
-            for (int k=1;k<=steps;k++) {
-                double f=(double)k/steps;
-                Vec3 next=point(4.92-2.87*f,.58-1.08*f,start+f*4.25,.42,-.32);
-                beam(last,next,.09+.48*f,f<.78?red:0xff935f,95+(int)(155*f));
-                last=next;
+    private static Matrix4f orbit(Matrix4f axis,float roll,float tilt,float phase) {
+        return new Matrix4f(axis).rotateZ(roll*DEG).rotateX(tilt*DEG).rotateY(phase);
+    }
+
+    private static void finish(BufferBuilder mesh) {
+        RenderSystem.disableBlend();
+        RenderSystem.setShaderTexture(0,SKIN);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        BufferUploader.drawWithShader(mesh.buildOrThrow());
+    }
+
+    private static void faces(BufferBuilder mesh,float[][] quads,Matrix4f pose,int lamp,float ambient,boolean lightsOnly,int side) {
+        var m=new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose);
+        float scale=1/(float)Math.sqrt(m.m00()*m.m00()+m.m01()*m.m01()+m.m02()*m.m02());
+        float nx=(-.52f*m.m00()+.76f*m.m01()+.39f*m.m02())*scale;
+        float ny=(-.52f*m.m10()+.76f*m.m11()+.39f*m.m12())*scale;
+        float nz=(-.52f*m.m20()+.76f*m.m21()+.39f*m.m22())*scale;
+        for (float[] q:quads) {
+            if (lightsOnly && q[19]==0) continue;
+            if (side!=0) {
+                float distance=(q[0]+q[6])*m.m02()+(q[1]+q[7])*m.m12()+(q[2]+q[8])*m.m22();
+                if ((distance>=0)!=(side>0)) continue;
             }
-        }
-        arc(2.6,0,1.25,.44,0,TAU,.28,0xff4b68,249);
-        arc(2.7,0,1.25,.44,time,.8,.36,0xffefe4,255);
-    }
-
-    // 聚位子的深蓝节点锁在同一个八面体上
-    private void lattice(int blue) {
-        var pole=UP.scale(4.25).zRot(.37f).yRot((float)time);
-        for (int i=0;i<4;i++) {
-            Vec3 a=point(4.25,0,i*TAU/4,0,.37).yRot((float)time);
-            Vec3 b=point(4.25,0,(i+1)*TAU/4,0,.37).yRot((float)time);
-            beam(a,b,.18,0x93dcff,240);
-            for (int sign=-1;sign<=1;sign+=2) {
-                Vec3 end=pole.scale(sign);
-                beam(a,end,.23,blue,255);
-                face(a,b,end,end,blue,48+12*i);
+            int color=lamp;
+            if (q[19]==0) {
+                float diffuse=Math.max(0,nx*q[12]+ny*q[13]+nz*q[14]);
+                int shade=Math.min(255,(int)((171+125*diffuse)*ambient));
+                color=0xff000000|shade*0x010101;
             }
-            gem(a,.48,.66,time,0xccfaff,255);
-        }
-        gem(pole,.48,.7,time,0xccfaff,255);
-        gem(pole.scale(-1),.48,.7,time,0xccfaff,255);
-        gem(Vec3.ZERO,1.44,1.86,-time,0x92ebff,255);
-    }
-
-    // 基效子的两端开口由扭曲的经线相连
-    private void throat(int violet) {
-        int n=small?4:9;
-        for (int i=-1;i<=1;i+=2) {
-            arc(3.48,i*3.08,0,0,0,TAU,.22,violet,234);
-            arc(3.47,i*3.08,0,0,i*time*2,1.87,.36,0xffdeff,245);
-        }
-        for (int i=0;i<n;i++) {
-            double angle=i*TAU/n+time;
-            var last=point(3.48,-3.08,angle-1.45,0,0);
-            int count=small?5:12;
-            for (int k=1;k<=count;k++) {
-                double y=2.0*k/count-1;
-                var next=point(1.05+2.43*y*y,3.08*y,angle+1.45*y,0,0);
-                beam(last,next,.16,Math.abs(y)<.32?0xecaaff:0x9b54ff,195);
-                last=next;
-            }
-        }
-        gem(Vec3.ZERO,.85,1.02,time,0xffebff,255);
-    }
-
-    // 极荷子的对极节点间有成束的双向脉冲
-    private Vec3 pole() {
-        return EAST.scale(3.04).zRot(.53f).yRot((float)(.42*Math.sin(time)));
-    }
-
-    private void link(int gold) {
-        var axis=pole();
-        for (int i=-1;i<=1;i+=2)
-            gem(axis.scale(i),1.09,1.43,time*i,0xfff4ac,255);
-        for (int i=0;i<(small?3:6);i++) {
-            double a=time+i*TAU/(small?3:6);
-            var mid=point(4,0,a,0,0).zRot(1.57f+.53f).yRot((float)(.42*Math.sin(time)));
-            var left=axis.scale(-.7).add(mid.scale(.68));
-            var right=axis.scale(.7).add(mid.scale(.68));
-            beam(axis,right,.18,gold,228);
-            beam(right,mid,.14,gold,198);
-            beam(mid,left,.14,gold,198);
-            beam(left,axis.scale(-1),.18,gold,228);
-            double f=(time*2/TAU+i*.25)%1;
-            var spark=f<.25?axis.lerp(right,4*f):f<.5?right.lerp(mid,4*f-1)
-                    :f<.75?mid.lerp(left,4*f-2):left.lerp(axis.scale(-1),4*f-3);
-            gem(spark,.34,.43,time,0xfffad0,255);
+            mesh.addVertex(pose,q[0],q[1],q[2]).setUv(q[15],q[16]).setColor(color);
+            mesh.addVertex(pose,q[3],q[4],q[5]).setUv(q[17],q[16]).setColor(color);
+            mesh.addVertex(pose,q[6],q[7],q[8]).setUv(q[17],q[18]).setColor(color);
+            mesh.addVertex(pose,q[9],q[10],q[11]).setUv(q[15],q[18]).setColor(color);
         }
     }
 
-    private static Vec3 point(double r,double y,double angle,double pitch,double roll) {
-        return new Vec3(r*Math.cos(angle),y,r*Math.sin(angle)).xRot((float)pitch).zRot((float)roll);
-    }
-    private void arc(double r,double y,double pitch,double roll,double start,double sweep,double width,int color,int alpha) {
-        int count=Math.max(1,(int)Math.ceil(steps*Math.abs(sweep)/TAU));
-        Vec3 last=point(r,y,start,pitch,roll);
-        for (int k=1;k<=count;k++) {
-            Vec3 next=point(r,y,start+sweep*k/count,pitch,roll);
-            beam(last,next,width,color,alpha);
-            last=next;
+    private static void field(int kind,float phase,float x,float y,float z,float rx,float ry,boolean world) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.depthMask(false);
+        var target=Minecraft.getInstance().getMainRenderTarget();
+        float w=target.width*.5f,h=target.height*.5f;
+        // 只复制有折射的局部区域，物品视图和远景使用透明混合
+        boolean capture=world && kind>=2 && kind<=4 && rx*w>=6 && Math.abs(x)<1+rx && Math.abs(y)<1+ry;
+        if (capture) {
+            float dx=rx*1.5f,dy=ry*1.5f;
+            TransitView.Lens.capture((int)((1+x-dx)*w)-2,(int)((1+y-dy)*h)-2,
+                    (int)((1+x+dx)*w)+3,(int)((1+y+dy)*h)+3);
         }
-    }
-    private void gem(Vec3 c,double r,double h,double angle,int color,int alpha) {
-        Vec3 high=c.add(0,h,0),low=c.add(0,-h,0);
-        Vec3 last=c.add(point(r,0,angle,0,0));
-        for (int i=1;i<=4;i++) {
-            var next=c.add(point(r,0,angle+i*Math.PI/2,0,0));
-            face(last,high,next,last,i%2==0?color:shade(color),alpha);
-            face(next,low,last,next,i%2==1?shade(color):color,alpha);
-            last=next;
-        }
-    }
-    private static int shade(int c) { return ((c&0xfefefe)>>1)+((c&0xfcfcfc)>>2); }
-
-    private void beam(Vec3 p,Vec3 q,double width,int color,int alpha) {
-        var delta=q.subtract(p).normalize();
-        var a=delta.cross(Math.abs(delta.y)<.9?UP:EAST).normalize().scale(width*(small?.86:.5));
-        var b=delta.cross(a);
-        face(p.add(a),q.add(a),q.subtract(a),p.subtract(a),color,alpha);
-        face(p.add(b),q.add(b),q.subtract(b),p.subtract(b),color,alpha);
-    }
-    private void face(Vec3 a,Vec3 b,Vec3 c,Vec3 d,int rgb,int alpha) {
-        int color=(alpha<<24)|rgb;
-        vertex(a,color);
-        vertex(b,color);
-        vertex(c,color);
-        vertex(d,color);
-    }
-    private void vertex(Vec3 vtx,int color) {
-        out.addVertex(pose,(float)vtx.x,(float)vtx.y,(float)vtx.z).setColor(color)
-                .setUv(u,v).setOverlay(overlay).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
+        shader.safeGetUniform("Area").set(x,y,rx,ry);
+        shader.safeGetUniform("Radius").set(rx*.5f,ry*.5f);
+        shader.safeGetUniform("Phase").set(phase);
+        shader.safeGetUniform("Kind").set(kind);
+        shader.safeGetUniform("Capture").set(capture?1:0);
+        RenderSystem.setShader(()->shader);
+        var b=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
+        b.addVertex(-1,-1,z);
+        b.addVertex(1,-1,z);
+        b.addVertex(1,1,z);
+        b.addVertex(-1,1,z);
+        BufferUploader.drawWithShader(b.buildOrThrow());
     }
 }

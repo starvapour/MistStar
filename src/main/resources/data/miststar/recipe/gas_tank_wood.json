@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "WGW",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "item": "miststar:wood_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:gas_tank_wood",
+    "count": 1
+  }
+}

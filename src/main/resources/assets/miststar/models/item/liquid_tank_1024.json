@@ -1,24 +1,24 @@
 {
   "parent": "minecraft:builtin/entity",
   "textures": {
-    "particle": "minecraft:block/iron_block"
+    "particle": "miststar:block/liquid_tank_1024"
   },
   "display": {
     "gui": {
       "rotation": [
-        16,
-        207,
+        30,
+        45,
         0
       ],
       "translation": [
         0,
-        0.75,
+        0,
         0
       ],
       "scale": [
-        0.65,
-        0.65,
-        0.65
+        0.6678,
+        0.5533,
+        0.6678
       ]
     },
     "ground": {
@@ -60,25 +60,35 @@
     "firstperson_righthand": {
       "rotation": [
         0,
-        45,
+        -14,
         0
       ],
+      "translation": [
+        0.25,
+        3.7,
+        -0.6
+      ],
       "scale": [
-        0.4,
-        0.4,
-        0.4
+        0.41,
+        0.41,
+        0.41
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
         0,
-        225,
+        -14,
         0
       ],
+      "translation": [
+        0.25,
+        3.7,
+        -0.6
+      ],
       "scale": [
-        0.4,
-        0.4,
-        0.4
+        0.41,
+        0.41,
+        0.41
       ]
     }
   }

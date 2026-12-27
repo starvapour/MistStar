@@ -92,6 +92,12 @@ final class AtlasSearch {
                 reader.beginObject();
                 while (reader.hasNext()) {
                     String key=reader.nextName();
+                    // 每类储罐共用一个词条，按任一等级的完整名称都能查到。
+                    if (key.startsWith("block.miststar.liquid_tank") || key.startsWith("block.miststar.gas_tank")) {
+                        String family=key.startsWith("block.miststar.gas_tank")?PhaseTank.GAS:PhaseTank.LIQUID;
+                        TRANSLATIONS.computeIfAbsent(family,k->new LinkedHashSet<>()).add(reader.nextString());
+                        continue;
+                    }
                     if (!key.startsWith("atlas.miststar.")) {
                         reader.skipValue();
                         continue;
@@ -99,6 +105,7 @@ final class AtlasSearch {
                     String id=key.substring("atlas.miststar.".length());
                     String entry=id.endsWith(".desc")?id.substring(0,id.length()-5):id;
                     if (CityAtlas.ENTRIES.containsKey(entry) || NpcDirectory.AVATARS.containsKey(entry)
+                            || entry.equals(PhaseTank.LIQUID) || entry.equals(PhaseTank.GAS)
                             || entry.equals(Bank.ENTRY) || entry.equals(Bank.OUTPOST)
                             || entry.equals(NpcDirectory.RACES) || entry.equals("subtab4") || entry.equals("subtab5") || entry.equals("lunar_sites")
                             || LunarJournal.site(entry)

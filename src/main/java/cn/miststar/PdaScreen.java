@@ -936,7 +936,9 @@ final class AtlasTree {
                 new Node("press_comb", Items.HONEYCOMB, "press_comb"))),
         new Node("tech1_machines", IronbarkFurnace.ITEM.get(), null,
             new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"),
-            new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table")),
+            new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
+            new Node("liquid_tank", Wildlife.get("liquid_tank_wood"), "liquid_tank_wood"),
+            new Node("gas_tank", Wildlife.get("gas_tank_wood"), "gas_tank_wood")),
         new Node("tech1_building", SlidingGlass.GLASS.get(), null,
             new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
                 new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
@@ -1009,6 +1011,7 @@ final class AtlasTree {
             for (var target:entry.related()) link(entry.id(),target);
         }
         link("star_enchanting_table","cond_enchantments_overview","flowing_crystal");
+        link(PhaseTank.LIQUID,PhaseTank.GAS);
         link("lacquer_line","lacquer_borer");
         link("bone_compass","shatterbone_squid");
         link("spire_divider","spire_tree");
@@ -1212,6 +1215,10 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals("tech1_materials")) {
                 layoutMaterials(root,origin);
+                return;
+            }
+            if (root.key.equals("tech1_machines")) {
+                layoutMachines(root,origin);
                 return;
             }
             // 按宽度降序均衡分配上下半区（保持原序展示），避免单页出现极宽单侧或超长拉线
@@ -1808,6 +1815,24 @@ final class PdaScreen extends Screen {
             var cl=new Cluster(branch,box[0]-33,box[1]+33,box[2]-26,box[3]+28);
             clusters.add(cl);
             byGroup.put(branch.key,cl);
+        }
+
+        private void layoutMachines(Node root,Point origin) {
+            // 左侧成对放置工坊设施（炉与附魔台），右侧成对放置液/气储罐；后续新增机器按左右对称顺延
+            int n=root.children.length;
+            int leftCount=(n+1)/2,rightCount=n-leftCount;
+            for (int i=0;i<n;i++) {
+                boolean left=i<leftCount;
+                int idx=left?i:i-leftCount;
+                int count=left?leftCount:rightCount;
+                int x=left?-125:125;
+                int y=(int)Math.round((idx-(count-1)*.5)*104.);
+                var ch=root.children[i];
+                addPoint(new Point(ch,origin,x,y,1,ch.key));
+                var cl=new Cluster(ch,x-33,x+33,y-26,y+28);
+                clusters.add(cl);
+                byGroup.put(ch.key,cl);
+            }
         }
 
         private static void expand(int[] box,int x,int y) {
@@ -4574,6 +4599,8 @@ final class PdaScreen extends Screen {
     }
 
     private RecipeTarget itemDestination(ItemStack stack) {
+        if (stack.getItem() instanceof PhaseTankItem tank)
+            return new RecipeTarget(destinations.get(tank.gas?PhaseTank.GAS:PhaseTank.LIQUID),-1,0);
         var metal=StasisJar.metal(stack);
         if (metal!=null) {
             int mode=stack.is(metal.filled.get()) ? (metal==StasisJar.Metal.NETHERITE?1:2)

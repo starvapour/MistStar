@@ -9,6 +9,8 @@ import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalBuilder;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
@@ -62,16 +64,39 @@ final class MekGasPort implements IChemicalHandler {
         }
     }
 
+    private static final BlockCapability<IChemicalHandler,Direction> BLOCK=BlockCapability.createSided(HANDLER,IChemicalHandler.class);
+    private static Gases mappings;
+
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        var gases=new Gases();
+        mappings=new Gases();
         var item=ItemCapability.createVoid(HANDLER,IChemicalHandler.class);
-        var block=BlockCapability.createSided(HANDLER,IChemicalHandler.class);
         for (int tier=0;tier<PhaseTank.TIERS;tier++) {
             var tank=(PhaseTankItem)Wildlife.get(PhaseTank.tank(true,tier));
-            event.registerItem(item,(stack,ctx)->gases.view(stack.getCapability(Capabilities.FluidHandler.ITEM)),tank);
-            event.registerBlock(block,(level,pos,state,entity,side)->gases.view(
+            event.registerItem(item,(stack,ctx)->mappings.view(stack.getCapability(Capabilities.FluidHandler.ITEM)),tank);
+            event.registerBlock(BLOCK,(level,pos,state,entity,side)->mappings.view(
                     Capabilities.FluidHandler.BLOCK.getCapability(level,pos,state,entity,side)),tank.getBlock());
         }
+    }
+
+    // 邻机只提供化学品接口时也能主动输送，按目标实际可接收的数量取出
+    static int transfer(PhaseTank.Vessel vessel,BlockPos neighbor,Direction side,boolean pull,int limit) {
+        var other=vessel.getLevel().getCapability(BLOCK,neighbor,side);
+        if (other==null || other instanceof MekGasPort) return 0;
+        var own=new MekGasPort(vessel,mappings);
+        IChemicalHandler source=pull?other:own;
+        IChemicalHandler target=pull?own:other;
+        for (int tank=0;tank<source.getChemicalTanks();tank++) {
+            var offered=source.extractChemical(tank,limit,Action.SIMULATE);
+            if (offered.isEmpty()) continue;
+            long amount=offered.getAmount()-target.insertChemical(offered,Action.SIMULATE).getAmount();
+            if (amount<=0) continue;
+            var sent=source.extractChemical(tank,amount,Action.EXECUTE);
+            if (sent.isEmpty()) continue;
+            var rest=target.insertChemical(sent,Action.EXECUTE);
+            if (!rest.isEmpty()) source.insertChemical(rest,Action.EXECUTE);
+            return (int)(sent.getAmount()-rest.getAmount());
+        }
+        return 0;
     }
 
     private final PhaseTank.Port cell;
@@ -87,9 +112,7 @@ final class MekGasPort implements IChemicalHandler {
     }
 
     private boolean permitted(Action action) {
-        if (action==Action.SIMULATE || !(cell instanceof PhaseTank.Vessel vessel)) return true;
-        var level=vessel.getLevel();
-        return level!=null && !level.isClientSide;
+        return action==Action.SIMULATE || cell.serverSide();
     }
 
     @Override public int getChemicalTanks() { return 1; }

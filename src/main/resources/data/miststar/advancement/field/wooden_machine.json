@@ -1,0 +1,38 @@
+{
+  "parent": "miststar:craft/group_wood",
+  "criteria": {
+    "liquid_tank_wood": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:liquid_tank_wood"
+      }
+    },
+    "gas_tank_wood": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:gas_tank_wood"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "liquid_tank_wood",
+      "gas_tank_wood"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "miststar:liquid_tank_wood"
+    },
+    "frame": "task",
+    "hidden": false,
+    "title": {
+      "translate": "advancement.miststar.wooden_machine"
+    },
+    "description": {
+      "translate": "advancement.miststar.wooden_machine.desc"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}
