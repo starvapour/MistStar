@@ -136,9 +136,43 @@ class SlidingGlass extends Block implements EntityBlock {
                 || !w.isUnobstructed(s,p.above(),CollisionContext.empty())) return null;
         return s;
     }
+    private static boolean sameTrack(BlockState s,BlockState other) {
+        return other.is(s.getBlock()) && !other.getValue(PARKED) && other.getValue(DOOR)==DoubleBlockHalf.LOWER
+                && other.getValue(FACING)==s.getValue(FACING);
+    }
+
+    private static BlockState pairDoor(Level w,BlockPos p,BlockState s,Player player) {
+        // 两扇沿相反方向滑出，把手便在接缝处相向，优先保留落点选定的滑向
+        var placed=s;
+        for (int i=0;i<2;i++,placed=placed.cycle(RIGHT)) {
+            var toward=slide(placed).getOpposite();
+            var q=p.relative(toward);
+            if (!allowed(w,q,player) || !allowed(w,q.above(),player)) continue;
+            var other=w.getBlockState(q);
+            if (!sameTrack(s,other) || w.getBlockState(q.above())!=other.setValue(DOOR,DoubleBlockHalf.UPPER)) continue;
+            if (slide(other)==toward) return placed;
+            // 不反转正在使用的轨道，也不拆散相邻的另一对门
+            var far=q.relative(toward);
+            if (other.getValue(OPEN) || !w.hasChunkAt(far)) continue;
+            var partner=w.getBlockState(far);
+            if (sameTrack(s,partner) && slide(partner)==toward) continue;
+            write(w,q,other.cycle(RIGHT));
+            return placed;
+        }
+        return s;
+    }
+
     @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,LivingEntity entity,ItemStack stack) {
-        if (s.hasProperty(DOOR)) w.setBlock(p.above(),s.setValue(DOOR,DoubleBlockHalf.UPPER),UPDATE_ALL);
-        if (!w.isClientSide && powered(w,p,s)) move(w,p,s,true,true,entity instanceof Player player?player:null);
+        var player=entity instanceof Player owner?owner:null;
+        if (s.hasProperty(DOOR)) {
+            if (!w.isClientSide) {
+                var paired=pairDoor(w,p,s,player);
+                if (paired!=s) w.setBlock(p,paired,SYNC);
+                s=paired;
+            }
+            w.setBlock(p.above(),s.setValue(DOOR,DoubleBlockHalf.UPPER),UPDATE_ALL);
+        }
+        if (!w.isClientSide && powered(w,p,s)) move(w,p,s,true,true,player);
     }
 
     private static boolean powered(Level w,BlockPos p,BlockState s) {

@@ -10,7 +10,7 @@
     {
       "from": [
         1,
-        15,
+        14,
         0
       ],
       "to": [
@@ -25,7 +25,7 @@
             1,
             0,
             2,
-            1
+            2
           ]
         },
         "north": {
@@ -34,7 +34,7 @@
             2,
             0,
             1,
-            1
+            2
           ]
         },
         "up": {
@@ -50,201 +50,35 @@
           "texture": "#panel",
           "uv": [
             1,
+            2,
+            2,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#panel",
+          "uv": [
             1,
+            0,
+            2,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#panel",
+          "uv": [
+            1,
+            2,
             2,
             0
           ]
-        },
-        "west": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            0,
-            2,
-            1
-          ]
-        },
-        "east": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            1,
-            2,
-            0
-          ]
         }
       }
     },
     {
       "from": [
-        1,
-        14,
-        0
-      ],
-      "to": [
-        2,
-        15,
-        3
-      ],
-      "faces": {
-        "south": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            1,
-            2,
-            2
-          ],
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        },
-        "north": {
-          "texture": "#panel",
-          "uv": [
-            2,
-            1,
-            1,
-            2
-          ],
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        },
-        "up": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            1,
-            2,
-            2
-          ],
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        },
-        "down": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            2,
-            2,
-            1
-          ],
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        },
-        "west": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            1,
-            2,
-            2
-          ],
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        },
-        "east": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            2,
-            2,
-            1
-          ],
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        }
-      }
-    },
-    {
-      "from": [
-        1,
-        12,
-        0
-      ],
-      "to": [
         2,
         14,
-        3
-      ],
-      "faces": {
-        "south": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            2,
-            2,
-            4
-          ]
-        },
-        "north": {
-          "texture": "#panel",
-          "uv": [
-            2,
-            2,
-            1,
-            4
-          ]
-        },
-        "up": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            2,
-            2,
-            3
-          ]
-        },
-        "down": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            4,
-            2,
-            3
-          ]
-        },
-        "west": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            2,
-            2,
-            4
-          ]
-        },
-        "east": {
-          "texture": "#panel",
-          "uv": [
-            1,
-            4,
-            2,
-            2
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        12,
         1
       ],
       "to": [
@@ -259,7 +93,7 @@
             2,
             0,
             15,
-            4
+            2
           ]
         },
         "north": {
@@ -268,7 +102,7 @@
             15,
             0,
             2,
-            4
+            2
           ]
         }
       }
@@ -349,7 +183,7 @@
       ],
       "to": [
         15,
-        12,
+        14,
         2
       ],
       "faces": {
@@ -357,7 +191,7 @@
           "texture": "#panel",
           "uv": [
             1,
-            4,
+            2,
             15,
             15
           ]
@@ -366,7 +200,7 @@
           "texture": "#panel",
           "uv": [
             15,
-            4,
+            2,
             1,
             15
           ]
