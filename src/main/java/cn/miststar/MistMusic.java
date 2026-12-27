@@ -39,7 +39,8 @@ public final class MistMusic {
     private static String choose(Minecraft mc) {
         var level=mc.level;
         var pos=mc.player.blockPosition();
-        String biome=level.getBiome(pos).unwrapKey().orElseThrow().location().getPath();
+        String biome=Transit.lunar(level)?level.dimension().location().getPath()
+                :level.getBiome(pos).unwrapKey().orElseThrow().location().getPath();
         int moons=0;
         for (var moon : Orbits.values()) {
             var point=moon.at(level.getDayTime()/24000.,level.getSunAngle(0));

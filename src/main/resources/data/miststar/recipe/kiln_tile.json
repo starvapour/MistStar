@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " D ",
+    "DCD",
+    " D "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "D": {
+      "item": "miststar:flow_crust"
+    }
+  },
+  "result": {
+    "id": "miststar:kiln_tile",
+    "count": 4
+  }
+}

@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:peridot_ore",
-    "miststar:deepslate_peridot_ore"
+    "miststar:deepslate_peridot_ore",
+    "miststar:shuanglin_peridot_ore",
+    "miststar:shuanglin_deep_peridot_ore",
+    "miststar:gangli_peridot_ore",
+    "miststar:gangli_deep_peridot_ore",
+    "miststar:qingshang_peridot_ore",
+    "miststar:qingshang_deep_peridot_ore"
   ]
 }

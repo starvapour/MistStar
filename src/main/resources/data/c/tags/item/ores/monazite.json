@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:monazite_ore",
-    "miststar:deepslate_monazite_ore"
+    "miststar:deepslate_monazite_ore",
+    "miststar:shuanglin_monazite_ore",
+    "miststar:shuanglin_deep_monazite_ore",
+    "miststar:gangli_monazite_ore",
+    "miststar:gangli_deep_monazite_ore",
+    "miststar:qingshang_monazite_ore",
+    "miststar:qingshang_deep_monazite_ore"
   ]
 }

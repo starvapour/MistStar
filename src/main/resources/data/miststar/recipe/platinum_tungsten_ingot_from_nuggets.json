@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/platinum_tungsten"
+    }
+  },
+  "result": {
+    "id": "miststar:platinum_tungsten_ingot",
+    "count": 1
+  }
+}

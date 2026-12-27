@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:spring_steel_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:spring_steel_ingot",
+    "count": 9
+  }
+}

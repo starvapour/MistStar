@@ -24,6 +24,7 @@ record GeoDensity(String axis,List<DensityFunction.NoiseHolder> fields) implemen
     static void register(IEventBus bus) {
         DeferredRegister<MapCodec<? extends DensityFunction>> types=DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE,"miststar");
         types.register("geography",()->DATA);
+        types.register("lunar",()->LunarDensity.DATA);
         types.register(bus);
     }
     GeoDensity {

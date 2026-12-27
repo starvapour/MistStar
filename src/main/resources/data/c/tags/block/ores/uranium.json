@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:uranium_ore",
-    "miststar:deepslate_uranium_ore"
+    "miststar:deepslate_uranium_ore",
+    "miststar:shuanglin_uranium_ore",
+    "miststar:shuanglin_deep_uranium_ore",
+    "miststar:gangli_uranium_ore",
+    "miststar:gangli_deep_uranium_ore",
+    "miststar:qingshang_uranium_ore",
+    "miststar:qingshang_deep_uranium_ore"
   ]
 }

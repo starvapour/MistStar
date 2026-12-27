@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:iridium_ore",
-    "miststar:deepslate_iridium_ore"
+    "miststar:deepslate_iridium_ore",
+    "miststar:shuanglin_iridium_ore",
+    "miststar:shuanglin_deep_iridium_ore",
+    "miststar:gangli_iridium_ore",
+    "miststar:gangli_deep_iridium_ore",
+    "miststar:qingshang_iridium_ore",
+    "miststar:qingshang_deep_iridium_ore"
   ]
 }

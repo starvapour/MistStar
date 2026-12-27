@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "miststar:blocks/white_iron_block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:white_iron_block"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

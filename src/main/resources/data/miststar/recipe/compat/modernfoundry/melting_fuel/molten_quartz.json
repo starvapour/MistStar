@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_quartz",
+    "amount": 50
+  },
+  "temperature": 1800,
+  "rate": 18,
+  "duration": 109,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_quartz"
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "STS",
+    "B B"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
+      "item": "minecraft:string"
+    },
+    "B": {
+      "item": "miststar:shatterbone_squid_bone_fragment"
+    }
+  },
+  "result": {
+    "id": "miststar:bone_compass",
+    "count": 1
+  }
+}

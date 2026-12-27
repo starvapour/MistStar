@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/shoal_gauge_shade_1"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -60,
+        5
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.77,
+        0.77,
+        0.77
+      ]
+    }
+  }
+}

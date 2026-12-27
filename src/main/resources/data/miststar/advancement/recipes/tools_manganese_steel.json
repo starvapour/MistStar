@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/manganese_steel"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:manganese_steel_sword",
+      "miststar:manganese_steel_pickaxe",
+      "miststar:manganese_steel_axe",
+      "miststar:manganese_steel_shovel",
+      "miststar:manganese_steel_hoe"
+    ]
+  }
+}

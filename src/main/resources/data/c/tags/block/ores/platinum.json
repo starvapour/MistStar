@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:platinum_ore",
-    "miststar:deepslate_platinum_ore"
+    "miststar:deepslate_platinum_ore",
+    "miststar:shuanglin_platinum_ore",
+    "miststar:shuanglin_deep_platinum_ore",
+    "miststar:gangli_platinum_ore",
+    "miststar:gangli_deep_platinum_ore",
+    "miststar:qingshang_platinum_ore",
+    "miststar:qingshang_deep_platinum_ore"
   ]
 }

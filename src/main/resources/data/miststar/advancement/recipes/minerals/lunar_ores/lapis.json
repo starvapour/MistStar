@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#miststar:lunar_ores/lapis"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:lapis_lazuli_from_smelting_lunar_lapis_ore",
+      "miststar:lapis_lazuli_from_blasting_lunar_lapis_ore"
+    ]
+  }
+}

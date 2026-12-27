@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:gems/sulfur"
+    },
+    {
+      "item": "miststar:metal_file"
+    }
+  ],
+  "result": {
+    "id": "miststar:sulfur_dust",
+    "count": 1
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/gangli_volcanic_glass",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass",
+        "y": 270
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_1",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_1",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_1",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_1",
+        "y": 270
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_2",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_2",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_2",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gangli_volcanic_glass_2",
+        "y": 270
+      }
+    ]
+  }
+}

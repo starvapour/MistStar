@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:monel_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:monel_ingot",
+    "count": 9
+  }
+}

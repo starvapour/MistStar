@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/copper_nickel_silicon_block"
+  }
+}

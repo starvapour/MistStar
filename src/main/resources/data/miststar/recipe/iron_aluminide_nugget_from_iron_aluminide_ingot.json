@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:iron_aluminide_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:iron_aluminide_nugget",
+    "count": 9
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/silicon_bronze"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:silicon_bronze_sword",
+      "miststar:silicon_bronze_pickaxe",
+      "miststar:silicon_bronze_axe",
+      "miststar:silicon_bronze_shovel",
+      "miststar:silicon_bronze_hoe"
+    ]
+  }
+}

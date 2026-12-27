@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:solder_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:solder_nugget",
+    "count": 9
+  }
+}

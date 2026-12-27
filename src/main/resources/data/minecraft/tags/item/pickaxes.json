@@ -10,6 +10,17 @@
     "miststar:aluminum_pickaxe",
     "miststar:nickel_pickaxe",
     "miststar:cobalt_pickaxe",
-    "miststar:platinum_pickaxe"
+    "miststar:platinum_pickaxe",
+    "miststar:bronze_pickaxe",
+    "miststar:brass_pickaxe",
+    "miststar:aluminum_bronze_pickaxe",
+    "miststar:phosphor_bronze_pickaxe",
+    "miststar:silicon_bronze_pickaxe",
+    "miststar:invar_pickaxe",
+    "miststar:steel_pickaxe",
+    "miststar:carbon_steel_pickaxe",
+    "miststar:manganese_steel_pickaxe",
+    "miststar:spring_steel_pickaxe",
+    "miststar:tungsten_steel_pickaxe"
   ]
 }

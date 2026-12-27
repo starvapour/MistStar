@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:sendust_vapor",
+    "amount": 50
+  },
+  "temperature": 2830,
+  "rate": 20,
+  "duration": 34,
+  "id": "miststar:compat/modernfoundry/melting_fuel/sendust_vapor"
+}

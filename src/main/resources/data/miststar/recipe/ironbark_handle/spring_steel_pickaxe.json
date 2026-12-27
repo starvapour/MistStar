@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "X": {
+      "tag": "c:ingots/spring_steel"
+    },
+    "#": {
+      "item": "miststar:ironbark_stick"
+    }
+  },
+  "result": {
+    "id": "miststar:spring_steel_pickaxe",
+    "count": 1,
+    "components": {
+      "miststar:ironbark_handle": {},
+      "minecraft:max_damage": 1275
+    }
+  }
+}

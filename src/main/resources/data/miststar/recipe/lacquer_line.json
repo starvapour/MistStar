@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SS ",
+    "WLW"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    },
+    "L": {
+      "item": "miststar:lacquer_borer_specimen"
+    }
+  },
+  "result": {
+    "id": "miststar:lacquer_line",
+    "count": 1
+  }
+}

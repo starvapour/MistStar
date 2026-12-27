@@ -374,7 +374,13 @@ public final class Transit {
             pitch=origin.getFloat("pitch");
             target.getChunkAt(BlockPos.containing(point));
             if (!safe(target,point)) point=nearby(target,BlockPos.containing(point));
-        } else point=landing(target);
+        } else {
+            point=landing(target);
+            if (!back && lunar(target)) {
+                yaw=-90;
+                pitch=0;
+            }
+        }
         if (point==null) return false;
         if (!visiting) {
             if (beforeImpact.isEmpty()) capture(p,origin);
@@ -393,7 +399,13 @@ public final class Transit {
     static Vec3 landing(ServerLevel level) {
         if (level.dimension()==Cocoon.KEY) return Cocoon.spawn(level);
         var start = level.dimension()==STAR ? level.getChunkSource().randomState().sampler().findSpawnPosition() : level.getSharedSpawnPos();
-        if (lunar(level)) start=BlockPos.ZERO;
+        if (lunar(level)) {
+            var pad=LunarSurface.entrance(level.dimension().location().getPath());
+            level.getChunkAt(pad);
+            var arrival=nearby(level,pad);
+            if (arrival!=null) return arrival;
+            start=BlockPos.ZERO;
+        }
         int step=level.dimension()==MOONS.get("to_fire") ? 64 : 16;
         // 新维度的区块尚未加载，先排除海面和深水，再读取实际地表
         var generator=level.getChunkSource().getGenerator();

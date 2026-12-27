@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:wing_spanner"
+    },
+    "title": {
+      "translate": "advancement.miststar.wing_spanner"
+    },
+    "description": {
+      "translate": "advancement.miststar.wing_spanner.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

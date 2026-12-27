@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:tungsten_ore",
-    "miststar:deepslate_tungsten_ore"
+    "miststar:deepslate_tungsten_ore",
+    "miststar:shuanglin_tungsten_ore",
+    "miststar:shuanglin_deep_tungsten_ore",
+    "miststar:gangli_tungsten_ore",
+    "miststar:gangli_deep_tungsten_ore",
+    "miststar:qingshang_tungsten_ore",
+    "miststar:qingshang_deep_tungsten_ore"
   ]
 }

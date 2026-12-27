@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " F ",
+    "FGF",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:vent_tuff"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:module_hull",
+    "count": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "miststar:block/module_hull"
+    },
+    "lit=true": {
+      "model": "miststar:block/module_trace"
+    }
+  }
+}

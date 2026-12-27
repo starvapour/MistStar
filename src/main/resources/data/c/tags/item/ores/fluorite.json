@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:fluorite_ore",
-    "miststar:deepslate_fluorite_ore"
+    "miststar:deepslate_fluorite_ore",
+    "miststar:shuanglin_fluorite_ore",
+    "miststar:shuanglin_deep_fluorite_ore",
+    "miststar:gangli_fluorite_ore",
+    "miststar:gangli_deep_fluorite_ore",
+    "miststar:qingshang_fluorite_ore",
+    "miststar:qingshang_deep_fluorite_ore"
   ]
 }

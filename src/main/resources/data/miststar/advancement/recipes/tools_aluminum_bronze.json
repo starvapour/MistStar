@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/aluminum_bronze"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:aluminum_bronze_sword",
+      "miststar:aluminum_bronze_pickaxe",
+      "miststar:aluminum_bronze_axe",
+      "miststar:aluminum_bronze_shovel",
+      "miststar:aluminum_bronze_hoe"
+    ]
+  }
+}

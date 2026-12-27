@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "group": "coal",
+  "ingredient": {
+    "tag": "miststar:lunar_ores/coal"
+  },
+  "result": {
+    "id": "minecraft:coal"
+  }
+}

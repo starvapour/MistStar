@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_mild_steel",
+    "amount": 50
+  },
+  "temperature": 1600,
+  "rate": 16,
+  "duration": 94,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_mild_steel"
+}

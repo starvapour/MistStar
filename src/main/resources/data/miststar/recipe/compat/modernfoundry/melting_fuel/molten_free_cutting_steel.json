@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_free_cutting_steel",
+    "amount": 50
+  },
+  "temperature": 1580,
+  "rate": 15,
+  "duration": 92,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_free_cutting_steel"
+}

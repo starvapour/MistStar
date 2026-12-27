@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:diorite"
+    },
+    "M": {
+      "item": "miststar:stone_fissure_moss_sprig"
+    }
+  },
+  "result": {
+    "id": "miststar:white_stone_vanguard",
+    "count": 1
+  }
+}

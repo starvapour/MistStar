@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/bronze"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:bronze_sword",
+      "miststar:bronze_pickaxe",
+      "miststar:bronze_axe",
+      "miststar:bronze_shovel",
+      "miststar:bronze_hoe"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/shape_memory_bronze_block"
+  }
+}

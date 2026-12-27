@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/sifting_frame"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:sifting_frame_stage": 1
+      },
+      "model": "miststar:item/sifting_frame_marked"
+    }
+  ]
+}

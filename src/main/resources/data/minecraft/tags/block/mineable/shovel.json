@@ -2,6 +2,11 @@
   "values": [
     "miststar:thawgrove_tree_root_soil",
     "miststar:oil_sand",
-    "miststar:quartz_sand"
+    "miststar:quartz_sand",
+    "miststar:shuanglin_dust",
+    "miststar:gangli_dust",
+    "miststar:gangli_scoria",
+    "miststar:qingshang_dust",
+    "miststar:qingshang_scree"
   ]
 }

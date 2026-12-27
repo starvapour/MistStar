@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_magnetocaloric_alloy",
+    "amount": 50
+  },
+  "temperature": 1320,
+  "rate": 13,
+  "duration": 72,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_magnetocaloric_alloy"
+}

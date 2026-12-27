@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:shape_memory_bronze_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:shape_memory_bronze_nugget",
+    "count": 9
+  }
+}

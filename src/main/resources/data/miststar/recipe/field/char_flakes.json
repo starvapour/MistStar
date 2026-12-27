@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:spire_tree_stormfall_char_flake"
+    },
+    {
+      "item": "miststar:metal_file"
+    }
+  ],
+  "result": {
+    "id": "miststar:carbon_dust",
+    "count": 1
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "textures": {
+    "particle": "miststar:block/vapor_side",
+    "side": "miststar:block/vapor_side",
+    "surface": "miststar:block/vapor_surface"
+  },
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "elements": [
+    {
+      "from": [
+        0,
+        1.7777777777777777,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            14.222222222222221
+          ],
+          "tintindex": 0,
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            14.222222222222221
+          ],
+          "tintindex": 0,
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            14.222222222222221
+          ],
+          "tintindex": 0,
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            14.222222222222221
+          ],
+          "tintindex": 0,
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "tintindex": 0,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "tintindex": 0,
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

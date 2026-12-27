@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:dusts/nickel"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:alloy/mix_cupronickel",
+      "miststar:alloy/mix_constantan",
+      "miststar:alloy/mix_invar"
+    ]
+  }
+}

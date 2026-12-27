@@ -4,8 +4,45 @@
     "type": "minecraft:noise",
     "settings": "miststar:gangli",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "miststar:gangli"
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "miststar:gangli",
+          "parameters": {
+            "continentalness": -1,
+            "temperature": 0,
+            "humidity": 0,
+            "erosion": 0,
+            "depth": 0,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:gangli_strand",
+          "parameters": {
+            "continentalness": 0,
+            "temperature": 0,
+            "humidity": 0,
+            "erosion": 0,
+            "depth": 0,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "miststar:gangli_ridges",
+          "parameters": {
+            "continentalness": 1,
+            "temperature": 0,
+            "humidity": 0,
+            "erosion": 0,
+            "depth": 0,
+            "weirdness": 0,
+            "offset": 0
+          }
+        }
+      ]
     }
   }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/bronze_shovel",
+    "layer1": "miststar:item/ironbark_handle/shovel"
+  }
+}

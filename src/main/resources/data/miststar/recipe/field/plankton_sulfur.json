@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:noctiluca_microbe_observation"
+    },
+    {
+      "item": "miststar:noctiluca_microbe_observation"
+    },
+    {
+      "item": "miststar:noctiluca_microbe_observation"
+    }
+  ],
+  "result": {
+    "id": "miststar:sulfur_dust",
+    "count": 1
+  }
+}

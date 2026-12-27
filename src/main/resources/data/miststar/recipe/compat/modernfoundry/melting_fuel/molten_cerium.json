@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_cerium",
+    "amount": 50
+  },
+  "temperature": 850,
+  "rate": 8,
+  "duration": 35,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_cerium"
+}

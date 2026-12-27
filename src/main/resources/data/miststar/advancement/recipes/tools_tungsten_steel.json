@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/tungsten_steel"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:tungsten_steel_sword",
+      "miststar:tungsten_steel_pickaxe",
+      "miststar:tungsten_steel_axe",
+      "miststar:tungsten_steel_shovel",
+      "miststar:tungsten_steel_hoe"
+    ]
+  }
+}

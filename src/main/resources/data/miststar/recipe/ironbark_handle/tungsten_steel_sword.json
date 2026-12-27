@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "X",
+    "#"
+  ],
+  "key": {
+    "X": {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    "#": {
+      "item": "miststar:ironbark_stick"
+    }
+  },
+  "result": {
+    "id": "miststar:tungsten_steel_sword",
+    "count": 1,
+    "components": {
+      "miststar:ironbark_handle": {},
+      "minecraft:max_damage": 1650
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "bottom": "true"
+      },
+      "apply": {
+        "model": "miststar:block/vapor_base"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "miststar:block/vapor_column"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "miststar:block/vapor_rim",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "miststar:block/vapor_rim",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "miststar:block/vapor_rim",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "miststar:block/vapor_rim",
+        "y": 270
+      }
+    }
+  ]
+}

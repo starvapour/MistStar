@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/service_paver_side",
+    "end": "miststar:block/service_paver"
+  }
+}

@@ -1,0 +1,1822 @@
+{
+  "iron": {
+    "rgb": "d1beb0",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1600,
+      "light": 14,
+      "duration": 94
+    },
+    "gas": {
+      "celsius": 2900,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "copper": {
+    "rgb": "f28b5b",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1150,
+      "light": 11,
+      "duration": 58
+    },
+    "gas": {
+      "celsius": 2600,
+      "light": 11,
+      "duration": 31
+    }
+  },
+  "gold": {
+    "rgb": "ffce38",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1120,
+      "light": 10,
+      "duration": 56
+    },
+    "gas": {
+      "celsius": 2880,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "netherite": {
+    "rgb": "735560",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2000,
+      "light": 15,
+      "duration": 125
+    },
+    "gas": {
+      "celsius": 2750,
+      "light": 11,
+      "duration": 33
+    }
+  },
+  "aluminum": {
+    "rgb": "aab8b9",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 720,
+      "light": 5,
+      "duration": 25
+    },
+    "gas": {
+      "celsius": 2550,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "antimony": {
+    "rgb": "758097",
+    "family": "metal",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 680,
+      "light": 4
+    },
+    "gas": {
+      "celsius": 1620,
+      "light": 8,
+      "duration": 17
+    }
+  },
+  "cerium": {
+    "rgb": "b49f86",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 850,
+      "light": 7,
+      "duration": 35
+    },
+    "gas": {
+      "celsius": 3480,
+      "light": 12,
+      "duration": 43
+    }
+  },
+  "cobalt": {
+    "rgb": "7696bf",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1550,
+      "light": 14,
+      "duration": 90
+    },
+    "gas": {
+      "celsius": 2970,
+      "light": 11,
+      "duration": 36
+    }
+  },
+  "iridium": {
+    "rgb": "7763a0",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2500,
+      "light": 15,
+      "duration": 164
+    },
+    "gas": {
+      "celsius": 4470,
+      "light": 13,
+      "duration": 57
+    }
+  },
+  "ironbark": {
+    "rgb": "c8cfc2",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1600,
+      "light": 14,
+      "duration": 94
+    },
+    "gas": {
+      "celsius": 1900,
+      "light": 9,
+      "duration": 21
+    }
+  },
+  "lanthanum": {
+    "rgb": "c6bbb2",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 980,
+      "light": 9,
+      "duration": 45
+    },
+    "gas": {
+      "celsius": 3500,
+      "light": 12,
+      "duration": 43
+    }
+  },
+  "lead": {
+    "rgb": "564f68",
+    "family": "metal",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 380,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 1780,
+      "light": 9,
+      "duration": 19
+    }
+  },
+  "lithium": {
+    "rgb": "ccaebc",
+    "family": "metal",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 220,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 1380,
+      "light": 7,
+      "duration": 14
+    }
+  },
+  "magnesium": {
+    "rgb": "c5c6a6",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 700,
+      "light": 4,
+      "duration": 23
+    },
+    "gas": {
+      "celsius": 1120,
+      "light": 5,
+      "duration": 10
+    }
+  },
+  "manganese": {
+    "rgb": "958a9f",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1300,
+      "light": 12,
+      "duration": 70
+    },
+    "gas": {
+      "celsius": 2100,
+      "light": 10,
+      "duration": 24
+    }
+  },
+  "nickel": {
+    "rgb": "b38b5b",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1510,
+      "light": 13,
+      "duration": 87
+    },
+    "gas": {
+      "celsius": 2950,
+      "light": 11,
+      "duration": 36
+    }
+  },
+  "osmium": {
+    "rgb": "345385",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 3100,
+      "light": 15,
+      "duration": 211
+    },
+    "gas": {
+      "celsius": 5050,
+      "light": 13,
+      "duration": 65
+    }
+  },
+  "platinum": {
+    "rgb": "8ea7b6",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1820,
+      "light": 15,
+      "duration": 111
+    },
+    "gas": {
+      "celsius": 3860,
+      "light": 12,
+      "duration": 48
+    }
+  },
+  "samarium": {
+    "rgb": "988fa5",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1130,
+      "light": 10,
+      "duration": 57
+    },
+    "gas": {
+      "celsius": 1830,
+      "light": 9,
+      "duration": 20
+    }
+  },
+  "silver": {
+    "rgb": "b1b2cf",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1020,
+      "light": 9,
+      "duration": 48
+    },
+    "gas": {
+      "celsius": 2200,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "tin": {
+    "rgb": "9eb8c6",
+    "family": "metal",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 280,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 2620,
+      "light": 11,
+      "duration": 31
+    }
+  },
+  "tungsten": {
+    "rgb": "635861",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 3500,
+      "light": 15,
+      "duration": 242
+    },
+    "gas": {
+      "celsius": 5600,
+      "light": 14,
+      "duration": 73
+    }
+  },
+  "uranium": {
+    "rgb": "567c50",
+    "family": "metal",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1200,
+      "light": 11,
+      "duration": 62
+    },
+    "gas": {
+      "celsius": 4170,
+      "light": 13,
+      "duration": 53
+    }
+  },
+  "zinc": {
+    "rgb": "76a396",
+    "family": "metal",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 460,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 940,
+      "light": 4
+    }
+  },
+  "bronze": {
+    "rgb": "c77e37",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1100,
+      "light": 10,
+      "duration": 55
+    },
+    "gas": {
+      "celsius": 2560,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "bell_metal": {
+    "rgb": "c99665",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1020,
+      "light": 9,
+      "duration": 48
+    },
+    "gas": {
+      "celsius": 2560,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "brass": {
+    "rgb": "e6b438",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 990,
+      "light": 9,
+      "duration": 46
+    },
+    "gas": {
+      "celsius": 1170,
+      "light": 6,
+      "duration": 11
+    }
+  },
+  "aluminum_bronze": {
+    "rgb": "cfa25b",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1120,
+      "light": 10,
+      "duration": 56
+    },
+    "gas": {
+      "celsius": 2550,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "cupronickel": {
+    "rgb": "cfb5a8",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1300,
+      "light": 12,
+      "duration": 70
+    },
+    "gas": {
+      "celsius": 2630,
+      "light": 11,
+      "duration": 31
+    }
+  },
+  "monel": {
+    "rgb": "8b9b94",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1410,
+      "light": 13,
+      "duration": 79
+    },
+    "gas": {
+      "celsius": 2740,
+      "light": 11,
+      "duration": 33
+    }
+  },
+  "constantan": {
+    "rgb": "c1897a",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1350,
+      "light": 12,
+      "duration": 74
+    },
+    "gas": {
+      "celsius": 2670,
+      "light": 11,
+      "duration": 32
+    }
+  },
+  "nickel_silver": {
+    "rgb": "b4b49d",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1160,
+      "light": 11,
+      "duration": 59
+    },
+    "gas": {
+      "celsius": 1310,
+      "light": 7,
+      "duration": 13
+    }
+  },
+  "manganin": {
+    "rgb": "b16560",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1040,
+      "light": 9,
+      "duration": 50
+    },
+    "gas": {
+      "celsius": 2400,
+      "light": 10,
+      "duration": 28
+    }
+  },
+  "manganese_copper": {
+    "rgb": "9b7174",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1200,
+      "light": 11,
+      "duration": 62
+    },
+    "gas": {
+      "celsius": 2110,
+      "light": 10,
+      "duration": 24
+    }
+  },
+  "shape_memory_bronze": {
+    "rgb": "d6a47b",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1130,
+      "light": 10,
+      "duration": 57
+    },
+    "gas": {
+      "celsius": 2550,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "phosphor_bronze": {
+    "rgb": "d97941",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1120,
+      "light": 10,
+      "duration": 56
+    },
+    "gas": {
+      "celsius": 2560,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "silicon_bronze": {
+    "rgb": "b65e2c",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1100,
+      "light": 10,
+      "duration": 55
+    },
+    "gas": {
+      "celsius": 2560,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "copper_nickel_silicon": {
+    "rgb": "d37a55",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1160,
+      "light": 11,
+      "duration": 59
+    },
+    "gas": {
+      "celsius": 2570,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "sulfur_copper": {
+    "rgb": "e78267",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1140,
+      "light": 11,
+      "duration": 58
+    },
+    "gas": {
+      "celsius": 2560,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "magnalium": {
+    "rgb": "b4c9a9",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 700,
+      "light": 4,
+      "duration": 23
+    },
+    "gas": {
+      "celsius": 1540,
+      "light": 8,
+      "duration": 16
+    }
+  },
+  "silumin": {
+    "rgb": "858b9d",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 650,
+      "light": 3
+    },
+    "gas": {
+      "celsius": 2550,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "duralumin": {
+    "rgb": "b3a7ac",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 700,
+      "light": 4,
+      "duration": 23
+    },
+    "gas": {
+      "celsius": 1820,
+      "light": 9,
+      "duration": 20
+    }
+  },
+  "extra_duralumin": {
+    "rgb": "8b9f9c",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 700,
+      "light": 4,
+      "duration": 23
+    },
+    "gas": {
+      "celsius": 1390,
+      "light": 7,
+      "duration": 14
+    }
+  },
+  "aluminum_magnesium_silicon": {
+    "rgb": "abc4c4",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 710,
+      "light": 4,
+      "duration": 24
+    },
+    "gas": {
+      "celsius": 2040,
+      "light": 10,
+      "duration": 23
+    }
+  },
+  "aluminum_lithium": {
+    "rgb": "d7b1bc",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 690,
+      "light": 4
+    },
+    "gas": {
+      "celsius": 1840,
+      "light": 9,
+      "duration": 20
+    }
+  },
+  "magnesium_aluminum_zinc": {
+    "rgb": "a8b288",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 660,
+      "light": 3
+    },
+    "gas": {
+      "celsius": 1100,
+      "light": 5,
+      "duration": 10
+    }
+  },
+  "magnesium_lithium": {
+    "rgb": "dec0b8",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 660,
+      "light": 3
+    },
+    "gas": {
+      "celsius": 1130,
+      "light": 5,
+      "duration": 10
+    }
+  },
+  "zamak": {
+    "rgb": "5b8f92",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 420,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 920,
+      "light": 3
+    }
+  },
+  "za27": {
+    "rgb": "8cac97",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 530,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 980,
+      "light": 4
+    }
+  },
+  "superplastic_zinc": {
+    "rgb": "75a684",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 510,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 960,
+      "light": 4
+    }
+  },
+  "solder": {
+    "rgb": "7a7592",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 220,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 2020,
+      "light": 10,
+      "duration": 23
+    }
+  },
+  "lead_free_solder": {
+    "rgb": "9eafc7",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 245,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 2550,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "tin_zinc_solder": {
+    "rgb": "7aa6ac",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 230,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 1130,
+      "light": 5,
+      "duration": 10
+    }
+  },
+  "hard_lead": {
+    "rgb": "5d5369",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 295,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 1730,
+      "light": 9,
+      "duration": 19
+    }
+  },
+  "babbitt": {
+    "rgb": "9b8d94",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 405,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 2520,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "silver_braze": {
+    "rgb": "c09998",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 820,
+      "light": 6,
+      "duration": 33
+    },
+    "gas": {
+      "celsius": 2250,
+      "light": 10,
+      "duration": 26
+    }
+  },
+  "phosphor_copper": {
+    "rgb": "c95238",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 845,
+      "light": 7,
+      "duration": 35
+    },
+    "gas": {
+      "celsius": 2590,
+      "light": 11,
+      "duration": 31
+    }
+  },
+  "silver_phosphor_copper": {
+    "rgb": "d67667",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 845,
+      "light": 7,
+      "duration": 35
+    },
+    "gas": {
+      "celsius": 2500,
+      "light": 11,
+      "duration": 29
+    }
+  },
+  "gold_tin": {
+    "rgb": "d7b061",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 310,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 2740,
+      "light": 11,
+      "duration": 33
+    }
+  },
+  "tin_antimony_solder": {
+    "rgb": "8397b3",
+    "family": "alloy",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 270,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 2540,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "gold_nickel": {
+    "rgb": "ca9d49",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1000,
+      "light": 9,
+      "duration": 47
+    },
+    "gas": {
+      "celsius": 2870,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "silver_brass": {
+    "rgb": "e2bc88",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 790,
+      "light": 6,
+      "duration": 30
+    },
+    "gas": {
+      "celsius": 1190,
+      "light": 6,
+      "duration": 11
+    }
+  },
+  "mild_steel": {
+    "rgb": "808a93",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1600,
+      "light": 14,
+      "duration": 94
+    },
+    "gas": {
+      "celsius": 2860,
+      "light": 11,
+      "duration": 34
+    }
+  },
+  "steel": {
+    "rgb": "687589",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1570,
+      "light": 14,
+      "duration": 91
+    },
+    "gas": {
+      "celsius": 2870,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "carbon_steel": {
+    "rgb": "4d5264",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1550,
+      "light": 14,
+      "duration": 90
+    },
+    "gas": {
+      "celsius": 2870,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "manganese_steel": {
+    "rgb": "726782",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1480,
+      "light": 13,
+      "duration": 84
+    },
+    "gas": {
+      "celsius": 2520,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "spring_steel": {
+    "rgb": "4f6696",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1530,
+      "light": 14,
+      "duration": 88
+    },
+    "gas": {
+      "celsius": 2840,
+      "light": 11,
+      "duration": 34
+    }
+  },
+  "nickel_steel": {
+    "rgb": "838375",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1570,
+      "light": 14,
+      "duration": 91
+    },
+    "gas": {
+      "celsius": 2870,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "tungsten_steel": {
+    "rgb": "5a4952",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1480,
+      "light": 13,
+      "duration": 84
+    },
+    "gas": {
+      "celsius": 2800,
+      "light": 11,
+      "duration": 34
+    }
+  },
+  "free_cutting_steel": {
+    "rgb": "79727b",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1580,
+      "light": 14,
+      "duration": 92
+    },
+    "gas": {
+      "celsius": 2820,
+      "light": 11,
+      "duration": 34
+    }
+  },
+  "cast_iron": {
+    "rgb": "4a4c4c",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1360,
+      "light": 12,
+      "duration": 75
+    },
+    "gas": {
+      "celsius": 2900,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "ductile_iron": {
+    "rgb": "485759",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1350,
+      "light": 12,
+      "duration": 74
+    },
+    "gas": {
+      "celsius": 2760,
+      "light": 11,
+      "duration": 33
+    }
+  },
+  "white_iron": {
+    "rgb": "a1a1a2",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1420,
+      "light": 13,
+      "duration": 80
+    },
+    "gas": {
+      "celsius": 2890,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "invar": {
+    "rgb": "769189",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1500,
+      "light": 13,
+      "duration": 86
+    },
+    "gas": {
+      "celsius": 2880,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "kovar": {
+    "rgb": "82859c",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1520,
+      "light": 13,
+      "duration": 87
+    },
+    "gas": {
+      "celsius": 2890,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "nickel_iron": {
+    "rgb": "978674",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1520,
+      "light": 13,
+      "duration": 87
+    },
+    "gas": {
+      "celsius": 2880,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "permalloy": {
+    "rgb": "b5a483",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1510,
+      "light": 13,
+      "duration": 87
+    },
+    "gas": {
+      "celsius": 2900,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "iron_cobalt": {
+    "rgb": "627e9e",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1550,
+      "light": 14,
+      "duration": 90
+    },
+    "gas": {
+      "celsius": 2890,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "alnico": {
+    "rgb": "94515a",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1530,
+      "light": 14,
+      "duration": 88
+    },
+    "gas": {
+      "celsius": 2780,
+      "light": 11,
+      "duration": 33
+    }
+  },
+  "silicon_steel": {
+    "rgb": "62818a",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1570,
+      "light": 14,
+      "duration": 91
+    },
+    "gas": {
+      "celsius": 2870,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "sendust": {
+    "rgb": "697886",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1460,
+      "light": 13,
+      "duration": 83
+    },
+    "gas": {
+      "celsius": 2830,
+      "light": 11,
+      "duration": 34
+    }
+  },
+  "iron_aluminide": {
+    "rgb": "988f80",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1550,
+      "light": 14,
+      "duration": 90
+    },
+    "gas": {
+      "celsius": 2730,
+      "light": 11,
+      "duration": 33
+    }
+  },
+  "nickel_aluminide": {
+    "rgb": "967857",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1710,
+      "light": 15,
+      "duration": 102
+    },
+    "gas": {
+      "celsius": 2650,
+      "light": 11,
+      "duration": 32
+    }
+  },
+  "manganese_aluminum": {
+    "rgb": "9c889e",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1380,
+      "light": 13,
+      "duration": 76
+    },
+    "gas": {
+      "celsius": 2170,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "magnetocaloric_alloy": {
+    "rgb": "896b8b",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1320,
+      "light": 12,
+      "duration": 72
+    },
+    "gas": {
+      "celsius": 2270,
+      "light": 10,
+      "duration": 26
+    }
+  },
+  "electrum": {
+    "rgb": "eed563",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1070,
+      "light": 10,
+      "duration": 52
+    },
+    "gas": {
+      "celsius": 2250,
+      "light": 10,
+      "duration": 26
+    }
+  },
+  "sterling_silver": {
+    "rgb": "d3c6d6",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 955,
+      "light": 8,
+      "duration": 43
+    },
+    "gas": {
+      "celsius": 2180,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "rose_gold": {
+    "rgb": "ed9173",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 980,
+      "light": 9,
+      "duration": 45
+    },
+    "gas": {
+      "celsius": 2660,
+      "light": 11,
+      "duration": 32
+    }
+  },
+  "platinum_iridium": {
+    "rgb": "827fb3",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1930,
+      "light": 15,
+      "duration": 119
+    },
+    "gas": {
+      "celsius": 3880,
+      "light": 12,
+      "duration": 49
+    }
+  },
+  "platinum_cobalt": {
+    "rgb": "6a99bd",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1730,
+      "light": 15,
+      "duration": 104
+    },
+    "gas": {
+      "celsius": 3080,
+      "light": 12,
+      "duration": 38
+    }
+  },
+  "platinum_tungsten": {
+    "rgb": "88728e",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1970,
+      "light": 15,
+      "duration": 122
+    },
+    "gas": {
+      "celsius": 3850,
+      "light": 12,
+      "duration": 48
+    }
+  },
+  "iron_platinum": {
+    "rgb": "53849b",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1710,
+      "light": 15,
+      "duration": 102
+    },
+    "gas": {
+      "celsius": 3030,
+      "light": 12,
+      "duration": 37
+    }
+  },
+  "purple_gold": {
+    "rgb": "b15899",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1120,
+      "light": 10,
+      "duration": 56
+    },
+    "gas": {
+      "celsius": 2590,
+      "light": 11,
+      "duration": 31
+    }
+  },
+  "osmiridium": {
+    "rgb": "57588b",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2710,
+      "light": 15,
+      "duration": 180
+    },
+    "gas": {
+      "celsius": 4490,
+      "light": 13,
+      "duration": 57
+    }
+  },
+  "aluminum_cerium": {
+    "rgb": "d1bd97",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 710,
+      "light": 4,
+      "duration": 24
+    },
+    "gas": {
+      "celsius": 2520,
+      "light": 11,
+      "duration": 30
+    }
+  },
+  "lanthanum_nickel": {
+    "rgb": "a28477",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1420,
+      "light": 13,
+      "duration": 80
+    },
+    "gas": {
+      "celsius": 2950,
+      "light": 11,
+      "duration": 36
+    }
+  },
+  "samarium_cobalt": {
+    "rgb": "63679a",
+    "family": "alloy",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1430,
+      "light": 13,
+      "duration": 80
+    },
+    "gas": {
+      "celsius": 2190,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "coal": {
+    "rgb": "514758",
+    "family": "organic",
+    "surface": "organic",
+    "liquid": {
+      "celsius": 100,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 650,
+      "light": 0
+    }
+  },
+  "redstone": {
+    "rgb": "f63830",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1300,
+      "light": 12,
+      "duration": 70
+    },
+    "gas": {
+      "celsius": 1700,
+      "light": 8,
+      "duration": 18
+    }
+  },
+  "lapis": {
+    "rgb": "4261de",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1450,
+      "light": 13,
+      "duration": 82
+    },
+    "gas": {
+      "celsius": 1800,
+      "light": 9,
+      "duration": 20
+    }
+  },
+  "diamond": {
+    "rgb": "67efdc",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 4600,
+      "light": 15,
+      "duration": 328
+    },
+    "gas": {
+      "celsius": 4900,
+      "light": 13,
+      "duration": 63
+    }
+  },
+  "emerald": {
+    "rgb": "26dc76",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1650,
+      "light": 14,
+      "duration": 98
+    },
+    "gas": {
+      "celsius": 1950,
+      "light": 9,
+      "duration": 22
+    }
+  },
+  "quartz": {
+    "rgb": "f2e1d8",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1800,
+      "light": 15,
+      "duration": 109
+    },
+    "gas": {
+      "celsius": 2200,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "amethyst": {
+    "rgb": "b07def",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1800,
+      "light": 15,
+      "duration": 109
+    },
+    "gas": {
+      "celsius": 2200,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "fluorite": {
+    "rgb": "77d7b4",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1480,
+      "light": 13,
+      "duration": 84
+    },
+    "gas": {
+      "celsius": 1900,
+      "light": 9,
+      "duration": 21
+    }
+  },
+  "apatite": {
+    "rgb": "68b5d3",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1700,
+      "light": 14,
+      "duration": 101
+    },
+    "gas": {
+      "celsius": 1950,
+      "light": 9,
+      "duration": 22
+    }
+  },
+  "cinnabar": {
+    "rgb": "ef4f31",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 850,
+      "light": 7,
+      "duration": 35
+    },
+    "gas": {
+      "celsius": 900,
+      "light": 3
+    }
+  },
+  "niter": {
+    "rgb": "e2dcc5",
+    "family": "gem",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 370,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 650,
+      "light": 0
+    }
+  },
+  "sulfur": {
+    "rgb": "f2c41a",
+    "family": "gem",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 140,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 460,
+      "light": 0
+    }
+  },
+  "salt": {
+    "rgb": "e8f3fa",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 850,
+      "light": 7,
+      "duration": 35
+    },
+    "gas": {
+      "celsius": 1480,
+      "light": 8,
+      "duration": 15
+    }
+  },
+  "monazite": {
+    "rgb": "be7245",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2100,
+      "light": 15,
+      "duration": 133
+    },
+    "gas": {
+      "celsius": 2350,
+      "light": 10,
+      "duration": 27
+    }
+  },
+  "lignite_coal": {
+    "rgb": "715141",
+    "family": "organic",
+    "surface": "organic",
+    "liquid": {
+      "celsius": 90,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 600,
+      "light": 0
+    }
+  },
+  "ruby": {
+    "rgb": "e23766",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2110,
+      "light": 15,
+      "duration": 133
+    },
+    "gas": {
+      "celsius": 2450,
+      "light": 11,
+      "duration": 29
+    }
+  },
+  "sapphire": {
+    "rgb": "3b90f7",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2110,
+      "light": 15,
+      "duration": 133
+    },
+    "gas": {
+      "celsius": 2450,
+      "light": 11,
+      "duration": 29
+    }
+  },
+  "peridot": {
+    "rgb": "bed849",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 1950,
+      "light": 15,
+      "duration": 121
+    },
+    "gas": {
+      "celsius": 2200,
+      "light": 10,
+      "duration": 25
+    }
+  },
+  "bauxite": {
+    "rgb": "ba633e",
+    "family": "powder",
+    "surface": "powder",
+    "liquid": {
+      "celsius": 2110,
+      "light": 15,
+      "duration": 133
+    },
+    "gas": {
+      "celsius": 2400,
+      "light": 10,
+      "duration": 28
+    }
+  },
+  "silicon": {
+    "rgb": "8799bd",
+    "family": "powder",
+    "surface": "powder",
+    "liquid": {
+      "celsius": 1470,
+      "light": 13,
+      "duration": 83
+    },
+    "gas": {
+      "celsius": 3300,
+      "light": 12,
+      "duration": 41
+    }
+  },
+  "phosphorus": {
+    "rgb": "e56f47",
+    "family": "powder",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 60,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 300,
+      "light": 0
+    }
+  },
+  "carbon": {
+    "rgb": "655675",
+    "family": "powder",
+    "surface": "powder",
+    "liquid": {
+      "celsius": 4600,
+      "light": 15,
+      "duration": 328
+    },
+    "gas": {
+      "celsius": 4900,
+      "light": 13,
+      "duration": 63
+    }
+  },
+  "iron_carbon": {
+    "rgb": "a78e86",
+    "family": "powder",
+    "surface": "powder",
+    "liquid": {
+      "celsius": 1350,
+      "light": 12,
+      "duration": 74
+    },
+    "gas": {
+      "celsius": 2900,
+      "light": 11,
+      "duration": 35
+    }
+  },
+  "bitumen": {
+    "rgb": "514752",
+    "family": "organic",
+    "surface": "organic",
+    "liquid": {
+      "celsius": 160,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 450,
+      "light": 0
+    }
+  },
+  "crude_oil": {
+    "rgb": "3c3745",
+    "family": "organic",
+    "surface": "organic",
+    "liquid": {
+      "celsius": 25,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 350,
+      "light": 0
+    }
+  },
+  "amber": {
+    "rgb": "ffaa39",
+    "family": "organic",
+    "surface": "organic",
+    "liquid": {
+      "celsius": 95,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 410,
+      "light": 0
+    }
+  },
+  "flowing_crystal": {
+    "rgb": "aacdfd",
+    "family": "gem",
+    "surface": "molten",
+    "liquid": {
+      "celsius": 2100,
+      "light": 15,
+      "duration": 133
+    },
+    "gas": {
+      "celsius": 2450,
+      "light": 11,
+      "duration": 29
+    }
+  }
+}

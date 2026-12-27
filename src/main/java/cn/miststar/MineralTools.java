@@ -32,7 +32,19 @@ final class MineralTools {
             new Metal("aluminum", Tiers.STONE,      225, 10,   1,   14, .8f),
             new Metal("nickel",   Tiers.IRON,       300, 6.5f, 2.5f,18, .9f),
             new Metal("cobalt",   Tiers.DIAMOND,   1350, 9,    3,   12, 1),
-            new Metal("platinum", Tiers.NETHERITE, 1400, 9,    3.5f,16, 1.1f));
+            new Metal("platinum", Tiers.NETHERITE, 1400, 9,    3.5f,16, 1.1f),
+
+            new Metal("bronze",           Tiers.IRON,     325, 6,     2,    10, .9f),
+            new Metal("brass",            Tiers.STONE,    200, 5,     1,    14, .8f),
+            new Metal("aluminum_bronze",  Tiers.IRON,     400, 6.25f, 2,     9, .9f),
+            new Metal("phosphor_bronze",  Tiers.IRON,     360, 6,     2,    12, .9f),
+            new Metal("silicon_bronze",   Tiers.IRON,     310, 6.5f,  2,    11, .9f),
+            new Metal("invar",            Tiers.IRON,     425, 6.5f,  2.5f, 12, .9f),
+            new Metal("steel",            Tiers.IRON,     400, 6.5f,  2.5f, 10, .9f),
+            new Metal("carbon_steel",     Tiers.IRON,     650, 8.5f,  3,    10, .9f),
+            new Metal("manganese_steel",  Tiers.DIAMOND, 1250, 7,     3,     8, .85f),
+            new Metal("spring_steel",     Tiers.IRON,     850, 7.5f,  2.5f, 14, 1),
+            new Metal("tungsten_steel",   Tiers.DIAMOND, 1100, 9.5f,  3.5f,  8, .8f));
 
     private record Tool(String name, Function<Metal, Item> factory) {}
 

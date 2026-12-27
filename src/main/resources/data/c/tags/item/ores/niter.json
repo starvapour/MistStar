@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:niter_ore",
-    "miststar:deepslate_niter_ore"
+    "miststar:deepslate_niter_ore",
+    "miststar:shuanglin_niter_ore",
+    "miststar:shuanglin_deep_niter_ore",
+    "miststar:gangli_niter_ore",
+    "miststar:gangli_deep_niter_ore",
+    "miststar:qingshang_niter_ore",
+    "miststar:qingshang_deep_niter_ore"
   ]
 }

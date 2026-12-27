@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:salt_ore",
-    "miststar:deepslate_salt_ore"
+    "miststar:deepslate_salt_ore",
+    "miststar:shuanglin_salt_ore",
+    "miststar:shuanglin_deep_salt_ore",
+    "miststar:gangli_salt_ore",
+    "miststar:gangli_deep_salt_ore",
+    "miststar:qingshang_salt_ore",
+    "miststar:qingshang_deep_salt_ore"
   ]
 }

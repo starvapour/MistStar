@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#miststar:lunar_ores/copper"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:copper_ingot_from_smelting_lunar_copper_ore",
+      "miststar:copper_ingot_from_blasting_lunar_copper_ore"
+    ]
+  }
+}

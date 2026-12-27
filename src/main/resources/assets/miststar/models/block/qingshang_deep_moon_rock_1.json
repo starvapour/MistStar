@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/qingshang_deep_moon_rock_1"
+  }
+}

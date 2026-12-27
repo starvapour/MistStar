@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#miststar:lunar_ores/redstone"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:redstone_from_smelting_lunar_redstone_ore",
+      "miststar:redstone_from_blasting_lunar_redstone_ore"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_nickel_aluminide",
+    "amount": 50
+  },
+  "temperature": 1710,
+  "rate": 17,
+  "duration": 102,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_nickel_aluminide"
+}

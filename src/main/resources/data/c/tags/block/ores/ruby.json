@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:ruby_ore",
-    "miststar:deepslate_ruby_ore"
+    "miststar:deepslate_ruby_ore",
+    "miststar:shuanglin_ruby_ore",
+    "miststar:shuanglin_deep_ruby_ore",
+    "miststar:gangli_ruby_ore",
+    "miststar:gangli_deep_ruby_ore",
+    "miststar:qingshang_ruby_ore",
+    "miststar:qingshang_deep_ruby_ore"
   ]
 }

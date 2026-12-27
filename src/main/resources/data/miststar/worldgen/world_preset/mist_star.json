@@ -1116,8 +1116,45 @@
         "type": "minecraft:noise",
         "settings": "miststar:shuanglin",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "miststar:shuanglin"
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "miststar:shuanglin",
+              "parameters": {
+                "continentalness": -1,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "miststar:shuanglin_craters",
+              "parameters": {
+                "continentalness": 0,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "miststar:shuanglin_ridges",
+              "parameters": {
+                "continentalness": 1,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            }
+          ]
         }
       }
     },
@@ -1127,8 +1164,45 @@
         "type": "minecraft:noise",
         "settings": "miststar:gangli",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "miststar:gangli"
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "miststar:gangli",
+              "parameters": {
+                "continentalness": -1,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "miststar:gangli_strand",
+              "parameters": {
+                "continentalness": 0,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "miststar:gangli_ridges",
+              "parameters": {
+                "continentalness": 1,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            }
+          ]
         }
       }
     },
@@ -1138,8 +1212,45 @@
         "type": "minecraft:noise",
         "settings": "miststar:qingshang",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "miststar:qingshang"
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "miststar:qingshang",
+              "parameters": {
+                "continentalness": -1,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "miststar:qingshang_vents",
+              "parameters": {
+                "continentalness": 0,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "miststar:qingshang_scarps",
+              "parameters": {
+                "continentalness": 1,
+                "temperature": 0,
+                "humidity": 0,
+                "erosion": 0,
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0
+              }
+            }
+          ]
         }
       }
     },

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:extra_duralumin_vapor",
+    "amount": 50
+  },
+  "temperature": 1390,
+  "rate": 13,
+  "duration": 14,
+  "id": "miststar:compat/modernfoundry/melting_fuel/extra_duralumin_vapor"
+}

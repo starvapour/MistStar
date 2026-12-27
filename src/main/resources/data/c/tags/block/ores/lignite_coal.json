@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:lignite_coal_ore",
-    "miststar:deepslate_lignite_coal_ore"
+    "miststar:deepslate_lignite_coal_ore",
+    "miststar:shuanglin_lignite_coal_ore",
+    "miststar:shuanglin_deep_lignite_coal_ore",
+    "miststar:gangli_lignite_coal_ore",
+    "miststar:gangli_deep_lignite_coal_ore",
+    "miststar:qingshang_lignite_coal_ore",
+    "miststar:qingshang_deep_lignite_coal_ore"
   ]
 }

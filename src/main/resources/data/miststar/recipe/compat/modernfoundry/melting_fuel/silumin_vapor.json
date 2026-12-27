@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:silumin_vapor",
+    "amount": 50
+  },
+  "temperature": 2550,
+  "rate": 20,
+  "duration": 30,
+  "id": "miststar:compat/modernfoundry/melting_fuel/silumin_vapor"
+}

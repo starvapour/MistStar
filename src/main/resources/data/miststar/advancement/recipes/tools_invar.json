@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/invar"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:invar_sword",
+      "miststar:invar_pickaxe",
+      "miststar:invar_axe",
+      "miststar:invar_shovel",
+      "miststar:invar_hoe"
+    ]
+  }
+}

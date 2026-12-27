@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:osmiridium_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:osmiridium_ingot",
+    "count": 9
+  }
+}

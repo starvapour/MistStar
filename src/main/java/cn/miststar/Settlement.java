@@ -131,7 +131,8 @@ public enum Settlement {
                 if (base.getY()<=level.getMinBuildHeight() || state.hasBlockEntity()) return false;
                 base = base.below();
             }
-            for (var q = base.above(); q.getY()<p.getY()+height; q=q.above()) {
+            // 地板在脚下，屋脊与清空范围均以脚部高度为起点
+            for (var q = base.above(); q.getY()<feet.getY()+height; q=q.above()) {
                 var key = level.getBiome(q).unwrapKey().orElseThrow().location();
                 // 羽毛允许跨群系展示样板，但仍避开四座城市。
                 if (admin ? key.getNamespace().equals("miststar") && CityGrid.Kind.byId(key.getPath())!=null
@@ -149,10 +150,13 @@ public enum Settlement {
                 level.setBlock(q,Blocks.STONE_BRICKS.defaultBlockState(),2);
                 q = q.above();
             }
-            for (int y=0;y<height;y++) level.setBlock(q.above(y),fill,2);
+            for (;q.getY()<feet.getY()+height;q=q.above()) level.setBlock(q,fill,2);
         }
         BlockPos station = SettlementBuildings.build(level,feet,this,random,rotation);
-        if(!admin) CityDiscoveries.mark(level,feet,null,this);
+        if (!admin) {
+            SettlementBuildings.frontSteps(level,feet,this,rotation);
+            CityDiscoveries.mark(level,feet,null,this);
+        }
         int chance = switch (this) {
             case CLINIC -> 25;
             case DYE -> 35;

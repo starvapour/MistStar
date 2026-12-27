@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "miststar:block/lunar_ores/shuanglin/deepslate_redstone_ore"
+    },
+    "lit=true": {
+      "model": "miststar:block/lunar_ores/shuanglin/deepslate_redstone_ore"
+    }
+  }
+}

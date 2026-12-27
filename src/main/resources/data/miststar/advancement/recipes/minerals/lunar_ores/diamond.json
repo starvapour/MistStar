@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#miststar:lunar_ores/diamond"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:diamond_from_smelting_lunar_diamond_ore",
+      "miststar:diamond_from_blasting_lunar_diamond_ore"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/spring_steel_axe",
+    "layer1": "miststar:item/ironbark_handle/axe"
+  }
+}

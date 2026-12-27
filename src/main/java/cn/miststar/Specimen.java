@@ -281,7 +281,8 @@ final class Specimen {
             angle=yaw;
         }
         g.fill(178,59,297,167,0xff081923);
-        var samples=MineralGuide.specimens(key);
+        var samples=LunarJournal.ROCKS.contains(key) ? java.util.List.of(Cocoon.id(key)) : MineralGuide.specimens(key,Minecraft.getInstance().level);
+        if (samples.isEmpty()) samples=AlloyGuide.specimens(key);
         if (samples.isEmpty()) g.hLine(186,288,153,0xff194456);
         g.enableScissor(left+178,top+59,left+297,top+167);
         var role=NPC_PREVIEW.get(key);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/carbon_steel"
+    }
+  },
+  "result": {
+    "id": "miststar:carbon_steel_block",
+    "count": 1
+  }
+}

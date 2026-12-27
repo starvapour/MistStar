@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:zinc_ore",
-    "miststar:deepslate_zinc_ore"
+    "miststar:deepslate_zinc_ore",
+    "miststar:shuanglin_zinc_ore",
+    "miststar:shuanglin_deep_zinc_ore",
+    "miststar:gangli_zinc_ore",
+    "miststar:gangli_deep_zinc_ore",
+    "miststar:qingshang_zinc_ore",
+    "miststar:qingshang_deep_zinc_ore"
   ]
 }

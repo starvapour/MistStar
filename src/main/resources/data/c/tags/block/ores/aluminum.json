@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:aluminum_ore",
-    "miststar:deepslate_aluminum_ore"
+    "miststar:deepslate_aluminum_ore",
+    "miststar:shuanglin_aluminum_ore",
+    "miststar:shuanglin_deep_aluminum_ore",
+    "miststar:gangli_aluminum_ore",
+    "miststar:gangli_deep_aluminum_ore",
+    "miststar:qingshang_aluminum_ore",
+    "miststar:qingshang_deep_aluminum_ore"
   ]
 }

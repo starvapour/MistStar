@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/silicon_bronze_pickaxe"
+  }
+}

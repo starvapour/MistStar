@@ -10,6 +10,17 @@
     "miststar:aluminum_axe",
     "miststar:nickel_axe",
     "miststar:cobalt_axe",
-    "miststar:platinum_axe"
+    "miststar:platinum_axe",
+    "miststar:bronze_axe",
+    "miststar:brass_axe",
+    "miststar:aluminum_bronze_axe",
+    "miststar:phosphor_bronze_axe",
+    "miststar:silicon_bronze_axe",
+    "miststar:invar_axe",
+    "miststar:steel_axe",
+    "miststar:carbon_steel_axe",
+    "miststar:manganese_steel_axe",
+    "miststar:spring_steel_axe",
+    "miststar:tungsten_steel_axe"
   ]
 }

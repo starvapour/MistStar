@@ -19,6 +19,21 @@ final class SacredCity {
     private static final Block LAMP=Blocks.SEA_LANTERN, WATER=Blocks.WATER;
     private static final int[] BOTH={-1,1};
 
+    private enum House {
+        DORM(Blocks.CARTOGRAPHY_TABLE,AQUA), FAMILY(Blocks.CRAFTING_TABLE,BLUE),
+        WEAVER(Blocks.LOOM,Blocks.PRISMARINE_BRICKS), CHARTS(Blocks.CARTOGRAPHY_TABLE,WHITE),
+        REPAIR(Blocks.SMITHING_TABLE,RIB), PACKING(Blocks.CRAFTING_TABLE,GOLD),
+        RESIN(Blocks.CRAFTING_TABLE,CLAY);
+
+        final Block work,frame;
+        House(Block work,Block frame) { this.work=work; this.frame=frame; }
+
+        BlockState station(Direction face) {
+            var state=work.defaultBlockState();
+            return this==WEAVER?state.setValue(BlockStateProperties.HORIZONTAL_FACING,face):state;
+        }
+    }
+
     static void build(CityPlan p) {
         streets(p);
         sun(p);
@@ -43,6 +58,16 @@ final class SacredCity {
         return Timber.SEA.block("trapdoor").defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING,facing)
                 .setValue(BlockStateProperties.HALF,Half.TOP);
+    }
+
+    private static BlockState carving(Direction front) {
+        return Miststar.SEA_LAMP.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,front);
+    }
+
+    private static BlockState net(boolean alongZ) {
+        var mesh=Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState();
+        return alongZ?mesh.setValue(BlockStateProperties.NORTH,true).setValue(BlockStateProperties.SOUTH,true)
+                :mesh.setValue(BlockStateProperties.EAST,true).setValue(BlockStateProperties.WEST,true);
     }
 
     private static void row(CityPlan p,int x,int y,int z,int radius,Block block) {
@@ -469,6 +494,15 @@ final class SacredCity {
             p.fill(s*5-2,1,40,s*5+2,1,40,RIB);
             p.fill(s*5-2,2,40,s*5+2,5,40,WINDOW);
             p.put(s*5,6,40,LAMP);
+            // 靠窗的读图席和成排书盒避开讲堂中轴与两侧出入口
+            p.fill(10*s,1,50,10*s,1,54,GREY);
+            p.put(10*s,1,52,Blocks.CARTOGRAPHY_TABLE);
+            for (int q:new int[]{50,54}) p.put(10*s,2,q,EDGE);
+            p.fill(11*s,1,40,11*s,3,44,CityBlocks.books());
+            p.fill(11*s,4,40,11*s,4,44,AQUA);
+            p.put(11*s,4,42,LAMP);
+            p.fill(5*s-1,3,40,5*s+1,4,40,s<0?DARK:IVORY);
+            p.put(5*s,4,40,s<0?IVORY:DARK);
         }
         p.site("sacred_school",0,2,47,16);
         p.job("teacher",0,1,42);
@@ -486,6 +520,8 @@ final class SacredCity {
             p.fill(x,8,z,x,9,z,BLUE);
             p.fill(x,9,-6,x,9,6,BLUE);
             p.fill(x-1,1,z-3,x+1,1,z-3,GREY);
+            p.put(x,1,z-3,Blocks.CRAFTING_TABLE);
+            p.put(x+s,2,z-3,t<0?EDGE:Miststar.SLAB.get());
         }
         p.site("sacred_lab",48,2,0,15);
         p.job("engineer",48,1,0);
@@ -507,95 +543,267 @@ final class SacredCity {
             p.put(x,20,-7,LAMP);
             p.fill(x-2,1,5,x+2,1,5,DARK);
             p.put(x,2,5,INSET);
+            p.put(x+s,1,5,s<0?Blocks.SMITHING_TABLE:Blocks.CARTOGRAPHY_TABLE);
+            p.fill(x-1,1,9,x+1,2,9,RIB);
+            p.fill(x-1,3,9,x+1,3,9,WINDOW);
+            p.put(x,2,9,carving(Direction.NORTH));
         }
         p.site("sacred_ward",-48,2,0,16);
         p.npc(XIHAI_PATROL,-47,1,1);
         p.chest(-43,1,6,3,true);
     }
 
-    private static void apartment(CityPlan p,int x,int z,boolean dorm,boolean cache) {
+    private static void apartment(CityPlan p,int x,int z,House use,boolean cache) {
+        boolean dorm=use==House.DORM;
         int levels=dorm?2+p.random.nextInt(2):1+p.random.nextInt(2);
-        boolean east=p.random.nextBoolean();
+        int hand=p.random.nextBoolean()?1:-1;
         Block wall=dorm?IVORY:p.random.nextBoolean()?GREY:BLUE;
         Block trim=dorm?AQUA:p.random.nextBoolean()?GOLD:CLAY;
-        var wood=Miststar.PLANKS.get();
+        int variant=dorm?0:p.random.nextInt(3);
         p.fill(x-7,0,z-7,x+7,0,z+7,GREY);
-        p.fill(x-6,0,z-6,x+6,0,z+6,BLUE);
+        p.fill(x-6,0,z-6,x+6,0,z+6,use.frame);
         for (int floor=0;floor<levels;floor++) {
             int y=1+floor*6;
-            p.fill(x-5,y-1,z-5,x+5,y-1,z+5,wood);
+            p.fill(x-5,y-1,z-5,x+5,y-1,z+5,Miststar.PLANKS.get());
+            // 海床主廊南北对穿，上层外门通水巷，楼板中央保留三格见方的井
             for (int s:BOTH) {
-                p.fill(x-5,y,z+5*s,x+5,y+4,z+5*s,wall);
-                p.fill(x+5*s,y,z-4,x+5*s,y+4,z+4,wall);
-                p.fill(x+5*s,y+1,z-3,x+5*s,y+3,z+3,GLASS);
-                p.fill(x+5*s,y,z,x+5*s,y+4,z,trim);
-                p.fill(x-1,y,z+5*s,x+1,y+3,z+5*s,WATER);
-                p.fill(x-2,y+4,z+6*s,x+2,y+4,z+6*s,trim);
-                p.put(x,y+4,z+5*s,LAMP);
+                int edge=x+5*s,door=z+5*s;
+                Direction front=s>0?Direction.SOUTH:Direction.NORTH;
+                p.fill(x-4,y,door,x+4,y+4,door,wall);
+                p.fill(x-1,y,door,x+1,y+3,door,WATER);
+                p.fill(x-2,y+4,door,x+2,y+4,door+s,use.frame);
+                p.put(x,y+4,door+s,carving(front));
+                p.fill(x+2*s,y-1,z-5,x+2*s,y-1,z+5,use.frame);
+                p.fill(edge,y,z-4,edge,y+4,z+4,wall);
+                p.fill(edge,y+1,z-3,edge,y+3,z+3,GLASS);
                 for (int t:BOTH) {
-                    int a=x+4*t,q=z+3*s;
-                    p.fill(a,y,q-1,a,y,q+1,Miststar.SLAB.get());
-                    p.put(a,y+1,q,Miststar.PANEL.get());
-                    p.fill(x+5*t,y,z+5*s,x+5*t,y+4,z+5*s,RIB);
-                    p.put(x+3*t,y+2,z+5*s,WINDOW);
+                    p.fill(x+3*t,y+1,door,x+3*t,y+3,door,WINDOW);
+                    p.fill(x+2*t,y,door,x+2*t,y+3,door,use.frame);
+                    p.put(x+2*t,y+3,door+s,step(Blocks.STONE_BRICK_STAIRS,front.getOpposite())
+                            .setValue(BlockStateProperties.HALF,Half.TOP));
+                    p.put(x+3*t,y,door+s,Miststar.SLAB.get());
+                    p.fill(edge,y,z+5*t,edge,y+4,z+5*t,RIB);
+                    p.put(edge,y+3,z+5*t,trim);
+                }
+                // 织户侧墙敞开挂网，修艇间设外接肋架，装箱间留宽装卸口
+                if (floor==0 && (use==House.WEAVER || use==House.REPAIR || use==House.PACKING)) {
+                    p.fill(edge,y,z-3,edge,y+3,z+3,WATER);
+                    for (int d=-4;d<=4;d+=4) {
+                        p.fill(edge+s,y,z+d,edge+s,y+3,z+d,use.frame);
+                        p.put(edge+s,y+4,z+d,LAMP);
+                        p.put(edge,y+4,z+d,use.frame);
+                    }
+                    p.fill(edge+s,y+4,z-3,edge+s,y+4,z+3,trim);
+                    if (use==House.WEAVER) for (int d:BOTH)
+                        p.fill(edge+s,y+1,z+2*d,edge+s,y+3,z+3*d,net(true));
+                } else {
+                    // 合宿楼用双道竖框，读图宅和家庭向水巷探出带窗的壁龛
+                    p.fill(edge,y,z,edge,y+4,z,use.frame);
+                    if (dorm) {
+                        for (int t:BOTH) p.fill(edge+s,y,z+2*t,edge+s,y+5,z+2*t,IVORY);
+                    } else if (s==hand || use==House.CHARTS) {
+                        p.fill(edge,y+1,z-2,edge,y+3,z+2,WATER);
+                        for (int t:BOTH) p.fill(edge,y+1,z+3*t,edge+s,y+3,z+3*t,use.frame);
+                        p.fill(edge+s,y,z-2,edge+s,y+4,z+2,use.frame);
+                        p.fill(edge+s,y+1,z-2,edge+s,y+3,z+2,GLASS);
+                        p.put(edge+s,y+3,z,LAMP);
+                    }
+                }
+                p.put(x+2*s,y+4,z,LAMP);
+            }
+            if (floor>0) p.fill(x-1,y-1,z-1,x+1,y-1,z+1,WATER);
+            quarters(p,x,y,z,hand,use);
+        }
+        roof(p,x,levels*6,z,hand,use,trim,variant);
+        if (cache) p.chest(x-hand*3,1,z,dorm?1:2,true);
+    }
+
+    private static void quarters(CityPlan p,int x,int y,int z,int hand,House use) {
+        int near=x+3*hand,far=x-3*hand;
+        Direction inward=hand>0?Direction.WEST:Direction.EAST;
+        var panel=Miststar.PANEL.get();
+        var slab=Miststar.SLAB.get();
+        // 隔间设在井的另一侧，首层两间之间的私箱位置及箱盖上方始终留空
+        for (int s:BOTH) {
+            int q=z+3*s;
+            p.fill(far-hand,y,q-s,far-hand,y,q+s,slab);
+            p.put(far,y,q+s,step(Timber.SEA.block("stairs"),s>0?Direction.SOUTH:Direction.NORTH));
+            p.put(far-hand,y+1,q+s,panel);
+            p.put(far-hand,y+2,q+s,carving(inward.getOpposite()));
+            if (use==House.DORM || y>1) {
+                p.fill(far-hand,y,q-s,far-hand,y+2,q-s,panel);
+                p.put(far,y+2,q-s,hatch(inward));
+            }
+        }
+        if (y>1) {
+            // 楼上靠井是共用阅读席，靠窗是各户的寝架和行李格
+            p.fill(far-hand,y,z-1,far-hand,y+2,z+1,panel);
+            p.put(far-hand,y+1,z,use==House.DORM?CityBlocks.books():INSET);
+            for (int s:BOTH) {
+                p.fill(near+hand,y,z+2*s,near+hand,y,z+4*s,slab);
+                p.put(near+hand,y+1,z+4*s,panel);
+                p.put(near,y,z+2*s,step(Blocks.STONE_BRICK_STAIRS,s>0?Direction.SOUTH:Direction.NORTH));
+            }
+            p.fill(near,y,z-1,near+hand,y,z+1,GREY);
+            p.put(near+hand,y+1,z,CityBlocks.books());
+            p.put(near,y+1,z,hatch(inward));
+            return;
+        }
+        p.put(near,y,z,use.station(inward));
+        switch (use) {
+            case DORM, CHARTS -> {
+                // 海图两端用石边压平，宿舍书案旁立黑白双色练习板
+                for (int s:BOTH) {
+                    p.fill(near,y,z+s,near+hand,y,z+2*s,GREY);
+                    p.put(near,y+1,z+2*s,EDGE);
+                    p.put(near,y,z+4*s,step(Blocks.STONE_BRICK_STAIRS,s>0?Direction.SOUTH:Direction.NORTH));
+                    p.fill(near+hand,y,z+4*s,near+hand,y+2,z+4*s,CityBlocks.books());
+                }
+                p.fill(near+hand,y+1,z-1,near+hand,y+2,z+1,use==House.DORM?DARK:WINDOW);
+                p.put(near+hand,y+2,z,use==House.DORM?IVORY:LAMP);
+            }
+            case FAMILY -> {
+                p.fill(near+hand,y,z-3,near+hand,y,z+3,panel);
+                for (int s:BOTH) {
+                    p.put(near,y,z+s,slab);
+                    p.put(near,y,z+3*s,step(Timber.SEA.block("stairs"),s>0?Direction.SOUTH:Direction.NORTH));
+                }
+                p.put(near+hand,y+1,z-3,CityBlocks.books());
+                p.put(near+hand,y+1,z+3,carving(inward));
+            }
+            case WEAVER -> {
+                for (int s:BOTH) {
+                    p.fill(near+hand,y,z+3*s,near+hand,y+3,z+3*s,panel);
+                    p.put(near,y,z+3*s,slab);
+                }
+                p.fill(near+hand,y+3,z-2,near+hand,y+3,z+2,panel);
+                p.fill(near+hand,y+1,z-2,near+hand,y+2,z+2,net(true));
+                p.put(near+hand,y,z,Blocks.WHITE_TERRACOTTA);
+            }
+            case REPAIR -> {
+                // 空舟的浅色骨肋与暗色壳片分放在修理架上
+                for (int s:BOTH) {
+                    p.fill(near,y,z+s,near+hand,y,z+3*s,RIB);
+                    p.fill(near+hand,y+1,z+2*s,near+hand,y+2,z+2*s,WHITE);
+                    p.put(near,y+2,z+2*s,EDGE);
+                    p.put(near,y+1,z+3*s,INSET);
+                }
+                p.fill(near+hand,y+3,z-2,near+hand,y+3,z+2,BLUE);
+                p.put(near+hand,y+2,z,carving(inward));
+            }
+            case PACKING -> {
+                for (int s:BOTH) {
+                    p.fill(near,y,z+s,near+hand,y,z+4*s,panel);
+                    p.fill(near+hand,y+1,z+2*s,near+hand,y+2,z+4*s,DARK);
+                    p.put(near+hand,y+1,z+3*s,INSET);
+                    p.put(near,y+1,z+2*s,hatch(inward));
                 }
             }
-            if (floor!=0) p.fill(x-1,y-1,z-1,x+1,y-1,z+1,WATER);
-            int shelf=x+(east?3:-3);
-            p.fill(shelf,y,z-1,shelf,y,z+1,BLUE);
-            p.put(shelf,y+1,z,INSET);
-            p.put(x+3,y+4,z,LAMP);
-        }
-        int top=levels*6;
-        int crest=dorm?0:p.random.nextInt(3);
-        p.fill(x-6,top,z-6,x+6,top,z+6,trim);
-        if (crest==0) {
-            octagon(p,x,top+1,z,5,3,wall);
-            octagon(p,x,top+2,z,3,2,WINDOW);
-            p.put(x,top+2,z,LAMP);
-        } else if (crest==1) {
-            for (int i=-4;i<=4;i++) {
-                int h=top+3-Math.abs(i)/2;
-                p.fill(x+i,h,z-5,x+i,h,z+5,i%2==0?wall:GLASS);
-                p.put(x+i,h,z+5,i==0?LAMP:trim);
+            case RESIN -> {
+                for (int s:BOTH) {
+                    p.fill(near,y,z+s,near+hand,y,z+3*s,CLAY);
+                    p.fill(near+hand,y+1,z+2*s,near+hand,y+2,z+2*s,
+                            s>0?Blocks.YELLOW_STAINED_GLASS:Blocks.LIME_STAINED_GLASS);
+                    p.put(near+hand,y+3,z+2*s,LAMP);
+                    p.put(near,y+1,z+3*s,EDGE);
+                }
             }
-            for (int s:BOTH) p.fill(x+s*3,top+1,z-4,x+s*3,top+2,z+4,RIB);
-        } else {
-            for (int s:BOTH) {
-                p.fill(x+s*4,top+1,z-4,x+s*4,top+1,z+4,EDGE);
-                p.fill(x-3,top+1,z+s*4,x+3,top+1,z+s*4,EDGE);
+        }
+    }
+
+    private static void roof(CityPlan p,int x,int y,int z,int hand,House use,Block trim,int variant) {
+        int pitch=2+variant;
+        var panel=Miststar.PANEL.get();
+        p.fill(x-6,y,z-6,x+6,y,z+6,use.frame);
+        p.fill(x-4,y,z-4,x+4,y,z+4,panel);
+        switch (use) {
+            case DORM, FAMILY -> {
+                // 开放的上浮井穿出屋顶，侧廊和座椅围出可停留的小院
+                p.fill(x-1,y,z-1,x+1,y,z+1,WATER);
+                rim(p,x,y+1,z,6,2,Miststar.SLAB.get());
+                for (int s:BOTH) {
+                    int edge=x+s*4;
+                    p.fill(edge,y+1,z-2,edge,y+1,z+2,step(Timber.SEA.block("stairs"),s>0?Direction.EAST:Direction.WEST));
+                    p.put(x+2*s,y,z,LAMP);
+                    if (s!=hand && use==House.FAMILY) continue;
+                    for (int t:BOTH) p.fill(edge,y+1,z+t*3,edge,y+4,z+t*3,use.frame);
+                    p.fill(edge-1,y+5,z-4,edge+1,y+5,z+4,trim);
+                    p.fill(edge,y+5,z-3,edge,y+5,z+3,GLASS);
+                    p.put(edge,y+4,z,LAMP);
+                }
             }
-            int a=x+(east?2:-2);
-            p.fill(a-1,top+1,z-1,a+1,top+3,z+1,WINDOW);
-            p.fill(a,top+1,z,a,top+3,z,LAMP);
-            row(p,a,top+4,z,2,wall);
+            case CHARTS -> {
+                // 八面天窗向读图席偏移，顶端留一圈透光带
+                int a=x+hand;
+                octagon(p,a,y,z,4,2,WINDOW);
+                for (int i=1;i<=4;i++) {
+                    int r=5-i;
+                    rim(p,a,y+i,z,r,(r+1)/2,GLASS);
+                    for (int s:BOTH) {
+                        p.put(a+s*r,y+i,z,WHITE);
+                        p.put(a,y+i,z+s*r,WHITE);
+                    }
+                }
+                p.put(a,y+4,z,LAMP);
+                p.put(a,y+5,z,EDGE);
+            }
+            case WEAVER -> {
+                // 双折棚的两条脊沿织架延伸，中缝以玻璃采光
+                for (int d=-6;d<=6;d++) {
+                    int h=y+1+3-Math.abs(Math.abs(d)-3);
+                    p.fill(x+d,h,z-6,x+d,h,z+6,d==0?GLASS:Math.abs(d)%2==0?IVORY:use.frame);
+                    if (Math.abs(d)==3) for (int s:BOTH) {
+                        p.fill(x+d,y+1,z+s*5,x+d,h-1,z+s*5,panel);
+                        p.put(x+d,h,z+s*6,LAMP);
+                    }
+                }
+            }
+            case REPAIR -> {
+                // 屋脊立起一段待合拢的空舟骨架，保留未覆壳的端部
+                p.fill(x,y+1,z-5,x,y+1,z+5,WHITE);
+                for (int s:BOTH) {
+                    p.fill(x+s,y+1,z-4,x+s,y+1,z+4,Blocks.BROWN_TERRACOTTA);
+                    p.fill(x+3*s,y+3,z-4,x+3*s,y+3,z+4,RIB);
+                    for (int d=-4;d<=4;d+=2) {
+                        p.put(x+2*s,y+1,z+d,WHITE);
+                        p.fill(x+3*s,y+2,z+d,x+3*s,y+4,z+d,WHITE);
+                        p.put(x+2*s,y+5,z+d,EDGE);
+                    }
+                    p.put(x,y+2,z+s*5,LAMP);
+                }
+            }
+            case PACKING, RESIN -> {
+                for (int d=-6;d<=6;d++) {
+                    int h=y+1+(6-Math.abs(d))*pitch/6;
+                    p.fill(x+d,h,z-5,x+d,h,z+5,use==House.RESIN?WINDOW:BLUE);
+                    for (int s:BOTH) {
+                        p.fill(x+d,y+1,z+s*5,x+d,h,z+s*5,trim);
+                        p.put(x+d,h,z+s*5,use.frame);
+                    }
+                    for (int q=-4;q<=4;q+=4) p.put(x+d,h,z+q,use.frame);
+                }
+                for (int s:BOTH) p.put(x,y+pitch,z+5*s,LAMP);
+            }
         }
-        for (int s:BOTH) {
-            p.fill(x+6*s,1,z-2,x+6*s,top+1,z+2,BLUE);
-            p.fill(x+6*s,2,z-1,x+6*s,top,z+1,GLASS);
-            p.put(x+6*s,top+2,z,EDGE);
-        }
-        if (cache) p.chest(x+(east?-3:3),1,z,dorm?1:2,true);
     }
 
     private static void apartments(CityPlan p) {
-        // 四组近学舍的宿舍和外圈高低错落的民宅，屋间留出贯穿至环街的水巷
+        // 织户靠海市，读图与合宿楼靠学舍，港池附近留给修艇和装箱
         for (int s:BOTH) for (int t:BOTH) {
-            apartment(p,s*26,t*52,true,true);
-            apartment(p,s*52,t*26,false,true);
-            apartment(p,s*81,t*18,false,true);
-            apartment(p,s*(79+p.random.nextInt(5)),t*(40+p.random.nextInt(5)),false,false);
-            apartment(p,s*(37+p.random.nextInt(8)),t*116,false,true);
-            apartment(p,s*116,t*(36+p.random.nextInt(7)),false,false);
-            apartment(p,s*58,t*97,false,true);
-            apartment(p,s*101,t*58,false,false);
+            apartment(p,s*26,t*52,House.DORM,true);
+            apartment(p,s*52,t*26,s<0?House.WEAVER:House.RESIN,true);
+            apartment(p,s*81,t*18,House.FAMILY,true);
+            apartment(p,s*(79+p.random.nextInt(5)),t*(40+p.random.nextInt(5)),t<0?House.CHARTS:House.FAMILY,false);
+            apartment(p,s*(37+p.random.nextInt(8)),t*116,t<0?House.WEAVER:House.FAMILY,true);
+            apartment(p,s*116,t*(36+p.random.nextInt(7)),s>0?House.PACKING:House.WEAVER,false);
+            apartment(p,s*58,t*97,t>0?House.PACKING:House.FAMILY,true);
+            apartment(p,s*101,t*58,t>0?House.REPAIR:House.FAMILY,false);
             if (t==-1) {
-                apartment(p,s*25,-89,false,true);
-                apartment(p,s*52,-80,false,false);
+                apartment(p,s*25,-89,House.CHARTS,true);
+                apartment(p,s*52,-80,House.FAMILY,false);
             } else {
-                // 南岸两组候船人家后退，让开深潜器的靠泊曲线
-                apartment(p,s*33,90,false,false);
-                stall(p,s*52,68,p.random.nextBoolean());
+                apartment(p,s*33,90,House.REPAIR,false);
+                stall(p,s*52,68,1,s>0?House.PACKING:House.CHARTS,p.random.nextBoolean());
             }
         }
         p.site("sacred_dorm",-26,2,52,10);
@@ -604,6 +812,9 @@ final class SacredCity {
         p.site("sacred_homes",81,2,-18,12);
         p.npc(XIHAI_WANDERER,81,1,-19);
         p.npc(XIHAI_CHILD,81,1,-15);
+        p.npc(XIHAI_WANDERER,-52,1,26);
+        p.npc(XIHAI_MECHANIC,101,1,58);
+        p.job("scholar",25,1,-89);
     }
 
     private static void harbor(CityPlan p) {
@@ -627,6 +838,14 @@ final class SacredCity {
                     p.fill(x-9,y,q+k,x+9,y,q+k,k%2==0?AQUA:GLASS);
                 }
                 for (int t:BOTH) p.fill(x+4*t-1,1,q,x+4*t+1,1,q,Miststar.SLAB.get());
+                // 候船席远离航道的一侧分设路线台与封装箱架
+                int rear=q+(q<78?-3:3);
+                p.fill(x-5,1,rear,x+5,1,rear,Miststar.PANEL.get());
+                p.put(x-4*s,1,rear,Blocks.CARTOGRAPHY_TABLE);
+                p.fill(x-5*s,2,rear,x-3*s,3,rear,WINDOW);
+                p.put(x-4*s,3,rear,LAMP);
+                p.fill(x+3*s,2,rear,x+5*s,2,rear,DARK);
+                p.put(x+4*s,3,rear,INSET);
             }
             marker(p,x+9*s,78,11);
             p.sign(x+8*s,2,73,Direction.SOUTH,"深潜器泊站","Submersibles");
@@ -682,9 +901,8 @@ final class SacredCity {
     private static void nursery(CityPlan p) {
         // 南北两处养殖网塘，一道沿中轴下沉的公仓
         int x=118;
-        var pane=Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState();
-        var across=pane.setValue(BlockStateProperties.EAST,true).setValue(BlockStateProperties.WEST,true);
-        var along=pane.setValue(BlockStateProperties.NORTH,true).setValue(BlockStateProperties.SOUTH,true);
+        var across=net(false);
+        var along=net(true);
         for (int s:BOTH) {
             int z=15*s;
             p.fill(x-9,0,z-5,x+9,0,z+5,BLUE);
@@ -739,28 +957,82 @@ final class SacredCity {
         p.chest(x-5,-4,-2,2,true);
     }
 
-    private static void stall(CityPlan p,int x,int z,boolean food) {
-        var trim=food?GOLD:AQUA;
+    private static void stall(CityPlan p,int x,int z,int front,House use,boolean east) {
+        int counter=z+2*front,back=z-3*front,hand=east?1:-1;
+        Direction face=front>0?Direction.SOUTH:Direction.NORTH;
+        var panel=Miststar.PANEL.get();
         p.fill(x-4,0,z-4,x+4,0,z+4,GREY);
-        for (int s:BOTH) for (int t:BOTH) {
-            p.fill(x+3*s,1,z+3*t,x+3*s,5,z+3*t,BLUE);
-            p.put(x+3*s,5,z+3*t,LAMP);
+        p.fill(x-3,0,z-3,x+3,0,z+3,Miststar.PLANKS.get());
+        // 摊面朝向横街，两侧留口让客人从柜前绕到柜后
+        for (int s:BOTH) {
+            int a=x+3*s;
+            p.fill(a,1,back,a,5,back,panel);
+            p.fill(a,1,z+3*front,a,5,z+3*front,use.frame);
+            p.fill(a,5,z-3,a,5,z+3,use.frame);
+            p.put(a,4,z+3*front,carving(face));
+            p.put(x+s,1,counter,panel);
+            p.put(x+2*s,1,counter,Miststar.SLAB.get());
+            p.fill(x+2*s,1,back,x+2*s,2,back,panel);
         }
-        for (int k=-4;k<=4;k++) {
-            int y=7-Math.abs(k)/2;
-            p.fill(x+k,y,z-4,x+k,y,z+4,k%2==0?trim:IVORY);
+        p.put(x,1,counter,use.station(face));
+        // 不同进深的棚面和货架便于从水面高处与海床两侧辨认
+        for (int d=-4;d<=4;d++) {
+            int y=switch (use) {
+                case WEAVER -> 6+Math.abs(d)%2;
+                case REPAIR -> 6+(d*hand+4)/3;
+                case CHARTS -> 8-Math.abs(d)/2;
+                case RESIN -> 6+Math.abs(d)/2;
+                default -> 6;
+            };
+            p.fill(x+d,y,z-4,x+d,y,z+4,d%2==0?use.frame:use==House.CHARTS?GLASS:IVORY);
+            if (y>6) p.fill(x+d,6,back,x+d,y-1,back,GLASS);
+            if (Math.abs(d)==3) p.fill(x+d,6,z+3*front,x+d,y,z+3*front,use.frame);
         }
-        p.fill(x-2,1,z-1,x+2,1,z-1,Miststar.PANEL.get());
-        p.put(x-2,2,z-1,food?Blocks.YELLOW_STAINED_GLASS:INSET);
-        p.put(x+2,2,z-1,Miststar.SLAB.get());
+        p.fill(x-3,5,back,x+3,5,back,RIB);
+        p.fill(x-3,5,z+3*front,x+3,5,z+3*front,use.frame);
+        p.put(x,5,z+3*front,LAMP);
+        switch (use) {
+            case WEAVER -> {
+                p.fill(x-2,3,back,x+2,4,back,net(false));
+                p.put(x+2*hand,2,back,Blocks.WHITE_TERRACOTTA);
+                p.put(x-hand,2,counter,hatch(face));
+            }
+            case CHARTS -> {
+                p.fill(x-1,2,back,x+1,3,back,WINDOW);
+                p.put(x,3,back,LAMP);
+                p.put(x+hand,2,counter,EDGE);
+                p.put(x+2*hand,3,back,CityBlocks.books());
+            }
+            case PACKING -> {
+                p.fill(x-1,1,back,x+1,2,back,DARK);
+                p.put(x+hand,3,back,INSET);
+                p.put(x-hand,2,counter,hatch(face));
+            }
+            case REPAIR -> {
+                p.fill(x-1,1,back,x+1,1,back,RIB);
+                p.put(x,2,back,INSET);
+                p.fill(x+hand,2,back,x+hand,3,back,WHITE);
+                p.put(x-hand,2,counter,EDGE);
+            }
+            case RESIN -> {
+                p.fill(x-2,3,back,x+2,3,back,CLAY);
+                p.put(x+hand,2,counter,Blocks.YELLOW_STAINED_GLASS);
+                p.put(x-2*hand,2,back,Blocks.LIME_STAINED_GLASS);
+                p.put(x+2*hand,2,back,IVORY);
+            }
+        }
     }
 
     private static void market(CityPlan p) {
         int x=-115;
         p.fill(x-19,0,-18,x+19,0,18,GREY);
+        House[] north={House.REPAIR,House.WEAVER,House.CHARTS};
+        House[] south={House.PACKING,House.RESIN};
         for (int i=-1;i<=1;i++) for (int s:BOTH) {
             int a=x+13*i,z=s*11;
-            stall(p,a,z,p.random.nextBoolean());
+            boolean east=p.random.nextBoolean();
+            if (s>0 && i==1) continue;
+            stall(p,a,z,-s,s<0?north[i+1]:south[i+1],east);
             if (i==0) p.chest(a,1,z-3,2,true);
         }
         for (int s:BOTH) {
@@ -772,6 +1044,7 @@ final class SacredCity {
         }
         p.site("sacred_market",x,1,0,20);
         p.bank("banker_xihai",x+13,10,Direction.NORTH);
+        p.npc(XIHAI_WANDERER,x,1,-11);
         p.npc(XIHAI_WANDERER,x,1,2);
         p.npc(XIHAI_CONVOY,x+10,1,-2);
     }

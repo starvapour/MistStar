@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:sulfur_ore",
-    "miststar:deepslate_sulfur_ore"
+    "miststar:deepslate_sulfur_ore",
+    "miststar:shuanglin_sulfur_ore",
+    "miststar:shuanglin_deep_sulfur_ore",
+    "miststar:gangli_sulfur_ore",
+    "miststar:gangli_deep_sulfur_ore",
+    "miststar:qingshang_sulfur_ore",
+    "miststar:qingshang_deep_sulfur_ore"
   ]
 }

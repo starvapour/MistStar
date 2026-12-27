@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "X": {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    "#": {
+      "item": "miststar:ironbark_stick"
+    }
+  },
+  "result": {
+    "id": "miststar:aluminum_bronze_pickaxe",
+    "count": 1,
+    "components": {
+      "miststar:ironbark_handle": {},
+      "minecraft:max_damage": 600
+    }
+  }
+}

@@ -54,6 +54,18 @@ final class AtlasTree {
             }
         }
     }
+    private static Node lunar(String moon) {
+        var children=new java.util.ArrayList<Node>();
+        for (var region:LunarJournal.REGIONS.get(moon)) {
+            var samples=region.samples().stream().map(id->new Node(id,Wildlife.get(id),null)).toArray(Node[]::new);
+            children.add(new Node(region.key(),samples[0].icon,null,samples));
+        }
+        children.add(new Node(LunarSurface.MAIN.get(moon),Items.CHEST,null));
+        children.add(new Node(LunarSurface.REMOTE.get(moon),Items.SPYGLASS,null));
+        String key="lunar_"+moon;
+        return new Node(key,null,null,children.toArray(Node[]::new));
+    }
+
     private static Node civilization() {
         var directory=NpcDirectory.DATA;
         var branches=new java.util.ArrayList<Node>();
@@ -79,13 +91,80 @@ final class AtlasTree {
     private static final java.util.Set<String> NON_ORE_GUIDES=java.util.Set.of(
             MineralGuide.AMBER,"mineral_quartz_sand","mineral_oil_sand","mineral_crude_oil","mineral_molten_sulfur");
 
+    private static Node[] specimens(java.util.List<String> entries) {
+        return entries.stream().map(key->new Node(key,Wildlife.get(AlloyGuide.specimens(key).getFirst().getPath()),null))
+                .toArray(Node[]::new);
+    }
+
+    private static Node oreNode(String key) {
+        return new Node(key,net.minecraft.core.registries.BuiltInRegistries.ITEM.get(MineralGuide.ENTRIES.get(key)),null);
+    }
+
+    private static Node oreGroup(String key,ItemLike icon,java.util.List<String> keys) {
+        return new Node(key,icon,null,keys.stream().map(AtlasTree::oreNode).toArray(Node[]::new));
+    }
+
     private static Node[] minerals() {
-        var nodes=new java.util.ArrayList<Node>();
+        var groups=java.util.List.of(
+                oreGroup("ore_common_metals",Items.IRON_ORE,java.util.List.of(
+                        "mineral_iron","mineral_copper","mineral_tin","mineral_zinc","mineral_lead",
+                        "mineral_aluminum","mineral_nickel","mineral_magnesium","mineral_antimony")),
+                oreGroup("ore_precious_rare",Items.GOLD_ORE,java.util.List.of(
+                        "mineral_gold","mineral_silver","mineral_cobalt","mineral_tungsten","mineral_platinum",
+                        "mineral_iridium","mineral_osmium","mineral_lithium","mineral_ancient_debris")),
+                oreGroup("ore_gems_crystals",Items.DIAMOND_ORE,java.util.List.of(
+                        "mineral_diamond","mineral_emerald","mineral_lapis","mineral_ruby","mineral_sapphire",
+                        "mineral_peridot","mineral_amethyst","mineral_quartz","mineral_fluorite")),
+                oreGroup("ore_energy_industrial",Items.REDSTONE_ORE,java.util.List.of(
+                        "mineral_coal","mineral_lignite_coal","mineral_redstone","mineral_sulfur","mineral_niter",
+                        "mineral_salt","mineral_apatite","mineral_cinnabar","mineral_monazite","mineral_uranium")),
+                oreGroup("ore_landform_deposits",Minerals.item("banded_ore"),java.util.List.of(
+                        "mineral_banded_ore","mineral_manganese_nodule","mineral_silicate_bloom")));
+        var grouped=new java.util.HashSet<String>();
+        for (var g:groups) for (var ch:g.children) grouped.add(ch.key);
+        var out=new java.util.ArrayList<>(groups);
         MineralGuide.ENTRIES.forEach((key,icon)->{
-            if (!NON_ORE_GUIDES.contains(key))
-                nodes.add(new Node(key,net.minecraft.core.registries.BuiltInRegistries.ITEM.get(icon),null));
+            if (!NON_ORE_GUIDES.contains(key) && !grouped.contains(key)) out.add(oreNode(key));
         });
-        return nodes.toArray(Node[]::new);
+        return out.toArray(Node[]::new);
+    }
+
+    private static Node alloyGroup(String key,String iconIngot,java.util.List<String> ids) {
+        var entryKeys=ids.stream().map(id->"alloy_"+id).toList();
+        return new Node(key,Wildlife.get(iconIngot),null,specimens(entryKeys));
+    }
+
+    private static Node[] alloys() {
+        var groups=java.util.List.of(
+                alloyGroup("alloy_group_steels","steel_ingot",java.util.List.of(
+                        "mild_steel","steel","carbon_steel","free_cutting_steel","spring_steel",
+                        "manganese_steel","tungsten_steel","nickel_steel","cast_iron","ductile_iron","white_iron")),
+                alloyGroup("alloy_group_copper","bronze_ingot",java.util.List.of(
+                        "bronze","bell_metal","aluminum_bronze","phosphor_bronze","silicon_bronze","brass",
+                        "cupronickel","nickel_silver","constantan","manganin","copper_nickel_silicon","sulfur_copper")),
+                alloyGroup("alloy_group_light","duralumin_ingot",java.util.List.of(
+                        "duralumin","extra_duralumin","magnalium","silumin","aluminum_magnesium_silicon",
+                        "aluminum_lithium","aluminum_cerium","magnesium_aluminum_zinc","magnesium_lithium",
+                        "zamak","za27","superplastic_zinc")),
+                alloyGroup("alloy_group_precious","electrum_ingot",java.util.List.of(
+                        "electrum","rose_gold","purple_gold","sterling_silver",
+                        "platinum_iridium","platinum_tungsten","osmiridium")),
+                alloyGroup("alloy_group_solders","solder_ingot",java.util.List.of(
+                        "solder","lead_free_solder","tin_antimony_solder","tin_zinc_solder","gold_tin",
+                        "silver_braze","silver_brass","phosphor_copper","silver_phosphor_copper",
+                        "gold_nickel","babbitt","hard_lead")),
+                alloyGroup("alloy_group_magnetic","alnico_ingot",java.util.List.of(
+                        "alnico","samarium_cobalt","manganese_aluminum","platinum_cobalt","iron_platinum",
+                        "iron_cobalt","nickel_iron","permalloy","sendust","silicon_steel")),
+                alloyGroup("alloy_group_special","invar_ingot",java.util.List.of(
+                        "invar","kovar","monel","iron_aluminide","nickel_aluminide",
+                        "lanthanum_nickel","shape_memory_bronze","magnetocaloric_alloy","manganese_copper")));
+        var grouped=new java.util.HashSet<String>();
+        for (var g:groups) for (var ch:g.children) grouped.add(ch.key);
+        var out=new java.util.ArrayList<>(groups);
+        for (var key:AlloyGuide.ALLOYS)
+            if (!grouped.contains(key)) out.add(new Node(key,Wildlife.get(AlloyGuide.specimens(key).getFirst().getPath()),null));
+        return out.toArray(Node[]::new);
     }
 
     static final Node[] MAPS = {
@@ -791,17 +870,24 @@ final class AtlasTree {
                 new Node("snow_skim", Wildlife.get("snow_skim"), "snow_skim"),
                 new Node("stone_mooring", Wildlife.get("stone_mooring"), "stone_mooring"),
                 new Node("saddle", Items.SADDLE, null)),
+            new Node("layout_tools", Wildlife.get("lacquer_line"), null,
+                new Node("lacquer_line", Wildlife.get("lacquer_line"), "lacquer_line"),
+                new Node("bone_compass", Wildlife.get("bone_compass"), "bone_compass"),
+                new Node("spire_divider", Wildlife.get("spire_divider"), "spire_divider")),
             new Node("utility_tools", Wildlife.get("sky_meter"), null,
                 new Node("sky_meter", Wildlife.get("sky_meter"), "sky_meter"),
+                new Node("shoal_gauge", Wildlife.get("shoal_gauge"), "shoal_gauge"),
+                new Node("sifting_frame", Wildlife.get("sifting_frame"), "sifting_frame"),
+                new Node("beak_ewer", Wildlife.get("beak_ewer"), "beak_ewer"),
+                new Node("wing_spanner", Wildlife.get("wing_spanner"), "wing_spanner"),
+                new Node("tritube_nozzle", Wildlife.get("tritube_nozzle"), "tritube_nozzle"),
                 new Node("tail_feeler", Wildlife.get("tail_feeler"), "tail_feeler"),
                 new Node("thaw_caddy", Wildlife.get("thaw_caddy"), "thaw_caddy"),
                 new Node("bellhart_pillow", Wildlife.get("bellhart_pillow"), "bellhart_pillow"),
                 new Node("needle_lanyard", Wildlife.get("needle_lanyard"), "needle_lanyard"))),
         new Node("tech1_aerospace", Miststar.TOWEL.get(), null,
             new Node("lunar_voyage", Miststar.TOWEL.get(), "prismatic_towel",
-                new Node("lunar_shuanglin", null, null),
-                new Node("lunar_gangli", null, null),
-                new Node("lunar_qingshang", null, null))),
+                lunar("shuanglin"),lunar("gangli"),lunar("qingshang"))),
         new Node("tech1_farming", Items.IRON_HOE, null,
             new Node("farm_husbandry", Items.IRON_HOE, null,
                 new Node("berry_farming", Wildlife.get("irrigator_violet_berry"), null),
@@ -822,6 +908,8 @@ final class AtlasTree {
             new Node("ironbark_blank", Wildlife.get(Ironbark.BLANK), "ironbark_blank",
                 new Node("ironbark_ingot", Wildlife.get(Ironbark.INGOT), "ironbark_ingot")),
             new Node("minerals", Items.DIAMOND_ORE, null, minerals()),
+            new Node(AlloyGuide.ROOT, Wildlife.get("bronze_ingot"), null, alloys()),
+            new Node(AlloyGuide.RARE_ROOT, Wildlife.get("cerium_ingot"), null, specimens(AlloyGuide.RARE_EARTHS)),
             new Node("mineral_sands", Minerals.item("quartz_sand"), null,
                 new Node("mineral_quartz_sand", Minerals.item("quartz_sand"), null),
                 new Node("mineral_oil_sand", Minerals.item("oil_sand"), null)),
@@ -918,6 +1006,14 @@ final class AtlasTree {
             for (var target:entry.related()) link(entry.id(),target);
         }
         link("star_enchanting_table","cond_enchantments_overview","flowing_crystal");
+        link("lacquer_line","lacquer_borer");
+        link("bone_compass","shatterbone_squid");
+        link("spire_divider","spire_tree");
+        link("shoal_gauge","thermocolor_fish");
+        link("sifting_frame","sand_filter_mollusk");
+        link("beak_ewer","dawn_mist_tree","irrigator_drake");
+        link("wing_spanner","groundshield_wing_beast");
+        link("tritube_nozzle","triple_tube_fish");
         link("farm_husbandry","berry_farming","vinefruit_seeds","adhesive_gourd_seeds","livestock_milk");
         link("berry_farming","irrigator_drake");
         link("vinefruit_seeds","green_vine_fruit");
@@ -965,6 +1061,23 @@ final class AtlasTree {
         link("mineral_silicate_bloom","mineral_uranium","nuclear_wasteland","pinnacle_bird");
         link("mineral_banded_ore","mineral_copper","mineral_iron","mineral_zinc","mineral_lead","mineral_silver","mineral_cobalt");
         link("mineral_oil_sand","mineral_crude_oil");
+        link("alloys","standard_tools","melee_weapons","minerals","rare_earths");
+        link("rare_earths","mineral_monazite","alloys");
+        link("mineral_monazite","rare_earth_cerium","rare_earth_lanthanum","rare_earth_samarium");
+        link("rare_earth_cerium","mineral_monazite","alloy_aluminum_cerium");
+        link("rare_earth_lanthanum","mineral_monazite","alloy_lanthanum_nickel");
+        link("rare_earth_samarium","mineral_monazite","alloy_samarium_cobalt");
+        link("alloy_aluminum_cerium","rare_earth_cerium","mineral_aluminum");
+        link("alloy_lanthanum_nickel","rare_earth_lanthanum","mineral_nickel");
+        link("alloy_samarium_cobalt","rare_earth_samarium","mineral_cobalt");
+        link("alloy_bronze","mineral_tin","mineral_copper","alloy_bell_metal","alloy_aluminum_bronze");
+        link("alloy_brass","mineral_zinc","mineral_copper","alloy_nickel_silver");
+        link("alloy_steel","alloy_mild_steel","alloy_carbon_steel","mineral_iron");
+        link("alloy_invar","mineral_nickel","mineral_iron");
+        link("alloy_silumin","light_platform","mineral_aluminum");
+        link("alloy_cupronickel","alloy_monel","alloy_constantan","mineral_nickel");
+        link("alloy_solder","alloy_hard_lead","alloy_silver_braze","alloy_gold_tin");
+        link("alloy_electrum","alloy_rose_gold","mineral_gold","mineral_silver");
         link("mineral_molten_sulfur","mineral_sulfur");
         link(MineralGuide.AMBER,StasisTree.ID,"stasis_jar");
         for (var material:java.util.List.of("copper","tin","silver","lead","aluminum","nickel","platinum","cobalt"))
@@ -1145,15 +1258,71 @@ final class PdaScreen extends Screen {
                     if (isLocalFan(ch)) hasLocalFan=true;
                 }
                 if (!hasDirectLeaf && count>=2 && hasLocalFan && !branch.key.equals(NpcDirectory.RACES)) {
-                    // 纯二级子分支且包含大型自展开扇区（如生物甲、远程武器）：按实际子分支数均匀布弧，避免主干拉得过长
-                    double arcSpan=count==2 ? 1.65 : 2.45;
+                    // 纯二级子分支且包含大型自展开扇区（如生物甲、远程武器、矿石、合金）：
+                    // 子分支较多时改用双环交错布局，按最大子扇弦宽自动拉开间距，避免相邻子扇相互撞叠
+                    double arcSpan=count==2 ? 1.65 : count==3 ? 2.45 : count<=5 ? 2.55 : 2.72;
                     double step=arcSpan/(count-1);
-                    for (int i=0;i<count;i++) {
-                        var ch=branch.children[i];
-                        double theta=baseAngle-arcSpan/2.+i*step;
-                        double r=count==2 ? (isLocalFan(ch)?160.:128.) : (isLocalFan(ch)?155.:132.);
-                        double tHalf=step*0.42;
-                        addFanSubtree(list,ch,0,theta,r,theta-tHalf,theta+tHalf,startDepth+1,box);
+                    if (count>=4) {
+                        double maxLat=0.;
+                        for (var ch:branch.children) {
+                            int cnt=ch.children.length;
+                            if (cnt>=7) {
+                                double lspan=Math.min(2.05,Math.max(1.45,(cnt-1)*0.175));
+                                double lstep=lspan/(cnt-1);
+                                double rIn=Math.max(84.,34./Math.sin(Math.min(1.2,lstep)));
+                                maxLat=Math.max(maxLat,(rIn+58.)*Math.sin(lspan/2.));
+                            } else {
+                                double lspan=Math.max(0.95,(cnt-1)*0.55);
+                                maxLat=Math.max(maxLat,76.*Math.sin(lspan/2.));
+                            }
+                        }
+                        double rHubIn=Math.max(175.,(maxLat*1.15+34.)/Math.sin(Math.min(1.3,step)));
+                        double rHubOut=rHubIn+185.;
+                        for (int i=0;i<count;i++) {
+                            var ch=branch.children[i];
+                            double theta=baseAngle-arcSpan/2.+i*step;
+                            double r=i%2==0 ? rHubIn : rHubOut;
+                            int hx=(int)Math.round(Math.cos(theta)*r);
+                            int hy=(int)Math.round(Math.sin(theta)*r);
+                            int idx=list.size();
+                            list.add(new LocalNode(ch,0,hx,hy,startDepth+1));
+                            expand(box,hx,hy);
+                            int cnt=ch.children.length;
+                            if (cnt>=7) {
+                                double lspan=Math.min(2.05,Math.max(1.45,(cnt-1)*0.175));
+                                double lstep=lspan/(cnt-1);
+                                double rIn=Math.max(84.,34./Math.sin(Math.min(1.2,lstep)));
+                                double rOut=rIn+58.;
+                                double start=theta-lspan/2.;
+                                for (int j=0;j<cnt;j++) {
+                                    double ang=start+j*lstep;
+                                    double rr=j%2==0 ? rIn : rOut;
+                                    int cx=hx+(int)Math.round(Math.cos(ang)*rr);
+                                    int cy=hy+(int)Math.round(Math.sin(ang)*rr);
+                                    list.add(new LocalNode(ch.children[j],idx,cx,cy,startDepth+2));
+                                    expand(box,cx,cy);
+                                }
+                            } else if (cnt>0) {
+                                double lspan=cnt==1 ? 0. : Math.max(0.95,(cnt-1)*0.55);
+                                double lstep=cnt==1 ? 0. : lspan/(cnt-1);
+                                double start=theta-lspan/2.;
+                                for (int j=0;j<cnt;j++) {
+                                    double ang=start+j*lstep;
+                                    int cx=hx+(int)Math.round(Math.cos(ang)*76.);
+                                    int cy=hy+(int)Math.round(Math.sin(ang)*76.);
+                                    list.add(new LocalNode(ch.children[j],idx,cx,cy,startDepth+2));
+                                    expand(box,cx,cy);
+                                }
+                            }
+                        }
+                    } else {
+                        for (int i=0;i<count;i++) {
+                            var ch=branch.children[i];
+                            double theta=baseAngle-arcSpan/2.+i*step;
+                            double r=count==2 ? (isLocalFan(ch)?160.:128.) : (isLocalFan(ch)?155.:132.);
+                            double tHalf=step*0.42;
+                            addFanSubtree(list,ch,0,theta,r,theta-tHalf,theta+tHalf,startDepth+1,box);
+                        }
                     }
                     return new Fan(branch,list,box[0],box[1],box[2],box[3]);
                 }
@@ -1165,7 +1334,7 @@ final class PdaScreen extends Screen {
                         : totalSlots<=15 ? Math.min(2.76,(totalSlots-1)*.24) : 2.82;
                 double dTheta=totalSlots<=1 ? 0 : span/(totalSlots-1);
                 double directDTheta=count>1 ? span/(count-1) : 1.;
-                boolean minerals=branch.key.equals("minerals");
+                boolean minerals=branch.key.equals("minerals") || AlloyGuide.category(branch.key);
                 double rChord=layers*dTheta>.01 ? (minerals?46.:37.)/Math.sin(Math.min(1.4,layers*dTheta/2.)) : 66.;
                 double rRay=layers>1 && directDTheta>.01 ? 26./Math.sin(Math.min(1.4,directDTheta)) : 64.;
                 double r0=Math.max(66.,Math.max(rChord,rRay));
@@ -1506,7 +1675,7 @@ final class PdaScreen extends Screen {
         double ch=Math.max(80,cl.maxY-cl.minY+24);
         var pt=c.byKey.get(cl.branch.key);
         boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
-                || cl.branch.key.equals("minerals");
+                || cl.branch.key.equals("minerals") || AlloyGuide.category(cl.branch.key);
         double min=wideHub ? .18 : .78;
         c.tzoom=Math.clamp(Math.min((graphW()-18.)/cw,(185.+extra-viewTop()-18.)/ch),min,1.15);
         c.tx=-(cl.minX+cl.maxX)*c.tzoom/2;
@@ -1971,6 +2140,8 @@ final class PdaScreen extends Screen {
     }
 
     private static Component unlockHint(Node node) {
+        if (AlloyGuide.RARE_EARTHS.contains(node.key)) return Component.translatable("pda.miststar.find_rare_earth");
+        if (AlloyGuide.KEYS.contains(node.key)) return Component.translatable("pda.miststar.find_alloy");
         if (node.key.equals(MineralGuide.AMBER)) return Component.translatable("pda.miststar.find_amber");
         if (MineralGuide.ENTRIES.containsKey(node.key)) return Component.translatable("pda.miststar.find_mineral");
         if (node.key.equals(Xinglan.ID)) return Component.translatable("pda.miststar.read_xinglan");
@@ -1986,6 +2157,7 @@ final class PdaScreen extends Screen {
         if (Survey.AEROSPACE.contains(node.key)) return text("obtain_prismatic_fur");
         var previous=Survey.previousFlight(node.key);
         if (!previous.isEmpty()) return Component.translatable("atlas.miststar.craft_previous_wings",text(previous));
+        if (LunarJournal.site(node.key)) return Component.translatable("pda.miststar.find_lunar_site");
         if (CityAtlas.PLACES.contains(node.key)) return Component.translatable(
                 node.key.startsWith("site_") || node.key.startsWith("landmark_")?"pda.miststar.visit_site":"pda.miststar.visit_city");
         if (Survey.PLACES.contains(node.key)) return text(node.key.equals("low_sky")?"visit_low_sky":"visit");
@@ -2780,9 +2952,10 @@ final class PdaScreen extends Screen {
     }
 
     private boolean hasPreview() {
-        if (selected!=null && MineralGuide.ENTRIES.containsKey(selected.key)) return sheet==0 && !locked(selected);
+        if (selected!=null && (MineralGuide.ENTRIES.containsKey(selected.key) || AlloyGuide.KEYS.contains(selected.key)))
+            return sheet==0 && !locked(selected);
         if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
-        if (directoryPage()) return false;
+        if (directoryPage() || selected!=null && LunarJournal.site(selected.key)) return false;
         if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key))) return false;
         if (selected!=null && sheet==0 && Specimen.hasNpcPreview(selected.key)) return true;
         return selected!=null && sheet==0 && !Survey.COCOON.contains(selected.key) && !StellarSpot.ID.equals(selected.key) && !Flyby.ID.equals(selected.key)
@@ -3681,11 +3854,7 @@ final class PdaScreen extends Screen {
         boolean bhot=mx>=10-edge && mx<106-edge && my>=188+extra && my<212+extra;
         g.fill(10-edge,line-6,101-edge,line+12,bhot ? 0xFF28616C : 0xFF244254);
         g.drawCenteredString(font,text("back"),55-edge,line,accent);
-        Component tip=overTool(mx,my,BTN_MAIL) ? text("toggle_mail")
-                : overTool(mx,my,BTN_CODEX) ? text("toggle_codex")
-                : overTool(mx,my,BTN_SEARCH) ? text("toggle_search")
-                : overTool(mx,my,BTN_RECENT) ? text("toggle_recent")
-                : contact!=null ? merchants.hint(contact)
+        Component tip=contact!=null ? merchants.hint(contact)
                 : Component.translatable("mail.miststar.footer_hint");
         g.drawString(font,tip,112-edge,line,DIM,false);
         if (!hoverItem.isEmpty()) {
@@ -3699,8 +3868,6 @@ final class PdaScreen extends Screen {
     private void graph(GuiGraphics g,int mx,int my) {
         stepCamera();
         int accent=pageColor(page);
-        boolean mailHot=overTool(mx,my,BTN_MAIL),codexHot=overTool(mx,my,BTN_CODEX),
-                searchHot=overTool(mx,my,BTN_SEARCH),recentHot=overTool(mx,my,BTN_RECENT);
         Point hoverPt=pointAt(mx,my);
         Node hover=hoverPt==null ? null : hoverPt.node;
         var c=chart();
@@ -3768,19 +3935,13 @@ final class PdaScreen extends Screen {
         drawToolButtons(g,mx,my);
         if (hoverPt!=null) drawHoverCard(g,hoverPt,mx,my);
         int line=196+extra;
-        var tip=mailHot?text("toggle_mail"):codexHot?text("toggle_codex"):searchHot?text("toggle_search"):recentHot?text("toggle_recent"):hover==null ? text("pan") : text(hover.key);
-        Component caption=tip;
+        Component caption=text("pan");
         int available=(edge>32?189:223)+2*edge;
-        if (hover!=null && locked(hover)) {
-            var hint=unlockHint(hover);
-            tip.append(" · ").append(hint);
-            if (font.width(tip)>available && !SiphonSky.sceneFor(hover.key).isEmpty()) caption=hint;
-        }
         float scale=Math.min(1f,available/(float)Math.max(1,font.width(caption)));
         g.pose().pushPose();
         g.pose().translate(12-edge,line+4*(1-scale),0);
         g.pose().scale(scale,scale,1);
-        g.drawString(font,caption,0,0,hover==null?DIM:accent,false);
+        g.drawString(font,caption,0,0,DIM,false);
         g.pose().popPose();
         boolean hot=mx>=239+edge && mx<299+edge && my>=189+extra && my<209+extra;
         g.fill(239+edge,line-6,299+edge,line+12,hot?0xff28616c:0xff163c50);
@@ -4244,7 +4405,8 @@ final class PdaScreen extends Screen {
         if (sheet>0) {
             detailTitle(g,text(selected.key),58,DIM,current.recipe!=null);
             detailTitle(g,title,69,accent,current.recipe!=null);
-        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district || MineralGuide.ENTRIES.containsKey(current.key));
+        } else detailTitle(g,title,paged?64:68,accent,current.recipe!=null || district || MineralGuide.ENTRIES.containsKey(current.key)
+                || AlloyGuide.KEYS.contains(current.key));
         int wrap=model || district || skyPlate!=null ? 155 : current.recipe==null ? 267 : 144;
         var bodyText=text(current.key+".desc");
         var description=bodyText.getString().replaceAll("(?m)^(?=\\S)","　　");
@@ -4554,7 +4716,11 @@ final class PdaScreen extends Screen {
         } else detail(g, mx, my);
         g.pose().popPose();
         if (selected == null && !mailOpen && sidebarOpen && !recentOpen && searchBox != null) searchBox.render(g, mouseX, mouseY, delta);
-        if (overGear(mx,my)) g.renderTooltip(font,Component.translatable("pda.miststar.settings"),mouseX,mouseY);
+        if (overAnyTool(mx,my)) {
+            var hint=overTool(mx,my,BTN_MAIL) ? "toggle_mail" : overTool(mx,my,BTN_CODEX) ? "toggle_codex"
+                    : overTool(mx,my,BTN_SEARCH) ? "toggle_search" : "toggle_recent";
+            g.renderTooltip(font,text(hint),mouseX,mouseY);
+        } else if (overGear(mx,my)) g.renderTooltip(font,Component.translatable("pda.miststar.settings"),mouseX,mouseY);
         else if (selected!=null && mx>=10 && mx<101 && my>=190+extra && my<209+extra && !minecraft.options.keyInventory.isUnbound())
             g.renderTooltip(font,Component.translatable("atlas.miststar.bookmark_close",
                     minecraft.options.keyInventory.getTranslatedKeyMessage()),mouseX,mouseY);

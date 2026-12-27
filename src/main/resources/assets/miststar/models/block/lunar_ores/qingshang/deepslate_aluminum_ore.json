@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/lunar_ores/qingshang/deepslate_aluminum_ore"
+  }
+}

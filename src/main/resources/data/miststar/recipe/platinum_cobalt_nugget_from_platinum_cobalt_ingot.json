@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:platinum_cobalt_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:platinum_cobalt_nugget",
+    "count": 9
+  }
+}

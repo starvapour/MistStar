@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:pulse_fork"
+    },
+    "title": {
+      "translate": "advancement.miststar.silver_at_a_touch"
+    },
+    "description": {
+      "translate": "advancement.miststar.silver_at_a_touch.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

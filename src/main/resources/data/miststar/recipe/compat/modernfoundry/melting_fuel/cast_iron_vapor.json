@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:cast_iron_vapor",
+    "amount": 50
+  },
+  "temperature": 2900,
+  "rate": 20,
+  "duration": 35,
+  "id": "miststar:compat/modernfoundry/melting_fuel/cast_iron_vapor"
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_gold",
+    "amount": 50
+  },
+  "temperature": 1120,
+  "rate": 11,
+  "duration": 56,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_gold"
+}

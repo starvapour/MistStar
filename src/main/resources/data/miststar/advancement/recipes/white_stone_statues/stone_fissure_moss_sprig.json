@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stone_fissure_moss_sprig"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:white_stone_prayer",
+      "miststar:white_stone_descent",
+      "miststar:white_stone_vanguard"
+    ]
+  }
+}

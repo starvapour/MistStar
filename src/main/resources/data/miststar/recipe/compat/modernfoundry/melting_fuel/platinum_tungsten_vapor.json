@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:platinum_tungsten_vapor",
+    "amount": 50
+  },
+  "temperature": 3850,
+  "rate": 20,
+  "duration": 48,
+  "id": "miststar:compat/modernfoundry/melting_fuel/platinum_tungsten_vapor"
+}

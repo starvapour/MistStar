@@ -208,7 +208,8 @@ final class BiomeCompass extends BlockItem {
                 }
                 return;
             }
-            int[] heights=star ? new int[]{target.equals("deep_caverns") ? Math.min(0,origin.getY()) : target.equals("cloud_vault") ? 240 : 192}
+            boolean moon=Transit.lunar(level) && sampler.continentalness() instanceof LunarDensity;
+            int[] heights=moon ? new int[]{72} : star ? new int[]{target.equals("deep_caverns") ? Math.min(0,origin.getY()) : target.equals("cloud_vault") ? 240 : 192}
                     : new int[]{origin.getY(),level.getSeaLevel()+1,level.getMinBuildHeight()+24,level.getSeaLevel()+64};
             for (int n=0;n<256/heights.length && !done;n++) {
                 int stride=radius<128 ? 8 : radius<1024 ? 32 : radius<4096 ? 64 : radius<8192 ? 128 : 256;
@@ -220,6 +221,7 @@ final class BiomeCompass extends BlockItem {
                 for (int y:heights) {
                     if (level.isOutsideBuildHeight(y) || (long)offset*offset+(long)radius*radius>32768L*32768) continue;
                     if (!biomes.getNoiseBiome(x>>2,y>>2,z>>2,sampler).is(id)) continue;
+                    if (moon && LunarDensity.ground(source.randomState(),x,z)<level.getSeaLevel()) continue;
                     var point=new BlockPos(x,y,z);
                     if (best==null || origin.distSqr(point)<origin.distSqr(best)) best=point;
                 }

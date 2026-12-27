@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/extra_duralumin"
+    }
+  },
+  "result": {
+    "id": "miststar:extra_duralumin_ingot",
+    "count": 1
+  }
+}

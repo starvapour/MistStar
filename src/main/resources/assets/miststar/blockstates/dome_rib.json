@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "miststar:block/dome_rib"
+    },
+    "axis=z": {
+      "model": "miststar:block/dome_rib",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "miststar:block/dome_rib",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

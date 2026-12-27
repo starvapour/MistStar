@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:phosphor_bronze_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:phosphor_bronze_nugget",
+    "count": 9
+  }
+}

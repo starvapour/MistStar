@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:crust_gauge"
+    },
+    "title": {
+      "translate": "advancement.miststar.before_the_next_step"
+    },
+    "description": {
+      "translate": "advancement.miststar.before_the_next_step.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

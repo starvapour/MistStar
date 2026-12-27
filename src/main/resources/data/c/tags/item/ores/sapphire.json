@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:sapphire_ore",
-    "miststar:deepslate_sapphire_ore"
+    "miststar:deepslate_sapphire_ore",
+    "miststar:shuanglin_sapphire_ore",
+    "miststar:shuanglin_deep_sapphire_ore",
+    "miststar:gangli_sapphire_ore",
+    "miststar:gangli_deep_sapphire_ore",
+    "miststar:qingshang_sapphire_ore",
+    "miststar:qingshang_deep_sapphire_ore"
   ]
 }

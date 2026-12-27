@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "miststar:item/magnesium_aluminum_zinc_ingot"
+  }
+}

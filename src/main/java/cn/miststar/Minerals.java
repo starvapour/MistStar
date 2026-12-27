@@ -61,26 +61,28 @@ final class Minerals {
         } else Wildlife.item(id, () -> new Item(new Item.Properties()));
     }
 
-    private static void ore(String name, boolean crystal) {
+    static Block oreBlock(String name, boolean deep) {
+        var properties = BlockBehaviour.Properties.ofFullCopy(deep ? Blocks.DEEPSLATE_IRON_ORE : Blocks.IRON_ORE);
+        if (!CRYSTALS.contains(name)) return new Block(properties);
+        var xp = switch (name) {
+            case "ruby", "sapphire", "peridot" -> UniformInt.of(3, 7);
+            case "lignite_coal" -> UniformInt.of(0, 2);
+            default -> UniformInt.of(1, 3);
+        };
+        return new DropExperienceBlock(xp, properties);
+    }
+
+    private static void ore(String name) {
         for (boolean deep : new boolean[]{false, true}) {
             String id = (deep ? "deepslate_" : "") + name + "_ore";
-            solid(id, () -> {
-                var properties = BlockBehaviour.Properties.ofFullCopy(deep ? Blocks.DEEPSLATE_IRON_ORE : Blocks.IRON_ORE);
-                if (!crystal) return new Block(properties);
-                var xp = switch (name) {
-                    case "ruby", "sapphire", "peridot" -> UniformInt.of(3, 7);
-                    case "lignite_coal" -> UniformInt.of(0, 2);
-                    default -> UniformInt.of(1, 3);
-                };
-                return new DropExperienceBlock(xp, properties);
-            }, NATURAL);
+            solid(id, () -> oreBlock(name, deep), NATURAL);
         }
     }
 
     static void register() {
         for (String metal : List.of("iron", "copper", "gold")) product(metal + "_dust");
         for (String metal : METALS) {
-            if (!metal.equals("manganese")) ore(metal, false);
+            if (!metal.equals("manganese")) ore(metal);
             product("raw_" + metal);
             product(metal + "_ingot");
             product(metal + "_nugget");
@@ -89,7 +91,7 @@ final class Minerals {
             solid(metal + "_block", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)), STORAGE);
         }
         for (String mineral : CRYSTALS) {
-            ore(mineral, true);
+            ore(mineral);
             String id = mineral.equals("salt") ? "rock_salt" : mineral;
             product(id);
             product(mineral + "_dust");

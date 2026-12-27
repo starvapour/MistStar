@@ -15,6 +15,7 @@ final class MineralGuide {
     static final String AMBER="mineral_amber";
     static final Map<String,ResourceLocation> ENTRIES;
     private static final Map<String,List<ResourceLocation>> SPECIMENS=new HashMap<>();
+    private static final Map<String,Map<String,List<ResourceLocation>>> LUNAR=new HashMap<>();
     private static final Map<ResourceLocation,String> SOURCES=new HashMap<>();
 
     private static void register(Map<String,ResourceLocation> entries,String key,String namespace,String icon,String... products) {
@@ -65,17 +66,47 @@ final class MineralGuide {
         register(entries,"mineral_crude_oil","miststar","crude_oil_bucket","crude_oil");
         register(entries,"mineral_molten_sulfur","miststar","molten_sulfur_bucket","molten_sulfur");
         register(entries,AMBER,"miststar",StasisTree.AMBER);
+        for (String material:MaterialPhases.MATERIALS) {
+            String key=switch (material) {
+                case "netherite" -> "mineral_ancient_debris";
+                case "manganese" -> "mineral_manganese_nodule";
+                case "bauxite" -> "mineral_aluminum";
+                case "bitumen" -> "mineral_oil_sand";
+                case "amber" -> AMBER;
+                default -> "mineral_"+material;
+            };
+            if (entries.containsKey(key)) {
+                SOURCES.putIfAbsent(Cocoon.id(MaterialPhases.liquidId(material)+"_bucket"),key);
+                SOURCES.put(Cocoon.id(material+"_vapor"),key);
+            }
+        }
         ENTRIES=Collections.unmodifiableMap(entries);
 
         // 同页只展示原矿。仅收录已登记的深层变体，避免误配条带矿等单一形态
         entries.forEach((key,id)->{
             var deep=id.withPath("deepslate_"+id.getPath());
+            // 月岩原矿单独保留实物，扫描和拾取沿用该矿种的图鉴进度。
+            if (key.equals(SOURCES.get(deep))) {
+                var samples=new HashMap<String,List<ResourceLocation>>();
+                for (String moon:List.of("shuanglin","gangli","qingshang")) {
+                    var pair=List.of(Cocoon.id(moon+"_"+id.getPath()),Cocoon.id(moon+"_deep_"+id.getPath()));
+                    for (var sample:pair) SOURCES.put(sample,key);
+                    samples.put(moon,pair);
+                }
+                LUNAR.put(key,samples);
+            }
             if (key.equals("mineral_gold")) SPECIMENS.put(key,List.of(id,deep,netherGold));
             else SPECIMENS.put(key,key.equals(SOURCES.get(deep))?List.of(id,deep):List.of(id));
         });
     }
 
     static List<ResourceLocation> specimens(String key) { return SPECIMENS.getOrDefault(key,List.of()); }
+
+    static List<ResourceLocation> specimens(String key,net.minecraft.world.level.Level level) {
+        if (level!=null && Transit.lunar(level) && LUNAR.containsKey(key))
+            return LUNAR.get(key).get(level.dimension().location().getPath());
+        return specimens(key);
+    }
 
     static String source(ResourceLocation id) { return SOURCES.getOrDefault(id,""); }
 }

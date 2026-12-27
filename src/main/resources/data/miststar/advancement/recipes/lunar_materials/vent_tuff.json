@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:vent_tuff"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:module_hull",
+      "miststar:vent_collar",
+      "miststar:service_paver",
+      "miststar:spire_cladding"
+    ]
+  }
+}

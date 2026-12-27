@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:electrum_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:electrum_ingot",
+    "count": 9
+  }
+}

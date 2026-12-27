@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:volcanic_sulfur_grass_leaf"
+    },
+    {
+      "item": "miststar:volcanic_sulfur_grass_leaf"
+    },
+    {
+      "item": "miststar:volcanic_sulfur_grass_leaf"
+    },
+    {
+      "item": "miststar:volcanic_sulfur_grass_leaf"
+    }
+  ],
+  "result": {
+    "id": "miststar:sulfur",
+    "count": 1
+  }
+}

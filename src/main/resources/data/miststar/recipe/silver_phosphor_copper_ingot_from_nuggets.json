@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/silver_phosphor_copper"
+    }
+  },
+  "result": {
+    "id": "miststar:silver_phosphor_copper_ingot",
+    "count": 1
+  }
+}

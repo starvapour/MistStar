@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:roaming_reef_fragment"
+    },
+    {
+      "item": "miststar:roaming_reef_fragment"
+    },
+    {
+      "item": "miststar:roaming_reef_fragment"
+    },
+    {
+      "item": "miststar:roaming_reef_fragment"
+    }
+  ],
+  "result": {
+    "id": "minecraft:calcite",
+    "count": 1
+  }
+}

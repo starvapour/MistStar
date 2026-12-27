@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/manganese_steel"
+    }
+  },
+  "result": {
+    "id": "miststar:manganese_steel_ingot",
+    "count": 1
+  }
+}

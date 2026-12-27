@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:vent_tuff"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:spire_cladding",
+    "count": 2
+  }
+}

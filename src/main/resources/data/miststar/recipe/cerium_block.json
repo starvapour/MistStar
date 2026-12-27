@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/cerium"
+    }
+  },
+  "result": {
+    "id": "miststar:cerium_block",
+    "count": 1
+  }
+}

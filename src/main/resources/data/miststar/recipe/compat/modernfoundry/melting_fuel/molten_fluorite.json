@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_fluorite",
+    "amount": 50
+  },
+  "temperature": 1480,
+  "rate": 14,
+  "duration": 84,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_fluorite"
+}

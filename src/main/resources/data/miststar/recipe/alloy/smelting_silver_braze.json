@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "tag": "c:dusts/silver_braze"
+  },
+  "experience": 0.1,
+  "cookingtime": 200,
+  "result": {
+    "id": "miststar:silver_braze_ingot",
+    "count": 1
+  }
+}

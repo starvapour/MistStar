@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:ice_scope"
+    },
+    "title": {
+      "translate": "advancement.miststar.below_the_mirror"
+    },
+    "description": {
+      "translate": "advancement.miststar.below_the_mirror.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

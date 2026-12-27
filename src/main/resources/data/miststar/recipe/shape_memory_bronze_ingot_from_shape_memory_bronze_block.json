@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:shape_memory_bronze_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:shape_memory_bronze_ingot",
+    "count": 9
+  }
+}

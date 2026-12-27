@@ -46,6 +46,8 @@ final class Survey {
             "canopy_pulse_wings", "canopy_star_wings", "bellhart_pillow", "thaw_caddy", "remedy_case",
             "sky_meter", "wake_fins", "brachiation_grips", "snow_skim",
             "stone_mooring", "needle_lanyard", "tail_feeler", "stasis_jar",
+            "lacquer_line", "bone_compass", "spire_divider", "shoal_gauge", "sifting_frame", "beak_ewer",
+            "wing_spanner", "tritube_nozzle",
             FieldArchery.SHORT,FieldArchery.SEA,FieldArchery.LONG,FieldArchery.FIRE,FieldArchery.SILK,
             FieldArchery.SEEK,FieldArchery.ECHO,FieldArchery.ARC,
             "sliding_glass_door","sliding_glass_trapdoor","flowing_crystal_door","flowing_crystal_trapdoor");
@@ -127,6 +129,7 @@ final class Survey {
     static {
         var keys=new HashSet<>(LEGACY);
         keys.addAll(MineralGuide.ENTRIES.keySet());
+        keys.addAll(AlloyGuide.KEYS);
         keys.addAll(PLANTS);
         keys.addAll(SKY);
         keys.addAll(COCOON);
@@ -307,12 +310,16 @@ final class Survey {
         for (var city:CityAtlas.CITIES) keys.addAll(CityAtlas.CHILDREN.get(city));
         keys.add(Changming.ID);
         keys.add(Xinglan.ID);
+        keys.addAll(LunarJournal.ROCKS);
+        keys.addAll(LunarSurface.MAIN.values());
+        keys.addAll(LunarSurface.REMOTE.values());
         SCANNABLE=Set.copyOf(keys);
         var places=new HashSet<String>();
         for (var biome:BiomeCompass.BIOMES) places.add(place(biome));
         places.add(Cocoon.ID);
         places.add("low_sky");
         places.addAll(CityAtlas.PLACES);
+        for (var regions:LunarJournal.REGIONS.values()) for (var region:regions) places.add(region.key());
         PLACES=Set.copyOf(places);
         keys.addAll(places);
         keys.addAll(CityAtlas.CHARACTERS);
@@ -655,8 +662,12 @@ final class Survey {
             if (e.getPlayer() instanceof ServerPlayer p) {
                 var stack=e.getOriginalStack();
                 inscribed(p,stack);
-                String mineral=MineralGuide.source(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+                var item=BuiltInRegistries.ITEM.getKey(stack.getItem());
+                if (item.getNamespace().equals("miststar") && LunarJournal.ROCKS.contains(item.getPath())) unlock(p,item.getPath());
+                String mineral=MineralGuide.source(item);
                 if (!mineral.isEmpty()) unlock(p,mineral);
+                String alloy=AlloyGuide.source(item);
+                if (!alloy.isEmpty()) unlock(p,alloy);
                 if (Figurines.index(stack.getItem())>=0) obtainedModel(p);
             }
         });
@@ -756,6 +767,10 @@ final class Survey {
     static void visit(ServerPlayer p) {
         var w=p.serverLevel();
         if (!p.isAlive() || p.isSpectator()) return;
+        if (Transit.lunar(w)) {
+            LunarJournal.visit(p);
+            return;
+        }
         if (w.dimension()==Cocoon.KEY) {
             unlock(p,Cocoon.ID);
             return;
@@ -850,10 +865,22 @@ final class Survey {
         return AtlasTree.REALMS.getOrDefault(id.getPath().equals("flamefish")?"fish":id.getPath(),-1);
     }
 
+    static String source(ItemStack stack) {
+        if (stack.getItem() instanceof PhaseTankItem) {
+            var contents=PhaseTank.contents(stack);
+            if (contents.isEmpty()) return "";
+            var key=MaterialPhases.key(contents.getFluid());
+            return key.isEmpty()?"":source(Cocoon.id(MaterialPhases.liquidId(key)+"_bucket"));
+        }
+        return source(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+    }
+
     static String source(ResourceLocation id) {
         String mineral=MineralGuide.source(id);
         if (mineral.equals(MineralGuide.AMBER)) return StasisTree.ID;
         if (!mineral.isEmpty()) return mineral;
+        String alloy=AlloyGuide.source(id);
+        if (!alloy.isEmpty()) return alloy;
         if (!id.getNamespace().equals("miststar")) return "";
         String name=id.getPath();
         if (FIELD_GEAR.contains(name) || COMPONENTS.contains(name)) return "";
@@ -1226,7 +1253,11 @@ final class Survey {
             if (stack.isEmpty()) continue;
             inscribed(p,stack);
             var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
-            if (!source(id).isEmpty()) now.merge(id,stack.getCount(),Integer::sum);
+            // 储罐的物品标识不随内容改变，直接按当前所装的物质解锁
+            if (stack.getItem() instanceof PhaseTankItem) {
+                String page=source(stack);
+                if (!page.isEmpty()) unlock(p,page);
+            } else if (!source(id).isEmpty()) now.merge(id,stack.getCount(),Integer::sum);
         }
         return now;
     }
@@ -1249,6 +1280,8 @@ final class Survey {
         inscribed(player,stack);
         var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!id.getNamespace().equals("miststar")) return;
+        String alloy=AlloyGuide.source(id);
+        if (!alloy.isEmpty()) unlock(player,alloy);
         int step=FLIGHT.indexOf(id.getPath());
         if (step<0 || step+1>=FLIGHT.size() || step>0 && !known(player).contains(id.getPath())) return;
         // 物品充电及合并修补也会触发制作事件，只有本档制作配方才能解锁下一档
@@ -1393,6 +1426,8 @@ final class Survey {
                     source(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
             if (state.getBlock() instanceof StasisTree && state.getValue(StasisTree.PART)==5
                     && state.getValue(StasisTree.CURE)==2) key=MineralGuide.AMBER;
+            if (state.is(net.minecraft.world.level.block.Blocks.CHEST) && Transit.lunar(world))
+                key=LunarJournal.scan(world,block.getBlockPos());
             // 门牌优先识别营业点，建筑内的其他可调查物仍按本身的来源识别
             if ((key.isEmpty() || state.is(Timber.STRIPE.block("wall_sign"))) && PlanetEcology.nativeWorld(world)) {
                 String building=CityWorld.scan(world,block.getBlockPos());

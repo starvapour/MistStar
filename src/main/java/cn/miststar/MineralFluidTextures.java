@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -14,10 +15,33 @@ public final class MineralFluidTextures {
             var name=fluid.type.getId().withPrefix("block/");
             var still=name.withSuffix("_still");
             var flow=name.withSuffix("_flow");
-            event.registerFluidType(new IClientFluidTypeExtensions() {
-                @Override public ResourceLocation getStillTexture() { return still; }
-                @Override public ResourceLocation getFlowingTexture() { return flow; }
-            },fluid.type.get());
+            bind(event,fluid.type.get(),still,flow,0xffffffff);
+        }
+        var gas=Cocoon.id("block/vapor_side");
+        for (String material:MaterialPhases.MATERIALS) {
+            int color=MaterialPhases.color(material);
+            if (!MaterialPhases.existingLiquid(material)) {
+                var texture=Cocoon.id("block/phase_"+MaterialPhases.texture(material));
+                bind(event,MaterialPhases.liquid(material).getFluidType(),
+                        texture.withSuffix("_still"),texture.withSuffix("_flow"),color);
+            }
+            bind(event,MaterialPhases.vapor(material).getFluidType(),gas,gas,color);
+        }
+    }
+
+    private static void bind(RegisterClientExtensionsEvent event,net.neoforged.neoforge.fluids.FluidType type,
+                             ResourceLocation still,ResourceLocation flow,int color) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override public ResourceLocation getStillTexture() { return still; }
+            @Override public ResourceLocation getFlowingTexture() { return flow; }
+            @Override public int getTintColor() { return color; }
+        },type);
+    }
+
+    @SubscribeEvent public static void colors(RegisterColorHandlersEvent.Block event) {
+        for (String material:MaterialPhases.MATERIALS) {
+            int color=MaterialPhases.color(material);
+            event.register((state,level,pos,tint)->color,MaterialPhases.cloud(material));
         }
     }
 }

@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:osmium_ore",
-    "miststar:deepslate_osmium_ore"
+    "miststar:deepslate_osmium_ore",
+    "miststar:shuanglin_osmium_ore",
+    "miststar:shuanglin_deep_osmium_ore",
+    "miststar:gangli_osmium_ore",
+    "miststar:gangli_deep_osmium_ore",
+    "miststar:qingshang_osmium_ore",
+    "miststar:qingshang_deep_osmium_ore"
   ]
 }

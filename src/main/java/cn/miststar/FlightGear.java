@@ -94,7 +94,7 @@ final class FlightGear extends ElytraItem {
         Wildlife.item(GLIDER,()->new FlightGear(GLIDER,new Properties().durability(432)));
         Wildlife.item(JET,()->new FlightGear(JET,new Properties().durability(680)));
         Wildlife.item(PULSE,()->new FlightGear(PULSE,new Properties().durability(1200).attributes(armor("pulse_wings",4))
-                .component(DataComponents.CUSTOM_DATA,PulseEnergy.CANOPY_CELL)));
+                .component(DataComponents.CUSTOM_DATA,EquipmentEnergy.CANOPY_CELL)));
         Wildlife.item(STAR,()->new FlightGear(STAR,new Properties().stacksTo(1).attributes(armor("star_wings",6))));
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((PlayerTickEvent.Post e)->{
@@ -146,7 +146,7 @@ final class FlightGear extends ElytraItem {
 
     @Override public boolean canElytraFly(ItemStack stack,LivingEntity wearer) {
         if (id.equals(PULSE)) return wearer instanceof Player p && available(p)
-                && super.canElytraFly(stack,p) && PulseEnergy.get(stack)>0;
+                && super.canElytraFly(stack,p) && EquipmentEnergy.get(stack)>0;
         return (id.equals(GLIDER) || id.equals(JET)) && super.canElytraFly(stack,wearer);
     }
 
@@ -157,7 +157,7 @@ final class FlightGear extends ElytraItem {
     }
 
     @Override public boolean elytraFlightTick(ItemStack stack,LivingEntity wearer,int ticks) {
-        // 脉动翼沿用原版滑翔标志与游戏事件，巡航消耗能脉，耐久仍由受击结算
+        // 脉动翼沿用原版滑翔标志与游戏事件，巡航消耗电量，耐久仍由受击结算
         if (id.equals(PULSE)) {
             if (!wearer.level().isClientSide && (ticks+1)%10==0) wearer.gameEvent(GameEvent.ELYTRA_GLIDE);
             return true;
@@ -288,8 +288,8 @@ final class FlightGear extends ElytraItem {
         lines.add(Component.translatable("tooltip.miststar."+id).withStyle(ChatFormatting.GRAY));
         if (id.equals(JET)) lines.add(Component.translatable("tooltip.miststar.jet_pressure",energy(stack),CAPACITY)
                 .withStyle(ChatFormatting.AQUA));
-        if (id.equals(PULSE)) lines.add(Component.translatable("tooltip.miststar.pulse_energy",
-                formatted(PulseEnergy.get(stack)),formatted(PulseEnergy.max(stack))).withStyle(ChatFormatting.AQUA));
+        if (id.equals(PULSE)) lines.add(Component.translatable("tooltip.miststar.fe_stored",
+                formatted(EquipmentEnergy.get(stack)),formatted(EquipmentEnergy.max(stack))).withStyle(ChatFormatting.AQUA));
     }
 
     static void send(int keys) { PacketDistributor.sendToServer(new Thrust(keys)); }
@@ -312,8 +312,8 @@ final class FlightGear extends ElytraItem {
         var data=p.getPersistentData();
         int ticks=data.getInt("miststar_pulse_ticks")+1;
         int cost=data.getInt("miststar_pulse_cost")+(sprint?6:4)*(100-18*windLevel(p,chest));
-        if (ticks>=10 || cost>=PulseEnergy.get(chest)*100) {
-            PulseEnergy.extract(chest,cost/100,false);
+        if (ticks>=10 || cost>=EquipmentEnergy.get(chest)*100) {
+            EquipmentEnergy.extract(chest,cost/100,false);
             ticks=0;
             cost%=100;
         }
@@ -355,7 +355,7 @@ final class FlightGear extends ElytraItem {
             }
             drive(p,chest,keys);
             drain(p,chest,(keys&SPRINT)!=0);
-            if (PulseEnergy.get(chest)==0) {
+            if (EquipmentEnergy.get(chest)==0) {
                 THRUST.remove(p);
                 endPulse(p);
             }
@@ -413,19 +413,19 @@ final class FlightGear extends ElytraItem {
         var other=event.getHand()==InteractionHand.MAIN_HAND?p.getOffhandItem():p.getMainHandItem();
         // 双手都能操作，主手拿翼时优先补给，避免原版右键先把装备换上身
         var wings=p.getItemBySlot(EquipmentSlot.CHEST);
-        if (fuel.is(Wildlife.get(JET)) || PulseEnergy.isPulseItem(fuel)) {
+        if (fuel.is(Wildlife.get(JET)) || EquipmentEnergy.storesEnergy(fuel)) {
             wings=fuel;
             fuel=other;
         }
         var refill=refill(fuel);
-        int ep=PulseEnergy.source(fuel);
-        if (refill==null && ep==0) return;
+        int fe=EquipmentEnergy.source(fuel);
+        if (refill==null && fe==0) return;
         if (refill!=null) {
             if (!wings.is(Wildlife.get(JET))) wings=other;
             if (!wings.is(Wildlife.get(JET))) return;
         } else {
-            if (!PulseEnergy.isPulseItem(wings)) wings=other;
-            if (!PulseEnergy.isPulseItem(wings)) return;
+            if (!EquipmentEnergy.storesEnergy(wings)) wings=other;
+            if (!EquipmentEnergy.storesEnergy(wings)) return;
         }
 
         event.setCancellationResult(InteractionResult.sidedSuccess(p.level().isClientSide));
@@ -437,7 +437,7 @@ final class FlightGear extends ElytraItem {
             wings.setDamageValue(Math.max(0,wings.getDamageValue()-refill.repair));
             p.level().playSound(null,p.blockPosition(),SoundEvents.EXPERIENCE_ORB_PICKUP,SoundSource.PLAYERS,.6f,1.4f);
         } else {
-            if (PulseEnergy.receive(wings,ep,false)==0) return;
+            if (EquipmentEnergy.receive(wings,fe,false)==0) return;
             player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX(),p.getY(.65),p.getZ(),16,.35,.25,.35,.06);
             p.level().playSound(null,p.blockPosition(),SoundEvents.RESPAWN_ANCHOR_CHARGE,SoundSource.PLAYERS,.45f,1.85f);
         }

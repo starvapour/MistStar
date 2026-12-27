@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sifting_frame"
+    },
+    "title": {
+      "translate": "advancement.miststar.sifting_frame"
+    },
+    "description": {
+      "translate": "advancement.miststar.sifting_frame.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

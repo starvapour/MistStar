@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:lithium_ore",
-    "miststar:deepslate_lithium_ore"
+    "miststar:deepslate_lithium_ore",
+    "miststar:shuanglin_lithium_ore",
+    "miststar:shuanglin_deep_lithium_ore",
+    "miststar:gangli_lithium_ore",
+    "miststar:gangli_deep_lithium_ore",
+    "miststar:qingshang_lithium_ore",
+    "miststar:qingshang_deep_lithium_ore"
   ]
 }

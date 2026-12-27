@@ -204,6 +204,8 @@ final class CityProperty {
 
     private static boolean building(BlockState s) {
         var block=s.getBlock();
+        if (block instanceof WhiteStoneStatue || s.is(BlockTags.BEDS) || s.is(Blocks.GRINDSTONE)
+                || s.is(Blocks.STONECUTTER) || s.is(Blocks.LADDER)) return true;
         if (s.is(BlockTags.PLANKS) || s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS) || s.is(BlockTags.WALLS)
                 || s.is(BlockTags.DOORS) || s.is(BlockTags.TRAPDOORS) || s.is(BlockTags.FENCES)
                 || s.is(BlockTags.FENCE_GATES) || s.is(BlockTags.ALL_SIGNS) || s.is(BlockTags.WOOL)

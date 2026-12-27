@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "BCB"
+  ],
+  "key": {
+    "B": {
+      "item": "miststar:dome_rib"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:landing_shoe",
+    "count": 2
+  }
+}

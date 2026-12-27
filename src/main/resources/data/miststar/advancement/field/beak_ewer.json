@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:beak_ewer"
+    },
+    "title": {
+      "translate": "advancement.miststar.beak_ewer"
+    },
+    "description": {
+      "translate": "advancement.miststar.beak_ewer.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

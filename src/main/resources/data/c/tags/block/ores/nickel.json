@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:nickel_ore",
-    "miststar:deepslate_nickel_ore"
+    "miststar:deepslate_nickel_ore",
+    "miststar:shuanglin_nickel_ore",
+    "miststar:shuanglin_deep_nickel_ore",
+    "miststar:gangli_nickel_ore",
+    "miststar:gangli_deep_nickel_ore",
+    "miststar:qingshang_nickel_ore",
+    "miststar:qingshang_deep_nickel_ore"
   ]
 }

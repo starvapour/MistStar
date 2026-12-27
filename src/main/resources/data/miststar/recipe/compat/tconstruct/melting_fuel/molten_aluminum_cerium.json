@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "type": "tconstruct:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_aluminum_cerium",
+    "amount": 50
+  },
+  "temperature": 710,
+  "rate": 7,
+  "duration": 24
+}

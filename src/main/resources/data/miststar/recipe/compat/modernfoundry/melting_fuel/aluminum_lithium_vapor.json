@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:aluminum_lithium_vapor",
+    "amount": 50
+  },
+  "temperature": 1840,
+  "rate": 18,
+  "duration": 20,
+  "id": "miststar:compat/modernfoundry/melting_fuel/aluminum_lithium_vapor"
+}

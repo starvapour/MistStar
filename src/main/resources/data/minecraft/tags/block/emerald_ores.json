@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:shuanglin_emerald_ore",
+    "miststar:shuanglin_deep_emerald_ore",
+    "miststar:gangli_emerald_ore",
+    "miststar:gangli_deep_emerald_ore",
+    "miststar:qingshang_emerald_ore",
+    "miststar:qingshang_deep_emerald_ore"
+  ]
+}

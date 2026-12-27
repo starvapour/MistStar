@@ -2,24 +2,30 @@ package cn.miststar;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 final class HighlandHouse {
-    private static BlockState stairs(Block block,Direction facing) {
+    private static BlockState facing(Block block,Direction facing) {
         return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,facing);
     }
 
     private static BlockState shutter(Block wood,Direction facing) {
-        return wood.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,facing)
-                .setValue(BlockStateProperties.OPEN,true);
+        return facing(wood,facing).setValue(BlockStateProperties.OPEN,true);
+    }
+
+    private static BlockState beam(LandmarkPlan p) {
+        return p.block(Thunderwood.ID+"_stripped_log").defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X);
     }
 
     static void design(LandmarkPlan p,RandomSource random) {
-        // 两层石带之间留出窗洞，斜削四角让屋面露出挑檐
+        // 厚石基托起短柱与窗带，四角用雕石收住屋顶平台
         boolean pale=random.nextBoolean();
         Block trim=pale ? Blocks.POLISHED_ANDESITE : Blocks.POLISHED_TUFF;
         Block inset=pale ? Blocks.CHISELED_TUFF : Blocks.CHISELED_TUFF_BRICKS;
@@ -36,42 +42,47 @@ final class HighlandHouse {
                 p.set(x,3,z,Blocks.TUFF_BRICKS);
                 p.set(x,4,z,trim);
             }
-            if (corner) p.set(x,4,z,inset);
+            if (corner) {
+                p.set(x,1,z,inset);
+                p.box(x,2,z,x,3,z,trim);
+                p.set(x,4,z,inset);
+            }
             p.set(x,5,z,border ? Blocks.TUFF_BRICKS : Blocks.POLISHED_TUFF);
         }
 
         Block shutters=p.block(Thunderwood.ID+"_trapdoor");
         for (int x:new int[]{-2,2}) {
-            p.set(x,2,2,shutter(shutters,Direction.SOUTH));
-            p.set(x,3,2,inset);
+            p.set(x,2,2,Blocks.LIGHT_BLUE_STAINED_GLASS);
+            p.set(x,3,2,Blocks.PURPLE_STAINED_GLASS);
         }
         for (int x:new int[]{-1,1}) {
             p.box(x,1,2,x,3,2,trim);
             p.set(x,2,2,Blocks.CHISELED_TUFF_BRICKS);
         }
-        p.set(0,3,2,p.block(Thunderwood.ID+"_planks"));
+        p.box(-2,4,2,2,4,2,beam(p));
+        p.set(0,3,2,inset);
         p.door(0,1,2,p.block(Thunderwood.ID+"_door"),Direction.NORTH);
-        int west=random.nextBoolean() ? -2 : -1;
-        p.set(-4,2,west,shutter(shutters,Direction.WEST));
-        p.set(-4,2,west+1,shutter(shutters,Direction.WEST));
+        int west=random.nextBoolean() ? -1 : 0;
+        for (int z=west;z<=west+1;z++) {
+            p.set(-4,2,z,shutter(shutters,Direction.WEST));
+            p.set(-4,3,z,Blocks.LIGHT_BLUE_STAINED_GLASS);
+        }
+        p.box(-1,2,-4,1,2,-4,Blocks.LIGHT_BLUE_STAINED_GLASS);
+        p.box(-1,3,-4,1,3,-4,beam(p));
         p.set(0,3,-4,shutter(shutters,Direction.NORTH));
-        p.set(-3,1,-3,Blocks.CRAFTING_TABLE);
-        p.set(-3,1,-2,p.block(Thunderwood.ID+"_planks"));
-        p.set(-3,1,-1,stairs(p.block(Thunderwood.ID+"_stairs"),Direction.WEST));
-        p.set(2,1,-2,Blocks.POLISHED_TUFF_SLAB);
-        p.set(2,1,-1,stairs(Blocks.POLISHED_TUFF_STAIRS,Direction.EAST));
-        p.set(2,1,0,Blocks.POLISHED_TUFF_SLAB);
-        p.set(-2,3,-3,Blocks.WALL_TORCH.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.SOUTH));
+        room(p);
 
-        // 门前的平台同时接通运石路和外梯，风铃所在的西侧不设雨檐
+        // 门前的平台同时接通运石路和外梯，西窗下的灯接收露天风铃的脉冲
         for (int x=-4;x<=4;x++) for (int z=3;z<=4;z++) {
             Block pavement=x==0 || x==-2 && z==3 ? Blocks.POLISHED_TUFF : Blocks.ANDESITE;
             p.floor(x,0,z,pavement,Blocks.COBBLESTONE);
             p.clear(x,1,z,x,4,z);
         }
-        p.box(-1,4,3,1,4,3,stairs(Blocks.TUFF_BRICK_STAIRS,Direction.NORTH)
-                .setValue(BlockStateProperties.HALF,Half.TOP));
+        p.box(-1,4,3,1,4,3,beam(p));
+        p.box(-1,4,4,1,4,4,facing(Blocks.TUFF_BRICK_STAIRS,Direction.NORTH));
+        for (int x:new int[]{-1,1})
+            p.set(x,3,3,Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING,true));
+        p.set(-2,1,2,Blocks.REDSTONE_LAMP);
         p.set(-2,1,3,p.block(ThunderChime.ID));
         p.set(-4,1,3,inset);
         p.box(-4,1,4,-3,1,4,Blocks.POLISHED_TUFF_SLAB);
@@ -79,6 +90,28 @@ final class HighlandHouse {
         terrace(p);
         roof(p,inset,random);
         path(p,random);
+    }
+
+    private static void room(LandmarkPlan p) {
+        // 西墙并排布置工台、炉口和备餐板，烟道穿过屋面，炉前留整格人行道
+        var shelf=p.block(Thunderwood.ID+"_slab").defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP);
+        p.set(-3,1,-3,Blocks.CRAFTING_TABLE);
+        p.set(-3,1,-2,facing(Blocks.FURNACE,Direction.EAST));
+        p.set(-3,2,-2,facing(Blocks.TUFF_BRICK_STAIRS,Direction.WEST).setValue(BlockStateProperties.HALF,Half.TOP));
+        p.box(-3,3,-2,-3,5,-2,Blocks.TUFF_BRICKS);
+        p.set(-3,6,-2,Blocks.TUFF_BRICK_WALL);
+        p.set(-3,7,-2,Blocks.POLISHED_TUFF_SLAB);
+        p.set(-3,1,-1,shelf);
+        p.set(-3,3,-3,shelf);
+        p.set(-3,1,1,facing(p.block(Thunderwood.ID+"_stairs"),Direction.SOUTH));
+
+        // 低床靠东，北面留给收纳箱，通往床侧和正门的过道不放家具
+        var bed=facing(Blocks.PURPLE_BED,Direction.NORTH);
+        p.set(2,1,-1,bed.setValue(BedBlock.PART,BedPart.FOOT));
+        p.set(2,1,-2,bed.setValue(BedBlock.PART,BedPart.HEAD));
+        p.box(2,3,-2,2,3,-1,shelf);
+        p.box(-3,4,0,2,4,0,beam(p));
+        p.set(0,3,0,Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING,true));
     }
 
     private static void terrace(LandmarkPlan p) {
@@ -101,7 +134,7 @@ final class HighlandHouse {
                 if (y>1) p.box(x,1,z,x,y-1,z,Blocks.TUFF_BRICKS);
             }
             if (z==-3) p.set(4,y,z,Blocks.POLISHED_TUFF);
-            else p.set(4,y,z,stairs(Blocks.POLISHED_TUFF_STAIRS,Direction.NORTH));
+            else p.set(4,y,z,facing(Blocks.POLISHED_TUFF_STAIRS,Direction.NORTH));
             p.set(5,y,z,z%2==0 ? inset : Blocks.TUFF_BRICKS);
             p.set(5,y+1,z,Blocks.TUFF_BRICK_SLAB);
         }
@@ -112,9 +145,17 @@ final class HighlandHouse {
         p.box(-4,6,-3,-4,6,2,Blocks.POLISHED_TUFF_SLAB);
         p.box(3,6,-2,3,6,2,Blocks.POLISHED_TUFF_SLAB);
         p.box(-3,6,2,2,6,2,Blocks.TUFF_BRICK_SLAB);
-        for (int x:new int[]{-4,3}) for (int z:new int[]{-4,2}) p.set(x,6,z,inset);
+        for (int x:new int[]{-4,3}) for (int z:new int[]{-4,2}) {
+            p.set(x,6,z,inset);
+            if (z==2) p.set(x,7,z,Blocks.LANTERN);
+        }
         int bench=random.nextBoolean() ? -2 : 0;
-        p.box(bench,6,-3,bench+1,6,-3,stairs(p.block(Thunderwood.ID+"_stairs"),Direction.NORTH));
+        p.box(bench,6,-3,bench+1,6,-3,facing(p.block(Thunderwood.ID+"_stairs"),Direction.NORTH));
+        // 紫色菱窗与屋面齐平，从楼梯口走到平台中央无需跨过窗框
+        for (int x=-1;x<=1;x++) {
+            p.set(x,5,-1,Math.abs(x)==1 ? Blocks.PURPLE_STAINED_GLASS : Blocks.LIGHT_BLUE_STAINED_GLASS);
+            p.set(x,5,-2,Math.abs(x)==1 ? Blocks.CHISELED_TUFF : Blocks.PURPLE_STAINED_GLASS);
+        }
         p.box(-1,5,1,0,5,1,Blocks.CHISELED_TUFF);
     }
 
@@ -126,7 +167,7 @@ final class HighlandHouse {
             for (int x=z<=bend ? -1 : 0;x<=(z>=bend ? 2 : 1);x++) {
                 p.floor(x,y-1,z,Blocks.COBBLESTONE,Blocks.COBBLESTONE);
                 p.clear(x,y+1,z,x,y+4,z);
-                if (z==6 || z==9) p.set(x,y,z,stairs(Blocks.COBBLESTONE_STAIRS,Direction.NORTH));
+                if (z==6 || z==9) p.set(x,y,z,facing(Blocks.COBBLESTONE_STAIRS,Direction.NORTH));
                 else if (x==0 && z==10) p.set(x,y,z,Blocks.ANDESITE);
                 else p.set(x,y,z,x==0 || random.nextBoolean() ? Blocks.GRAVEL : Blocks.ANDESITE);
             }

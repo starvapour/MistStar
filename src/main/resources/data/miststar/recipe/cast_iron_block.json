@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/cast_iron"
+    }
+  },
+  "result": {
+    "id": "miststar:cast_iron_block",
+    "count": 1
+  }
+}

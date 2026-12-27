@@ -7,12 +7,17 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import static cn.miststar.NpcRole.*;
 import static net.minecraft.world.level.block.Blocks.*;
@@ -231,19 +236,42 @@ final class AncestralCity {
         put(0,h-1,z+1,lamp());
     }
 
+    private enum House { GARDEN, WEAVER, LODGING, CARVER, KITCHEN, MAPS, FAMILY, WISHES }
+
     private void homes(boolean main) {
+        // 外街与内街交错排铺，门前最近的三间是有人值守的作坊和客房
+        var uses=House.values();
         for (int s:SIDES) {
+            int first=Math.floorMod(p.seed+turn.ordinal()*2+(s<0 ? 4 : 0),uses.length);
             for (int i=1;i<=5;i++) {
                 int x=s*20*i;
-                fill(x-1,0,128,x+1,0,161,POLISHED_ANDESITE);
                 if (i==1 && main) continue;
+                fill(x-1,0,128,x+1,0,161,POLISHED_ANDESITE);
                 int z=159+p.random.nextInt(4);
-                at(x,z,Rotation.CLOCKWISE_180).home(i==1);
-                if (i<=4) at(x,127+p.random.nextInt(4),Rotation.NONE).home(false);
+                var outer=at(x,z,Rotation.CLOCKWISE_180);
+                if (i==1 && s>0) {
+                    var use=switch (turn) {
+                        case CLOCKWISE_90 -> House.WEAVER;
+                        case CLOCKWISE_180 -> House.LODGING;
+                        default -> House.GARDEN;
+                    };
+                    int depth=outer.home(use,true);
+                    if (use==House.GARDEN) outer.npc(QIYUE_FORAGER,0,1);
+                    else p.job(use==House.WEAVER?"tailor":"innkeeper",outer.east(0,1),1,outer.south(0,1));
+                    switch (use) {
+                        case WEAVER -> outer.sign(-1,depth+1,"祭衣铺","Robe Shop");
+                        case LODGING -> outer.sign(-1,depth+1,"行客小舍","Wayside Inn");
+                        case GARDEN -> outer.sign(-1,depth+1,"盏碟花房","Bloom House");
+                    }
+                } else outer.home(uses[(first+i-1)%uses.length],i==1);
+                if (i<=4) at(x,127+p.random.nextInt(4),Rotation.NONE).home(uses[(first+i+3)%uses.length],false);
             }
             fill(s*107,0,121,s*110,0,148,STONE_BRICKS);
-            at(s*109,140,Rotation.CLOCKWISE_180).home(false);
-            if (s>0) at(99,102,Rotation.NONE).home(false);
+            at(s*109,140,Rotation.CLOCKWISE_180).home(uses[(first+6)%uses.length],false);
+            if (s>0) {
+                fill(98,0,107,100,0,129,POLISHED_ANDESITE);
+                at(99,102,Rotation.NONE).home(House.MAPS,false);
+            }
             for (int i=main?1:0;i<4;i++) tree(s*(30+i*20),p.random.nextBoolean()?170:119);
             if (!main) {
                 at(s*10,139,Rotation.NONE).stall(s>0);
@@ -254,42 +282,255 @@ final class AncestralCity {
         if (!main) npc(QIYUE_CHILD,10,144);
     }
 
-    private int home(boolean stores) {
+    private int home(House use,boolean stores) {
         int w=5+p.random.nextInt(3),d=5+p.random.nextInt(2),h=5+p.random.nextInt(3);
         shell(w,d,h);
         int hand=p.random.nextBoolean() ? 1 : -1;
+        int variation=p.random.nextInt(3);
+        // 床头靠后窗，矮屏与横梁隔开寝处，另一侧的墙角留给原有私箱
+        bed(hand*(w-2),-d+1,switch(variation) {
+            case 0 -> CYAN_BED;
+            case 1 -> LIGHT_BLUE_BED;
+            default -> WHITE_BED;
+        });
         put(hand*(w-1),1,-d+1,CRAFTING_TABLE);
-        fill(-hand*(w-1),1,-d+2,-hand*(w-1),1,-d+4,timber("slab"));
-        fill(-2,1,-2,2,1,-2,facing(timber("stairs"),Direction.NORTH));
-        fill(-1,1,0,1,1,0,POLISHED_ANDESITE_SLAB);
-        fill(hand*(w-1),1,1,hand*(w-1),h,1,facing(LADDER,hand>0?Direction.WEST:Direction.EAST));
-        put(hand*(w-1),h+1,1,AIR);
+        fill(hand*(w-1),1,-d+3,hand*(w-1),h-1,-d+3,timber("stripped_log"));
+        fill(hand*2,h-1,-d+3,hand*(w-2),h-1,-d+3,beam());
+        fill(hand*2,1,-d+3,hand*(w-2),1,-d+3,timber("planks"));
+        fill(hand*2,2,-d+3,hand*(w-2),2,-d+3,screen(Direction.NORTH));
+        put(hand*2,h-2,-d+3,lamp());
+        fill(-1,0,-d+1,1,0,d-1,POLISHED_DIORITE);
+        fill(0,0,-d+1,0,0,d-1,SMOOTH_STONE);
+        roofLadder(w,h,hand);
         if (stores) chest(-hand*(w-2),-d+1,1,true);
-        switch (p.random.nextInt(3)) {
-            case 0 -> {
-                for (int s:SIDES) fill(s*(w-1),1,d+1,s*(w-1),3,d+1,POLISHED_TUFF);
-                fill(-w,4,d+1,w,4,d+1,POLISHED_DIORITE_SLAB);
-                fill(-2,4,d+1,2,4,d+1,CHISELED_TUFF);
-            }
-            case 1 -> {
-                for (int s:SIDES) {
-                    fill(s*(w-1),2,d+1,s*(w-1),h-1,d+1,hedge());
-                    put(s*(w-1),1,d+1,DIRT);
-                }
-                fill(-2,h+1,-2,2,h+1,2,POLISHED_TUFF_SLAB);
-                put(0,h+1,0,basin());
-            }
-            default -> {
-                fill(-2,h+1,-1,2,h+1,1,SMOOTH_STONE);
-                for (int s:SIDES) {
-                    fill(s*2,h+2,0,s*2,h+3,0,timber("log"));
-                    fill(-2,h+4,s,2,h+4,s,timber("slab"));
-                }
-                fill(-2,h+4,0,2,h+4,0,timber("planks"));
-                put(0,h+3,0,lamp());
-            }
+        else put(-hand*(w-2),1,-d+1,timber("planks"));
+        switch (use) {
+            case WEAVER -> weaver(w,d,h,-hand,variation);
+            case GARDEN -> garden(w,d,h,-hand);
+            case CARVER -> carver(w,d,h,-hand);
+            case KITCHEN -> kitchen(w,d,h,-hand);
+            case LODGING, FAMILY -> bedrooms(w,d,h,-hand,use==House.LODGING);
+            case MAPS, WISHES -> study(w,d,h,-hand,use==House.MAPS);
         }
         return d;
+    }
+
+    private static BlockState beam() {
+        return timber("stripped_log").defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X);
+    }
+
+    private static BlockState screen(Direction face) {
+        return facing(timber("trapdoor"),face).setValue(BlockStateProperties.OPEN,true);
+    }
+
+    private static BlockState counter() {
+        return timber("slab").defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP);
+    }
+
+    private static BlockState waterTub() {
+        return WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON,3);
+    }
+
+    private void bed(int x,int z,Block colour) {
+        bed(x,1,z,colour);
+    }
+
+    private void bed(int x,int y,int z,Block colour) {
+        var state=facing(colour,Direction.NORTH);
+        put(x,y,z,state.setValue(BedBlock.PART,BedPart.HEAD));
+        put(x,y,z+1,state.setValue(BedBlock.PART,BedPart.FOOT));
+    }
+
+    private void roofLadder(int w,int h,int s) {
+        int x=s*(w-1);
+        fill(s*w,1,1,s*w,h,1,POLISHED_TUFF);
+        fill(x,1,1,x,h,1,facing(LADDER,s>0?Direction.WEST:Direction.EAST));
+        fill(x,h+1,1,0,h+1,1,AIR);
+        fill(x-s,h,1,0,h,1,timber("planks"));
+    }
+
+    private void weaver(int w,int d,int h,int s,int variation) {
+        // 一匹帛从梁上垂到织机旁，卷料架、染缸与临街量衣台分开布置
+        int x=s*(w-1);
+        Block dye=switch(variation) {
+            case 0 -> BLUE_WOOL;
+            case 1 -> PURPLE_WOOL;
+            default -> CYAN_WOOL;
+        };
+        fill(x,1,-3,x,1,-1,timber("planks"));
+        fill(x,2,-3,x,h-2,-3,dye);
+        fill(x,3,-2,x,h-2,-2,WHITE_WOOL);
+        fill(x,2,-1,x,h-2,-1,LIGHT_BLUE_WOOL);
+        fill(x,h-1,-3,x,h-1,-1,timber("stripped_wood"));
+        put(x-s,1,-2,facing(LOOM,Direction.SOUTH));
+        put(x,1,0,waterTub());
+        fill(s*2,1,2,x,1,2,counter());
+        put(x,2,2,dye);
+        fill(-s*2,1,3,-s*3,1,3,facing(timber("stairs"),Direction.SOUTH));
+        // 布檐向外低垂一层，两端以木柱挑出
+        for (int t:SIDES) fill(t*(w-1),1,d+2,t*(w-1),3,d+2,timber("log"));
+        for (int a=1-w;a<w;a++) {
+            Block cloth=(a&1)==0 ? dye : WHITE_WOOL;
+            fill(a,4,d+1,a,4,d+2,cloth);
+            if ((a&1)==0) put(a,3,d+2,cloth);
+        }
+        for (int t:SIDES) fill(t*2,h+1,-1,t*2,h+3,-1,timber("log"));
+        fill(-2,h+4,-1,2,h+4,-1,beam());
+        fill(-1,h+2,-1,-1,h+3,-1,dye);
+        fill(0,h+3,-1,1,h+3,-1,WHITE_WOOL);
+    }
+
+    private void garden(int w,int d,int h,int s) {
+        // 挑空采光井下有高低两排水盆，工具沿侧窗放置
+        int x=s*(w-1);
+        put(s*2,1,-2,COMPOSTER);
+        put(x,1,-2,waterTub());
+        fill(x,1,0,x,1,3,CHISELED_TUFF_BRICKS);
+        for (int z:new int[]{0,2,3}) put(x,2,z,basin());
+        fill(-s*2,1,3,-s*(w-1),1,3,counter());
+        put(-s*2,2,3,basin());
+        put(-s*3,2,3,Shore.block(DishBasin.ID));
+        fill(-2,h,-2,2,h,0,LIGHT_BLUE_STAINED_GLASS);
+        for (int t:SIDES) {
+            fill(t*(w-1),1,d+1,t*(w-1),h,d+1,timber("log"));
+            fill(t*(w-1),3,d+2,t*(w-1),h,d+2,hedge());
+            fill(t*2,1,d+1,t*(w-2),1,d+1,POLISHED_DIORITE);
+            put(t*2,2,d+1,basin());
+            fill(t*2,h+1,-2,t*2,h+3,-2,timber("stripped_log"));
+            fill(t*2,h+1,2,t*2,h+3,2,timber("stripped_log"));
+            fill(t*2,h+4,-2,t*2,h+4,2,hedge());
+            put(t,h+1,-2,basin());
+        }
+        fill(-w+1,h,d+1,w-1,h,d+1,beam());
+        fill(-w+1,h+1,d,w-1,h+1,d+1,hedge());
+        for (int z=-2;z<=2;z+=2) fill(-2,h+4,z,2,h+4,z,timber("slab"));
+    }
+
+    private void carver(int w,int d,int h,int s) {
+        int x=s*(w-1);
+        fill(x,1,-3,x,1,0,POLISHED_ANDESITE);
+        put(x,2,-3,CHISELED_TUFF);
+        put(x,2,-2,CALCITE);
+        put(x,2,0,CHISELED_STONE_BRICKS);
+        put(s*2,1,-2,facing(STONECUTTER,Direction.SOUTH));
+        put(s*2,1,0,facing(GRINDSTONE,Direction.SOUTH)
+                .setValue(BlockStateProperties.ATTACH_FACE,AttachFace.FLOOR));
+        fill(-s*2,1,3,-s*3,1,3,POLISHED_TUFF);
+        put(-s*3,2,3,CALCITE);
+        fill(s*2,1,3,x,1,3,POLISHED_DIORITE_SLAB);
+        // 三层石门套和透空齿饰框住雕石铺，窗下展出未完工的白石
+        for (int t:SIDES) {
+            fill(t*3,1,d+1,t*3,h,d+2,POLISHED_DIORITE);
+            put(t*3,1,d+2,CHISELED_TUFF_BRICKS);
+            put(t*3,h-1,d+2,CHISELED_TUFF);
+            put(t*2,h-1,d+2,facing(POLISHED_DIORITE_STAIRS,t>0 ? Direction.EAST : Direction.WEST)
+                    .setValue(BlockStateProperties.HALF,Half.TOP));
+            put(t*2,h+1,d+1,CHISELED_TUFF_BRICKS);
+            put(t*4,1,d+1,POLISHED_TUFF);
+            put(t*4,2,d+1,t<0 ? CALCITE : POLISHED_DIORITE_SLAB);
+        }
+        fill(-3,h,d+1,3,h,d+2,TUFF_BRICKS);
+        fill(-1,h+1,d+1,1,h+1,d+1,CALCITE);
+        put(0,h+2,d+1,POLISHED_DIORITE_SLAB);
+    }
+
+    private void kitchen(int w,int d,int h,int s) {
+        int x=s*(w-1);
+        // 烟道从灶上穿出天台，临街的一扇窗改作取餐口
+        put(x,1,-2,facing(SMOKER,s>0 ? Direction.WEST : Direction.EAST));
+        fill(x,2,-2,x,h+2,-2,BRICKS);
+        fill(x,2,-3,x,2,-1,CHISELED_TUFF_BRICKS);
+        put(x,h+3,-2,STONE_BRICK_SLAB);
+        put(x,1,-1,counter());
+        put(x,1,0,waterTub());
+        fill(s*2,2,d,s*(w-2),3,d,AIR);
+        fill(s*2,1,d,s*(w-2),1,d+1,counter());
+        fill(s*2,4,d+1,x,4,d+2,timber("slab"));
+        fill(x,1,d+2,x,3,d+2,timber("log"));
+        fill(-s*2,1,2,-s*2,1,d-1,counter());
+        fill(-s*3,1,2,-s*3,1,d-1,facing(timber("stairs"),s>0 ? Direction.WEST : Direction.EAST));
+        put(-s*2,2,d-1,basin());
+        fill(s*2,1,2,x,1,2,timber("planks"));
+        put(x,2,2,WHITE_CARPET);
+    }
+
+    private void bedrooms(int w,int d,int h,int s,boolean guests) {
+        // 后窗两间卧榻之间的过道直通正门，客舍前窗另给同行者一张床
+        bed(s*2,-d+1,WHITE_BED);
+        if (guests) {
+            bed(-s*2,2,BLUE_BED);
+            fill(s*2,1,-d+3,s*(w-1),2,-d+3,timber("planks"));
+            fill(s*(w-2),1,-d+3,s*(w-2),2,-d+3,AIR);
+            put(s*(w-1),1,0,waterTub());
+            fill(s*2,1,2,s*(w-1),1,2,counter());
+            put(s*2,2,2,basin());
+        } else {
+            fill(s*2,1,-1,s*2,1,2,counter());
+            for (int z:new int[]{-1,2}) put(s*3,1,z,facing(timber("stairs"),s>0?Direction.EAST:Direction.WEST));
+            put(s*2,2,0,basin());
+            put(s*(w-1),1,d-1,BOOKSHELF);
+            put(s*(w-1),2,d-1,lamp());
+        }
+        fill(-s*(guests?3:2),1,3,-s*(w-1),1,3,facing(timber("stairs"),Direction.SOUTH));
+        if (guests) {
+            // 深廊两边各设一席，屋上有朝向树冠的露台
+            for (int t:SIDES) {
+                fill(t*(w-1),1,d+2,t*(w-1),3,d+2,CHISELED_TUFF_BRICKS);
+                fill(t*2,1,d+1,t*(w-2),1,d+1,facing(timber("stairs"),Direction.NORTH));
+                put(t*3,3,d+2,lamp());
+            }
+            fill(-w,4,d+1,w,4,d+2,POLISHED_DIORITE_SLAB);
+            fill(-w+1,4,d+2,w-1,4,d+2,beam());
+            fill(-2,h+1,-1,2,h+1,-1,facing(timber("stairs"),Direction.NORTH));
+            fill(-1,h+1,0,1,h+1,0,counter());
+        } else {
+            for (int t:SIDES) {
+                fill(t*2,1,d+1,t*(w-2),1,d+1,timber("planks"));
+                fill(t*2,2,d+1,t*(w-2),2,d+1,hedge());
+                fill(t*(w-1),2,d+1,t*(w-1),3,d+1,screen(Direction.NORTH));
+            }
+            fill(-2,h,-2,2,h,-1,timber("planks"));
+            fill(-2,h+1,-2,2,h+1,-2,facing(timber("stairs"),Direction.NORTH));
+            put(0,h+1,0,basin());
+        }
+    }
+
+    private void study(int w,int d,int h,int s,boolean maps) {
+        int x=s*(w-1);
+        if (maps) {
+            fill(x,1,-3,x,2,-1,BOOKSHELF);
+            put(s*2,1,-2,CARTOGRAPHY_TABLE);
+            put(s*2,1,0,facing(LECTERN,Direction.SOUTH));
+            fill(-s*2,1,3,-s*(w-1),1,3,counter());
+            put(-s*2,1,2,facing(timber("stairs"),Direction.NORTH));
+            // 登上四面开敞的小阁可在檐下展开地图
+            fill(-3,h,-2,3,h,2,timber("planks"));
+            fill(-3,h+1,-2,3,h+1,2,AIR);
+            for (int t:SIDES) for (int u:SIDES)
+                fill(t*3,h+1,u*2,t*3,h+3,u*2,timber("log"));
+            fill(-4,h+4,-3,4,h+4,3,timber("slab"));
+            fill(-3,h+4,-2,3,h+4,2,timber("planks"));
+            fill(-2,h+5,-1,2,h+5,1,POLISHED_DIORITE_SLAB);
+            put(0,h+3,0,lamp());
+            put(0,h+1,-1,CARTOGRAPHY_TABLE);
+            fill(-1,h+1,-2,1,h+1,-2,screen(Direction.SOUTH));
+        } else {
+            // 制牌铺从带皮木料到素牌分列，檐下实挂一块空牌
+            fill(x,1,-3,x,1,-1,timber("log"));
+            fill(x,2,-3,x,2,-2,timber("stripped_log"));
+            fill(s*2,1,-1,s*2,1,1,counter());
+            put(s*2,1,0,CRAFTING_TABLE);
+            fill(-s*2,1,3,-s*(w-1),1,3,timber("planks"));
+            fill(-s*2,2,3,-s*(w-1),2,3,screen(Direction.NORTH));
+            for (int t:SIDES) {
+                fill(t*3,1,d+2,t*3,4,d+2,timber("stripped_log"));
+                put(t*2,3,d+2,CHAIN);
+                put(t*2,2,d+2,screen(Direction.SOUTH));
+            }
+            fill(-4,4,d+2,4,4,d+2,beam());
+            fill(-3,5,d+1,3,5,d+2,timber("slab"));
+            put(0,3,d+2,timber("hanging_sign"));
+        }
     }
 
     private void shell(int w,int d,int h) {
@@ -341,11 +582,20 @@ final class AncestralCity {
             put(i,4,3,canopy);
         }
         put(2,4,1,lamp());
-        put(-2,1,-1,cloth ? LOOM : CRAFTING_TABLE);
+        put(-2,1,-1,cloth ? facing(LOOM,Direction.SOUTH) : CRAFTING_TABLE.defaultBlockState());
         if (cloth) {
             fill(-1,2,-2,-1,4,-2,CYAN_WOOL);
             fill(0,3,-2,0,4,-2,WHITE_WOOL);
             fill(1,2,-2,1,4,-2,BLUE_WOOL);
+            put(-2,2,2,LIGHT_BLUE_CARPET);
+            put(-1,2,2,WHITE_CARPET);
+            put(0,2,2,CYAN_CARPET);
+        } else {
+            put(2,1,-1,waterTub());
+            put(-2,2,2,basin());
+            put(0,2,2,Shore.block(DishBasin.ID));
+            fill(-1,1,-2,1,1,-2,timber("planks"));
+            fill(-1,2,-2,1,2,-2,screen(Direction.NORTH));
         }
     }
 
@@ -360,20 +610,26 @@ final class AncestralCity {
         fill(-2,0,86,2,0,172,SMOOTH_STONE);
         for (int s:SIDES) {
             fill(s*4,0,86,s*4,0,172,POLISHED_TUFF);
-            for (int n=0;n<5;n++) statue(s*7,168-n*9,n==4 && s==1 ? -1 : n%3);
-            statue(s*8,99,s==1?1:2);
+            var inward=s<0 ? Direction.EAST : Direction.WEST;
+            // 序列起于枝上仰望的主祭司，末座为在任者留空
+            int[] forms=s<0 ? new int[]{0,1,2,0,1} : new int[]{1,2,0,2,-1};
+            for (int n=0;n<forms.length;n++) statue(s*7,168-n*9,inward,forms[n]);
+            statue(s*8,99,inward,s==1?1:2);
             fill(s*6,1,97,s*10,1,97,POLISHED_ANDESITE_SLAB);
             fill(s*6,1,101,s*10,1,101,POLISHED_ANDESITE_SLAB);
         }
-        statue(-14,91,0);
+        put(-6,2,168,basin());
+        statue(-14,91,Direction.SOUTH,0);
         p.job("pilgrim",-3,1,161);
         npc(QIYUE_GUARD,-3,114);
+        fill(-23,0,145,-21,0,151,POLISHED_ANDESITE);
         at(-22,160,Rotation.CLOCKWISE_180).inn();
-        int depth=at(24,129,Rotation.NONE).home(true);
+        for (int s:SIDES) fill(s*23,0,132,s*25,0,141,POLISHED_ANDESITE);
+        int depth=at(24,129,Rotation.NONE).home(House.GARDEN,true);
         site("roof",24,130,9);
         npc(QIYUE_FORAGER,24,131);
         sign(23,130+depth,"花园石屋","Garden House");
-        at(-24,128,Rotation.NONE).home(false);
+        at(-24,128,Rotation.NONE).home(House.CARVER,false);
         site("market",22,158,12);
         fill(13,0,149,31,0,168,STONE_BRICKS);
         for (int x:new int[]{18,27}) at(x,164,Rotation.CLOCKWISE_180).stall(x==18);
@@ -394,49 +650,66 @@ final class AncestralCity {
         sign(-1,9,"朝圣客舍","Pilgrims' Inn");
         fill(-3,6,-2,3,7,3,AIR);
         fill(-3,0,-2,3,0,3,POLISHED_DIORITE);
-        put(0,6,-4,lamp());
+        fill(-1,0,4,1,0,7,POLISHED_DIORITE);
         fill(-7,1,-2,-2,1,-2,timber("planks"));
+        put(-6,2,-2,basin());
+        put(-2,2,-2,WHITE_CARPET);
+        put(-8,1,-4,facing(SMOKER,Direction.EAST));
+        put(-8,1,-3,waterTub());
+        put(8,1,-3,CRAFTING_TABLE);
         fill(-1,1,-7,-1,4,-3,POLISHED_TUFF);
+        // 后廊连通两翼卧房，天井边有栏杆，挑檐下的长桌供旅客共餐
+        fill(-4,4,-7,4,4,-3,timber("planks"));
+        fill(-3,5,-3,3,5,-3,screen(Direction.NORTH));
+        put(0,3,-3,lamp());
         for (int s:SIDES) {
             put(s*3,1,0,basin());
-            fill(s*6,1,-6,s*6,1,-4,timber("slab"));
-            put(s*6,1,-6,timber("planks"));
-            put(s*6,2,-6,WHITE_CARPET);
+            bed(s*5,-6,CYAN_BED);
+            bed(s*3,-6,WHITE_BED);
+            put(s*4,1,-6,timber("planks"));
+            put(s*4,2,-6,lamp());
+            fill(s*4,4,-7,s*8,4,7,timber("planks"));
+            fill(s*4,5,-2,s*4,5,7,screen(s<0 ? Direction.WEST : Direction.EAST));
+            bed(s*6,5,-6,LIGHT_BLUE_BED);
+            put(s*7,5,-6,BOOKSHELF);
+            put(s*7,6,-6,lamp());
+            for (int z:new int[]{-2,5}) {
+                int x=s*(z<0 ? 5 : 4);
+                fill(x,1,z,x,3,z,timber("stripped_log"));
+                put(x,3,z,lamp());
+            }
             fill(s*5,1,2,s*5,1,4,facing(timber("stairs"),s<0 ? Direction.WEST : Direction.EAST));
-            fill(s*3,1,2,s*3,1,4,SMOOTH_STONE_SLAB);
+            fill(s*3,1,2,s*3,1,4,counter());
+            put(s*3,2,3,WHITE_CARPET);
+            fill(s*4,1,10,s*4,3,10,POLISHED_TUFF);
+            fill(s*4,4,10,s*4,5,10,CHISELED_TUFF_BRICKS);
+            put(s*3,4,10,lamp());
         }
+        fill(-5,6,9,5,6,10,POLISHED_DIORITE_SLAB);
+        fill(-4,5,10,4,5,10,beam());
+        fill(-2,6,10,2,6,10,hedge());
+        fill(-7,5,1,-7,5,5,facing(timber("stairs"),Direction.WEST));
+        fill(-5,5,1,-5,5,5,counter());
+        put(-5,6,3,basin());
+        // 楼梯升四格，最上一级以北保留两格转身处
+        fill(6,4,2,7,4,4,AIR);
+        for (int i=1;i<=4;i++) {
+            if (i>1) fill(6,1,5-i,7,i-1,5-i,POLISHED_TUFF);
+            fill(6,i,5-i,7,i,5-i,facing(timber("stairs"),Direction.NORTH));
+        }
+        roofLadder(9,7,1);
+        fill(0,7,1,3,7,1,AIR);
         p.job("innkeeper",east(-4,-3),1,south(-4,-3));
         p.job("pilgrim",east(3,-3),1,south(3,-3));
         chest(7,-5,2,true);
         chest(-7,5,1,false);
     }
 
-    private void statue(int x,int z,int form) {
+    private void statue(int x,int z,Direction face,int form) {
         fill(x-1,1,z-1,x+1,1,z+1,POLISHED_TUFF);
-        put(x,1,z+1,CHISELED_TUFF_BRICKS);
+        put(x+face.getStepX(),1,z+face.getStepZ(),CHISELED_TUFF_BRICKS);
         if (form<0) return;
-        put(x,2,z,Shore.block(FissureMoss.WILD));
-        fill(x,3,z,x,4,z,CALCITE);
-        put(x,5,z,POLISHED_DIORITE);
-        if (form==0) {
-            fill(x-2,2,z,x+1,2,z,POLISHED_DIORITE_SLAB);
-            put(x-1,2,z,Shore.block(FissureMoss.WILD));
-            put(x,2,z,POLISHED_DIORITE);
-            put(x,3,z+1,facing(DIORITE_STAIRS,Direction.NORTH));
-            put(x-1,5,z,CALCITE);
-            put(x,6,z,POLISHED_DIORITE_SLAB);
-            put(x+1,6,z,CALCITE);
-        } else if (form==1) {
-            put(x-1,3,z,facing(DIORITE_STAIRS,Direction.EAST));
-            put(x+1,3,z,facing(DIORITE_STAIRS,Direction.WEST));
-            put(x+1,4,z,CALCITE);
-            put(x+1,5,z,lamp());
-        } else {
-            fill(x-1,4,z,x+1,4,z,POLISHED_DIORITE);
-            fill(x-1,2,z,x-1,3,z,TUFF_BRICKS);
-            fill(x+1,2,z,x+1,5,z,POLISHED_ANDESITE);
-            put(x+1,6,z,STONE_BRICK_SLAB);
-        }
+        WhiteStoneStatue.place(new BlockPos(x,2,z),face,form,(q,state)->put(q.getX(),q.getY(),q.getZ(),state));
     }
 
     private void wishTree(int x,int z) {
@@ -589,10 +862,18 @@ final class AncestralCity {
             fill(s*10,5,-10,s*12,5,10,timber("slab"));
             fill(s*10,1,1,s*10,1,7,facing(timber("stairs"),s<0?Direction.WEST:Direction.EAST));
             put(s*2,1,1,basin());
-            fill(s*6,1,-8,s*6,1,-5,timber("slab"));
+            bed(s*7,-9,WHITE_BED);
+            fill(s*6,1,-7,s*8,2,-7,timber("planks"));
+            fill(s*6,1,-5,s*6,1,-3,counter());
+            put(s*6,2,-5,basin());
+            put(s*5,1,-4,facing(timber("stairs"),s>0 ? Direction.WEST : Direction.EAST));
             fill(s*4,1,-8,s*4,2,-8,CHISELED_TUFF_BRICKS);
+            put(s*4,3,-8,lamp());
+            fill(s*2,1,-9,s*3,2,-9,BOOKSHELF);
         }
         fill(-2,1,-6,2,1,-6,POLISHED_TUFF_SLAB);
+        put(0,1,-8,facing(LECTERN,Direction.SOUTH));
+        fill(-1,6,-6,1,6,-5,LIGHT_BLUE_STAINED_GLASS);
         npc(QIYUE_PRIEST,0,-4);
         chest(7,-2,4,true);
     }
@@ -661,11 +942,25 @@ final class AncestralCity {
     private void watch() {
         yard("watch","守卫院","Watch Court");
         for (int s:SIDES) {
-            at(s*8,-4,s<0?Rotation.COUNTERCLOCKWISE_90:Rotation.CLOCKWISE_90).shell(5,4,5);
+            var lodge=at(s*8,-4,s<0?Rotation.COUNTERCLOCKWISE_90:Rotation.CLOCKWISE_90);
+            lodge.shell(5,4,5);
+            lodge.bed(-3,-3,BLUE_BED);
+            lodge.fill(-4,1,0,-2,1,0,counter());
+            lodge.put(-4,2,0,lamp());
+            lodge.put(-2,1,2,facing(timber("stairs"),Direction.SOUTH));
+            if (s<0) {
+                lodge.bed(3,-3,WHITE_BED);
+                lodge.fill(3,1,0,4,2,0,BOOKSHELF);
+                lodge.put(2,1,1,CARTOGRAPHY_TABLE);
+            } else {
+                lodge.put(2,1,1,facing(GRINDSTONE,Direction.SOUTH)
+                        .setValue(BlockStateProperties.ATTACH_FACE,AttachFace.FLOOR));
+                lodge.put(4,1,1,SMITHING_TABLE);
+                lodge.put(4,1,2,CRAFTING_TABLE);
+            }
             fill(s*13,1,2,s*13,1,4,AIR);
             fill(s*10,0,2,s*18,0,4,POLISHED_ANDESITE);
             fill(s*5,1,6,s*10,1,6,POLISHED_TUFF_SLAB);
-            fill(s*8,1,-7,s*8,1,-5,timber("slab"));
             fill(s*8,1,4,s*8,4,4,timber("log"));
             put(s*8,5,4,lamp());
         }
@@ -740,7 +1035,7 @@ final class AncestralCity {
     private void tombs() {
         yard("tombs","神选祭司墓园","Priests' Garden");
         for (int s:SIDES) {
-            statue(s*5,9,s<0?0:1);
+            statue(s*5,9,Direction.SOUTH,s<0?0:1);
             put(s*3,1,8,basin());
             fill(s*11,1,-10,s*11,2,8,hedge());
             for (int i=0;i<4;i++) {

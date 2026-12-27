@@ -99,6 +99,9 @@ public final class Miststar {
             () -> BlockEntityType.Builder.of(FissureMoss.Memory::new,Shore.block(FissureMoss.ROOT)).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StarLamp.Projection>> PROJECTOR = ANCHORS.register(StarLamp.ID,
             () -> BlockEntityType.Builder.of(StarLamp.Projection::new,Shore.block(StarLamp.ID)).build(null));
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VaporCloud.Flight>> VAPOR_LIFT =
+            ANCHORS.register("vapor_lift",()->BlockEntityType.Builder.of(VaporCloud.Flight::new,
+                    MaterialPhases.MATERIALS.stream().map(MaterialPhases::cloud).toArray(Block[]::new)).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DishBloom.Anchor>> DISH_ROOT = ANCHORS.register("dish_bloom_root",
             () -> BlockEntityType.Builder.of(DishBloom.Anchor::new,Shore.block(DishBloom.ID)).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SilkAnchor>> SILK = ANCHORS.register("silk_anchor",
@@ -177,6 +180,7 @@ public final class Miststar {
         FEATURES.register("mineral_veins",MineralFeature::new);
         FEATURES.register("native_deposits",NativeDepositsFeature::new);
         FEATURES.register("petroleum",PetroleumFeature::new);
+        FEATURES.register("lunar_surface",LunarSurface::new);
         FEATURES.register(NuclearLavaPool.ID,NuclearLavaPool::new);
         FEATURES.register(BlueHole.ID,BlueHole::new);
         FEATURES.register(IceCurtain.ID,()->new Shore(IceCurtain.ID));
@@ -223,6 +227,11 @@ public final class Miststar {
         FlightGear.register();
         CampGear.register();
         TravelGear.register();
+        SettingOut.register(bus);
+        FieldSamples.register(bus);
+        BeakEwer.register(bus);
+        WingSpanner.register(bus);
+        TritubeNozzle.register(bus);
         FieldProbe.register();
         NpcSocial.register();
         Settlement.register();
@@ -239,6 +248,12 @@ public final class Miststar {
         bus.addListener(Timber::registerSigns);
         IronbarkFurnace.register(bus);
         Minerals.register();
+        MoonRocks.register();
+        LunarMaterials.register();
+        LunarSurvey.register(bus);
+        LunarMinerals.register();
+        Alloys.register();
+        Wildlife.item("metal_file", MetalFile::new);
         MineralTools.register();
         MineralFluids.register(bus);
         CreativeCatalog.register();

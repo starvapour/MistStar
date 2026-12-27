@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "tag": "c:dusts/brass"
+  },
+  "experience": 0.1,
+  "cookingtime": 100,
+  "result": {
+    "id": "miststar:brass_ingot",
+    "count": 1
+  }
+}

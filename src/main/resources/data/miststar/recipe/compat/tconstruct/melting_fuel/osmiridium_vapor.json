@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "type": "tconstruct:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:osmiridium_vapor",
+    "amount": 50
+  },
+  "temperature": 4490,
+  "rate": 20,
+  "duration": 57
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:lacquer_line"
+    },
+    "title": {
+      "translate": "advancement.miststar.lacquer_line"
+    },
+    "description": {
+      "translate": "advancement.miststar.lacquer_line.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

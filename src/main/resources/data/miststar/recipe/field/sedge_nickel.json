@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "miststar:dull_sedge_cleared"
+  },
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "result": {
+    "id": "miststar:nickel_nugget",
+    "count": 1
+  }
+}

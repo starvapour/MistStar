@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:antimony_vapor",
+    "amount": 50
+  },
+  "temperature": 1620,
+  "rate": 16,
+  "duration": 17,
+  "id": "miststar:compat/modernfoundry/melting_fuel/antimony_vapor"
+}

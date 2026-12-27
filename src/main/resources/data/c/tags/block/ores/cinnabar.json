@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:cinnabar_ore",
-    "miststar:deepslate_cinnabar_ore"
+    "miststar:deepslate_cinnabar_ore",
+    "miststar:shuanglin_cinnabar_ore",
+    "miststar:shuanglin_deep_cinnabar_ore",
+    "miststar:gangli_cinnabar_ore",
+    "miststar:gangli_deep_cinnabar_ore",
+    "miststar:qingshang_cinnabar_ore",
+    "miststar:qingshang_deep_cinnabar_ore"
   ]
 }

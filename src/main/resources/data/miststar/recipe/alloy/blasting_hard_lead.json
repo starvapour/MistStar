@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "tag": "c:dusts/hard_lead"
+  },
+  "experience": 0.1,
+  "cookingtime": 100,
+  "result": {
+    "id": "miststar:hard_lead_ingot",
+    "count": 1
+  }
+}

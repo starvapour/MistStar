@@ -24,8 +24,8 @@ final class FieldRecipes {
     static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, SimpleCraftingRecipeSerializer<TaijiDyeRecipe>> TAIJI_DYE =
             TYPES.register("taiji_dye", () -> new SimpleCraftingRecipeSerializer<>(TaijiDyeRecipe::new));
 
-    static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, SimpleCraftingRecipeSerializer<PulseEnergy.Charge>> PULSE_CHARGE =
-            TYPES.register("pulse_energy_charge",()->new SimpleCraftingRecipeSerializer<>(PulseEnergy.Charge::new));
+    static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, SimpleCraftingRecipeSerializer<EquipmentEnergy.Charge>> EQUIPMENT_CHARGE =
+            TYPES.register("equipment_charge",()->new SimpleCraftingRecipeSerializer<>(EquipmentEnergy.Charge::new));
 
     static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, SimpleCraftingRecipeSerializer<StasisTransfer>> STASIS_TRANSFER =
             TYPES.register("stasis_transfer",()->new SimpleCraftingRecipeSerializer<>(StasisTransfer::new));

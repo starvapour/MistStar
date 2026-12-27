@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:silumin_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:silumin_ingot",
+    "count": 9
+  }
+}

@@ -712,7 +712,7 @@ final class Wildlife {
         for (String id : java.util.List.of("cloud_swallow_tuft","thunder_shock_condensate","flicker_mist_motes"))
             item(id, () -> new Item(new Item.Properties()));
         FieldRecipes.register(bus);
-        PulseEnergy.register(bus);
+        EquipmentEnergy.register(bus);
         AukEgg.register();
         item("leaper_bucket", () -> new MobBucketItem(FISH.get(),Fluids.WATER,
                     SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties().stacksTo(1)));

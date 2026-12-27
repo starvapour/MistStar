@@ -1,0 +1,38 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "mirror_dome": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "miststar:chests/mirror_dome"
+      }
+    },
+    "lava_station": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "miststar:chests/lava_station"
+      }
+    },
+    "lightning_archive": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "miststar:chests/lightning_archive"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancement.miststar.lunar_stores"
+    },
+    "description": {
+      "translate": "advancement.miststar.lunar_stores.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

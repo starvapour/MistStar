@@ -60,7 +60,7 @@ final class FlightWingModel {
     void render(PoseStack pose,VertexConsumer out,int light,AbstractClientPlayer player,ItemStack stack,float t,float spread) {
         boolean star=id.equals(FlightGear.STAR),pulse=id.equals(FlightGear.PULSE);
         boolean thrust=id.equals(FlightGear.JET) && player.isFallFlying() && player.getDeltaMovement().y>.12;
-        boolean charged=pulse && PulseEnergy.get(stack)>0;
+        boolean charged=pulse && EquipmentEnergy.get(stack)>0;
         float phase=t*.24f;
         pose.pushPose();
         pose.translate(0,0,2.32f/16);

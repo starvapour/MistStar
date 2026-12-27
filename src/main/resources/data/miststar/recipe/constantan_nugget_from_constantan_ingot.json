@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:constantan_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:constantan_nugget",
+    "count": 9
+  }
+}

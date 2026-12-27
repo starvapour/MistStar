@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "type": "tconstruct:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:steel_vapor",
+    "amount": 50
+  },
+  "temperature": 2870,
+  "rate": 20,
+  "duration": 35
+}

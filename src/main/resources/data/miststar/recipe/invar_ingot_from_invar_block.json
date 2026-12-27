@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:invar_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:invar_ingot",
+    "count": 9
+  }
+}

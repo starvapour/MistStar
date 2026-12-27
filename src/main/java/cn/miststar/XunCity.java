@@ -3,6 +3,7 @@ package cn.miststar;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -240,44 +241,258 @@ final class XunCity {
         } else p.fill(x, top, z - d + n - 2, x, top, z + d - n + 2, axis(log, Direction.Axis.Z));
     }
 
-    private void furniture(int x, int y, int z, int w, int d, int face, boolean privateRoom) {
-        p.fill(x - w + 2, y + 1, z - 1, x - w + 2, y + 1, z + 1, step(WEST));
-        p.fill(x - w + 3, y + 1, z - 1, x - w + 3, y + 1, z + 1,
-                wood.block("slab").defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
-        p.put(x + w - 2, y + 1, z + face * (1 - d), CRAFTING_TABLE);
-        p.fill(x - 1, y + 1, z + face * (1 - d), x + 1, y + 2, z + face * (1 - d), board);
-        for (int i = -1; i <= 1; i++) p.put(x + i, y + 1, z + face * (2 - d), hatch(face == 1 ? SOUTH : NORTH));
-        if (privateRoom) {
-            int a = x + w - 2;
-            p.fill(a, y + 1, z - 1, a, y + 1, z + 1, wood.block("slab"));
-            p.put(a, y + 1, z - face, WHITE_WOOL);
-            p.put(a, y + 2, z - face, WHITE_CARPET);
-            p.fill(a - 1, y + 1, z, a - 1, y + 1, z + 1, CYAN_CARPET);
+    private enum Home { SAIL, CHART, FISH, HULL, GROWER, HUNTER, FAMILY }
+
+    private void bed(int x, int y, int z, int face, Block color) {
+        var state = color.defaultBlockState().setValue(BedBlock.FACING, face > 0 ? NORTH : SOUTH);
+        p.put(x, y, z, state.setValue(BedBlock.PART, BedPart.HEAD));
+        p.put(x, y, z + face, state.setValue(BedBlock.PART, BedPart.FOOT));
+    }
+
+    // 以主层地板为原点，正向朝门外，两侧街坊共用同一套进深和楼梯尺寸
+    private final class House {
+        final int x, z, w, d, face, h, style;
+        final Home home;
+        final Direction in, out;
+        final BlockState table = wood.block("slab").defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+
+        House(int x, int z, int w, int d, int face, Home home) {
+            this.x = x;
+            this.z = z;
+            this.w = w;
+            this.d = d;
+            this.face = face;
+            this.home = home;
+            h = 3 + p.random.nextInt(2);
+            style = p.random.nextInt(3);
+            in = face > 0 ? NORTH : SOUTH;
+            out = in.getOpposite();
+        }
+
+        int row(int v) { return z + face * v; }
+        void put(int u, int y, int v, Block b) { p.put(x + u,h + y,row(v),b); }
+        void put(int u, int y, int v, BlockState s) { p.put(x + u,h + y,row(v),s); }
+        void box(int u, int y, int v, int a, int b, int c, Block block) {
+            p.fill(x + u,h + y,row(v),x + a,h + b,row(c),block);
+        }
+        void box(int u, int y, int v, int a, int b, int c, BlockState s) {
+            p.fill(x + u,h + y,row(v),x + a,h + b,row(c),s);
+        }
+
+        void build() {
+            stilts(x,z,w,d,h);
+            wall(x,h,z,w,d,style == 2 ? WHITE_TERRACOTTA : style == 1 ? board : CALCITE,face);
+            box(-1,1,d,1,3,d,board);
+            door(x,h + 1,row(d),in);
+            stairway(x,0,row(d + 2),h,1,face);
+            for (int s : new int[]{-1,1}) {
+                int a = s * (w - 1);
+                box(2 * s,1,d + 1,a,1,d + 1,railX);
+                put(a,2,d + 1,lamp);
+                put(s,3,d,style == 0 ? CYAN_STAINED_GLASS : YELLOW_STAINED_GLASS);
+            }
+            if (home == Home.FAMILY) upstairs();
+            else {
+                sleepingBay();
+                workshop();
+            }
+            if (p.random.nextInt(4) == 0) p.chest(x - w + 1,h + 1,row(d - 1),1,true);
+            // 底层横向可穿行，后梁下晾网，沿侧柱留一处避雨的坐凳
+            if (p.random.nextBoolean()) {
+                p.fill(x + 1,2,row(-d),x + w - 1,2,row(-d),railX);
+                for (int i = 2; i < w; i += 2) p.put(x + i,1,row(-d),hatch(out));
+            } else p.fill(x - w + 1,1,z,x - w + 2,1,z,wood.block("slab"));
+        }
+
+        private void sleepingBay() {
+            int right = w - 1;
+            // 卧铺由透光隔扇挡住视线，临街一侧放餐桌，西侧留给各户的手艺
+            box(right - 2,1,1 - d,right - 2,3,-2,deck);
+            box(right - 2,2,2 - d,right - 2,3,-2,LIGHT_BLUE_STAINED_GLASS);
+            put(right - 2,3,-1,lamp);
+            bed(x + right,h + 1,row(1 - d),face,style == 1 ? ORANGE_BED : CYAN_BED);
+            put(right,1,0,table);
+            put(right - 1,1,-1,style == 1 ? ORANGE_CARPET : CYAN_CARPET);
+            put(1,1,1 - d,CRAFTING_TABLE);
+            box(right - 1,1,d - 2,right,1,d - 2,table);
+            put(right - 1,1,d - 3,step(in));
+            put(right,1,d - 1,step(out));
+            put(right,4,d - 2,lamp);
+        }
+
+        private void workshop() {
+            int back = 1 - d;
+            put(-3,4,0,portLight);
+            switch (home) {
+                case SAIL -> {
+                    roof(x,h + 5,z,w + 2,d + 2,1);
+                    // 纵脊下的三角帆片从桁杆垂到挑檐，窗口能看到绷架和织机
+                    for (int u : new int[]{-3,3}) box(u,4,d,u,4,d + 2,axis(post,Direction.Axis.Z));
+                    box(-4,4,d + 3,4,4,d + 3,axis(post,Direction.Axis.X));
+                    box(-3,5,d + 3,-3,8,d + 3,post);
+                    for (int i = 0; i < 3; i++) box(-2,5 + i,d + 3,2 - 2 * i,5 + i,d + 3,i == 1 ? CYAN_WOOL : WHITE_WOOL);
+                    box(-w + 1,1,back,-2,1,back,deck);
+                    box(-w + 1,2,back,-w + 1,3,back,post);
+                    box(-2,2,back,-2,3,back,post);
+                    box(-w + 1,4,back,-2,4,back,axis(log,Direction.Axis.X));
+                    box(-w + 2,2,back,-3,3,back,WHITE_WOOL);
+                    put(-3,2,back,style == 1 ? ORANGE_WOOL : CYAN_WOOL);
+                    put(-3,1,0,LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,EAST));
+                    box(-3,1,1,-3,1,d - 2,table);
+                    put(-3,2,2,WHITE_CARPET);
+                    put(-3,2,3,CYAN_CARPET);
+                }
+                case CHART -> {
+                    skylight(false);
+                    box(1 - w,1,back,-2,3,back,BOOKSHELF);
+                    box(-w,1,back + 1,-w,3,-1,board);
+                    box(1 - w,1,back + 1,1 - w,2,-1,BOOKSHELF);
+                    put(-3,1,0,CARTOGRAPHY_TABLE);
+                    put(-3,1,1,table);
+                    put(-3,1,2,step(out));
+                    put(-1,1,back,LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,out));
+                    // 朝街的挑窗带有立柱、底板和外挑的短檐
+                    box(-w + 1,1,d + 1,-2,1,d + 1,deck);
+                    box(-w + 1,2,d,-3,3,d,AIR);
+                    box(-w + 1,2,d + 1,-2,3,d + 1,LIGHT_BLUE_STAINED_GLASS);
+                    box(-w + 1,4,d + 1,-2,4,d + 1,step(in));
+                    for (int u : new int[]{-w + 1,-2}) box(u,2,d + 1,u,3,d + 1,post);
+                }
+                case FISH -> {
+                    roof(x,h + 5,z,w + 2,d + 2,0);
+                    box(1 - w,1,back,-2,1,back,POLISHED_ANDESITE);
+                    put(-2,1,back,CAULDRON);
+                    put(1 - w,2,back,hatch(out));
+                    put(-3,1,0,SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,EAST));
+                    box(-3,2,0,-3,9,0,STONE_BRICKS);
+                    put(-3,10,0,POLISHED_DEEPSLATE_WALL);
+                    put(-3,11,0,DEEPSLATE_TILE_SLAB);
+                    for (int v : new int[]{-1,1}) {
+                        put(-3,1,v,SMOOTH_STONE);
+                        put(-3,2,v,stair(STONE_BRICK_STAIRS,v > 0 ? in : out));
+                    }
+                    box(-w + 1,3,d + 1,-2,3,d + 1,axis(post,Direction.Axis.X));
+                    for (int u = -w + 2; u <= -2; u += 2) put(u,2,d + 1,hatch(out));
+                }
+                case HULL -> {
+                    roof(x,h + 5,z,w + 2,d + 2,1);
+                    // 半成品龙骨沿长墙搁置，门廊一侧的吊链垂到装料台
+                    box(1 - w,1,back,1 - w,1,d - 2,axis(pile,Direction.Axis.Z));
+                    for (int v = back; v <= d - 2; v += 2) {
+                        put(1 - w,2,v,step(WEST));
+                        if (w > 5 || v < 0) put(2 - w,2,v,step(EAST));
+                    }
+                    put(-3,1,0,SMITHING_TABLE);
+                    put(-3,1,2,GRINDSTONE);
+                    box(-3,4,d - 1,-3,4,d + 3,axis(pile,Direction.Axis.Z));
+                    box(-3,1,d + 3,-3,3,d + 3,CHAIN);
+                    box(-4,0,d + 1,-2,0,d + 3,deck);
+                    box(-4,1,d + 1,-2,1,d + 1,post);
+                    p.fill(x - 4,1,row(d + 3),x - 4,h,row(d + 3),pile);
+                }
+                case GROWER -> {
+                    skylight(true);
+                    box(1 - w,1,back,-1,1,back,deck);
+                    box(1 - w,1,back + 1,1 - w,1,d - 2,board);
+                    var basin = Shore.block(DishBasin.ID).defaultBlockState().setValue(DishBasin.CONTENTS,3);
+                    put(-2,2,back,basin);
+                    put(1 - w,2,2,basin);
+                    put(-3,1,0,CAULDRON);
+                    box(-w + 1,3,d + 1,-2,3,d + 2,GREEN_WOOL);
+                    for (int u = 1 - w; u <= -2; u += 2) box(u,3,d + 1,u,3,d + 2,WHITE_WOOL);
+                }
+                case HUNTER -> {
+                    roof(x,h + 5,z,w + 2,d + 2,1);
+                    box(1 - w,1,back,-2,1,back,axis(log,Direction.Axis.X));
+                    put(-2,1,back,CAULDRON);
+                    put(-4,2,back,GRINDSTONE);
+                    box(1 - w,1,-2,1 - w,3,2,board);
+                    box(2 - w,3,-2,2 - w,3,2,axis(post,Direction.Axis.Z));
+                    for (int v : new int[]{-2,0,2}) box(2 - w,1,v,2 - w,2,v,railZ);
+                    put(-3,1,0,FLETCHING_TABLE);
+                    box(-3,1,1,-3,1,3,table);
+                    for (int s : new int[]{-1,1}) {
+                        box(s * 3,1,d + 1,s * 3,4,d + 1,log);
+                        box(s * 4,3,d + 1,s * 6,3,d + 2,BROWN_WOOL);
+                        put(s * 5,2,d + 2,WHITE_WOOL);
+                    }
+                }
+            }
+        }
+
+        // 两翼逐阶起坡，绘图户用高侧窗，栽培户让玻璃直接覆盖花架上方
+        private void skylight(boolean garden) {
+            for (int s : new int[]{-1,1}) {
+                for (int i = 0; i < 2; i++) {
+                    int a = w + 2 - 2 * i;
+                    box(s * a,5 + i,-d - 2,s * 3,5 + i,d + 2,deck);
+                    box(s * a,5 + i,-d - 2,s * a,5 + i,d + 2,deckSlab);
+                    if (garden && s < 0) box(-a + 1,5 + i,1 - d,-3,5 + i,d - 1,GLASS);
+                }
+                box(s * 3,6,-d - 1,s * 3,7,d + 1,axis(post,Direction.Axis.Z));
+                box(s * 2,7,-d,s * 2,8,d,garden ? GLASS : LIGHT_BLUE_STAINED_GLASS);
+                box(-2,5,s * d,2,6,s * d,board);
+                box(-1,7,s * d,1,8,s * d,GLASS);
+                for (int end : new int[]{-d,d}) box(s * 2,5,end,s * 2,8,end,log);
+            }
+            box(-3,9,-d - 1,3,9,d + 1,deckSlab);
+            box(-1,9,-d - 1,1,9,d + 1,garden ? GLASS : deck);
+            box(0,10,-d - 1,0,10,d + 1,axis(pile,Direction.Axis.Z));
+            for (int v : new int[]{-d,0,d}) box(-w,5,v,w,5,v,axis(log,Direction.Axis.X));
+        }
+
+        private void upstairs() {
+            // 次层向后收两格，临街留下带栏杆的晒台，楼梯上口从卧室背面绕出
+            box(-w,5,-d,w,5,d + 1,deck);
+            wall(x,h + 5,row(-1),w,d - 1,CALCITE,face);
+            box(-1,6,d - 2,1,8,d - 2,board);
+            door(x,h + 6,row(d - 2),in);
+            box(-w,6,d + 1,w,6,d + 1,railX);
+            for (int s : new int[]{-1,1}) {
+                box(w * s,6,d - 1,w * s,6,d,railZ);
+                box(w * s,1,d + 1,w * s,6,d + 1,post);
+                put(w * s,7,d + 1,portLight);
+                put((w - 2) * s,6,d,step(out));
+            }
+            roof(x,h + 10,row(-1),w + 2,d + 1,style == 0 ? 0 : 1);
+            box(w - 2,5,-2,w - 1,5,2,AIR);
+            for (int u = w - 2; u < w; u++) stairway(x + u,h,row(-2),5,0,face);
+            box(w - 3,6,-2,w - 3,6,2,railZ);
+            if (d > 5) box(w - 2,6,3,w - 1,6,3,railX);
+            bed(x + 1 - w,h + 6,row(1 - d),face,CYAN_BED);
+            bed(x + 3 - w,h + 6,row(1 - d),face,style == 0 ? LIGHT_BLUE_BED : ORANGE_BED);
+            put(2 - w,6,1 - d,table);
+            put(2 - w,7,1 - d,lamp);
+            box(1 - w,6,-1,2 - w,8,-1,board);
+            box(1 - w,7,-1,2 - w,7,-1,LIGHT_BLUE_STAINED_GLASS);
+            box(-1,6,1 - d,1,7,1 - d,BOOKSHELF);
+            put(1,9,-1,lamp);
+            box(1 - w,1,1 - d,1,1,1 - d,deck);
+            put(1 - w,1,1 - d,FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,out));
+            put(-1,1,1 - d,CAULDRON);
+            put(-3,1,0,CRAFTING_TABLE);
+            box(-3,1,1,-3,1,3,table);
+            box(-4,1,1,-4,1,3,step(WEST));
+            put(-2,1,2,step(EAST));
+            put(-3,4,2,lamp);
+            put(0,4,-2,lamp);
         }
     }
 
-    private void house(int x, int z, int w, int d, int face) {
-        int h = 3 + p.random.nextInt(2);
-        int style = p.random.nextInt(3);
-        stilts(x,z,w,d,h);
-        wall(x,h,z,w,d,style == 2 ? WHITE_TERRACOTTA : style == 1 ? board : CALCITE,face);
-        int front = z + face * d;
-        p.fill(x - 1, h + 1, front, x + 1, h + 3, front, board);
-        door(x, h + 1, front, face == 1 ? NORTH : SOUTH);
-        stairway(x,0,front + 2 * face,h,1,face);
-        for (int s : new int[]{-1,1}) {
-            int a = x + s * (w - 1);
-            p.fill(Math.min(a,x + 2 * s), h + 1, front + face, Math.max(a,x + 2 * s), h + 1, front + face, railX);
-            p.put(a, h + 2, front + face, lamp);
-        }
-        roof(x, h + 5, z, w + 2, d + 2, style);
-        furniture(x,h,z,w,d,face,true);
-        if (p.random.nextInt(4) == 0) p.chest(x - w + 1, h + 1, z + face * (d - 1), 1, true);
-        // 檐下可直接穿行，角上留出晾网和修整器具的位置
-        if (p.random.nextBoolean()) {
-            p.fill(x + 1, 2, z - d * face, x + w - 1, 2, z - d * face, railX);
-            for (int i = 2; i < w; i += 2) p.put(x + i, 1, z - d * face, hatch(face > 0 ? SOUTH : NORTH));
-        } else p.fill(x - w + 1, 1, z, x - w + 2, 1, z, wood.block("slab"));
+    private void shop(int x, int z, int w, int d, int face, Home home, String job) {
+        var house = new House(x,z,w,d,face,home);
+        house.build();
+        p.job(job,x - 2,house.h + 1,z);
+    }
+
+    private Home household(int x, int z) {
+        // 近田有育苗户，船具沿海，学院北侧与旧街穿插书斋和双层住家
+        int choice = Math.floorMod(Math.floorDiv(x,18) + z + tide,4);
+        if (choice == 0) return Home.FAMILY;
+        if (x > 90 && z < 0) return choice == 2 ? Home.SAIL : Home.GROWER;
+        if (z > 0) return choice == 1 ? Home.FISH : choice == 2 ? Home.SAIL : Home.HULL;
+        if (x < -120) return choice == 2 ? Home.HUNTER : Home.FISH;
+        return choice == 1 ? Home.SAIL : choice == 2 ? Home.CHART : Home.FAMILY;
     }
 
     private void tree(int x, int z) {
@@ -310,10 +525,20 @@ final class XunCity {
         }
         int w = 5 + p.random.nextInt(4), d = 5 + p.random.nextInt(2);
         int offset = p.random.nextInt(5) - 2;
-        house(x + offset, z - face * 2, w, d, face);
+        new House(x + offset,z - face * 2,w,d,face,household(x,z)).build();
         int side = offset > 0 ? -1 : 1;
         tree(x + 11 * side, z + 5 * face);
-        p.fill(x + offset - 1, 0, z - 13, x + offset + 1, 0, z + 13, ANDESITE);
+        // 巷口接到正面最近的横街，留出街道本身的石砖边线
+        int edge = switch (z) {
+            case -127 -> face > 0 ? -114 : -143;
+            case -94 -> face > 0 ? -81 : -108;
+            case -61 -> face > 0 ? -47 : -75;
+            case -28 -> face > 0 ? -17 : x == -72 ? -47 : -41;
+            case 4 -> face > 0 ? 18 : -7;
+            case 37 -> face > 0 ? 49 : 24;
+            default -> -149;
+        };
+        p.fill(x + offset - 1,0,z - face * 13,x + offset + 1,0,edge,ANDESITE);
     }
 
     private void residences() {
@@ -341,10 +566,13 @@ final class XunCity {
                 court(-72,z);
                 p.fill(-84,0,z - 2,-76,0,z + 2,deck);
                 p.fill(-84,1,z - 3,-77,1,z - 3,railX);
-            } else house(-72,z,6,5,n == 0 ? 1 : -1);
+            } else if (n == (pool == 0 ? 1 : 0)) shop(-72,z,6,5,n == 0 ? 1 : -1,Home.FISH,"fisher");
+            else shop(-72,z,6,5,-1,Home.HULL,"shipwright");
         }
-        // 对河的连院，主层沿同一层连廊接到露台
-        house(-73, -61, 7, 6, 1);
+        p.fill(-73,0,10,-62,0,12,ANDESITE);
+        if (pool != 2) p.fill(-73,0,32,-62,0,34,ANDESITE);
+        // 裁帆户朝向河边的架空街巷，廊外留给原住户和孩子
+        shop(-73,-61,7,6,1,Home.SAIL,"tailor");
         p.fill(-88, 0, -53, -62, 0, -48, ANDESITE);
         p.fill(-90, 0, -52, -86, 0, -49, deck);
         p.fill(-89, 1, -52, -89, 1, -49, railZ);
@@ -353,7 +581,12 @@ final class XunCity {
         p.site("xun_lanes",-73,1,-49,16);
         p.npc(XINYU_RESIDENT,-77,1,-50);
         p.npc(XINYU_CHILD,-75,1,-50);
-        for (int z : new int[]{-126,-98}) house(-19,z,7,6,1);
+        shop(-19,-126,7,6,1,Home.CHART,"researcher");
+        new House(-19,-98,7,6,1,Home.FAMILY).build();
+        for (int z : new int[]{-126,-98}) {
+            p.fill(-20,0,z + 8,-18,0,z + 11,ANDESITE);
+            p.fill(-31,0,z + 12,-6,0,z + 14,POLISHED_ANDESITE);
+        }
         for (int x : new int[]{-150,-75,-47,27,82,120,181}) suburb(x,-162,1);
     }
 
@@ -367,10 +600,23 @@ final class XunCity {
             if (offset % 2 != 0) p.put(x + (east ? 3 : -3), 3, z + offset, fabric);
         }
         p.fill(x - 1, 5, z - 4, x + 1, 5, z + 4, wood.block("slab"));
-        p.fill(x + (east ? 2 : -2), 1, z - 2, x + (east ? 2 : -2), 1, z + 2,
+        int front = x + (east ? 2 : -2), back = x + (east ? -2 : 2);
+        p.fill(front, 1, z - 2, front, 1, z + 2,
                 wood.block("slab").defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
         p.put(x, 3, z - 2, lamp);
-        p.put(x + (east ? -2 : 2), 1, z + 2, east ? LOOM : CRAFTING_TABLE);
+        if (cloth == CYAN_WOOL || cloth == BLUE_WOOL) {
+            p.put(back,1,z + 2,CAULDRON);
+            p.fill(back,3,z - 2,back,3,z + 2,axis(post,Direction.Axis.Z));
+            for (int dz : new int[]{-2,0,2}) p.put(back,2,z + dz,hatch(east ? EAST : WEST));
+        } else if (cloth == ORANGE_WOOL) {
+            p.put(back,1,z + 2,SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,east ? EAST : WEST));
+            p.fill(back,1,z - 2,back,1,z,SMOOTH_STONE);
+        } else {
+            p.put(back,1,z + 2,cloth == RED_WOOL ? LOOM : CRAFTING_TABLE);
+            p.fill(back,1,z - 2,back,2,z - 1,cloth);
+            p.put(front,2,z - 1,WHITE_CARPET);
+            p.put(front,2,z,cloth == RED_WOOL ? RED_CARPET : LIGHT_BLUE_CARPET);
+        }
     }
 
     private void tradeHouse(int x, int z, boolean inn) {
@@ -388,6 +634,8 @@ final class XunCity {
         }
         p.air(x + 6,8,z - 6,x + 8,8,z - 2);
         stairway(x + 7,3,z - 6,5,1,1);
+        for (int dx : new int[]{5,9}) p.fill(x + dx,9,z - 6,x + dx,9,z - 2,railZ);
+        p.fill(x + 6,9,z - 1,x + 8,9,z - 1,railX);
         roof(x,13,z,w + 2,d + 2,inn ? 2 : 0);
         for (int dx : new int[]{-6,-1,4}) {
             p.fill(x + dx, 4, z + 2, x + dx, 4, z + 4, step(WEST));
@@ -399,15 +647,35 @@ final class XunCity {
         p.put(x - 7,4,z - 6,inn ? CARTOGRAPHY_TABLE : CRAFTING_TABLE);
         p.put(x - 6,4,z - 6,CAULDRON);
         if (inn) {
+            p.fill(x - 7,4,z - 8,x,6,z - 8,BOOKSHELF);
+            p.put(x - 4,5,z - 3,LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+            p.put(x - 1,5,z - 3,lamp);
             for (int dx : new int[]{-6,0}) {
                 p.fill(x + dx + 3,9,z - 8,x + dx + 3,11,z,board);
                 p.fill(x + dx - 2,9,z,x + dx + 2,11,z,board);
                 door(x + dx,9,z,NORTH);
-                p.fill(x + dx - 1,9,z - 6,x + dx - 1,9,z - 4,wood.block("slab"));
-                p.put(x + dx - 1,9,z - 6,WHITE_WOOL);
+                bed(x + dx - 1,9,z - 6,1,dx < 0 ? CYAN_BED : ORANGE_BED);
+                p.fill(x + dx,9,z - 6,x + dx,9,z - 3,dx < 0 ? CYAN_CARPET : ORANGE_CARPET);
+                p.put(x + dx + 2,9,z - 2,CRAFTING_TABLE);
+                p.put(x + dx + 2,9,z - 3,step(NORTH));
+                p.fill(x + dx - 2,9,z - 8,x + dx,9,z - 8,deck);
+                p.put(x + dx - 2,10,z - 8,portLight);
                 p.put(x + dx,12,z - 5,lamp);
             }
+            p.fill(x - 8,9,z + 3,x - 8,9,z + 7,step(WEST));
+            p.fill(x - 7,9,z + 4,x - 7,9,z + 6,deckSlab);
+            p.put(x - 8,12,z + 5,lamp);
         } else {
+            // 烹煮和熏制并排朝南，排烟道沿后墙穿过楼板和瓦顶
+            p.fill(x - 8,4,z - 8,x,4,z - 8,POLISHED_ANDESITE);
+            p.put(x - 8,4,z - 8,SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+            p.put(x - 7,4,z - 8,FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+            p.fill(x - 8,5,z - 8,x - 7,6,z - 8,STONE_BRICKS);
+            p.fill(x - 8,7,z - 8,x - 8,17,z - 8,STONE_BRICKS);
+            p.put(x - 8,18,z - 8,DEEPSLATE_TILE_SLAB);
+            p.fill(x - 5,6,z - 8,x,6,z - 8,axis(post,Direction.Axis.X));
+            for (int dx : new int[]{-5,-3,-1}) p.put(x + dx,5,z - 8,hatch(SOUTH));
+            p.put(x - 4,7,z - 5,lamp);
             p.fill(x - 9,9,z - 7,x - 9,10,z + 5,board);
             for (int dz : new int[]{-3,3}) {
                 p.fill(x - 6,9,z + dz - 1,x + 2,9,z + dz - 1,step(NORTH));
@@ -662,7 +930,7 @@ final class XunCity {
         p.job("botanist",146,1,-63);
         p.site("xun_gardens",146,1,-57,21);
         p.sign(155,2,-55,SOUTH,"河湾菜圃","Riverside Plots");
-        house(-182,-128,8,6,1);
+        new House(-182,-128,8,6,1,Home.HUNTER).build();
         shed(-149,-127,8,6,false);
         p.fill(-157,1,-129,-157,3,-125,board);
         p.fill(-156,1,-130,-151,1,-130,log);

@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "type": "tconstruct:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_iron_platinum",
+    "amount": 50
+  },
+  "temperature": 1710,
+  "rate": 17,
+  "duration": 102
+}

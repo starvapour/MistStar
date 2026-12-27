@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:tin_ore",
-    "miststar:deepslate_tin_ore"
+    "miststar:deepslate_tin_ore",
+    "miststar:shuanglin_tin_ore",
+    "miststar:shuanglin_deep_tin_ore",
+    "miststar:gangli_tin_ore",
+    "miststar:gangli_deep_tin_ore",
+    "miststar:qingshang_tin_ore",
+    "miststar:qingshang_deep_tin_ore"
   ]
 }

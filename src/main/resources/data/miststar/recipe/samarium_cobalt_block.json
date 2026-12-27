@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/samarium_cobalt"
+    }
+  },
+  "result": {
+    "id": "miststar:samarium_cobalt_block",
+    "count": 1
+  }
+}

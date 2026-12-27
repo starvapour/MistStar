@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:apatite_ore",
-    "miststar:deepslate_apatite_ore"
+    "miststar:deepslate_apatite_ore",
+    "miststar:shuanglin_apatite_ore",
+    "miststar:shuanglin_deep_apatite_ore",
+    "miststar:gangli_apatite_ore",
+    "miststar:gangli_deep_apatite_ore",
+    "miststar:qingshang_apatite_ore",
+    "miststar:qingshang_deep_apatite_ore"
   ]
 }

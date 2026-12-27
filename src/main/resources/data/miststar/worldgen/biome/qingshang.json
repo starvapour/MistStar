@@ -9,7 +9,21 @@
     "water_fog_color": 329011
   },
   "carvers": {},
-  "features": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "miststar:lunar_surface"
+    ]
+  ],
   "spawners": {},
   "spawn_costs": {}
 }

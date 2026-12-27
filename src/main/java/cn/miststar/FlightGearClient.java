@@ -31,8 +31,8 @@ public final class FlightGearClient {
         boolean focused=mc.screen==null && mc.isWindowActive();
         boolean jump=focused && mc.options.keyJump.isDown();
         if (jump && !jumping && !p.onGround() && !p.getAbilities().mayfly && chest.is(Wildlife.get(FlightGear.PULSE))
-                && PulseEnergy.get(chest)==0)
-            p.displayClientMessage(Component.translatable("message.miststar.pulse_empty"),true);
+                && EquipmentEnergy.get(chest)==0)
+            p.displayClientMessage(Component.translatable("message.miststar.wings_empty"),true);
         jumping=jump;
         int keys=FlightGear.keys(p,jump,focused,mc.options.keySprint.isDown());
         FlightGear.steer(p,keys);
@@ -75,7 +75,7 @@ public final class FlightGearClient {
             }
             boolean active=gear.id.equals(FlightGear.STAR)
                     ? !p.onGround() && !p.isPassenger() && !p.isInWater() && !p.isInLava()
-                    : p.isFallFlying() && (!gear.id.equals(FlightGear.PULSE) || PulseEnergy.get(chest)>0);
+                    : p.isFallFlying() && (!gear.id.equals(FlightGear.PULSE) || EquipmentEnergy.get(chest)>0);
             float target=active?1:0;
             float time=p.tickCount+partial;
             var prior=poses.get(p);

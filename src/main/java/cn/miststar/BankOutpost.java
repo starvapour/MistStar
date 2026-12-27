@@ -16,10 +16,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.phys.AABB;
 
@@ -129,10 +131,21 @@ final class BankOutpost {
     }
 
     private void put(int x,int y,int z,Block block) {
-        var state=block.defaultBlockState();
+        put(x,y,z,block.defaultBlockState());
+    }
+
+    private void put(int x,int y,int z,BlockState state) {
         if (role.aquatic && state.hasProperty(BlockStateProperties.WATERLOGGED))
             state=state.setValue(BlockStateProperties.WATERLOGGED,true);
         blocks.put(pos(x,y,z),state);
+    }
+
+    private static BlockState facing(Block block,Direction direction) {
+        return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,direction);
+    }
+
+    private Direction outward(int side) {
+        return side<0 ? front.getClockWise() : front.getCounterClockWise();
     }
 
     private void layout() {
@@ -150,26 +163,84 @@ final class BankOutpost {
         };
         for (int x=-3;x<=3;x++) for (int z=-3;z<=3;z++) {
             int r=Math.max(Math.abs(x),Math.abs(z));
-            put(x,-1,z,r==3 ? Blocks.POLISHED_ANDESITE : Blocks.QUARTZ_BRICKS);
-            put(x,4,z,r==3 ? Blocks.PRISMARINE_BRICK_SLAB : r==2 ? trim : Blocks.SMOOTH_QUARTZ);
-            if (r<2) put(x,5,z,r==0 ? Blocks.SEA_LANTERN : Blocks.SMOOTH_QUARTZ_SLAB);
+            Block tile=r==3 ? Blocks.POLISHED_ANDESITE : Blocks.QUARTZ_BRICKS;
+            if (Math.abs(x)==1 && Math.abs(z)>=2) tile=z==3 ? Blocks.YELLOW_TERRACOTTA : trim;
+            put(x,-1,z,tile);
         }
-        for (int side:new int[]{-2,2}) {
+        for (int side:new int[]{-1,1}) {
+            // 两排白柱夹着临窗长凳，柜台正前方仍留三格宽的落脚面
             for (int z:new int[]{-2,2}) for (int y=0;y<=3;y++)
-                put(side,y,z,y==3 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
+                put(side*2,y,z,y==3 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
             for (int z=-1;z<=1;z++) {
-                put(side,0,z,Blocks.QUARTZ_BRICKS);
-                put(side,3,z,trim);
-                for (int y=1;y<=2;y++) put(side,y,z,glass);
+                put(side*2,0,z,Blocks.QUARTZ_BRICKS);
+                put(side*2,3,z,trim);
+                for (int y=1;y<=2;y++) put(side*2,y,z,z==0 ? Blocks.QUARTZ_PILLAR : glass);
+                put(side*3,0,z,facing(Blocks.SMOOTH_QUARTZ_STAIRS,outward(-side)));
+            }
+            put(side*3,0,2,Blocks.CHISELED_QUARTZ_BLOCK);
+            for (int y=1;y<=2;y++) put(side*3,y,2,Blocks.QUARTZ_PILLAR);
+            put(side*3,3,2,Blocks.CHISELED_QUARTZ_BLOCK);
+            put(side*2,3,3,trim);
+        }
+        office(trim,glass);
+        roof(trim,glass);
+        counter(trim);
+    }
+
+    private void office(Block trim,Block glass) {
+        // 汐海行员由背面的整道拱门进出，三格宽的水道直通柜台后方
+        for (int x=-1;x<=1;x++) put(x,3,-2,x==0 ? Blocks.SEA_LANTERN : trim);
+        if (role.aquatic) return;
+        for (int x:new int[]{-1,1}) {
+            put(x,0,-2,Blocks.QUARTZ_BRICKS);
+            put(x,1,-2,glass);
+            put(x,2,-2,Blocks.SMOOTH_QUARTZ);
+        }
+        var door=facing(Timber.STRIPE.block("door"),front);
+        put(0,0,-2,door);
+        put(0,1,-2,door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+        put(0,2,-2,Blocks.CHISELED_QUARTZ_BLOCK);
+        put(-1,0,-1,facing(Blocks.CHISELED_BOOKSHELF,outward(1)));
+        put(1,0,-1,facing(Blocks.LECTERN,outward(-1)));
+    }
+
+    private void roof(Block trim,Block glass) {
+        // 在同一层高内沿用分行的折脊、圆拱、退台和上翘双翼
+        for (int z=-2;z<=2;z++) {
+            for (int x=-2;x<=2;x++) {
+                boolean skylight=Math.abs(x)<2 && Math.abs(z)<2;
+                put(x,4,z,skylight ? glass : Math.abs(x)==2 ? trim : Blocks.SMOOTH_QUARTZ);
+            }
+            put(0,5,z,z==0 ? Blocks.SEA_LANTERN : role==NpcRole.QIYUE_FORAGER ? Blocks.QUARTZ_BRICKS : glass);
+            for (int side:new int[]{-1,1}) {
+                var slope=facing(Blocks.SMOOTH_QUARTZ_STAIRS,outward(-side));
+                put(side*3,4,z,Blocks.SMOOTH_QUARTZ_SLAB);
+                switch (role) {
+                    case QIYUE_FORAGER -> put(side,5,z,slope);
+                    case XIHAI_WANDERER -> {
+                        put(side*3,4,z,slope);
+                        put(side*2,5,z,slope);
+                        put(side,5,z,Blocks.SMOOTH_QUARTZ);
+                    }
+                    case HENGGUANG_TRAVELER -> {
+                        put(side,5,z,Blocks.SMOOTH_QUARTZ_SLAB);
+                        if (Math.abs(z)==2) put(side*2,5,z,Blocks.CHISELED_QUARTZ_BLOCK);
+                    }
+                    case XINYU_RESIDENT -> {
+                        put(side*2,5,z,facing(Blocks.SMOOTH_QUARTZ_STAIRS,outward(side)));
+                        put(side,5,z,Blocks.SMOOTH_QUARTZ_SLAB);
+                    }
+                }
             }
         }
+    }
+
+    private void counter(Block trim) {
         for (int x=-1;x<=1;x++) {
-            for (int y=0;y<=3;y++)
-                put(x,y,-2,x==0 && y==2 ? Blocks.SEA_LANTERN : y==0 ? trim : Blocks.QUARTZ_BRICKS);
             put(x,0,2,x==0 ? Blocks.SMOOTH_STONE_SLAB : Blocks.SEA_LANTERN);
             put(x,3,2,trim);
         }
-        // 小号毛球沿用城市分行的白绒、黑眼和暖粉双颊。两侧降半格，露出中央翘毛。
+        // 小号毛球两侧降半格，露出中央翘毛
         put(0,5,3,Blocks.SMOOTH_QUARTZ);
         put(0,4,3,Blocks.SMOOTH_QUARTZ);
         put(0,3,3,Blocks.CALCITE);

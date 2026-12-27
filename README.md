@@ -94,7 +94,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 ### 🌌 Multiple Worlds & Thirty-Plus Layered Biomes
 - **From Deep Ocean to Stratosphere**: Journey across the serene **Moonlight Forest**, **South Yuan Prairie**, and **Indigo Creek Glade**; scale **Tianzhu Mountain**, **Xiankong Mountain**, **Wailing Gorge**, and **Xundi Great Rift**; brave **Qiumo Desert**, **Dragon Volcano**, and **Nuclear Continent Wasteland**; dive through the **Polar Continent Ice Sheet**, **Rime-Ice Sea**, **Rainbow Shelf**, **Deep Ocean**, and **Deep Caverns**; or ascend into the 3D high-altitude **Cloud Vault**.
-- **Moons & the Cocoon of Ages**: Venture beyond Mist Star itself to visit three distinct moons — **Shuanglin Ice Lake**, **Gangli Lava Sea**, and **Qingshang Barrens** — and step inside the dreamlike, sky-swept **Cocoon of Ages**.
+- **Moons & the Cocoon of Ages**: Venture beyond Mist Star to explore **Shuanglin Ice Lake**, **Gangli Lava Sea**, and **Qingshang Barrens** — surveying lunar landing domes, lava stations, lightning-tower archives, and distinct lunar rock strata and ores — and step inside the sky-swept **Cocoon of Ages**.
 
 ### 🦋 Over Three Hundred Alien Species & Interactive PDA
 - **A Living Alien Biosphere**: Flora and fauna are modeled individually to reflect the novel's anatomy, scale, and behavior — deep-sea leviathans patrolling hydrothermal vents and blue holes, canopy gliders, bio-electric and acoustic aquatic shoals, and free-drifting mobile plants, each with dedicated ecological habits and species-unique drops.
@@ -105,11 +105,12 @@ This is far more than a reskinned survival experience. Look up and watch three m
 - **Panoramic Skies & Adaptive Audio**: Watch three moons align on clear nights while bespoke music and layered environmental audio transition smoothly across biomes, depths, caverns, and dimensions.
 
 ### 🏛️ Four-Race Cities, Characters & Boss Encounters
-- **Living Civilizations**: Visit **Sacred City**, **Xun City**, **Qiyue Ancestral Land**, and the **Underground Great Wall** to trade with residents and uncover letters and lore tied to Mist Star.
+- **Living Civilizations**: Visit **Sacred City**, **Xun City**, **Qiyue Ancestral Land**, and the **Underground Great Wall** to trade with residents and uncover letters and lore tied to Mist Star. Walk past the white stone statues to the robe shop, climb into a sailmaker’s house on stilts in Xun City, or dive down to the weaving rooms and boat workshops of Sacred City.
 - **Multi-Phase Boss Battles**: Challenge formidable figures such as **Changming** and **Xinglan** — peaceful encounters remain friendly, while initiating combat unleashes multi-phase boss fights complete with dedicated battle discs, bespoke effects, fair per-player multiplayer credit, and independent arena respawn timers. Capture weakened bosses inside a **Stasis Jar** and release them elsewhere.
 
 ### ⚒️ Independent Survival Progression, Gear & Collectibles
 - **Prospecting**: Quartz sand gathers along shallow shores, manganese nodules crust deep seabed gravel, and banded ore seams cross steep cliffs, alongside a rich array of underground ores across stone and deepslate. Scan a vein or collect its products to inspect the raw specimens in your PDA along with where they occur, how to refine them, and how their tools handle.
+- **Alloys, Bio-Materials & Containment**: File metal ingots to blend bronzes, brass, and steels in tailored ratios, extract sulfur, silicon, and nickel from Mist Star flora and fauna, and handle molten metals, vapors, and hypermacro particles with tiered single-block liquid, gas, and aggregation tanks.
 - **Alien Materials & Technology**: Over 25 distinct wood families, Flowing Crystal and Crystal Pigment crafting, custom enchantments (**Mercy**, **Shell Breaker**, **Arc Grounding**, **Wind Glide**, **Warm Vein**, **Night Ward**, and more), radiation-shielding Siphon Algae armor, gliding and flight wings, blowpipes and ranged tools, and the Space-Cleaving Ring — supporting independent forest and ocean progression paths.
 - **Display Models & Advancements**: Collect over 340 animated 3D figurine models to decorate your base, and track your journey through over 340 curated advancements organized into seven clear tabs.
 

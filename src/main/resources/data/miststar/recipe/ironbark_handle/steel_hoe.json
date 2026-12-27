@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XX",
+    " #",
+    " #"
+  ],
+  "key": {
+    "X": {
+      "tag": "c:ingots/steel"
+    },
+    "#": {
+      "item": "miststar:ironbark_stick"
+    }
+  },
+  "result": {
+    "id": "miststar:steel_hoe",
+    "count": 1,
+    "components": {
+      "miststar:ironbark_handle": {},
+      "minecraft:max_damage": 600
+    }
+  }
+}

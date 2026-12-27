@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/spire_divider"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:spire_divider_stage": 1
+      },
+      "model": "miststar:item/spire_divider_left"
+    },
+    {
+      "predicate": {
+        "miststar:spire_divider_stage": 2
+      },
+      "model": "miststar:item/spire_divider_right"
+    }
+  ]
+}

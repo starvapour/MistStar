@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "miststar:block/gangli_scoria",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gangli_scoria",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gangli_scoria",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gangli_scoria",
+        "y": 270
+      },
+      {
+        "model": "miststar:block/gangli_scoria_1",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gangli_scoria_1",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gangli_scoria_1",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gangli_scoria_1",
+        "y": 270
+      },
+      {
+        "model": "miststar:block/gangli_scoria_2",
+        "y": 0
+      },
+      {
+        "model": "miststar:block/gangli_scoria_2",
+        "y": 90
+      },
+      {
+        "model": "miststar:block/gangli_scoria_2",
+        "y": 180
+      },
+      {
+        "model": "miststar:block/gangli_scoria_2",
+        "y": 270
+      }
+    ]
+  }
+}

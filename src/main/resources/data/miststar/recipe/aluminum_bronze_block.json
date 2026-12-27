@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/aluminum_bronze"
+    }
+  },
+  "result": {
+    "id": "miststar:aluminum_bronze_block",
+    "count": 1
+  }
+}

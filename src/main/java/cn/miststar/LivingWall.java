@@ -104,8 +104,87 @@ final class LivingWall {
         }
         Collections.shuffle(ends,random);
         ends.sort(Comparator.comparingInt(a->degree[a.id()]));
-        for(var a:ends.subList(0,7))
+        int caches=7;
+        for(var a:ends.subList(0,caches))
             p.chest(a.x+a.radius-2,y+1,a.z+a.radius-2,1+random.nextInt(y<0?4:3),false);
+        // 沿用已打乱的岔室顺序，略过奖励房、主轴和小室，每隔一间才布置遗迹
+        int kind=y/16+1;
+        for(int i=caches;i<ends.size();i+=2){
+            var a=ends.get(i);
+            if(a.radius<5 || a.x==0 || a.z==0)continue;
+            var out=Direction.from2DDataValue((a.id()+i/2)&3);
+            for(int j=0;j<4;j++,out=out.getClockWise()){
+                var wall=new BlockPos(a.x,y,a.z).relative(out,a.radius);
+                var state=p.planned(p.city.pos(wall.getX(),y+1,wall.getZ()));
+                if(!state.is(y<0?DEEPSLATE:TUFF))continue;
+                remnants(wall,out,kind++%5);
+                break;
+            }
+        }
+    }
+
+    // 仅用封墙前的一排五格，最高两格，避开西北角结壳、拱肋和中央巢位
+    private void remnants(BlockPos wall,Direction out,int kind){
+        var inward=out.getOpposite();
+        var along=out.getClockWise();
+        var base=wall.relative(inward);
+        class Bay {
+            void row(int left,int right,int h,Block block){
+                var a=base.relative(along,left).above(h);
+                var b=base.relative(along,right).above(h);
+                p.fill(a.getX(),a.getY(),a.getZ(),b.getX(),b.getY(),b.getZ(),block);
+            }
+            void put(int offset,int h,BlockState state){
+                var pos=base.relative(along,offset).above(h);
+                p.put(pos.getX(),pos.getY(),pos.getZ(),state);
+            }
+            void put(int offset,int h,Block block){put(offset,h,block.defaultBlockState());}
+        }
+        var bay=new Bay();
+        switch(kind){
+            case 0 -> {
+                // 第 603 章通风痕迹，格栅后仍是封闭岩层
+                var grate=IRON_BARS.defaultBlockState();
+                grate=along.getAxis()==Direction.Axis.X
+                        ?grate.setValue(BlockStateProperties.EAST,true).setValue(BlockStateProperties.WEST,true)
+                        :grate.setValue(BlockStateProperties.NORTH,true).setValue(BlockStateProperties.SOUTH,true);
+                bay.row(-2,2,1,DEEPSLATE_BRICKS);
+                for(int s:SIDES)bay.put(s*2,2,CHISELED_TUFF);
+                for(int t=-1;t<=1;t++)bay.put(t,2,grate);
+            }
+            case 1 -> {
+                // 接水槽留少量积水，不向通路放流体
+                for(int s:SIDES){
+                    bay.put(s*2,1,CRACKED_STONE_BRICKS);
+                    bay.put(s,1,STONE_BRICK_SLAB);
+                }
+                bay.put(0,1,WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON,1));
+                bay.put(-2,2,DRIPSTONE_BLOCK);
+            }
+            case 2 -> {
+                bay.put(-2,1,CHISELED_STONE_BRICKS);
+                bay.row(1,2,1,POLISHED_TUFF);
+                bay.put(2,2,TUFF_BRICK_SLAB);
+                bay.put(-1,1,STONECUTTER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,inward));
+                bay.put(0,1,GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE,AttachFace.FLOOR)
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING,inward));
+            }
+            case 3 -> {
+                // 倒树心材托架只剩零散石料
+                bay.row(-1,1,1,Shore.block(InvertedRoot.BOARD));
+                for(int s:SIDES)for(int h=1;h<=2;h++)bay.put(s*2,h,wood);
+                bay.put(-1,2,CRACKED_DEEPSLATE_BRICKS);
+                bay.put(1,2,POLISHED_TUFF_SLAB);
+            }
+            case 4 -> {
+                bay.put(-2,1,wood);
+                bay.put(-2,2,GRAY_WOOL);
+                bay.put(-1,1,CARTOGRAPHY_TABLE);
+                bay.put(0,1,CRAFTING_TABLE);
+                bay.put(2,1,Shore.block(InvertedRoot.BOARD));
+                bay.put(2,2,BLUE_CARPET);
+            }
+        }
     }
 
     private void room(Room a){

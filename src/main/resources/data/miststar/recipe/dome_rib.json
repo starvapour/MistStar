@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "AIA",
+    " G "
+  ],
+  "key": {
+    "A": {
+      "item": "miststar:comet_ice"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:dome_rib",
+    "count": 4
+  }
+}

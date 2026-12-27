@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "type": "tconstruct:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:silicon_bronze_vapor",
+    "amount": 50
+  },
+  "temperature": 2560,
+  "rate": 20,
+  "duration": 30
+}

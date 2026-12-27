@@ -85,6 +85,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
         parts.put(Starplate.ID,Miststar.BLOCKS.register(Starplate.ID,Starplate::new));
         parts.put(StarLamp.ID,Miststar.BLOCKS.register(StarLamp.ID,StarLamp::new));
         parts.put(DishBasin.ID,Miststar.BLOCKS.register(DishBasin.ID,DishBasin::new));
+        WhiteStoneStatue.register();
         Wildlife.item(Starplate.SHARD,()->new Item(new Item.Properties()));
         Miststar.FEATURES.register(NeuralGrove.ID,()->new Shore(NeuralGrove.ID));
         Miststar.FEATURES.register(FissureMoss.CAVE,()->new Shore(FissureMoss.CAVE));

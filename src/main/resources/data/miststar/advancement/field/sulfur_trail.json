@@ -1,0 +1,32 @@
+{
+  "parent": "miststar:field/group_world",
+  "criteria": {
+    "leaf_sulfur": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:field/leaf_sulfur"
+      }
+    },
+    "plankton_sulfur": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:field/plankton_sulfur"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sulfur"
+    },
+    "title": {
+      "translate": "advancement.miststar.sulfur_trail"
+    },
+    "description": {
+      "translate": "advancement.miststar.sulfur_trail.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

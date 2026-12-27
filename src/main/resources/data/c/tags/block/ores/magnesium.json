@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:magnesium_ore",
-    "miststar:deepslate_magnesium_ore"
+    "miststar:deepslate_magnesium_ore",
+    "miststar:shuanglin_magnesium_ore",
+    "miststar:shuanglin_deep_magnesium_ore",
+    "miststar:gangli_magnesium_ore",
+    "miststar:gangli_deep_magnesium_ore",
+    "miststar:qingshang_magnesium_ore",
+    "miststar:qingshang_deep_magnesium_ore"
   ]
 }

@@ -27,7 +27,10 @@ final class CastawayShelter {
         outcrop(p,random);
         // 岩口最窄一格，往里放宽并顺台阶下降一格
         for (int z=4;z<=6;z++) for (int x=-1;x<=(z==4?0:1);x++) {
-            p.floor(x,0,z,random.nextBoolean()?Blocks.COARSE_DIRT:Blocks.ANDESITE,Blocks.STONE);
+            // 浅石箭头嵌入土路，箭尖朝向背坡上的窄缝
+            boolean arrow=x==0 || z==5;
+            Block ground=random.nextBoolean()?Blocks.COARSE_DIRT:Blocks.ANDESITE;
+            p.floor(x,0,z,arrow ? Blocks.CUT_SANDSTONE : ground,Blocks.STONE);
             p.clear(x,1,z,x,4,z);
         }
         p.clear(0,1,3,0,2,3);
@@ -38,6 +41,9 @@ final class CastawayShelter {
         p.set(-1,1,4,stair(Blocks.STONE_STAIRS,Direction.NORTH,Half.BOTTOM));
         p.set(1,1,3,stair(Blocks.ANDESITE_STAIRS,Direction.EAST,Half.BOTTOM));
         p.set(1,2,3,stair(Blocks.TUFF_STAIRS,Direction.EAST,Half.TOP));
+        var spar=p.block("stripe_stripped_log").defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X);
+        p.box(-1,1,3,-1,2,3,p.block("stripe_log"));
+        p.box(-1,3,3,1,3,3,spar);
 
         // 前后两圈收窄，沿不同岩层留出两道透光口
         p.clear(-2,0,-4,1,1,-4);
@@ -50,6 +56,7 @@ final class CastawayShelter {
         p.set(-2,0,-4,stair(Blocks.TUFF_STAIRS,Direction.WEST,Half.BOTTOM));
         p.set(-2,1,-4,stair(Blocks.STONE_STAIRS,Direction.WEST,Half.TOP));
         p.set(-2,0,0,Blocks.ANDESITE_SLAB);
+        p.box(-2,2,-4,1,2,-4,spar);
         remains(p,random);
     }
 
@@ -104,10 +111,13 @@ final class CastawayShelter {
         p.set(-3,0,-1,button(p.block("stripe_button"),AttachFace.WALL));
         p.set(-2,0,-1,button(Blocks.STONE_BUTTON,AttachFace.WALL));
 
-        // 靠岩壁的残铺与零落断片，后墙前留出可自行安床的实地
-        p.set(2,0,-3,stair(p.block("stripe_stairs"),Direction.EAST,Half.BOTTOM));
-        p.set(2,0,-2,p.block("stripe_slab"));
-        p.set(2,0,-1,Blocks.SMOOTH_SANDSTONE_SLAB);
+        // 工台与冷灶沿东壁排开，残铺朝向采光缝，后墙前仍可自行安床
+        p.set(2,0,-3,Blocks.CRAFTING_TABLE);
+        p.set(2,0,-2,Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.WEST));
+        p.set(2,1,-2,stair(Blocks.TUFF_STAIRS,Direction.EAST,Half.TOP));
+        p.set(2,1,-3,lid.setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.FACING,Direction.WEST));
+        p.set(2,0,-1,stair(p.block("stripe_stairs"),Direction.EAST,Half.BOTTOM));
+        p.set(1,0,-1,Blocks.SMOOTH_SANDSTONE_SLAB);
         p.set(1,0,random.nextBoolean()?-3:-2,button(p.block("stripe_button"),AttachFace.FLOOR));
         p.set(-3,0,-3,random.nextBoolean()?Blocks.SMOOTH_SANDSTONE_SLAB:Blocks.ANDESITE_SLAB);
     }

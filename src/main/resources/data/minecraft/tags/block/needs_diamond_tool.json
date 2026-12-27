@@ -12,6 +12,24 @@
     "miststar:iridium_ore",
     "miststar:deepslate_iridium_ore",
     "miststar:raw_iridium_block",
-    "miststar:iridium_block"
+    "miststar:iridium_block",
+    "miststar:shuanglin_tungsten_ore",
+    "miststar:shuanglin_platinum_ore",
+    "miststar:shuanglin_iridium_ore",
+    "miststar:shuanglin_deep_tungsten_ore",
+    "miststar:shuanglin_deep_platinum_ore",
+    "miststar:shuanglin_deep_iridium_ore",
+    "miststar:gangli_tungsten_ore",
+    "miststar:gangli_platinum_ore",
+    "miststar:gangli_iridium_ore",
+    "miststar:gangli_deep_tungsten_ore",
+    "miststar:gangli_deep_platinum_ore",
+    "miststar:gangli_deep_iridium_ore",
+    "miststar:qingshang_tungsten_ore",
+    "miststar:qingshang_platinum_ore",
+    "miststar:qingshang_iridium_ore",
+    "miststar:qingshang_deep_tungsten_ore",
+    "miststar:qingshang_deep_platinum_ore",
+    "miststar:qingshang_deep_iridium_ore"
   ]
 }

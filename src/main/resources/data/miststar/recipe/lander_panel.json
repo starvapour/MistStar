@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " N ",
+    "GBG"
+  ],
+  "key": {
+    "B": {
+      "item": "miststar:dome_rib"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "miststar:lander_panel",
+    "count": 2
+  }
+}

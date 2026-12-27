@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:silver_brass_vapor",
+    "amount": 50
+  },
+  "temperature": 1190,
+  "rate": 11,
+  "duration": 11,
+  "id": "miststar:compat/modernfoundry/melting_fuel/silver_brass_vapor"
+}

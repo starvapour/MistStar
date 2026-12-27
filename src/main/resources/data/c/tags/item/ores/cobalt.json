@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:cobalt_ore",
-    "miststar:deepslate_cobalt_ore"
+    "miststar:deepslate_cobalt_ore",
+    "miststar:shuanglin_cobalt_ore",
+    "miststar:shuanglin_deep_cobalt_ore",
+    "miststar:gangli_cobalt_ore",
+    "miststar:gangli_deep_cobalt_ore",
+    "miststar:qingshang_cobalt_ore",
+    "miststar:qingshang_deep_cobalt_ore"
   ]
 }

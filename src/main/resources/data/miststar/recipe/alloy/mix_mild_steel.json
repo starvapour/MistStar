@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dusts/iron"
+    },
+    {
+      "tag": "c:dusts/iron"
+    },
+    {
+      "tag": "c:dusts/steel"
+    }
+  ],
+  "result": {
+    "id": "miststar:mild_steel_dust",
+    "count": 3
+  }
+}

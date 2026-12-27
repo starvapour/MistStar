@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " D ",
+    "CGC"
+  ],
+  "key": {
+    "D": {
+      "item": "miststar:dawn_mist_tree_dew"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:beak_ewer",
+    "count": 1
+  }
+}

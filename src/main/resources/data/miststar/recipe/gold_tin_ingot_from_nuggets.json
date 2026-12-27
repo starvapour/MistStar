@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/gold_tin"
+    }
+  },
+  "result": {
+    "id": "miststar:gold_tin_ingot",
+    "count": 1
+  }
+}

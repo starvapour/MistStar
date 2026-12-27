@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "miststar:item/wing_spanner"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "miststar:wing_spanner_stage": 1
+      },
+      "model": "miststar:item/wing_spanner_left"
+    },
+    {
+      "predicate": {
+        "miststar:wing_spanner_stage": 2
+      },
+      "model": "miststar:item/wing_spanner_right"
+    }
+  ]
+}

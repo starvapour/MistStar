@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "miststar:block/kiln_tile_side",
+    "end": "miststar:block/kiln_tile"
+  }
+}

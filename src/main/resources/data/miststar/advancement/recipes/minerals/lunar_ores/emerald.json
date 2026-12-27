@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#miststar:lunar_ores/emerald"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:emerald_from_smelting_lunar_emerald_ore",
+      "miststar:emerald_from_blasting_lunar_emerald_ore"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:metal_file"
+    },
+    {
+      "item": "miststar:light_platform_harvest"
+    },
+    {
+      "item": "miststar:light_platform_harvest"
+    }
+  ],
+  "result": {
+    "id": "miststar:silicon_dust",
+    "count": 1
+  }
+}

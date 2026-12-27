@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "type": "tconstruct:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_nickel_silver",
+    "amount": 50
+  },
+  "temperature": 1160,
+  "rate": 11,
+  "duration": 59
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_gear",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:spire_divider"
+    },
+    "title": {
+      "translate": "advancement.miststar.spire_divider"
+    },
+    "description": {
+      "translate": "advancement.miststar.spire_divider.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

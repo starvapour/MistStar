@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:molten_lapis",
+    "amount": 50
+  },
+  "temperature": 1450,
+  "rate": 14,
+  "duration": 82,
+  "id": "miststar:compat/modernfoundry/melting_fuel/molten_lapis"
+}

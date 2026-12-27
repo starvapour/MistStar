@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:shuanglin_coal_ore",
+    "miststar:shuanglin_deep_coal_ore",
+    "miststar:gangli_coal_ore",
+    "miststar:gangli_deep_coal_ore",
+    "miststar:qingshang_coal_ore",
+    "miststar:qingshang_deep_coal_ore"
+  ]
+}

@@ -14,6 +14,9 @@ final class CreativeCatalog {
     private static final List<String> NATURAL_ORDER = List.of(
             "vinefruit_seeds", "adhesive_gourd_seeds",
             "space_lattice",
+            "shuanglin_moon_rock","shuanglin_deep_moon_rock","shuanglin_dust","shuanglin_breccia","shuanglin_ice_bearing_rock",
+            "gangli_moon_rock","gangli_deep_moon_rock","gangli_dust","gangli_scoria","gangli_lava_breccia","gangli_volcanic_glass",
+            "qingshang_moon_rock","qingshang_deep_moon_rock","qingshang_dust","qingshang_scree","qingshang_fault_breccia","qingshang_lightning_fused_rock",
             "tianming_crystal_frost", "tianming_crystal_amber", "tianming_crystal_magenta",
             "tianming_crystal_light_blue", "tianming_crystal_yellow", "tianming_crystal_lime",
             "tianming_crystal_rose", "tianming_crystal_gray", "tianming_crystal_light_gray",
@@ -56,6 +59,7 @@ final class CreativeCatalog {
             ThunderChime.ID,
             BloomPlanter.ID,DewBranch.ID,
             DishBasin.ID,
+            WhiteStoneStatue.PRAYER,WhiteStoneStatue.DESCENT,WhiteStoneStatue.VANGUARD,
             "starplate_projector",
             "sea_wood", "sea_stripped_log", "sea_stripped_wood", "sea_planks",
             "sea_stairs", "sea_slab", "sea_panel", "sea_fence", "sea_fence_gate",
@@ -162,6 +166,8 @@ final class CreativeCatalog {
             "canopy_pulse_wings", "canopy_star_wings", "bellhart_pillow", "thaw_caddy", "remedy_case",
             "sky_meter", "wake_fins", "brachiation_grips", "snow_skim",
             "stone_mooring", "needle_lanyard", "tail_feeler",
+            "lacquer_line", "bone_compass", "spire_divider", "shoal_gauge", "sifting_frame", "beak_ewer",
+            "wing_spanner", "tritube_nozzle",
             WritingDesk.INK, WritingDesk.MOULD,
             "oronde_villager_observation","cranial_dome_folk_observation","lingting_observation","clan_wake_rubbing","iridescent_star_folk_gauge","driftform_soft_ripple_specimen_folio","youhai_sounding_card","ancient_tianyuan_folk_codex","dune_hookvine", "living_timewheel",
             "pinnacle_bird_feather", "ironbark_sword", "ironbark_pickaxe", "ironbark_axe", "ironbark_shovel", "ironbark_hoe",
@@ -259,13 +265,19 @@ final class CreativeCatalog {
     private static List<String> mineralOrder() {
         // 原矿保留普通与深层成对的注册顺序，产物按形态分组并沿用矿种顺序
         var ids = new ArrayList<>(Minerals.NATURAL);
+        ids.addAll(LunarMinerals.ids());
         var products = new ArrayList<>(Minerals.PRODUCTS);
         products.add(StasisTree.AMBER);
         products.sort(Comparator.comparingInt(CreativeCatalog::productGroup));
         ids.addAll(products);
         ids.addAll(Minerals.STORAGE);
-        ids.add("crude_oil_bucket");
-        ids.add("molten_sulfur_bucket");
+        ids.addAll(Alloys.PRODUCTS);
+        for (String material:MaterialPhases.MATERIALS) ids.add(MaterialPhases.liquidId(material)+"_bucket");
+        for (int tier=0;tier<PhaseTank.TIERS;tier++) {
+            ids.add(PhaseTank.tank(false,tier));
+            ids.add(PhaseTank.tank(true,tier));
+            ids.add(HyperParticles.tank(tier));
+        }
         return List.copyOf(ids);
     }
 
@@ -286,6 +298,10 @@ final class CreativeCatalog {
         MODEL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MODELS));
         TOOLS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         MINERAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MINERALS));
+        LunarMaterials.NATURAL.forEach(id -> EXPLICIT.put(id, Tab.NATURAL));
+        LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
+        LunarSurvey.TOOLS.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
+        EXPLICIT.put("metal_file", Tab.TOOLS);
         MineralTools.ids().forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         EGG_ORDER.forEach(id -> EXPLICIT.put(id + "_spawn_egg", Tab.EGGS));
     }
@@ -326,18 +342,25 @@ final class CreativeCatalog {
                 }
             }
         }
+        ids.addAll(LunarMaterials.BUILDING);
         return List.copyOf(ids);
     }
 
     private static List<String> orderFor(Tab tab) {
         return switch (tab) {
-            case NATURAL -> NATURAL_ORDER;
+            case NATURAL -> {
+                var natural = new ArrayList<>(NATURAL_ORDER);
+                natural.addAll(LunarMaterials.NATURAL);
+                yield natural;
+            }
             case BUILDING -> buildingOrder();
             case MATERIALS -> MATERIALS_ORDER;
             case MINERALS -> MINERAL_ORDER;
             case FOOD -> FOOD_ORDER;
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
+                tools.add("metal_file");
+                tools.addAll(LunarSurvey.TOOLS);
                 tools.addAll(MineralTools.ids());
                 for (var hide:HideArmor.Hide.values())
                     for (var type:SiphonArmor.PIECES) tools.add(hide.id(type));
@@ -361,7 +384,18 @@ final class CreativeCatalog {
             if (item == null || !emitted.add(id)) continue;
             if (id.equals("cloud_bloom_flower")) {
                 for (int tone=0;tone<Shore.Bloom.COLORS;tone++) output.accept(Shore.Bloom.flower(tone));
-            } else output.accept(item);
+            } else {
+                output.accept(item);
+            }
+        }
+        if (tab==Tab.MINERALS) {
+            // 先列空罐，再按档位陈列封存样本，避免大批蒸气将同一系列的罐体隔开
+            for (int tier=0;tier<HyperParticles.TIERS;tier++)
+                for (String particle:HyperParticles.ids())
+                    output.accept(HyperParticles.filled(particle,HyperParticles.capacity(tier),tier));
+            for (String material:MaterialPhases.MATERIALS)
+                output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
+                        MaterialPhases.vapor(material),PhaseTank.CAPACITY)));
         }
         // 新接入且尚未写入显式排序表的物品自动按类型归位，避免漏出创造栏
         byId.entrySet().stream()

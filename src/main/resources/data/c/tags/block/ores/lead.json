@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:lead_ore",
-    "miststar:deepslate_lead_ore"
+    "miststar:deepslate_lead_ore",
+    "miststar:shuanglin_lead_ore",
+    "miststar:shuanglin_deep_lead_ore",
+    "miststar:gangli_lead_ore",
+    "miststar:gangli_deep_lead_ore",
+    "miststar:qingshang_lead_ore",
+    "miststar:qingshang_deep_lead_ore"
   ]
 }

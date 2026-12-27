@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#miststar:lunar_ores/gold"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:gold_ingot_from_smelting_lunar_gold_ore",
+      "miststar:gold_ingot_from_blasting_lunar_gold_ore"
+    ]
+  }
+}

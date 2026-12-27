@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:samarium_block"
+    }
+  ],
+  "result": {
+    "id": "miststar:samarium_ingot",
+    "count": 9
+  }
+}

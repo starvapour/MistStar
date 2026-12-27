@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "miststar:antimony_ore",
-    "miststar:deepslate_antimony_ore"
+    "miststar:deepslate_antimony_ore",
+    "miststar:shuanglin_antimony_ore",
+    "miststar:shuanglin_deep_antimony_ore",
+    "miststar:gangli_antimony_ore",
+    "miststar:gangli_deep_antimony_ore",
+    "miststar:qingshang_antimony_ore",
+    "miststar:qingshang_deep_antimony_ore"
   ]
 }

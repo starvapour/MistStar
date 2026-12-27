@@ -1,0 +1,35 @@
+{
+  "textures": {
+    "particle": "miststar:block/vapor_side",
+    "side": "miststar:block/vapor_side",
+    "surface": "miststar:block/vapor_surface"
+  },
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1.7777777777777777,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            14.222222222222221,
+            16,
+            16
+          ],
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

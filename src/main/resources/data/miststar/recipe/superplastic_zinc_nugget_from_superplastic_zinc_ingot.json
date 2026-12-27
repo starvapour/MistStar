@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:superplastic_zinc_ingot"
+    }
+  ],
+  "result": {
+    "id": "miststar:superplastic_zinc_nugget",
+    "count": 9
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "modernfoundry"
+    }
+  ],
+  "type": "modernfoundry:melting_fuel",
+  "fluid": {
+    "fluid": "miststar:magnalium_vapor",
+    "amount": 50
+  },
+  "temperature": 1540,
+  "rate": 15,
+  "duration": 16,
+  "id": "miststar:compat/modernfoundry/melting_fuel/magnalium_vapor"
+}

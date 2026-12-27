@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/manganese_copper"
+    }
+  },
+  "result": {
+    "id": "miststar:manganese_copper_ingot",
+    "count": 1
+  }
+}

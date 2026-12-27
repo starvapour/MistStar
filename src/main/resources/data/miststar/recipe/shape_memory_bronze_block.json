@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/shape_memory_bronze"
+    }
+  },
+  "result": {
+    "id": "miststar:shape_memory_bronze_block",
+    "count": 1
+  }
+}

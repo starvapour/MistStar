@@ -10,6 +10,17 @@
     "miststar:aluminum_shovel",
     "miststar:nickel_shovel",
     "miststar:cobalt_shovel",
-    "miststar:platinum_shovel"
+    "miststar:platinum_shovel",
+    "miststar:bronze_shovel",
+    "miststar:brass_shovel",
+    "miststar:aluminum_bronze_shovel",
+    "miststar:phosphor_bronze_shovel",
+    "miststar:silicon_bronze_shovel",
+    "miststar:invar_shovel",
+    "miststar:steel_shovel",
+    "miststar:carbon_steel_shovel",
+    "miststar:manganese_steel_shovel",
+    "miststar:spring_steel_shovel",
+    "miststar:tungsten_steel_shovel"
   ]
 }
