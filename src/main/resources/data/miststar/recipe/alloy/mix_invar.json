@@ -2,25 +2,16 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "tag": "c:dusts/iron"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "c:dusts/iron"
+      },
+      "subtracted": {
+        "tag": "miststar:compat/alltheores/iron_dust"
+      }
     },
     {
       "tag": "c:dusts/iron"
-    },
-    {
-      "tag": "c:dusts/iron"
-    },
-    {
-      "tag": "c:dusts/iron"
-    },
-    {
-      "tag": "c:dusts/iron"
-    },
-    {
-      "tag": "c:dusts/nickel"
-    },
-    {
-      "tag": "c:dusts/nickel"
     },
     {
       "tag": "c:dusts/nickel"
@@ -28,6 +19,6 @@
   ],
   "result": {
     "id": "miststar:invar_dust",
-    "count": 8
+    "count": 3
   }
 }

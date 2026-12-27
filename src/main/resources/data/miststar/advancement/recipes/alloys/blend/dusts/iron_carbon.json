@@ -13,8 +13,7 @@
   },
   "rewards": {
     "recipes": [
-      "miststar:alloy/mix_steel",
-      "miststar:alloy/mix_carbon_steel"
+      "miststar:alloy/mix_steel"
     ]
   }
 }

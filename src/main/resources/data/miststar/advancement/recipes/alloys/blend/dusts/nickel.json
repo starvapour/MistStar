@@ -13,8 +13,6 @@
   },
   "rewards": {
     "recipes": [
-      "miststar:alloy/mix_cupronickel",
-      "miststar:alloy/mix_constantan",
       "miststar:alloy/mix_invar"
     ]
   }

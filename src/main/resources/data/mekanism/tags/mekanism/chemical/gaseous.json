@@ -102,10 +102,6 @@
       "required": false
     },
     {
-      "id": "miststar:bell_metal_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:brass_vapor",
       "required": false
     },
@@ -114,47 +110,11 @@
       "required": false
     },
     {
-      "id": "miststar:cupronickel_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:monel_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:constantan_vapor",
       "required": false
     },
     {
-      "id": "miststar:nickel_silver_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:manganin_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:manganese_copper_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:shape_memory_bronze_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:phosphor_bronze_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:silicon_bronze_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:copper_nickel_silicon_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:sulfur_copper_vapor",
       "required": false
     },
     {
@@ -166,51 +126,7 @@
       "required": false
     },
     {
-      "id": "miststar:duralumin_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:extra_duralumin_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:aluminum_magnesium_silicon_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:aluminum_lithium_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:magnesium_aluminum_zinc_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:magnesium_lithium_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:zamak_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:za27_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:superplastic_zinc_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:solder_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:lead_free_solder_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:tin_zinc_solder_vapor",
       "required": false
     },
     {
@@ -218,47 +134,11 @@
       "required": false
     },
     {
-      "id": "miststar:babbitt_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:silver_braze_vapor",
       "required": false
     },
     {
-      "id": "miststar:phosphor_copper_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:silver_phosphor_copper_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:gold_tin_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:tin_antimony_solder_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:gold_nickel_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:silver_brass_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:mild_steel_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:steel_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:carbon_steel_vapor",
       "required": false
     },
     {
@@ -278,19 +158,7 @@
       "required": false
     },
     {
-      "id": "miststar:free_cutting_steel_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:cast_iron_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:ductile_iron_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:white_iron_vapor",
       "required": false
     },
     {
@@ -302,18 +170,6 @@
       "required": false
     },
     {
-      "id": "miststar:nickel_iron_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:permalloy_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:iron_cobalt_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:alnico_vapor",
       "required": false
     },
@@ -322,19 +178,7 @@
       "required": false
     },
     {
-      "id": "miststar:sendust_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:iron_aluminide_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:nickel_aluminide_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:manganese_aluminum_vapor",
       "required": false
     },
     {
@@ -346,31 +190,11 @@
       "required": false
     },
     {
-      "id": "miststar:sterling_silver_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:rose_gold_vapor",
       "required": false
     },
     {
-      "id": "miststar:platinum_iridium_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:platinum_cobalt_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:platinum_tungsten_vapor",
-      "required": false
-    },
-    {
       "id": "miststar:iron_platinum_vapor",
-      "required": false
-    },
-    {
-      "id": "miststar:purple_gold_vapor",
       "required": false
     },
     {

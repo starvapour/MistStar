@@ -2,22 +2,13 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "tag": "c:dusts/copper"
-    },
-    {
-      "tag": "c:dusts/copper"
-    },
-    {
-      "tag": "c:dusts/copper"
-    },
-    {
-      "tag": "c:dusts/copper"
-    },
-    {
-      "tag": "c:dusts/copper"
-    },
-    {
-      "tag": "c:dusts/copper"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "c:dusts/copper"
+      },
+      "subtracted": {
+        "tag": "miststar:compat/alltheores/copper_dust"
+      }
     },
     {
       "tag": "c:dusts/copper"
@@ -31,6 +22,22 @@
   ],
   "result": {
     "id": "miststar:bronze_dust",
-    "count": 9
-  }
+    "count": 4
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "gtceu"
+      }
+    }
+  ]
 }

@@ -111,7 +111,7 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 ### ⚒️ Independent Survival Progression, Gear & Collectibles
 - **Prospecting**: Quartz sand gathers along shallow shores, manganese nodules crust deep seabed gravel, and banded ore seams cross steep cliffs, alongside a rich array of underground ores across stone and deepslate. Scan a vein or collect its products to inspect the raw specimens in your PDA along with where they occur, how to refine them, and how their tools handle.
-- **Alloys, Bio-Materials & Containment**: File metal ingots to blend bronzes, brass, and steels in tailored ratios, extract sulfur, silicon, and nickel from Mist Star flora and fauna, and handle molten metals, vapors, and hypermacro particles with tiered single-block liquid, gas, and aggregation tanks.
+- **Alloys, Bio-Materials & Containment**: Blend bronzes, brass, and steels in tailored ratios, extract sulfur, silicon, and nickel from Mist Star flora and fauna, and store molten metals, vapors, and exotic hypermacro particles in tiered tanks.
 - **Alien Materials & Technology**: Over 25 distinct wood families, Flowing Crystal and Crystal Pigment crafting, custom enchantments (**Mercy**, **Shell Breaker**, **Arc Grounding**, **Wind Glide**, **Warm Vein**, **Night Ward**, and more), radiation-shielding Siphon Algae armor, gliding and flight wings, blowpipes and ranged tools, and the Space-Cleaving Ring — supporting independent forest and ocean progression paths.
 - **Display Models & Advancements**: Collect over 340 animated 3D figurine models to decorate your base, and track your journey through over 340 curated advancements organized into seven clear tabs.
 

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "miststar:block/aluminum_lithium_block"
-  }
-}

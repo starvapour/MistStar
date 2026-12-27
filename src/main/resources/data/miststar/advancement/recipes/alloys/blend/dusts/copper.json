@@ -13,7 +13,6 @@
   },
   "rewards": {
     "recipes": [
-      "miststar:alloy/mix_monel",
       "miststar:alloy/mix_silver_braze",
       "miststar:alloy/mix_rose_gold"
     ]

@@ -368,21 +368,6 @@
       "duration": 30
     }
   },
-  "bell_metal": {
-    "rgb": "c99665",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1020,
-      "light": 9,
-      "duration": 48
-    },
-    "gas": {
-      "celsius": 2560,
-      "light": 11,
-      "duration": 30
-    }
-  },
   "brass": {
     "rgb": "e6b438",
     "family": "alloy",
@@ -413,36 +398,6 @@
       "duration": 30
     }
   },
-  "cupronickel": {
-    "rgb": "cfb5a8",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1300,
-      "light": 12,
-      "duration": 70
-    },
-    "gas": {
-      "celsius": 2630,
-      "light": 11,
-      "duration": 31
-    }
-  },
-  "monel": {
-    "rgb": "8b9b94",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1410,
-      "light": 13,
-      "duration": 79
-    },
-    "gas": {
-      "celsius": 2740,
-      "light": 11,
-      "duration": 33
-    }
-  },
   "constantan": {
     "rgb": "c1897a",
     "family": "alloy",
@@ -458,51 +413,6 @@
       "duration": 32
     }
   },
-  "nickel_silver": {
-    "rgb": "b4b49d",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1160,
-      "light": 11,
-      "duration": 59
-    },
-    "gas": {
-      "celsius": 1310,
-      "light": 7,
-      "duration": 13
-    }
-  },
-  "manganin": {
-    "rgb": "b16560",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1040,
-      "light": 9,
-      "duration": 50
-    },
-    "gas": {
-      "celsius": 2400,
-      "light": 10,
-      "duration": 28
-    }
-  },
-  "manganese_copper": {
-    "rgb": "9b7174",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1200,
-      "light": 11,
-      "duration": 62
-    },
-    "gas": {
-      "celsius": 2110,
-      "light": 10,
-      "duration": 24
-    }
-  },
   "shape_memory_bronze": {
     "rgb": "d6a47b",
     "family": "alloy",
@@ -514,66 +424,6 @@
     },
     "gas": {
       "celsius": 2550,
-      "light": 11,
-      "duration": 30
-    }
-  },
-  "phosphor_bronze": {
-    "rgb": "d97941",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1120,
-      "light": 10,
-      "duration": 56
-    },
-    "gas": {
-      "celsius": 2560,
-      "light": 11,
-      "duration": 30
-    }
-  },
-  "silicon_bronze": {
-    "rgb": "b65e2c",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1100,
-      "light": 10,
-      "duration": 55
-    },
-    "gas": {
-      "celsius": 2560,
-      "light": 11,
-      "duration": 30
-    }
-  },
-  "copper_nickel_silicon": {
-    "rgb": "d37a55",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1160,
-      "light": 11,
-      "duration": 59
-    },
-    "gas": {
-      "celsius": 2570,
-      "light": 11,
-      "duration": 30
-    }
-  },
-  "sulfur_copper": {
-    "rgb": "e78267",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1140,
-      "light": 11,
-      "duration": 58
-    },
-    "gas": {
-      "celsius": 2560,
       "light": 11,
       "duration": 30
     }
@@ -607,132 +457,6 @@
       "duration": 30
     }
   },
-  "duralumin": {
-    "rgb": "b3a7ac",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 700,
-      "light": 4,
-      "duration": 23
-    },
-    "gas": {
-      "celsius": 1820,
-      "light": 9,
-      "duration": 20
-    }
-  },
-  "extra_duralumin": {
-    "rgb": "8b9f9c",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 700,
-      "light": 4,
-      "duration": 23
-    },
-    "gas": {
-      "celsius": 1390,
-      "light": 7,
-      "duration": 14
-    }
-  },
-  "aluminum_magnesium_silicon": {
-    "rgb": "abc4c4",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 710,
-      "light": 4,
-      "duration": 24
-    },
-    "gas": {
-      "celsius": 2040,
-      "light": 10,
-      "duration": 23
-    }
-  },
-  "aluminum_lithium": {
-    "rgb": "d7b1bc",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 690,
-      "light": 4
-    },
-    "gas": {
-      "celsius": 1840,
-      "light": 9,
-      "duration": 20
-    }
-  },
-  "magnesium_aluminum_zinc": {
-    "rgb": "a8b288",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 660,
-      "light": 3
-    },
-    "gas": {
-      "celsius": 1100,
-      "light": 5,
-      "duration": 10
-    }
-  },
-  "magnesium_lithium": {
-    "rgb": "dec0b8",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 660,
-      "light": 3
-    },
-    "gas": {
-      "celsius": 1130,
-      "light": 5,
-      "duration": 10
-    }
-  },
-  "zamak": {
-    "rgb": "5b8f92",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 420,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 920,
-      "light": 3
-    }
-  },
-  "za27": {
-    "rgb": "8cac97",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 530,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 980,
-      "light": 4
-    }
-  },
-  "superplastic_zinc": {
-    "rgb": "75a684",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 510,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 960,
-      "light": 4
-    }
-  },
   "solder": {
     "rgb": "7a7592",
     "family": "alloy",
@@ -747,34 +471,6 @@
       "duration": 23
     }
   },
-  "lead_free_solder": {
-    "rgb": "9eafc7",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 245,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 2550,
-      "light": 11,
-      "duration": 30
-    }
-  },
-  "tin_zinc_solder": {
-    "rgb": "7aa6ac",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 230,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 1130,
-      "light": 5,
-      "duration": 10
-    }
-  },
   "hard_lead": {
     "rgb": "5d5369",
     "family": "alloy",
@@ -787,20 +483,6 @@
       "celsius": 1730,
       "light": 9,
       "duration": 19
-    }
-  },
-  "babbitt": {
-    "rgb": "9b8d94",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 405,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 2520,
-      "light": 11,
-      "duration": 30
     }
   },
   "silver_braze": {
@@ -818,109 +500,6 @@
       "duration": 26
     }
   },
-  "phosphor_copper": {
-    "rgb": "c95238",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 845,
-      "light": 7,
-      "duration": 35
-    },
-    "gas": {
-      "celsius": 2590,
-      "light": 11,
-      "duration": 31
-    }
-  },
-  "silver_phosphor_copper": {
-    "rgb": "d67667",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 845,
-      "light": 7,
-      "duration": 35
-    },
-    "gas": {
-      "celsius": 2500,
-      "light": 11,
-      "duration": 29
-    }
-  },
-  "gold_tin": {
-    "rgb": "d7b061",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 310,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 2740,
-      "light": 11,
-      "duration": 33
-    }
-  },
-  "tin_antimony_solder": {
-    "rgb": "8397b3",
-    "family": "alloy",
-    "surface": "gem",
-    "liquid": {
-      "celsius": 270,
-      "light": 0
-    },
-    "gas": {
-      "celsius": 2540,
-      "light": 11,
-      "duration": 30
-    }
-  },
-  "gold_nickel": {
-    "rgb": "ca9d49",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1000,
-      "light": 9,
-      "duration": 47
-    },
-    "gas": {
-      "celsius": 2870,
-      "light": 11,
-      "duration": 35
-    }
-  },
-  "silver_brass": {
-    "rgb": "e2bc88",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 790,
-      "light": 6,
-      "duration": 30
-    },
-    "gas": {
-      "celsius": 1190,
-      "light": 6,
-      "duration": 11
-    }
-  },
-  "mild_steel": {
-    "rgb": "808a93",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1600,
-      "light": 14,
-      "duration": 94
-    },
-    "gas": {
-      "celsius": 2860,
-      "light": 11,
-      "duration": 34
-    }
-  },
   "steel": {
     "rgb": "687589",
     "family": "alloy",
@@ -929,21 +508,6 @@
       "celsius": 1570,
       "light": 14,
       "duration": 91
-    },
-    "gas": {
-      "celsius": 2870,
-      "light": 11,
-      "duration": 35
-    }
-  },
-  "carbon_steel": {
-    "rgb": "4d5264",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1550,
-      "light": 14,
-      "duration": 90
     },
     "gas": {
       "celsius": 2870,
@@ -1011,21 +575,6 @@
       "duration": 34
     }
   },
-  "free_cutting_steel": {
-    "rgb": "79727b",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1580,
-      "light": 14,
-      "duration": 92
-    },
-    "gas": {
-      "celsius": 2820,
-      "light": 11,
-      "duration": 34
-    }
-  },
   "cast_iron": {
     "rgb": "4a4c4c",
     "family": "alloy",
@@ -1037,36 +586,6 @@
     },
     "gas": {
       "celsius": 2900,
-      "light": 11,
-      "duration": 35
-    }
-  },
-  "ductile_iron": {
-    "rgb": "485759",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1350,
-      "light": 12,
-      "duration": 74
-    },
-    "gas": {
-      "celsius": 2760,
-      "light": 11,
-      "duration": 33
-    }
-  },
-  "white_iron": {
-    "rgb": "a1a1a2",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1420,
-      "light": 13,
-      "duration": 80
-    },
-    "gas": {
-      "celsius": 2890,
       "light": 11,
       "duration": 35
     }
@@ -1094,51 +613,6 @@
       "celsius": 1520,
       "light": 13,
       "duration": 87
-    },
-    "gas": {
-      "celsius": 2890,
-      "light": 11,
-      "duration": 35
-    }
-  },
-  "nickel_iron": {
-    "rgb": "978674",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1520,
-      "light": 13,
-      "duration": 87
-    },
-    "gas": {
-      "celsius": 2880,
-      "light": 11,
-      "duration": 35
-    }
-  },
-  "permalloy": {
-    "rgb": "b5a483",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1510,
-      "light": 13,
-      "duration": 87
-    },
-    "gas": {
-      "celsius": 2900,
-      "light": 11,
-      "duration": 35
-    }
-  },
-  "iron_cobalt": {
-    "rgb": "627e9e",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1550,
-      "light": 14,
-      "duration": 90
     },
     "gas": {
       "celsius": 2890,
@@ -1176,36 +650,6 @@
       "duration": 35
     }
   },
-  "sendust": {
-    "rgb": "697886",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1460,
-      "light": 13,
-      "duration": 83
-    },
-    "gas": {
-      "celsius": 2830,
-      "light": 11,
-      "duration": 34
-    }
-  },
-  "iron_aluminide": {
-    "rgb": "988f80",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1550,
-      "light": 14,
-      "duration": 90
-    },
-    "gas": {
-      "celsius": 2730,
-      "light": 11,
-      "duration": 33
-    }
-  },
   "nickel_aluminide": {
     "rgb": "967857",
     "family": "alloy",
@@ -1219,21 +663,6 @@
       "celsius": 2650,
       "light": 11,
       "duration": 32
-    }
-  },
-  "manganese_aluminum": {
-    "rgb": "9c889e",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1380,
-      "light": 13,
-      "duration": 76
-    },
-    "gas": {
-      "celsius": 2170,
-      "light": 10,
-      "duration": 25
     }
   },
   "magnetocaloric_alloy": {
@@ -1266,21 +695,6 @@
       "duration": 26
     }
   },
-  "sterling_silver": {
-    "rgb": "d3c6d6",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 955,
-      "light": 8,
-      "duration": 43
-    },
-    "gas": {
-      "celsius": 2180,
-      "light": 10,
-      "duration": 25
-    }
-  },
   "rose_gold": {
     "rgb": "ed9173",
     "family": "alloy",
@@ -1296,51 +710,6 @@
       "duration": 32
     }
   },
-  "platinum_iridium": {
-    "rgb": "827fb3",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1930,
-      "light": 15,
-      "duration": 119
-    },
-    "gas": {
-      "celsius": 3880,
-      "light": 12,
-      "duration": 49
-    }
-  },
-  "platinum_cobalt": {
-    "rgb": "6a99bd",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1730,
-      "light": 15,
-      "duration": 104
-    },
-    "gas": {
-      "celsius": 3080,
-      "light": 12,
-      "duration": 38
-    }
-  },
-  "platinum_tungsten": {
-    "rgb": "88728e",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1970,
-      "light": 15,
-      "duration": 122
-    },
-    "gas": {
-      "celsius": 3850,
-      "light": 12,
-      "duration": 48
-    }
-  },
   "iron_platinum": {
     "rgb": "53849b",
     "family": "alloy",
@@ -1354,21 +723,6 @@
       "celsius": 3030,
       "light": 12,
       "duration": 37
-    }
-  },
-  "purple_gold": {
-    "rgb": "b15899",
-    "family": "alloy",
-    "surface": "molten",
-    "liquid": {
-      "celsius": 1120,
-      "light": 10,
-      "duration": 56
-    },
-    "gas": {
-      "celsius": 2590,
-      "light": 11,
-      "duration": 31
     }
   },
   "osmiridium": {

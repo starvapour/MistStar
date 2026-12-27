@@ -15,19 +15,11 @@ final class Alloys {
     private Alloys() {}
 
     static final List<String> ALLOYS = List.of(
-            "bronze", "bell_metal", "brass", "aluminum_bronze", "cupronickel", "monel", "constantan",
-            "nickel_silver", "manganin", "manganese_copper", "shape_memory_bronze", "phosphor_bronze",
-            "silicon_bronze", "copper_nickel_silicon", "sulfur_copper", "magnalium", "silumin", "duralumin",
-            "extra_duralumin", "aluminum_magnesium_silicon", "aluminum_lithium", "magnesium_aluminum_zinc",
-            "magnesium_lithium", "zamak", "za27", "superplastic_zinc", "solder", "lead_free_solder",
-            "tin_zinc_solder", "hard_lead", "babbitt", "silver_braze", "phosphor_copper",
-            "silver_phosphor_copper", "gold_tin", "tin_antimony_solder", "gold_nickel", "silver_brass",
-            "mild_steel", "steel", "carbon_steel", "manganese_steel", "spring_steel", "nickel_steel",
-            "tungsten_steel", "free_cutting_steel", "cast_iron", "ductile_iron", "white_iron", "invar", "kovar",
-            "nickel_iron", "permalloy", "iron_cobalt", "alnico", "silicon_steel", "sendust", "iron_aluminide",
-            "nickel_aluminide", "manganese_aluminum", "magnetocaloric_alloy", "electrum", "sterling_silver",
-            "rose_gold", "platinum_iridium", "platinum_cobalt", "platinum_tungsten", "iron_platinum",
-            "purple_gold", "osmiridium", "aluminum_cerium", "lanthanum_nickel", "samarium_cobalt");
+            "bronze", "brass", "aluminum_bronze", "constantan", "shape_memory_bronze",
+            "magnalium", "silumin", "solder", "hard_lead", "silver_braze", "steel", "manganese_steel",
+            "spring_steel", "nickel_steel", "tungsten_steel", "cast_iron", "invar", "kovar",
+            "alnico", "silicon_steel", "nickel_aluminide", "magnetocaloric_alloy", "electrum",
+            "rose_gold", "iron_platinum", "osmiridium", "aluminum_cerium", "lanthanum_nickel", "samarium_cobalt");
     static final List<String> RARE_EARTHS = List.of("cerium", "lanthanum", "samarium");
     static final List<String> METALS = Stream.concat(ALLOYS.stream(), RARE_EARTHS.stream()).toList();
     private static final List<String> POWDERS = List.of(

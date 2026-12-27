@@ -147,28 +147,20 @@ final class AtlasTree {
     private static Node[] alloys() {
         var groups=java.util.List.of(
                 alloyGroup("alloy_group_steels","steel_ingot",java.util.List.of(
-                        "mild_steel","steel","carbon_steel","free_cutting_steel","spring_steel",
-                        "manganese_steel","tungsten_steel","nickel_steel","cast_iron","ductile_iron","white_iron")),
+                        "steel","spring_steel","manganese_steel","tungsten_steel","nickel_steel","cast_iron")),
                 alloyGroup("alloy_group_copper","bronze_ingot",java.util.List.of(
-                        "bronze","bell_metal","aluminum_bronze","phosphor_bronze","silicon_bronze","brass",
-                        "cupronickel","nickel_silver","constantan","manganin","copper_nickel_silicon","sulfur_copper")),
-                alloyGroup("alloy_group_light","duralumin_ingot",java.util.List.of(
-                        "duralumin","extra_duralumin","magnalium","silumin","aluminum_magnesium_silicon",
-                        "aluminum_lithium","aluminum_cerium","magnesium_aluminum_zinc","magnesium_lithium",
-                        "zamak","za27","superplastic_zinc")),
+                        "bronze","aluminum_bronze","brass","constantan")),
+                alloyGroup("alloy_group_light","magnalium_ingot",java.util.List.of(
+                        "magnalium","silumin","aluminum_cerium")),
                 alloyGroup("alloy_group_precious","electrum_ingot",java.util.List.of(
-                        "electrum","rose_gold","purple_gold","sterling_silver",
-                        "platinum_iridium","platinum_tungsten","osmiridium")),
+                        "electrum","rose_gold","osmiridium")),
                 alloyGroup("alloy_group_solders","solder_ingot",java.util.List.of(
-                        "solder","lead_free_solder","tin_antimony_solder","tin_zinc_solder","gold_tin",
-                        "silver_braze","silver_brass","phosphor_copper","silver_phosphor_copper",
-                        "gold_nickel","babbitt","hard_lead")),
+                        "solder","silver_braze","hard_lead")),
                 alloyGroup("alloy_group_magnetic","alnico_ingot",java.util.List.of(
-                        "alnico","samarium_cobalt","manganese_aluminum","platinum_cobalt","iron_platinum",
-                        "iron_cobalt","nickel_iron","permalloy","sendust","silicon_steel")),
+                        "alnico","samarium_cobalt","iron_platinum","silicon_steel")),
                 alloyGroup("alloy_group_special","invar_ingot",java.util.List.of(
-                        "invar","kovar","monel","iron_aluminide","nickel_aluminide",
-                        "lanthanum_nickel","shape_memory_bronze","magnetocaloric_alloy","manganese_copper")));
+                        "invar","kovar","nickel_aluminide","lanthanum_nickel",
+                        "shape_memory_bronze","magnetocaloric_alloy")));
         var grouped=new java.util.HashSet<String>();
         for (var g:groups) for (var ch:g.children) grouped.add(ch.key);
         var out=new java.util.ArrayList<>(groups);
@@ -1081,13 +1073,13 @@ final class AtlasTree {
         link("alloy_aluminum_cerium","rare_earth_cerium","mineral_aluminum");
         link("alloy_lanthanum_nickel","rare_earth_lanthanum","mineral_nickel");
         link("alloy_samarium_cobalt","rare_earth_samarium","mineral_cobalt");
-        link("alloy_bronze","mineral_tin","mineral_copper","alloy_bell_metal","alloy_aluminum_bronze");
-        link("alloy_brass","mineral_zinc","mineral_copper","alloy_nickel_silver");
-        link("alloy_steel","alloy_mild_steel","alloy_carbon_steel","mineral_iron");
+        link("alloy_bronze","mineral_tin","mineral_copper","alloy_aluminum_bronze");
+        link("alloy_brass","mineral_zinc","mineral_copper");
+        link("alloy_steel","mineral_iron");
         link("alloy_invar","mineral_nickel","mineral_iron");
         link("alloy_silumin","light_platform","mineral_aluminum");
-        link("alloy_cupronickel","alloy_monel","alloy_constantan","mineral_nickel");
-        link("alloy_solder","alloy_hard_lead","alloy_silver_braze","alloy_gold_tin");
+        link("alloy_constantan","mineral_nickel","mineral_copper");
+        link("alloy_solder","alloy_hard_lead","alloy_silver_braze");
         link("alloy_electrum","alloy_rose_gold","mineral_gold","mineral_silver");
         link("mineral_molten_sulfur","mineral_sulfur");
         link(MineralGuide.AMBER,StasisTree.ID,"stasis_jar");
@@ -1216,6 +1208,10 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals("tech1_aerospace")) {
                 layoutAerospace(root,origin);
+                return;
+            }
+            if (root.key.equals("tech1_materials")) {
+                layoutMaterials(root,origin);
                 return;
             }
             // 按宽度降序均衡分配上下半区（保持原序展示），避免单页出现极宽单侧或超长拉线
@@ -1679,6 +1675,139 @@ final class PdaScreen extends Screen {
             var cl=new Cluster(voyage,box[0]-33,box[1]+33,box[2]-26,box[3]+28);
             clusters.add(cl);
             byGroup.put(voyage.key,cl);
+        }
+
+        private void layoutMaterials(Node root,Point origin) {
+            // 合金精简至 29 种后，将矿石置左翼、合金置右翼，其余轻量材料分居上下中轴，适配宽屏比例且 0 交叉
+            var byBranch=new java.util.LinkedHashMap<String,Node>();
+            for (var ch:root.children) byBranch.put(ch.key,ch);
+
+            var minerals=byBranch.get("minerals");
+            if (minerals!=null) {
+                int mx=-195,my=0;
+                var mPt=new Point(minerals,origin,mx,my,1,minerals.key);
+                addPoint(mPt);
+                int[] mBox={mx,mx,my,my};
+                int[][] oOff={{-135,-268},{-360,-172},{-310,12},{-355,210},{-125,248}};
+                double[] oDir={-Math.PI*.65,-Math.PI*.84,Math.PI,Math.PI*.80,Math.PI*.62};
+                double[] oIn={88.,88.,88.,92.,72.},oOut={136.,136.,136.,144.,72.},oSpan={2.25,2.25,2.25,2.38,1.30};
+                for (int i=0;i<minerals.children.length;i++) {
+                    var grp=minerals.children[i];
+                    int gx=mx+(i<oOff.length?oOff[i][0]:-260),gy=my+(i<oOff.length?oOff[i][1]:(i-2)*110);
+                    double fdir=i<oDir.length?oDir[i]:Math.PI;
+                    double rin=i<oIn.length?oIn[i]:84.,rout=i<oOut.length?oOut[i]:128.,span=i<oSpan.length?oSpan[i]:1.95;
+                    var gPt=new Point(grp,mPt,gx,gy,2,minerals.key);
+                    addPoint(gPt);
+                    expand(mBox,gx,gy);
+                    int cnt=grp.children.length;
+                    double step=cnt>1?span/(cnt-1):0.,start=fdir-span/2.;
+                    for (int j=0;j<cnt;j++) {
+                        double ang=start+j*step,rr=j%2==0?rin:rout;
+                        int cx=gx+(int)Math.round(Math.cos(ang)*rr),cy=gy+(int)Math.round(Math.sin(ang)*rr);
+                        addPoint(new Point(grp.children[j],gPt,cx,cy,3,minerals.key));
+                        expand(mBox,cx,cy);
+                    }
+                }
+                var mCl=new Cluster(minerals,mBox[0]-33,mBox[1]+33,mBox[2]-26,mBox[3]+28);
+                clusters.add(mCl);
+                byGroup.put(minerals.key,mCl);
+            }
+
+            var alloys=byBranch.get(AlloyGuide.ROOT);
+            if (alloys!=null) {
+                int ax=195,ay=0;
+                var aPt=new Point(alloys,origin,ax,ay,1,alloys.key);
+                addPoint(aPt);
+                int[] aBox={ax,ax,ay,ay};
+                int[][] aOff={{125,-268},{310,-210},{420,-90},{245,0},{420,90},{310,210},{125,268}};
+                double[] aDir={-Math.PI*.35,-Math.PI*.22,-Math.PI*.08,0.,Math.PI*.08,Math.PI*.22,Math.PI*.35};
+                double[] aIn={80.,76.,72.,72.,72.,76.,80.},aOut={122.,110.,72.,72.,72.,110.,122.},aSpan={1.95,1.48,1.25,1.25,1.25,1.48,1.95};
+                for (int i=0;i<alloys.children.length;i++) {
+                    var grp=alloys.children[i];
+                    int gx=ax+(i<aOff.length?aOff[i][0]:260),gy=ay+(i<aOff.length?aOff[i][1]:(i-3)*85);
+                    double fdir=i<aDir.length?aDir[i]:0.;
+                    double rin=i<aIn.length?aIn[i]:74.,rout=i<aOut.length?aOut[i]:108.,span=i<aSpan.length?aSpan[i]:1.5;
+                    var gPt=new Point(grp,aPt,gx,gy,2,alloys.key);
+                    addPoint(gPt);
+                    expand(aBox,gx,gy);
+                    int cnt=grp.children.length;
+                    double step=cnt>1?span/(cnt-1):0.,start=fdir-span/2.;
+                    for (int j=0;j<cnt;j++) {
+                        double ang=start+j*step,rr=j%2==0?rin:rout;
+                        int cx=gx+(int)Math.round(Math.cos(ang)*rr),cy=gy+(int)Math.round(Math.sin(ang)*rr);
+                        addPoint(new Point(grp.children[j],gPt,cx,cy,3,alloys.key));
+                        expand(aBox,cx,cy);
+                    }
+                }
+                var aCl=new Cluster(alloys,aBox[0]-33,aBox[1]+33,aBox[2]-26,aBox[3]+28);
+                clusters.add(aCl);
+                byGroup.put(alloys.key,aCl);
+            }
+
+            placeSmallMaterial(byBranch.get("ironbark_blank"),origin,-110,-105,-Math.PI*.62,66,.82);
+            placeSmallMaterial(byBranch.get("mineral_sands"),origin,0,-118,-Math.PI*.50,74,.82);
+            placeSmallMaterial(byBranch.get("natural_fluids"),origin,110,-105,-Math.PI*.38,74,.82);
+            placeSmallMaterial(byBranch.get("set_glue"),origin,-140,88,Math.PI*.72,74,.76);
+            placeSmallMaterial(byBranch.get(AlloyGuide.RARE_ROOT),origin,140,88,Math.PI*.28,76,.66);
+
+            var local=byBranch.get("local_materials");
+            if (local!=null) {
+                int lx=0,ly=140;
+                var lPt=new Point(local,origin,lx,ly,1,local.key);
+                addPoint(lPt);
+                int[] lBox={lx,lx,ly,ly};
+                int lcnt=local.children.length;
+                double lspan=1.85,lstep=lcnt>1?lspan/(lcnt-1):0.;
+                for (int j=0;j<lcnt;j++) {
+                    var ch=local.children[j];
+                    double ang=Math.PI/2-lspan/2+j*lstep;
+                    int rr=j%2==0?82:124;
+                    int cx=lx+(int)Math.round(Math.cos(ang)*rr),cy=ly+(int)Math.round(Math.sin(ang)*rr);
+                    var cPt=new Point(ch,lPt,cx,cy,2,local.key);
+                    addPoint(cPt);
+                    expand(lBox,cx,cy);
+                    if (ch.children.length==1) {
+                        var sub=ch.children[0];
+                        int sx=cx+(int)Math.round(Math.cos(ang)*62),sy=cy+(int)Math.round(Math.sin(ang)*62);
+                        var sPt=new Point(sub,cPt,sx,sy,3,local.key);
+                        addPoint(sPt);
+                        expand(lBox,sx,sy);
+                        if (sub.children.length==1) {
+                            int sx2=sx+(int)Math.round(Math.cos(ang)*60),sy2=sy+(int)Math.round(Math.sin(ang)*60);
+                            addPoint(new Point(sub.children[0],sPt,sx2,sy2,4,local.key));
+                            expand(lBox,sx2,sy2);
+                        }
+                    } else if (ch.children.length>1) {
+                        int scnt=ch.children.length;
+                        for (int k=0;k<scnt;k++) {
+                            double sang=ang+(k-(scnt-1)*.5)*.72;
+                            int sx=cx+(int)Math.round(Math.cos(sang)*68),sy=cy+(int)Math.round(Math.sin(sang)*68);
+                            addPoint(new Point(ch.children[k],cPt,sx,sy,3,local.key));
+                            expand(lBox,sx,sy);
+                        }
+                    }
+                }
+                var lCl=new Cluster(local,lBox[0]-33,lBox[1]+33,lBox[2]-26,lBox[3]+28);
+                clusters.add(lCl);
+                byGroup.put(local.key,lCl);
+            }
+        }
+
+        private void placeSmallMaterial(Node branch,Point origin,int bx,int by,double dir,int radius,double step) {
+            if (branch==null) return;
+            var bPt=new Point(branch,origin,bx,by,1,branch.key);
+            addPoint(bPt);
+            int[] box={bx,bx,by,by};
+            int cnt=branch.children.length;
+            for (int j=0;j<cnt;j++) {
+                double ang=cnt==1?dir:dir+(j-(cnt-1)*.5)*step;
+                int cx=bx+(int)Math.round(Math.cos(ang)*radius),cy=by+(int)Math.round(Math.sin(ang)*radius);
+                addPoint(new Point(branch.children[j],bPt,cx,cy,2,branch.key));
+                expand(box,cx,cy);
+            }
+            var cl=new Cluster(branch,box[0]-33,box[1]+33,box[2]-26,box[3]+28);
+            clusters.add(cl);
+            byGroup.put(branch.key,cl);
         }
 
         private static void expand(int[] box,int x,int y) {

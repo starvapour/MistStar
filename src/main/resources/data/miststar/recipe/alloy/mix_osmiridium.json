@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dusts/iridium"
+    },
+    {
+      "tag": "c:dusts/iridium"
+    },
+    {
+      "tag": "c:dusts/iridium"
+    },
+    {
+      "tag": "c:dusts/osmium"
+    }
+  ],
+  "result": {
+    "id": "miststar:osmiridium_dust",
+    "count": 4
+  }
+}
