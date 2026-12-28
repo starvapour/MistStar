@@ -30,9 +30,14 @@
       "miststar:super_rock_former",
       "miststar:super_assembler",
       "miststar:super_generator",
+      "miststar:super_geothermal_generator",
+      "miststar:super_biomass_generator",
+      "miststar:super_solar_generator",
+      "miststar:super_hand_generator",
       "miststar:super_cell",
       "miststar:liquid_tank_1024",
       "miststar:gas_tank_1024",
+      "miststar:super_isotope_generator",
       "miststar:super_item_pipe",
       "miststar:super_liquid_pipe",
       "miststar:super_gas_pipe",
@@ -53,6 +58,8 @@
       "miststar:ice_factory_cryo",
       "miststar:factory_combined_cycle",
       "miststar:ice_factory_combined_cycle",
+      "miststar:factory_fission",
+      "miststar:ice_factory_fission",
       "miststar:vein_core"
     ]
   }

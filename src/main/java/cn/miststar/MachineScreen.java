@@ -30,18 +30,6 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     private static final Item[] ICE={Items.ICE,Items.SNOW_BLOCK,Items.SNOWBALL,Items.POWDER_SNOW_BUCKET,Items.PACKED_ICE};
     private Slot sampleSlot;
     private ItemStack sample=ItemStack.EMPTY;
-    private FactoryPlansScreen plans;
-    private boolean planClick;
-
-    public void closePlans() {
-        plans=null;
-        setDragging(false);
-        setFocused(null);
-    }
-
-    public List<Rect2i> planAreas() {
-        return plans==null?List.of():List.of(new Rect2i((width-304)/2,(height-220)/2,304,220));
-    }
 
     @SubscribeEvent
     public static void register(RegisterMenuScreensEvent event) {
@@ -51,6 +39,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     private MachineScreen(MachineMenu menu,Inventory inventory,Component title) {
         super(menu,inventory,title,menu.bodyWidth,menu.height,menu.tier,menu::value);
     }
+    @Override int tabX() { return menu.hasMarker()?menu.bodyWidth-48:super.tabX(); }
 
     @Override protected void init() {
         super.init();
@@ -63,26 +52,16 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
             var icons=menu.kind.equals("filler")?FILL:ROCK;
             for (int i=0;i<icons.length;i++) mode(i,130+25*i,107,icons[i],label(menu.kind+"."+i));
         }
-        if (menu.plans) addRenderableWidget(Button.builder(label("plans"),b->{
-            var kind=menu.value(21)>0?Factories.PLANS.get(menu.value(21)-1).id():menu.kind;
-            sampleSlot=null;
-            sample=ItemStack.EMPTY;
-            plans=new FactoryPlansScreen(this,kind);
-        }).bounds(leftPos+menu.bodyWidth+5,topPos+196,72,20).tooltip(Tooltip.create(label("plans_help"))).build());
     }
 
     // JEI 与背包共用一个标记区域，标记不占用容器槽
     public Rect2i markArea() { return new Rect2i(leftPos+147,topPos+6,20,20); }
-    public boolean canMark(ItemStack stack) { return plans==null && menu.value(0)==0 && menu.canMark(stack); }
+    public boolean canMark(ItemStack stack) { return menu.value(0)==0 && menu.canMark(stack); }
     public void mark(ItemStack stack) {
         if (canMark(stack)) send(MachineMenu.MARK+Item.getId(stack.getItem()));
     }
 
     @Override public boolean mouseClicked(double x,double y,int button) {
-        if (plans!=null) {
-            planClick=true;
-            return plans.mouseClicked(x,y,button);
-        }
         if (menu.hasMarker() && (button==0 || button==1)) {
             if (markArea().contains((int)x,(int)y)) {
                 captureControl(button);
@@ -98,20 +77,14 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
                     return true;
                 }
         }
-        boolean clicked=super.mouseClicked(x,y,button);
-        if (plans!=null) planClick=true;
-        return clicked;
+        return super.mouseClicked(x,y,button);
     }
 
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
-        return plans!=null || planClick || sampleSlot!=null || super.mouseDragged(x,y,button,dx,dy);
+        return sampleSlot!=null || super.mouseDragged(x,y,button,dx,dy);
     }
 
     @Override public boolean mouseReleased(double x,double y,int button) {
-        if (plans!=null || planClick) {
-            planClick=false;
-            return true;
-        }
         if (button!=0 || sampleSlot==null) return super.mouseReleased(x,y,button);
         if (markArea().contains((int)x,(int)y) || isHovering(sampleSlot.x,sampleSlot.y,16,16,x,y)) mark(sample);
         sampleSlot=null;
@@ -119,20 +92,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         return true;
     }
 
-    @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical) {
-        return plans==null?super.mouseScrolled(x,y,horizontal,vertical):plans.mouseScrolled(x,y,horizontal,vertical);
-    }
-
-    @Override public boolean keyPressed(int key,int scan,int modifiers) {
-        return plans==null?super.keyPressed(key,scan,modifiers):plans.keyPressed(key,scan,modifiers);
-    }
-
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
-        if (plans!=null) {
-            hoveredSlot=null;
-            plans.render(g,mx,my,partial);
-            return;
-        }
         super.render(g,mx,my,partial);
         if (sampleSlot!=null) {
             g.pose().pushPose();
@@ -148,13 +108,13 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
             else if (menu.value(14)<0) tip=label("mark_help");
             else tip=recipe==null?label("missing"):label("marked",recipe.output().getHoverName());
         } else if (menu.tier>=2 && isHovering(8,26,14,45,mx,my))
-            tip=label("charge",menu.energy(),MachineEntity.CAPACITY,menu.value(16));
+            tip=label("charge",menu.energy(),menu.energyCapacity(),menu.value(16));
         else if (menu.freezer && isHovering(24,26,11,45,mx,my))
-            tip=label("water",menu.value(4),MachineEntity.WATER);
+            tip=label("water",menu.value(4),menu.fluidCapacity());
         else if (menu.fluidIn && fluidHover(true,mx,my)) tip=fluidTip(true);
         else if (menu.fluidOut && fluidHover(false,mx,my)) tip=fluidTip(false);
         else if (isHovering(arrow(),42,31,19,mx,my)) tip=label("progress",menu.value(0),menu.value(1));
-        else if (menu.tier>=2 && isHovering(menu.bodyWidth+30,45,22,20,mx,my)) tip=label("front_help");
+        else if (portsOpen() && isHovering(menu.bodyWidth+30,45,22,20,mx,my)) tip=label("front_help");
         else if (hoveredSlot!=null && !hoveredSlot.hasItem()) {
             int slot=hoveredSlot.index;
             if (slot==3) tip=label("supply");
@@ -173,7 +133,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,8,11,menu.hasMarker()?135:menu.bodyWidth-16,DARK,false);
+        fit(g,title,8,11,menu.tier>=2?tabX()-12:menu.bodyWidth-16,DARK,false);
         var recipe=menu.locked();
         if (menu.hasMarker()) {
             int color=markArea().contains(mx,my) || sampleSlot!=null?0xfffff2b9:0xffffcc57;
@@ -210,7 +170,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         g.fill(8,imageHeight-100,menu.bodyWidth-8,imageHeight-99,0xff999999);
         int inventoryX=(menu.bodyWidth-160)/2;
         g.drawString(font,playerInventoryTitle,inventoryX,imageHeight-95,DARK,false);
-        if (menu.plans && menu.value(21)>0) {
+        if (menu.lineHead && menu.value(21)>0 && menu.value(21)<=Factories.PLANS.size()) {
             var plan=Factories.PLANS.get(menu.value(21)-1);
             var factory=Component.translatable("block.miststar.factory_"+plan.id());
             fit(g,label("connected",factory),inventoryX+108,imageHeight-95,104,0xff22562c,true);
@@ -241,7 +201,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     private Component fluidTip(boolean input) {
         var fluid=menu.fluid(input);
         var name=fluid.isEmpty()?Component.translatable("hint.miststar.tank_empty"):fluid.getHoverName();
-        return label(input?"fluid_in":"fluid_out",name,fluid.getAmount(),MachineEntity.WATER);
+        return label(input?"fluid_in":"fluid_out",name,fluid.getAmount(),menu.fluidCapacity());
     }
 
     private void fluid(GuiGraphics g,boolean input) {
@@ -249,7 +209,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         int x=input?26:194,center=input?67:161;
         int color=input?IN:OUT;
         if (!fluid.isEmpty()) color=0xff000000 | IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
-        gauge(g,x,9,fluid.getAmount(),MachineEntity.WATER,color);
+        gauge(g,x,9,fluid.getAmount(),menu.fluidCapacity(),color);
         g.fill(x-1,73,x+10,75,input?IN:OUT);
         var name=fluid.isEmpty()?label(input?"liquid_in":"liquid_out"):fluid.getHoverName();
         fit(g,name,center,66,60,input?0xff00567a:0xff803600,true);
@@ -257,7 +217,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     }
 
     private void electric(GuiGraphics g) {
-        gauge(g,10,10,menu.energy(),MachineEntity.CAPACITY,FE);
+        gauge(g,10,10,menu.energy(),menu.energyCapacity(),FE);
         if (wide()) {
             fit(g,Component.literal(menu.energy()+" FE"),65,104,78,DARK,true);
             if (!menu.kind.equals("rock_former") && !menu.kind.equals("filler") && (menu.fluidIn || menu.fluidOut))
@@ -266,7 +226,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         }
         fit(g,Component.literal(menu.energy()+" FE"),63,64,50,DARK,true);
         if (menu.freezer) {
-            gauge(g,25,9,menu.value(4),MachineEntity.WATER,0xff43a8ff);
+            gauge(g,25,9,menu.value(4),menu.fluidCapacity(),0xff43a8ff);
             fit(g,Component.literal(menu.value(4)+" mB"),142,64,48,DARK,true);
         } else if (menu.hasMarker()) {
             if (menu.value(14)<0) fit(g,label("mark"),103,81,128,DARK,true);
@@ -285,7 +245,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         fit(g,label("wear",left),9,wide()?102:65,72,DARK,false);
         for (int i=0;i<8;i++) {
             int x=9+9*i,y=wide()?114:90;
-            g.fill(x,y,x+8,y+4,i>=left?0xff797979:left>2?0xff478b37:FE);
+            g.fill(x,y,x+8,y+4,i>=left?0xff797979:left>2?0xff478b37:0xffe44940);
         }
     }
 
@@ -303,19 +263,21 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
 }
 
 abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
-    static final int DARK=0xff373737, FACE=0xffc6c6c6, IN=0xff36c3ed, OUT=0xffff9739, FE=0xffe44940;
+    static final int DARK=0xff373737, FACE=0xffc6c6c6, IN=0xff36a8ed, OUT=0xffff9739, FE=0xff4fc66e;
     private static final int[] PORT={0xff777777,IN,OUT,FE};
     private final List<Control> controls=new ArrayList<>();
     private final IntUnaryOperator data;
     private final int body,tier;
     private int controlButtons;
+    private boolean expanded;
+    private List<Rect2i> portBounds=List.of();
 
     MachinePanel(T menu,Inventory inventory,Component title,int body,int height,int tier,IntUnaryOperator data) {
         super(menu,inventory,title);
         this.body=body;
         this.tier=tier;
         this.data=data;
-        imageWidth=tier>=2?body+84:body;
+        imageWidth=body;
         imageHeight=height;
     }
 
@@ -324,13 +286,23 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
     }
 
     int portCount() { return PORT.length; }
+    int portColor(int state) { return PORT[state]; }
+    void portMark(GuiGraphics g,int x,int y,int w,int state) {}
+    int tabX() { return body-23; }
+    final boolean portsOpen() { return expanded; }
+    public final List<Rect2i> portAreas() { return expanded?portBounds:List.of(); }
     Component portLabel(int state) { return label("port."+state); }
     Component ironHint() { return label("passive"); }
 
     @Override protected void init() {
         super.init();
         controls.clear();
+        controlButtons=0;
         if (tier<2) return;
+        // 保持按钮、机身与槽位在同一位置，小窗口预留展开所需的右侧空间。
+        leftPos=Math.max(0,Math.min((width-body)/2,width-body-84));
+        portBounds=List.of(new Rect2i(leftPos+body,topPos,84,imageHeight));
+        addRenderableWidget(new PortTab());
         // 从操作面正视机器，左下角折出背面
         control(9,body+41,32,22);
         control(10,body+41,78,22);
@@ -340,6 +312,36 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
         if (tier>=3) {
             control(7,body+41,161,72);
             control(8,body+41,183,72);
+        }
+    }
+
+    private void togglePorts() {
+        expanded=!expanded;
+        imageWidth=body+(expanded?84:0);
+        for (var control:controls) control.update();
+    }
+
+    private final class PortTab extends Button {
+        PortTab() {
+            super(leftPos+tabX(),topPos+5,18,15,label("ports"),button->togglePorts(),DEFAULT_NARRATION);
+            setTooltip(Tooltip.create(label("ports")));
+        }
+        @Override public boolean mouseClicked(double x,double y,int button) {
+            if (!super.mouseClicked(x,y,button)) return false;
+            captureControl(button);
+            return true;
+        }
+        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+            int x=getX(),y=getY();
+            g.fill(x,y,x+18,y+15,isHoveredOrFocused()?0xffffffff:DARK);
+            g.fill(x+1,y+1,x+17,y+14,expanded?0xff414141:0xff626262);
+            g.fill(x+3,y+3,x+9,y+5,IN);
+            g.fill(x+3,y+7,x+9,y+9,OUT);
+            g.fill(x+3,y+11,x+9,y+13,FE);
+            for (int i=0;i<4;i++) {
+                int px=x+(expanded?11+i:14-i);
+                g.fill(px,y+7-i,px+1,y+8+i,0xffffffff);
+            }
         }
     }
 
@@ -382,7 +384,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
     void panels(GuiGraphics g) {
         for (var control:controls) control.update();
         panel(g,0,body);
-        if (tier<2) return;
+        if (!expanded) return;
         panel(g,body,84);
         g.pose().pushPose();
         g.pose().translate(body,0,0);
@@ -392,16 +394,16 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
         for (int i=0;i<portCount();i++) {
             int y=93+i*11;
             g.fill(9,y,18,y+8,DARK);
-            g.fill(10,y+1,17,y+7,PORT[i]);
+            g.fill(10,y+1,17,y+7,portColor(i));
             fit(g,portLabel(i),22,y,56,DARK,false);
         }
-        fit(g,Component.literal(data.applyAsInt(16)+" FE/t"),41,139,70,0xff82251f,true);
+        fit(g,Component.literal(data.applyAsInt(16)+" FE/t"),41,139,70,0xff18582e,true);
         if (tier==2) fit(g,ironHint(),41,165,70,DARK,true);
         g.pose().popPose();
     }
 
     static void gauge(GuiGraphics g,int x,int width,int value,int max,int color) {
-        int top=70-Mth.clamp(value*42/max,0,42);
+        int top=70-Math.clamp(value*42L/Math.max(1,max),0,42);
         g.fill(x-1,27,x+width+1,71,DARK);
         g.fill(x,28,x+width,70,0xff535353);
         g.fill(x,top,x+width,70,color);
@@ -444,7 +446,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
     private final class Control extends Button {
         private final int id;
         private final ItemStack icon;
-        private int state=-1;
+        private int state=-1,station;
 
         Control(int id,int x,int y,int width,ItemStack icon) {
             super(x,y,width,20,Component.empty(),b->send(id),DEFAULT_NARRATION);
@@ -461,10 +463,13 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
 
         void update() {
             int value=data.applyAsInt(id>=20?5:id);
-            visible=id!=15 || data.applyAsInt(14)>=0 && value!=2;
+            visible=(id<7 || id>13 || expanded) && (id!=15 || data.applyAsInt(14)>=0 && value!=2);
             active=visible && (id<15 || data.applyAsInt(0)==0);
             if (id>=9 && id<=13) value=Mth.clamp(value,0,portCount()-1);
-            if (state==value) return;
+            // 风力和水力机组收起燃料口时保留配置，悬停提示仍需随机组刷新
+            int line=id>=9 && id<=13 && menu instanceof GridPowerMenu grid?grid.value(21):0;
+            if (state==value && station==line) return;
+            station=line;
             state=value;
             Component message;
             Component tip;
@@ -486,11 +491,12 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
         @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
             int x=getX(),y=getY(),w=getWidth();
             boolean selected=id>=20?state==id-20:id<9 && state!=0;
-            int color=id>=9 && id<=13?PORT[state]:selected?id==8?OUT:IN:0xffacacac;
+            int color=id>=9 && id<=13?portColor(state):selected && id<9?portColor(id==8?2:1):selected?IN:0xffacacac;
             g.fill(x,y,x+w,y+20,isHoveredOrFocused()?0xffffffff:DARK);
             g.fill(x+1,y+1,x+w-1,y+19,selected?DARK:0xffeeeeee);
             g.fill(x+2,y+2,x+w-1,y+19,0xff676767);
             g.fill(x+2,y+2,x+w-2,y+18,color);
+            if (id>=9 && id<=13) portMark(g,x,y,w,state);
             if (id>=20) g.renderItem(icon,x+3,y+2);
             else {
                 if (id<9) {
@@ -498,7 +504,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
                     g.fill(x+6,y+7,x+12,y+13,0xffededed);
                     if (selected) g.fill(x+7,y+8,x+11,y+12,DARK);
                 }
-                int ink=!active?0xff636363:color==PORT[0] || color==FE?0xffffffff:0xff161616;
+                int ink=!active?0xff636363:color==PORT[0]?0xffffffff:0xff161616;
                 fit(g,getMessage(),x+w/2+(id<9?5:0),y+6,id<9?52:w-5,ink,true);
             }
         }

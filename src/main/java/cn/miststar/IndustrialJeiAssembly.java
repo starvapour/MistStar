@@ -7,6 +7,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -49,7 +50,7 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
             tooltip.add(text("plugin_core"));
             tooltip.add(text("plugin_upgrade"));
         } else tooltip.add(text("machine",Machines.item(plan.core(false)).getDescription()));
-        if (plan.kind().equals("generator")) tooltip.add(Component.translatable("factory.miststar.plan.grid"));
+        if (plan.power()) tooltip.add(FactoryPlansScreen.upgradeHint(plan));
     }
 
     static void fit(GuiGraphics g,Component label,int x,int y,int max,int color) {
@@ -62,6 +63,16 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
         g.pose().popPose();
     }
 
+    static void openButton(IRecipeExtrasBuilder extras,String line,int tier,int y) {
+        extras.addButton(50,14,()->FactoryPlansScreen.open(Minecraft.getInstance().screen,line,tier,false))
+                .setPosition(116,y).setMessage(text("open_plan")).setTooltip(text("guide"));
+    }
+
+    @Override public void createRecipeExtras(IRecipeExtrasBuilder extras,Factories.Plan plan,IFocusGroup focuses) {
+        extras.addButton(164,14,()->FactoryPlansScreen.open(Minecraft.getInstance().screen,plan))
+                .setPosition(2,84).setMessage(text("guide")).setTooltip(text("guide_help"));
+    }
+
     @Override public void setRecipe(IRecipeLayoutBuilder layout,Factories.Plan plan,IFocusGroup focuses) {
         // 结构本身没有成品格，按每套实装布局统计专件、各层底座和可选插槽
         Map<String,Integer> counts=new LinkedHashMap<>();
@@ -72,6 +83,7 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
                 .addItemStacks(controllers)
                 .addRichTooltipCallback((slot,tip)->{
                     tip.add(text("installed"));
+                    if (plan.power()) tip.add(FactoryPlansScreen.powerHint(plan.id()));
                     upgrades(tip,plan);
                 });
         int x=32;
@@ -94,11 +106,10 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
         if (!plan.sockets().isEmpty()) fit(g,text("sockets",plan.sockets().size()),2,45,95,0x214e83);
         fit(g,text("machine",Machines.item(plan.core(false)).getDescription()),2,61,164,0x303030);
         fit(g,text("plugin_slots",plan.tier()>4?"–":plan.unlocked(4),plan.unlocked(5)),2,74,164,0x205453);
-        fit(g,text("guide"),2,87,164,0x214e83);
     }
 
     @Override public void getTooltip(ITooltipBuilder tooltip,Factories.Plan plan,IRecipeSlotsView slots,double mx,double my) {
-        if (my>=85) tooltip.add(text("guide_help"));
-        else if (my>=72) upgrades(tooltip,plan);
+        if (my>=72 && my<84) upgrades(tooltip,plan);
+        else if (my<14 && plan.power()) tooltip.add(FactoryPlansScreen.powerDetail(plan.id()));
     }
 }

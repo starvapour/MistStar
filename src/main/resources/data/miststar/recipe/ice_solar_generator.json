@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_solar_generator",
+    "count": 1
+  }
+}

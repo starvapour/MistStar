@@ -18,6 +18,9 @@ final class ConduitRoutes {
     private final List<List<End>> paths=new ArrayList<>(java.util.Collections.nCopies(4,null));
     private List<Gap> gaps;
     private int cursor;
+    private End firstDisplay;
+    private int samples;
+    private boolean stagger;
 
     void invalidate() { current=false; }
     boolean valid() { return current; }
@@ -68,6 +71,26 @@ final class ConduitRoutes {
     record End(Step step,Direction side) {
         BlockPos position() { return step.node.getBlockPos().relative(side); }
         Terminal endpoint() { return terminal(step.node,side); }
+    }
+
+    // 一圈交付次数恰好是五的倍数时跳过一次采样机会，避免同一组支路始终不显示
+    private void display(ConduitEntity root,Direction side,End end,boolean outward,Object sample,int moved) {
+        var level=root.getLevel();
+        if (level.players().isEmpty()) return;
+        long now=level.getGameTime();
+        if (firstDisplay==null) firstDisplay=end;
+        if (firstDisplay==end) {
+            if (samples>0 && samples%5==0) stagger=true;
+            samples=0;
+        }
+        samples++;
+        if (root.lastTrace>now-5) return;
+        if (stagger && root.lastTrace==now-5) {
+            stagger=false;
+            return;
+        }
+        root.lastTrace=now;
+        ConduitTrace.send(root,side,end,outward,sample,moved);
     }
 
     // 每个入口按两个方向分别建最短路树，热介质另行绕开木段，环路在入队时去重
@@ -249,8 +272,7 @@ final class ConduitRoutes {
                     if (charged<=0) return null;
                     end.step.debit(charged);
                     cursor=(index+1)%count;
-                    if (moved>0 && actual.sample() instanceof ItemStack)
-                        ConduitTrace.send(root,side,end,outward,actual.with(moved).item());
+                    if (moved>0) display(root,side,end,outward,actual.sample(),moved);
                     return actual.with(charged);
                 }
             }

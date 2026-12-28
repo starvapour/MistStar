@@ -19,7 +19,7 @@ import static cn.miststar.PhaseTank.Mode;
 
 final class ConduitEntity extends BlockEntity {
     private final Mode[] modes={Mode.BOTH,Mode.BOTH,Mode.BOTH,Mode.BOTH,Mode.BOTH,Mode.BOTH};
-    private int speed,active,cursor;
+    private int speed,active,cursor,disconnected;
     private long last=Long.MIN_VALUE;
     private int used;
     boolean dirty=true;
@@ -34,21 +34,61 @@ final class ConduitEntity extends BlockEntity {
     ConduitEntity(BlockPos pos,BlockState state) { super(TYPE.get(),pos,state); }
 
     Pipe pipe() { return (Pipe)getBlockState().getBlock(); }
+    boolean opaque() { return getBlockState().getValue(OPAQUE); }
+
+    @Override public void setBlockState(BlockState state) {
+        boolean clear=level!=null && level.isClientSide && !opaque() && state.getValue(OPAQUE);
+        super.setBlockState(state);
+        if (clear) ConduitRenderer.clear(this);
+    }
+
+    @Override protected void applyImplicitComponents(DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        // 状态已经由方块恢复，避免回收时覆盖玩家后续切换的新值
+        components.get(DataComponents.BLOCK_STATE);
+    }
     int rate() { return Math.max(1,pipe().rate()>>speed); }
     int speed() { return speed; }
-    Mode mode(Direction side) { return side==null?Mode.OFF:modes[side.ordinal()]; }
+    int disconnectedMask() { return disconnected; }
+    boolean disconnected(Direction side) {
+        return side!=null && (disconnected&(1<<side.ordinal()))!=0;
+    }
+
+    Mode mode(Direction side) { return side==null || disconnected(side)?Mode.OFF:modes[side.ordinal()]; }
 
     boolean open(Kind kind,Direction side) {
         return !isRemoved() && level!=null && pipe().kind==kind && mode(side)!=Mode.OFF;
     }
 
     void configure(Direction side,Mode mode) {
-        if (!mode.available(pipe().tier) || mode(side)==mode) return;
-        modes[side.ordinal()]=mode;
+        if (side==null || !mode.available(pipe().tier)) return;
+        // 面板直接指定下次使用的模式。明确选择关闭时，扳手再接回按双向处理
+        setLink(side,mode==Mode.OFF?Mode.BOTH:mode,mode==Mode.OFF);
+    }
+
+    boolean toggleLink(Direction side) {
+        if (side==null || level==null || level.isClientSide || isRemoved()
+                || !level.hasChunkAt(worldPosition) || level.getBlockEntity(worldPosition)!=this) return false;
+        setLink(side,modes[side.ordinal()],!disconnected(side));
+        return true;
+    }
+
+    private void setLink(Direction side,Mode mode,boolean closed) {
+        int index=side.ordinal();
+        boolean changed=closed!=disconnected(side);
+        if (!changed && modes[index]==mode) return;
+        modes[index]=mode;
+        if (closed) disconnected|=1<<index;
+        else disconnected&=~(1<<index);
         updateActive();
-        markNetwork();
+        markNetwork(side);
         invalidateCapabilities();
         setChanged();
+        // 空端也可断开，连接形状没有变化时仍须同步封口
+        if (changed && level!=null && !level.isClientSide && !isRemoved()) {
+            var state=getBlockState();
+            level.sendBlockUpdated(worldPosition,state,state,Block.UPDATE_CLIENTS);
+        }
     }
 
     void speed(int step) {
@@ -60,6 +100,7 @@ final class ConduitEntity extends BlockEntity {
     private void updateActive() {
         active=0;
         for (int i=0;i<6;i++) if (modes[i]==Mode.PULL || modes[i]==Mode.PUSH) active|=1<<i;
+        active&=~disconnected;
     }
 
     int flow() {
@@ -92,11 +133,14 @@ final class ConduitEntity extends BlockEntity {
         routes=null;
     }
 
-    void markNetwork() {
+    void markNetwork() { markNetwork(null); }
+
+    private void markNetwork(Direction side) {
         dirty=true;
         invalidateRoutes();
         if (level==null || level.isClientSide) return;
         for (var d:SIDES) {
+            if (side!=null && side!=d) continue;
             var pos=worldPosition.relative(d);
             if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof ConduitEntity other) {
                 other.dirty=true;
@@ -188,7 +232,7 @@ final class ConduitEntity extends BlockEntity {
 
     // 扳手保留空管配置，未改过的空管仍和新管叠放
     void recover(ItemStack stack) {
-        if (pending!=null || speed!=0 || ports()!=0) saveToItem(stack,level.registryAccess());
+        if (pending!=null || speed!=0 || ports()!=0 || disconnected!=0) saveToItem(stack,level.registryAccess());
         else stack.applyComponents(collectComponents());
     }
 
@@ -202,7 +246,8 @@ final class ConduitEntity extends BlockEntity {
         var saved=data.copyTag();
         if (!TYPE.getId().toString().equals(saved.getString("id"))) return false;
         int ports=saved.getInt("Ports"),speed=saved.getInt("Speed");
-        if (speed<0 || speed>(pipe.tier<3?0:pipe.kind.lastStep(pipe.tier))) return false;
+        // 存档中的步进可能来自调低服务器额定流量之前，放置时再按新管的可用步进夹紧
+        if (speed<0 || speed>(pipe.tier<3?0:4)) return false;
         for (int i=0;i<6;i++) {
             int index=(ports>>(3*i))&7;
             if (index!=0 && (index>=Mode.ALL.length || !Mode.ALL[index].available(pipe.tier))) return false;
@@ -210,12 +255,15 @@ final class ConduitEntity extends BlockEntity {
         var tag=new CompoundTag();
         tag.putInt("Ports",ports);
         tag.putInt("Speed",speed);
+        int closed=saved.getInt("Disconnected");
+        if ((closed&~63)!=0) return false;
+        if (closed!=0) tag.putByte("Disconnected",(byte)closed);
         if (saved.contains("Side")) {
             int side=saved.getInt("Side");
             if (side<0 || side>=SIDES.length) return false;
-            // 在途余量可能先于调速产生，按原管未降速时的单次上限核对
+            // 调低服务器流量不缩减已取出的货物，完整余额按新管每刻限额分批交付
             var parcel=ConduitPorts.Parcel.load(pipe.kind,saved,lookup);
-            if (parcel==null || parcel.amount()<1 || parcel.amount()>pipe.rate()
+            if (parcel==null || parcel.amount()<1 || parcel.amount()>pipe.kind.maximumRate()
                     || !parcel.matches(pipe.kind,saved.contains("Gas")?Kind.GAS:null)
                     || pipe.tier==0 && !parcel.cold()) return false;
             tag.putInt("Side",side);
@@ -230,6 +278,7 @@ final class ConduitEntity extends BlockEntity {
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
         var tag=new CompoundTag();
         tag.putInt("Mounts",mounts);
+        tag.putByte("Disconnected",(byte)disconnected);
         return tag;
     }
 
@@ -241,6 +290,7 @@ final class ConduitEntity extends BlockEntity {
         super.saveAdditional(tag,lookup);
         tag.putInt("Ports",ports());
         tag.putInt("Speed",speed);
+        if (disconnected!=0) tag.putByte("Disconnected",(byte)disconnected);
         if (pending!=null) {
             tag.putInt("Side",origin.ordinal());
             tag.putBoolean("Pulled",pulled);
@@ -250,6 +300,7 @@ final class ConduitEntity extends BlockEntity {
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
         super.loadAdditional(tag,lookup);
+        disconnected=tag.getByte("Disconnected")&63;
         if (tag.contains("Mounts")) {
             mounts=tag.getInt("Mounts");
             return;
@@ -258,6 +309,10 @@ final class ConduitEntity extends BlockEntity {
         for (int i=0;i<6;i++) {
             int index=(bits>>(3*i))&7;
             modes[i]=index<Mode.ALL.length && Mode.ALL[index].available(pipe().tier)?Mode.ALL[index]:Mode.BOTH;
+            if (modes[i]==Mode.OFF) {
+                modes[i]=Mode.BOTH;
+                disconnected|=1<<i;
+            }
         }
         updateActive();
         speed=pipe().tier<3?0:Math.clamp(tag.getInt("Speed"),0,pipe().kind.lastStep(pipe().tier));

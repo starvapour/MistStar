@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "YGY",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "Y": {
+      "item": "miststar:brass_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_mast",
+    "count": 4
+  }
+}

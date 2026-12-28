@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"miststar:block/cnc_hand_generator","y":0},"facing=west":{"model":"miststar:block/cnc_hand_generator","y":90},"facing=north":{"model":"miststar:block/cnc_hand_generator","y":180},"facing=east":{"model":"miststar:block/cnc_hand_generator","y":270}}}

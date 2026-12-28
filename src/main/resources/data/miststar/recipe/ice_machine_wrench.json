@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    " G ",
+    " S "
+  ],
+  "key": {
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_machine_wrench",
+    "count": 1
+  }
+}

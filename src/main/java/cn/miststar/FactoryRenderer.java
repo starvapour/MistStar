@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -105,7 +106,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         }
     }
 
-    // 同一条生产线共用相位，拆走部件或断电时不追赶停机时间
+    // 发电站连续运转，拆走部件或停机时不追赶停机时间。加工线直接读取本批工单相位
     private static final class Clock {
         double last=Double.NaN,time;
         double advance(boolean active,double now) {
@@ -187,8 +188,19 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
 
     @Override public int getViewDistance() { return 48; }
 
+    // 装配预览已绘制各块的整机模型，在专件原点补上成形后才出现的连接与总成
+    static void preview(PoseStack pose,MultiBufferSource buffers,Factories.Plan plan,boolean ice) {
+        var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),null,OverlayTexture.NO_OVERLAY,false,ice,.34f);
+        connect(pose,view,Direction.SOUTH,plan,LightTexture.FULL_BRIGHT,0,true);
+    }
+
     @Override public AABB getRenderBoundingBox(Factories.Anchor anchor) {
-        return new AABB(anchor.getBlockPos()).inflate(4,0,4).expandTowards(0,3,0);
+        var bounds=new AABB(anchor.getBlockPos());
+        if (anchor.getBlockState().getBlock() instanceof Factories.Head head) {
+            if (head.part.equals("wind")) return bounds.inflate(2,0,2).expandTowards(0,7,0);
+            if (head.part.equals("solar")) return bounds.inflate(5,0,5).expandTowards(0,4,0);
+        }
+        return bounds.inflate(4,0,4).expandTowards(0,3.65,0);
     }
 
     private static void draw(PoseStack pose,View view,Direction face,String part,int light,double time,String slot) {
@@ -200,7 +212,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         pose.popPose();
     }
 
-    private static void connect(PoseStack pose,View view,Direction face,Factories.Plan plan,int light,double time) {
+    private static void connect(PoseStack pose,View view,Direction face,Factories.Plan plan,int light,double time,boolean clear) {
         pose.pushPose();
         pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-face.toYRot()));
@@ -213,7 +225,42 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             pose.popPose();
         }
         var line=assemblies.get(plan);
-        for (var piece:view.ice?line.sculpture:line.machine) piece.draw(pose,view,light,time,"");
+        for (var piece:view.ice?line.sculpture:line.machine) {
+            // 轮叶和机头外支架只提交到真实空出的方格，受阻时保留机座与各实物
+            if (!clear && (plan.id().equals("wind")?piece.joint.dz>0 || piece.joint.dy>=5:piece.joint.dx>=3)) continue;
+            piece.draw(pose,view,light,time,"");
+        }
+        pose.popPose();
+    }
+
+    // 每面定日镜的中心对准塔冠相应的一面。只在真正进水发电时画反光，挡住光路就略过该束
+    private static void reflect(Factories.Anchor anchor,PoseStack pose,MultiBufferSource buffers,Direction face,double time) {
+        var level=anchor.getLevel();
+        var right=face.getCounterClockWise();
+        var probe=new BlockPos.MutableBlockPos();
+        pose.pushPose();
+        pose.translate(.5,0,.5);
+        pose.mulPose(Axis.YP.rotationDegrees(-face.toYRot()));
+        pose.translate(-.5,0,-.5);
+        pose.scale(1/32f,1/32f,1/32f);
+        var frame=pose.last();
+        var out=buffers.getBuffer(VeinEmission.FILAMENTS);
+        for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) {
+            if (i==0 && j==0) continue;
+            probe.set(anchor.getBlockPos()).move(right,2+i).move(face,-3-j).move(Direction.UP,2);
+            var chunk=level.getChunkSource().getChunkNow(probe.getX()>>4,probe.getZ()>>4);
+            if (chunk==null || !chunk.getBlockState(probe).isAir() || !chunk.getBlockState(probe.move(Direction.UP)).isAir()) continue;
+            float x=80+i*64,z=-80-j*64;
+            float tx=80+i*(j==0?9:4),tz=-80-j*9;
+            float u=.75f+.012f*(float)Math.sin(TURN*time+i+2*j);
+            for (int side=0;side<2;side++) {
+                float dx=side==0?1:0,dz=1-dx;
+                out.addVertex(frame,x-dx*5,55,z-dz*5).setUv(u,.5f).setColor(0xff604825);
+                out.addVertex(frame,x+dx*5,55,z+dz*5).setUv(u,1).setColor(0xff604825);
+                out.addVertex(frame,tx+dx*2,148,tz+dz*2).setUv(u,1).setColor(0xffba924c);
+                out.addVertex(frame,tx-dx*2,148,tz-dz*2).setUv(u,.5f).setColor(0xffba924c);
+            }
+        }
         pose.popPose();
     }
 
@@ -229,16 +276,25 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         var core=!head.ice && plan!=null?level.getBlockEntity(origin):null;
         int count=0;
         boolean active=false;
+        double time=0;
         if (plan!=null && plan.power()) {
             if (core instanceof GridPowerEntity generator && generator.generator) {
                 active=generator.active();
                 count=plan.unlocked(generator.tier);
             }
         } else if (plan!=null && core instanceof MachineEntity machine) {
-            active=machine.active;
+            var display=machine.display;
+            boolean instant=display.instant() && display.finished(partial) && plan.id().equals(display.lastLineId());
+            boolean working=display.working() && plan.id().equals(display.lineId());
+            active=instant || machine.active && working;
+            time=instant?1-display.flash(partial):working?display.progress(partial):0;
             count=plan.unlocked(machine.tier);
         }
-        double time=head.ice || level==null?0:clocks.computeIfAbsent(anchor,a->new Clock()).advance(active,level.getGameTime()+(double)partial);
+        boolean clear=plan==null || !(plan.id().equals("wind") || plan.id().equals("hydro"))
+                || PowerStation.clearance(level,origin,face,plan.id());
+        active&=clear;
+        if (core instanceof GridPowerEntity)
+            time=clocks.computeIfAbsent(anchor,a->new Clock()).advance(active,level.getGameTime()+(double)partial);
         var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),viewpoint(anchor,pose),overlay,active,head.ice,
                 active?.94f+.06f*(float)Math.sin(3*TURN*time):.34f);
         if (!head.ice) draw(pose,view,face,head.part,light,time,"");
@@ -246,7 +302,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             if (!head.ice && head.plan.tier()==5) VeinEmission.factory(anchor,pose,buffers,partial,null,false);
             return;
         }
-        connect(pose,view,face,plan,light,time);
+        connect(pose,view,face,plan,light,time,clear);
         if (head.ice) return;
         var pos=new BlockPos.MutableBlockPos();
         // 固定外壳留在各自区块里，只由专件提交活动机构和接通后露出的插座标记
@@ -279,6 +335,10 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             }
             pose.popPose();
         }
+        // 切换物品和液体渲染缓冲区之前，先完成所有共享方块纹理的提交
+        if (core instanceof MachineEntity machine)
+            FactoryTransfer.draw(anchor,plan,machine,face,partial,pose,buffers,light,overlay);
+        if (active && plan.id().equals("solar")) reflect(anchor,pose,buffers,face,time);
         if (plan.tier()==5) VeinEmission.factory(anchor,pose,buffers,partial,plan,active);
     }
 }

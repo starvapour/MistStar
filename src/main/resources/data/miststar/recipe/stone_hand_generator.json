@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "B": {
+      "item": "minecraft:cobblestone"
+    },
+    "X": {
+      "item": "minecraft:lever"
+    },
+    "Y": {
+      "item": "minecraft:redstone"
+    },
+    "U": {
+      "item": "miststar:wood_hand_generator"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_hand_generator",
+    "count": 1
+  }
+}

@@ -3,6 +3,7 @@ package cn.miststar;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -10,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -36,14 +39,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class GridPower {
     private static final List<String> TIERS=List.of("wood","stone","iron","cnc","super","vein","ice");
-    private static final List<String> TYPES=List.of("generator","cell");
     private static final List<DeferredHolder<Block,Unit>> UNITS=new ArrayList<>();
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"miststar");
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<GridPowerEntity>> TYPE=ENTITIES.register("grid_power",()->
             BlockEntityType.Builder.of(GridPowerEntity::new,UNITS.stream().map(DeferredHolder::get).toArray(Block[]::new)).build(null));
 
     static List<String> ids() {
-        return TYPES.stream().flatMap(kind->TIERS.stream().map(tier->tier+"_"+kind)).toList();
+        return MachineGuide.POWER.stream().flatMap(kind->TIERS.stream().skip(kind.equals(MachineGuide.ISOTOPE)?3:0)
+                .map(tier->tier+"_"+kind)).toList();
     }
 
     static void register(IEventBus bus) {
@@ -54,8 +57,9 @@ final class GridPower {
                 Wildlife.item(id,()->new BlockItem(display.get(),new Item.Properties()));
                 continue;
             }
-            boolean generator=id.endsWith("_generator");
-            var block=Miststar.BLOCKS.register(id,()->new Unit(tier,generator));
+            String kind=id.substring(id.indexOf('_')+1);
+            boolean generator=!kind.equals("cell");
+            var block=Miststar.BLOCKS.register(id,()->new Unit(tier,kind));
             UNITS.add(block);
             Wildlife.item(id,()->generator?new BlockItem(block.get(),new Item.Properties()):new Cell(block.get()));
         }
@@ -64,33 +68,34 @@ final class GridPower {
         bus.addListener((RegisterCapabilitiesEvent event)->{
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,TYPE.get(),GridPowerEntity::power);
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,TYPE.get(),GridPowerEntity::fuelPort);
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,TYPE.get(),
+                    (machine,face)->machine.tank==null?null:machine.tank.port(face));
         });
     }
 
-    static int rate(int tier) { return 1000<<(2*(tier-2)); }
-    static int production(int tier) { return 32<<(2*(tier-2)); }
-    static int capacity(int tier,boolean generator) { return rate(tier)*(generator?32:256); }
-
-    // 单独核算固体燃料，容器、压缩块和可重复使用的炉用物品不参与
-    static int baseFuel(ItemStack stack) {
-        if (stack.isEmpty()) return 0;
-        if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) return 25600;
-        var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!id.getNamespace().equals("miststar")) return 0;
-        if (id.getPath().equals("lignite_coal")) return 12800;
-        if (stack.is(ItemTags.LOGS)) return 4800;
-        if (stack.is(ItemTags.PLANKS)) return 600;
-        return 0;
+    static int rate(int tier) { return PowerTuning.TRANSFER.get(tier); }
+    static int production(int tier) { return production("generator",tier); }
+    static int production(String kind,int tier) { return PowerTuning.production(kind,tier); }
+    static int capacity(int tier,boolean generator) {
+        return (generator?PowerTuning.BUFFER:PowerTuning.STORAGE).get(tier);
     }
 
+    // 单独核算固体燃料，容器、压缩块和可重复使用的炉用物品不参与
+    static String thermalGroup(ItemStack stack) {
+        if (stack.isEmpty()) return "";
+        if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) return "coal";
+        var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!id.getNamespace().equals("miststar")) return "";
+        if (id.getPath().equals("lignite_coal")) return "lignite";
+        if (stack.is(ItemTags.LOGS)) return "log";
+        if (stack.is(ItemTags.PLANKS)) return "planks";
+        return "";
+    }
+
+    static int baseFuel(ItemStack stack) { return PowerTuning.fuel(thermalGroup(stack)); }
+
     static int yieldFE(int base,int tier) {
-        return switch (tier) {
-            case 2 -> base;
-            case 3 -> base*5/4;
-            case 4 -> base*3/2;
-            case 5 -> base*2;
-            default -> 0;
-        };
+        return PowerTuning.scale(base,PowerTuning.EFFICIENCY.get(tier));
     }
 
     // 与其他带电装备共用物品能力及数据组件，每只电池独立结算
@@ -101,7 +106,7 @@ final class GridPower {
         @Override public boolean isBarVisible(ItemStack stack) { return EquipmentEnergy.get(stack)>0; }
         @Override public int getBarColor(ItemStack stack) { return 0x48d8cf; }
         @Override public int getBarWidth(ItemStack stack) {
-            return Math.max(1,Math.round(13f*EquipmentEnergy.get(stack)/EquipmentEnergy.max(stack)));
+            return Math.clamp(Math.round(13f*EquipmentEnergy.get(stack)/EquipmentEnergy.max(stack)),1,13);
         }
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
             super.appendHoverText(stack,context,lines,flag);
@@ -112,9 +117,11 @@ final class GridPower {
 
     static final class Unit extends Machines.Housing implements EntityBlock {
         final boolean generator;
-        Unit(int tier,boolean generator) {
+        final String kind;
+        Unit(int tier,String kind) {
             super(tier);
-            this.generator=generator;
+            this.kind=kind;
+            generator=!kind.equals("cell");
         }
 
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new GridPowerEntity(pos,state); }
@@ -124,9 +131,24 @@ final class GridPower {
             return (world,pos,block,entity)->((GridPowerEntity)entity).tick();
         }
 
+        @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
+                                                          Player player,InteractionHand hand,BlockHitResult hit) {
+            if (stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET)) {
+                if (level.getBlockEntity(pos) instanceof GridPowerEntity e && e.tank!=null)
+                    return e.tank.interact(player,hand,hit.getDirection());
+            }
+            return super.useItemOn(stack,state,level,pos,player,hand,hit);
+        }
+
         @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
-            if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof GridPowerEntity e)
-                sp.openMenu(e,buf->buf.writeBlockPos(pos).writeBoolean(generator).writeByte(tier));
+            if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof GridPowerEntity e) {
+                if (e.crank!=null && hit.getDirection()==Direction.UP && !sp.isShiftKeyDown()) e.crank.start(e,sp);
+                else {
+                    if (e.crank!=null) e.crank.release(sp);
+                    if (sp.openMenu(e,buf->buf.writeBlockPos(pos).writeUtf(kind).writeByte(tier)).isPresent()
+                            && sp.containerMenu instanceof GridPowerMenu menu) menu.awardTower();
+                }
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -142,7 +164,7 @@ final class GridPower {
             // 电量只写入实际掉落的一件机身，拆机时充电槽中的物品单独掉落
             if (!generator && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof GridPowerEntity e)
                 for (var stack:drops) if (stack.is(asItem())) {
-                    EquipmentEnergy.set(stack,e.energy);
+                    EquipmentEnergy.restore(stack,e.energy);
                     break;
                 }
             return drops;

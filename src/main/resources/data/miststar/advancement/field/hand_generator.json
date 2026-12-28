@@ -1,0 +1,28 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "discover"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.hand_generator"
+    },
+    "description": {
+      "translate": "advancement.miststar.hand_generator.desc"
+    },
+    "icon": {
+      "id": "miststar:vein_hand_generator"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

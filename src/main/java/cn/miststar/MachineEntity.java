@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -45,7 +46,12 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     final String kind,id;
     final int tier;
     final MachinePorts ports=new MachinePorts();
-    final int[] sides={1,2,0,0,3};
+    final int[] sides=new int[5];
+    final MachineDisplay display=new MachineDisplay(this);
+    private int shownPorts;
+    // 只由单机状态包触发，初次载入区块和读取存档不重放完工特效。
+    boolean impactPending;
+
     private final NonNullList<ItemStack> items;
     final MachineAssembler assembler;
     final IndustrialFluids fluids;
@@ -73,11 +79,6 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         tier=machine.tier;
         id=machine.id;
         items=NonNullList.withSize(kind.equals("assembler")?14:kind.equals("sawmill")?6:5,ItemStack.EMPTY);
-        if (kind.equals("pump")) {
-            sides[0]=0;
-            sides[1]=0;
-            sides[2]=2;
-        }
         fluids=new IndustrialFluids(this);
         industry=new IndustrialWork(this);
         assembler=kind.equals("assembler")?new MachineAssembler(this):null;
@@ -114,8 +115,13 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         if (level!=null && old.getValue(Machines.FACING)!=state.getValue(Machines.FACING)) MachinePorts.invalidate(this);
     }
 
-    private int speed() { return tier<2?tier+1:1<<(tier-2); }
+    private int speed() { return ProcessorTuning.speed(kind,tier); }
+    int energyPerStep() { return ProcessorTuning.energyPerStep(kind,tier); }
+    int energyCapacity() { return ProcessorTuning.energyCapacity(kind,tier); }
+    int fluidCapacity() { return ProcessorTuning.fluidCapacity(kind,tier); }
     void changed() { setChanged(); }
+
+    private int portBits() { return MachinePortState.encode(sides,pull,push); }
 
     @Override int emission() {
         int working=active?MachineLight.working(kind,tier):0;
@@ -214,12 +220,19 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         return true;
     }
 
+    void setPort(int index,int mode) {
+        sides[index]=mode;
+        MachinePorts.invalidate(this);
+        MachinePortState.changed(this,index);
+        changed();
+    }
+
     boolean setting(int key) {
         if (tier<2) return false;
         if (key>=9 && key<=13) {
             int i=key-9;
-            sides[i]=(sides[i]+1)%4;
-            MachinePorts.invalidate(this);
+            setPort(i,(sides[i]+1)%4);
+            return true;
         } else if (tier>=3 && key==7) pull=!pull;
         else if (tier>=3 && key==8) push=!push;
         else if (key==15 && marked>=0 && !industrialLock) return bind(new ItemStack(Item.byId(marked)),!premixed);
@@ -248,7 +261,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         if (marked<0 && industry.accepts(slot,stack)) return true;
         if (slot==1 && !kind.equals("alloy") && !kind.equals("freezer") || stack.isEmpty()) return false;
         if (kind.equals("kiln")) return furnace.getRecipeFor(new SingleRecipeInput(stack),level).isPresent();
-        if (kind.equals("freezer") && slot==0 && mode<4 && stack.is(Items.WATER_BUCKET)) return water<=WATER-1000;
+        if (kind.equals("freezer") && slot==0 && mode<4 && stack.is(Items.WATER_BUCKET)) return water<=fluidCapacity()-1000;
         var other=getItem(1-slot);
         if (marked>=0) {
             var r=locked();
@@ -318,11 +331,12 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         return job==null?0:job.output.isEmpty() || !fitsOutput(job.output,true)?-1:job.ticks;
     }
 
-    void inspect(List<Component> lines) {
+    void inspect(Inspect.Rows lines) {
         fluids.inspect(lines);
         industry.inspect(lines);
         for (int slot=4;slot<=(kind.equals("sawmill")?5:4);slot++) {
             var product=getItem(slot);
+            lines.item(product);
             if (!product.isEmpty()) lines.add(Component.translatable("machine.miststar.byproduct",
                     Component.translatable(product.getDescriptionId()),product.getCount()));
         }
@@ -345,10 +359,12 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     private void charge() {
         var battery=getItem(3);
-        if (battery.isEmpty() || energy>=CAPACITY) return;
+        if (battery.isEmpty()) return;
+        int room=energyCapacity()-energy;
+        if (room<=0) return;
         int amount=EquipmentEnergy.source(battery);
         if (amount>0) {
-            if (amount>CAPACITY-energy) return;
+            if (amount>room) return;
             energy+=amount;
             var bottle=battery.getCraftingRemainingItem();
             battery.shrink(1);
@@ -359,15 +375,15 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         } else {
             var cell=battery.getCapability(Capabilities.EnergyStorage.ITEM);
             if (cell==null || !cell.canExtract()) return;
-            int received=cell.extractEnergy(CAPACITY-energy,false);
-            if (received<=0) return;
+            int received=cell.extractEnergy(room,false);
+            if (received<=0 || received>room) return;
             energy+=received;
         }
         changed();
     }
 
     boolean sufficientPower() {
-        return tier<2 || energy>=16 || energy>0 && industry.discountedStep();
+        return tier<2 || energy>=energyPerStep() || energy>0 && industry.discountedStep();
     }
 
     void tick() {
@@ -379,7 +395,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         } else {
             MachinePorts.tick(this);
             charge();
-            if (kind.equals("freezer") && mode<4 && getItem(0).is(Items.WATER_BUCKET) && water<=WATER-1000) {
+            if (kind.equals("freezer") && mode<4 && getItem(0).is(Items.WATER_BUCKET) && water<=fluidCapacity()-1000) {
                 items.set(0,new ItemStack(Items.BUCKET));
                 water+=1000;
                 changed();
@@ -394,9 +410,13 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 changed();
             }
         }
-        boolean next=assembler!=null?assembler.work(speed()):running && work(speed());
+        int speed=assembler!=null || running?speed():0;
+        display.begin(speed);
+        boolean next=assembler!=null?assembler.work(speed):running && work(speed);
         if (!isRemoved()) {
-            boolean changed=active!=next;
+            int bits=portBits();
+            boolean changed=display.finish(next) || active!=next || shownPorts!=bits;
+            shownPorts=bits;
             active=next;
             updateLight(changed);
         }
@@ -406,7 +426,10 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     boolean work(int speed) {
         if (marked<0 || industrialLock) {
             var job=industry.job();
-            if (job!=null) return industry.work(job,speed);
+            if (job!=null) {
+                display.operation(job);
+                return industry.work(job,speed);
+            }
         }
         var job=match();
         if (job==null || !job.recipe.equals(recipeId) || job.ticks!=duration) {
@@ -419,10 +442,12 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
             duration=job.ticks;
         }
         if (job.output.isEmpty() || !fitsOutput(job.output,true)) return false;
+        if (job.water>0) display.water();
         int step=Math.min(speed,duration-progress);
-        if (tier>=2) step=Math.min(step,energy/16);
+        int cost=energyPerStep();
+        if (tier>=2) step=Math.min(step,energy/cost);
         if (step<=0) return false;
-        if (tier>=2) energy-=16*step;
+        energy-=cost*step;
         progress+=step;
         changed();
         if (progress<duration) return true;
@@ -517,6 +542,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         tag.putInt("Duration",duration);
         tag.putInt("Energy",energy);
         tag.putInt("Water",water);
+        display.save(tag);
         tag.putInt("Mode",mode);
         tag.putIntArray("Sides",sides);
         tag.putBoolean("Pull",pull);
@@ -538,6 +564,13 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         if (tag.contains("Active")) {
             active=tag.getBoolean("Active");
             wear=tag.getInt("Wear");
+            display.receive(tag);
+            if (tag.contains("Ports")) {
+                int bits=tag.getShort("Ports");
+                MachinePortState.decode(bits,sides);
+                pull=(bits&1024)!=0;
+                push=(bits&2048)!=0;
+            }
             return;
         }
         items.clear();
@@ -549,14 +582,17 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         wear=tag.getInt("Wear");
         progress=tag.getInt("Progress");
         duration=tag.getInt("Duration");
-        energy=tag.getInt("Energy");
-        water=tag.getInt("Water");
+        // 降低上限只停止新入库，已存能量和水仍可用于后续加工。
+        energy=Math.max(0,tag.getInt("Energy"));
+        water=Math.max(0,tag.getInt("Water"));
         mode=tag.getInt("Mode");
         int[] saved=tag.getIntArray("Sides");
-        if (saved.length==5) System.arraycopy(saved,0,sides,0,5);
+        for (int i=0;i<sides.length;i++)
+            sides[i]=saved.length==sides.length && saved[i]>=0 && saved[i]<=3?saved[i]:0;
         pull=tag.getBoolean("Pull");
         push=tag.getBoolean("Push");
         recipeId=tag.contains("Recipe")?ResourceLocation.tryParse(tag.getString("Recipe")):null;
+        display.restore(tag);
         lockId=tag.contains("Lock")?ResourceLocation.tryParse(tag.getString("Lock")):null;
         marked=lockId==null?-1:Item.getId(BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Metal"))));
         pinned=null;
@@ -571,19 +607,31 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         var tag=new CompoundTag();
         tag.putBoolean("Active",active);
         tag.putInt("Wear",wear);
+        if (tier>=2) tag.putShort("Ports",(short)portBits());
+        display.send(tag);
         return withLight(tag);
     }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
+    @Override public void onDataPacket(Connection connection,ClientboundBlockEntityDataPacket packet,HolderLookup.Provider lookup) {
+        int serial=display.serial();
+        super.onDataPacket(connection,packet,lookup);
+        if (serial!=display.serial()) impactPending=display.finished(0) && !display.multiblock();
+    }
+
     final ContainerData data=new ContainerData() {
-        @Override public int getCount() { return 22; }
+        // 只有打开客户端界面的机器才需要缓存来自服务器的额定值。
+        private int[] remote;
+        private boolean tuning(int key) { return key==16 || key>=MachineMenu.ENERGY_CAP && key<getCount(); }
+        @Override public int getCount() { return MachineMenu.DATA_SIZE; }
         @Override public int get(int key) {
+            if (remote!=null && tuning(key)) return remote[key];
             return switch (key) {
                 case 0 -> progress;
                 case 1 -> duration;
                 case 2 -> energy&65535;
                 case 3 -> energy>>>16;
-                case 4 -> water;
+                case 4 -> water&65535;
                 case 5 -> mode;
                 case 6 -> wear;
                 case 7 -> pull?1:0;
@@ -591,19 +639,32 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case 9,10,11,12,13 -> sides[key-9];
                 case 14 -> marked;
                 case 15 -> industrialLock?2:premixed?1:0;
-                case 16 -> tier<2?0:speed()*16;
-                case 17,18,19,20 -> fluids.data(key);
+                case 16 -> (speed()*energyPerStep())&65535;
+                case 17,18,19,20,MachineMenu.INPUT_HIGH,MachineMenu.OUTPUT_HIGH -> fluids.data(key);
                 case 21 -> industry.lineIndex();
+                case MachineMenu.WATER_HIGH -> water>>>16;
+                case MachineMenu.ENERGY_CAP -> energyCapacity()&65535;
+                case MachineMenu.ENERGY_CAP+1 -> energyCapacity()>>>16;
+                case MachineMenu.FLUID_CAP -> fluidCapacity()&65535;
+                case MachineMenu.FLUID_CAP+1 -> fluidCapacity()>>>16;
+                case MachineMenu.RATE_HIGH -> (speed()*energyPerStep())>>>16;
+                case MachineMenu.STEP_COST -> energyPerStep();
                 default -> 0;
             };
         }
         @Override public void set(int key,int value) {
+            if (tuning(key)) {
+                if (remote==null) remote=new int[getCount()];
+                remote[key]=value&65535;
+                return;
+            }
             switch (key) {
                 case 0 -> progress=value;
                 case 1 -> duration=value;
                 case 2 -> energy=(energy&~65535)|(value&65535);
                 case 3 -> energy=(energy&65535)|(value<<16);
-                case 4 -> water=value;
+                case 4 -> water=MachineMenu.join(value,water>>>16);
+                case MachineMenu.WATER_HIGH -> water=MachineMenu.join(water,value);
                 case 5 -> mode=value;
                 case 6 -> wear=value;
                 case 7 -> pull=value!=0;
@@ -611,7 +672,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case 9,10,11,12,13 -> sides[key-9]=value;
                 case 14 -> { marked=value; pinned=null; }
                 case 15 -> { industrialLock=value==2; premixed=value==1; pinned=null; }
-                case 17,18,19,20 -> fluids.set(key,value);
+                case 17,18,19,20,MachineMenu.INPUT_HIGH,MachineMenu.OUTPUT_HIGH -> fluids.set(key,value);
                 case 21 -> industry.clientLine=value;
             }
         }

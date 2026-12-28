@@ -64,9 +64,9 @@ final class MachinePorts {
         long now=e.getLevel().getGameTime();
         if (now==time) return;
         time=now;
-        items=1 << (2*(e.tier-2));
-        water=PhaseTank.rate(false,e.tier);
-        energy=1000*items;
+        items=ProcessorTuning.itemRate(e.kind,e.tier);
+        water=ProcessorTuning.fluidRate(e.kind,e.tier);
+        energy=ProcessorTuning.energyRate(e.kind,e.tier);
     }
 
     boolean portOpen(MachineEntity e,Direction side,int access,boolean internal) {
@@ -176,12 +176,12 @@ final class MachinePorts {
         @Override public boolean canReceive() { return mode(e,face)==POWER && !e.ports.busy; }
         @Override public boolean canExtract() { return false; }
         @Override public int getEnergyStored() { return canReceive()?e.energy:0; }
-        @Override public int getMaxEnergyStored() { return canReceive()?MachineEntity.CAPACITY:0; }
+        @Override public int getMaxEnergyStored() { return canReceive()?Math.max(e.energyCapacity(),e.energy):0; }
         @Override public int extractEnergy(int amount,boolean simulate) { return 0; }
         @Override public int receiveEnergy(int amount,boolean simulate) {
             if (!canReceive() || amount<=0 || !simulate && e.getLevel().isClientSide) return 0;
             e.ports.refresh(e);
-            int n=Math.min(amount,Math.min(e.ports.energy,MachineEntity.CAPACITY-e.energy));
+            int n=Math.min(amount,Math.min(e.ports.energy,e.energyCapacity()-e.energy));
             if (n<=0) return 0;
             if (!simulate) {
                 e.ports.energy-=n;
@@ -198,14 +198,14 @@ final class MachinePorts {
         @Override public FluidStack getFluidInTank(int tank) {
             return tank==0 && open() && e.water>0?WATER.copyWithAmount(e.water):FluidStack.EMPTY;
         }
-        @Override public int getTankCapacity(int tank) { return tank==0 && open()?MachineEntity.WATER:0; }
+        @Override public int getTankCapacity(int tank) { return tank==0 && open()?Math.max(e.fluidCapacity(),e.water):0; }
         @Override public boolean isFluidValid(int tank,FluidStack fluid) {
             return tank==0 && open() && !fluid.isEmpty() && FluidStack.isSameFluidSameComponents(fluid,WATER);
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
             if (!isFluidValid(0,fluid) || action.execute() && e.getLevel().isClientSide) return 0;
             e.ports.refresh(e);
-            int n=Math.min(fluid.getAmount(),Math.min(e.ports.water,MachineEntity.WATER-e.water));
+            int n=Math.min(fluid.getAmount(),Math.min(e.ports.water,e.fluidCapacity()-e.water));
             if (n<=0) return 0;
             if (action.execute()) {
                 e.ports.water-=n;
@@ -235,8 +235,8 @@ final class MachinePorts {
             int access=e.sides[index];
             boolean pull=access==INPUT && e.pull;
             if (!pull && (access!=OUTPUT || !e.push)) continue;
-            boolean fill=pull && e.kind.equals("freezer") && water>0 && e.water<MachineEntity.WATER;
-            boolean fluid=water>0 && (pull?e.fluids.inlet && e.fluids.input.getAmount()<MachineEntity.WATER:
+            boolean fill=pull && e.kind.equals("freezer") && water>0 && e.water<e.fluidCapacity();
+            boolean fluid=water>0 && (pull?e.fluids.inlet && e.fluids.input.getAmount()<e.fluidCapacity():
                     e.fluids.outlet && !e.fluids.output.isEmpty());
             boolean cargo=items>0 && (pull?hasRoom(e):!e.getItem(2).isEmpty() || !e.getItem(4).isEmpty()
                     || e.kind.equals("sawmill") && !e.getItem(5).isEmpty() || spentBucket(e) || e.assembler!=null);

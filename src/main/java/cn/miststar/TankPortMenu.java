@@ -23,6 +23,8 @@ final class TankPortMenu extends AbstractContainerMenu {
         super(Miststar.TANK_PORT_MENU.get(),id);
         this.owner=inventory.player;
         this.tank=tank;
+        top.set(PhaseTank.Mode.OFF.ordinal());
+        bottom.set(PhaseTank.Mode.OFF.ordinal());
         if (tank!=null) model.set(tank.tier()*2+(tank.gas()?1:0));
         syncPorts();
         addDataSlot(model);

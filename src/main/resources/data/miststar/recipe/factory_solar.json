@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YLY",
+    "BGB",
+    "FXF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:servo"
+    },
+    "Y": {
+      "item": "miststar:silver_plate"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "miststar:brass_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_solar",
+    "count": 1
+  }
+}

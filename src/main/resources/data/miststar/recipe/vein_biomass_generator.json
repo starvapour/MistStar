@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:resonant_matrix"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    },
+    "Y": {
+      "item": "minecraft:bowl"
+    },
+    "U": {
+      "item": "miststar:super_biomass_generator"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_biomass_generator",
+    "count": 1
+  }
+}

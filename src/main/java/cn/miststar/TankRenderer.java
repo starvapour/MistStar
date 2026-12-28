@@ -104,12 +104,12 @@ final class TankRenderer {
         var facing=state.getValue(PhaseTank.FACING);
         if (facing!=Direction.SOUTH) pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         pose.scale(1f/32,1f/32,1f/32);
-        if (tank.tier>=2) {
+        if (tank.tier>=2 && (top!=Mode.OFF || bottom!=Mode.OFF)) {
             var white=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WHITE);
             var out=buffers.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
             var ports=new Ports(pose.last(),out,overlay,white.getU(.5f),white.getV(.5f));
-            ports.mark(tank,top,true);
-            ports.mark(tank,bottom,false);
+            if (top!=Mode.OFF) ports.mark(tank,top,true);
+            if (bottom!=Mode.OFF) ports.mark(tank,bottom,false);
         }
         if (!fluid.isEmpty()) fill(fluid,tank,pose.last(),buffers,light,overlay,partial);
         if (tank.tier==4) TankLight.suspend(tank.gas,partial,pose.last(),buffers,gui);
@@ -133,13 +133,9 @@ final class TankRenderer {
             int[] rim=radii[tank.tier-2];
             int left=mode==Mode.BOTH?Mode.INPUT.color():mode.color();
             int right=mode==Mode.BOTH?Mode.OUTPUT.color():mode.color();
-            boolean active=mode==Mode.PULL || mode==Mode.PUSH;
             int normal=top?1:-1;
             float y=top?32.04f:-.04f;
-            // 端面避开中央开口，主动输送在密封圈外缘多一道亮线
-            ring(y,normal,2,active?2.95f:3.68f,left,right);
-            int accent=active?ARGB32.lerp(.55f,left,-1):left;
-            if (active) ring(y,normal,3.24f,3.84f,accent,accent);
+            ring(y,normal,2,3.68f,left,right);
             // 侧面短标贴合各自的端盖，不盖过表头、阀杆和罐身
             for (var dir:Direction.Plane.HORIZONTAL) {
                 float radius=rim[dir.get2DDataValue()]+.04f;
@@ -147,7 +143,7 @@ final class TankRenderer {
                 if (mode==Mode.BOTH) {
                     strip(dir,radius,base,-2,0,left,left);
                     strip(dir,radius,base,0,2,right,right);
-                } else strip(dir,radius,base,-2,2,top?left:accent,top?accent:left);
+                } else strip(dir,radius,base,-2,2,left,left);
             }
         }
 
@@ -195,7 +191,7 @@ final class TankRenderer {
         int rgb=style.getTintColor(fluid);
         int emission=fluid.getFluidType().getLightLevel(fluid);
         int lit=LightTexture.pack(Math.max(LightTexture.block(light),emission),LightTexture.sky(light));
-        float level=fluid.getAmount()/(float)PhaseTank.capacity(tank.tier);
+        float level=Math.min(1f,fluid.getAmount()/(float)PhaseTank.capacity(tank.tier));
         var sprite=atlas.apply(texture==null?WHITE:texture);
         if (tank.gas) {
             var mist=buffers.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));

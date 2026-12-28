@@ -1,0 +1,28 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "discover"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.solar_thermal"
+    },
+    "description": {
+      "translate": "advancement.miststar.solar_thermal.desc"
+    },
+    "icon": {
+      "id": "miststar:factory_solar"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

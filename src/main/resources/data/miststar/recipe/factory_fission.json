@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:vacuum_substrate"
+    },
+    "Y": {
+      "item": "miststar:tungsten_steel_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_fission",
+    "count": 1
+  }
+}

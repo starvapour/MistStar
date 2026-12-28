@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "B": {
+      "item": "minecraft:glass"
+    },
+    "X": {
+      "item": "minecraft:gold_ingot"
+    },
+    "Y": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_isotope_generator",
+    "count": 1
+  }
+}

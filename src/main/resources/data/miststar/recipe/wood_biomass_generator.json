@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:wood_ingot"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "B": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    },
+    "Y": {
+      "item": "minecraft:bowl"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_biomass_generator",
+    "count": 1
+  }
+}

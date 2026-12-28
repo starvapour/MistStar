@@ -566,6 +566,10 @@
     "miststar:wood_gas_pipe",
     "miststar:wood_energy_pipe",
     "miststar:wood_generator",
-    "miststar:wood_cell"
+    "miststar:wood_cell",
+    "miststar:wood_geothermal_generator",
+    "miststar:wood_biomass_generator",
+    "miststar:wood_solar_generator",
+    "miststar:wood_hand_generator"
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "X": {
+      "item": "miststar:rotor"
+    },
+    "Y": {
+      "item": "miststar:aluminum_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_wind",
+    "count": 1
+  }
+}

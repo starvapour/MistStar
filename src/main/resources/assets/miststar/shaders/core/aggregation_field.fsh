@@ -187,27 +187,33 @@ vec3 horizon(vec2 p,float t,out float opacity) {
     return col;
 }
 
-// 投影视线俯角 25 度，双核绕同一条竖轴等速运动
-vec3 twin(float t,float side) {
+// 每次仅占据一条轨道。两点在同一刻跃迁，不在离开的轨道保留影像。
+float orbitalRadius(float t) {
+    float tick=t*(120./PI);
+    return .486+.128*smoothstep(18.,19.,tick)-.206*smoothstep(51.,52.,tick)
+               +.122*smoothstep(77.,78.,tick)-.099*smoothstep(96.,97.,tick)
+               +.178*smoothstep(131.,132.,tick)-.191*smoothstep(152.,153.,tick)
+               +.146*smoothstep(187.,188.,tick)-.078*smoothstep(219.,220.,tick);
+}
+
+// 俯角与原来的水平公转不变。微扰只改变当下的投影，双核仍分列竖轴两侧。
+vec3 twin(float t,float side,float radius) {
     float a=.36+2.*t;
-    vec2 xz=.486*side*vec2(cos(a),sin(a));
+    vec2 xz=radius*side*vec2(cos(a),sin(a));
+    xz+=.011*vec2(sin(43.*t+side+sin(11.*t)),cos(31.*t-side+sin(17.*t)));
     return vec3(xz.x,.42262*xz.y,.91)*(3.2/(3.2-xz.y*.9063));
 }
 
-vec3 pulseCore(vec2 p,vec3 center,float t,float pulse) {
+vec3 pulseCore(vec2 p,vec3 center,float t,float side,float pulse) {
     vec2 q=(p-center.xy)/center.z;
-    float d=length(q);
-    if (d>.75) return vec3(0.);
-    float arg=angle(q);
-    float poly=abs(q.x)*(1.05+.14*cos(4.*t))+abs(q.y)*.76;
-    float hull=.151+.013*cos(4.*t);
-    float edge=exp(-abs(poly-hull)*120.);
-    float cut=poly>hull?0.:.56+.27*cos(2.*arg-4.*t);
-    float shell=exp(-abs(d-.235-.027*pulse)*130.)*(.26+.74*pow(max(0.,.5+.5*cos(4.*arg-4.*t)),.35));
-    float flash=exp(-abs(d-.32-.047*sin(t*6.))*109.)*pulse;
-    float seed=exp(-d*d*550.)+.54*exp(-7.*abs(q.x)-160.*abs(q.y))+.42*exp(-190.*abs(q.x)-7.*abs(q.y));
-    float mag=.83*exp(-d*7.)*(1.1+pulse)+.8*edge+1.06*shell+.61*flash+cut;
-    return vec3(.41,.059,1.)*mag+seed+.34*edge+.12*shell;
+    // 六次同步呼吸上叠加两组错相的短促明暗变化。所有衰减都以光点中心为峰值。
+    float flicker=.88+.095*sin(37.*t+1.8*sin(9.*t)+side)
+                     +.065*cos(53.*t+1.3*cos(17.*t)-side*1.6);
+    float width=max(.070+.018*pulse,min(.15,.68*pixel/center.z));
+    float d2=dot(q,q)/sq(width);
+    vec3 core=vec3(.82,.46,.98)*exp(-d2);
+    vec3 halo=vec3(.49,.078,1.)*(.56*exp(-.25*d2)+.17*exp(-.085*d2));
+    return (core+halo)*flicker*(.85+.28*pulse);
 }
 
 vec2 kink(float stepNo,float strand,float phase,vec2 axis,float t) {
@@ -255,14 +261,15 @@ vec3 polar(vec2 p,float r,float t) {
     float haze=.51+.18*sin(p.x*10.+t*2.+sin(p.y*8.-t*4.))+.16*sin(p.y*13.-p.x*9.-t*3.)
               +.1*sin(31.*p.x+21.*p.y+t*5.)+.05*sin(51.*p.x-53.*p.y-t*3.);
     float cloud=1.15*sq(haze+.55*mist(p,t)-.18)*exp(-2.8*r*r)*(1.-sq(r*r));
-    vec3 a=twin(t,-1.), b=twin(t,1.);
+    float radius=orbitalRadius(t);
+    vec3 a=twin(t,-1.,radius), b=twin(t,1.,radius);
     float pulse=pow(max(0.,.5+.5*cos(t*6.)),3.);
     vec2 dust=p*vec2(1.,1.48);
     float specks=spark(spin(dust,-t),3.*t,14.,12.,.54,false)
                 +spark(spin(dust,-2.*t),-3.*t,11.,31.,.41,false)
                 +spark(spin(dust,t),2.*t,8.,45.,.38,false);
     vec3 light=vec3(.408,.059,1.)*cloud+vec3(.59,.23,1.)*specks*(1.-smoothstep(.45,.91,length(dust)));
-    return light+pulseCore(p,a,t,pulse)+pulseCore(p,b,t,pulse)+arcs(p,a.xy,b.xy,t);
+    return light+pulseCore(p,a,t,-1.,pulse)+pulseCore(p,b,t,1.,pulse)+arcs(p,a.xy,b.xy,t);
 }
 
 void main() {

@@ -25,13 +25,14 @@ final class MachineMenu extends AbstractContainerMenu {
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
-    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, DATA_SIZE=22;
+    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, DATA_SIZE=31;
+    static final int WATER_HIGH=22, INPUT_HIGH=23, OUTPUT_HIGH=24, ENERGY_CAP=25, FLUID_CAP=27, RATE_HIGH=29, STEP_COST=30;
     private final Player owner;
     private final MachineEntity machine;
     private final ContainerData data;
     final String kind;
     final int tier,inputs,bodyWidth,height;
-    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,plans;
+    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,lineHead;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
@@ -51,9 +52,9 @@ final class MachineMenu extends AbstractContainerMenu {
         secondary=e!=null && e.hasSecondary();
         fluidIn=e!=null && e.fluids.inlet;
         fluidOut=e!=null && e.fluids.outlet;
-        plans=tier>=2 && Factories.PLANS.stream().anyMatch(plan->plan.kind().equals(kind));
+        lineHead=tier>=2 && Factories.PLANS.stream().anyMatch(plan->plan.kind().equals(kind));
         bodyWidth=secondary || fluidIn || fluidOut?212:176;
-        height=bodyWidth>176 || plans?222:198;
+        height=bodyWidth>176 || lineHead?222:198;
         int x=bodyWidth>176?47:43;
         machineSlot(inventory,0,inputs>1?x:x+12,43,inputs>0);
         machineSlot(inventory,1,x+25,43,inputs>1);
@@ -84,8 +85,20 @@ final class MachineMenu extends AbstractContainerMenu {
         });
     }
 
-    int value(int id) { return data.get(id); }
-    int energy() { return (value(2)&65535) | (value(3)<<16); }
+    // 菜单同步沿用 16 位分段。容量和余量分开，降容后仍能查看和消耗原存量。
+    static int join(int low,int high) { return (low&65535) | (high<<16); }
+    int value(int id) {
+        return switch (id) {
+            case 4 -> join(data.get(id),data.get(WATER_HIGH));
+            case 16 -> join(data.get(id),data.get(RATE_HIGH));
+            case 18 -> join(data.get(id),data.get(INPUT_HIGH));
+            case 20 -> join(data.get(id),data.get(OUTPUT_HIGH));
+            default -> data.get(id);
+        };
+    }
+    int energy() { return join(value(2),value(3)); }
+    int energyCapacity() { return join(value(ENERGY_CAP),value(ENERGY_CAP+1)); }
+    int fluidCapacity() { return join(value(FLUID_CAP),value(FLUID_CAP+1)); }
     FluidStack fluid(boolean input) {
         int id=value(input?17:19),amount=value(input?18:20);
         if (id==0 || amount==0) return FluidStack.EMPTY;

@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    },
+    "Y": {
+      "item": "minecraft:bowl"
+    },
+    "U": {
+      "item": "miststar:cnc_biomass_generator"
+    }
+  },
+  "result": {
+    "id": "miststar:super_biomass_generator",
+    "count": 1
+  }
+}

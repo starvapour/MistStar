@@ -78,6 +78,7 @@ final class Machines {
         for (String id:List.of("ice_metal_crafting_table","liquid_tank_ice","gas_tank_ice")) display(id,6);
         TYPES.register(bus);
         MachineWrench.register();
+        WrenchMenu.register(bus);
         MachineUpgradeRecipe.register(bus);
         MetalTable.register(bus);
         MachineRecipe.register(bus);

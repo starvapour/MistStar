@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"miststar:block/conduit_cover","cover":"miststar:block/conduit_cover"},"elements":[{"from":[4.125,4.125,4.125],"to":[11.875,11.875,4.625],"faces":{"north":{"texture":"#cover","uv":[0.0833333,10.75,1.4166667,12.0833333]}}}]}

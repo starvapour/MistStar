@@ -45,6 +45,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class HyperParticles {
     static final String TANK="aggregation_tank";
+    // 存档与网络载荷保留原有硬上限，降低游戏容量不影响读取和拆装旧罐。
     static final int CAPACITY=4096000;
     private static final List<String> IDS=List.of("hyperkineton","negaton","cohesionon","baseffecton","polaron");
     private static final DeferredRegister<Particle> PARTICLES=DeferredRegister.create(
@@ -80,8 +81,10 @@ final class HyperParticles {
 
     static List<String> ids() {return IDS;}
 
+    static int capacity() {return TankTuning.aggregationCapacity();}
+
     static ItemStack filled(String id,int amount) {
-        if (id==null || !IDS.contains(id) || amount<1 || amount>CAPACITY) return ItemStack.EMPTY;
+        if (id==null || !IDS.contains(id) || amount<1 || amount>capacity()) return ItemStack.EMPTY;
         var particle=REGISTRY.get(ResourceLocation.fromNamespaceAndPath("miststar",id));
         var stack=new ItemStack(BLOCK.get());
         stack.set(CONTENTS.get(),new Contents(particle,amount));
@@ -100,7 +103,7 @@ final class HyperParticles {
         }
 
         @Override public int getBarWidth(ItemStack stack) {
-            return Math.clamp(Math.round(13f*amount(stack)/CAPACITY),1,13);
+            return Math.clamp(Math.round(13f*amount(stack)/capacity()),1,13);
         }
 
         @Override public int getBarColor(ItemStack stack) {
@@ -166,9 +169,9 @@ final class HyperParticles {
     }
 
     private static Component reading(Contents contents) {
-        if (contents==null) return Component.translatable("tooltip.miststar.aggregation_tank.empty",CAPACITY);
+        if (contents==null) return Component.translatable("tooltip.miststar.aggregation_tank.empty",capacity());
         return Component.translatable("tooltip.miststar.aggregation_tank",
-                Component.translatable("atlas.miststar."+contents.particle().id()),contents.amount(),CAPACITY);
+                Component.translatable("atlas.miststar."+contents.particle().id()),contents.amount(),capacity());
     }
 
     private static final class Tank extends Block implements EntityBlock {

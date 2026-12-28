@@ -14,6 +14,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -41,20 +42,19 @@ final class Conduits {
     static final Direction[] SIDES=Direction.values();
     static final BooleanProperty[] LINKS={BlockStateProperties.DOWN,BlockStateProperties.UP,
             BlockStateProperties.NORTH,BlockStateProperties.SOUTH,BlockStateProperties.WEST,BlockStateProperties.EAST};
+    static final BooleanProperty OPAQUE=BooleanProperty.create("opaque");
+    private static final BlockItemStateProperties COVER=BlockItemStateProperties.EMPTY.with(OPAQUE,true);
     private static final VoxelShape[] SHAPES=shapes();
+    private static final VoxelShape[] STOPS={
+            Block.box(5,2,5,11,4,11),Block.box(5,12,5,11,14,11),
+            Block.box(5,5,2,11,11,4),Block.box(5,5,12,11,11,14),
+            Block.box(2,5,5,4,11,11),Block.box(12,5,5,14,11,11)};
     static final boolean MEK=ModList.get().isLoaded("mekanism");
     enum Kind {
         ITEM, LIQUID, GAS, ENERGY;
 
-        int rate(int tier) {
-            if (tier==6) return 0;
-            return switch (this) {
-                case ITEM -> tier<2?1:1 << (2*(tier-2));
-                case ENERGY -> tier<2?0:1000*ITEM.rate(tier);
-                case LIQUID -> tier<2?tier==0?50:125:PhaseTank.rate(false,tier);
-                case GAS -> tier<2?tier==0?100:250:PhaseTank.rate(true,tier);
-            };
-        }
+        int maximumRate() { return this==ITEM?64:16_000_000; }
+        int rate(int tier) { return MachineTuning.rate(this,tier); }
 
         Component reading(int rate) {
             return Component.translatable("conduit.miststar."+switch (this) {
@@ -84,16 +84,28 @@ final class Conduits {
     }
 
     static int toolTier(BlockState state) {
-        return state.getBlock() instanceof Pipe pipe && pipe.tier<6?pipe.tier:-1;
+        return state.getBlock() instanceof Pipe pipe?(pipe.tier==6?2:pipe.tier):-1;
+    }
+
+    static boolean opaque(ItemStack stack) {
+        var state=stack.get(DataComponents.BLOCK_STATE);
+        return state!=null && Boolean.TRUE.equals(state.get(OPAQUE));
+    }
+
+    // 只带走管壁选择。六向连接在新位置重新计算，透明管仍可与新管叠放
+    private static ItemStack shell(BlockState state) {
+        var stack=new ItemStack(state.getBlock());
+        if (state.getValue(OPAQUE)) stack.set(DataComponents.BLOCK_STATE,COVER);
+        return stack;
     }
 
     static ItemStack pack(BlockState state,BlockEntity entity) {
         if (toolTier(state)<0) return ItemStack.EMPTY;
         var pipe=(Pipe)state.getBlock();
-        if (!pipe.operational()) return new ItemStack(pipe);
+        if (!pipe.operational()) return shell(state);
         if (!(entity instanceof ConduitEntity e) || e.getBlockState()!=state || e.isRemoved() || e.getLevel()==null)
             return ItemStack.EMPTY;
-        var stack=new ItemStack(pipe);
+        var stack=shell(state);
         e.recover(stack);
         return stack;
     }
@@ -102,8 +114,9 @@ final class Conduits {
         if (!(Block.byItem(source.getItem()) instanceof Pipe old) || !(Block.byItem(result.getItem()) instanceof Pipe next)
                 || next.kind!=old.kind || next.tier!=old.tier+1 || next.tier>=6 || result.getCount()!=1) return false;
         var data=source.get(DataComponents.BLOCK_ENTITY_DATA);
-        if (data==null) return true;
-        return old.operational() && ConduitEntity.upgrade(old,data,result,lookup);
+        if (data!=null && (!old.operational() || !ConduitEntity.upgrade(old,data,result,lookup))) return false;
+        if (opaque(source)) result.set(DataComponents.BLOCK_STATE,COVER);
+        return true;
     }
 
     static void register(IEventBus bus) {
@@ -122,6 +135,7 @@ final class Conduits {
                     super.appendHoverText(stack,context,lines,flag);
                     var pipe=block.get();
                     lines.add(pipe.hint());
+                    if (opaque(stack)) lines.add(Component.translatable("wrench.miststar.covered"));
                     if (tier==0 && (kind==Kind.LIQUID || kind==Kind.GAS))
                         lines.add(Component.translatable("conduit.miststar.cold"));
                     if (ConduitEntity.carrying(stack)) lines.add(Component.translatable("conduit.miststar.pending"));
@@ -150,12 +164,12 @@ final class Conduits {
         final Kind kind;
         final int tier;
         Pipe(Kind kind,int tier) {
-            super(Properties.of().strength(tier==6?.6f:1.5f).noOcclusion().noLootTable()
+            super(Properties.of().strength(tier==6?.6f:1.5f).noOcclusion().noLootTable().dynamicShape()
                     .lightLevel(state->MachineLight.idle(tier))
                     .sound(tier==6?SoundType.GLASS:tier==0?SoundType.WOOD:tier==1?SoundType.STONE:SoundType.METAL));
             this.kind=kind;
             this.tier=tier;
-            var state=defaultBlockState();
+            var state=defaultBlockState().setValue(OPAQUE,false);
             for (var link:LINKS) state=state.setValue(link,false);
             registerDefaultState(state);
         }
@@ -169,30 +183,36 @@ final class Conduits {
         }
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
-            builder.add(LINKS);
+            builder.add(LINKS).add(OPAQUE);
         }
 
         @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-            if (operational()) return defaultBlockState();
+            var state=defaultBlockState().setValue(OPAQUE,opaque(context.getItemInHand()));
+            if (operational()) return state;
             Direction axis=context.getHorizontalDirection();
-            return defaultBlockState().setValue(LINKS[axis.ordinal()],true).setValue(LINKS[axis.getOpposite().ordinal()],true);
+            return state.setValue(LINKS[axis.ordinal()],true).setValue(LINKS[axis.getOpposite().ordinal()],true);
         }
 
         @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
             int mask=0;
             for (int i=0;i<6;i++) if (state.getValue(LINKS[i])) mask|=1<<i;
-            return SHAPES[mask];
+            var shape=SHAPES[mask];
+            if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof ConduitEntity pipe) {
+                int sealed=pipe.disconnectedMask()&~mask;
+                for (;sealed!=0;sealed&=sealed-1) shape=Shapes.or(shape,STOPS[Integer.numberOfTrailingZeros(sealed)]);
+            }
+            return shape;
         }
 
         @Override protected List<ItemStack> getDrops(BlockState state,LootParams.Builder params) {
-            var stack=new ItemStack(this);
+            var stack=shell(state);
             if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof ConduitEntity e) e.pack(stack);
             return List.of(stack);
         }
 
         @Override public BlockState playerWillDestroy(Level level,BlockPos pos,BlockState state,Player player) {
             if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof ConduitEntity e && e.pending!=null) {
-                var stack=new ItemStack(this);
+                var stack=shell(state);
                 e.pack(stack);
                 popResource(level,pos,stack);
             }

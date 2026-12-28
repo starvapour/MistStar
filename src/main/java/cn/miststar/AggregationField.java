@@ -76,7 +76,7 @@ final class AggregationField {
             faces(mesh,rig.inner,inner,lamp,ambient,false,side);
             finish(mesh);
             if (amount==0) return;
-            float fill=(float)Math.cbrt((double)amount/HyperParticles.CAPACITY);
+            float fill=(float)Math.cbrt(Math.min(1.,(double)amount/HyperParticles.capacity()));
             float size=4.48f*(gui?.61f+.39f*fill:.32f+.68f*fill);
             int kind=HyperParticles.ids().indexOf(id)+1;
             field(kind,t,x,y,z,sx*size,sy*size,context==null);

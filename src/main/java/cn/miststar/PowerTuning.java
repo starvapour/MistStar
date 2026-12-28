@@ -1,0 +1,115 @@
+package cn.miststar;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+final class PowerTuning {
+    private PowerTuning() {}
+
+    private static final Map<String,Scale> TIERS=new LinkedHashMap<>();
+    static final Scale BUFFER=new Scale("generator_capacity_fe",32000,128000,512000,2048000);
+    static final Scale STORAGE=new Scale("cell_capacity_fe",256000,1024000,4096000,16384000);
+    static final Scale TRANSFER=new Scale("transfer_fe_per_tick",1000,4000,16000,64000);
+    static final Scale ITEMS=new Scale("items_per_tick",1,4,16,64);
+    static final Scale EFFICIENCY=new Scale("fuel_percent",100,125,150,200);
+    private static final Scale WATER_RATE=new Scale("solar_water_mb_per_tick",0,1000,8000,32000);
+    private static ModConfigSpec.IntValue waterCapacity,waterUse;
+    private static final Map<String,Scale> MACHINES=Map.of(
+            MachineGuide.HAND,new Scale("hand_fe_per_tick",16,64,256,1024),
+            "generator",new Scale("thermal_fe_per_tick",32,128,512,2048),
+            "geothermal_generator",new Scale("geothermal_fe_per_tick",48,192,768,3072),
+            "biomass_generator",new Scale("biomass_fe_per_tick",24,96,384,1536),
+            "solar_generator",new Scale("solar_fe_per_tick",16,64,256,1024),
+            "isotope_generator",new Scale("isotope_fe_per_tick",0,16,32,64));
+
+    private static final Values STATIONS=new Values("station_fe_per_tick",
+            "wind",256,"hydro",384,"turbine",8192,"geothermal",12288,"biomass",6144,
+            "solar",4096,"combined_cycle",65536,"fission",98304,"fusion",262144);
+    private static final Values FUELS=new Values("fuel_fe",
+            "coal",25600,"lignite",12800,"log",4800,"planks",600,"biomass",600,"cake",1200,
+            "lava",320000,"uranium_nugget",256000,"uranium_ingot",24576000,"hydrogen",65536000);
+    private static final Values MULTIPLIERS=new Values("station_percent",
+            "turbine",300,"combined_cycle",600,"geothermal",400,"biomass",400,"transfer",800);
+
+    static final class Scale {
+        private final int[] defaults;
+        private final ModConfigSpec.IntValue[] fields=new ModConfigSpec.IntValue[4];
+
+        private Scale(String name,int... defaults) {
+            this.defaults=defaults;
+            TIERS.put(name,this);
+        }
+
+        int get(int tier) {
+            if (tier<2 || tier>5) return 0;
+            int index=tier-2;
+            return fields[index]==null?defaults[index]:MachineTuning.get(fields[index]);
+        }
+
+        void define(ModConfigSpec.Builder builder,String key,int index) {
+            if (defaults[index]==0) return;
+            int max=this==ITEMS?64:this==EFFICIENCY?10000:Integer.MAX_VALUE;
+            fields[index]=builder.defineInRange(key,defaults[index],1,max);
+        }
+    }
+
+    private static final class Values {
+        private final String name;
+        private final Map<String,Integer> defaults=new LinkedHashMap<>();
+        private final Map<String,ModConfigSpec.IntValue> fields=new LinkedHashMap<>();
+
+        Values(String name,Object... pairs) {
+            this.name=name;
+            for (int i=0;i<pairs.length;i+=2) defaults.put((String)pairs[i],(Integer)pairs[i+1]);
+        }
+
+        int get(String key,int fallback) {
+            var field=fields.get(key);
+            return field==null?defaults.getOrDefault(key,fallback):MachineTuning.get(field);
+        }
+
+        void define(ModConfigSpec.Builder builder,String comment,int max) {
+            builder.comment(comment).push(name);
+            defaults.forEach((key,value)->fields.put(key,builder.defineInRange(key,value.intValue(),1,max)));
+            builder.pop();
+        }
+    }
+
+    static void define(ModConfigSpec.Builder builder) {
+        builder.comment("Power generation, storage and shared transfer limits. Values apply to new fuel charges.").push("power");
+        for (int tier=2;tier<=5;tier++) {
+            builder.push(MachineGuide.TIERS.get(tier));
+            for (var entry:TIERS.entrySet()) entry.getValue().define(builder,entry.getKey(),tier-2);
+            builder.pop();
+        }
+        STATIONS.define(builder,"Base FE/t for each assembled station before modules.",Integer.MAX_VALUE);
+        builder.comment("Water storage and consumption per generating tick of a solar tower.").push("solar_tower");
+        waterCapacity=builder.defineInRange("capacity_mb",16000,1000,16000000);
+        waterUse=builder.defineInRange("use_mb_per_tick",10,1,16000000);
+        builder.pop();
+        FUELS.define(builder,"FE per fuel item. Isotope, fission and fusion use a fixed yield independent of tier.",Integer.MAX_VALUE);
+        MULTIPLIERS.define(builder,"Station fuel yield and shared transfer limit as percentages of the controller.",10000);
+        builder.pop();
+    }
+
+    static int production(String kind,int tier) {
+        var scale=MACHINES.get(kind);
+        return scale==null?0:scale.get(tier);
+    }
+
+    static int production(String line,String kind,int tier) {
+        return line.isEmpty()?production(kind,tier):STATIONS.get(line,0);
+    }
+
+    static int fuel(String group) { return FUELS.get(group,0); }
+    static int waterCapacity() { return waterCapacity==null?16000:MachineTuning.get(waterCapacity); }
+    static int waterUse() { return waterUse==null?10:MachineTuning.get(waterUse); }
+    static int waterRate(int tier) { return WATER_RATE.get(tier); }
+    static int percent(String key) { return MULTIPLIERS.get(key,100); }
+
+    static int scale(int value,int percent) {
+        if (value==0 || percent==0) return 0;
+        return Math.clamp((long)value*percent/100,1,Integer.MAX_VALUE);
+    }
+}

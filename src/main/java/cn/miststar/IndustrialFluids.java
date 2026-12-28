@@ -1,6 +1,5 @@
 package cn.miststar;
 
-import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -55,9 +54,9 @@ final class IndustrialFluids {
         };
     }
 
-    static boolean fits(FluidStack storage,FluidStack added) {
-        return added.isEmpty() || (storage.isEmpty() || FluidStack.isSameFluidSameComponents(storage,added))
-                && storage.getAmount()+added.getAmount()<=MachineEntity.WATER;
+    boolean fits(FluidStack added) {
+        return added.isEmpty() || (output.isEmpty() || FluidStack.isSameFluidSameComponents(output,added))
+                && added.getAmount()<=e.fluidCapacity()-output.getAmount();
     }
 
     // 木榨机没有管口。按四份沥青一桶的既有换算保留整份，以便机身损坏时带走余油
@@ -70,8 +69,12 @@ final class IndustrialFluids {
         if (!handPressedOil() || e.getLevel()==null) return;
         int count=output.getAmount()/250;
         output=FluidStack.EMPTY;
-        if (count>0) net.minecraft.world.level.block.Block.popResource(e.getLevel(),e.getBlockPos(),
-                new ItemStack(Minerals.item("bitumen"),count));
+        var drop=new ItemStack(Minerals.item("bitumen"));
+        while (count>0) {
+            int n=Math.min(drop.getMaxStackSize(),count);
+            net.minecraft.world.level.block.Block.popResource(e.getLevel(),e.getBlockPos(),drop.copyWithCount(n));
+            count-=n;
+        }
     }
 
     void finish(FluidStack consumed,FluidStack produced) {
@@ -100,20 +103,22 @@ final class IndustrialFluids {
         }
         private FluidStack contents() { return access==2?output:input; }
         private int limit(int amount,FluidAction action) {
-            if (action.execute() && e.getLevel().isClientSide) return 0;
+            if (amount<=0 || action.execute() && e.getLevel().isClientSide) return 0;
             return face==null?amount:e.ports.flow(e,amount,action.execute());
         }
         @Override public int getTanks() { return 1; }
         @Override public FluidStack getFluidInTank(int tank) {
             return tank==0 && open()?contents().copy():FluidStack.EMPTY;
         }
-        @Override public int getTankCapacity(int tank) { return tank==0 && open()?MachineEntity.WATER:0; }
+        @Override public int getTankCapacity(int tank) {
+            return tank==0 && open()?Math.max(e.fluidCapacity(),contents().getAmount()):0;
+        }
         @Override public boolean isFluidValid(int tank,FluidStack fluid) {
             return tank==0 && access==1 && open() && accepts(fluid);
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
             if (!isFluidValid(0,fluid) || !input.isEmpty() && !FluidStack.isSameFluidSameComponents(fluid,input)) return 0;
-            int n=limit(Math.min(MachineEntity.WATER-input.getAmount(),fluid.getAmount()),action);
+            int n=limit(Math.min(e.fluidCapacity()-input.getAmount(),fluid.getAmount()),action);
             if (n>0 && action.execute()) {
                 input=fluid.copyWithAmount(input.getAmount()+n);
                 e.changed();
@@ -160,8 +165,8 @@ final class IndustrialFluids {
             if (held.isEmpty() || held.getFluidType().isLighterThanAir() || !held.isComponentsPatchEmpty())
                 return ItemInteractionResult.CONSUME;
         }
-        var result=pour?FluidUtil.tryEmptyContainer(stack,storage,MachineEntity.WATER,player,true)
-                :FluidUtil.tryFillContainer(stack,storage,MachineEntity.WATER,player,true);
+        var result=pour?FluidUtil.tryEmptyContainer(stack,storage,e.fluidCapacity(),player,true)
+                :FluidUtil.tryFillContainer(stack,storage,storage.contents().getAmount(),player,true);
         if (result.isSuccess()) {
             if (!pour || !player.hasInfiniteMaterials())
                 player.setItemInHand(hand,ItemUtils.createFilledResult(stack,player,result.getResult()));
@@ -170,27 +175,37 @@ final class IndustrialFluids {
         return ItemInteractionResult.CONSUME;
     }
 
-    void inspect(List<Component> lines) {
-        if (inlet) lines.add(reading("in",input));
-        if (outlet) lines.add(reading("out",output));
+    void inspect(Inspect.Rows lines) {
+        if (inlet) {
+            lines.fluid(input);
+            lines.add(reading("in",input));
+        }
+        if (outlet) {
+            lines.fluid(output);
+            lines.add(reading("out",output));
+        }
     }
     private Component reading(String key,FluidStack stack) {
         var label=stack.isEmpty()?Component.translatable("hint.miststar.tank_empty"):stack.getHoverName();
-        return Component.translatable("machine.miststar.reservoir_"+key,label,stack.getAmount(),MachineEntity.WATER);
+        return Component.translatable("machine.miststar.reservoir_"+key,label,stack.getAmount(),e.fluidCapacity());
     }
     int data(int index) {
+        if (index==MachineMenu.INPUT_HIGH) return input.getAmount()>>>16;
+        if (index==MachineMenu.OUTPUT_HIGH) return output.getAmount()>>>16;
         var stack=index<19?input:output;
-        return index%2==0?stack.getAmount():BuiltInRegistries.FLUID.getId(stack.getFluid());
+        return index%2==0?stack.getAmount()&65535:BuiltInRegistries.FLUID.getId(stack.getFluid());
     }
     void set(int index,int value) {
         // 客户端菜单先同步类型再同步数量，数量为零时仍保留类型以便下一次增量同步
-        if (index<19) {
+        if (index<19 || index==MachineMenu.INPUT_HIGH) {
             if (index==17) inputId=value;
-            else inputAmount=value;
+            else if (index==18) inputAmount=MachineMenu.join(value,inputAmount>>>16);
+            else inputAmount=MachineMenu.join(inputAmount,value);
             input=new FluidStack(BuiltInRegistries.FLUID.byId(inputId),inputAmount);
         } else {
             if (index==19) outputId=value;
-            else outputAmount=value;
+            else if (index==20) outputAmount=MachineMenu.join(value,outputAmount>>>16);
+            else outputAmount=MachineMenu.join(outputAmount,value);
             output=new FluidStack(BuiltInRegistries.FLUID.byId(outputId),outputAmount);
         }
     }
@@ -205,7 +220,6 @@ final class IndustrialFluids {
         output=read(tag,"Product",lookup);
     }
     private static FluidStack read(CompoundTag tag,String key,HolderLookup.Provider lookup) {
-        return tag.contains(key)?FluidStack.parse(lookup,tag.get(key)).filter(f->f.getAmount()<=MachineEntity.WATER)
-                .orElse(FluidStack.EMPTY):FluidStack.EMPTY;
+        return tag.contains(key)?FluidStack.parse(lookup,tag.get(key)).orElse(FluidStack.EMPTY):FluidStack.EMPTY;
     }
 }

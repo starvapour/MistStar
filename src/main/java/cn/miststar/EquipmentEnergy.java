@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -60,6 +61,8 @@ public final class EquipmentEnergy {
 
     // 物品原型声明储能上限，当前读数随物品栈独立保存
     private static int capacity(Item item) {
+        if (item instanceof BlockItem block && block.getBlock() instanceof GridPower.Unit unit && !unit.generator)
+            return GridPower.capacity(unit.tier,false);
         var prototype=item.components().get(DataComponents.CUSTOM_DATA);
         return prototype==null?0:prototype.copyTag().getInt(CAPACITY);
     }
@@ -69,22 +72,30 @@ public final class EquipmentEnergy {
     public static boolean storesEnergy(ItemStack stack) { return max(stack)>0; }
 
     public static int get(ItemStack stack) {
-        int value=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt(FE);
-        return Math.clamp(value,0,max(stack));
+        var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        int limit=max(stack);
+        if (stack.getItem() instanceof BlockItem block && block.getBlock() instanceof GridPower.Unit unit && !unit.generator)
+            limit=Math.max(limit,tag.getInt(CAPACITY));
+        return Math.clamp(tag.getInt(FE),0,limit);
     }
 
     public static void set(ItemStack stack,int value) {
+        restore(stack,Math.clamp(value,0,Math.max(max(stack),get(stack))));
+    }
+
+    // 拆装和升级只转移原电量，容量调低后超额部分仍可放出
+    static void restore(ItemStack stack,int value) {
         int capacity=max(stack);
         if (capacity<=0) return;
         CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{
-            tag.putInt(CAPACITY,capacity);
-            tag.putInt(FE,Math.clamp(value,0,capacity));
+            tag.putInt(CAPACITY,Math.max(capacity,value));
+            tag.putInt(FE,Math.max(0,value));
         });
     }
 
     public static int receive(ItemStack stack,int amount,boolean simulate) {
         int stored=get(stack);
-        int accepted=Math.clamp(amount,0,max(stack)-stored);
+        int accepted=Math.clamp(amount,0,Math.max(0,max(stack)-stored));
         if (!simulate && accepted>0) set(stack,stored+accepted);
         return accepted;
     }
@@ -107,7 +118,7 @@ public final class EquipmentEnergy {
         @Override public int receiveEnergy(int amount,boolean simulate) { return receive(stack,amount,simulate); }
         @Override public int extractEnergy(int amount,boolean simulate) { return extract(stack,amount,simulate); }
         @Override public int getEnergyStored() { return get(stack); }
-        @Override public int getMaxEnergyStored() { return max(stack); }
+        @Override public int getMaxEnergyStored() { return Math.max(max(stack),get(stack)); }
         @Override public boolean canExtract() { return true; }
         @Override public boolean canReceive() { return true; }
     }

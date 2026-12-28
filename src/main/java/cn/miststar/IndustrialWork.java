@@ -21,6 +21,7 @@ final class IndustrialWork {
     private final IndustrialPump pump;
     private List<RecipeHolder<IndustrialRecipe>> source,recipes=List.of();
     private int extraStep,refund;
+    int fractionalStep() { return extraStep; }
     int clientLine;
     private boolean committing;
 
@@ -212,7 +213,7 @@ final class IndustrialWork {
 
     private boolean ready(Job job) {
         return room(2,job.result) && room(4,job.byproduct) && room(5,job.bark)
-                && IndustrialFluids.fits(e.fluids.output,job.produced)
+                && e.fluids.fits(job.produced)
                 && (job.produced.isEmpty() || PhaseTank.allowsTemperature(e.tier,job.produced.getFluidType().getTemperature(job.produced)));
     }
 
@@ -223,7 +224,7 @@ final class IndustrialWork {
     }
 
     int inspection() {
-        if (pump!=null) return e.progress>0 || e.active?60:e.fluids.output.getAmount()>MachineEntity.WATER-1000?-1:0;
+        if (pump!=null) return e.progress>0 || e.active?60:e.fluids.output.getAmount()>e.fluidCapacity()-1000?-1:0;
         var job=job();
         if (job==null) return 0;
         if (job==WAITING) return -3;
@@ -249,15 +250,16 @@ final class IndustrialWork {
         e.setItem(slot,stack.copyWithCount(before.getCount()+stack.getCount()));
     }
 
-    private int cost(int steps,int saving) {
-        int gross=16*steps;
-        return gross-(refund+gross*saving)/100;
+    private static int saving(Job job) {
+        return job.line==null?0:Math.clamp(job.line.saving(),0,99);
     }
 
     boolean discountedStep() {
         if (e.tier<2 || e.energy<=0) return false;
         var job=job();
-        return job!=null && job.line!=null && e.energy>=cost(1,job.line.saving());
+        if (job==null || job.line==null) return false;
+        int cost=e.energyPerStep();
+        return e.energy>=cost-(refund+cost*saving(job))/100;
     }
 
     boolean work(Job job,int speed) {
@@ -276,20 +278,21 @@ final class IndustrialWork {
             e.changed();
         }
         if (!supplied(job) || !ready(job)) return false;
-        int saving=job.line==null?0:job.line.saving();
-        int scaled=speed*(100+(job.line==null?0:job.line.speed()))+extraStep;
-        int step=Math.min(scaled/100,e.duration-e.progress);
+        int saving=saving(job),cost=e.energyPerStep();
+        long scaled=(long)speed*(100+(job.line==null?0:job.line.speed()))+extraStep;
+        int step=(int)Math.min(scaled/100,e.duration-e.progress);
         if (e.tier>=2) {
             // 允许恰好够支付节能后最后一步的余电，含上一步不足 1 FE 的结转
-            int max=(e.energy*100+refund)/(16*(100-saving));
-            step=Math.min(step,max);
+            long max=(e.energy*100L+refund)/(cost*(100-saving));
+            step=(int)Math.min(step,max);
         }
         if (step<=0) return false;
         if (e.tier>=2) {
-            extraStep=scaled%100;
-            refund+=step*16*saving;
-            e.energy-=step*16-refund/100;
-            refund%=100;
+            extraStep=(int)(scaled%100);
+            long gross=(long)step*cost;
+            long credit=refund+gross*saving;
+            e.energy-=(int)(gross-credit/100);
+            refund=(int)(credit%100);
         }
         e.progress+=step;
         e.changed();
@@ -312,8 +315,11 @@ final class IndustrialWork {
             int dust=dustChance(job.recipe,job.line.recovery());
             int chance=dust<0?job.line.recovery():dust;
             if (chance>0 && e.getLevel().random.nextInt(100)<chance) {
-                if (dust<0) e.energy=Math.min(MachineEntity.CAPACITY,e.energy+job.ticks*4);
-                else {
+                if (dust<0) {
+                    // 回收至多折算该批基础耗能的四分之一，降容后不得把余电截到新上限。
+                    int room=Math.max(0,e.energyCapacity()-e.energy);
+                    e.energy+=(int)Math.min(room,(long)job.ticks*cost/4);
+                } else {
                     var bonus=job.result.copyWithCount(1);
                     if (room(4,bonus)) put(4,bonus);
                 }

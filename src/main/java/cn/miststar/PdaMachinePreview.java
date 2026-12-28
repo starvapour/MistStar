@@ -13,6 +13,20 @@ import net.minecraft.world.item.ItemStack;
 /** 同页切换整机物品模型，保留静止方块模型中省去的曲柄和传动件。 */
 final class PdaMachinePreview {
     private static final int WHITE=0xffeaf2f1, DIM=0xffaac2c9;
+    private static final int SPLIT=238,PLANS=240;
+    private static final java.util.Map<String,String> DRAWINGS=drawings();
+
+    // 专件直接定位到对应装配图，主机则列出整类机型能带动的产线
+    private static java.util.Map<String,String> drawings() {
+        var result=new java.util.HashMap<String,String>();
+        for (var plan:Factories.PLANS) {
+            result.put("factory_"+plan.id(),plan.id());
+            result.put("machine_"+plan.kind(),plan.kind());
+        }
+        return java.util.Map.copyOf(result);
+    }
+
+    static String plan(String page) { return DRAWINGS.getOrDefault(page,""); }
     private float yaw,pitch,zoom;
 
     PdaMachinePreview() { reset(); }
@@ -41,7 +55,11 @@ final class PdaMachinePreview {
     }
 
     static boolean toggle(String page,double x,double y) {
-        return MachineGuide.machine(page) && x>=172 && x<298 && y>=168 && y<185;
+        return MachineGuide.machine(page) && x>=172 && x<(plan(page).isEmpty()?298:SPLIT) && y>=168 && y<185;
+    }
+
+    static boolean structure(String page,double x,double y) {
+        return x>=PLANS && x<298 && y>=168 && y<185 && !plan(page).isEmpty();
     }
 
     private static final int ROW=149;
@@ -58,10 +76,14 @@ final class PdaMachinePreview {
     }
 
     private static void caption(GuiGraphics g,Font font,Component label,int centerY,int color) {
-        float size=Math.min(1f,120f/Math.max(1,font.width(label)));
+        caption(g,font,label,172,298,centerY,color);
+    }
+
+    private static void caption(GuiGraphics g,Font font,Component label,int x,int end,int centerY,int color) {
+        float size=Math.min(1f,(end-x-6f)/Math.max(1,font.width(label)));
         var pose=g.pose();
         pose.pushPose();
-        pose.translate(235,centerY-4*size,0);
+        pose.translate((x+end)*.5,centerY-4*size,0);
         pose.scale(size,size,1);
         g.drawCenteredString(font,label,0,0,color);
         pose.popPose();
@@ -82,8 +104,16 @@ final class PdaMachinePreview {
             g.renderItem(MachineGuide.item(variants.get(i)).getDefaultInstance(),x+1,ROW+1);
         }
         boolean hot=toggle(page,mx,my);
-        g.fill(172,168,298,185,hot?0xff28616c:0xff164248);
-        caption(g,font,Component.translatable(model?"pda.miststar.machine_recipe":"pda.miststar.machine_models"),176,hot?WHITE:accent);
+        boolean hasPlans=!plan(page).isEmpty();
+        int end=hasPlans?SPLIT:298;
+        String key=hasPlans?(model?"recipe_tab":"model_tab"):(model?"machine_recipe":"machine_models");
+        g.fill(172,168,end,185,hot?0xff28616c:0xff164248);
+        caption(g,font,Component.translatable("pda.miststar."+key),172,end,176,hot?WHITE:accent);
+        if (hasPlans) {
+            boolean hoverPlan=structure(page,mx,my);
+            g.fill(PLANS,168,298,185,hoverPlan?0xff346581:0xff204259);
+            caption(g,font,Component.translatable("pda.miststar.multiblock"),PLANS,298,176,hoverPlan?WHITE:0xffa1e1ff);
+        }
     }
 
     void draw(GuiGraphics g,String page,int part,int left,int top) {

@@ -76,7 +76,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
                 var joint=rig.joints[j];
                 var model=event.getModels().get(joint.location(rig.stages[i]));
                 var faces=model.getQuads(null,null,random,ModelData.EMPTY,null);
-                stages[i][j]=new Part(joint,faces.toArray(BakedQuad[]::new));
+                // 5 是背包原稿里的示范坯。工作中的实体另以真实库存绘制工件。
+                stages[i][j]=new Part(joint,faces.stream().filter(q->q.getTintIndex()!=5).toArray(BakedQuad[]::new));
             }
             result.put(rig.id,stages);
         }
@@ -91,9 +92,13 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
             return ModelResourceLocation.standalone(Cocoon.id("block/machine/"+skin+"_"+index));
         }
 
-        private void apply(PoseStack pose,double time) {
+        private void apply(PoseStack pose,double time,MachineWorkpiece.Frame work) {
             if (index==0) return;
             double amount=value*Math.sin(TURN*(time*rate+phase));
+            if (work!=null && work.stroke(index)) {
+                // 模具的两爿相向合拢。一次加工只下压一次，完成回执到达后再开模。
+                amount=value*(1-2*work.compression())*(phase>.5f?-1:1);
+            }
             if (mode.equals("slide")) {
                 pose.translate(axis.equals("x")?amount:0,axis.equals("y")?amount:0,axis.equals("z")?amount:0);
                 return;
@@ -106,7 +111,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         }
     }
 
-    // 每轮四秒，松开手柄和断电都停在当前相位，重新驱动时从原处继续
+    // 连续发电、储能没有批次，单独累计带电时间。
     private static final class Clock {
         private double last=Double.NaN;
         private double time;
@@ -137,7 +142,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         var state=machine.getBlockState();
         var stages=models.get(id);
         var parts=stages[stages.length==1?0:state.getValue(Machines.DAMAGE)];
-        double time=clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,active,partial);
+        var work=machine instanceof MachineEntity e?MachineWorkpiece.frame(e,partial):null;
+        double time=work!=null?work.phase():clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,active,partial);
         pose.pushPose();
         pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(Machines.FACING).toYRot()));
@@ -145,13 +151,19 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         var solid=buffers.getBuffer(Sheets.solidBlockSheet());
         boolean ice=false;
         for (var part:parts) {
-            part.draw(pose,solid,light,overlay,time,active,false);
+            part.draw(pose,solid,light,overlay,time,active,false,work);
             ice|=part.joint.glass;
         }
         if (ice) {
             var glass=buffers.getBuffer(Sheets.translucentCullBlockSheet());
             for (var part:parts) if (part.joint.glass)
-                part.draw(pose,glass,light,overlay,time,active,true);
+                part.draw(pose,glass,light,overlay,time,active,true,work);
+        }
+        if (machine instanceof MachineEntity e) {
+            MachineWorkpiece.render(e,work,pose,buffers,light,overlay);
+            MachinePortRenderer.render(e,pose,buffers,light,overlay);
+        } else if (machine instanceof GridPowerEntity e) {
+            MachinePortRenderer.render(e,pose,buffers,light,overlay);
         }
         if (id.startsWith("vein_"))
             VeinEmission.machine(pose,buffers,machine.getBlockPos(),VeinEmission.ticks(machine,partial),id,active);
@@ -162,9 +174,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
 
     private record Part(Joint joint,BakedQuad[] faces) {
         private void draw(PoseStack pose,VertexConsumer out,int light,int overlay,double time,
-                          boolean active,boolean glass) {
+                          boolean active,boolean glass,MachineWorkpiece.Frame work) {
+            if (faces.length==0) return;
             pose.pushPose();
-            joint.apply(pose,time);
+            joint.apply(pose,time,work);
             var frame=pose.last();
             for (var face:faces) {
                 int effect=face.getTintIndex();

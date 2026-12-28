@@ -964,23 +964,15 @@ final class AtlasTree {
                 new Node("machine_filler", MachineGuide.item("super_filler"), "iron_filler"),
                 new Node("machine_pump", MachineGuide.item("super_pump"), "iron_pump"),
                 new Node("machine_rock_former", MachineGuide.item("super_rock_former"), "iron_rock_former"),
-                new Node("machine_freezer", MachineGuide.item("super_freezer"), "iron_freezer")),
-            new Node("machine_storage", MachineGuide.item("liquid_tank_1024"), null,
-                new Node("liquid_tank", MachineGuide.item("liquid_tank_1024"), "liquid_tank_wood"),
-                new Node("gas_tank", MachineGuide.item("gas_tank_1024"), "gas_tank_wood"),
-                new Node("machine_item_pipe", MachineGuide.item("super_item_pipe"), "wood_item_pipe"),
-                new Node("machine_liquid_pipe", MachineGuide.item("super_liquid_pipe"), "wood_liquid_pipe"),
-                new Node("machine_gas_pipe", MachineGuide.item("super_gas_pipe"), "wood_gas_pipe")),
-            new Node("machine_power", MachineGuide.item("super_generator"), null,
-                new Node("machine_generator", MachineGuide.item("super_generator"), "iron_generator"),
-                new Node("machine_cell", MachineGuide.item("super_cell"), "iron_cell"),
-                new Node("machine_energy_pipe", MachineGuide.item("super_energy_pipe"), "iron_energy_pipe"))),
+                new Node("machine_freezer", MachineGuide.item("super_freezer"), "iron_freezer"))),
         new Node("tech1_factories", MachineGuide.item("factory_bed"), null,
             new Node("machine_assembly", MachineGuide.item("factory_bed"), null,
                 new Node("factory_bed", MachineGuide.item("factory_bed"), "factory_bed"),
+                new Node("factory_mast", MachineGuide.item("factory_mast"), "factory_mast"),
                 new Node("factory_duct", MachineGuide.item("factory_duct"), "factory_duct"),
                 new Node("factory_coil", MachineGuide.item("factory_coil"), "factory_coil"),
-                new Node("factory_prism", MachineGuide.item("factory_prism"), "factory_prism"),
+                new Node("factory_prism", MachineGuide.item("factory_prism"), "factory_prism")),
+            new Node("machine_modules", MachineGuide.item("factory_drive"), null,
                 new Node("factory_drive", MachineGuide.item("factory_drive"), "factory_drive"),
                 new Node("factory_return", MachineGuide.item("factory_return"), "factory_return"),
                 new Node("factory_catch", MachineGuide.item("factory_catch"), "factory_catch")),
@@ -990,15 +982,43 @@ final class AtlasTree {
             new Node("machine_cnc_lines", MachineGuide.item("factory_vacuum"), null,
                 new Node("factory_wash", MachineGuide.item("factory_wash"), "factory_wash"),
                 new Node("factory_vacuum", MachineGuide.item("factory_vacuum"), "factory_vacuum"),
-                new Node("factory_optics", MachineGuide.item("factory_optics"), "factory_optics"),
-                new Node("factory_turbine", MachineGuide.item("factory_turbine"), "factory_turbine")),
+                new Node("factory_optics", MachineGuide.item("factory_optics"), "factory_optics")),
             new Node("machine_advanced_lines", MachineGuide.item("factory_cryo"), null,
                 new Node("factory_flotation", MachineGuide.item("factory_flotation"), "factory_flotation"),
                 new Node("factory_fraction", MachineGuide.item("factory_fraction"), "factory_fraction"),
                 new Node("factory_cryo", MachineGuide.item("factory_cryo"), "factory_cryo"),
-                new Node("factory_resonance", MachineGuide.item("factory_resonance"), "factory_resonance"),
+                new Node("factory_resonance", MachineGuide.item("factory_resonance"), "factory_resonance"))),
+        new Node("tech1_power", MachineGuide.item("super_generator"), null,
+            new Node("machine_power", MachineGuide.item("super_generator"), null,
+                new Node("machine_generator", MachineGuide.item("super_generator"), "iron_generator"),
+                new Node("machine_geothermal_generator", MachineGuide.item("super_geothermal_generator"), "iron_geothermal_generator"),
+                new Node("machine_biomass_generator", MachineGuide.item("super_biomass_generator"), "iron_biomass_generator"),
+                new Node("machine_solar_generator", MachineGuide.item("super_solar_generator"), "iron_solar_generator"),
+                new Node("machine_hand_generator", MachineGuide.item("super_hand_generator"), "iron_hand_generator"),
+                new Node("machine_isotope_generator", MachineGuide.item("super_isotope_generator"), "cnc_isotope_generator")),
+            new Node("power_storage", MachineGuide.item("super_cell"), null,
+                new Node("machine_cell", MachineGuide.item("super_cell"), "iron_cell")),
+            new Node("power_iron_stations", MachineGuide.item("factory_wind"), null,
+                new Node("factory_wind", MachineGuide.item("factory_wind"), "factory_wind"),
+                new Node("factory_hydro", MachineGuide.item("factory_hydro"), "factory_hydro")),
+            new Node("power_cnc_stations", MachineGuide.item("factory_turbine"), null,
+                new Node("factory_turbine", MachineGuide.item("factory_turbine"), "factory_turbine"),
+                new Node("factory_geothermal", MachineGuide.item("factory_geothermal"), "factory_geothermal"),
+                new Node("factory_biomass", MachineGuide.item("factory_biomass"), "factory_biomass"),
+                new Node("factory_solar", MachineGuide.item("factory_solar"), "factory_solar")),
+            new Node("power_advanced_stations", MachineGuide.item("factory_fusion"), null,
                 new Node("factory_combined_cycle", MachineGuide.item("factory_combined_cycle"), "factory_combined_cycle"),
+                new Node("factory_fission", MachineGuide.item("factory_fission"), "factory_fission"),
                 new Node("factory_fusion", MachineGuide.item("factory_fusion"), "factory_fusion"))),
+        new Node("tech1_logistics", MachineGuide.item("super_item_pipe"), null,
+            new Node("machine_storage", MachineGuide.item("liquid_tank_1024"), null,
+                new Node("liquid_tank", MachineGuide.item("liquid_tank_1024"), "liquid_tank_wood"),
+                new Node("gas_tank", MachineGuide.item("gas_tank_1024"), "gas_tank_wood")),
+            new Node("machine_pipes", MachineGuide.item("super_item_pipe"), null,
+                new Node("machine_item_pipe", MachineGuide.item("super_item_pipe"), "wood_item_pipe"),
+                new Node("machine_liquid_pipe", MachineGuide.item("super_liquid_pipe"), "wood_liquid_pipe"),
+                new Node("machine_gas_pipe", MachineGuide.item("super_gas_pipe"), "wood_gas_pipe"),
+                new Node("machine_energy_pipe", MachineGuide.item("super_energy_pipe"), "iron_energy_pipe"))),
         new Node("tech1_building", SlidingGlass.GLASS.get(), null,
             new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
                 new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
@@ -1081,8 +1101,19 @@ final class AtlasTree {
         link("machine_roller","machine_wiremill","machine_caster");
         link("machine_melter","machine_caster","machine_liquid_pipe");
         link("machine_pump","machine_rock_former","machine_freezer","machine_filler");
+        link("machine_modules","machine_assembly","factory_bed");
+        link("machine_pipes","machine_storage","machine_power","power_storage");
+        link("power_storage","machine_power","machine_energy_pipe");
         link("machine_generator","machine_cell","machine_energy_pipe");
-        link("machine_power","factory_turbine","factory_combined_cycle","factory_fusion");
+        link("machine_geothermal_generator","machine_pump","machine_filler");
+        link("machine_biomass_generator","machine_sawmill","machine_squeezer");
+        link("machine_hand_generator","machine_cell","machine_energy_pipe");
+        link("factory_mast","factory_bed","factory_wind","factory_solar");
+        link("machine_solar_generator","machine_cell","factory_solar");
+        link("machine_isotope_generator","mineral_uranium","factory_fission");
+        link("factory_wind","factory_hydro");
+        link("factory_hydro","xun_riverwheel");
+        link("factory_fission","mineral_uranium","factory_fusion");
         link("factory_fusion","alloy_lanthanum_nickel","factory_fraction","factory_vacuum","factory_resonance");
         link("factory_etch","factory_wash","factory_flotation","factory_optics","factory_turbine");
         link("factory_vacuum","factory_optics","factory_coil","factory_resonance","factory_combined_cycle");
@@ -1090,12 +1121,17 @@ final class AtlasTree {
         link("machine_liquid_pipe",PhaseTank.LIQUID,"machine_pump");
         link("machine_gas_pipe",PhaseTank.GAS);
         link("machine_item_pipe","machine_assembler","machine_sawmill");
-        for (var root:MAPS) if (root.key.equals(MachineGuide.ROOT) || root.key.equals(MachineGuide.LINES)) {
+        for (var root:MAPS) if (root.key.equals(MachineGuide.ROOT) || root.key.equals(MachineGuide.LINES)
+                || root.key.equals(MachineGuide.POWER_ROOT) || root.key.equals(MachineGuide.LOGISTICS_ROOT)) {
             for (var group:root.children) if (MachineGuide.GROUPS.contains(group.key)) {
                 for (var entry:group.children) link(group.key,entry.key);
             }
         }
-        for (var plan:Factories.PLANS) link("factory_"+plan.id(),"machine_"+plan.kind(),"machine_assembly");
+        for (var plan:Factories.PLANS) {
+            String head="factory_"+plan.id();
+            link(head,"machine_"+plan.kind(),"machine_assembly");
+            if (plan.power()) link("machine_power",head);
+        }
         link("lacquer_line","lacquer_borer");
         link("bone_compass","shatterbone_squid");
         link("spire_divider","spire_tree");
@@ -1224,10 +1260,10 @@ final class PdaScreen extends Screen {
     private static final int TERMINAL_PAGE = 10;
     private static final TechTier[] TECH_TIERS = {
         new TechTier("terminal", 10, 1, 0xFF7BE8D0),
-        new TechTier("tech_tier1", 11, 12, 0xFFFFBC71),
-        new TechTier("tech_tier2", 23, 1, 0xFF6EE7FF),
-        new TechTier("tech_tier3", 24, 1, 0xFFFFD86B),
-        new TechTier("tech_tier4", 25, 1, 0xFF9ED4FF)
+        new TechTier("tech_tier1", 11, 14, 0xFFFFBC71),
+        new TechTier("tech_tier2", 25, 1, 0xFF6EE7FF),
+        new TechTier("tech_tier3", 26, 1, 0xFFFFD86B),
+        new TechTier("tech_tier4", 27, 1, 0xFF9ED4FF)
     };
     private static final int[] COLORS = {
         0xFFB9E578, 0xFF64D9DD, 0xFFADC7FF, 0xFFE6AEFF, 0xFFFFD994, 0xFFD8C6A0,
@@ -1307,6 +1343,14 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals(MachineGuide.LINES)) {
                 layoutFactories(root,origin);
+                return;
+            }
+            if (root.key.equals(MachineGuide.POWER_ROOT)) {
+                layoutPower(root,origin);
+                return;
+            }
+            if (root.key.equals(MachineGuide.LOGISTICS_ROOT)) {
+                layoutLogistics(root,origin);
                 return;
             }
             // 按宽度降序均衡分配上下半区（保持原序展示），避免单页出现极宽单侧或超长拉线
@@ -1907,60 +1951,61 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutMachines(Node root,Point origin) {
-            // 时代轴独占上方视野，六组单机与储运设备沿左右及下半弧展开，保证连线零交叉
+            // 时代轴独占上方视野，四组单格加工设备沿左右及下半弧均衡展开
+            int ageY=-145;
             var parent=origin;
             for (int i=0;i<MachineGuide.AGES.size();i++) {
                 var age=parent.node.children[0];
                 int x=-210+i*84;
-                parent=new Point(age,parent,x,-155,parent.depth+1,age.key);
+                parent=new Point(age,parent,x,ageY,parent.depth+1,age.key);
                 addPoint(parent);
-                var cluster=new Cluster(age,x-37,x+37,-182,-125);
+                var cluster=new Cluster(age,x-37,x+37,ageY-27,ageY+30);
                 clusters.add(cluster);
                 byGroup.put(age.key,cluster);
             }
-            int[][] hubs={{-370,-25},{-310,145},{-105,190},{105,190},{310,145},{370,-25}};
-            double[] dirs={Math.PI,Math.PI*.76,Math.PI*.56,Math.PI*.44,Math.PI*.24,0.};
-            double[] spans={136.,118.,102.,116.,118.,94.};
-            int[] rIns={86,82,80,82,82,82},rOuts={146,138,128,136,138,126};
-            for (int i=1;i<root.children.length;i++) {
-                var group=root.children[i];
-                int slot=i-1;
-                int x=slot<hubs.length?hubs[slot][0]:(slot-2)*160;
-                int y=slot<hubs.length?hubs[slot][1]:180;
-                double fdir=slot<dirs.length?dirs[slot]:Math.PI*.5;
-                double span=Math.toRadians(slot<spans.length?spans[slot]:110.);
-                int rIn=slot<rIns.length?rIns[slot]:82,rOut=slot<rOuts.length?rOuts[slot]:136;
-                var hub=new Point(group,origin,x,y,1,group.key);
-                addPoint(hub);
-                int[] box={x,x,y,y};
-                int n=group.children.length;
-                for (int j=0;j<n;j++) {
-                    double ang=fdir+(n<=1?0:span*(j/(n-1.)-.5));
-                    int rr=j%2==0?rIn:rOut;
-                    int cx=x+(int)Math.round(Math.cos(ang)*rr);
-                    int cy=y+(int)Math.round(Math.sin(ang)*rr);
-                    addPoint(new Point(group.children[j],hub,cx,cy,2,group.key));
-                    expand(box,cx,cy);
-                }
-                var cluster=new Cluster(group,box[0]-34,box[1]+34,box[2]-26,box[3]+29);
-                clusters.add(cluster);
-                byGroup.put(group.key,cluster);
-            }
+            int[][] hubs={{-320,15},{-140,155},{140,155},{320,15}};
+            double[] dirs={Math.PI*.92,Math.PI*.64,Math.PI*.36,Math.PI*.08};
+            double[] spans={136.,118.,108.,126.};
+            int[] rIns={88,84,84,86},rOuts={146,138,134,142};
+            placeMachineGroups(root,origin,1,hubs,dirs,spans,rIns,rOuts);
         }
 
         private void layoutFactories(Node root,Point origin) {
-            // 四组多方块机床部件分居四个象限，保持宽屏比例和充裕节点间距
-            int[][] hubs={{-235,-95},{-185,95},{200,-95},{235,95}};
-            double[] dirs={-Math.PI*.78,Math.PI*.75,-Math.PI*.22,Math.PI*.22};
-            double[] spans={150.,58.,116.,142.};
-            int[] rIns={88,92,86,88},rOuts={142,92,128,140};
-            for (int i=0;i<root.children.length;i++) {
+            // 左侧安放结构构件与改装模块，中上与右侧依次展开三档多方块加工产线
+            int[][] hubs={{-245,-85},{-210,105},{0,-130},{225,-80},{235,105}};
+            double[] dirs={-Math.PI*.82,Math.PI*.78,-Math.PI*.50,-Math.PI*.14,Math.PI*.22};
+            double[] spans={132.,92.,62.,94.,112.};
+            int[] rIns={86,86,88,86,86},rOuts={138,126,88,128,134};
+            placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
+        }
+
+        private void layoutPower(Node root,Point origin) {
+            // 左侧上下分置单机发电与储电，右侧按基础、数控与高阶三排展开大型发电站
+            int[][] hubs={{-235,-70},{-175,115},{185,-125},{245,5},{185,130}};
+            double[] dirs={-Math.PI*.92,Math.PI*.80,-Math.PI*.32,0.,Math.PI*.32};
+            double[] spans={136.,0.,62.,108.,92.};
+            int[] rIns={90,86,88,86,86},rOuts={146,86,88,134,126};
+            placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
+        }
+
+        private void layoutLogistics(Node root,Point origin) {
+            // 流体储罐与四类输送管道左右对开，保证宽屏视口下节点疏朗清晰
+            int[][] hubs={{-165,0},{165,0}};
+            double[] dirs={Math.PI,0.};
+            double[] spans={74.,120.};
+            int[] rIns={96,96},rOuts={96,138};
+            placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
+        }
+
+        private void placeMachineGroups(Node root,Point origin,int start,int[][] hubs,double[] dirs,double[] spans,int[] rIns,int[] rOuts) {
+            for (int i=start;i<root.children.length;i++) {
                 var group=root.children[i];
-                int x=i<hubs.length?hubs[i][0]:(i-1)*200;
-                int y=i<hubs.length?hubs[i][1]:100;
-                double fdir=i<dirs.length?dirs[i]:0.;
-                double span=Math.toRadians(i<spans.length?spans[i]:120.);
-                int rIn=i<rIns.length?rIns[i]:86,rOut=i<rOuts.length?rOuts[i]:134;
+                int slot=i-start;
+                int x=slot<hubs.length?hubs[slot][0]:(slot-1)*200;
+                int y=slot<hubs.length?hubs[slot][1]:120;
+                double fdir=slot<dirs.length?dirs[slot]:0.;
+                double span=Math.toRadians(slot<spans.length?spans[slot]:110.);
+                int rIn=slot<rIns.length?rIns[slot]:86,rOut=slot<rOuts.length?rOuts[slot]:134;
                 var hub=new Point(group,origin,x,y,1,group.key);
                 addPoint(hub);
                 int[] box={x,x,y,y};
@@ -2395,7 +2440,7 @@ final class PdaScreen extends Screen {
     private int scroll;
     private int sheet;
     private int recipePart,recipeTicks,jarFinish,partOffset;
-    private boolean pinned,readingRecipe;
+    private boolean pinned,readingRecipe,returningFromPlans;
     private record Visit(int page,Node entry,int sheet,int scroll,int linkIndex,int recipePart,boolean pinned,
                          int jarFinish,int partOffset,int recipeTicks,String group,String focus,int sideScroll,int thirdScroll) {}
     private final ItemStack[] recipeSlots=new ItemStack[10];
@@ -2845,13 +2890,17 @@ final class PdaScreen extends Screen {
 
     @Override
     protected void init() {
+        boolean keepCharts=returningFromPlans && left==(width-308)/2 && top==(height-230)/2;
+        returningFromPlans=false;
         left = (width - 308) / 2;
         top = (height - 230) / 2;
         edge=Math.max(0,left-8);
         extra=2*Math.max(0,top-6);
-        int current=page;
-        for (page=0;page<maps.length;page++) fit();
-        page=current;
+        if (!keepCharts) {
+            int current=page;
+            for (page=0;page<maps.length;page++) fit();
+            page=current;
+        }
         searchBox=new EditBox(font,left+sideLeft()+4,panelTop()+viewTop()+5,Math.max(40,sideW()-8),12,text("search_hint"));
         searchBox.setBordered(false);
         searchBox.setTextColor(WHITE);
@@ -3222,6 +3271,13 @@ final class PdaScreen extends Screen {
                 }
             }
             var entryKey=selected.sheets.get(sheet).key;
+            if (PdaMachinePreview.structure(entryKey,rx,ry)) {
+                returningFromPlans=true;
+                String model=MachineGuide.models(entryKey).get(recipePart);
+                int tier=MachineGuide.TIERS.indexOf(model.substring(0,model.indexOf('_')));
+                FactoryPlansScreen.open(this,PdaMachinePreview.plan(entryKey),Math.max(0,tier),model.startsWith("ice_"));
+                return true;
+            }
             if (PdaMachinePreview.toggle(entryKey,rx,ry)) {
                 pinned=!pinned;
                 displayedRecipe=null;
@@ -3784,7 +3840,9 @@ final class PdaScreen extends Screen {
         else icon(g,node,-8,-8);
         boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key);
         boolean showLabel=major || hot || target || chart().zoom>=.52
-                || (maps[page].key.equals(MachineGuide.ROOT) || maps[page].key.equals(MachineGuide.LINES)) && pt.group.equals(activeGroup);
+                || (maps[page].key.equals(MachineGuide.ROOT) || maps[page].key.equals(MachineGuide.LINES)
+                || maps[page].key.equals(MachineGuide.POWER_ROOT) || maps[page].key.equals(MachineGuide.LOGISTICS_ROOT))
+                && pt.group.equals(activeGroup);
         if (!showLabel) return;
         var label = text(node.key);
         // 一级群系与选中节点保持清晰屏幕字号，低缩放时也能直接认出群系

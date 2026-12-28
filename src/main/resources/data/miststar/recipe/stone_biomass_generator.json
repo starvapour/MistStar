@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "B": {
+      "item": "minecraft:cobblestone"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    },
+    "Y": {
+      "item": "minecraft:bowl"
+    },
+    "U": {
+      "item": "miststar:wood_biomass_generator"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_biomass_generator",
+    "count": 1
+  }
+}

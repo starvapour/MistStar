@@ -37,7 +37,7 @@ final class Factories {
 
     record Line(String id,int speed,int saving,int recovery) {}
     static final Line NONE=new Line("",0,0,0);
-    private static final List<String> COLUMN=List.of("bed","duct","coil","prism");
+    private static final List<String> COLUMN=List.of("bed","duct","coil","prism","mast");
     private static final List<String> OPTIONS=List.of("drive","return","catch");
     private static final List<DeferredHolder<Block,Module>> HEADS=new ArrayList<>();
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"miststar");
@@ -59,7 +59,13 @@ final class Factories {
             plan("resonance","melter",5,"H+DC+","*P CP","C PCP","DCC *"," +PD"),
             plan("turbine","generator",3,"H+D*","DDDD","*DD+"),
             plan("combined_cycle","generator",4,"H+D*D","DCCCD","*CDCD","DDCD+"),
-            plan("fusion","generator",5,"H+D*D","DCPCD","*PPPD","DCPCD","D+DD*"));
+            plan("fusion","generator",5,"H+D*D","DCPCD","*PPPD","DCPCD","D+DD*"),
+            plan("wind","generator",2,"H+*","+++"),
+            plan("hydro","generator",2,"H++","*++"),
+            plan("geothermal","geothermal_generator",3,"H+D*","DDDD","D+DD"),
+            plan("biomass","biomass_generator",3,"H+D*","DD+D","*DDD"),
+            plan("solar","solar_generator",3,"H+DD*","MDMDM"," D D ","MDTDM"," D D ","M+M*M"),
+            plan("fission","generator",4,"H+D*D","DCCCD","DC*CD","DCCCD","D+DD*"));
 
     record Cell(int x,int y,int z,String part) {
         BlockPos.MutableBlockPos locate(BlockPos.MutableBlockPos pos,BlockPos origin,Direction face) {
@@ -67,13 +73,7 @@ final class Factories {
         }
 
         int bonus(String option) {
-            boolean fast=part.equals("+");
-            return switch (option) {
-                case "drive"->fast?25:12;
-                case "return"->fast?4:8;
-                case "catch"->fast?5:10;
-                default->0;
-            };
+            return MachineTuning.bonus(option,part.equals("+"));
         }
     }
 
@@ -81,7 +81,7 @@ final class Factories {
 
     record Plan(String id,String kind,int tier,List<Cell> members,List<Cell> border,List<Cell> sockets,List<Link> links) {
         String core(boolean ice) { return (ice?"ice":MachineGuide.TIERS.get(tier))+"_"+kind; }
-        boolean power() { return kind.equals("generator"); }
+        boolean power() { return kind.equals("generator") || kind.endsWith("_generator"); }
 
         // 按装配图顺序开放固定位置，前面的空槽不把名额顺延给后面的插件
         int unlocked(int coreTier) {
@@ -95,7 +95,7 @@ final class Factories {
         boolean accepts(BlockState state,boolean ice) {
             if (state==null) return false;
             if (ice) return state.is(BuiltInRegistries.BLOCK.get(Cocoon.id(core(true))));
-            if (power()) return state.getBlock() instanceof GridPower.Unit unit && unit.generator && unit.tier>=tier;
+            if (power()) return state.getBlock() instanceof GridPower.Unit unit && unit.kind.equals(kind) && unit.tier>=tier;
             return state.getBlock() instanceof Machines.Processor machine && machine.tier>=tier && machine.kind.equals(kind);
         }
 
@@ -145,10 +145,19 @@ final class Factories {
         var members=new ArrayList<Cell>();
         var sockets=new ArrayList<Cell>();
         var border=new LinkedHashSet<Cell>();
-        for (int y=0;y<4;y++) for (int z=0;z<rows.length;z++) for (int x=1;x<=rows[z].length();x++) {
+        for (int y=0;y<5;y++) for (int z=0;z<rows.length;z++) for (int x=1;x<=rows[z].length();x++) {
             char column=rows[z].charAt(x-1);
-            if (column==' ' || y>0 && y>" DCP".indexOf(column)) continue;
-            members.add(new Cell(x,y,z,column=='H'?id:COLUMN.get(y)));
+            // 风轮桁架直接竖在专件上。M 是定日镜座，T 是接入密封管路的集热塔
+            String part=switch (column) {
+                case 'H' -> y==0?id:id.equals("wind")?"mast":null;
+                case 'M' -> y==0?"bed":y==1?"mast":null;
+                case 'T' -> y<2?COLUMN.get(y):"mast";
+                case '+','*' -> y==0?"bed":null;
+                case 'D','C','P' -> y<=" DCP".indexOf(column)?COLUMN.get(y):null;
+                default -> null;
+            };
+            if (part==null) continue;
+            members.add(new Cell(x,y,z,part));
             if (y!=0) continue;
             if (column=='+' || column=='*') sockets.add(new Cell(x,1,z,String.valueOf(column)));
             for (var side:Direction.Plane.HORIZONTAL)
@@ -168,8 +177,10 @@ final class Factories {
                 links.add(new Link(a.x,0,a.z,cross,"band",9f/32));
                 if (a.part.equals("bed") && b.part.equals("bed"))
                     links.add(new Link(a.x,0,a.z,cross,"shaft",12f/32));
-            } else if (a.y==1) links.add(new Link(a.x,1,a.z,cross,"conduit",26f/32));
-            else if (a.y==2) links.add(new Link(a.x,2,a.z,cross,"magnetic",13f/32));
+            } else if (a.part.equals("duct") && b.part.equals("duct"))
+                links.add(new Link(a.x,1,a.z,cross,"conduit",26f/32));
+            else if (a.part.equals("coil") && b.part.equals("coil"))
+                links.add(new Link(a.x,2,a.z,cross,"magnetic",13f/32));
         }
         return List.copyOf(links);
     }
@@ -212,7 +223,7 @@ final class Factories {
 
     static Line inspect(MachineEntity machine) { return machine.tier<2?NONE:inspect(machine,machine.tier); }
     static Line inspect(GridPowerEntity machine) {
-        return machine.generator && machine.tier>=3?inspect(machine,machine.tier):NONE;
+        return machine.generator && machine.tier>=2?inspect(machine,machine.tier):NONE;
     }
 
     static int lineIndex(BlockEntity machine) {
@@ -253,7 +264,7 @@ final class Factories {
             var module=(Module)getBlock();
             if (module instanceof Head head)
                 lines.add(Component.translatable("factory.miststar.place",Machines.item(head.plan.core(head.ice)).getDescription()));
-            else if (!module.ice) lines.add(Component.translatable("factory.miststar."+module.part));
+            else if (!module.ice) lines.add(MachineTuning.module(module.part));
             if (module.ice) lines.add(Component.translatable("machine.miststar.ice_joke"));
         }
     }
@@ -290,7 +301,7 @@ final class Factories {
         @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
             if (player instanceof ServerPlayer sp) {
                 if (this instanceof Head head) head.explain(sp,pos,state.getValue(Machines.FACING));
-                else sp.displayClientMessage(Component.translatable(ice?"machine.miststar.ice_joke":"factory.miststar."+part),true);
+                else sp.displayClientMessage(ice?Component.translatable("machine.miststar.ice_joke"):MachineTuning.module(part),true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -342,7 +353,7 @@ final class Factories {
                     int tier=((Machines.Housing)core.getBlock()).tier;
                     var line=chosen.performance(level,origin,face,tier);
                     var message=chosen.power()?Component.translatable("factory.miststar.power_ready",getName(),
-                            PowerStation.production(line,tier),line.saving+line.recovery)
+                            PowerStation.production(line,chosen.kind,tier),line.saving+line.recovery)
                             :Component.translatable("factory.miststar.ready",getName(),line.speed,line.saving,line.recovery);
                     player.displayClientMessage(message,true);
                 }

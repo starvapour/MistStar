@@ -291,7 +291,7 @@ final class CreativeCatalog {
             ids.add(PhaseTank.tank(true,tier));
         }
         ids.add(HyperParticles.TANK);
-        for (String tier:MachineGuide.TIERS) ids.add(tier+"_machine_wrench");
+        ids.addAll(MachineGuide.WRENCHES);
         for (String kind:MachineGuide.TYPES)
             for (String tier:MachineGuide.TIERS) ids.add(tier+"_"+kind);
         for (String kind:MachineGuide.TYPES) ids.add("ice_"+kind);
@@ -416,10 +416,10 @@ final class CreativeCatalog {
         if (tab==Tab.MACHINES) {
             // 五种粒子样本紧随空的聚集形储罐，蒸气样本单独排列
             for (String particle:HyperParticles.ids())
-                output.accept(HyperParticles.filled(particle,HyperParticles.CAPACITY));
+                output.accept(HyperParticles.filled(particle,HyperParticles.capacity()));
             for (String material:MaterialPhases.MATERIALS)
                 output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
-                        MaterialPhases.vapor(material),PhaseTank.CAPACITY)));
+                        MaterialPhases.vapor(material),PhaseTank.capacity(1))));
         }
         // 新接入且尚未写入显式排序表的物品自动按类型归位，避免漏出创造栏
         byId.entrySet().stream()

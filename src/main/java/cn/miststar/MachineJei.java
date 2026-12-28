@@ -71,8 +71,14 @@ final class MachineJei {
 
     static void handlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(MachineScreen.class, new AlloyMark());
-        registration.addGuiContainerHandler(MachineScreen.class, new IGuiContainerHandler<MachineScreen>() {
-            @Override public List<Rect2i> getGuiExtraAreas(MachineScreen screen) { return screen.planAreas(); }
+        ports(registration, MachineScreen.class);
+        ports(registration, AssemblerScreen.class);
+        ports(registration, GridPowerScreen.class);
+    }
+
+    private static <S extends MachinePanel<?>> void ports(IGuiHandlerRegistration registration, Class<S> type) {
+        registration.addGuiContainerHandler(type, new IGuiContainerHandler<S>() {
+            @Override public List<Rect2i> getGuiExtraAreas(S screen) { return screen.portAreas(); }
         });
     }
 

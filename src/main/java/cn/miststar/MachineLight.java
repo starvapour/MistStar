@@ -27,7 +27,7 @@ abstract class MachineLight extends BlockEntity {
         return switch (kind) {
             case "kiln","melter" -> 13;
             case "alloy" -> 12;
-            case "caster","generator" -> 11;
+            case "caster","generator","geothermal_generator","biomass_generator" -> 11;
             default -> tier<2?0:tier==5?10:4+tier;
         };
     }

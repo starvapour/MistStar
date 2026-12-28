@@ -3,6 +3,9 @@ package cn.miststar;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.fluid.JadeFluidObject;
+import snownee.jade.api.ui.BoxStyle;
+import snownee.jade.api.ui.IElementHelper;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
@@ -46,7 +49,31 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
             tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE);
             tooltip.remove(JadeIds.UNIVERSAL_ENERGY_STORAGE);
             tooltip.remove(JadeIds.UNIVERSAL_FLUID_STORAGE);
-            lines.forEach(tooltip::add);
+            var ui=IElementHelper.get();
+            for (int i=0;i<lines.size();i++) {
+                boolean icons=false;
+                float progress=-1;
+                for (var visual:reader.visuals()) {
+                    if (visual.row()!=i) continue;
+                    if (visual.progress()>=0) {
+                        progress=visual.progress();
+                        continue;
+                    }
+                    var fluid=visual.fluid();
+                    if (fluid.isEmpty() && visual.item().isEmpty()) continue;
+                    var icon=fluid.isEmpty()?ui.item(visual.item(),.8f,""):
+                            ui.fluid(JadeFluidObject.of(fluid.getFluid(),fluid.getAmount()));
+                    if (icons) tooltip.append(icon);
+                    else tooltip.add(icon);
+                    icons=true;
+                }
+                if (icons) {
+                    tooltip.append(ui.spacer(3,0));
+                    tooltip.append(lines.get(i));
+                } else tooltip.add(lines.get(i));
+                if (progress>=0) tooltip.add(ui.progress(progress,null,
+                        ui.progressStyle().color(0xff63ddbf),BoxStyle.getNestedBox(),false));
+            }
         }
     }
 }

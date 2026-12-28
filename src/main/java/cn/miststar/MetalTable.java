@@ -47,7 +47,10 @@ final class MetalTable extends CraftingTableBlock implements EntityBlock {
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<Grid>> TYPE=TYPES.register(ID,()->
             BlockEntityType.Builder.of(Grid::new,BLOCK.get()).build(null));
 
-    static void register(IEventBus bus) { TYPES.register(bus); }
+    static void register(IEventBus bus) {
+        TYPES.register(bus);
+        bus.addListener(MetalTableChoices::register);
+    }
 
     private MetalTable(Properties properties) {
         super(properties);
@@ -120,6 +123,7 @@ final class MetalTable extends CraftingTableBlock implements EntityBlock {
         Inputs() { super(9); }
 
         void begin() { editing++; }
+        boolean editing() { return editing>0; }
         void finish() { if (--editing==0) setChanged(); }
         @Override public void setChanged() { if (editing==0) super.setChanged(); }
         @Override public int getWidth() { return 3; }

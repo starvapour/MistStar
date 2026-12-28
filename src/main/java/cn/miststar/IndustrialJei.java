@@ -11,6 +11,7 @@ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -70,8 +71,8 @@ final class IndustrialJei {
         operations.put("press",new Operation("press","",1));
         for (String kind:MachineGuide.EXTRA) if (!kind.equals("assembler"))
             operations.put(kind,new Operation(kind,"",Machines.operational(kind,0)?0:2));
-        // 发电机按燃料而非物品加工配方索引，由 GridPowerJei 创建对应工艺页
-        for (var plan:Factories.PLANS) if (!plan.kind().equals("generator"))
+        // 发电机按燃料或环境索引，由 GridPowerJei 创建对应工艺页
+        for (var plan:Factories.PLANS) if (!plan.power())
             operations.putIfAbsent(plan.id(),new Operation(plan.kind(),plan.id(),plan.tier()));
         return operations;
     }
@@ -168,6 +169,11 @@ final class IndustrialJei {
         @Override public int getWidth() { return 168; }
         @Override public int getHeight() { return 80; }
 
+        @Override public void createRecipeExtras(IRecipeExtrasBuilder extras,Entry entry,IFocusGroup focuses) {
+            if (!entry.recipe.line().isEmpty())
+                IndustrialJeiAssembly.openButton(extras,entry.recipe.line(),entry.recipe.tier(),65);
+        }
+
         private static Component retained(IndustrialRecipe recipe) {
             return text(recipe.kind().equals("rock_former")?"lava":"kept");
         }
@@ -248,7 +254,7 @@ final class IndustrialJei {
             else if (r.mold()) detail=retained(r);
             else if (r.kind().equals("rock_former")) detail=text("bucket");
             else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");
-            if (detail!=null) fit(g,detail,2,67,164,0x214e83);
+            if (detail!=null) fit(g,detail,2,67,r.line().isEmpty()?164:111,0x214e83);
         }
 
         @Override public void getTooltip(ITooltipBuilder tooltip,Entry entry,IRecipeSlotsView slots,double mx,double my) {
@@ -257,7 +263,7 @@ final class IndustrialJei {
             else if (my>=39 && my<53) {
                 tooltip.add(text("base"));
                 if (recipe.tier()<2) tooltip.add(Component.translatable("jei.miststar.machine.manual"));
-            } else if (my>=65) {
+            } else if (my>=65 && (recipe.line().isEmpty() || mx<116)) {
                 if (!recipe.line().isEmpty()) {
                     tooltip.add(text("line_help"));
                     if (recipe.tier()<4) {

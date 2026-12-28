@@ -164,6 +164,8 @@ public final class Miststar {
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue DISABLE_ALBUM_ANIMATIONS=CLIENT_CONFIG.define("disableAlbumAnimations",false);
 
     public Miststar(IEventBus bus, ModContainer context) {
+        context.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,MachineTuning.SPEC,"miststar-machines.toml");
+        NeoForge.EVENT_BUS.addListener(MachineStats::tooltip);
         NpcBubble.register(CLIENT_CONFIG);
         context.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,CLIENT_CONFIG.build(),"miststar-client.toml");
         FlowingCrystal.register(context);

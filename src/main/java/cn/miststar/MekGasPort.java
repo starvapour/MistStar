@@ -142,6 +142,14 @@ final class MekGasPort implements IChemicalHandler {
             if (offered.isEmpty()) continue;
             long amount=offered.getAmount()-target.insertChemical(offered,Action.SIMULATE).getAmount();
             if (amount<=0) continue;
+            if (!pull) {
+                var sample=vessel.contents();
+                if (!ChemicalStack.isSameChemical(own.chemical(sample),offered)) return 0;
+                return vessel.push(sample,(int)amount,fluid->{
+                    var sent=own.chemical(fluid);
+                    return (int)(sent.getAmount()-target.insertChemical(sent,Action.EXECUTE).getAmount());
+                });
+            }
             var sent=source.extractChemical(tank,amount,Action.EXECUTE);
             if (sent.isEmpty()) continue;
             var rest=target.insertChemical(sent,Action.EXECUTE);
