@@ -1,0 +1,21 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:ghostface_tree_living_log"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:ghostface_tree_living_planks",
+    "count": 6
+  },
+  "ticks": 80,
+  "byproduct": {
+    "id": "miststar:sawdust",
+    "count": 1
+  },
+  "bark": {
+    "id": "miststar:ghostface_tree_bark",
+    "count": 1
+  }
+}

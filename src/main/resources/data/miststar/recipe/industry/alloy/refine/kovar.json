@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/invar"
+  },
+  "first_count": 5,
+  "result": {
+    "id": "miststar:kovar_ingot",
+    "count": 6
+  },
+  "ticks": 340,
+  "second": {
+    "tag": "c:ingots/cobalt"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

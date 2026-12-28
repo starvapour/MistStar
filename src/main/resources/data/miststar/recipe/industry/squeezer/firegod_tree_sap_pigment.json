@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:firegod_tree_sap_pigment"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:red_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

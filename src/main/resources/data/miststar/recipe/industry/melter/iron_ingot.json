@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:ingots/iron"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "output_fluid": {
+    "id": "miststar:molten_iron",
+    "amount": 90
+  }
+}

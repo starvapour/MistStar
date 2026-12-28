@@ -6,7 +6,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -18,6 +20,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,15 +37,16 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
     private static final int[] FIRE_X={12,13,13,19,16,16};
     private static volatile Rig[] pending;
     private static Map<String,Part[][]> models=Map.of();
-    private final Map<MachineEntity,Clock> clocks=new WeakHashMap<>();
+    private final Map<BlockEntity,Clock> clocks=new WeakHashMap<>();
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Machines.TYPE.get(),context->new MachineRenderer());
+        event.registerBlockEntityRenderer(GridPower.TYPE.get(),context->new MachineRenderer()::renderPower);
     }
 
     @SubscribeEvent public static void items(FMLClientSetupEvent event) {
         event.enqueueWork(()->{
-            for (String kind:MachineGuide.TYPES) if (!kind.equals("freezer"))
+            for (String kind:MachineGuide.TYPES) if (Machines.operational(kind,0))
                 ItemProperties.register(Machines.item("wood_"+kind),Cocoon.id("machine_wear"),
                         (stack,world,holder,seed)->Machines.wear(stack)/8f);
         });
@@ -49,11 +54,15 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
 
     // 只给运动部件和受开关控制的发光件另行烘焙，固定外壳留在区块网格里
     @SubscribeEvent public static void additional(ModelEvent.RegisterAdditional event) {
-        try (var reader=Minecraft.getInstance().getResourceManager().openAsReader(Cocoon.id("machine_motion.json"))) {
-            pending=new Gson().fromJson(reader,Rig[].class);
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
+        var rigs=new ArrayList<Rig>();
+        for (var name:List.of("machine_motion.json","grid_motion.json")) {
+            try (var reader=Minecraft.getInstance().getResourceManager().openAsReader(Cocoon.id(name))) {
+                rigs.addAll(List.of(new Gson().fromJson(reader,Rig[].class)));
+            } catch (IOException error) {
+                throw new UncheckedIOException(error);
+            }
         }
+        pending=rigs.toArray(Rig[]::new);
         for (var rig:pending) for (var skin:rig.stages) for (var joint:rig.joints)
             event.register(joint.location(skin));
     }
@@ -102,8 +111,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         private double last=Double.NaN;
         private double time;
 
-        double advance(MachineEntity machine,float partial) {
-            if (machine.active) {
+        double advance(BlockEntity machine,boolean active,float partial) {
+            if (active) {
                 double now=machine.getLevel().getGameTime()+(double)partial;
                 if (now>last) time=(time+(now-last)/80)%1;
                 last=now;
@@ -114,10 +123,21 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
 
     @Override public void render(MachineEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,
                                  int light,int overlay) {
+        draw(machine,machine.id,machine.active,partial,pose,buffers,light,overlay);
+    }
+
+    private void renderPower(GridPowerEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,
+                             int light,int overlay) {
+        var id=BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath();
+        draw(machine,id,machine.active(),partial,pose,buffers,light,overlay);
+    }
+
+    private void draw(BlockEntity machine,String id,boolean active,float partial,PoseStack pose,
+                      MultiBufferSource buffers,int light,int overlay) {
         var state=machine.getBlockState();
-        var stages=models.get(machine.id);
+        var stages=models.get(id);
         var parts=stages[stages.length==1?0:state.getValue(Machines.DAMAGE)];
-        double time=clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,partial);
+        double time=clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,active,partial);
         pose.pushPose();
         pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(Machines.FACING).toYRot()));
@@ -125,16 +145,18 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         var solid=buffers.getBuffer(Sheets.solidBlockSheet());
         boolean ice=false;
         for (var part:parts) {
-            part.draw(pose,solid,light,overlay,time,machine.active,false);
+            part.draw(pose,solid,light,overlay,time,active,false);
             ice|=part.joint.glass;
         }
         if (ice) {
             var glass=buffers.getBuffer(Sheets.translucentCullBlockSheet());
             for (var part:parts) if (part.joint.glass)
-                part.draw(pose,glass,light,overlay,time,machine.active,true);
+                part.draw(pose,glass,light,overlay,time,active,true);
         }
-        if (machine.active && (machine.tier>=4 || machine.kind.equals("kiln")))
-            glow(machine,pose,buffers,time);
+        if (id.startsWith("vein_"))
+            VeinEmission.machine(pose,buffers,machine.getBlockPos(),VeinEmission.ticks(machine,partial),id,active);
+        else if (active && machine instanceof MachineEntity e && (e.tier==4 || e.kind.equals("kiln")))
+            glow(e,pose,buffers,time);
         pose.popPose();
     }
 
@@ -173,17 +195,9 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         int tier=machine.tier;
         if (machine.kind.equals("kiln"))
             light.halo(new Vec3(FIRE_X[tier],13,30),10,10,0xff560f,(int)(55*pulse),12);
-        if (tier==4 || tier==5) {
-            int x=tier==4?6:3;
+        if (tier==4) {
             for (int side=-1;side<=1;side+=2)
-                light.halo(new Vec3(16+side*(16-x),15,30),6,6,0x299dff,(int)(51*pulse),8);
-        }
-        if (tier==5) for (int i=0;i<24;i++) {
-            double v=i/24.0,step=(time*(1+i%2)+v)%1;
-            double x=16+(i%2==0?-1:1)*(12+Math.sin(TURN*(step+i*.139))*2.6);
-            double r=.12+.25*Math.pow(Math.sin(i*5.3),2);
-            light.halo(new Vec3(x,6+20*step,22-7*Math.sin(TURN*v)),r,r,0xa1e1ff,
-                    (int)(178*Math.sin(Math.PI*step)),4);
+                light.halo(new Vec3(16+side*10,15,30),6,6,0x299dff,(int)(51*pulse),8);
         }
     }
 }

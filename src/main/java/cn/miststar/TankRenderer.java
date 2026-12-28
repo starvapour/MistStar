@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -42,7 +43,7 @@ final class TankRenderer {
         event.registerBlockEntityRenderer(Miststar.VAPOR_LIFT.get(),context->new VaporCloudRenderer());
         event.registerBlockEntityRenderer(PhaseTank.TYPE.get(),context->(tank,partial,pose,buffers,light,overlay)->
                 render(tank.getBlockState(),tank.contents(),tank.mode(Direction.UP),tank.mode(Direction.DOWN),
-                        partial,pose,buffers,light,overlay,false));
+                        partial,pose,buffers,light,overlay,false,tank.getBlockPos()));
         event.registerBlockEntityRenderer(HyperParticles.TYPE.get(),context->(tank,partial,pose,buffers,light,overlay)->
                 AggregationField.render(tank.id(),tank.amount(),partial,pose,light,null));
     }
@@ -89,13 +90,13 @@ final class TankRenderer {
             var state=Block.byItem(stack.getItem()).defaultBlockState().setValue(PhaseTank.FACING,Direction.SOUTH);
             mc.getBlockRenderer().renderSingleBlock(state,pose,buffers,light,overlay,ModelData.EMPTY,null);
             render(state,PhaseTank.contents(stack),PhaseTank.mode(stack,Direction.UP),PhaseTank.mode(stack,Direction.DOWN),
-                    partial,pose,buffers,light,overlay,context==ItemDisplayContext.GUI);
+                    partial,pose,buffers,light,overlay,context==ItemDisplayContext.GUI,BlockPos.ZERO);
         }
     }
 
     // 原点在底面中心，单位为半个纹素，量管和接缝随朝南的外壳一起转动
     private static void render(BlockState state,FluidStack fluid,Mode top,Mode bottom,float partial,PoseStack pose,
-                               MultiBufferSource buffers,int light,int overlay,boolean gui) {
+                               MultiBufferSource buffers,int light,int overlay,boolean gui,BlockPos pos) {
         var tank=(PhaseTank)state.getBlock();
         if (fluid.isEmpty() && tank.tier<2) return;
         pose.pushPose();
@@ -111,7 +112,12 @@ final class TankRenderer {
             ports.mark(tank,bottom,false);
         }
         if (!fluid.isEmpty()) fill(fluid,tank,pose.last(),buffers,light,overlay,partial);
-        if (tank.tier>=4) TankLight.suspend(tank.gas,tank.tier,partial,pose.last(),buffers,gui);
+        if (tank.tier==4) TankLight.suspend(tank.gas,partial,pose.last(),buffers,gui);
+        if (tank.tier==5) {
+            var level=Minecraft.getInstance().level;
+            double ticks=level==null?0:level.getGameTime()%2400L+(double)partial;
+            VeinEmission.tank(pose,buffers,pos,ticks,tank.gas,gui);
+        }
         pose.popPose();
     }
 

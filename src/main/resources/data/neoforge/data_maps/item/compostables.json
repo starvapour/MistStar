@@ -13,6 +13,7 @@
     "miststar:stripe_leaves": 0.3,
     "miststar:stripe_sapling": 0.3,
     "miststar:sea_sapling": 0.3,
+    "miststar:sawdust": 0.3,
     "miststar:tall_grass": 0.5,
     "miststar:dried_ribbonweed_block": 0.5,
     "miststar:dried_anchorgrass_block": 0.5,
@@ -20,6 +21,7 @@
     "miststar:jawreed": 0.65,
     "miststar:dish_bloom": 0.65,
     "miststar:cloud_bloom_flower": 0.65,
-    "miststar:floating_trileaf_specimen": 0.65
+    "miststar:floating_trileaf_specimen": 0.65,
+    "miststar:press_cake": 0.65
   }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:cracklefruit_bearing_tree_door"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:cracklefruit_bearing_tree_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

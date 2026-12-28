@@ -1,0 +1,29 @@
+{
+  "type": "miststar:underdeep",
+  "site": "tide_lock",
+  "columns": [
+    "miststar:indigo_glade",
+    "miststar:star_isles",
+    "miststar:rainbow_shelf",
+    "miststar:abyss",
+    "miststar:polar_sea",
+    "miststar:river",
+    "miststar:sacred_city",
+    "miststar:xun_city"
+  ],
+  "bottom": -42,
+  "top": 2,
+  "biomes": [
+    "miststar:abyss",
+    "miststar:deep_caverns",
+    "miststar:indigo_glade",
+    "miststar:polar_sea",
+    "miststar:rainbow_shelf",
+    "miststar:river",
+    "miststar:sacred_city",
+    "miststar:star_isles",
+    "miststar:xun_city"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

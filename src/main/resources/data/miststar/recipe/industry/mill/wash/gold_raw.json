@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 3,
+  "first": {
+    "tag": "c:raw_materials/gold"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:gold_dust",
+    "count": 3
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "wash"
+}

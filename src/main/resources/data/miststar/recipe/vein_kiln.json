@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:platinum_wire"
+    },
+    "X": {
+      "item": "minecraft:furnace"
+    },
+    "Y": {
+      "item": "minecraft:charcoal"
+    },
+    "U": {
+      "item": "miststar:super_kiln"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_kiln",
+    "count": 1
+  }
+}

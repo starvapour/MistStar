@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 4,
+  "first": {
+    "tag": "c:raw_materials/zinc"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:zinc_dust",
+    "count": 3
+  },
+  "ticks": 120,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 500
+  },
+  "line": "flotation"
+}

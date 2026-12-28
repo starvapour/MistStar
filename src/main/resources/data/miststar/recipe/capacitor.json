@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "CIC",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "miststar:copper_plate"
+    },
+    "C": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "I": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "miststar:capacitor",
+    "count": 4
+  }
+}

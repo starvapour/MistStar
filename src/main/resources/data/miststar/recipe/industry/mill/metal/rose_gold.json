@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 0,
+  "first": {
+    "tag": "c:ingots/rose_gold"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rose_gold_dust",
+    "count": 1
+  },
+  "ticks": 100
+}

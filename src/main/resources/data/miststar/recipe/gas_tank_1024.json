@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:iron_nugget"
+    },
+    "U": {
+      "item": "miststar:gas_tank_256"
+    }
+  },
+  "result": {
+    "id": "miststar:gas_tank_1024",
+    "count": 1
+  }
+}

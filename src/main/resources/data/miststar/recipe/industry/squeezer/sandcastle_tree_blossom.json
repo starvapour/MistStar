@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:sandcastle_tree_blossom"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:orange_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

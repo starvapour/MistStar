@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:rope_yard",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 19,
+    "separation": 12,
+    "salt": 9673050,
+    "frequency": 0.8
+  }
+}

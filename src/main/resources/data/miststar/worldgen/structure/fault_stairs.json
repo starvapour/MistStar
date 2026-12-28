@@ -1,0 +1,23 @@
+{
+  "type": "miststar:underdeep",
+  "site": "fault_stairs",
+  "columns": [
+    "miststar:xiankong_mountain",
+    "miststar:qiumo_desert",
+    "miststar:tianhuang_barrens",
+    "miststar:xundi_rift",
+    "miststar:dragon_volcano"
+  ],
+  "bottom": -33,
+  "top": 14,
+  "biomes": [
+    "miststar:deep_caverns",
+    "miststar:dragon_volcano",
+    "miststar:qiumo_desert",
+    "miststar:tianhuang_barrens",
+    "miststar:xiankong_mountain",
+    "miststar:xundi_rift"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

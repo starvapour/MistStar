@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:graphite_electrode"
+    },
+    "Y": {
+      "item": "miststar:invar_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_vacuum",
+    "count": 1
+  }
+}

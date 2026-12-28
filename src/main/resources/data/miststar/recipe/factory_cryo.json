@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:magnetocaloric_alloy_plate"
+    },
+    "Y": {
+      "item": "minecraft:packed_ice"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_cryo",
+    "count": 1
+  }
+}

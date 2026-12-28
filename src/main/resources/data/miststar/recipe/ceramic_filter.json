@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "SCS",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "miststar:ceramic_filter",
+    "count": 4
+  }
+}

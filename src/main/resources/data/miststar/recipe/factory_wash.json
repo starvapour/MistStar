@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:galvanized_rotor"
+    },
+    "Y": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_wash",
+    "count": 1
+  }
+}

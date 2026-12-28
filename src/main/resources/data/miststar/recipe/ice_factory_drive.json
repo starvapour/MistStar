@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "minecraft:stone"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_factory_drive",
+    "count": 1
+  }
+}

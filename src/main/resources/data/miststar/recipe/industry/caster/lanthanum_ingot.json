@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "caster",
+  "tier": 2,
+  "first": {
+    "item": "miststar:casting_mold_ingot"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "mold": true,
+  "input_fluid": {
+    "id": "miststar:molten_lanthanum",
+    "amount": 90
+  },
+  "result": {
+    "id": "miststar:lanthanum_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "B": {
+      "item": "miststar:copper_wire"
+    },
+    "X": {
+      "item": "minecraft:string"
+    },
+    "Y": {
+      "item": "minecraft:stick"
+    },
+    "U": {
+      "item": "miststar:iron_sifter"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_sifter",
+    "count": 1
+  }
+}

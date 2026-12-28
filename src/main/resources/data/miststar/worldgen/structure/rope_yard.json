@@ -1,0 +1,31 @@
+{
+  "type": "miststar:underdeep",
+  "site": "rope_yard",
+  "columns": [
+    "miststar:moonlight_forest",
+    "miststar:gulong_rainforest",
+    "miststar:prairie",
+    "miststar:xiankong_mountain",
+    "miststar:xundi_rift",
+    "miststar:star_isles",
+    "miststar:cloud_vault",
+    "miststar:qiyue_ancestral_land",
+    "miststar:xun_city"
+  ],
+  "bottom": -37,
+  "top": 12,
+  "biomes": [
+    "miststar:cloud_vault",
+    "miststar:deep_caverns",
+    "miststar:gulong_rainforest",
+    "miststar:moonlight_forest",
+    "miststar:prairie",
+    "miststar:qiyue_ancestral_land",
+    "miststar:star_isles",
+    "miststar:xiankong_mountain",
+    "miststar:xun_city",
+    "miststar:xundi_rift"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

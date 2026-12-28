@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "B": {
+      "item": "minecraft:cobblestone"
+    },
+    "X": {
+      "item": "minecraft:cobblestone"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    },
+    "U": {
+      "item": "miststar:wood_rock_former"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_rock_former",
+    "count": 1
+  }
+}

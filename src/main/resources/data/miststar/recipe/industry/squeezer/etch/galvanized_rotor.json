@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 2,
+  "first": {
+    "item": "miststar:rotor"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:galvanized_rotor",
+    "count": 1
+  },
+  "ticks": 120,
+  "second": {
+    "item": "miststar:zinc_nugget"
+  },
+  "second_count": 1,
+  "line": "etch"
+}

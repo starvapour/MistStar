@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:wood_ingot"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "B": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "minecraft:cobblestone"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_rock_former",
+    "count": 1
+  }
+}

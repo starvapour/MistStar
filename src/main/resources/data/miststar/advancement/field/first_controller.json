@@ -1,0 +1,35 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "collect": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:control_unit"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "collect"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.first_controller"
+    },
+    "description": {
+      "translate": "advancement.miststar.first_controller.desc"
+    },
+    "icon": {
+      "id": "miststar:control_unit"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

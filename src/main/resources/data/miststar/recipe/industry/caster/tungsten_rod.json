@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "caster",
+  "tier": 2,
+  "first": {
+    "item": "miststar:casting_mold_rod"
+  },
+  "first_count": 1,
+  "ticks": 40,
+  "mold": true,
+  "input_fluid": {
+    "id": "miststar:molten_tungsten",
+    "amount": 45
+  },
+  "result": {
+    "id": "miststar:tungsten_rod",
+    "count": 1
+  }
+}

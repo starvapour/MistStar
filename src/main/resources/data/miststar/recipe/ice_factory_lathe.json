@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:flint"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_factory_lathe",
+    "count": 1
+  }
+}

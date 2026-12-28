@@ -1,0 +1,22 @@
+{
+  "type": "miststar:underdeep",
+  "site": "compass_pit",
+  "columns": [
+    "miststar:prairie",
+    "miststar:tianhuang_barrens",
+    "miststar:nuclear_wasteland",
+    "miststar:deep_caverns",
+    "miststar:underground_great_wall"
+  ],
+  "bottom": -32,
+  "top": 14,
+  "biomes": [
+    "miststar:deep_caverns",
+    "miststar:nuclear_wasteland",
+    "miststar:prairie",
+    "miststar:tianhuang_barrens",
+    "miststar:underground_great_wall"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

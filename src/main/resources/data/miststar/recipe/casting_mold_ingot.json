@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "miststar:insulating_ceramic"
+    }
+  },
+  "result": {
+    "id": "miststar:casting_mold_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "item": "miststar:field_winding"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:ceramic_coated_winding",
+    "count": 2
+  },
+  "ticks": 180,
+  "second": {
+    "item": "miststar:insulating_ceramic"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

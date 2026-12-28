@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "minecraft:cobblestone"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    },
+    "U": {
+      "item": "miststar:cnc_rock_former"
+    }
+  },
+  "result": {
+    "id": "miststar:super_rock_former",
+    "count": 1
+  }
+}

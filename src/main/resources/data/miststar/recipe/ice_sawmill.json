@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass"
+    },
+    "X": {
+      "item": "minecraft:flint"
+    },
+    "Y": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_sawmill",
+    "count": 1
+  }
+}

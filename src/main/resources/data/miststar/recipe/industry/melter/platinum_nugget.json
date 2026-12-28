@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:nuggets/platinum"
+  },
+  "first_count": 1,
+  "ticks": 9,
+  "output_fluid": {
+    "id": "miststar:molten_platinum",
+    "amount": 10
+  }
+}

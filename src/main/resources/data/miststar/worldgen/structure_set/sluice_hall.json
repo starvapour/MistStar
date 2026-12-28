@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:sluice_hall",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 19,
+    "separation": 12,
+    "salt": 9696683,
+    "frequency": 0.78
+  }
+}

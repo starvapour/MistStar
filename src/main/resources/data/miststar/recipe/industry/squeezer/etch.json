@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 2,
+  "first": {
+    "item": "miststar:copper_plate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:etched_board",
+    "count": 2
+  },
+  "ticks": 160,
+  "second": {
+    "item": "miststar:etchant"
+  },
+  "second_count": 1,
+  "line": "etch"
+}

@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "B": {
+      "item": "minecraft:cobblestone"
+    },
+    "X": {
+      "item": "minecraft:brick"
+    },
+    "Y": {
+      "item": "minecraft:cobblestone"
+    },
+    "U": {
+      "item": "miststar:wood_roller"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_roller",
+    "count": 1
+  }
+}

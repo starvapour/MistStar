@@ -1,0 +1,17 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:dawn_mist_tree_wood"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:dawn_mist_tree_planks",
+    "count": 6
+  },
+  "ticks": 80,
+  "byproduct": {
+    "id": "miststar:sawdust",
+    "count": 1
+  }
+}

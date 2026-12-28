@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:platinum_wire"
+    },
+    "X": {
+      "item": "minecraft:cobblestone"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    },
+    "U": {
+      "item": "miststar:super_rock_former"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_rock_former",
+    "count": 1
+  }
+}

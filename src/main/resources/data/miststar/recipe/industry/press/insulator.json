@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "press",
+  "tier": 1,
+  "first": {
+    "item": "miststar:stone_ingot"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:insulating_ceramic",
+    "count": 4
+  },
+  "ticks": 100,
+  "second": {
+    "item": "minecraft:brick"
+  },
+  "second_count": 2
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:copper_wire",
+    "miststar:iron_wire",
+    "miststar:gold_wire",
+    "miststar:aluminum_wire",
+    "miststar:silver_wire",
+    "miststar:nickel_wire",
+    "miststar:platinum_wire",
+    "miststar:constantan_wire",
+    "miststar:solder_wire",
+    "miststar:steel_wire",
+    "miststar:invar_wire",
+    "miststar:electrum_wire"
+  ]
+}

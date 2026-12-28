@@ -110,10 +110,16 @@ final class PhaseTank extends Block implements EntityBlock {
 
     private PhaseTank(boolean gas,int tier) {
         super(Properties.of().strength(1.5f,4f).sound(tier==0?SoundType.WOOD:tier==1?SoundType.STONE:SoundType.METAL)
-                .noOcclusion().noLootTable());
+                .noOcclusion().noLootTable().lightLevel(state->MachineLight.idle(tier)));
         registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH));
         this.gas=gas;
         this.tier=tier;
+    }
+
+    @Override public boolean hasDynamicLightEmission(BlockState state) { return true; }
+
+    @Override public int getLightEmission(BlockState state,BlockGetter world,BlockPos pos) {
+        return MachineLight.read(state,world,pos);
     }
 
     static int capacity(int tier) {
@@ -169,6 +175,26 @@ final class PhaseTank extends Block implements EntityBlock {
 
     static int tier(BlockState state) {
         return state.getBlock() instanceof PhaseTank tank?tank.tier:-1;
+    }
+
+    static int toolTier(BlockState state) { return tier(state); }
+
+    static ItemStack pack(BlockState state,BlockEntity entity) {
+        if (!(entity instanceof Vessel vessel) || vessel.getBlockState()!=state || vessel.getLevel()==null || !vessel.active())
+            return ItemStack.EMPTY;
+        return vessel.drop();
+    }
+
+    static boolean upgrade(ItemStack source,ItemStack result) {
+        if (!valid(source) || !valid(result) || tier(result)!=tier(source)+1
+                || PhaseTankItem.isGasTank(source)!=PhaseTankItem.isGasTank(result)) return false;
+        // 从原罐实际可用的上下端口重建设置，木石罐升级后启用新罐默认端口
+        if (tier(source)>=2) {
+            int ports=mode(source,Direction.DOWN).ordinal() | mode(source,Direction.UP).ordinal()<<3;
+            if (ports!=0) result.set(PORTS.get(),ports);
+        }
+        setContents(result,contents(source));
+        return true;
     }
 
     private static List<DeferredHolder<Block,PhaseTank>> blocks() {
@@ -314,7 +340,7 @@ final class PhaseTank extends Block implements EntityBlock {
         @Override public void store(FluidStack fluid) { vessel.store(fluid); }
     }
 
-    static final class Vessel extends BlockEntity implements Port {
+    static final class Vessel extends MachineLight implements Port {
         private int cursor;
         private long flowTick=Long.MIN_VALUE;
         private int used;
@@ -327,6 +353,8 @@ final class PhaseTank extends Block implements EntityBlock {
         @Override public FluidStack contents() {
             return active()?sample().copy():FluidStack.EMPTY;
         }
+
+        @Override int emission() { return fluid(contents()); }
 
         // 两端、两种能力、主动和被动共用一份额度。手动装桶直接访问容器。
         private int remaining() {
@@ -405,15 +433,12 @@ final class PhaseTank extends Block implements EntityBlock {
 
         private void changed() {
             setChanged();
-            if (level!=null && !level.isClientSide) {
-                var state=getBlockState();
-                level.sendBlockUpdated(worldPosition,state,state,UPDATE_CLIENTS);
-            }
+            updateLight(true);
         }
 
         @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
             // 排空后仍发出非空更新包，客户端才会清除旧液面
-            return saveWithId(registries);
+            return withLight(saveWithId(registries));
         }
 
         @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {

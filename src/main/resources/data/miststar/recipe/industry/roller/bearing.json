@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "first": {
+    "item": "miststar:steel_plate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:precision_bearing",
+    "count": 4
+  },
+  "ticks": 140,
+  "second": {
+    "item": "miststar:bronze_ingot"
+  },
+  "second_count": 1,
+  "line": "lathe"
+}

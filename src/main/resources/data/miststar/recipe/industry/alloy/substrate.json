@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "item": "miststar:polished_wafer"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:vacuum_substrate",
+    "count": 4
+  },
+  "ticks": 280,
+  "second": {
+    "item": "miststar:kovar_ingot"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

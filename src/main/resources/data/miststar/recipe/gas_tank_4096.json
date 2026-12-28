@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:resonant_matrix"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:iron_nugget"
+    },
+    "U": {
+      "item": "miststar:gas_tank_1024"
+    }
+  },
+  "result": {
+    "id": "miststar:gas_tank_4096",
+    "count": 1
+  }
+}

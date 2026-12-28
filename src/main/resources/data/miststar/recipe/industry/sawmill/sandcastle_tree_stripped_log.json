@@ -1,0 +1,17 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:sandcastle_tree_stripped_log"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:sandcastle_tree_planks",
+    "count": 6
+  },
+  "ticks": 80,
+  "byproduct": {
+    "id": "miststar:sawdust",
+    "count": 1
+  }
+}

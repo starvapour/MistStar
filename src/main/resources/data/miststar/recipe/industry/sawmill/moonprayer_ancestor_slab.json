@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:moonprayer_ancestor_slab"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:moonprayer_ancestor_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

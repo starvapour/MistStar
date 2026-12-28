@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:storage_blocks/manganese_steel"
+  },
+  "first_count": 1,
+  "ticks": 720,
+  "output_fluid": {
+    "id": "miststar:molten_manganese_steel",
+    "amount": 810
+  }
+}

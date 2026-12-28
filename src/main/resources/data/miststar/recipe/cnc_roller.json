@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "B": {
+      "item": "miststar:copper_wire"
+    },
+    "X": {
+      "item": "minecraft:brick"
+    },
+    "Y": {
+      "item": "minecraft:cobblestone"
+    },
+    "U": {
+      "item": "miststar:iron_roller"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_roller",
+    "count": 1
+  }
+}

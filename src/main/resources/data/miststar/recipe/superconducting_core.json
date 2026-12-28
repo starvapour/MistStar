@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWS",
+    "VCV",
+    "SWS"
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:silver_wire"
+    },
+    "W": {
+      "item": "miststar:field_winding"
+    },
+    "V": {
+      "item": "miststar:gold_contact_substrate"
+    },
+    "C": {
+      "item": "miststar:control_unit"
+    }
+  },
+  "result": {
+    "id": "miststar:superconducting_core",
+    "count": 4
+  }
+}

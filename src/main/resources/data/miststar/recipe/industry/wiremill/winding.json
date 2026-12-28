@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "wiremill",
+  "tier": 3,
+  "first": {
+    "item": "miststar:silver_clad_wire"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:field_winding",
+    "count": 2
+  },
+  "ticks": 180,
+  "second": {
+    "item": "miststar:ceramic_filter"
+  },
+  "second_count": 1,
+  "line": "optics"
+}

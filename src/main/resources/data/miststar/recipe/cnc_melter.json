@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "B": {
+      "item": "miststar:copper_wire"
+    },
+    "X": {
+      "item": "minecraft:furnace"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    },
+    "U": {
+      "item": "miststar:iron_melter"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_melter",
+    "count": 1
+  }
+}

@@ -547,9 +547,25 @@
     "miststar:thunderwood_inverted_chime",
     "miststar:wood_mill",
     "miststar:wood_kiln",
-    "miststar:wood_press",
-    "miststar:wood_sifter",
     "miststar:wood_alloy",
-    "miststar:wood_freezer"
+    "miststar:wood_sifter",
+    "miststar:wood_press",
+    "miststar:wood_freezer",
+    "miststar:wood_sawmill",
+    "miststar:wood_squeezer",
+    "miststar:wood_roller",
+    "miststar:wood_wiremill",
+    "miststar:wood_melter",
+    "miststar:wood_caster",
+    "miststar:wood_filler",
+    "miststar:wood_pump",
+    "miststar:wood_rock_former",
+    "miststar:wood_assembler",
+    "miststar:wood_item_pipe",
+    "miststar:wood_liquid_pipe",
+    "miststar:wood_gas_pipe",
+    "miststar:wood_energy_pipe",
+    "miststar:wood_generator",
+    "miststar:wood_cell"
   ]
 }

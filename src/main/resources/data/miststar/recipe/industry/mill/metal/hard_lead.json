@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 0,
+  "first": {
+    "tag": "c:ingots/hard_lead"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:hard_lead_dust",
+    "count": 1
+  },
+  "ticks": 100
+}

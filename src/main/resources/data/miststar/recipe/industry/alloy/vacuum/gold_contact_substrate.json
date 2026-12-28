@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "item": "miststar:vacuum_substrate"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:gold_contact_substrate",
+    "count": 2
+  },
+  "ticks": 160,
+  "second": {
+    "item": "minecraft:gold_nugget"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

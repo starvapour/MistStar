@@ -3,6 +3,7 @@ package cn.miststar;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
@@ -32,7 +33,8 @@ final class MachinePorts {
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,type,
                     (e,side)->mode(e,side)==POWER ? new Power(e,side) : null);
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,type,
-                    (e,side)->e.kind.equals("freezer") && mode(e,side)==INPUT ? new Inlet(e,side,false) : null);
+                    (e,side)->e.kind.equals("freezer") && mode(e,side)==INPUT ? new Inlet(e,side,false)
+                            : e.fluids.port(side,mode(e,side),false));
         });
     }
 
@@ -67,6 +69,17 @@ final class MachinePorts {
         energy=1000*items;
     }
 
+    boolean portOpen(MachineEntity e,Direction side,int access,boolean internal) {
+        return (internal || !busy) && mode(e,side)==access;
+    }
+
+    int flow(MachineEntity e,int amount,boolean execute) {
+        refresh(e);
+        int n=Math.max(0,Math.min(water,amount));
+        if (execute) water-=n;
+        return n;
+    }
+
     private void commit(Runnable operation) {
         boolean previous=busy;
         busy=true;
@@ -74,11 +87,26 @@ final class MachinePorts {
         finally { busy=previous; }
     }
 
-    private static int inputs(MachineEntity e) { return e.kind.equals("alloy") || e.kind.equals("freezer") ? 2 : 1; }
+    static int inputs(MachineEntity e) {
+        if (e.assembler!=null) return MachineAssembler.SIZE;
+        return switch (e.kind) {
+            case "alloy","freezer","squeezer","roller","wiremill","sifter","mill","press","melter","rock_former" -> 2;
+            case "pump" -> 0;
+            default -> 1;
+        };
+    }
+
+    static int inputSlot(MachineEntity e,int slot) {
+        return e.assembler==null?slot:MachineAssembler.FIRST+slot;
+    }
+
+    private static boolean spentBucket(MachineEntity e) {
+        return e.kind.equals("freezer") && e.mode<3 && e.getItem(0).is(Items.BUCKET);
+    }
 
     private static boolean hasRoom(MachineEntity e) {
         for (int i=0;i<inputs(e);i++) {
-            var stack=e.getItem(i);
+            var stack=e.getItem(inputSlot(e,i));
             if (stack.isEmpty() || stack.getCount()<e.getMaxStackSize(stack)) return true;
         }
         return false;
@@ -86,40 +114,59 @@ final class MachinePorts {
 
     private record Cargo(MachineEntity e,Direction face,int access,boolean local) implements IItemHandler {
         private boolean open() { return mode(e,face)==access && (local || !e.ports.busy); }
-        @Override public int getSlots() { return access==OUTPUT?1:inputs(e); }
+        private int physical(int slot) {
+            if (access==INPUT) return inputSlot(e,slot);
+            if (slot==1 && e.kind.equals("freezer")) return 0;
+            if (slot==2 && e.kind.equals("sawmill")) return 5;
+            return slot==0?2:slot==1?4:MachineAssembler.FIRST+slot-2;
+        }
+        private boolean visible(int slot) {
+            if (slot<0 || slot>=getSlots()) return false;
+            if (access==INPUT) return true;
+            if (slot==1 && e.kind.equals("freezer")) return spentBucket(e);
+            return slot<2 || e.assembler==null || e.assembler.returned(physical(slot));
+        }
+        @Override public int getSlots() {
+            if (access==INPUT) return inputs(e);
+            if (e.kind.equals("sawmill")) return 3;
+            return e.assembler!=null?2+MachineAssembler.SIZE:e.hasSecondary() || e.kind.equals("freezer")?2:1;
+        }
         @Override public int getSlotLimit(int slot) {
             return open() && slot>=0 && slot<getSlots()?e.getMaxStackSize():0;
         }
         @Override public ItemStack getStackInSlot(int slot) {
-            return open() && slot>=0 && slot<getSlots()?e.getItem(access==OUTPUT?2:slot).copy():ItemStack.EMPTY;
+            return open() && visible(slot)?e.getItem(physical(slot)).copy():ItemStack.EMPTY;
         }
         @Override public boolean isItemValid(int slot,ItemStack stack) {
-            return access==INPUT && open() && slot>=0 && slot<inputs(e) && !stack.isEmpty() && e.canPlaceItem(slot,stack);
+            return access==INPUT && open() && slot>=0 && slot<inputs(e) && !stack.isEmpty() && e.canPlaceItem(physical(slot),stack);
         }
         @Override public ItemStack insertItem(int slot,ItemStack stack,boolean simulate) {
             if (!isItemValid(slot,stack) || !simulate && e.getLevel().isClientSide) return stack;
-            var current=e.getItem(slot);
+            int index=physical(slot);
+            var current=e.getItem(index);
             if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current,stack)) return stack;
             e.ports.refresh(e);
-            int n=Math.min(e.ports.items,Math.min(stack.getCount(),e.getMaxStackSize(stack)-current.getCount()));
+            int room=Math.min(e.ports.items,Math.min(stack.getCount(),e.getMaxStackSize(stack)-current.getCount()));
+            int n=e.assembler==null?room:e.assembler.limit(index,stack,room);
             if (n<=0) return stack;
             if (!simulate) {
                 e.ports.items-=n;
-                e.ports.commit(()->e.setItem(slot,stack.copyWithCount(current.getCount()+n)));
+                e.ports.commit(()->e.setItem(index,stack.copyWithCount(current.getCount()+n)));
             }
             return stack.copyWithCount(stack.getCount()-n);
         }
         @Override public ItemStack extractItem(int slot,int amount,boolean simulate) {
-            if (access!=OUTPUT || slot!=0 || !open() || amount<=0 || !simulate && e.getLevel().isClientSide)
+            if (access!=OUTPUT || !visible(slot) || !open() || amount<=0 || !simulate && e.getLevel().isClientSide)
                 return ItemStack.EMPTY;
-            var current=e.getItem(2);
+            int index=physical(slot);
+            var current=e.getItem(index);
             e.ports.refresh(e);
             int n=Math.min(e.ports.items,Math.min(current.getCount(),amount));
             if (n<=0) return ItemStack.EMPTY;
             var taken=current.copyWithCount(n);
             if (!simulate) {
                 e.ports.items-=n;
-                e.ports.commit(()->e.setItem(2,current.copyWithCount(current.getCount()-n)));
+                e.ports.commit(()->e.setItem(index,current.copyWithCount(current.getCount()-n)));
             }
             return taken;
         }
@@ -187,10 +234,13 @@ final class MachinePorts {
             int index=(first+i)%e.sides.length;
             int access=e.sides[index];
             boolean pull=access==INPUT && e.pull;
-            if (!pull && (access!=OUTPUT || !e.push || e.getItem(2).isEmpty())) continue;
+            if (!pull && (access!=OUTPUT || !e.push)) continue;
             boolean fill=pull && e.kind.equals("freezer") && water>0 && e.water<MachineEntity.WATER;
-            boolean cargo=items>0 && (!pull || hasRoom(e));
-            if (!cargo && !fill) continue;
+            boolean fluid=water>0 && (pull?e.fluids.inlet && e.fluids.input.getAmount()<MachineEntity.WATER:
+                    e.fluids.outlet && !e.fluids.output.isEmpty());
+            boolean cargo=items>0 && (pull?hasRoom(e):!e.getItem(2).isEmpty() || !e.getItem(4).isEmpty()
+                    || e.kind.equals("sawmill") && !e.getItem(5).isEmpty() || spentBucket(e) || e.assembler!=null);
+            if (!cargo && !fill && !fluid) continue;
             var face=side(front,index);
             var pos=e.getBlockPos().relative(face);
             if (!level.hasChunkAt(pos)) continue;
@@ -201,6 +251,21 @@ final class MachinePorts {
                     var moved=FluidUtil.tryFluidTransfer(new Inlet(e,face,true),source,WATER.copyWithAmount(water),true);
                     if (!moved.isEmpty() && cursor==first) cursor=(index+1)%e.sides.length;
                 }
+            }
+            if (fluid) {
+                var target=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,opposite);
+                var tank=e.fluids.port(face,access,true);
+                boolean sent=false;
+                if (target!=null) {
+                    var filter=e.fluids.input;
+                    var moved=!pull?FluidUtil.tryFluidTransfer(target,tank,water,true)
+                            :filter.isEmpty()?FluidUtil.tryFluidTransfer(tank,target,water,true)
+                            :FluidUtil.tryFluidTransfer(tank,target,filter.copyWithAmount(water),true);
+                    sent=!moved.isEmpty();
+                }
+                if (!sent && Conduits.MEK && e.kind.equals("filler"))
+                    sent=MekGasPort.transfer(e,tank,pos,opposite,pull,water)>0;
+                if (sent) cursor=(index+1)%e.sides.length;
             }
             if (!cargo) continue;
             var neighbor=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,opposite);
@@ -226,7 +291,8 @@ final class MachinePorts {
             // 邻机实际收量少于模拟时先退回原槽，外部只读源无法退回的余量原地落出
             if (from instanceof Cargo source && source.local) {
                 items+=rest.getCount();
-                e.setItem(2,rest.copyWithCount(e.getItem(2).getCount()+rest.getCount()));
+                int index=source.physical(slot);
+                e.setItem(index,rest.copyWithCount(e.getItem(index).getCount()+rest.getCount()));
             } else {
                 var remainder=from.insertItem(slot,rest,false);
                 var p=e.getBlockPos();

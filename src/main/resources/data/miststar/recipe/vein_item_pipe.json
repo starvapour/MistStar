@@ -1,0 +1,26 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FUG",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:resonant_matrix"
+    },
+    "U": {
+      "item": "miststar:super_item_pipe"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_item_pipe",
+    "count": 1
+  }
+}

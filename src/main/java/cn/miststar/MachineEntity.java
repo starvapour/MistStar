@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.HashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -33,25 +35,28 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
-final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+final class MachineEntity extends MachineLight implements WorldlyContainer, MenuProvider {
     static final int CAPACITY=100000,WATER=16000;
     private static final int[] NONE={};
     final String kind,id;
     final int tier;
     final MachinePorts ports=new MachinePorts();
     final int[] sides={1,2,0,0,3};
-    private final NonNullList<ItemStack> items=NonNullList.withSize(4,ItemStack.EMPTY);
+    private final NonNullList<ItemStack> items;
+    final MachineAssembler assembler;
+    final IndustrialFluids fluids;
+    final IndustrialWork industry;
     private final Map<ResourceLocation,Integer> smelted=new HashMap<>();
     int progress,duration,wear,energy,water,mode;
     boolean pull,push,active;
-    private ResourceLocation recipeId,lockId;
+    ResourceLocation recipeId;
+    private ResourceLocation lockId;
     private int marked=-1;
-    private boolean premixed;
+    private boolean premixed,industrialLock;
     private long crankUntil=-1;
     private ServerPlayer operator;
     private List<RecipeHolder<MachineRecipe>> source,recipes=List.of();
@@ -67,11 +72,20 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         kind=machine.kind;
         tier=machine.tier;
         id=machine.id;
+        items=NonNullList.withSize(kind.equals("assembler")?14:kind.equals("sawmill")?6:5,ItemStack.EMPTY);
+        if (kind.equals("pump")) {
+            sides[0]=0;
+            sides[1]=0;
+            sides[2]=2;
+        }
+        fluids=new IndustrialFluids(this);
+        industry=new IndustrialWork(this);
+        assembler=kind.equals("assembler")?new MachineAssembler(this):null;
     }
 
     @Override public Component getDisplayName() { return Machines.wornName(getBlockState().getBlock().getName(),wear); }
-    @Override public MachineMenu createMenu(int window,Inventory inventory,Player player) {
-        return new MachineMenu(window,inventory,this);
+    @Override public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int window,Inventory inventory,Player player) {
+        return assembler==null?new MachineMenu(window,inventory,this):assembler.menu(window,inventory);
     }
     @Override public int getContainerSize() { return items.size(); }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
@@ -103,6 +117,11 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
     private int speed() { return tier<2?tier+1:1<<(tier-2); }
     void changed() { setChanged(); }
 
+    @Override int emission() {
+        int working=active?MachineLight.working(kind,tier):0;
+        return Math.max(working,Math.max(fluid(fluids.input),fluid(fluids.output)));
+    }
+
     private List<RecipeHolder<MachineRecipe>> recipes() {
         var all=MachineRecipe.all(level);
         if (all!=source) {
@@ -115,8 +134,40 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
     }
 
     // 重载后按原配方标识复查，缺失时保持锁定并停机
+    private RecipeHolder<IndustrialRecipe> industrialChoice(ItemStack sample,boolean verify) {
+        if (tier<3 || !kind.equals("alloy") || sample.isEmpty()) return null;
+        var index=industry.lineIndex();
+        if (index<1 || index>Factories.PLANS.size()) return null;
+        String line=Factories.PLANS.get(index-1).id();
+        RecipeHolder<IndustrialRecipe> choice=null;
+        for (var holder:IndustrialRecipe.all(level)) {
+            var r=holder.value();
+            if (r.tier()>tier || !kind.equals(r.kind()) || !line.equals(r.line()) || !r.output().is(sample.getItem())) continue;
+            if (verify && lockId!=null && !lockId.equals(holder.id())) continue;
+            if (choice!=null) return null;
+            choice=holder;
+        }
+        return choice;
+    }
+
+    boolean canMarkIndustry(ItemStack sample) {
+        return industrialChoice(sample,false)!=null;
+    }
+
+    boolean permits(RecipeHolder<IndustrialRecipe> recipe) {
+        return marked<0 || industrialLock && recipe.value().output().is(Item.byId(marked))
+                && (lockId==null || lockId.equals(recipe.id()));
+    }
+
     MachineRecipe locked() {
         if (marked<0) return null;
+        if (industrialLock) {
+            var recipe=industrialChoice(new ItemStack(Item.byId(marked)),true);
+            if (recipe==null) return null;
+            // 界面仅需两种原料和产物，实际加工始终使用完整的工业配方
+            var r=recipe.value();
+            return new MachineRecipe(kind,r.first(),r.firstCount(),r.second(),r.secondCount(),r.output(),1,0,-1,r.ticks());
+        }
         recipes();
         if (pinned==null) {
             for (var holder:recipes) {
@@ -135,8 +186,14 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
 
     private boolean bind(ItemStack stack,boolean mix) {
         if (tier<3 || !kind.equals("alloy") || progress>0) return false;
+        var advanced=mix?null:industrialChoice(stack,false);
         RecipeHolder<MachineRecipe> choice=null;
-        if (!stack.isEmpty()) {
+        if (advanced!=null) {
+            var r=advanced.value();
+            var a=getItem(0);
+            var b=getItem(1);
+            if (!fitsOutput(r.output(),false) || !pair(r.first(),r.second(),a,b) && !pair(r.first(),r.second(),b,a)) return false;
+        } else if (!stack.isEmpty()) {
             for (var holder:recipes()) {
                 var r=holder.value();
                 if (r.output().is(stack.getItem()) && (r.secondCount()==0)==mix
@@ -149,7 +206,8 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         }
         cached=null;
         pinned=choice;
-        lockId=choice==null?null:choice.id();
+        industrialLock=advanced!=null;
+        lockId=advanced!=null?advanced.id():choice==null?null:choice.id();
         marked=stack.isEmpty()?-1:Item.getId(stack.getItem());
         premixed=mix;
         changed();
@@ -164,8 +222,9 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
             MachinePorts.invalidate(this);
         } else if (tier>=3 && key==7) pull=!pull;
         else if (tier>=3 && key==8) push=!push;
-        else if (key==15 && marked>=0) return bind(new ItemStack(Item.byId(marked)),!premixed);
-        else if (key>=20 && key<=24 && kind.equals("freezer") && progress==0) {
+        else if (key==15 && marked>=0 && !industrialLock) return bind(new ItemStack(Item.byId(marked)),!premixed);
+        else if (key>=20 && progress==0 && (key<=24 && kind.equals("freezer")
+                || key<=22 && kind.equals("rock_former") || key<=21 && kind.equals("filler"))) {
             mode=key-20;
             cached=null;
         }
@@ -183,7 +242,11 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
     }
     @Override public boolean canPlaceItem(int slot,ItemStack stack) {
         if (slot==3) return tier>=2 && (EquipmentEnergy.source(stack)>0 || stack.getCapability(Capabilities.EnergyStorage.ITEM)!=null);
-        if (slot>1 || slot==1 && !kind.equals("alloy") && !kind.equals("freezer") || stack.isEmpty()) return false;
+        if (assembler!=null) return assembler.accepts(slot,stack);
+        if (slot<0 || slot>=MachinePorts.inputs(this) || stack.isEmpty()) return false;
+        if (industrialLock) return industry.accepts(slot,stack);
+        if (marked<0 && industry.accepts(slot,stack)) return true;
+        if (slot==1 && !kind.equals("alloy") && !kind.equals("freezer") || stack.isEmpty()) return false;
         if (kind.equals("kiln")) return furnace.getRecipeFor(new SingleRecipeInput(stack),level).isPresent();
         if (kind.equals("freezer") && slot==0 && mode<4 && stack.is(Items.WATER_BUCKET)) return water<=WATER-1000;
         var other=getItem(1-slot);
@@ -208,6 +271,7 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
     private record Job(ResourceLocation recipe,ItemStack output,int ticks,int a,int b,int water,float chance) {}
 
     private Job match() {
+        if (industrialLock) return null;
         var a=getItem(0);
         var b=getItem(1);
         if (kind.equals("kiln")) {
@@ -246,6 +310,33 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         return found;
     }
 
+    int inspectionState() {
+        if (assembler!=null) return assembler.inspectionState();
+        int extra=marked<0 || industrialLock?industry.inspection():0;
+        if (extra!=0) return extra;
+        var job=match();
+        return job==null?0:job.output.isEmpty() || !fitsOutput(job.output,true)?-1:job.ticks;
+    }
+
+    void inspect(List<Component> lines) {
+        fluids.inspect(lines);
+        industry.inspect(lines);
+        for (int slot=4;slot<=(kind.equals("sawmill")?5:4);slot++) {
+            var product=getItem(slot);
+            if (!product.isEmpty()) lines.add(Component.translatable("machine.miststar.byproduct",
+                    Component.translatable(product.getDescriptionId()),product.getCount()));
+        }
+    }
+
+    boolean hasSecondary() { return hasSecondary(kind); }
+
+    static boolean hasSecondary(String kind) {
+        return switch (kind) {
+            case "sawmill","squeezer","mill","sifter","filler","rock_former" -> true;
+            default -> false;
+        };
+    }
+
     void crank(ServerPlayer player) {
         if (tier>=2 || player.isSpectator() || !stillValid(player)) return;
         operator=player;
@@ -275,6 +366,10 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         changed();
     }
 
+    boolean sufficientPower() {
+        return tier<2 || energy>=16 || energy>0 && industry.discountedStep();
+    }
+
     void tick() {
         boolean running;
         if (tier<2) {
@@ -289,26 +384,30 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
                 water+=1000;
                 changed();
             }
-            running=energy>=16;
+            running=sufficientPower();
         }
         // 断电或松开曲柄时保留同一批的进度，取走必要原料后应能立刻换方。
-        if (!running && progress>0) {
+        if (assembler==null && !running && progress>0 && !industry.paused()) {
             var paused=match();
             if (paused==null || !paused.recipe.equals(recipeId)) {
                 progress=0;
                 changed();
             }
         }
-        boolean next=running && work(speed());
-        if (!isRemoved() && active!=next) {
+        boolean next=assembler!=null?assembler.work(speed()):running && work(speed());
+        if (!isRemoved()) {
+            boolean changed=active!=next;
             active=next;
-            var state=getBlockState();
-            level.sendBlockUpdated(worldPosition,state,state,Block.UPDATE_CLIENTS);
+            updateLight(changed);
         }
     }
 
     // 以配方为单位提交，缺电或出料受阻时保留同一批的进度
     boolean work(int speed) {
+        if (marked<0 || industrialLock) {
+            var job=industry.job();
+            if (job!=null) return industry.work(job,speed);
+        }
         var job=match();
         if (job==null || !job.recipe.equals(recipeId) || job.ticks!=duration) {
             if (progress!=0) {
@@ -328,6 +427,7 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         changed();
         if (progress<duration) return true;
         progress=0;
+        if (kind.equals("kiln")) smelted.merge(job.recipe,regrind(getItem(0),job.output)?0:1,Integer::sum);
         getItem(0).shrink(job.a);
         getItem(1).shrink(job.b);
         water-=job.water;
@@ -335,14 +435,17 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
             if (getItem(2).isEmpty()) items.set(2,job.output.copy());
             else getItem(2).grow(job.output.getCount());
         }
-        if (kind.equals("kiln")) smelted.merge(job.recipe,1,Integer::sum);
+        completed();
+        return true;
+    }
+
+    void completed() {
         if (tier==0) {
             if (wear==7) {
                 level.playSound(null,worldPosition,SoundEvents.ANVIL_DESTROY,SoundSource.BLOCKS,.65f,1.2f);
                 level.removeBlock(worldPosition,false);
             } else restoreWear(wear+1);
         }
-        return true;
     }
 
     void restoreWear(int n) {
@@ -353,6 +456,30 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
             if (n==3 || n==6) level.playSound(null,worldPosition,SoundEvents.ITEM_BREAK,SoundSource.BLOCKS,.9f,.85f);
         }
         changed();
+    }
+
+    // 同一种粉经换矿后仍可由成品原量磨回时，照常解锁烧炼配方，但和本地金属粉一样不再累积经验
+    private boolean regrind(ItemStack powder,ItemStack product) {
+        if (product.getCount()!=1) return false;
+        return powder.getTags().anyMatch(tag->{
+            var id=tag.location();
+            if (!id.getNamespace().equals("c") || !id.getPath().startsWith("dusts/")) return false;
+            var ingot=ResourceLocation.fromNamespaceAndPath("c","ingots/"+id.getPath().substring("dusts/".length()));
+            if (!product.is(TagKey.create(Registries.ITEM,ingot))) return false;
+            for (var holder:MachineRecipe.all(level)) {
+                var r=holder.value();
+                if (r.kind().equals("mill") && r.firstCount()==1 && r.second().isEmpty() && r.chance()==1
+                        && r.water()==0 && r.output().getCount()==1 && r.output().is(tag)
+                        && r.first().test(product)) return true;
+            }
+            for (var holder:IndustrialRecipe.all(level)) {
+                var r=holder.value();
+                if (r.kind().equals("mill") && r.line().isEmpty() && r.firstCount()==1 && r.second().isEmpty()
+                        && r.inputFluid().isEmpty() && r.output().getCount()==1 && r.output().is(tag)
+                        && r.first().test(product)) return true;
+            }
+            return false;
+        });
     }
 
     void award(Player player) {
@@ -372,10 +499,20 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         changed();
     }
 
+    @Override protected void applyImplicitComponents(DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        components.get(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE);
+        // 放置回调单独恢复物品上的磨损或电量，方块不能再持有另一份过期读数。
+        components.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+    }
+
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
         super.saveAdditional(tag,lookup);
         ContainerHelper.saveAllItems(tag,items,lookup);
         tag.putInt("Wear",wear);
+        fluids.save(tag,lookup);
+        industry.save(tag);
+        if (assembler!=null) assembler.save(tag,lookup);
         tag.putInt("Progress",progress);
         tag.putInt("Duration",duration);
         tag.putInt("Energy",energy);
@@ -389,6 +526,7 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
             tag.putString("Lock",lockId.toString());
             tag.putString("Metal",BuiltInRegistries.ITEM.getKey(Item.byId(marked)).toString());
             tag.putBoolean("Mix",premixed);
+            tag.putBoolean("IndustrialLock",industrialLock);
         }
         var used=new CompoundTag();
         smelted.forEach((key,n)->used.putInt(key.toString(),n));
@@ -405,6 +543,9 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         items.clear();
         cached=null;
         ContainerHelper.loadAllItems(tag,items,lookup);
+        fluids.load(tag,lookup);
+        industry.load(tag);
+        if (assembler!=null) assembler.load(tag,lookup);
         wear=tag.getInt("Wear");
         progress=tag.getInt("Progress");
         duration=tag.getInt("Duration");
@@ -420,6 +561,7 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         marked=lockId==null?-1:Item.getId(BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Metal"))));
         pinned=null;
         premixed=tag.getBoolean("Mix");
+        industrialLock=marked>=0 && tag.getBoolean("IndustrialLock");
         smelted.clear();
         var used=tag.getCompound("Smelted");
         for (String key:used.getAllKeys()) smelted.put(ResourceLocation.parse(key),used.getInt(key));
@@ -429,12 +571,12 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
         var tag=new CompoundTag();
         tag.putBoolean("Active",active);
         tag.putInt("Wear",wear);
-        return tag;
+        return withLight(tag);
     }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     final ContainerData data=new ContainerData() {
-        @Override public int getCount() { return 17; }
+        @Override public int getCount() { return 22; }
         @Override public int get(int key) {
             return switch (key) {
                 case 0 -> progress;
@@ -448,8 +590,11 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
                 case 8 -> push?1:0;
                 case 9,10,11,12,13 -> sides[key-9];
                 case 14 -> marked;
-                case 15 -> premixed?1:0;
-                default -> tier<2?0:speed()*16;
+                case 15 -> industrialLock?2:premixed?1:0;
+                case 16 -> tier<2?0:speed()*16;
+                case 17,18,19,20 -> fluids.data(key);
+                case 21 -> industry.lineIndex();
+                default -> 0;
             };
         }
         @Override public void set(int key,int value) {
@@ -465,7 +610,9 @@ final class MachineEntity extends BlockEntity implements WorldlyContainer, MenuP
                 case 8 -> push=value!=0;
                 case 9,10,11,12,13 -> sides[key-9]=value;
                 case 14 -> { marked=value; pinned=null; }
-                case 15 -> { premixed=value!=0; pinned=null; }
+                case 15 -> { industrialLock=value==2; premixed=value==1; pinned=null; }
+                case 17,18,19,20 -> fluids.set(key,value);
+                case 21 -> industry.clientLine=value;
             }
         }
     };

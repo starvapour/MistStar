@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:gears/spring_steel"
+  },
+  "first_count": 1,
+  "ticks": 320,
+  "output_fluid": {
+    "id": "miststar:molten_spring_steel",
+    "amount": 360
+  }
+}

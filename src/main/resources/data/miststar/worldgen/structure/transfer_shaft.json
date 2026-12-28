@@ -1,12 +1,16 @@
 {
   "type": "miststar:underdeep",
   "site": "transfer_shaft",
-  "surface": "miststar:snow_grove",
+  "columns": [
+    "miststar:snow_grove",
+    "miststar:polar_ice"
+  ],
   "bottom": -33,
   "top": 3,
   "biomes": [
-    "miststar:snow_grove",
-    "miststar:deep_caverns"
+    "miststar:deep_caverns",
+    "miststar:polar_ice",
+    "miststar:snow_grove"
   ],
   "step": "top_layer_modification",
   "spawn_overrides": {}

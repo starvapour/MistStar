@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "caster",
+  "tier": 2,
+  "first": {
+    "item": "miststar:casting_mold_gear"
+  },
+  "first_count": 1,
+  "ticks": 320,
+  "mold": true,
+  "input_fluid": {
+    "id": "miststar:molten_nickel_steel",
+    "amount": 360
+  },
+  "result": {
+    "id": "miststar:nickel_steel_gear",
+    "count": 1
+  }
+}

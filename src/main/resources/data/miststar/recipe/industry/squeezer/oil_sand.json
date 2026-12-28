@@ -1,0 +1,17 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:oil_sand"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:sand",
+    "count": 1
+  },
+  "ticks": 100,
+  "output_fluid": {
+    "id": "miststar:crude_oil",
+    "amount": 250
+  }
+}

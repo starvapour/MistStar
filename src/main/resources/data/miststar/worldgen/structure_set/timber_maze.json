@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:timber_maze",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 9,
+    "salt": 9554885,
+    "frequency": 0.8
+  }
+}

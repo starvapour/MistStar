@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:sky/group_vault",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:pinnacle_bird_feather"
+    },
+    "title": {
+      "translate": "advancement.miststar.silver_passage"
+    },
+    "description": {
+      "translate": "advancement.miststar.silver_passage.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

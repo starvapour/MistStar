@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:basalt_flue",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 17,
+    "separation": 11,
+    "salt": 9602151,
+    "frequency": 0.84
+  }
+}

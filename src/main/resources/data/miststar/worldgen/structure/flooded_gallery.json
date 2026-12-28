@@ -1,8 +1,10 @@
 {
   "type": "miststar:underdeep",
   "site": "flooded_gallery",
-  "surface": "miststar:abyss",
-  "bottom": -29,
+  "columns": [
+    "miststar:abyss"
+  ],
+  "bottom": -35,
   "top": 3,
   "biomes": [
     "miststar:abyss",

@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:volcanic_sulfur_grass_leaf"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:magenta_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

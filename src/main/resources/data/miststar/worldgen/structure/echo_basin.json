@@ -1,0 +1,30 @@
+{
+  "type": "miststar:underdeep",
+  "site": "echo_basin",
+  "columns": [
+    "miststar:northern_plains",
+    "miststar:polar_ice",
+    "miststar:tianzhu_mountain",
+    "miststar:tianming_valley",
+    "miststar:wailing_gorge",
+    "miststar:polar_sea",
+    "miststar:deep_caverns",
+    "miststar:cloud_vault",
+    "miststar:underground_great_wall"
+  ],
+  "bottom": -38,
+  "top": 10,
+  "biomes": [
+    "miststar:cloud_vault",
+    "miststar:deep_caverns",
+    "miststar:northern_plains",
+    "miststar:polar_ice",
+    "miststar:polar_sea",
+    "miststar:tianming_valley",
+    "miststar:tianzhu_mountain",
+    "miststar:underground_great_wall",
+    "miststar:wailing_gorge"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

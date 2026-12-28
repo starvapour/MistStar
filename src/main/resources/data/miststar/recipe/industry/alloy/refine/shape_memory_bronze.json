@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/aluminum_bronze"
+  },
+  "first_count": 19,
+  "result": {
+    "id": "miststar:shape_memory_bronze_ingot",
+    "count": 20
+  },
+  "ticks": 900,
+  "second": {
+    "tag": "c:ingots/nickel"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

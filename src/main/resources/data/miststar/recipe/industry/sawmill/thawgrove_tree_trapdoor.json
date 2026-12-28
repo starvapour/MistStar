@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:thawgrove_tree_trapdoor"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:thawgrove_tree_planks",
+    "count": 2
+  },
+  "ticks": 60
+}

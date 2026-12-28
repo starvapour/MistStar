@@ -1,12 +1,14 @@
 {
   "type": "miststar:underdeep",
   "site": "glare_cut",
-  "surface": "miststar:tianhuang_barrens",
+  "columns": [
+    "miststar:tianhuang_barrens"
+  ],
   "bottom": 35,
   "top": 44,
   "biomes": [
-    "miststar:tianhuang_barrens",
-    "miststar:deep_caverns"
+    "miststar:deep_caverns",
+    "miststar:tianhuang_barrens"
   ],
   "step": "top_layer_modification",
   "spawn_overrides": {}

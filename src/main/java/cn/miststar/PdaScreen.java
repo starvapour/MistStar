@@ -941,17 +941,64 @@ final class AtlasTree {
                         new Node("machine_age_cnc", MachineGuide.item("cnc_mill"), null,
                             new Node("machine_age_super", MachineGuide.item("super_mill"), null,
                                 new Node("machine_age_vein", MachineGuide.item("vein_mill"), null)))))),
-            new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"),
-            new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
-            new Node("liquid_tank", Wildlife.get("liquid_tank_wood"), "liquid_tank_wood"),
-            new Node("gas_tank", Wildlife.get("gas_tank_wood"), "gas_tank_wood"),
-            new Node("machine_mill", MachineGuide.item("wood_mill"), null),
-            new Node("machine_kiln", MachineGuide.item("wood_kiln"), null),
-            new Node("machine_alloy", MachineGuide.item("wood_alloy"), null),
-            new Node("machine_sifter", MachineGuide.item("wood_sifter"), null),
-            new Node("machine_press", MachineGuide.item("wood_press"), null),
-            new Node("machine_freezer", MachineGuide.item("iron_freezer"), null),
-            new Node("metal_crafting_table", MachineGuide.item("metal_crafting_table"), null)),
+            new Node("machine_workshop", MachineGuide.item("metal_crafting_table"), null,
+                new Node("ironbark_furnace", IronbarkFurnace.ITEM.get(), "ironbark_furnace"),
+                new Node("star_enchanting_table", StarEnchanting.ITEM.get(), "star_enchanting_table"),
+                new Node("metal_crafting_table", MachineGuide.item("metal_crafting_table"), "metal_crafting_table"),
+                new Node("machine_wrench", MachineGuide.item("super_machine_wrench"), "wood_machine_wrench"),
+                new Node("machine_sawmill", MachineGuide.item("super_sawmill"), "wood_sawmill"),
+                new Node("machine_assembler", MachineGuide.item("super_assembler"), "iron_assembler")),
+            new Node("machine_processing", MachineGuide.item("super_mill"), null,
+                new Node("machine_mill", MachineGuide.item("super_mill"), "wood_mill"),
+                new Node("machine_kiln", MachineGuide.item("super_kiln"), "wood_kiln"),
+                new Node("machine_alloy", MachineGuide.item("super_alloy"), "wood_alloy"),
+                new Node("machine_sifter", MachineGuide.item("super_sifter"), "wood_sifter"),
+                new Node("machine_press", MachineGuide.item("super_press"), "wood_press")),
+            new Node("machine_shaping", MachineGuide.item("super_roller"), null,
+                new Node("machine_roller", MachineGuide.item("super_roller"), "iron_roller"),
+                new Node("machine_wiremill", MachineGuide.item("super_wiremill"), "iron_wiremill"),
+                new Node("machine_melter", MachineGuide.item("super_melter"), "iron_melter"),
+                new Node("machine_caster", MachineGuide.item("super_caster"), "iron_caster")),
+            new Node("machine_fluids", MachineGuide.item("super_pump"), null,
+                new Node("machine_squeezer", MachineGuide.item("super_squeezer"), "wood_squeezer"),
+                new Node("machine_filler", MachineGuide.item("super_filler"), "iron_filler"),
+                new Node("machine_pump", MachineGuide.item("super_pump"), "iron_pump"),
+                new Node("machine_rock_former", MachineGuide.item("super_rock_former"), "iron_rock_former"),
+                new Node("machine_freezer", MachineGuide.item("super_freezer"), "iron_freezer")),
+            new Node("machine_storage", MachineGuide.item("liquid_tank_1024"), null,
+                new Node("liquid_tank", MachineGuide.item("liquid_tank_1024"), "liquid_tank_wood"),
+                new Node("gas_tank", MachineGuide.item("gas_tank_1024"), "gas_tank_wood"),
+                new Node("machine_item_pipe", MachineGuide.item("super_item_pipe"), "wood_item_pipe"),
+                new Node("machine_liquid_pipe", MachineGuide.item("super_liquid_pipe"), "wood_liquid_pipe"),
+                new Node("machine_gas_pipe", MachineGuide.item("super_gas_pipe"), "wood_gas_pipe")),
+            new Node("machine_power", MachineGuide.item("super_generator"), null,
+                new Node("machine_generator", MachineGuide.item("super_generator"), "iron_generator"),
+                new Node("machine_cell", MachineGuide.item("super_cell"), "iron_cell"),
+                new Node("machine_energy_pipe", MachineGuide.item("super_energy_pipe"), "iron_energy_pipe"))),
+        new Node("tech1_factories", MachineGuide.item("factory_bed"), null,
+            new Node("machine_assembly", MachineGuide.item("factory_bed"), null,
+                new Node("factory_bed", MachineGuide.item("factory_bed"), "factory_bed"),
+                new Node("factory_duct", MachineGuide.item("factory_duct"), "factory_duct"),
+                new Node("factory_coil", MachineGuide.item("factory_coil"), "factory_coil"),
+                new Node("factory_prism", MachineGuide.item("factory_prism"), "factory_prism"),
+                new Node("factory_drive", MachineGuide.item("factory_drive"), "factory_drive"),
+                new Node("factory_return", MachineGuide.item("factory_return"), "factory_return"),
+                new Node("factory_catch", MachineGuide.item("factory_catch"), "factory_catch")),
+            new Node("machine_iron_lines", MachineGuide.item("factory_etch"), null,
+                new Node("factory_etch", MachineGuide.item("factory_etch"), "factory_etch"),
+                new Node("factory_lathe", MachineGuide.item("factory_lathe"), "factory_lathe")),
+            new Node("machine_cnc_lines", MachineGuide.item("factory_vacuum"), null,
+                new Node("factory_wash", MachineGuide.item("factory_wash"), "factory_wash"),
+                new Node("factory_vacuum", MachineGuide.item("factory_vacuum"), "factory_vacuum"),
+                new Node("factory_optics", MachineGuide.item("factory_optics"), "factory_optics"),
+                new Node("factory_turbine", MachineGuide.item("factory_turbine"), "factory_turbine")),
+            new Node("machine_advanced_lines", MachineGuide.item("factory_cryo"), null,
+                new Node("factory_flotation", MachineGuide.item("factory_flotation"), "factory_flotation"),
+                new Node("factory_fraction", MachineGuide.item("factory_fraction"), "factory_fraction"),
+                new Node("factory_cryo", MachineGuide.item("factory_cryo"), "factory_cryo"),
+                new Node("factory_resonance", MachineGuide.item("factory_resonance"), "factory_resonance"),
+                new Node("factory_combined_cycle", MachineGuide.item("factory_combined_cycle"), "factory_combined_cycle"),
+                new Node("factory_fusion", MachineGuide.item("factory_fusion"), "factory_fusion"))),
         new Node("tech1_building", SlidingGlass.GLASS.get(), null,
             new Node("sliding_doors", SlidingGlass.GLASS.get(), null,
                 new Node("sliding_glass_door", SlidingGlass.GLASS.get(), "sliding_glass_door"),
@@ -1029,6 +1076,26 @@ final class AtlasTree {
         link("machine_press","machine_freezer");
         link("machine_mill","machine_kiln","machine_alloy","mineral_quartz");
         link("machine_kiln","machine_alloy");
+        link(MachineGuide.TABLE,"machine_assembler");
+        link(MachineGuide.WRENCH,MachineGuide.TABLE,"machine_age_wood","machine_cell","machine_item_pipe");
+        link("machine_roller","machine_wiremill","machine_caster");
+        link("machine_melter","machine_caster","machine_liquid_pipe");
+        link("machine_pump","machine_rock_former","machine_freezer","machine_filler");
+        link("machine_generator","machine_cell","machine_energy_pipe");
+        link("machine_power","factory_turbine","factory_combined_cycle","factory_fusion");
+        link("factory_fusion","alloy_lanthanum_nickel","factory_fraction","factory_vacuum","factory_resonance");
+        link("factory_etch","factory_wash","factory_flotation","factory_optics","factory_turbine");
+        link("factory_vacuum","factory_optics","factory_coil","factory_resonance","factory_combined_cycle");
+        link("machine_cell","machine_energy_pipe");
+        link("machine_liquid_pipe",PhaseTank.LIQUID,"machine_pump");
+        link("machine_gas_pipe",PhaseTank.GAS);
+        link("machine_item_pipe","machine_assembler","machine_sawmill");
+        for (var root:MAPS) if (root.key.equals(MachineGuide.ROOT) || root.key.equals(MachineGuide.LINES)) {
+            for (var group:root.children) if (MachineGuide.GROUPS.contains(group.key)) {
+                for (var entry:group.children) link(group.key,entry.key);
+            }
+        }
+        for (var plan:Factories.PLANS) link("factory_"+plan.id(),"machine_"+plan.kind(),"machine_assembly");
         link("lacquer_line","lacquer_borer");
         link("bone_compass","shatterbone_squid");
         link("spire_divider","spire_tree");
@@ -1157,10 +1224,10 @@ final class PdaScreen extends Screen {
     private static final int TERMINAL_PAGE = 10;
     private static final TechTier[] TECH_TIERS = {
         new TechTier("terminal", 10, 1, 0xFF7BE8D0),
-        new TechTier("tech_tier1", 11, 11, 0xFFFFBC71),
-        new TechTier("tech_tier2", 22, 1, 0xFF6EE7FF),
-        new TechTier("tech_tier3", 23, 1, 0xFFFFD86B),
-        new TechTier("tech_tier4", 24, 1, 0xFF9ED4FF)
+        new TechTier("tech_tier1", 11, 12, 0xFFFFBC71),
+        new TechTier("tech_tier2", 23, 1, 0xFF6EE7FF),
+        new TechTier("tech_tier3", 24, 1, 0xFFFFD86B),
+        new TechTier("tech_tier4", 25, 1, 0xFF9ED4FF)
     };
     private static final int[] COLORS = {
         0xFFB9E578, 0xFF64D9DD, 0xFFADC7FF, 0xFFE6AEFF, 0xFFFFD994, 0xFFD8C6A0,
@@ -1236,6 +1303,10 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals("tech1_machines")) {
                 layoutMachines(root,origin);
+                return;
+            }
+            if (root.key.equals(MachineGuide.LINES)) {
+                layoutFactories(root,origin);
                 return;
             }
             // 按宽度降序均衡分配上下半区（保持原序展示），避免单页出现极宽单侧或超长拉线
@@ -1594,16 +1665,17 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutArchitecture(Node root,Point origin) {
-            // 适配宽屏视野的上下两排星团排布：上排四大城邦、下排聚落/银行/月面/遗迹，连线无交叉且默认缩放更大
+            // 上排四大城邦与下排五支遗迹设施按宽屏展开，地下遗址独立成团避免挤压和卡片溢出
             var hubs=java.util.Map.of(
-                    "sacred_city",new int[]{-515,-135},
-                    "qiyue_ancestral_land",new int[]{-175,-285},
-                    "underground_great_wall",new int[]{175,-285},
-                    "xun_city",new int[]{515,-135},
-                    "field_settlements",new int[]{-500,195},
-                    Bank.ENTRY,new int[]{-135,165},
-                    "lunar_sites",new int[]{135,225},
-                    "field_landmarks",new int[]{500,195});
+                    "sacred_city",new int[]{-555,-165},
+                    "qiyue_ancestral_land",new int[]{-200,-305},
+                    "underground_great_wall",new int[]{200,-305},
+                    "xun_city",new int[]{555,-165},
+                    "field_settlements",new int[]{-545,175},
+                    Bank.ENTRY,new int[]{-245,165},
+                    "lunar_sites",new int[]{-30,220},
+                    "field_landmarks",new int[]{235,255},
+                    "underdeep_ruins",new int[]{560,165});
             int total=root.children.length;
             for (int i=0;i<total;i++) {
                 var area=root.children[i];
@@ -1635,8 +1707,8 @@ final class PdaScreen extends Screen {
                         expand(box,cx,cy);
                     }
                 } else {
-                    double span=count>=17?4.95:4.75;
-                    int rIn=count>=17?92:86,rOut=count>=17?146:138;
+                    double span=count>=17?4.95:count>=13?4.65:3.45;
+                    int rIn=count>=17?92:count>=13?86:82,rOut=count>=17?146:count>=13?138:126;
                     for (int j=0;j<count;j++) {
                         double a=angle+(j-(count-1)*.5)*span/Math.max(1,count-1);
                         int r=j%2==0?rIn:rOut;
@@ -1835,54 +1907,77 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutMachines(Node root,Point origin) {
-            // 上方六大时代居中排作对称时间轴，下方左翼排六类加工产线、右翼排基础工坊与液气储罐
+            // 时代轴独占上方视野，六组单机与储运设备沿左右及下半弧展开，保证连线零交叉
             var parent=origin;
             for (int i=0;i<MachineGuide.AGES.size();i++) {
                 var age=parent.node.children[0];
-                parent=machinePoint(age,parent,-230+i*92,-112);
+                int x=-210+i*84;
+                parent=new Point(age,parent,x,-155,parent.depth+1,age.key);
+                addPoint(parent);
+                var cluster=new Cluster(age,x-37,x+37,-182,-125);
+                clusters.add(cluster);
+                byGroup.put(age.key,cluster);
             }
-            var byKeyMap=new java.util.LinkedHashMap<String,Node>();
-            for (int i=1;i<root.children.length;i++) byKeyMap.put(root.children[i].key,root.children[i]);
-            var procOrder=java.util.List.of("machine_press","machine_mill","machine_sifter","machine_kiln","machine_alloy","machine_freezer");
-            var workOrder=java.util.List.of("ironbark_furnace","star_enchanting_table",MachineGuide.TABLE,PhaseTank.LIQUID,PhaseTank.GAS);
-            var placed=new java.util.HashSet<String>();
-            int pi=0;
-            for (String k:procOrder) {
-                var node=byKeyMap.get(k);
-                if (node==null) continue;
-                double ang=Math.toRadians(174.-pi*13.);
-                double rx=pi%2==0?178.:262.,ry=pi%2==0?114.:166.;
-                machinePoint(node,origin,(int)Math.round(rx*Math.cos(ang)),(int)Math.round(ry*Math.sin(ang)));
-                placed.add(k);
-                pi++;
-            }
-            int wi=0;
-            for (String k:workOrder) {
-                var node=byKeyMap.get(k);
-                if (node==null) continue;
-                double ang=Math.toRadians(8.+wi*17.);
-                double rx=wi%2==0?178.:256.,ry=wi%2==0?114.:162.;
-                machinePoint(node,origin,(int)Math.round(rx*Math.cos(ang)),(int)Math.round(ry*Math.sin(ang)));
-                placed.add(k);
-                wi++;
-            }
-            int extra=0;
-            for (var node:byKeyMap.values()) {
-                if (placed.contains(node.key)) continue;
-                machinePoint(node,origin,(extra-1)*90,210);
-                extra++;
+            int[][] hubs={{-370,-25},{-310,145},{-105,190},{105,190},{310,145},{370,-25}};
+            double[] dirs={Math.PI,Math.PI*.76,Math.PI*.56,Math.PI*.44,Math.PI*.24,0.};
+            double[] spans={136.,118.,102.,116.,118.,94.};
+            int[] rIns={86,82,80,82,82,82},rOuts={146,138,128,136,138,126};
+            for (int i=1;i<root.children.length;i++) {
+                var group=root.children[i];
+                int slot=i-1;
+                int x=slot<hubs.length?hubs[slot][0]:(slot-2)*160;
+                int y=slot<hubs.length?hubs[slot][1]:180;
+                double fdir=slot<dirs.length?dirs[slot]:Math.PI*.5;
+                double span=Math.toRadians(slot<spans.length?spans[slot]:110.);
+                int rIn=slot<rIns.length?rIns[slot]:82,rOut=slot<rOuts.length?rOuts[slot]:136;
+                var hub=new Point(group,origin,x,y,1,group.key);
+                addPoint(hub);
+                int[] box={x,x,y,y};
+                int n=group.children.length;
+                for (int j=0;j<n;j++) {
+                    double ang=fdir+(n<=1?0:span*(j/(n-1.)-.5));
+                    int rr=j%2==0?rIn:rOut;
+                    int cx=x+(int)Math.round(Math.cos(ang)*rr);
+                    int cy=y+(int)Math.round(Math.sin(ang)*rr);
+                    addPoint(new Point(group.children[j],hub,cx,cy,2,group.key));
+                    expand(box,cx,cy);
+                }
+                var cluster=new Cluster(group,box[0]-34,box[1]+34,box[2]-26,box[3]+29);
+                clusters.add(cluster);
+                byGroup.put(group.key,cluster);
             }
         }
 
-        private Point machinePoint(Node node,Point parent,int x,int y) {
-            var pt=new Point(node,parent,x,y,parent.depth+1,node.key);
-            addPoint(pt);
-            var cl=new Cluster(node,x-35,x+35,y-27,y+30);
-            clusters.add(cl);
-            byGroup.put(node.key,cl);
-            return pt;
+        private void layoutFactories(Node root,Point origin) {
+            // 四组多方块机床部件分居四个象限，保持宽屏比例和充裕节点间距
+            int[][] hubs={{-235,-95},{-185,95},{200,-95},{235,95}};
+            double[] dirs={-Math.PI*.78,Math.PI*.75,-Math.PI*.22,Math.PI*.22};
+            double[] spans={150.,58.,116.,142.};
+            int[] rIns={88,92,86,88},rOuts={142,92,128,140};
+            for (int i=0;i<root.children.length;i++) {
+                var group=root.children[i];
+                int x=i<hubs.length?hubs[i][0]:(i-1)*200;
+                int y=i<hubs.length?hubs[i][1]:100;
+                double fdir=i<dirs.length?dirs[i]:0.;
+                double span=Math.toRadians(i<spans.length?spans[i]:120.);
+                int rIn=i<rIns.length?rIns[i]:86,rOut=i<rOuts.length?rOuts[i]:134;
+                var hub=new Point(group,origin,x,y,1,group.key);
+                addPoint(hub);
+                int[] box={x,x,y,y};
+                int n=group.children.length;
+                for (int j=0;j<n;j++) {
+                    double ang=fdir+(n<=1?0:span*(j/(n-1.)-.5));
+                    int rr=j%2==0?rIn:rOut;
+                    int cx=x+(int)Math.round(Math.cos(ang)*rr);
+                    int cy=y+(int)Math.round(Math.sin(ang)*rr);
+                    addPoint(new Point(group.children[j],hub,cx,cy,2,group.key));
+                    expand(box,cx,cy);
+                }
+                var cluster=new Cluster(group,box[0]-34,box[1]+34,box[2]-26,box[3]+29);
+                clusters.add(cluster);
+                byGroup.put(group.key,cluster);
+            }
         }
-
         private static void expand(int[] box,int x,int y) {
             box[0]=Math.min(box[0],x);
             box[1]=Math.max(box[1],x);
@@ -2034,7 +2129,7 @@ final class PdaScreen extends Screen {
         double ch=Math.max(80,cl.maxY-cl.minY+24);
         var pt=c.byKey.get(cl.branch.key);
         boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
-                || cl.branch.key.equals("minerals") || AlloyGuide.category(cl.branch.key);
+                || cl.branch.key.equals("minerals") || AlloyGuide.category(cl.branch.key) || MachineGuide.GROUPS.contains(cl.branch.key);
         double min=wideHub ? .18 : .78;
         c.tzoom=Math.clamp(Math.min((graphW()-18.)/cw,(185.+extra-viewTop()-18.)/ch),min,1.15);
         c.tx=-(cl.minX+cl.maxX)*c.tzoom/2;
@@ -2076,7 +2171,7 @@ final class PdaScreen extends Screen {
     }
 
     private int page=TERMINAL_PAGE,ecoPage,conditionPage=6,craftPage=TERMINAL_PAGE;
-    private final int[] tierPages={10,11,22,23,24};
+    private final int[] tierPages=java.util.Arrays.stream(TECH_TIERS).mapToInt(TechTier::firstPage).toArray();
     private void setPage(int p) {
         if (p<6) ecoPage=p;
         else if (p<8) conditionPage=p;
@@ -2309,7 +2404,7 @@ final class PdaScreen extends Screen {
 
     private void resetRecipe() {
         recipePart=recipeTicks=jarFinish=partOffset=0;
-        if (selected!=null && selected.key.equals("machine_freezer")) recipePart=2;
+        if (selected!=null) recipePart=MachineGuide.firstModel(selected.key);
         pinned=readingRecipe=false;
         displayedRecipe=null;
         machines.reset();
@@ -2539,8 +2634,11 @@ final class PdaScreen extends Screen {
         if (part>=0) {
             jarFinish=finish;
             recipePart=part;
-            pinned=true;
-            ensurePartVisible(part,recipeParts(target.key()).size());
+            if (MachineGuide.machine(target.key())) pinned=!PdaMachinePreview.tank(target.key());
+            else {
+                pinned=true;
+                ensurePartVisible(part,recipeParts(target.key()).size());
+            }
         }
     }
 
@@ -3129,10 +3227,11 @@ final class PdaScreen extends Screen {
                 displayedRecipe=null;
                 return true;
             }
-            if (PdaMachinePreview.visible(entryKey,pinned)) {
+            if (MachineGuide.machine(entryKey)) {
                 int part=PdaMachinePreview.partAt(entryKey,rx,ry);
                 if (part>=0) {
                     recipePart=part;
+                    displayedRecipe=null;
                     return true;
                 }
             }
@@ -3684,7 +3783,8 @@ final class PdaScreen extends Screen {
             g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),-8,-8,0,0,16,16,16,16);
         else icon(g,node,-8,-8);
         boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key);
-        boolean showLabel=major || hot || target || chart().zoom>=.52;
+        boolean showLabel=major || hot || target || chart().zoom>=.52
+                || (maps[page].key.equals(MachineGuide.ROOT) || maps[page].key.equals(MachineGuide.LINES)) && pt.group.equals(activeGroup);
         if (!showLabel) return;
         var label = text(node.key);
         // 一级群系与选中节点保持清晰屏幕字号，低缩放时也能直接认出群系
@@ -4686,15 +4786,18 @@ final class PdaScreen extends Screen {
     }
 
     private RecipeTarget itemDestination(ItemStack stack) {
-        if (stack.getItem() instanceof PhaseTankItem tank)
-            return new RecipeTarget(destinations.get(tank.gas?PhaseTank.GAS:PhaseTank.LIQUID),-1,0);
+        var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id.getNamespace().equals("miststar")) {
+            String family=MachineGuide.source(id.getPath());
+            if (!family.isEmpty())
+                return new RecipeTarget(destinations.get(family),MachineGuide.models(family).indexOf(id.getPath()),0);
+        }
         var metal=StasisJar.metal(stack);
         if (metal!=null) {
             int mode=stack.is(metal.filled.get()) ? (metal==StasisJar.Metal.NETHERITE?1:2)
                     : stack.is(metal.spent.get()) && metal!=StasisJar.Metal.NETHERITE ? 1 : 0;
             return new RecipeTarget(destinations.get(StasisJar.ID),mode,metal.ordinal());
         }
-        var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         var exact=destinations.get(id.getPath());
         if (exact!=null && !locked(exact.entry)) {
             var node=exact.entry.sheets.get(exact.sheet);
@@ -4906,7 +5009,7 @@ final class PdaScreen extends Screen {
         else if (district) drawDistrict(g,mx,my,accent);
         else if (changmingPage()) changming.draw(g,left,pt);
         else if (characterPage()) portraits.draw(g,left,pt,current.key);
-        else if (machinePreview()) machines.draw(g,current.key,recipePart,left,pt,mx,my,accent);
+        else if (machinePreview()) machines.draw(g,current.key,recipePart,left,pt);
         else if (model) preview.draw(g,current.key,left,pt);
         else if (skyPlate!=null) Specimen.drawSkyPlate(g,skyPlate);
         if (paged) pageStrip(g,mx,my,accent);
@@ -4935,8 +5038,8 @@ final class PdaScreen extends Screen {
             g.drawCenteredString(font,label,0,0,blocked ? DIM : accent);
             g.pose().popPose();
         }
-        if (PdaMachinePreview.tank(current.key))
-            PdaMachinePreview.tankButton(g,font,current.key,pinned,mx,my,accent);
+        if (MachineGuide.machine(current.key))
+            PdaMachinePreview.controls(g,font,current.key,recipePart,pinned,mx,my,accent);
         if (current.recipe == null || machinePreview()) return;
 
         // 用当前世界同步的配方显示实际材料、替代选项和产出数量
@@ -4948,7 +5051,8 @@ final class PdaScreen extends Screen {
             var material=StasisJar.Metal.values()[jarFinish];
             jarModeStrip(g,material!=StasisJar.Metal.NETHERITE,mx,my,accent);
         } else if (parts!=null) partStrip(g,parts,recipePart,mx,my,accent);
-        var recipeKey=parts==null?current.recipe:parts.get(recipePart);
+        var recipeKey=MachineGuide.machine(current.key)?MachineGuide.models(current.key).get(recipePart)
+                :parts==null?current.recipe:parts.get(recipePart);
         displayedRecipe=null;
         ItemStack output;
         if (jarPage && "stasis_transfer".equals(recipeKey)) {

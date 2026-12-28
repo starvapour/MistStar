@@ -1,0 +1,24 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    " U ",
+    " G "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "U": {
+      "item": "miststar:wood_machine_wrench"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_machine_wrench",
+    "count": 1
+  }
+}

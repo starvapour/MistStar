@@ -1,0 +1,24 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    " U ",
+    " G "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "U": {
+      "item": "miststar:super_machine_wrench"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_machine_wrench",
+    "count": 1
+  }
+}

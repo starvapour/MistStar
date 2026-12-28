@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:ceramic_coated_winding"
+    },
+    "Y": {
+      "item": "miststar:silver_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_coil",
+    "count": 2
+  }
+}

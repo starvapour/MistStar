@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:glass_thread_host_slab"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:glass_thread_host_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

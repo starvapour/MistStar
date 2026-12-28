@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:snow_membrane_harvest"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:white_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

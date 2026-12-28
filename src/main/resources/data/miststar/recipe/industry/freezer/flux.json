@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "first": {
+    "item": "miststar:magnetocaloric_alloy_ingot"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:flux_crystal",
+    "count": 2
+  },
+  "ticks": 320,
+  "second": {
+    "item": "minecraft:packed_ice"
+  },
+  "second_count": 1,
+  "line": "cryo",
+  "mode": 4
+}

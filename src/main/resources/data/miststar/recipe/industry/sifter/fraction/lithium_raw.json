@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 5,
+  "first": {
+    "tag": "c:raw_materials/lithium"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:lithium_dust",
+    "count": 4
+  },
+  "ticks": 180,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 750
+  },
+  "line": "fraction"
+}

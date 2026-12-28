@@ -1,0 +1,19 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "GU"
+  ],
+  "key": {
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "U": {
+      "item": "miststar:wood_item_pipe"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_item_pipe",
+    "count": 1
+  }
+}

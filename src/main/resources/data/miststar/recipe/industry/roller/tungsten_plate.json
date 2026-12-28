@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "first": {
+    "tag": "c:ingots/tungsten"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "result": {
+    "id": "miststar:tungsten_plate",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "press",
+  "tier": 3,
+  "first": {
+    "tag": "c:dusts/manganese"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:manganese_tin_charge",
+    "count": 5
+  },
+  "ticks": 160,
+  "second": {
+    "tag": "c:dusts/tin"
+  },
+  "second_count": 2
+}

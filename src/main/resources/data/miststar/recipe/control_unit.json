@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "ECB",
+    "WSW"
+  ],
+  "key": {
+    "W": {
+      "item": "miststar:copper_wire"
+    },
+    "S": {
+      "item": "miststar:polished_wafer"
+    },
+    "E": {
+      "item": "miststar:nickel_contact_board"
+    },
+    "C": {
+      "item": "miststar:capacitor"
+    },
+    "B": {
+      "item": "miststar:precision_bearing"
+    }
+  },
+  "result": {
+    "id": "miststar:control_unit",
+    "count": 4
+  }
+}

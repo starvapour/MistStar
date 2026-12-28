@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 2,
+  "first": {
+    "item": "miststar:etched_board"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:nickel_contact_board",
+    "count": 2
+  },
+  "ticks": 120,
+  "second": {
+    "item": "miststar:nickel_nugget"
+  },
+  "second_count": 1,
+  "line": "etch"
+}

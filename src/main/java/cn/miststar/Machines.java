@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -50,6 +51,13 @@ final class Machines {
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<MachineEntity>> TYPE=TYPES.register("processor",()->
             BlockEntityType.Builder.of(MachineEntity::new,PROCESSORS.stream().map(DeferredHolder::get).toArray(Block[]::new)).build(null));
 
+    static boolean operational(String kind,int tier) {
+        return tier<6 && (tier>=2 || switch (kind) {
+            case "mill","kiln","alloy","sifter","press","sawmill","squeezer" -> true;
+            default -> false;
+        });
+    }
+
     static void register(IEventBus bus) {
         for (String id:List.of("stone_ingot","ice_ingot","quartz_dust","silicon"))
             Wildlife.item(id,()->new Item(new Item.Properties()));
@@ -57,7 +65,7 @@ final class Machines {
             for (int i=0;i<MachineGuide.TIERS.size();i++) {
                 int tier=i;
                 String id=MachineGuide.TIERS.get(i)+"_"+kind;
-                if (tier<2 && kind.equals("freezer")) {
+                if (!operational(kind,tier)) {
                     display(id,tier);
                     continue;
                 }
@@ -69,8 +77,11 @@ final class Machines {
         }
         for (String id:List.of("ice_metal_crafting_table","liquid_tank_ice","gas_tank_ice")) display(id,6);
         TYPES.register(bus);
+        MachineWrench.register();
+        MachineUpgradeRecipe.register(bus);
         MetalTable.register(bus);
         MachineRecipe.register(bus);
+        IndustrialRecipe.register(bus);
         MachineMenu.register(bus);
         MachinePorts.register(bus);
     }
@@ -115,9 +126,18 @@ final class Machines {
 
         Housing(int tier) {
             super(Properties.of().strength(tier==6?.6f:tier<2?2f:3.5f).noOcclusion()
+                    .lightLevel(state->MachineLight.idle(tier))
                     .sound(tier==6?SoundType.GLASS:tier==0?SoundType.WOOD:tier==1?SoundType.STONE:SoundType.METAL));
             this.tier=tier;
             registerDefaultState(defaultBlockState().setValue(FACING,Direction.NORTH));
+        }
+
+        @Override public boolean hasDynamicLightEmission(BlockState state) {
+            return this instanceof Processor || this instanceof GridPower.Unit;
+        }
+
+        @Override public int getLightEmission(BlockState state,BlockGetter world,BlockPos pos) {
+            return hasDynamicLightEmission(state)?MachineLight.read(state,world,pos):state.getLightEmission();
         }
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(FACING); }
@@ -133,6 +153,10 @@ final class Machines {
 
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
+            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof Factories.Module)
+                return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            if (level.getBlockEntity(pos) instanceof MachineEntity machine)
+                return machine.fluids.interact(stack,player,hand,hit.getDirection());
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
@@ -184,7 +208,9 @@ final class Machines {
         }
 
         @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
-            if (!next.is(this) && !level.isClientSide && level.getBlockEntity(pos) instanceof MachineEntity e) {
+            if (!next.is(this) && !level.isClientSide && !level.restoringBlockSnapshots
+                    && level.getBlockEntity(pos) instanceof MachineEntity e && !MachineWrench.packing(e)) {
+                e.fluids.releaseOil();
                 Containers.dropContents(level,pos,e);
                 e.award(null);
             }

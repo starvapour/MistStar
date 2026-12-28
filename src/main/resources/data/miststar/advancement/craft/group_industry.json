@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/root",
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.craft.group_industry"
+    },
+    "description": {
+      "translate": "advancement.miststar.craft.group_industry.desc"
+    },
+    "icon": {
+      "id": "miststar:iron_mill"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

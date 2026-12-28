@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "wiremill",
+  "tier": 2,
+  "first": {
+    "tag": "c:ingots/invar"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "result": {
+    "id": "miststar:invar_wire",
+    "count": 2
+  }
+}

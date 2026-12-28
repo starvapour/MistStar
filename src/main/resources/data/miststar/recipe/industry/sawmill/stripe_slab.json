@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:stripe_slab"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:stripe_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 4,
+  "first": {
+    "item": "miststar:iron_platinum_plate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:iridium_contact_plate",
+    "count": 1
+  },
+  "ticks": 240,
+  "second": {
+    "item": "miststar:iridium_nugget"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

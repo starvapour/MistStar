@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:helix_hoist",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 15,
+    "salt": 9743949,
+    "frequency": 0.84
+  }
+}

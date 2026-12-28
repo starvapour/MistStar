@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "B": {
+      "item": "minecraft:cobblestone"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:quartz"
+    },
+    "U": {
+      "item": "miststar:wood_freezer"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_freezer",
+    "count": 1
+  }
+}

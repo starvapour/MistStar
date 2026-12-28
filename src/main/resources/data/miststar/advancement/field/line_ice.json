@@ -1,0 +1,28 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "discover"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.line_ice"
+    },
+    "description": {
+      "translate": "advancement.miststar.line_ice.desc"
+    },
+    "icon": {
+      "id": "miststar:ice_factory_etch"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

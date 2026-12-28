@@ -74,7 +74,8 @@ final class MetalTable extends CraftingTableBlock implements EntityBlock {
     }
 
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
-        if (!level.isClientSide && !next.is(this) && level.getBlockEntity(pos) instanceof Grid grid) {
+        if (!level.isClientSide && !next.is(this) && !level.restoringBlockSnapshots
+                && level.getBlockEntity(pos) instanceof Grid grid && !MachineWrench.packing(grid)) {
             Containers.dropContents(level,pos,grid.input);
             grid.input.clearContent();
         }
@@ -94,6 +95,11 @@ final class MetalTable extends CraftingTableBlock implements EntityBlock {
 
         @Override public MetalTableMenu createMenu(int id,Inventory inv,Player player) {
             return player instanceof ServerPlayer server && !isRemoved()?new MetalTableMenu(id,inv,server,this):null;
+        }
+
+        @Override protected void applyImplicitComponents(DataComponentInput components) {
+            super.applyImplicitComponents(components);
+            components.get(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE);
         }
 
         @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {

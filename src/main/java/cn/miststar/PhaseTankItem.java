@@ -157,7 +157,7 @@ final class PhaseTankItem extends BlockItem {
         return true;
     }
 
-    boolean burnFrom(Player player,ItemStack held,PhaseTank.Vessel source) {
+    boolean burnFrom(Player player,ItemStack held,IFluidHandler source) {
         if (tier!=0 || !canUse(player,held)) return false;
         var unit=source.drain(PhaseTank.capacity(tier),IFluidHandler.FluidAction.SIMULATE);
         return canCollect(PhaseTank.contents(held),unit) && burnIfHot(player,held,unit);

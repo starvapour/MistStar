@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:servo"
+    },
+    "Y": {
+      "item": "miststar:spring_steel_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_fraction",
+    "count": 1
+  }
+}

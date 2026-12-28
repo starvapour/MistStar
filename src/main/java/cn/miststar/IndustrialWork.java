@@ -1,0 +1,334 @@
+package cn.miststar;
+
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+
+final class IndustrialWork {
+    private final MachineEntity e;
+    private final IndustrialPump pump;
+    private List<RecipeHolder<IndustrialRecipe>> source,recipes=List.of();
+    private int extraStep,refund;
+    int clientLine;
+    private boolean committing;
+
+    IndustrialWork(MachineEntity machine) {
+        e=machine;
+        pump=e.kind.equals("pump")?new IndustrialPump(e):null;
+    }
+
+    private List<RecipeHolder<IndustrialRecipe>> recipes() {
+        var all=IndustrialRecipe.all(e.getLevel());
+        if (source!=all) {
+            source=all;
+            candidates=null;
+            recipes=all.stream().filter(h->h.value().kind().equals(e.kind) && h.value().tier()<=e.tier)
+                    .sorted(java.util.Comparator.comparing(h->h.value().line().isEmpty())).toList();
+        }
+        return recipes;
+    }
+
+    boolean casts(FluidStack feed) {
+        for (var holder:recipes()) {
+            var fluid=holder.value().inputFluid();
+            if (!fluid.isEmpty() && FluidStack.isSameFluidSameComponents(fluid,feed)) return true;
+        }
+        return false;
+    }
+
+    private static boolean pair(IndustrialRecipe r,ItemStack a,ItemStack b) {
+        return (a.isEmpty() || r.first().test(a)) && (b.isEmpty() || r.second().test(b));
+    }
+
+    // 只缓存物品匹配结果，组装、插件、锁定、料量与仓内流体在结算前仍逐项重查
+    private List<RecipeHolder<IndustrialRecipe>> candidates;
+    private ItemStack lastA=ItemStack.EMPTY,lastB=ItemStack.EMPTY;
+
+    private List<RecipeHolder<IndustrialRecipe>> candidates(ItemStack a,ItemStack b) {
+        var available=recipes();
+        if (available.isEmpty()) return available;
+        if (candidates==null || !ItemStack.matches(lastA,a) || !ItemStack.matches(lastB,b)) {
+            lastA=a.copy();
+            lastB=b.copy();
+            candidates=available.stream().filter(h->pair(h.value(),a,b)
+                    || h.value().secondCount()>0 && pair(h.value(),b,a)).toList();
+        }
+        return candidates;
+    }
+
+    private boolean packable(ItemStack item) {
+        var handler=item.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        if (handler==null) return false;
+        if (e.mode==1) {
+            var content=handler.drain(1000,FluidAction.SIMULATE);
+            return !content.isEmpty() && (e.fluids.output.isEmpty() || FluidStack.isSameFluidSameComponents(content,e.fluids.output));
+        }
+        var feed=e.fluids.input;
+        if (feed.isEmpty()) {
+            for (int i=0;i<handler.getTanks();i++) if (handler.getFluidInTank(i).getAmount()<handler.getTankCapacity(i)) return true;
+            return false;
+        }
+        if (item.is(Items.BUCKET) && (feed.getFluidType().isLighterThanAir() || !feed.isComponentsPatchEmpty())) return false;
+        return handler.fill(feed.copyWithAmount(1000),FluidAction.SIMULATE)>0;
+    }
+
+    boolean accepts(int slot,ItemStack stack) {
+        if (e.kind.equals("filler")) return slot==0 && packable(stack);
+        var a=slot==0?stack:e.getItem(0);
+        var b=slot==1?stack:e.getItem(1);
+        Factories.Line line=null;
+        for (var holder:recipes()) {
+            if (!e.permits(holder)) continue;
+            var r=holder.value();
+            if (r.mode()>=0 && e.mode!=r.mode() || !pair(r,a,b) && (r.secondCount()==0 || !pair(r,b,a))) continue;
+            if (r.line().isEmpty()) return true;
+            if (line==null) line=Factories.inspect(e);
+            if (line.id().equals(r.line())) return true;
+        }
+        return false;
+    }
+
+    record Job(ResourceLocation id,int ticks,int a,int b,ItemStack result,ItemStack byproduct,
+               FluidStack consumed,FluidStack produced,Factories.Line line,ItemStack bark,IndustrialRecipe recipe) {}
+
+    // 负值表示只可回收余热。洗矿零基础概率，仍可由捕集器回收一份粉
+    static int dustChance(IndustrialRecipe r,int recovery) {
+        int base=switch (r.line()) {
+            case "wash" -> r.kind().equals("mill") && r.tier()>=3 && r.output().getCount()==3?0:-1;
+            case "flotation" -> r.kind().equals("mill") && r.tier()>=4 && r.output().getCount()==3?10:-1;
+            case "fraction" -> r.kind().equals("sifter") && r.tier()>=5 && r.output().getCount()==4?10:-1;
+            default -> -1;
+        };
+        if (base<0 || r.firstCount()!=1 || r.secondCount()!=0 || r.mold() || !r.inputFluid().is(Fluids.WATER)
+                || !r.byproduct().isEmpty() || !r.bark().isEmpty() || !r.outputFluid().isEmpty()
+                || !r.output().is(Tags.Items.DUSTS) || !r.output().getComponentsPatch().isEmpty()) return -1;
+        // 只认原矿或粗矿到同种金属粉，不能把可回炉的锭、粉和零件送回去反复增产
+        var id=BuiltInRegistries.ITEM.getKey(r.output().getItem());
+        if (!id.getNamespace().equals("miststar") || !id.getPath().endsWith("_dust") || r.first().isCustom()) return -1;
+        var metal=id.getPath().substring(0,id.getPath().length()-5);
+        if (!Minerals.METALS.contains(metal) && !metal.equals("iron") && !metal.equals("gold") && !metal.equals("copper")) return -1;
+        var ores=TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c","ores/"+metal));
+        var raw=TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c","raw_materials/"+metal));
+        var inputs=r.first().getItems();
+        if (inputs.length==0) return -1;
+        for (var input:inputs) if (!input.is(ores) && !input.is(raw)
+                && !(metal.equals("manganese") && input.is(Machines.item("manganese_nodule")))) return -1;
+        return Math.min(100,base+Math.clamp(recovery,0,100));
+    }
+
+    private static ResourceLocation key(String action,FluidStack fluid) {
+        var medium=BuiltInRegistries.FLUID.getKey(fluid.getFluid());
+        return Cocoon.id("industry/"+action+"/"+medium.getNamespace()+"/"+medium.getPath()+"/"+fluid.getAmount());
+    }
+
+    // 仅改动单件副本，容器的实际返回物和进出仓差额一同写回
+    private Job container() {
+        var item=e.getItem(0);
+        if (item.isEmpty() || e.mode==0 && e.fluids.input.isEmpty()) return null;
+        var handler=item.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        if (handler==null) return null;
+        FluidStack fluid;
+        boolean fill=e.mode==0;
+        if (fill) {
+            var feed=e.fluids.input;
+            if (item.is(Items.BUCKET) && (feed.getFluidType().isLighterThanAir() || !feed.isComponentsPatchEmpty())) return null;
+            int n=handler.fill(feed.copyWithAmount(Math.min(feed.getAmount(),1000)),FluidAction.EXECUTE);
+            if (n<=0 || n>Math.min(1000,feed.getAmount())) return null;
+            fluid=feed.copyWithAmount(n);
+        } else {
+            fluid=handler.drain(1000,FluidAction.EXECUTE);
+            if (fluid.isEmpty() || fluid.getAmount()>1000) return null;
+        }
+        var result=handler.getContainer();
+        if (!result.isEmpty() && (result.getCount()!=1 || ItemStack.isSameItemSameComponents(item,result))) return null;
+        return new Job(key(fill?"fill":"empty",fluid),40,1,0,result.copy(),ItemStack.EMPTY,
+                fill?fluid:FluidStack.EMPTY,fill?FluidStack.EMPTY:fluid,null,ItemStack.EMPTY,null);
+    }
+
+    // 已成形的专用机先留给匹配的工序，不能在等待水或另一种料时误做低阶产品
+    private static final Job WAITING=new Job(null,0,0,0,ItemStack.EMPTY,ItemStack.EMPTY,
+            FluidStack.EMPTY,FluidStack.EMPTY,null,ItemStack.EMPTY,null);
+
+    Job job() {
+        if (committing) return null;
+        if (pump!=null) {
+            var bucket=pump.preview(e.fluids.output);
+            if (bucket.isEmpty()) return null;
+            return new Job(key("pump",bucket),60,0,0,ItemStack.EMPTY,ItemStack.EMPTY,FluidStack.EMPTY,bucket,null,ItemStack.EMPTY,null);
+        }
+        if (e.kind.equals("filler")) return container();
+        var a=e.getItem(0);
+        var b=e.getItem(1);
+        if (a.isEmpty() && b.isEmpty() && e.fluids.input.isEmpty()) return null;
+        Factories.Line line=null;
+        boolean reserved=false;
+        for (var holder:candidates(a,b)) {
+            if (!e.permits(holder)) continue;
+            var r=holder.value();
+            if (r.mode()>=0 && r.mode()!=e.mode) continue;
+            if (!r.line().isEmpty()) {
+                if (line==null) line=Factories.inspect(e);
+                if (!r.line().equals(line.id())) continue;
+            } else if (reserved) break;
+            var feed=r.inputFluid();
+            if (!feed.isEmpty() && !e.fluids.input.isEmpty() && !FluidStack.isSameFluidSameComponents(feed,e.fluids.input)) continue;
+            boolean reverse=!pair(r,a,b);
+            int n=reverse?r.secondCount():r.firstCount(),m=reverse?r.firstCount():r.secondCount();
+            if (a.getCount()<n || b.getCount()<m) {
+                if (!r.line().isEmpty() && (!a.isEmpty() || !b.isEmpty())) reserved=true;
+                continue;
+            }
+            if (!feed.isEmpty() && !feed.is(Fluids.WATER)
+                    && e.fluids.input.isEmpty()) continue;
+            return new Job(holder.id(),r.ticks(),r.mold() && !reverse?0:n,r.mold() && reverse?0:m,r.output(),
+                    r.byproduct(),feed,r.outputFluid(),r.line().isEmpty()?null:line,r.bark(),r);
+        }
+        return reserved?WAITING:null;
+    }
+
+    private boolean supplied(Job job) {
+        return job.consumed.isEmpty() || FluidStack.isSameFluidSameComponents(job.consumed,e.fluids.input)
+                && e.fluids.input.getAmount()>=job.consumed.getAmount();
+    }
+
+    private boolean room(int slot,ItemStack product) {
+        if (product.isEmpty()) return true;
+        var current=e.getItem(slot);
+        return ((current.isEmpty() || ItemStack.isSameItemSameComponents(current,product))
+                && current.getCount()+product.getCount()<=e.getMaxStackSize(product));
+    }
+
+    private boolean ready(Job job) {
+        return room(2,job.result) && room(4,job.byproduct) && room(5,job.bark)
+                && IndustrialFluids.fits(e.fluids.output,job.produced)
+                && (job.produced.isEmpty() || PhaseTank.allowsTemperature(e.tier,job.produced.getFluidType().getTemperature(job.produced)));
+    }
+
+    boolean paused() {
+        if (e.recipeId==null || !e.recipeId.getPath().startsWith("industry/")) return false;
+        var job=job();
+        return job!=null && job!=WAITING && job.id.equals(e.recipeId) && job.ticks==e.duration;
+    }
+
+    int inspection() {
+        if (pump!=null) return e.progress>0 || e.active?60:e.fluids.output.getAmount()>MachineEntity.WATER-1000?-1:0;
+        var job=job();
+        if (job==null) return 0;
+        if (job==WAITING) return -3;
+        if (!supplied(job)) return job.consumed.is(Fluids.WATER)?-2:-3;
+        return ready(job)?job.ticks:-1;
+    }
+
+    void inspect(List<Component> lines) {
+        var line=Factories.inspect(e);
+        if (line.id().isEmpty()) return;
+        lines.add(Component.translatable("machine.miststar.assembled",Component.translatable("block.miststar.factory_"+line.id()),
+                line.speed(),line.saving(),line.recovery()));
+    }
+
+    int lineIndex() {
+        if (e.getLevel()==null || e.getLevel().isClientSide) return clientLine;
+        return Factories.lineIndex(e);
+    }
+
+    private void put(int slot,ItemStack stack) {
+        if (stack.isEmpty()) return;
+        var before=e.getItem(slot);
+        e.setItem(slot,stack.copyWithCount(before.getCount()+stack.getCount()));
+    }
+
+    private int cost(int steps,int saving) {
+        int gross=16*steps;
+        return gross-(refund+gross*saving)/100;
+    }
+
+    boolean discountedStep() {
+        if (e.tier<2 || e.energy<=0) return false;
+        var job=job();
+        return job!=null && job.line!=null && e.energy>=cost(1,job.line.saving());
+    }
+
+    boolean work(Job job,int speed) {
+        if (job==WAITING) {
+            if (e.progress!=0) {
+                e.progress=0;
+                e.changed();
+            }
+            return false;
+        }
+        if (!job.id.equals(e.recipeId) || e.duration!=job.ticks) {
+            e.recipeId=job.id;
+            e.duration=job.ticks;
+            e.progress=0;
+            extraStep=refund=0;
+            e.changed();
+        }
+        if (!supplied(job) || !ready(job)) return false;
+        int saving=job.line==null?0:job.line.saving();
+        int scaled=speed*(100+(job.line==null?0:job.line.speed()))+extraStep;
+        int step=Math.min(scaled/100,e.duration-e.progress);
+        if (e.tier>=2) {
+            // 允许恰好够支付节能后最后一步的余电，含上一步不足 1 FE 的结转
+            int max=(e.energy*100+refund)/(16*(100-saving));
+            step=Math.min(step,max);
+        }
+        if (step<=0) return false;
+        if (e.tier>=2) {
+            extraStep=scaled%100;
+            refund+=step*16*saving;
+            e.energy-=step*16-refund/100;
+            refund%=100;
+        }
+        e.progress+=step;
+        e.changed();
+        if (e.progress<e.duration) return true;
+        e.progress=0;
+        if (pump!=null) {
+            committing=e.fluids.busy=true;
+            try {
+                if (!pump.collect(job.produced) || e.isRemoved()) return false;
+            } finally { committing=e.fluids.busy=false; }
+        }
+        e.getItem(0).shrink(job.a);
+        e.getItem(1).shrink(job.b);
+        e.fluids.finish(job.consumed,job.produced);
+        put(2,job.result);
+        put(4,job.byproduct);
+        put(5,job.bark);
+        // 在整批提交后只抽取一次。没有空位时仍完成主产，不覆盖副产格也不折算成电量
+        if (job.line!=null) {
+            int dust=dustChance(job.recipe,job.line.recovery());
+            int chance=dust<0?job.line.recovery():dust;
+            if (chance>0 && e.getLevel().random.nextInt(100)<chance) {
+                if (dust<0) e.energy=Math.min(MachineEntity.CAPACITY,e.energy+job.ticks*4);
+                else {
+                    var bonus=job.result.copyWithCount(1);
+                    if (room(4,bonus)) put(4,bonus);
+                }
+            }
+        }
+        e.completed();
+        return true;
+    }
+
+    void save(CompoundTag tag) {
+        if (extraStep!=0) tag.putInt("FractionalStep",extraStep);
+        if (refund!=0) tag.putInt("HeatCredit",refund);
+    }
+    void load(CompoundTag tag) {
+        extraStep=Math.floorMod(tag.getInt("FractionalStep"),100);
+        refund=Math.floorMod(tag.getInt("HeatCredit"),100);
+    }
+}

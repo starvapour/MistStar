@@ -1,0 +1,27 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 4,
+  "first": {
+    "item": "miststar:rare_earth_concentrate"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:samarium_dust",
+    "count": 1
+  },
+  "ticks": 400,
+  "second": {
+    "item": "miststar:graphite_electrode"
+  },
+  "second_count": 1,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 1000
+  },
+  "line": "fraction",
+  "byproduct": {
+    "id": "miststar:cerium_dust",
+    "count": 1
+  }
+}

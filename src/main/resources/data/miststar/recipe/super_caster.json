@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "minecraft:clay_ball"
+    },
+    "Y": {
+      "item": "minecraft:brick"
+    },
+    "U": {
+      "item": "miststar:cnc_caster"
+    }
+  },
+  "result": {
+    "id": "miststar:super_caster",
+    "count": 1
+  }
+}

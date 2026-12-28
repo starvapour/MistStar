@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:needlewood_tree_slab"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:needlewood_tree_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

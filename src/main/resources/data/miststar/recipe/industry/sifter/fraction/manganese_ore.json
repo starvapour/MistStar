@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:manganese_nodule"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:manganese_dust",
+    "count": 4
+  },
+  "ticks": 180,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 750
+  },
+  "line": "fraction"
+}

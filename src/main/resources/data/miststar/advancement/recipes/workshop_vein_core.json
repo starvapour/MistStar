@@ -1,0 +1,48 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:vein_core"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:vein_mill",
+      "miststar:vein_kiln",
+      "miststar:vein_alloy",
+      "miststar:vein_sifter",
+      "miststar:vein_press",
+      "miststar:vein_freezer",
+      "miststar:vein_sawmill",
+      "miststar:vein_squeezer",
+      "miststar:vein_roller",
+      "miststar:vein_wiremill",
+      "miststar:vein_melter",
+      "miststar:vein_caster",
+      "miststar:vein_filler",
+      "miststar:vein_pump",
+      "miststar:vein_rock_former",
+      "miststar:vein_assembler",
+      "miststar:vein_generator",
+      "miststar:vein_cell",
+      "miststar:liquid_tank_4096",
+      "miststar:gas_tank_4096",
+      "miststar:vein_item_pipe",
+      "miststar:vein_liquid_pipe",
+      "miststar:vein_gas_pipe",
+      "miststar:vein_energy_pipe",
+      "miststar:factory_prism",
+      "miststar:ice_factory_prism",
+      "miststar:factory_resonance",
+      "miststar:ice_factory_resonance",
+      "miststar:factory_fusion",
+      "miststar:ice_factory_fusion"
+    ]
+  }
+}

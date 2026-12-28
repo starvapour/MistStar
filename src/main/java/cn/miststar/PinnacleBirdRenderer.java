@@ -46,6 +46,16 @@ public final class PinnacleBirdRenderer extends EntityRenderer<PinnacleBird> {
         float landing=mob.feeding()?1-smooth(ground/10):flare;
         float squat=mob.feeding()?Mth.sin(Mth.PI*smooth(ground/13)):0;
         float peck=mob.feeding() && ground>=31 ? (float)Math.pow(Math.max(0,Mth.cos((ground-40)*Mth.TWO_PI/90)),3):0;
+        // 接矿、咽下、歪头，认主后才伏低躯干。用同一组落脚补偿，避免和自行啄食叠加。
+        float meal=mob.mealAge(partial),look=0;
+        if (meal>=0) {
+            float release=1-smooth((meal-16)/4);
+            float bite=smooth(meal/3)*(1-smooth((meal-5)/4));
+            look=mob.mealSide()*smooth((meal-6)/5)*release;
+            float bow=mob.bows()?smooth((meal-10)/5)*release:0;
+            squat=Mth.lerp(smooth(meal/3)*release,squat,bow);
+            peck=peck*(1-smooth(meal/3)*release)+.8f*bite+.42f*bow;
+        }
         float legs=glide*(1-contact);
         PinnacleBirdParts.animate(model,age,glide,glide,bank*(1-contact));
         var body=model.getChild("body");
@@ -56,7 +66,15 @@ public final class PinnacleBirdRenderer extends EntityRenderer<PinnacleBird> {
         body.y+=3*(4*glide*contact+sink);
         body.xRot=body.xRot*(1-contact)-.12f*landing*(1-contact)+.43f*peck;
         body.zRot*=1-contact;
-        head.xRot+=.17f*landing+.76f*peck-.68f*launch;
+        // 前座第一人称让鸟颈略俯，给准星留出视线，不挪动骑手视点和交互射线
+        var camera=entityRenderDispatcher.camera;
+        if (!camera.isDetached() && camera.getEntity() instanceof net.minecraft.client.player.LocalPlayer rider
+                && mob.getFirstPassenger()==rider) {
+            head.y+=15;
+            head.xRot+=.32f;
+        } else head.xRot+=.17f*landing+.76f*peck-.68f*launch;
+        head.yRot+=.33f*look;
+        head.zRot+=.24f*look;
         head.z-=6*peck;
         head.y+=9*peck;
         tail.xRot+=.38f*landing-.28f*launch;

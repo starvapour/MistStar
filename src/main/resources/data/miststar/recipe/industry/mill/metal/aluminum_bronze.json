@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 0,
+  "first": {
+    "tag": "c:ingots/aluminum_bronze"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:aluminum_bronze_dust",
+    "count": 1
+  },
+  "ticks": 100
+}

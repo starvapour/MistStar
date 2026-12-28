@@ -1,0 +1,27 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 4,
+  "first": {
+    "tag": "c:raw_materials/iron"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:iron_dust",
+    "count": 10
+  },
+  "ticks": 880,
+  "second": {
+    "item": "miststar:ceramic_filter"
+  },
+  "second_count": 1,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 1500
+  },
+  "line": "flotation",
+  "byproduct": {
+    "id": "miststar:manganese_dust",
+    "count": 1
+  }
+}

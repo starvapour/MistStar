@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:iridium_contact_plate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:resonant_matrix",
+    "count": 2
+  },
+  "ticks": 600,
+  "second": {
+    "item": "miststar:flux_crystal"
+  },
+  "second_count": 1,
+  "line": "resonance"
+}

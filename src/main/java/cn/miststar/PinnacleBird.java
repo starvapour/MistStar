@@ -4,24 +4,31 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.*;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import java.util.Optional;
+import java.util.UUID;
 
 @EventBusSubscriber(modid="miststar")
-final class PinnacleBird extends FlyingMob {
+final class PinnacleBird extends FlyingMob implements OwnableEntity {
     // 翼展约 30.5 格，实体碰撞限定在躯干，翼尖不阻挡降落。
     static final float SIZE=3.5f;
     static final double JET_SIDE=1.16*SIZE,JET_Y=1.88*SIZE;
@@ -32,14 +39,18 @@ final class PinnacleBird extends FlyingMob {
     private static final ResourceLocation VAULT=ResourceLocation.parse("miststar:cloud_vault");
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(PinnacleBird.class,EntityDataSerializers.BYTE);
     private static final byte CRUISE=0,GLIDE=1,FEED=2,STUN=3,CLIMB=4,PREPARE=5;
-    private static final int REST=30*20,OPEN=24;
+    private static final int REST=30*20,OPEN=24,CHEW=20;
+    private static final byte BITE_LEFT=70,BITE_RIGHT=71,BOW_LEFT=72,BOW_RIGHT=73;
+    private static final double RIDER_SPACE=2.2,HEADROOM=8.6;
     private static final EntityDataAccessor<Float> LIFT=SynchedEntityData.defineId(PinnacleBird.class,EntityDataSerializers.FLOAT);
     private float lastLift;
     private int launchTick;
     private static final EntityDataAccessor<Integer> LAND_Y=SynchedEntityData.defineId(PinnacleBird.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<UUID>> KEEPER=SynchedEntityData.defineId(PinnacleBird.class,EntityDataSerializers.OPTIONAL_UUID);
     private BlockPos home,ledge;
     private Vec3 approachStart,forward;
     private int approachTick,approachLength;
+    private boolean lured;
     private int groundedTicks;
     private float brake,oldBrake;
     private int delay=220,remaining,veer;
@@ -48,6 +59,13 @@ final class PinnacleBird extends FlyingMob {
     // 负数留在矿场巡航，正数倒计时，零沿固定航向飞离
     private int orbitTicks=-1;
     private float bearing;
+    private UUID feeder;
+    private int meals,trustTicks,chewing;
+    private byte mealPose;
+    private int poseTicks;
+    private int controls,refreshUntil;
+    private boolean guestSeat,airborne;
+    private double departureY;
 
     private PinnacleBird(EntityType<? extends PinnacleBird> type,Level world) {
         super(type,world);
@@ -59,8 +77,11 @@ final class PinnacleBird extends FlyingMob {
         builder.define(MODE,CRUISE);
         builder.define(LIFT,0f);
         builder.define(LAND_Y,0);
+        builder.define(KEEPER,Optional.empty());
     }
     @Override public boolean canBeLeashed() { return false; }
+    // 空矿车会把落地的鸟连同背上的乘客一起接走
+    @Override protected boolean canRide(Entity vehicle) { return false; }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
     @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(80); }
     private byte mode() { return entityData.get(MODE); }
@@ -81,8 +102,20 @@ final class PinnacleBird extends FlyingMob {
     @Override public boolean shouldRenderAtSqrDistance(double dist) { return dist<320*320; }
     boolean feeding() { return mode()==FEED; }
     float braking(float partial) { return Mth.lerp(partial,oldBrake,brake); }
-    float grounded(float partial) { return feeding()?Math.max(0,groundedTicks-1+partial):0; }
+    float grounded(float partial) { return feeding()?(isVehicle()?20:Math.max(0,groundedTicks-1+partial)):0; }
     float spread(float partial) { return Mth.lerp(partial,previous,wings); }
+    float mealAge(float partial) {
+        return poseTicks>0 && feeding() && !isVehicle() && isAlive()?CHEW-poseTicks+partial:-1;
+    }
+    boolean bows() { return mealPose==BOW_LEFT || mealPose==BOW_RIGHT; }
+    int mealSide() { return mealPose==BITE_LEFT || mealPose==BOW_LEFT?1:-1; }
+
+    @Override public void handleEntityEvent(byte event) {
+        if (event>=BITE_LEFT && event<=BOW_RIGHT) {
+            mealPose=event;
+            poseTicks=CHEW;
+        } else super.handleEntityEvent(event);
+    }
 
     @SubscribeEvent public static void crossing(PlayerTickEvent.Post event) {
         var player=event.getEntity();
@@ -110,8 +143,7 @@ final class PinnacleBird extends FlyingMob {
         int ground=w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ());
         int y=Math.max(216,ground+120)+6;
         while (y<w.getMaxBuildHeight()-12 && !w.getBiome(p.atY(y)).is(VAULT)) y+=4;
-        if (y>=w.getMaxBuildHeight()-12 || !w.getEntitiesOfClass(PinnacleBird.class,new AABB(p.atY(y)).inflate(144,w.getHeight(),144)).isEmpty())
-            return null;
+        if (y>=w.getMaxBuildHeight()-12 || wildNearby(w,p.atY(y))) return null;
         var bird=TYPE.get().create(w);
         bird.home=p.atY(y);
         bird.moveTo(Vec3.atBottomCenterOf(bird.home),yaw,0);
@@ -121,8 +153,20 @@ final class PinnacleBird extends FlyingMob {
         return w.addFreshEntity(bird)?bird:null;
     }
 
+    static boolean wildNearby(ServerLevel w,BlockPos at) {
+        return !w.getEntitiesOfClass(PinnacleBird.class,new AABB(at).inflate(144,w.getHeight(),144),
+                bird->bird.isAlive() && bird.getOwnerUUID()==null).isEmpty();
+    }
+
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        entityData.get(KEEPER).ifPresent(id->tag.putUUID("Owner",id));
+        if (feeder!=null) {
+            tag.putUUID("Trusted",feeder);
+            tag.putInt("Meals",meals);
+            tag.putInt("TrustTicks",trustTicks);
+        }
+        if (chewing>0) tag.putInt("Chewing",chewing);
         if (home!=null) tag.putLong("Flyway",home.asLong());
         tag.putInt("ForageDelay",delay);
         if (orbitTicks>=0) {
@@ -133,6 +177,11 @@ final class PinnacleBird extends FlyingMob {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        entityData.set(KEEPER,tag.hasUUID("Owner")?Optional.of(tag.getUUID("Owner")):Optional.empty());
+        feeder=tag.hasUUID("Trusted")?tag.getUUID("Trusted"):null;
+        meals=tag.getInt("Meals");
+        trustTicks=tag.getInt("TrustTicks");
+        chewing=tag.getInt("Chewing");
         orbitTicks=tag.contains("OrbitTicks")?tag.getInt("OrbitTicks"):-1;
         bearing=tag.getFloat("PassageYaw");
         if (tag.contains("Flyway")) {
@@ -144,6 +193,118 @@ final class PinnacleBird extends FlyingMob {
             } else if (getY()<home.getY()-5) ascend();
         }
         delay=Math.max(delay,tag.getInt("ForageDelay"));
+    }
+
+    @Override public UUID getOwnerUUID() { return entityData.get(KEEPER).orElse(null); }
+    boolean ownedBy(Player player) { return player.getUUID().equals(getOwnerUUID()); }
+    private static boolean food(ItemStack stack) { return stack.is(Minerals.item("raw_uranium")); }
+    private static void tell(Player player,String key,Object... args) {
+        player.displayClientMessage(Component.translatable("message.miststar.pinnacle."+key,args),true);
+    }
+
+    private void feed(Player player,ItemStack stack) {
+        if (chewing>0) return;
+        if (getOwnerUUID()!=null && !ownedBy(player) || feeder!=null && !player.getUUID().equals(feeder)) {
+            tell(player,"other");
+            return;
+        }
+        if (ownedBy(player) && getHealth()>=getMaxHealth()) {
+            tell(player,"full");
+            return;
+        }
+        stack.consume(1,player);
+        chewing=CHEW;
+        heal(8);
+        playSound(SoundEvents.STONE_BREAK,.8f,.75f);
+        // 吞咽后向投喂者一侧歪头，第一次认主时再俯身。只在实际消耗后发一次动作。
+        if (!ownedBy(player)) meals++;
+        var left=Vec3.directionFromRotation(0,getYRot()-90);
+        boolean nearLeft=player.position().subtract(position()).dot(left)>=0;
+        level().broadcastEntityEvent(this,meals>=3?(nearLeft?BOW_LEFT:BOW_RIGHT):(nearLeft?BITE_LEFT:BITE_RIGHT));
+        if (ownedBy(player)) return;
+        // 一次停留期间只认同一位投喂者，逾时重新结识
+        feeder=player.getUUID();
+        trustTicks=remaining=REST;
+        if (meals<3) {
+            tell(player,"trust",meals);
+            return;
+        }
+        entityData.set(KEEPER,Optional.of(feeder));
+        setPersistenceRequired();
+        feeder=null;
+        meals=trustTicks=0;
+        ((ServerLevel)level()).sendParticles(ParticleTypes.HEART,getX(),getY()+4,getZ(),12,2,1,2,.04);
+        tell(player,"tame");
+    }
+
+    @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
+        var stack=player.getItemInHand(hand);
+        boolean offer=food(stack);
+        if (!offer && (!stack.isEmpty() || hand!=InteractionHand.MAIN_HAND || getOwnerUUID()==null
+                || food(player.getOffhandItem()) || player.getOffhandItem().getItem() instanceof StasisJar))
+            return super.mobInteract(player,hand);
+        if (player.isSpectator() || !player.isAlive() || player.isPassenger() || !isAlive()) return InteractionResult.PASS;
+        if (level().isClientSide) return InteractionResult.SUCCESS;
+        if (!player.canInteractWithEntity(this,0) || !player.hasLineOfSight(this)) return InteractionResult.FAIL;
+        if (!feeding() || !supported()) tell(player,"wait");
+        else if (offer) feed(player,stack);
+        else if (player.isSecondaryUseActive() && ownedBy(player)) {
+            guestSeat=!guestSeat;
+            tell(player,guestSeat?"invite":"alone");
+        } else if (!ownedBy(player) && (!guestSeat || !isVehicle())) tell(player,"other");
+        else if (!player.startRiding(this)) tell(player,"blocked");
+        else if (!ownedBy(player)) guestSeat=false;
+        return InteractionResult.CONSUME;
+    }
+
+    private boolean supported() {
+        var box=getBoundingBox();
+        var below=new AABB(box.minX,box.minY-.08,box.minZ,box.maxX,box.minY,box.maxZ);
+        return level().getBlockCollisions(this,below).iterator().hasNext() || level().containsAnyLiquid(below);
+    }
+
+    @Override protected boolean canAddPassenger(Entity rider) {
+        if (!(rider instanceof Player p) || !feeding() || !isAlive() || !p.isAlive() || p.isSpectator() || !supported()) return false;
+        if (!isVehicle() ? !ownedBy(p) : !guestSeat || pilot()==null || getPassengers().size()!=1) return false;
+        return clearSeats(Vec3.ZERO,Math.max(1.8,p.getBbHeight()));
+    }
+    @Override public boolean canUsePortal(boolean riders) { return !isVehicle() && super.canUsePortal(riders); }
+
+    @Override public void die(DamageSource source) {
+        super.die(source);
+        if (!level().isClientSide && !isAlive() && isVehicle()) ejectPassengers();
+    }
+
+    @Override protected Vec3 getPassengerAttachmentPoint(Entity rider,EntityDimensions size,float scale) {
+        // 背脊在翼根上方，随展翼抬升四个模型像素，俯仰绕同一个躯干支点
+        double seat=getFirstPassenger()==rider?1.16:-.55;
+        double pivot=1.5*SIZE,unit=SIZE*PinnacleBirdGeometry.SCALE/16;
+        double top=(22+10.67+(feeding() || preparing()?0:4))*unit-pivot;
+        double pitch=Math.toRadians(entityData.get(LIFT));
+        return Vec3.directionFromRotation(0,getYRot()).scale(seat*Math.cos(pitch)-top*Math.sin(pitch))
+                .add(0,pivot+top*Math.cos(pitch)+seat*Math.sin(pitch),0);
+    }
+    @Override public Vec3 getDismountLocationForPassenger(LivingEntity rider) {
+        return PinnacleRide.dismount(this,rider);
+    }
+    @Override protected void removePassenger(Entity rider) {
+        super.removePassenger(rider);
+        if (level().isClientSide || !(rider instanceof Player player)) return;
+        // 原版在载具被收走或身处传送门时会跳过 getDismountLocationForPassenger。
+        if (isRemoved() || level().getBlockState(blockPosition()).is(BlockTags.PORTALS)) PinnacleRide.soften(player);
+        if (!ownedBy(player)) return;
+        guestSeat=airborne=false;
+        controls=refreshUntil=0;
+        velocity=Vec3.ZERO;
+        if (isVehicle()) ejectPassengers();
+    }
+    private Player pilot() {
+        return getFirstPassenger() instanceof Player p && ownedBy(p) && p.isAlive() && !p.isSpectator() && p.level()==level()?p:null;
+    }
+    void steer(Player player,int input) {
+        if (player!=pilot()) return;
+        controls=input;
+        refreshUntil=tickCount+15;
     }
 
     private void settle() {
@@ -165,7 +326,7 @@ final class PinnacleBird extends FlyingMob {
     @Override public boolean hurt(DamageSource source,float amount) {
         if (!super.hurt(source,amount)) return false;
         if (!level().isClientSide && isAlive() && !feeding() && !preparing()) {
-            ascend();
+            if (getOwnerUUID()==null) ascend();
             if (source.is(net.minecraft.world.damagesource.DamageTypes.LIGHTNING_BOLT)) {
                 entityData.set(MODE,STUN);
                 remaining=14;
@@ -175,19 +336,24 @@ final class PinnacleBird extends FlyingMob {
     }
 
     // 核大陆的裸岩代表天然矿场，仅在落脚点宽敞时降落
-    private boolean mineral(ServerLevel w,BlockPos p) {
+    static boolean mineral(ServerLevel w,BlockPos p) {
         var floor=w.getBlockState(p.below());
         return w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) && (floor.is(BlockTags.BASE_STONE_OVERWORLD) || floor.is(BlockTags.DIRT)
-                || floor.is(net.minecraft.world.level.block.Blocks.BASALT) || floor.is(net.minecraft.world.level.block.Blocks.BLACKSTONE));
+                || floor.is(Minerals.block("silicate_bloom")) || floor.is(net.minecraft.world.level.block.Blocks.BASALT)
+                || floor.is(net.minecraft.world.level.block.Blocks.BLACKSTONE));
     }
 
-    private void seekLedge(ServerLevel w) {
+    private void seekLedge(ServerLevel w,BlockPos center,boolean attracted) {
         delay=160;
-        for (var column:BlockPos.spiralAround(blockPosition(),6,net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.SOUTH)) {
+        for (var column:BlockPos.spiralAround(center,6,net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.SOUTH)) {
+            if (attracted && Math.abs(column.getX()-center.getX())<5 && Math.abs(column.getZ()-center.getZ())<5) continue;
             if (!w.hasChunksAt(column.offset(-4,0,-4),column.offset(4,0,4))) continue;
             var p=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,column);
-            if (!mineral(w,p) || !w.noCollision(this,getBoundingBox().move(Vec3.atBottomCenterOf(p).subtract(position())))) continue;
+            if (!mineral(w,p)) continue;
+            var landing=getBoundingBox().move(Vec3.atBottomCenterOf(p).subtract(position()));
+            if (!w.noCollision(this,attracted?landing.expandTowards(0,20,0):landing)) continue;
             ledge=p;
+            lured=attracted;
             entityData.set(LAND_Y,p.getY());
             approachStart=position();
             forward=Vec3.directionFromRotation(0,getYRot());
@@ -196,6 +362,20 @@ final class PinnacleBird extends FlyingMob {
             entityData.set(MODE,GLIDE);
             return;
         }
+    }
+
+    private void noticeFood(ServerLevel w) {
+        // 仅引导已有的云穹个体，原有落脚、群系和滑翔检查照常生效
+        Player nearest=null;
+        double range=56*56;
+        for (var p:w.players()) {
+            if (!p.isAlive() || p.isSpectator() || !p.isHolding(PinnacleBird::food)) continue;
+            double distance=position().subtract(p.position()).horizontalDistanceSqr();
+            if (distance>=range || !w.canSeeSky(p.blockPosition()) || !w.getBiome(p.blockPosition()).is(PlanetEcology.NUCLEAR_WASTELAND)) continue;
+            nearest=p;
+            range=distance;
+        }
+        if (nearest!=null) seekLedge(w,nearest.blockPosition(),true);
     }
 
     private Vec3 flight(ServerLevel w) {
@@ -224,7 +404,8 @@ final class PinnacleBird extends FlyingMob {
             else ascend();
         }
         if (tickCount%20==0 && getY()<home.getY()+4 && mode()!=CLIMB && LocalWeather.at(w,blockPosition()).thunder()) ascend();
-        if (mode()==CRUISE && orbitTicks<0 && --delay<=0) seekLedge(w);
+        if (mode()==CRUISE && tickCount%40==0) noticeFood(w);
+        if (mode()==CRUISE && orbitTicks<0 && --delay<=0) seekLedge(w,blockPosition(),false);
         if (mode()==GLIDE) {
             if (!w.hasChunkAt(ledge) || !mineral(w,ledge)) ascend();
             else {
@@ -244,6 +425,11 @@ final class PinnacleBird extends FlyingMob {
                 var goal=approachStart.lerp(Vec3.atBottomCenterOf(ledge),t*t*(3-2*t))
                         .add(forward.scale(radius*Math.sin(turn)))
                         .add(forward.cross(new Vec3(0,1,0)).scale(radius*(1-Math.cos(turn))));
+                if (lured) {
+                    // 焦原台地常只有一侧平坦，提前收束盘旋，最后一段沿已验净空垂直落脚
+                    double close=Mth.clamp((t-.38)/.35,0,1);
+                    goal=goal.lerp(new Vec3(ledge.getX()+.5,goal.y,ledge.getZ()+.5),close*close*(3-2*close));
+                }
                 return goal.subtract(position());
             }
         }
@@ -268,6 +454,7 @@ final class PinnacleBird extends FlyingMob {
     @Override public void aiStep() {
         super.aiStep();
         if (!level().isClientSide) return;
+        if (poseTicks>0) poseTicks=feeding() && !isVehicle()?poseTicks-1:0;
         previous=wings;
         lastLift=Mth.lerp(.45f,lastLift,entityData.get(LIFT));
         groundedTicks=feeding()?groundedTicks+1:0;
@@ -288,9 +475,97 @@ final class PinnacleBird extends FlyingMob {
         }
     }
 
+    private boolean clearSeats(Vec3 delta,double height) {
+        // 躯干上方留出前后两席在转向与抬头过程中扫过的净空
+        var seats=new AABB(getX()-RIDER_SPACE,getY()+6.5,getZ()-RIDER_SPACE,
+                getX()+RIDER_SPACE,getY()+HEADROOM+height,getZ()+RIDER_SPACE).expandTowards(delta);
+        return seats.maxY<=level().getMaxBuildHeight() && !level().getBlockCollisions(this,seats).iterator().hasNext();
+    }
+
+    private void carry(ServerLevel w) {
+        if (!isAlive()) return;
+        var rider=pilot();
+        if (rider==null && isVehicle()) ejectPassengers();
+        else if (getPassengers().size()>1) {
+            var guest=getPassengers().get(1);
+            if (!guest.isAlive() || guest.isSpectator() || guest.level()!=w) guest.stopRiding();
+        }
+        int keys=rider!=null && tickCount<=refreshUntil?controls:0;
+        boolean down=(keys&PinnacleRide.DOWN)!=0;
+        boolean up=!down && (keys&PinnacleRide.UP)!=0;
+        setDeltaMovement(Vec3.ZERO);
+        if (feeding() || preparing()) {
+            if (!supported()) entityData.set(MODE,CRUISE);
+            else if (feeding()) {
+                if (up) {
+                    entityData.set(MODE,PREPARE);
+                    remaining=OPEN;
+                    playSound(SoundEvents.PHANTOM_SWOOP,2,1.6f);
+                }
+                return;
+            } else if (rider==null || down) {
+                settle();
+                return;
+            } else if (--remaining>0) return;
+            else {
+                departureY=getY();
+                airborne=true;
+                velocity=new Vec3(0,.48,0);
+                entityData.set(MODE,CLIMB);
+            }
+        }
+        boolean stunned=mode()==STUN && --remaining>0;
+        // 控制中断后悬停，失去骑手后收油直降，落在原地等待主人
+        if (stunned) velocity=new Vec3(0,-.16,0);
+        else if (rider==null) velocity=new Vec3(0,-.48,0);
+        else {
+            setYRot(Mth.approachDegrees(getYRot(),rider.getYRot(),10));
+            yBodyRot=yHeadRot=getYRot();
+            var target=PinnacleRide.motion(getYRot(),keys);
+            velocity=velocity.lerp(target,target.lengthSqr()==0?.45:.24);
+            if (velocity.lengthSqr()<.0001) velocity=Vec3.ZERO;
+        }
+        // 飞行中的乘员不会把客户端位置发回来，位移和碰撞由服务端逐刻决定
+        var swept=getBoundingBox().expandTowards(velocity);
+        if (!w.hasChunksAt(BlockPos.containing(swept.minX,swept.minY,swept.minZ),BlockPos.containing(swept.maxX,swept.maxY,swept.maxZ))
+                || !w.getWorldBorder().isWithinBounds(swept)) velocity=Vec3.ZERO;
+        double height=1.8;
+        for (var passenger:getPassengers()) height=Math.max(height,passenger.getBbHeight());
+        if (isVehicle() && !clearSeats(velocity,height)) velocity=velocity.y<0?new Vec3(0,velocity.y,0):Vec3.ZERO;
+        if (getY()+velocity.y<w.getMinBuildHeight()) velocity=Vec3.ZERO;
+        move(MoverType.SELF,velocity);
+        if (velocity.y<=0 && supported()) {
+            playSound(SoundEvents.IRON_GOLEM_STEP,1,.65f);
+            settle();
+            airborne=false;
+            entityData.set(LIFT,0f);
+            setXRot(0);
+            return;
+        }
+        if (horizontalCollision) velocity=new Vec3(0,velocity.y,0);
+        if (verticalCollision) velocity=velocity.multiply(1,0,1);
+        if (!stunned) entityData.set(MODE,velocity.y>.05?CLIMB:CRUISE);
+        float pitch=Mth.approach(entityData.get(LIFT),(float)velocity.y*12,2);
+        entityData.set(LIFT,pitch);
+        setXRot(-pitch);
+        if (airborne && rider!=null && getY()-departureY>=16) {
+            Wildlife.award(rider,"silver_passage");
+            airborne=false;
+        }
+    }
+
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
+        if (chewing>0) chewing--;
+        if (trustTicks>0 && --trustTicks==0) {
+            feeder=null;
+            meals=0;
+        }
+        if (getOwnerUUID()!=null) {
+            carry(w);
+            return;
+        }
         if (home==null) {
             int ground=w.getHeight(Heightmap.Types.MOTION_BLOCKING,getBlockX(),getBlockZ());
             home=blockPosition().atY(Math.min(w.getMaxBuildHeight()-12,Math.max(222,ground+126)));

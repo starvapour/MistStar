@@ -1,0 +1,59 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:superconducting_core"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:super_mill",
+      "miststar:super_kiln",
+      "miststar:super_alloy",
+      "miststar:super_sifter",
+      "miststar:super_press",
+      "miststar:super_freezer",
+      "miststar:super_sawmill",
+      "miststar:super_squeezer",
+      "miststar:super_roller",
+      "miststar:super_wiremill",
+      "miststar:super_melter",
+      "miststar:super_caster",
+      "miststar:super_filler",
+      "miststar:super_pump",
+      "miststar:super_rock_former",
+      "miststar:super_assembler",
+      "miststar:super_generator",
+      "miststar:super_cell",
+      "miststar:liquid_tank_1024",
+      "miststar:gas_tank_1024",
+      "miststar:super_item_pipe",
+      "miststar:super_liquid_pipe",
+      "miststar:super_gas_pipe",
+      "miststar:super_energy_pipe",
+      "miststar:factory_drive",
+      "miststar:ice_factory_drive",
+      "miststar:factory_return",
+      "miststar:ice_factory_return",
+      "miststar:factory_catch",
+      "miststar:ice_factory_catch",
+      "miststar:factory_flotation",
+      "miststar:ice_factory_flotation",
+      "miststar:factory_coil",
+      "miststar:ice_factory_coil",
+      "miststar:factory_fraction",
+      "miststar:ice_factory_fraction",
+      "miststar:factory_cryo",
+      "miststar:ice_factory_cryo",
+      "miststar:factory_combined_cycle",
+      "miststar:ice_factory_combined_cycle",
+      "miststar:vein_core"
+    ]
+  }
+}

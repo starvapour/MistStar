@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "X": {
+      "item": "miststar:copper_plate"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_etch",
+    "count": 1
+  }
+}

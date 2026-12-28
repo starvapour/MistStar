@@ -106,8 +106,8 @@ final class AtlasSearch {
                     }
                     String id=key.substring("atlas.miststar.".length());
                     String entry=id.endsWith(".desc")?id.substring(0,id.length()-5):id;
-                    if (CityAtlas.ENTRIES.containsKey(entry) || NpcDirectory.AVATARS.containsKey(entry)
-                            || MachineGuide.machine(entry) || MachineGuide.AGES.contains(entry)
+                    if (CityAtlas.ENTRIES.containsKey(entry) || Underdeep.IDS.contains(entry) || NpcDirectory.AVATARS.containsKey(entry)
+                            || MachineGuide.machine(entry) || MachineGuide.AGES.contains(entry) || MachineGuide.GROUPS.contains(entry)
                             || entry.equals(MachineGuide.ROOT) || entry.equals("ironbark_furnace")
                             || entry.equals(Bank.ENTRY) || entry.equals(Bank.OUTPOST)
                             || entry.equals(NpcDirectory.RACES) || entry.equals("subtab4") || entry.equals("subtab5") || entry.equals("lunar_sites")

@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:tide_lock",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 10,
+    "salt": 9625784,
+    "frequency": 0.82
+  }
+}

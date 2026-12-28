@@ -1,0 +1,17 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:vapor_cloud_fruit_whole"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:brown_dye",
+    "count": 2
+  },
+  "ticks": 80,
+  "byproduct": {
+    "id": "miststar:press_cake",
+    "count": 1
+  }
+}

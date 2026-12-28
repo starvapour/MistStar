@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 4,
+  "first": {
+    "tag": "c:dusts/monazite"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:rare_earth_concentrate",
+    "count": 3
+  },
+  "ticks": 240,
+  "second": {
+    "item": "miststar:ceramic_filter"
+  },
+  "second_count": 1,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 500
+  },
+  "line": "fraction"
+}

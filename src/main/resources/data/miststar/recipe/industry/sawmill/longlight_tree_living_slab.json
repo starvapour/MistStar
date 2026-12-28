@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:longlight_tree_living_slab"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:longlight_tree_living_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

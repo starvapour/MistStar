@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:nuggets/aluminum_bronze"
+  },
+  "first_count": 1,
+  "ticks": 9,
+  "output_fluid": {
+    "id": "miststar:molten_aluminum_bronze",
+    "amount": 10
+  }
+}

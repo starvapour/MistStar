@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:rotor"
+    },
+    "Y": {
+      "item": "miststar:bronze_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_drive",
+    "count": 1
+  }
+}

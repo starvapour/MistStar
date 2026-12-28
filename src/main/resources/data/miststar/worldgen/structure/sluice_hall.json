@@ -1,0 +1,27 @@
+{
+  "type": "miststar:underdeep",
+  "site": "sluice_hall",
+  "columns": [
+    "miststar:gulong_rainforest",
+    "miststar:tianming_valley",
+    "miststar:rainbow_shelf",
+    "miststar:abyss",
+    "miststar:river",
+    "miststar:sacred_city",
+    "miststar:xun_city"
+  ],
+  "bottom": -42,
+  "top": 2,
+  "biomes": [
+    "miststar:abyss",
+    "miststar:deep_caverns",
+    "miststar:gulong_rainforest",
+    "miststar:rainbow_shelf",
+    "miststar:river",
+    "miststar:sacred_city",
+    "miststar:tianming_valley",
+    "miststar:xun_city"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

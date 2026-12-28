@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/nickel"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:nickel_aluminide_ingot",
+    "count": 3
+  },
+  "ticks": 220,
+  "second": {
+    "tag": "c:ingots/aluminum"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

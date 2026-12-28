@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"miststar:block/cnc_wiremill","y":0},"facing=west":{"model":"miststar:block/cnc_wiremill","y":90},"facing=north":{"model":"miststar:block/cnc_wiremill","y":180},"facing=east":{"model":"miststar:block/cnc_wiremill","y":270}}}

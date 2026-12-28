@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 2,
+  "first": {
+    "item": "miststar:copper_wire"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:tinned_copper_wire",
+    "count": 4
+  },
+  "ticks": 100,
+  "second": {
+    "item": "miststar:tin_nugget"
+  },
+  "second_count": 1,
+  "line": "etch"
+}

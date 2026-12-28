@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "press",
+  "tier": 3,
+  "first": {
+    "tag": "c:dusts/steel"
+  },
+  "first_count": 9,
+  "result": {
+    "id": "miststar:manganese_iron_charge",
+    "count": 11
+  },
+  "ticks": 160,
+  "second": {
+    "tag": "c:dusts/manganese_steel"
+  },
+  "second_count": 2
+}

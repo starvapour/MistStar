@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ice_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ice_mill",
+      "miststar:ice_kiln",
+      "miststar:ice_alloy",
+      "miststar:ice_sifter",
+      "miststar:ice_press",
+      "miststar:ice_freezer",
+      "miststar:ice_sawmill",
+      "miststar:ice_squeezer",
+      "miststar:ice_roller",
+      "miststar:ice_wiremill",
+      "miststar:ice_melter",
+      "miststar:ice_caster",
+      "miststar:ice_filler",
+      "miststar:ice_pump",
+      "miststar:ice_rock_former",
+      "miststar:ice_assembler",
+      "miststar:ice_generator",
+      "miststar:ice_cell",
+      "miststar:liquid_tank_ice",
+      "miststar:gas_tank_ice",
+      "miststar:ice_item_pipe",
+      "miststar:ice_liquid_pipe",
+      "miststar:ice_gas_pipe",
+      "miststar:ice_energy_pipe",
+      "miststar:ice_metal_crafting_table"
+    ]
+  }
+}

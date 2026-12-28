@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-// 气罐的化学品视图。仅在安装 Mekanism 时加载，一单位化学品对应一毫桶蒸气
+// 气罐和灌装机的化学品视图，仅在安装 Mekanism 时加载，一单位化学品对应一毫桶蒸气
 final class MekGasPort implements IChemicalHandler {
     private static final ResourceLocation HANDLER=ResourceLocation.parse("mekanism:chemical_handler");
 
@@ -70,12 +71,63 @@ final class MekGasPort implements IChemicalHandler {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         mappings=new Gases();
         var item=ItemCapability.createVoid(HANDLER,IChemicalHandler.class);
+        event.registerBlockEntity(BLOCK,Machines.TYPE.get(),(machine,side)->{
+            if (!machine.kind.equals("filler") || side==null) return null;
+            int access=machine.ports.portOpen(machine,side,1,true)?1:2;
+            if (!machine.ports.portOpen(machine,side,access,true)) return null;
+            return new MekGasPort(machine.fluids.port(side,access,false),mappings,machine);
+        });
         for (int tier=0;tier<PhaseTank.TIERS;tier++) {
             var tank=(PhaseTankItem)Wildlife.get(PhaseTank.tank(true,tier));
             event.registerItem(item,(stack,ctx)->mappings.view(stack.getCapability(Capabilities.FluidHandler.ITEM)),tank);
             event.registerBlock(BLOCK,(level,pos,state,entity,side)->mappings.view(
                     Capabilities.FluidHandler.BLOCK.getCapability(level,pos,state,entity,side)),tank.getBlock());
         }
+    }
+
+    static int transfer(MachineEntity machine,IFluidHandler port,BlockPos neighbor,Direction side,boolean pull,int limit) {
+        int access=pull?1:2;
+        if (limit<=0 || port==null || side==null || !machine.kind.equals("filler") || machine.tier<3
+                || machine.fluids.busy || !(machine.getLevel() instanceof ServerLevel level)
+                || !level.getServer().isSameThread() || !VaporCloud.loaded(level,neighbor)
+                || !machine.getBlockPos().equals(neighbor.relative(side)) || port.getTankCapacity(0)==0
+                || !machine.ports.portOpen(machine,side.getOpposite(),access,true)) return 0;
+        var other=level.getCapability(BLOCK,neighbor,side);
+        if (other==null || other instanceof MekGasPort) return 0;
+        var own=new MekGasPort(port,mappings,machine);
+        var source=pull?other:own;
+        var target=pull?own:other;
+        for (int tank=0;tank<source.getChemicalTanks();tank++) {
+            var offer=source.extractChemical(tank,limit,Action.SIMULATE);
+            if (offer.isEmpty() || !mappings.fluids.containsKey(offer.getChemicalHolder())) continue;
+            long n=offer.getAmount()-target.insertChemical(offer,Action.SIMULATE).getAmount();
+            if (n<=0 || !own.active(0)) continue;
+            var request=offer.copyWithAmount(n);
+            var endpoint=level.getCapability(BLOCK,neighbor,side);
+            if (endpoint==null || endpoint instanceof MekGasPort || !own.active(0) || !own.permitted(Action.EXECUTE)) return 0;
+            // 预留本端已通过模拟的仓位，在外设执行回调结束后按实际量扣账
+            ChemicalStack moved;
+            machine.fluids.busy=true;
+            try {
+                if (pull) moved=endpoint.extractChemical(request,Action.EXECUTE);
+                else moved=request.copyWithAmount(n-endpoint.insertChemical(request,Action.EXECUTE).getAmount());
+            } finally { machine.fluids.busy=false; }
+            if (moved.isEmpty() || !ChemicalStack.isSameChemical(request,moved)) return 0;
+            if (!own.permitted(Action.EXECUTE)) {
+                if (pull) endpoint.insertChemical(moved,Action.EXECUTE);
+                return 0;
+            }
+            int amount=(int)moved.getAmount();
+            if (!own.active(0)) {
+                // 执行回调中关闭了面，已获准的这一笔仍归原仓，旧面不再对外开放
+                port=machine.fluids.port(null,access,true);
+                amount=machine.ports.flow(machine,amount,true);
+            }
+            var fluid=new FluidStack(mappings.fluids.get(request.getChemicalHolder()),amount);
+            var execute=IFluidHandler.FluidAction.EXECUTE;
+            return pull?port.fill(fluid,execute):port.drain(fluid,execute).getAmount();
+        }
+        return 0;
     }
 
     // 邻机只提供化学品接口时也能主动输送，按目标实际可接收的数量取出
@@ -99,20 +151,30 @@ final class MekGasPort implements IChemicalHandler {
         return 0;
     }
 
-    private final PhaseTank.Port cell;
+    private final IFluidHandler cell;
     private final Gases gases;
+    private final MachineEntity machine;
 
     private MekGasPort(PhaseTank.Port cell,Gases gases) {
+        this(cell,gases,null);
+    }
+
+    private MekGasPort(IFluidHandler cell,Gases gases,MachineEntity machine) {
         this.cell=cell;
         this.gases=gases;
+        this.machine=machine;
     }
 
     private boolean active(int tank) {
-        return tank==0 && cell.active() && cell.gas();
+        if (tank!=0) return false;
+        if (cell instanceof PhaseTank.Port port) return port.active() && port.gas();
+        return machine!=null && !machine.isRemoved() && cell.getTankCapacity(0)>0;
     }
 
     private boolean permitted(Action action) {
-        return action==Action.SIMULATE || cell.serverSide();
+        if (cell instanceof PhaseTank.Port port) return action==Action.SIMULATE || port.serverSide();
+        return machine.getLevel() instanceof ServerLevel level && level.getServer().isSameThread()
+                && VaporCloud.loaded(level,machine.getBlockPos()) && level.getBlockEntity(machine.getBlockPos())==machine;
     }
 
     @Override public int getChemicalTanks() { return 1; }
@@ -123,7 +185,7 @@ final class MekGasPort implements IChemicalHandler {
 
     private ChemicalStack chemical(FluidStack fluid) {
         // 额外组分无法由 ChemicalStack 表达，保留在原流体槽中
-        if (fluid.isEmpty() || !fluid.isComponentsPatchEmpty()) return ChemicalStack.EMPTY;
+        if (!PhaseTank.accepts(true,fluid) || !fluid.isComponentsPatchEmpty()) return ChemicalStack.EMPTY;
         var gas=gases.chemicals.get(fluid.getFluid());
         return gas!=null && gas.is(MekanismAPITags.Chemicals.GASEOUS)
                 ?new ChemicalStack(gas,fluid.getAmount()):ChemicalStack.EMPTY;

@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:plates/aluminum"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "output_fluid": {
+    "id": "miststar:molten_aluminum",
+    "amount": 90
+  }
+}

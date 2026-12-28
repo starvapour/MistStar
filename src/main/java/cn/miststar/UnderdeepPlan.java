@@ -20,15 +20,20 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 // 坐标以洞口所在层为零，模板在未旋转时朝西开口，横向连续的同材质方块合用一条记录
 final class UnderdeepPlan {
+    static final int MAX_EXIT=24;
     record Span(BlockPos start,int length,BlockState state) {}
     record Cache(BlockPos pos,String pool,int rank) {}
+    record Trap(BlockPos floor,String kind,BlockPos source) {}
 
     private static final Map<String,UnderdeepPlan> PLANS=new ConcurrentHashMap<>();
     final BlockPos entrance;
     final List<Span> spans=new ArrayList<>();
     final List<Cache> chests=new ArrayList<>();
     final List<Underdeep.Spawn> mobs=new ArrayList<>();
+    final List<Underdeep.Spawn> regional=new ArrayList<>();
+    final List<Trap> traps=new ArrayList<>();
     private final Map<Integer,List<Span>> rows=new HashMap<>();
+    private final Map<Integer,List<Span>> strips=new HashMap<>();
     final BoundingBox bounds;
 
     static UnderdeepPlan of(String site) {
@@ -67,6 +72,7 @@ final class UnderdeepPlan {
                 var span=new Span(start,values.get(3).getAsInt(),palette.get(values.get(4).getAsInt()));
                 spans.add(span);
                 rows.computeIfAbsent(row(start),k->new ArrayList<>()).add(span);
+                strips.computeIfAbsent(start.getZ(),k->new ArrayList<>()).add(span);
                 x0=Math.min(x0,start.getX());
                 x1=Math.max(x1,start.getX()+span.length-1);
                 y0=Math.min(y0,start.getY());
@@ -83,9 +89,40 @@ final class UnderdeepPlan {
                 var values=entry.getAsJsonArray();
                 mobs.add(new Underdeep.Spawn(pos(values),values.get(3).getAsString()));
             }
+            for (var entry:data.getAsJsonArray("regional")) {
+                var values=entry.getAsJsonArray();
+                regional.add(new Underdeep.Spawn(pos(values),values.get(3).getAsString()));
+            }
+            for (var entry:data.getAsJsonArray("traps")) {
+                var values=entry.getAsJsonArray();
+                var source=new BlockPos(values.get(4).getAsInt(),values.get(5).getAsInt(),values.get(6).getAsInt());
+                traps.add(new Trap(pos(values),values.get(3).getAsString(),source));
+            }
         } catch (IOException | CommandSyntaxException ex) {
             throw new IllegalStateException("Underdeep layout "+site,ex);
         }
+    }
+
+    int reach() {
+        return Math.max(Math.max(-bounds.minZ(),bounds.maxZ()),Math.max(MAX_EXIT-entrance.getX(),bounds.maxX()));
+    }
+
+    List<Span> strip(int z) { return strips.getOrDefault(z,List.of()); }
+
+    // 油藏的最大横向半径含弯折不超过二十四格，纵向七格包含倾斜和厚度
+    boolean nearOil(BlockPos oil,int exit) {
+        int x=oil.getX(),y=oil.getY(),z=oil.getZ();
+        if (y>=-7 && y<=12 && Math.abs(z-entrance.getZ())<=26
+                && x>=entrance.getX()-exit-24 && x<entrance.getX()+24) return true;
+        for (int v=Math.max(bounds.minZ(),z-24);v<=Math.min(bounds.maxZ(),z+24);v++) {
+            for (var span:strip(v)) {
+                var start=span.start;
+                if (Math.abs(start.getY()-y)>7) continue;
+                int dx=Math.max(0,Math.max(start.getX()-x,x-start.getX()-span.length+1));
+                if (dx*dx+(z-v)*(z-v)<=24*24) return true;
+            }
+        }
+        return false;
     }
 
     BoundingBox box(BlockPos center,Rotation turn,int exit) {

@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:stasis_tree_stairs"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:stasis_tree_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

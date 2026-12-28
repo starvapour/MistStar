@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:cloud_bloom_pollen"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:pink_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

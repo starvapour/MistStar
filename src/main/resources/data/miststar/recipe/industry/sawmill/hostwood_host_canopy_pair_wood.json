@@ -1,0 +1,17 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:hostwood_host_canopy_pair_wood"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_planks",
+    "count": 6
+  },
+  "ticks": 80,
+  "byproduct": {
+    "id": "miststar:sawdust",
+    "count": 1
+  }
+}

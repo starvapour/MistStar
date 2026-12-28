@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:compass_pit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 23,
+    "separation": 14,
+    "salt": 9720316,
+    "frequency": 0.76
+  }
+}

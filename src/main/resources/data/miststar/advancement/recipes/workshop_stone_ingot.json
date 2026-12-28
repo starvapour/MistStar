@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stone_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:stone_mill",
+      "miststar:stone_kiln",
+      "miststar:stone_alloy",
+      "miststar:stone_sifter",
+      "miststar:stone_press",
+      "miststar:stone_freezer",
+      "miststar:stone_sawmill",
+      "miststar:stone_squeezer",
+      "miststar:stone_roller",
+      "miststar:stone_wiremill",
+      "miststar:stone_melter",
+      "miststar:stone_caster",
+      "miststar:stone_filler",
+      "miststar:stone_pump",
+      "miststar:stone_rock_former",
+      "miststar:stone_assembler",
+      "miststar:stone_generator",
+      "miststar:stone_cell",
+      "miststar:liquid_tank",
+      "miststar:gas_tank",
+      "miststar:stone_item_pipe",
+      "miststar:stone_liquid_pipe",
+      "miststar:stone_gas_pipe",
+      "miststar:stone_energy_pipe"
+    ]
+  }
+}

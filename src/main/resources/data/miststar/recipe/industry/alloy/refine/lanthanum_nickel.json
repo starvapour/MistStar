@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/lanthanum"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:lanthanum_nickel_ingot",
+    "count": 3
+  },
+  "ticks": 220,
+  "second": {
+    "tag": "c:ingots/nickel"
+  },
+  "second_count": 2,
+  "line": "vacuum"
+}

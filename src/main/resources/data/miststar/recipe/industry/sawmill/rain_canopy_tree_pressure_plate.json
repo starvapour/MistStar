@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:rain_canopy_tree_pressure_plate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rain_canopy_tree_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

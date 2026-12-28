@@ -8,6 +8,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.ingredients.ITypedIngredient;
@@ -37,11 +38,12 @@ final class MachineJei {
         }
     }
 
-    private static final List<Operation> OPERATIONS = MachineGuide.TYPES.stream()
+    private static final List<Operation> OPERATIONS = MachineGuide.BASIC.stream()
             .filter(kind -> !kind.equals("kiln")).map(Operation::new).toList();
 
     static void categories(IRecipeCategoryRegistration registration, IGuiHelper gui) {
         for (var operation : OPERATIONS) registration.addRecipeCategories(new Category(gui, operation));
+        IndustrialJei.categories(registration, gui);
     }
 
     static void recipes(IRecipeRegistration registration) {
@@ -52,6 +54,7 @@ final class MachineJei {
                     .filter(holder -> holder.value().kind().equals(operation.kind) && !holder.value().isIncomplete())
                     .toList());
         }
+        IndustrialJei.recipes(registration);
     }
 
     static void catalysts(IRecipeCatalystRegistration registration) {
@@ -63,10 +66,14 @@ final class MachineJei {
                 registration.addRecipeCatalysts(operation.type, Machines.item(tier + "_" + operation.kind));
             }
         }
+        IndustrialJei.catalysts(registration);
     }
 
     static void handlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(MachineScreen.class, new AlloyMark());
+        registration.addGuiContainerHandler(MachineScreen.class, new IGuiContainerHandler<MachineScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(MachineScreen screen) { return screen.planAreas(); }
+        });
     }
 
     private static final class AlloyMark implements IGhostIngredientHandler<MachineScreen> {

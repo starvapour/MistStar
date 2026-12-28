@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "first": {
+    "tag": "c:ingots/hard_lead"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "result": {
+    "id": "miststar:hard_lead_plate",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:nuggets/lead"
+  },
+  "first_count": 1,
+  "ticks": 9,
+  "output_fluid": {
+    "id": "miststar:molten_lead",
+    "amount": 10
+  }
+}

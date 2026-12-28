@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/iron"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:iron_platinum_ingot",
+    "count": 9
+  },
+  "ticks": 460,
+  "second": {
+    "tag": "c:ingots/platinum"
+  },
+  "second_count": 7,
+  "line": "vacuum"
+}

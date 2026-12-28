@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:platinum_wire"
+    },
+    "X": {
+      "item": "minecraft:bucket"
+    },
+    "Y": {
+      "item": "minecraft:stick"
+    },
+    "U": {
+      "item": "miststar:super_pump"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_pump",
+    "count": 1
+  }
+}

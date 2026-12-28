@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "minecraft:crafting_table"
+    },
+    "Y": {
+      "item": "minecraft:redstone"
+    },
+    "U": {
+      "item": "miststar:cnc_assembler"
+    }
+  },
+  "result": {
+    "id": "miststar:super_assembler",
+    "count": 1
+  }
+}

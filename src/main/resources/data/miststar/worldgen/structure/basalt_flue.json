@@ -1,0 +1,19 @@
+{
+  "type": "miststar:underdeep",
+  "site": "basalt_flue",
+  "columns": [
+    "miststar:dragon_volcano",
+    "miststar:nuclear_wasteland",
+    "miststar:wailing_gorge"
+  ],
+  "bottom": -34,
+  "top": 12,
+  "biomes": [
+    "miststar:deep_caverns",
+    "miststar:dragon_volcano",
+    "miststar:nuclear_wasteland",
+    "miststar:wailing_gorge"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

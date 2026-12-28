@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "wiremill",
+  "tier": 3,
+  "first": {
+    "item": "miststar:electrum_wire"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:silver_clad_wire",
+    "count": 4
+  },
+  "ticks": 140,
+  "second": {
+    "item": "miststar:silver_nugget"
+  },
+  "second_count": 1,
+  "line": "optics"
+}

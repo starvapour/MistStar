@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/nickel"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:magnetocaloric_alloy_ingot",
+    "count": 9
+  },
+  "ticks": 460,
+  "second": {
+    "item": "miststar:manganese_tin_charge"
+  },
+  "second_count": 5,
+  "line": "vacuum"
+}

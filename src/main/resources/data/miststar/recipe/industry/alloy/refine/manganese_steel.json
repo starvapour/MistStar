@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/steel"
+  },
+  "first_count": 7,
+  "result": {
+    "id": "miststar:manganese_steel_ingot",
+    "count": 8
+  },
+  "ticks": 420,
+  "second": {
+    "tag": "c:ingots/manganese"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

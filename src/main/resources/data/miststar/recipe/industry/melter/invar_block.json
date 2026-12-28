@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:storage_blocks/invar"
+  },
+  "first_count": 1,
+  "ticks": 720,
+  "output_fluid": {
+    "id": "miststar:molten_invar",
+    "amount": 810
+  }
+}

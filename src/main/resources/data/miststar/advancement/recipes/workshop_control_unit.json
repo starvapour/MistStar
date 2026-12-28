@@ -1,0 +1,53 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:control_unit"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cnc_mill",
+      "miststar:cnc_kiln",
+      "miststar:cnc_alloy",
+      "miststar:cnc_sifter",
+      "miststar:cnc_press",
+      "miststar:cnc_freezer",
+      "miststar:cnc_sawmill",
+      "miststar:cnc_squeezer",
+      "miststar:cnc_roller",
+      "miststar:cnc_wiremill",
+      "miststar:cnc_melter",
+      "miststar:cnc_caster",
+      "miststar:cnc_filler",
+      "miststar:cnc_pump",
+      "miststar:cnc_rock_former",
+      "miststar:cnc_assembler",
+      "miststar:cnc_generator",
+      "miststar:cnc_cell",
+      "miststar:liquid_tank_256",
+      "miststar:gas_tank_256",
+      "miststar:cnc_item_pipe",
+      "miststar:cnc_liquid_pipe",
+      "miststar:cnc_gas_pipe",
+      "miststar:cnc_energy_pipe",
+      "miststar:factory_wash",
+      "miststar:ice_factory_wash",
+      "miststar:factory_duct",
+      "miststar:ice_factory_duct",
+      "miststar:factory_vacuum",
+      "miststar:ice_factory_vacuum",
+      "miststar:factory_optics",
+      "miststar:ice_factory_optics",
+      "miststar:factory_turbine",
+      "miststar:ice_factory_turbine",
+      "miststar:superconducting_core"
+    ]
+  }
+}

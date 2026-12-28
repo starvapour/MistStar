@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    " G ",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_metal_crafting_table",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 4,
+  "first": {
+    "item": "miststar:samarium_cobalt_plate"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:nickel_sealed_magnet",
+    "count": 2
+  },
+  "ticks": 200,
+  "second": {
+    "item": "miststar:nickel_nugget"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

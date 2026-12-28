@@ -1,0 +1,20 @@
+{
+  "type": "miststar:underdeep",
+  "site": "helix_hoist",
+  "columns": [
+    "miststar:tianzhu_mountain",
+    "miststar:xiankong_mountain",
+    "miststar:xundi_rift",
+    "miststar:deep_caverns"
+  ],
+  "bottom": -30,
+  "top": 14,
+  "biomes": [
+    "miststar:deep_caverns",
+    "miststar:tianzhu_mountain",
+    "miststar:xiankong_mountain",
+    "miststar:xundi_rift"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

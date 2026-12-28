@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:indigo_mat_grass"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:light_blue_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -23,12 +25,13 @@ final class MachineMenu extends AbstractContainerMenu {
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
-    static final int CLEAR=31, MARK=32;
+    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, DATA_SIZE=22;
     private final Player owner;
     private final MachineEntity machine;
     private final ContainerData data;
-    final int tier;
-    final boolean freezer, alloy;
+    final String kind;
+    final int tier,inputs,bodyWidth,height;
+    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,plans;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
@@ -37,18 +40,33 @@ final class MachineMenu extends AbstractContainerMenu {
         owner=inv.player;
         machine=e;
         // 打开消息和拆机可能先后到达，客户端仍需接收原菜单的槽位和数据
-        Container inventory=e==null?new SimpleContainer(4):e;
-        data=e==null?new SimpleContainerData(17):e.data;
+        Container inventory=e==null?new SimpleContainer(5):e;
+        data=e==null?new SimpleContainerData(DATA_SIZE):e.data;
         tier=e==null?-1:e.tier;
-        freezer=e!=null && e.kind.equals("freezer");
-        alloy=e!=null && e.kind.equals("alloy");
-        machineSlot(inventory,0,freezer || alloy?43:55,43,true);
-        machineSlot(inventory,1,68,43,freezer || alloy);
-        machineSlot(inventory,2,134,43,true);
+        kind=e==null?"":e.kind;
+        freezer=kind.equals("freezer");
+        alloy=kind.equals("alloy");
+        sawmill=kind.equals("sawmill");
+        inputs=e==null?0:MachinePorts.inputs(e);
+        secondary=e!=null && e.hasSecondary();
+        fluidIn=e!=null && e.fluids.inlet;
+        fluidOut=e!=null && e.fluids.outlet;
+        plans=tier>=2 && Factories.PLANS.stream().anyMatch(plan->plan.kind().equals(kind));
+        bodyWidth=secondary || fluidIn || fluidOut?212:176;
+        height=bodyWidth>176 || plans?222:198;
+        int x=bodyWidth>176?47:43;
+        machineSlot(inventory,0,inputs>1?x:x+12,43,inputs>0);
+        machineSlot(inventory,1,x+25,43,inputs>1);
+        machineSlot(inventory,2,sawmill?133:secondary?141:bodyWidth>176?153:134,43,true);
         machineSlot(inventory,3,10,77,tier>=2);
+        int inventoryX=(bodyWidth-160)/2;
         for (int row=0;row<3;row++) for (int col=0;col<9;col++)
-            addSlot(new Slot(inv,9+9*row+col,8+18*col,116+18*row));
-        for (int col=0;col<9;col++) addSlot(new Slot(inv,col,8+18*col,174));
+            addSlot(new Slot(inv,9+9*row+col,inventoryX+18*col,height-82+18*row));
+        for (int col=0;col<9;col++) addSlot(new Slot(inv,col,inventoryX+18*col,height-24));
+        // 副产物追加在快捷栏后面，保留原有机器和背包的槽位编号
+        machineSlot(inventory,4,sawmill?157:166,43,secondary);
+        // 只有锯木机有树皮槽，其他机型和客户端缺失机身时保留独立的同步占位
+        machineSlot(sawmill?inventory:new SimpleContainer(1),sawmill?5:0,181,43,sawmill);
         addDataSlots(data);
     }
 
@@ -57,7 +75,7 @@ final class MachineMenu extends AbstractContainerMenu {
             @Override public boolean isActive() { return active; }
             @Override public boolean mayPickup(Player player) { return active; }
             @Override public boolean mayPlace(ItemStack stack) {
-                return active && position!=2 && machine!=null && machine.canPlaceItem(position,stack);
+                return active && position!=2 && position<4 && machine!=null && machine.canPlaceItem(position,stack);
             }
             @Override public void onTake(Player player,ItemStack stack) {
                 super.onTake(player,stack);
@@ -68,6 +86,11 @@ final class MachineMenu extends AbstractContainerMenu {
 
     int value(int id) { return data.get(id); }
     int energy() { return (value(2)&65535) | (value(3)<<16); }
+    FluidStack fluid(boolean input) {
+        int id=value(input?17:19),amount=value(input?18:20);
+        if (id==0 || amount==0) return FluidStack.EMPTY;
+        return new FluidStack(BuiltInRegistries.FLUID.byId(id),amount);
+    }
     boolean hasMarker() { return alloy && tier>=3; }
     MachineRecipe locked() { return hasMarker() && value(14)>=0?machine.locked():null; }
 
@@ -77,7 +100,7 @@ final class MachineMenu extends AbstractContainerMenu {
             var r=recipe.value();
             if (r.kind().equals("alloy") && r.secondCount()>0 && r.output().is(sample.getItem())) return true;
         }
-        return false;
+        return machine.canMarkIndustry(sample);
     }
 
     @Override public boolean stillValid(Player player) {
@@ -100,8 +123,13 @@ final class MachineMenu extends AbstractContainerMenu {
         boolean allowed=switch (id) {
             case 7,8 -> tier>=3;
             case 9,10,11,12,13 -> tier>=2;
-            case 15 -> hasMarker() && value(14)>=0;
-            case 20,21,22,23,24 -> freezer && tier>=2;
+            case 15 -> hasMarker() && value(14)>=0 && value(15)!=2;
+            case 20,21,22,23,24 -> value(0)==0 && switch (kind) {
+                case "freezer" -> tier>=2;
+                case "rock_former" -> id<=22;
+                case "filler" -> id<=21;
+                default -> false;
+            };
             default -> false;
         };
         return allowed && machine.setting(id);
@@ -113,8 +141,8 @@ final class MachineMenu extends AbstractContainerMenu {
         if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         var stack=slot.getItem();
         var before=stack.copy();
-        if (index<4) {
-            if (!moveItemStackTo(stack,4,slots.size(),true)) return ItemStack.EMPTY;
+        if (index<4 || index>=SECONDARY) {
+            if (!moveItemStackTo(stack,4,SECONDARY,true)) return ItemStack.EMPTY;
         } else {
             // 原版合并已有物品时不会检查 mayPlace，逐格验证配方限制
             for (int i=0;i<4;i++)

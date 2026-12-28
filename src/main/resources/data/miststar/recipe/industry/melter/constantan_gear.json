@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:gears/constantan"
+  },
+  "first_count": 1,
+  "ticks": 320,
+  "output_fluid": {
+    "id": "miststar:molten_constantan",
+    "amount": 360
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "B": {
+      "tag": "c:ingots/copper"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:quartz"
+    },
+    "U": {
+      "item": "miststar:stone_freezer"
+    }
+  },
+  "result": {
+    "id": "miststar:iron_freezer",
+    "count": 1
+  }
+}

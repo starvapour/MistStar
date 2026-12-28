@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 0,
+  "first": {
+    "tag": "c:ingots/invar"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:invar_dust",
+    "count": 1
+  },
+  "ticks": 100
+}

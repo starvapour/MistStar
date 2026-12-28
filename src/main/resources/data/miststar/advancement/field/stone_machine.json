@@ -1,0 +1,164 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "liquid_tank_stone": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:liquid_tank_stone"
+      }
+    },
+    "gas_tank_stone": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:gas_tank_stone"
+      }
+    },
+    "stone_mill": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_mill"
+      }
+    },
+    "stone_kiln": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_kiln"
+      }
+    },
+    "stone_alloy": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_alloy"
+      }
+    },
+    "stone_sifter": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_sifter"
+      }
+    },
+    "stone_press": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_press"
+      }
+    },
+    "stone_freezer": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_freezer"
+      }
+    },
+    "stone_sawmill": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_sawmill"
+      }
+    },
+    "stone_squeezer": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_squeezer"
+      }
+    },
+    "stone_roller": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_roller"
+      }
+    },
+    "stone_wiremill": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_wiremill"
+      }
+    },
+    "stone_melter": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_melter"
+      }
+    },
+    "stone_caster": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_caster"
+      }
+    },
+    "stone_filler": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_filler"
+      }
+    },
+    "stone_pump": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_pump"
+      }
+    },
+    "stone_rock_former": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_rock_former"
+      }
+    },
+    "stone_assembler": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_assembler"
+      }
+    },
+    "stone_generator": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_generator"
+      }
+    },
+    "stone_cell": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_cell"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "liquid_tank_stone",
+      "gas_tank_stone",
+      "stone_mill",
+      "stone_kiln",
+      "stone_alloy",
+      "stone_sifter",
+      "stone_press",
+      "stone_freezer",
+      "stone_sawmill",
+      "stone_squeezer",
+      "stone_roller",
+      "stone_wiremill",
+      "stone_melter",
+      "stone_caster",
+      "stone_filler",
+      "stone_pump",
+      "stone_rock_former",
+      "stone_assembler",
+      "stone_generator",
+      "stone_cell"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.stone_machine"
+    },
+    "description": {
+      "translate": "advancement.miststar.stone_machine.desc"
+    },
+    "icon": {
+      "id": "miststar:stone_press"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

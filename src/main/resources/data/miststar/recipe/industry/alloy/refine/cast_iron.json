@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/silicon_steel"
+  },
+  "first_count": 6,
+  "result": {
+    "id": "miststar:cast_iron_ingot",
+    "count": 7
+  },
+  "ticks": 380,
+  "second": {
+    "tag": "c:dusts/iron_carbon"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

@@ -1,0 +1,29 @@
+{
+  "type": "miststar:underdeep",
+  "site": "timber_maze",
+  "columns": [
+    "miststar:moonlight_forest",
+    "miststar:indigo_glade",
+    "miststar:gulong_rainforest",
+    "miststar:snow_grove",
+    "miststar:tianming_valley",
+    "miststar:river",
+    "miststar:qiyue_ancestral_land",
+    "miststar:underground_great_wall"
+  ],
+  "bottom": -34,
+  "top": 18,
+  "biomes": [
+    "miststar:deep_caverns",
+    "miststar:gulong_rainforest",
+    "miststar:indigo_glade",
+    "miststar:moonlight_forest",
+    "miststar:qiyue_ancestral_land",
+    "miststar:river",
+    "miststar:snow_grove",
+    "miststar:tianming_valley",
+    "miststar:underground_great_wall"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

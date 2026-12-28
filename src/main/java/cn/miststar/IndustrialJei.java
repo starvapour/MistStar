@@ -1,0 +1,271 @@
+package cn.miststar;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
+import static cn.miststar.IndustrialJeiAssembly.fit;
+import static cn.miststar.IndustrialJeiAssembly.text;
+
+final class IndustrialJei {
+    private IndustrialJei() {}
+
+    // 虚拟灌装记录另附成对的空容器与装料样品，标签配方仍沿用实际配方表
+    private record Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after,int dust) {
+        Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after) {
+            this(id,recipe,before,after,IndustrialWork.dustChance(recipe,0));
+        }
+        Entry(ResourceLocation id,IndustrialRecipe recipe) { this(id,recipe,List.of(),List.of()); }
+    }
+
+    private record Operation(String kind,String line,int minimum,RecipeType<Entry> type) {
+        Operation(String kind,String line,int minimum) {
+            this(kind,line,minimum,new RecipeType<>(Cocoon.id(!line.isEmpty()?"factory/"+line:
+                    (MachineGuide.BASIC.contains(kind)?"machine/industrial_":"machine/")+kind),Entry.class));
+        }
+
+        String controller() { return MachineGuide.TIERS.get(minimum)+"_"+kind; }
+        String icon() { return line.isEmpty()?controller():"factory_"+line; }
+        Component title() {
+            if (line.equals("cryo")) return Component.translatable("atlas.miststar.factory_cryo");
+            if (!line.isEmpty()) return Machines.item(icon()).getDescription();
+            return MachineGuide.BASIC.contains(kind)?text(kind):Component.translatable("atlas.miststar.machine_"+kind);
+        }
+    }
+
+    private static final Map<String,Operation> OPERATIONS=operations();
+
+    private static Map<String,Operation> operations() {
+        Map<String,Operation> operations=new LinkedHashMap<>();
+        // 回磨合金与工业压制使用带时代门槛的工艺表，与基础配方分开索引
+        operations.put("mill",new Operation("mill","",0));
+        operations.put("press",new Operation("press","",1));
+        for (String kind:MachineGuide.EXTRA) if (!kind.equals("assembler"))
+            operations.put(kind,new Operation(kind,"",Machines.operational(kind,0)?0:2));
+        // 发电机按燃料而非物品加工配方索引，由 GridPowerJei 创建对应工艺页
+        for (var plan:Factories.PLANS) if (!plan.kind().equals("generator"))
+            operations.putIfAbsent(plan.id(),new Operation(plan.kind(),plan.id(),plan.tier()));
+        return operations;
+    }
+
+    static void categories(IRecipeCategoryRegistration registration,IGuiHelper gui) {
+        registration.addRecipeCategories(new IndustrialJeiAssembly(gui));
+        for (var operation:OPERATIONS.values()) registration.addRecipeCategories(new Category(gui,operation));
+    }
+
+    static void catalysts(IRecipeCatalystRegistration registration) {
+        for (int tier=2;tier<MachineGuide.TIERS.size();tier++)
+            registration.addRecipeCatalysts(RecipeTypes.CRAFTING,Machines.item(MachineGuide.TIERS.get(tier)+"_assembler"));
+        for (var operation:OPERATIONS.values()) {
+            if (!operation.line.isEmpty()) {
+                var head=Machines.item(operation.icon());
+                registration.addRecipeCatalysts(operation.type,head);
+                registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
+            }
+            for (int tier=operation.minimum;tier<MachineGuide.TIERS.size();tier++)
+                registration.addRecipeCatalysts(operation.type,Machines.item(MachineGuide.TIERS.get(tier)+"_"+operation.kind));
+        }
+    }
+
+    static void recipes(IRecipeRegistration registration) {
+        registration.addRecipes(IndustrialJeiAssembly.TYPE,Factories.PLANS);
+        Map<String,List<Entry>> entries=new LinkedHashMap<>();
+        for (var key:OPERATIONS.keySet()) entries.put(key,new ArrayList<>());
+        for (var holder:IndustrialRecipe.all(Minecraft.getInstance().level)) {
+            var recipe=holder.value();
+            if (recipe.isIncomplete()) continue;
+            var list=entries.get(recipe.line().isEmpty()?recipe.kind():recipe.line());
+            if (list!=null) list.add(new Entry(holder.id(),recipe));
+        }
+        fluids(entries,"water",Fluids.WATER,true);
+        fluids(entries,"lava",Fluids.LAVA,true);
+        for (String key:MaterialPhases.MATERIALS) {
+            fluids(entries,MaterialPhases.liquidId(key),MaterialPhases.liquid(key),MaterialPhases.existingLiquid(key));
+            fluids(entries,key+"_vapor",MaterialPhases.vapor(key),false);
+        }
+        OPERATIONS.forEach((key,operation)->registration.addRecipes(operation.type,entries.get(key)));
+    }
+
+    // 泵示例取水、熔岩、原油和熔融硫源块，气体只参与容器转移
+    private static void fluids(Map<String,List<Entry>> entries,String name,Fluid fluid,boolean sourceBlock) {
+        var batch=new FluidStack(fluid,1000);
+        if (sourceBlock) {
+            var pump=new IndustrialRecipe("pump",2,"",Ingredient.EMPTY,0,Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,
+                    batch,batch,false,0,60);
+            entries.get("pump").add(new Entry(Cocoon.id("jei/pump/"+name),pump));
+        }
+        // 通过容器的流体接口核对热介质、气罐和桶的双向转移
+        var empty=new ArrayList<ItemStack>();
+        var filled=new ArrayList<ItemStack>();
+        if (!fluid.getFluidType().isLighterThanAir()) container(new ItemStack(Items.BUCKET),batch,empty,filled);
+        for (int tier=0;tier<PhaseTank.TIERS;tier++)
+            container(new ItemStack(Machines.item(PhaseTank.tank(fluid.getFluidType().isLighterThanAir(),tier))),batch,empty,filled);
+        for (int mode=0;mode<2;mode++) {
+            boolean fill=mode==0;
+            var before=fill?empty:filled;
+            var after=fill?filled:empty;
+            var transfer=new IndustrialRecipe("filler",2,"",Ingredient.of(before.getFirst()),1,Ingredient.EMPTY,0,
+                    after.getFirst(),ItemStack.EMPTY,fill?batch:FluidStack.EMPTY,fill?FluidStack.EMPTY:batch,false,mode,40);
+            entries.get("filler").add(new Entry(Cocoon.id("jei/filler/"+mode+"/"+name),transfer,before,after));
+        }
+    }
+
+    private static void container(ItemStack sample,FluidStack batch,List<ItemStack> empty,List<ItemStack> filled) {
+        var input=sample.copy();
+        var port=sample.getCapability(Capabilities.FluidHandler.ITEM);
+        if (port==null || port.fill(batch.copy(),IFluidHandler.FluidAction.EXECUTE)!=batch.getAmount()) return;
+        var output=port.getContainer().copy();
+        var reverse=output.copy().getCapability(Capabilities.FluidHandler.ITEM);
+        if (reverse==null) return;
+        var drained=reverse.drain(batch.getAmount(),IFluidHandler.FluidAction.EXECUTE);
+        if (!FluidStack.matches(batch,drained) || !ItemStack.matches(input,reverse.getContainer())) return;
+        empty.add(input);
+        filled.add(output);
+    }
+
+    private static final class Category implements IRecipeCategory<Entry> {
+        private final Operation operation;
+        private final IDrawable icon,arrow;
+
+        Category(IGuiHelper gui,Operation operation) {
+            this.operation=operation;
+            icon=gui.createDrawableItemStack(new ItemStack(Machines.item(operation.icon())));
+            arrow=gui.getRecipeArrow();
+        }
+
+        @Override public RecipeType<Entry> getRecipeType() { return operation.type; }
+        @Override public Component getTitle() { return operation.title(); }
+        @Override public IDrawable getIcon() { return icon; }
+        @Override public ResourceLocation getRegistryName(Entry entry) { return entry.id; }
+        @Override public int getWidth() { return 168; }
+        @Override public int getHeight() { return 80; }
+
+        private static Component retained(IndustrialRecipe recipe) {
+            return text(recipe.kind().equals("rock_former")?"lava":"kept");
+        }
+
+        private static void fluid(IRecipeSlotBuilder slot,FluidStack stack) {
+            slot.setStandardSlotBackground();
+            if (stack.getFluid() instanceof MaterialVapor)
+                slot.addIngredient(IndustrialJeiGas.TYPE,new IndustrialJeiGas.Vapor(stack.copy()));
+            else slot.setFluidRenderer(stack.getAmount(),false,16,16)
+                    .addFluidStack(stack.getFluid(),stack.getAmount(),stack.getComponentsPatch());
+        }
+
+        private static List<ItemStack> samples(Ingredient ingredient,int count) {
+            return Arrays.stream(ingredient.getItems()).map(stack->stack.copyWithCount(count)).toList();
+        }
+
+        private static void chance(ITooltipBuilder tooltip,Entry entry) {
+            tooltip.add(text("extra_total",entry.dust));
+            tooltip.add(text("extra_roll"));
+            if (entry.recipe.tier()<4) tooltip.add(text("plugin_core"));
+        }
+
+        @Override public void setRecipe(IRecipeLayoutBuilder layout,Entry entry,IFocusGroup focuses) {
+            var recipe=entry.recipe;
+            int inputs=recipe.getIngredients().size()+(recipe.inputFluid().isEmpty()?0:1);
+            int outputs=(recipe.output().isEmpty()?0:1)+(recipe.byproduct().isEmpty()?0:1)
+                    +(recipe.bark().isEmpty()?0:1)+(recipe.outputFluid().isEmpty()?0:1);
+            int x=26-(inputs-1)*11;
+            IRecipeSlotBuilder paired=null;
+            if (recipe.firstCount()>0) {
+                var slot=layout.addSlot(recipe.mold()?RecipeIngredientRole.CATALYST:RecipeIngredientRole.INPUT,x,5)
+                        .setStandardSlotBackground();
+                if (entry.before.isEmpty()) slot.addItemStacks(samples(recipe.first(),recipe.firstCount()));
+                else paired=slot.addItemStacks(entry.before);
+                if (recipe.mold()) slot.addRichTooltipCallback((view,tip)->tip.add(retained(recipe)));
+                x+=22;
+            }
+            if (recipe.secondCount()>0) {
+                layout.addInputSlot(x,5).setStandardSlotBackground().addItemStacks(samples(recipe.second(),recipe.secondCount()));
+                x+=22;
+            }
+            if (!recipe.inputFluid().isEmpty()) fluid(layout.addInputSlot(x,5),recipe.inputFluid());
+            int gap=outputs==4?18:22;
+            x=outputs==4?97:127-(outputs-1)*11;
+            if (!recipe.output().isEmpty()) {
+                var out=layout.addOutputSlot(x,5);
+                if (outputs==1) out.setOutputSlotBackground();
+                else out.setStandardSlotBackground();
+                if (paired==null) out.addItemStack(recipe.output().copy());
+                else layout.createFocusLink(paired,out.addItemStacks(entry.after));
+                if (entry.dust>=0) out.addRichTooltipCallback((view,tip)->chance(tip,entry));
+                x+=gap;
+            }
+            for (var secondary:List.of(recipe.byproduct(),recipe.bark())) if (!secondary.isEmpty()) {
+                layout.addOutputSlot(x,5).setStandardSlotBackground().addItemStack(secondary.copy())
+                        .addRichTooltipCallback((view,tip)->tip.add(text("byproduct")));
+                x+=gap;
+            }
+            if (!recipe.outputFluid().isEmpty()) fluid(layout.addOutputSlot(x,5),recipe.outputFluid());
+        }
+
+        @Override public void draw(Entry entry,IRecipeSlotsView slots,GuiGraphics g,double mx,double my) {
+            var r=entry.recipe;
+            arrow.draw(g,84-arrow.getWidth()/2,13-arrow.getHeight()/2);
+            if (r.kind().equals("pump")) fit(g,text("source"),2,28,79,0x214e83);
+            else if (!r.inputFluid().isEmpty()) fit(g,text("input",r.inputFluid().getAmount()),2,28,79,0x214e83);
+            else if (r.kind().equals("freezer") && r.mode()>=0)
+                fit(g,Component.translatable("machine.miststar.mode."+r.mode()),2,28,164,0x214e83);
+            if (!r.outputFluid().isEmpty()) fit(g,text("output",r.outputFluid().getAmount()),87,28,79,0x205453);
+            else if (!r.byproduct().isEmpty() || !r.bark().isEmpty()) fit(g,text("byproduct"),116,28,50,0x205453);
+            else if (entry.dust>=0) fit(g,entry.dust==0?text("extra_catch"):text("extra_chance",entry.dust),87,28,79,0x205453);
+            fit(g,text("duration",r.ticks()),2,41,79,0x303030);
+            fit(g,text("cost",16*r.ticks()),87,41,79,0x303030);
+            String minimum=MachineGuide.TIERS.get(Math.max(r.tier(),operation.minimum))+"_"+r.kind();
+            fit(g,text("machine",Machines.item(minimum).getDescription()),2,54,164,0x205453);
+            Component detail=null;
+            if (!r.line().isEmpty()) detail=text("line",Machines.item(operation.icon()).getDescription());
+            else if (r.mold()) detail=retained(r);
+            else if (r.kind().equals("rock_former")) detail=text("bucket");
+            else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");
+            if (detail!=null) fit(g,detail,2,67,164,0x214e83);
+        }
+
+        @Override public void getTooltip(ITooltipBuilder tooltip,Entry entry,IRecipeSlotsView slots,double mx,double my) {
+            var recipe=entry.recipe;
+            if (entry.dust>=0 && mx>=84 && my>=25 && my<39) chance(tooltip,entry);
+            else if (my>=39 && my<53) {
+                tooltip.add(text("base"));
+                if (recipe.tier()<2) tooltip.add(Component.translatable("jei.miststar.machine.manual"));
+            } else if (my>=65) {
+                if (!recipe.line().isEmpty()) {
+                    tooltip.add(text("line_help"));
+                    if (recipe.tier()<4) {
+                        tooltip.add(text("plugin_core"));
+                        tooltip.add(text("plugin_upgrade"));
+                    }
+                } else if (recipe.kind().equals("filler")) tooltip.add(text("containers"));
+            }
+        }
+    }
+}

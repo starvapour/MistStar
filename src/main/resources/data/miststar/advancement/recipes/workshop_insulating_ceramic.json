@@ -1,0 +1,54 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:insulating_ceramic"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:iron_mill",
+      "miststar:iron_kiln",
+      "miststar:iron_alloy",
+      "miststar:iron_sifter",
+      "miststar:iron_press",
+      "miststar:iron_freezer",
+      "miststar:iron_sawmill",
+      "miststar:iron_squeezer",
+      "miststar:iron_roller",
+      "miststar:iron_wiremill",
+      "miststar:iron_melter",
+      "miststar:iron_caster",
+      "miststar:iron_filler",
+      "miststar:iron_pump",
+      "miststar:iron_rock_former",
+      "miststar:iron_assembler",
+      "miststar:iron_generator",
+      "miststar:iron_cell",
+      "miststar:liquid_tank_64",
+      "miststar:gas_tank_64",
+      "miststar:iron_item_pipe",
+      "miststar:iron_liquid_pipe",
+      "miststar:iron_gas_pipe",
+      "miststar:iron_energy_pipe",
+      "miststar:factory_bed",
+      "miststar:ice_factory_bed",
+      "miststar:factory_etch",
+      "miststar:ice_factory_etch",
+      "miststar:factory_lathe",
+      "miststar:ice_factory_lathe",
+      "miststar:ceramic_filter",
+      "miststar:capacitor",
+      "miststar:casting_mold_ingot",
+      "miststar:casting_mold_plate",
+      "miststar:casting_mold_rod",
+      "miststar:casting_mold_gear"
+    ]
+  }
+}

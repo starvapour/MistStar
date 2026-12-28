@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:adhesive_gourd_slurry"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:white_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/kovar"
+  },
+  "first_count": 24,
+  "result": {
+    "id": "miststar:alnico_ingot",
+    "count": 27
+  },
+  "ticks": 1180,
+  "second": {
+    "item": "miststar:aluminum_copper_charge"
+  },
+  "second_count": 3,
+  "line": "vacuum"
+}

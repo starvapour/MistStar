@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    " G ",
+    " S "
+  ],
+  "key": {
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_machine_wrench",
+    "count": 1
+  }
+}

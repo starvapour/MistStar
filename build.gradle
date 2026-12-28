@@ -24,11 +24,22 @@ repositories {
         }
         filter { includeGroup 'mezz.jei' }
     }
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://api.modrinth.com/maven' }
+        }
+        filter {
+            includeModule 'maven.modrinth', '6AQIaxuO'
+            includeModule 'maven.modrinth', 'nvQzSEkH'
+        }
+    }
 }
 
 dependencies {
     compileOnly "mekanism:Mekanism:${mekanism_version}@jar"
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+    compileOnly "maven.modrinth:6AQIaxuO:${wthit_version}@jar"
+    compileOnly "maven.modrinth:nvQzSEkH:${jade_version}@jar"
 }
 
 neoForge {

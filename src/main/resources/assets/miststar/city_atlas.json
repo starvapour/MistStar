@@ -61,6 +61,12 @@
     "related": []
   },
   {
+    "id": "underdeep_ruins",
+    "parent": "architecture",
+    "icon": "minecraft:rail",
+    "related": []
+  },
+  {
     "id": "sacred_gate",
     "parent": "sacred_city",
     "icon": "minecraft:bone_block",
@@ -804,7 +810,7 @@
   },
   {
     "id": "salt_crescent",
-    "parent": "field_landmarks",
+    "parent": "underdeep_ruins",
     "icon": "miststar:rock_salt",
     "related": [
       "qiumo_desert",
@@ -814,7 +820,7 @@
   },
   {
     "id": "glare_cut",
-    "parent": "field_landmarks",
+    "parent": "underdeep_ruins",
     "icon": "miststar:raw_aluminum",
     "related": [
       "tianhuang_barrens",
@@ -824,7 +830,7 @@
   },
   {
     "id": "lignite_line",
-    "parent": "field_landmarks",
+    "parent": "underdeep_ruins",
     "icon": "miststar:lignite_coal",
     "related": [
       "meadow",
@@ -834,7 +840,7 @@
   },
   {
     "id": "flooded_gallery",
-    "parent": "field_landmarks",
+    "parent": "underdeep_ruins",
     "icon": "miststar:raw_silver",
     "related": [
       "ocean",
@@ -845,7 +851,7 @@
   },
   {
     "id": "refraction_shaft",
-    "parent": "field_landmarks",
+    "parent": "underdeep_ruins",
     "icon": "miststar:fluorite",
     "related": [
       "polar_ice",
@@ -855,12 +861,102 @@
   },
   {
     "id": "transfer_shaft",
-    "parent": "field_landmarks",
+    "parent": "underdeep_ruins",
     "icon": "miststar:raw_zinc",
     "related": [
       "snow_grove",
       "mineral_zinc",
       "deep_caverns"
+    ]
+  },
+  {
+    "id": "timber_maze",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:silkfoot_bead_strand",
+    "related": [
+      "woods",
+      "deep_caverns",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "echo_basin",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:raw_tin",
+    "related": [
+      "deep_caverns",
+      "mineral_tin",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "basalt_flue",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:raw_nickel",
+    "related": [
+      "mineral_nickel",
+      "deep_caverns",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "tide_lock",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:dried_ribbonweed",
+    "related": [
+      "coast",
+      "deep_caverns",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "fault_stairs",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:raw_lead",
+    "related": [
+      "mineral_lead",
+      "deep_caverns",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "rope_yard",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:raw_zinc",
+    "related": [
+      "mineral_zinc",
+      "deep_caverns",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "sluice_hall",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:raw_silver",
+    "related": [
+      "mineral_silver",
+      "deep_caverns",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "compass_pit",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:lignite_coal",
+    "related": [
+      "deep_caverns",
+      "mineral_lignite_coal",
+      "silkfoot"
+    ]
+  },
+  {
+    "id": "helix_hoist",
+    "parent": "underdeep_ruins",
+    "icon": "miststar:fluorite",
+    "related": [
+      "deep_caverns",
+      "mineral_fluorite",
+      "silkfoot"
     ]
   }
 ]

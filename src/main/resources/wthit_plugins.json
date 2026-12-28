@@ -1,0 +1,8 @@
+{
+  "miststar:inspection": {
+    "entrypoints": {
+      "common": "cn.miststar.WthitInspect",
+      "client": "cn.miststar.WthitInspectClient"
+    }
+  }
+}

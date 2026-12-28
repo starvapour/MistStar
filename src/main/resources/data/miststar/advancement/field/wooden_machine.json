@@ -25,10 +25,10 @@
         "recipe_id": "miststar:wood_kiln"
       }
     },
-    "wood_press": {
+    "wood_alloy": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "miststar:wood_press"
+        "recipe_id": "miststar:wood_alloy"
       }
     },
     "wood_sifter": {
@@ -37,16 +37,88 @@
         "recipe_id": "miststar:wood_sifter"
       }
     },
-    "wood_alloy": {
+    "wood_press": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "miststar:wood_alloy"
+        "recipe_id": "miststar:wood_press"
       }
     },
     "wood_freezer": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
         "recipe_id": "miststar:wood_freezer"
+      }
+    },
+    "wood_sawmill": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_sawmill"
+      }
+    },
+    "wood_squeezer": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_squeezer"
+      }
+    },
+    "wood_roller": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_roller"
+      }
+    },
+    "wood_wiremill": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_wiremill"
+      }
+    },
+    "wood_melter": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_melter"
+      }
+    },
+    "wood_caster": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_caster"
+      }
+    },
+    "wood_filler": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_filler"
+      }
+    },
+    "wood_pump": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_pump"
+      }
+    },
+    "wood_rock_former": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_rock_former"
+      }
+    },
+    "wood_assembler": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_assembler"
+      }
+    },
+    "wood_generator": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_generator"
+      }
+    },
+    "wood_cell": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_cell"
       }
     }
   },
@@ -56,10 +128,22 @@
       "gas_tank_wood",
       "wood_mill",
       "wood_kiln",
-      "wood_press",
-      "wood_sifter",
       "wood_alloy",
-      "wood_freezer"
+      "wood_sifter",
+      "wood_press",
+      "wood_freezer",
+      "wood_sawmill",
+      "wood_squeezer",
+      "wood_roller",
+      "wood_wiremill",
+      "wood_melter",
+      "wood_caster",
+      "wood_filler",
+      "wood_pump",
+      "wood_rock_former",
+      "wood_assembler",
+      "wood_generator",
+      "wood_cell"
     ]
   ],
   "display": {

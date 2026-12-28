@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:capacitor"
+    },
+    "Y": {
+      "item": "miststar:copper_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_return",
+    "count": 1
+  }
+}

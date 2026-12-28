@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 4,
+  "first": {
+    "tag": "c:ores/silver"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:silver_dust",
+    "count": 3
+  },
+  "ticks": 120,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 500
+  },
+  "line": "flotation"
+}

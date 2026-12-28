@@ -1,0 +1,35 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "collect": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:resonant_matrix"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "collect"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.vein_matrix"
+    },
+    "description": {
+      "translate": "advancement.miststar.vein_matrix.desc"
+    },
+    "icon": {
+      "id": "miststar:resonant_matrix"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

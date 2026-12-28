@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:floating_trileaf_specimen"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:lime_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

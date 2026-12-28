@@ -1,0 +1,24 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    " U ",
+    " G "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "U": {
+      "item": "miststar:iron_machine_wrench"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_machine_wrench",
+    "count": 1
+  }
+}

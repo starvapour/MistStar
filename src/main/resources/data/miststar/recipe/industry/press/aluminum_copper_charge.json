@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "press",
+  "tier": 3,
+  "first": {
+    "tag": "c:dusts/aluminum"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:aluminum_copper_charge",
+    "count": 3
+  },
+  "ticks": 160,
+  "second": {
+    "tag": "c:dusts/copper"
+  },
+  "second_count": 1
+}

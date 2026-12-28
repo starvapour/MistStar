@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "tag": "c:ingots/aluminum"
+  },
+  "first_count": 19,
+  "result": {
+    "id": "miststar:magnalium_ingot",
+    "count": 20
+  },
+  "ticks": 900,
+  "second": {
+    "tag": "c:ingots/magnesium"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

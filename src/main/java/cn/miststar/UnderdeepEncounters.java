@@ -45,6 +45,7 @@ final class UnderdeepEncounters extends SavedData {
         NeoForge.EVENT_BUS.addListener(UnderdeepEncounters::tick);
         NeoForge.EVENT_BUS.addListener(UnderdeepEncounters::enter);
         NeoForge.EVENT_BUS.addListener(UnderdeepEncounters::leave);
+        NeoForge.EVENT_BUS.addListener(UnderdeepHazards::step);
     }
 
     static UnderdeepEncounters get(ServerLevel w) {
@@ -62,7 +63,7 @@ final class UnderdeepEncounters extends SavedData {
         return tag;
     }
 
-    private boolean claim(BlockPos pos) {
+    boolean claim(BlockPos pos) {
         if (!spent.add(pos.asLong())) return false;
         setDirty();
         return true;
@@ -81,7 +82,7 @@ final class UnderdeepEncounters extends SavedData {
             get(w).residents.remove(mob.getUUID());
     }
 
-    private static boolean visitor(ServerPlayer p) {
+    static boolean visitor(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator() && !p.isCreative();
     }
 
@@ -114,7 +115,7 @@ final class UnderdeepEncounters extends SavedData {
         };
     }
 
-    private static boolean enabled(ServerLevel w) {
+    static boolean enabled(ServerLevel w) {
         return w.getDifficulty()!=Difficulty.PEACEFUL && w.getServer().isSpawningMonsters() && NaturalRecovery.enabled(w);
     }
 
@@ -122,7 +123,8 @@ final class UnderdeepEncounters extends SavedData {
         // 穴虫的 getSpawnAABB 供育幼判断使用，这里必须留出完整成体的空间。
         var type=kind.type;
         double r=type.getWidth()*.5;
-        double y=type==Wildlife.SILKFOOT.get() ? pos.getY()+1-type.getHeight() : pos.getY();
+        // 按 Silkfoot.anchor 使用双精度，单精度负高度相减会让预检体积穿入挂顶
+        double y=type==Wildlife.SILKFOOT.get() ? pos.getY()+1.0-type.getHeight() : pos.getY();
         return new AABB(pos.getX()+.5-r,y,pos.getZ()+.5-r,pos.getX()+.5+r,y+type.getHeight(),pos.getZ()+.5+r);
     }
 
@@ -164,11 +166,11 @@ final class UnderdeepEncounters extends SavedData {
         var choices=new ArrayList<Underdeep.Spawn>();
         for (var slot:candidates) {
             var pos=slot.pos();
-            if (spent.contains(pos.asLong()) || Math.abs(pos.getY()-p.getY())>16
+            if (spent.contains(slot.key().asLong()) || Math.abs(pos.getY()-p.getY())>16
                     || p.distanceToSqr(Vec3.atBottomCenterOf(pos))>56*56) continue;
             var kind=kind(slot.species());
             if (kind==null) continue;
-            if (!enabled || close(w,bounds(pos,kind))) claim(pos);
+            if (!enabled || close(w,bounds(pos,kind))) claim(slot.key());
             else choices.add(slot);
         }
         choices.sort(Comparator.comparingDouble(slot->p.distanceToSqr(Vec3.atBottomCenterOf(slot.pos()))));
@@ -179,7 +181,7 @@ final class UnderdeepEncounters extends SavedData {
             var box=bounds(pos,kind);
             if (!NaturalRecovery.ready(w,pos) || !NaturalRecovery.inRange(w,pos) || !hidden(w,box)) continue;
             // 事件可能被其他模组否决或重入，在创建实体之前先结清该点。
-            if (!claim(pos) || !room(w,pos,slot.species()) || !sparse(w,pos,kind)) continue;
+            if (!claim(slot.key()) || !room(w,pos,slot.species()) || !sparse(w,pos,kind)) continue;
             var mob=spawn(w,slot,kind);
             if (mob!=null) return mob;
         }
@@ -208,7 +210,32 @@ final class UnderdeepEncounters extends SavedData {
         return w.getFluidState(pos).isEmpty() && w.getBlockState(pos).getCollisionShape(w,pos).isEmpty();
     }
 
-    // 地表生态列由遗址选址锁定。落点另查实地介质、光照和支撑，避免群系边界截断半座遗址。
+    // 额外物种只在对应的真实地表列下方出现，跨群系的长廊逐个脚格核对
+    static boolean regional(ServerLevel w,BlockPos pos,String species) {
+        if (!w.hasChunksAt(pos.offset(-4,0,-4),pos.offset(4,0,4))
+                || !w.getBiome(pos).is(GlowEyeVulture.CAVE)) return false;
+        var top=w.getBiome(pos.atY(species.equals(SiltMimic.ID)?w.getSeaLevel():192));
+        return switch (species) {
+            case SiltMimic.ID -> top.is(DrapeWorm.ABYSS);
+            case MirrorSnake.ID -> top.is(Cocoon.id("qiumo_desert"));
+            case SkyReaper.ID -> top.is(Cocoon.id("polar_ice")) || top.is(Cocoon.id("snow_grove"));
+            default -> false;
+        };
+    }
+
+    // 生成时保留下来的天然矿层同样构成岩面，仍需核对朝向和可支撑的完整表面
+    private static boolean rock(ServerLevel w,BlockPos pos,Direction face) {
+        var state=w.getBlockState(pos);
+        return Darkeye.rock(w,pos) || UnderdeepPiece.vein(state) && state.isFaceSturdy(w,pos,face);
+    }
+
+    private static boolean shelter(ServerLevel w,BlockPos pos) {
+        if (w.getMaxLocalRawBrightness(pos)>6 || !rock(w,pos.below(),Direction.UP)) return false;
+        for (int i=1;i<=7;i++) if (rock(w,pos.above(i),Direction.DOWN)) return true;
+        return false;
+    }
+
+    // 地表生态列由遗址选址锁定，落点另查实地介质、光照和支撑
     static boolean room(ServerLevel w,BlockPos pos,String species) {
         if (!w.hasChunkAt(pos)) return false;
         var floor=pos.below();
@@ -228,7 +255,8 @@ final class UnderdeepEncounters extends SavedData {
             return w.getBrightness(LightLayer.SKY,pos)<6 && w.getBrightness(LightLayer.BLOCK,pos)<8
                     && w.isEmptyBlock(pos) && w.isEmptyBlock(floor) && dry(w,pos.below(2))
                     && roof.isFaceSturdy(w,pos.above(),Direction.DOWN)
-                    && (roof.is(BlockTags.BASE_STONE_OVERWORLD) || roof.is(Blocks.DRIPSTONE_BLOCK) || roof.is(Blocks.TUFF)
+                    && (UnderdeepPiece.vein(roof) || roof.is(BlockTags.BASE_STONE_OVERWORLD)
+                    || roof.is(Blocks.DRIPSTONE_BLOCK) || roof.is(Blocks.TUFF)
                     || roof.is(Blocks.STONE_BRICKS) || roof.is(Blocks.BASALT) || roof.is(Blocks.BLACKSTONE) || roof.is(Blocks.SMOOTH_BASALT)
                     // 井巷内衬与原岩都能附着，仍排除木梁和没有完整底面的构件。
                     || roof.is(Blocks.POLISHED_TUFF) || roof.is(Blocks.POLISHED_DEEPSLATE)
@@ -237,7 +265,7 @@ final class UnderdeepEncounters extends SavedData {
         if (!w.getBlockState(floor).isFaceSturdy(w,floor,Direction.UP)) return false;
         return switch (species) {
             case MirrorSnake.ID -> w.isEmptyBlock(pos) && w.isEmptyBlock(pos.above()) && w.getRawBrightness(pos,0)>0;
-            case Darkeye.ID -> Darkeye.shelter(w,pos);
+            case Darkeye.ID -> shelter(w,pos);
             case SkyReaper.ID -> dry(w,pos.above()) && dry(w,pos.above(2)) && w.getBrightness(LightLayer.BLOCK,pos)<8;
             default -> false;
         };

@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "tag": "c:ingots/rose_gold"
+  },
+  "first_count": 1,
+  "ticks": 80,
+  "output_fluid": {
+    "id": "miststar:molten_rose_gold",
+    "amount": 90
+  }
+}

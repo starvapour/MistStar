@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "rock_former",
+  "tier": 2,
+  "first": {
+    "item": "minecraft:lava_bucket"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:stone",
+    "count": 1
+  },
+  "ticks": 60,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 100
+  },
+  "mode": 1,
+  "mold": true
+}

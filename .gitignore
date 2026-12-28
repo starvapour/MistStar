@@ -43,6 +43,7 @@
 !/src/main/resources/META-INF/enumextensions.json
 !/src/main/resources/pack.mcmeta
 !/src/main/resources/miststar.mixins.json
+!/src/main/resources/wthit_plugins.json
 !/src/main/resources/data/
 !/src/main/resources/data/**/
 !/src/main/resources/data/**/*.json

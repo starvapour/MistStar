@@ -1,0 +1,22 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "U": {
+      "item": "miststar:iron_item_pipe"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_item_pipe",
+    "count": 1
+  }
+}

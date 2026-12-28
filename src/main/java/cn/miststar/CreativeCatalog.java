@@ -7,7 +7,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomModelData;
 
 final class CreativeCatalog {
-    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, MACHINES, FOOD, TOOLS, MODELS, RECORDS, EGGS }
+    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, MACHINES, INDUSTRIAL_PARTS, FOOD, TOOLS, MODELS, RECORDS, EGGS }
 
     private static final List<String> MODEL_ORDER=Figurines.KEYS.stream().map(k->"figurine_"+k).toList();
 
@@ -291,10 +291,14 @@ final class CreativeCatalog {
             ids.add(PhaseTank.tank(true,tier));
         }
         ids.add(HyperParticles.TANK);
+        for (String tier:MachineGuide.TIERS) ids.add(tier+"_machine_wrench");
         for (String kind:MachineGuide.TYPES)
             for (String tier:MachineGuide.TIERS) ids.add(tier+"_"+kind);
         for (String kind:MachineGuide.TYPES) ids.add("ice_"+kind);
         ids.addAll(List.of("ice_metal_crafting_table","liquid_tank_ice","gas_tank_ice"));
+        ids.addAll(Conduits.ids());
+        ids.addAll(GridPower.ids());
+        ids.addAll(Factories.ids());
         return List.copyOf(ids);
     }
 
@@ -315,6 +319,7 @@ final class CreativeCatalog {
         MODEL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MODELS));
         TOOLS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         MACHINE_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MACHINES));
+        IndustryGoods.IDS.forEach(id -> EXPLICIT.put(id, Tab.INDUSTRIAL_PARTS));
         MINERAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MINERALS));
         LunarMaterials.NATURAL.forEach(id -> EXPLICIT.put(id, Tab.NATURAL));
         LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
@@ -375,6 +380,7 @@ final class CreativeCatalog {
             case MATERIALS -> MATERIALS_ORDER;
             case MINERALS -> MINERAL_ORDER;
             case MACHINES -> MACHINE_ORDER;
+            case INDUSTRIAL_PARTS -> IndustryGoods.IDS;
             case FOOD -> FOOD_ORDER;
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
@@ -448,6 +454,10 @@ final class CreativeCatalog {
                 .title(Component.translatable("itemGroup.miststar.machines"))
                 .icon(() -> new ItemStack(Wildlife.get(PhaseTank.tank(false,3))))
                 .displayItems((p, out) -> fill(Tab.MACHINES, out)).build());
+        Miststar.TABS.register("industrial_parts", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.miststar.industrial_parts"))
+                .icon(() -> MachineGuide.item("bronze_gear").getDefaultInstance())
+                .displayItems((p, out) -> fill(Tab.INDUSTRIAL_PARTS, out)).build());
         Miststar.TABS.register("food", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.miststar.food"))
                 .icon(() -> Wildlife.get("golden_confection").getDefaultInstance())

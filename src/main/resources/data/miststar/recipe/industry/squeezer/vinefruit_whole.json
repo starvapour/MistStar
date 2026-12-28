@@ -1,0 +1,21 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:vinefruit_whole"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:vinefruit_juice",
+    "count": 1
+  },
+  "ticks": 80,
+  "second": {
+    "item": "minecraft:bowl"
+  },
+  "second_count": 1,
+  "byproduct": {
+    "id": "miststar:press_cake",
+    "count": 1
+  }
+}

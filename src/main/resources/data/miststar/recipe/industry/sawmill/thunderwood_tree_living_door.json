@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:thunderwood_tree_living_door"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:thunderwood_tree_living_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

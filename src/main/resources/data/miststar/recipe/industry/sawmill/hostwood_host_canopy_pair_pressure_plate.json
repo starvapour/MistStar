@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "sawmill",
+  "first": {
+    "item": "miststar:hostwood_host_canopy_pair_pressure_plate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:hostwood_host_canopy_pair_planks",
+    "count": 1
+  },
+  "ticks": 60
+}

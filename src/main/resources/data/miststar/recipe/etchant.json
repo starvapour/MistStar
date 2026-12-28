@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "RSR",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "miststar:sulfur_dust"
+    },
+    "R": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "miststar:etchant",
+    "count": 8
+  }
+}

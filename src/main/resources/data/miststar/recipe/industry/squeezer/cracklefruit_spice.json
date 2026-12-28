@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:cracklefruit_spice"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:brown_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

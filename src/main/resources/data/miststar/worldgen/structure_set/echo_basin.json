@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "miststar:echo_basin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 10,
+    "salt": 9578518,
+    "frequency": 0.78
+  }
+}

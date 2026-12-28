@@ -1,0 +1,47 @@
+package cn.miststar;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.world.item.Item;
+
+final class IndustryGoods {
+    private IndustryGoods() {}
+
+    static final List<String> METALS=List.of(
+            "copper","iron","gold","tin","zinc","aluminum",
+            "osmium","lead","silver","nickel","uranium","antimony",
+            "tungsten","platinum","iridium","cobalt","magnesium","lithium",
+            "manganese","bronze","brass","aluminum_bronze","constantan","shape_memory_bronze",
+            "magnalium","silumin","solder","hard_lead","silver_braze","steel",
+            "manganese_steel","spring_steel","nickel_steel","tungsten_steel","cast_iron","invar",
+            "kovar","alnico","silicon_steel","nickel_aluminide","magnetocaloric_alloy","electrum",
+            "rose_gold","iron_platinum","osmiridium","aluminum_cerium","lanthanum_nickel","samarium_cobalt",
+            "cerium","lanthanum","samarium");
+    private static final Set<String> WIRES=Set.of(
+            "copper","gold","silver","aluminum","iron","steel",
+            "constantan","electrum","nickel","platinum","invar","solder");
+    private static final List<String> PARTS=List.of(
+            "sawdust","press_cake","rare_earth_concentrate","casting_mold_ingot","casting_mold_plate","casting_mold_gear",
+            "casting_mold_rod","insulating_ceramic","ceramic_filter","graphite_electrode","precision_bearing","rotor",
+            "field_winding","servo","etchant","polished_wafer","etched_board","capacitor",
+            "control_unit","vacuum_substrate","superconducting_core","flux_crystal","resonant_matrix","vein_core",
+            "manganese_tin_charge","manganese_iron_charge","aluminum_copper_charge",
+            "nickel_contact_board","tinned_copper_wire","galvanized_rotor","silver_clad_wire",
+            "gold_contact_substrate","ceramic_coated_winding","nickel_sealed_magnet","iridium_contact_plate");
+    static final List<String> IDS=items();
+
+    private static List<String> items() {
+        var ids=new ArrayList<String>();
+        for (String form:List.of("plate","rod","gear","wire")) for (String metal:METALS) {
+            if (form.equals("wire") && !WIRES.contains(metal)) continue;
+            ids.add(metal+"_"+form);
+        }
+        ids.addAll(PARTS);
+        return List.copyOf(ids);
+    }
+
+    static void register() {
+        for (String id:IDS) Wildlife.item(id,()->new Item(new Item.Properties()));
+    }
+}
