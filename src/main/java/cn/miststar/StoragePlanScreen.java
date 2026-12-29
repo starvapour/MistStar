@@ -1,6 +1,5 @@
 package cn.miststar;
 
-import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -158,17 +157,10 @@ final class StoragePlanScreen extends Screen {
     }
 
     private void preview(GuiGraphics g) {
-        double angle=Math.toRadians(pitch),span=Math.hypot(plan.width,plan.depth);
-        double vertical=(layer<0?plan.height:1)*Math.cos(angle)+span*Math.abs(Math.sin(angle));
-        float scale=(float)Math.min(143/span,111/vertical)*zoom;
         var pose=g.pose();
         g.flush();
         g.enableScissor(left+8,top+54,left+162,top+176);
-        pose.pushPose();
-        pose.translate(85,115,170);
-        pose.scale(scale,-scale,scale);
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        PlanPreview.rotate(pose,85,plan.width,layer<0?plan.height:1,plan.depth,zoom,pitch,yaw);
         pose.translate(-plan.width*.5,layer<0?-plan.height*.5:-layer-.5,plan.depth*.5-1);
         if (layer<0) {
             pose.pushPose();

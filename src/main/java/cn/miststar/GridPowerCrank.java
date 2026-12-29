@@ -29,7 +29,7 @@ final class GridPowerCrank {
     }
 
     void start(GridPowerEntity machine,ServerPlayer player) {
-        if (!canTurn(machine,player)) return;
+        if (!canTurn(machine,player) || !machine.redstoneAllowed()) return;
         operator=player;
         until=player.level().getGameTime()+4;
         turns=4;
@@ -37,8 +37,10 @@ final class GridPowerCrank {
     }
 
     void release(ServerPlayer player) {
-        if (operator==player) operator=null;
+        if (operator==player) stop();
     }
+
+    void stop() { operator=null; }
 
     int generate(GridPowerEntity machine) {
         if (operator==null) return 0;

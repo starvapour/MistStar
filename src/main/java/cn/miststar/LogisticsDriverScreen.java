@@ -34,7 +34,7 @@ public final class LogisticsDriverScreen extends MachinePanel<LogisticsDriverMen
 
     @Override protected void init() {
         super.init();
-        listSwitch=addRenderableWidget(new ListSwitch(leftPos+114,topPos+4));
+        listSwitch=addRenderableWidget(new ListSwitch(leftPos+headerX()-39,topPos+4));
     }
 
     private Component listName() { return LogisticsDriver.label(menu.blacklist()?"filter_deny":"filter_allow"); }
@@ -241,7 +241,8 @@ public final class LogisticsDriverScreen extends MachinePanel<LogisticsDriverMen
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,59,8,104,DARK,true);
+        listSwitch.setX(leftPos+headerX()-39);
+        fit(g,title,(headerX()-35)/2,8,headerX()-49,DARK,true);
         boolean electric=menu.tier>=2,stone=menu.tier==1;
         for (var slot:menu.slots) well(g,slot.x,slot.y,menu.tier==0 || slot.index!=0?0:stone?IN:FE);
         if (electric) {

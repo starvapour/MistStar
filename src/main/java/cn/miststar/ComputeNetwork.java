@@ -65,7 +65,8 @@ final class ComputeNetwork {
                 var lane=pipe.lane(COMPUTE);
                 if (lane!=null && lane.open(COMPUTE,side))
                     supplied+=pull(level,lane,side,machine.getBlockPos(),requested-supplied);
-            } else if (source instanceof ComputeServer.Entity server && ComputeServer.output(server,side)) {
+            } else if (source instanceof ComputeServer.Entity server && ComputeServer.output(server,side)
+                    && server.redstoneAllowed()) {
                 supplied+=ComputeServer.serve(server,machine.getBlockPos(),requested-supplied);
             }
         }
@@ -81,7 +82,7 @@ final class ComputeNetwork {
         for (int i=0;i<ends.size() && supplied<requested && routes.valid();i++) {
             var end=ends.get((routes.cursor+i)%ends.size());
             if (!(loaded(level,end.position()) instanceof ComputeServer.Entity server)
-                    || !ComputeServer.output(server,end.side().getOpposite())) continue;
+                    || !ComputeServer.output(server,end.side().getOpposite()) || !server.redstoneAllowed()) continue;
             int limit=requested-supplied;
             for (var step=end.step();step!=null && limit>0;step=step.previous()) {
                 var lane=step.node();

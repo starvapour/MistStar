@@ -34,6 +34,7 @@ final class Inspect {
 
     static List<Target> targets() {
         return List.of(new Target(MachineEntity.class,Machines.Processor.class),
+                new Target(Factories.Anchor.class,Factories.Head.class),
                 new Target(PhaseTank.Vessel.class,PhaseTank.class),
                 new Target(HyperParticles.Vessel.class,HyperParticles.BLOCK.get().getClass()),
                 new Target(MetalTable.Grid.class,MetalTable.class),
@@ -152,6 +153,15 @@ final class Inspect {
         if (entity instanceof StorageCore || entity instanceof StoragePort)
             return storage(entity.getLevel(),entity.getBlockPos());
         var lines=new Rows();
+        if (entity instanceof Factories.Anchor anchor) {
+            // 右口与背口接到机头的实际外侧，只读命中的信号面
+            var port=FactoryPorts.port(anchor,side);
+            if (port==null) return lines;
+            int mode=port.core() instanceof MachineEntity e?e.sides[port.index()]:((GridPowerEntity)port.core()).sides[port.index()];
+            if (mode==MachinePortState.REDSTONE)
+                lines.add(label("port",Component.translatable("conduit.miststar."+side.getName()),MachinePortState.describe(mode)));
+            return lines;
+        }
         if (entity instanceof MachineEntity machine) machine(lines,machine,side);
         else if (entity instanceof GridPowerEntity unit) power(lines,unit,side);
         else if (entity instanceof LogisticsDriver.Entity driver) driver(lines,driver,side);
@@ -163,10 +173,12 @@ final class Inspect {
                 int flow=server.flow(),energy=server.totalStored();
                 lines.add(ComputeServer.label("load",flow,server.limit()));
                 lines.add(label("energy",energy,server.totalCapacity()));
+                boolean enabled=server.redstoneAllowed();
+                if (!enabled) lines.add(redstoneStop());
                 if (server.cooling()) {
                     int water=server.water(),steam=server.steam(),capacity=server.coolantCapacity();
                     var blocker=serverBlocker(energy,water,steam,capacity);
-                    if (flow==0 && blocker!=null) lines.add(blocker);
+                    if (enabled && flow==0 && blocker!=null) lines.add(blocker);
                     if (water>0) lines.fluid(new FluidStack(Fluids.WATER,water));
                     lines.add(Component.translatable("menu.miststar.grid.steam_water",water,capacity));
                     var gas=new FluidStack(ReactorGases.steam(),Math.max(1,steam));
@@ -183,6 +195,7 @@ final class Inspect {
         } else if (entity instanceof PipeAssembler.Entity assembler) {
             if (assembler.progress>0 || assembler.active()) lines.progress(assembler.progress,assembler.duration());
             lines.add(PipeAssembler.label(assembler.split?"split":"assemble"));
+            if (!assembler.redstoneAllowed()) lines.add(redstoneStop());
             if (assembler.tier==0) lines.add(Component.translatable("menu.miststar.machine.wear",8-assembler.wear));
             if (assembler.tier==1) fuel(lines,assembler.inventory.getItem(10),true,assembler.burnTime,assembler.burnDuration);
             if (assembler.tier>=2) {
@@ -220,7 +233,7 @@ final class Inspect {
         // 与菜单共用判定，不能把转子停机后的惯性转动计为成功转运。
         boolean electric=e.tier>=2;
         int connected=e.connected(),cost=electric?e.cost():0,energy=electric?e.energy:0;
-        lines.add(LogisticsDriver.status(e.batches,connected,energy,cost).copy().withStyle(
+        lines.add(!e.redstoneAllowed()?redstoneStop():LogisticsDriver.status(e.batches,connected,energy,cost).copy().withStyle(
                 e.active()?ChatFormatting.GREEN:connected==0?ChatFormatting.YELLOW:
                         energy<cost?ChatFormatting.RED:ChatFormatting.GRAY));
         if (connected>0) lines.add(LogisticsDriver.label("connected",connected));
@@ -333,6 +346,10 @@ final class Inspect {
         return Component.translatable("inspect.miststar."+key,args);
     }
 
+    private static MutableComponent redstoneStop() {
+        return Component.translatable("menu.miststar.machine.redstone.stopped").withStyle(ChatFormatting.RED);
+    }
+
     private static void stack(Rows lines,String key,ItemStack stack) {
         lines.item(stack);
         if (!stack.isEmpty()) lines.add(label(key,Component.translatable(stack.getDescriptionId()),stack.getCount()));
@@ -382,7 +399,8 @@ final class Inspect {
         else if (stoneFuel && (e.burnTime>0 || hasFuel)) state="ready";
         else state=e.tier<2?"crank":"ready";
         var status=stoneFuel && state.equals("crank")?Component.translatable("menu.miststar.machine.stone_drive"):label(state);
-        if (state.equals("ready") && ComputeNetwork.requires(e) && ComputeNetwork.received(e)==0)
+        if (!e.redstoneAllowed()) status=redstoneStop();
+        else if (state.equals("ready") && ComputeNetwork.requires(e) && ComputeNetwork.received(e)==0)
             status=PowerStation.Condition.COMPUTE.label().copy().withStyle(ChatFormatting.YELLOW);
         else status.withStyle(switch (state) {
             case "running","ready" -> ChatFormatting.GREEN;
@@ -418,7 +436,8 @@ final class Inspect {
         int index=port(e,side);
         if (index<0) lines.add(label("front"));
         else {
-            int mode=e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.sides[index]);
+            int mode=e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.shownPort(index));
+            if (mode==MachinePortState.REDSTONE && index>=3) mode=0;
             lines.add(face(index,MachinePortState.describe(mode,e.pull,e.push)));
         }
     }
@@ -517,6 +536,7 @@ final class Inspect {
         if (index<0) lines.add(label("front"));
         else {
             int mode=e.portMode(index,line);
+            if (mode==MachinePortState.REDSTONE && index>=3) mode=0;
             lines.add(face(index,MachinePortState.describe(e,line,mode)));
         }
     }

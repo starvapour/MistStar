@@ -1,6 +1,5 @@
 package cn.miststar;
 
-import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -190,15 +189,10 @@ final class ServerPlanScreen extends Screen {
     }
 
     private void preview(GuiGraphics g,float delta) {
-        float scale=zoom*(layer<0?73f:91f)/shape.width;
         var pose=g.pose();
         g.flush();
         g.enableScissor(left+8,top+54,left+162,top+176);
-        pose.pushPose();
-        pose.translate(85,115,170);
-        pose.scale(scale,-scale,scale);
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        PlanPreview.rotate(pose,85,shape.width,layer<0?shape.height:1,shape.width,zoom,pitch,yaw);
         pose.translate(-shape.width*.5,layer<0?-shape.height*.5:-.5,-shape.width*.5);
         if (layer<0) {
             ComputeServerRenderer.preview(tier,shape,minecraft.player.tickCount+delta,pose,g.bufferSource(),

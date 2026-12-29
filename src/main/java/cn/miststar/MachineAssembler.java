@@ -103,7 +103,7 @@ final class MachineAssembler {
     }
 
     // 配方表更换时重新找候选，但按原 ID 复查选择。缺失时等玩家解锁后明确重选。
-    private void refresh() {
+    void refresh() {
         if (!(e.getLevel() instanceof ServerLevel level) || source==level.getRecipeManager().getRecipes()) return;
         if (source!=null) reset();
         resolve(level,false);

@@ -76,7 +76,7 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,76,8,136,DARK,true);
+        fit(g,title,headerX()/2,8,headerX()-16,DARK,true);
         for (var slot:menu.slots) well(g,slot.x,slot.y,0);
         meter(g,8,TOP,menu.energy(),menu.capacity(),CHARGE,FE);
         meter(g,160,TOP,menu.flow(),menu.limit(),0xff865ac0,PURPLE);

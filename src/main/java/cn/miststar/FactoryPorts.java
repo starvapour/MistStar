@@ -89,8 +89,19 @@ final class FactoryPorts {
         if (!anchor.portsChanged) return;
         anchor.portsChanged=false;
         anchor.invalidateCapabilities();
+        for (var side:Direction.Plane.HORIZONTAL) MachineRedstone.refreshWire(anchor,side);
+        refreshWires(anchor.getLevel(),anchor.getBlockPos(),anchor.getBlockState().getValue(Machines.FACING));
         for (var side:Direction.values())
             MachinePortState.dirty(anchor.getLevel(),anchor.getBlockPos().relative(side));
+    }
+
+    // 装拆后原有单机变为核心或辅机，远离机头的红石线也要重新判断连接
+    static void refreshWires(Level level,BlockPos head,Direction front) {
+        for (int i=1;i<=2;i++) {
+            var unit=loaded(level,head.relative(front.getClockWise(),i));
+            if (unit instanceof MachineLight) for (var side:Direction.Plane.HORIZONTAL)
+                MachineRedstone.refreshWire(unit,side);
+        }
     }
 
     private static Binding station(BlockEntity machine,Direction front) {
@@ -110,6 +121,7 @@ final class FactoryPorts {
         anchor.versions[index-3]++;
         anchor.invalidateCapabilities();
         var side=outside(binding.head,front,index);
+        MachineRedstone.refreshWire(anchor,side);
         MachinePortState.dirty(machine.getLevel(),anchor.getBlockPos().relative(side));
     }
 

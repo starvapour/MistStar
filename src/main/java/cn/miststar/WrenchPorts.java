@@ -37,12 +37,12 @@ final class WrenchPorts {
             while (MachinePorts.side(front,index)!=face) index++;
             side=Component.translatable("menu.miststar.machine.side."+(9+index));
             if (entity instanceof MachineEntity machine) {
-                int mode=machine.portOptions.withCompute(ComputeNetwork.requires(machine)).next(machine.sides[index],reverse);
+                int mode=machine.portOptions.withCompute(ComputeNetwork.requires(machine)).next(machine.shownPort(index),reverse,index!=2 && machine.signalPort());
                 machine.setPort(index,mode);
                 role=MachinePortState.describe(mode);
             } else if (entity instanceof ComputeServer.Entity server) {
                 if (!ComputeServer.usable(server.tier) || !server.exterior(face)) return false;
-                int mode=server.portOptions().next(server.side(index),reverse);
+                int mode=server.portOptions().next(server.side(index),reverse,server.signalPort());
                 server.setPort(index,mode);
                 role=MachinePortState.describe(mode);
             } else if (entity instanceof PipeAssembler.Entity assembler) {
@@ -53,7 +53,7 @@ final class WrenchPorts {
                 role=mode==1?LogisticsDriver.label("pipe"):Component.translatable("menu.miststar.machine.port."+mode);
             } else if (entity instanceof GridPowerEntity grid) {
                 var line=Factories.inspect(grid);
-                int mode=grid.portOptions(line).next(grid.sides[index],reverse);
+                int mode=grid.portOptions(line).next(grid.portMode(index,line),reverse,grid.signalFace(index,line));
                 grid.setPort(index,mode);
                 role=MachinePortState.describe(grid,line,mode);
             } else return false;

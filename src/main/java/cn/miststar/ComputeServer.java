@@ -266,6 +266,12 @@ final class ComputeServer {
             super.onRemove(state,level,pos,next,moving);
         }
 
+        @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block block,BlockPos from,boolean moving) {
+            super.neighborChanged(state,level,pos,block,from,moving);
+            if (!level.isClientSide && state.getValue(FORMED) && level.getBlockEntity(pos) instanceof Entity part)
+                part.bank.signalTick=Long.MIN_VALUE;
+        }
+
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
             if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof Unit)
@@ -308,6 +314,8 @@ final class ComputeServer {
         final BlockPos origin;
         boolean dirty,transferring;
         private long lastTick=Long.MIN_VALUE;
+        private long signalTick=Long.MIN_VALUE;
+        private boolean signalHigh;
         private int used;
 
         Bank(Shape shape,BlockPos origin,Entity... members) {
@@ -348,6 +356,25 @@ final class ComputeServer {
             if (servers.length==0 || shape!=Shape.SINGLE && dirty) return false;
             for (var part:members) if (part.isRemoved() || part.bank!=this || !part.online) return false;
             return true;
+        }
+
+        // 同一刻的各台机柜和模拟请求共享信号采样，邻居或端口改变时立即重查
+        boolean powered(Level level) {
+            long now=level.getGameTime();
+            if (signalTick!=now) {
+                signalTick=now;
+                signalHigh=scanSignal(level);
+            }
+            return signalHigh;
+        }
+
+        private boolean scanSignal(Level level) {
+            for (var part:members) for (int i=0;i<part.sides.length;i++) {
+                if (part.sides[i]!=MachinePortState.REDSTONE) continue;
+                var face=MachinePorts.side(part.getBlockState().getValue(Machines.FACING),i);
+                if (part.exterior(face) && MachineRedstone.powered(level,part.getBlockPos(),face)) return true;
+            }
+            return false;
         }
 
         int receive(long now,int requested,boolean simulate) {
@@ -392,7 +419,7 @@ final class ComputeServer {
 
         // 用本刻累计工作量向上取整，分十次请求和一次请求的总耗电相同
         int produce(long now,int requested,boolean simulate) {
-            if (transferring || !intact()) return 0;
+            if (transferring || !intact() || !servers[0].redstoneAllowed()) return 0;
             int start=lastTick==now?used:0;
             if (lastTick!=now) {
                 // 同刻改组不能让已参与运算的机柜再领一次预算
@@ -481,11 +508,23 @@ final class ComputeServer {
         int coolantCapacity() { return tank(tier)*count(); }
         int coolantRate() { return assembled()?ComputeServer.coolantRate(tier):0; }
         MachinePortState portOptions() { return cooling()?MachinePortState.FULL_COMPUTE:MachinePortState.SERVER; }
-        int side(int index) { return assembled()?portOptions().current(sides[index]):0; }
-        int flow() { return level!=null && bank.lastTick>=level.getGameTime()-1?bank.used:0; }
+        int side(int index) {
+            if (!assembled() || sides[index]==MachinePortState.REDSTONE && !signalPort()) return 0;
+            return portOptions().current(sides[index]);
+        }
+        int flow() { return level!=null && bank.lastTick>=level.getGameTime()-1 && redstoneAllowed()?bank.used:0; }
         boolean turning() { return level!=null && tier<3 && level.getGameTime()<turnUntil; }
         boolean running() { return lit; }
         @Override int emission() { return lit?working(KIND,tier):idle(tier); }
+
+        // 成组时由西北底角的主机保存开关，其余机柜拆出后沿用自己的单机设置
+        @Override Entity signalOwner() { return bank.members[0]; }
+        @Override boolean signalPort() { return cooling() && (level.isClientSide || !bank.dirty); }
+        @Override boolean redstoneAllowed() {
+            if (shape==Shape.SINGLE) return super.redstoneAllowed();
+            int mode=signalOwner().redstoneMode;
+            return !bank.dirty && (mode==0 || bank.powered(level)==(mode==1));
+        }
 
         boolean exterior(Direction face) {
             if (face==null || !assembled()) return false;
@@ -515,8 +554,9 @@ final class ComputeServer {
             if (!usable(tier) || index<0 || index>=sides.length || level==null || level.isClientSide
                     || isRemoved() || !exterior(MachinePorts.side(getBlockState().getValue(Machines.FACING),index))) return;
             int next=portOptions().current(mode);
-            if (sides[index]==next) return;
+            if (sides[index]==next || next==MachinePortState.REDSTONE && !signalPort()) return;
             sides[index]=next;
+            bank.signalTick=Long.MIN_VALUE;
             invalidateCapabilities();
             MachinePortState.changed(this,index);
             setChanged();
@@ -535,6 +575,7 @@ final class ComputeServer {
             var old=getBlockState();
             super.setBlockState(state);
             if (level==null || level.isClientSide || old.getValue(Machines.FACING)==state.getValue(Machines.FACING)) return;
+            bank.signalTick=Long.MIN_VALUE;
             invalidateCapabilities();
             for (var face:Direction.Plane.HORIZONTAL) MachinePortState.dirty(level,worldPosition.relative(face));
         }
@@ -583,7 +624,7 @@ final class ComputeServer {
 
         // 同一机柜的多个外露面共享本刻额度，主动传输时禁止同一阵列重入
         private void neighbors() {
-            if (!cooling() || !pull && !push || bank.transferring || !bank.intact()) return;
+            if (!cooling() || !pull && !push || bank.transferring || !bank.intact() || !redstoneAllowed()) return;
             int first=cursor;
             var front=getBlockState().getValue(Machines.FACING);
             for (int i=0;i<sides.length;i++) {
@@ -644,7 +685,7 @@ final class ComputeServer {
             if (!online || isRemoved()) return;
             if (bank.dirty || bank.members[0]==this && (level.getGameTime()+worldPosition.asLong())%40==0) rebuild();
             neighbors();
-            boolean active=assembled() && workTick>=level.getGameTime()-4;
+            boolean active=assembled() && workTick>=level.getGameTime()-4 && redstoneAllowed();
             if (active!=lit) {
                 lit=active;
                 updateLight(true);
@@ -740,6 +781,7 @@ final class ComputeServer {
 
         @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
             super.loadAdditional(tag,lookup);
+            bank.signalTick=Long.MIN_VALUE;
             if (tag.contains("Ports")) {
                 int ports=tag.getInt("Ports");
                 MachinePortState.decode(ports,sides);

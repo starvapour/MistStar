@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class ComputeServerMenu extends AbstractContainerMenu {
+final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<ComputeServerMenu>> TYPE=MENUS.register(ComputeServer.KIND,
             ()->IMenuTypeExtension.create((id,inv,buf)->new ComputeServerMenu(id,inv,null,buf.readUnsignedByte())));
@@ -26,6 +27,7 @@ final class ComputeServerMenu extends AbstractContainerMenu {
     private final ComputeServer.Shape openedShape;
     private final BlockPos openedOrigin;
     private final ContainerData data;
+    private final DataSlot signal;
     final int tier;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
@@ -66,7 +68,10 @@ final class ComputeServerMenu extends AbstractContainerMenu {
             addSlot(new Slot(inv,9+9*row+col,8+18*col,127+18*row));
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,8+18*col,185));
         addDataSlots(data);
+        signal=addDataSlot(MachineRedstone.slot(machine));
     }
+
+    @Override public int signalState() { return signal.get(); }
 
     private int read(int i) { return MachineMenu.join(data.get(i),data.get(i+1)); }
     int value(int i) { return i==16?read(16):data.get(i); }
@@ -96,6 +101,8 @@ final class ComputeServerMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player,int id) {
         if (!stillValid(player) || player.containerMenu!=this
                 || !player.mayBuild() || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (id==MachineRedstone.BUTTON) return player.level().mayInteract(player,machine.signalOwner().getBlockPos())
+                && MachineRedstone.cycle(machine);
         if (id==7 || id==8) {
             if (!machine.cooling()) return false;
             machine.setActive(id==7?!machine.pull:machine.pull,id==8?!machine.push:machine.push);
@@ -106,7 +113,7 @@ final class ComputeServerMenu extends AbstractContainerMenu {
         int mode=value(index+9);
         if (mode<0) return false;
         var options=machine.portOptions();
-        machine.setPort(index,id>=9 && id<=13?options.next(mode,false):options.toggle(mode,id>=25));
+        machine.setPort(index,id>=9 && id<=13?options.next(mode,false,machine.signalPort()):options.toggle(mode,id>=25));
         return true;
     }
 

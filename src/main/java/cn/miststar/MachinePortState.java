@@ -15,7 +15,7 @@ enum MachinePortState {
     BASIC(false,0,1,2), DRIVER(false,0,1,3), SERVER(false,0,3,8);
 
     // 加工机的电力为 3，发电机沿用 2，后者的尾气出口为 3
-    static final int INPUT_POWER=4,OUTPUT_POWER=5,COMPUTE=8;
+    static final int INPUT_POWER=4,OUTPUT_POWER=5,REDSTONE=6,COMPUTE=8;
     private final boolean generator;
     private final int[] modes;
     MachinePortState(boolean generator,int... modes) { this.generator=generator; this.modes=modes; }
@@ -55,6 +55,7 @@ enum MachinePortState {
         return switch (mode&7) {
             case INPUT_POWER -> 1;
             case OUTPUT_POWER -> 3;
+            case REDSTONE -> 0;
             default -> mode&7;
         };
     }
@@ -71,6 +72,7 @@ enum MachinePortState {
 
     // 拆掉整机时仅暂停失效的通道，同面的供电仍保留
     int current(int mode) {
+        if (mode==REDSTONE && this!=BASIC && this!=DRIVER && this!=SERVER) return mode;
         if (mode<0 || mode>13 || (mode&7)>5) return 0;
         int base=mode&7;
         if (base==INPUT_POWER || base==OUTPUT_POWER) {
@@ -83,9 +85,13 @@ enum MachinePortState {
     }
 
     int next(int mode,boolean reverse) {
+        return next(mode,reverse,false);
+    }
+
+    int next(int mode,boolean reverse,boolean signal) {
         int candidate=current(mode);
         do candidate=Math.floorMod(candidate+(reverse?-1:1),14);
-        while (candidate!=current(candidate));
+        while (candidate!=current(candidate) || candidate==REDSTONE && !signal);
         return candidate;
     }
 
@@ -94,7 +100,7 @@ enum MachinePortState {
 
     int toggle(int mode,boolean computing) {
         int value=current(mode);
-        if (!overlays()) return value;
+        if (!overlays() || value==REDSTONE) return value;
         if (computing) return hasCompute()?value^COMPUTE:value;
         int energy=generator?2:3;
         int base=value&7;
@@ -115,6 +121,7 @@ enum MachinePortState {
     }
 
     Component labels(int mode,IntFunction<Component> label) {
+        if (mode==REDSTONE) return Component.translatable("menu.miststar.machine.port.6");
         if (allows(mode)) return label.apply(mode);
         var result=Component.empty();
         boolean first=true;
@@ -169,6 +176,7 @@ enum MachinePortState {
         var front=machine.getBlockState().getValue(Machines.FACING);
         var pos=machine.getBlockPos().relative(MachinePorts.side(front,index));
         dirty(level,pos);
+        MachineRedstone.refreshWire(machine,MachinePorts.side(front,index));
         FactoryPorts.changed(machine,index,front);
     }
 

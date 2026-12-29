@@ -362,6 +362,8 @@ final class Factories {
         return formed(level,origin,face,head);
     }
 
+    static Plan workingPlan(BlockEntity machine) { return selected(machine,false); }
+
     static boolean displayOnly(BlockEntity machine) { return selected(machine,true)!=null; }
 
     private static Line inspect(BlockEntity machine,int tier) {
@@ -495,6 +497,12 @@ final class Factories {
         Head(Plan plan,int tier) {
             super(plan.id,tier);
             this.plan=plan;
+        }
+
+        @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
+            super.onRemove(state,level,pos,next,moving);
+            if (!level.isClientSide && !next.is(this) && tier>=3 && !ice)
+                FactoryPorts.refreshWires(level,pos,state.getValue(Machines.FACING));
         }
 
         private Component displayHint() {

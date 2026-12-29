@@ -11,12 +11,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 final class MachinePortRenderer {
+    // 红石专用端盖占图集第五格，和管夹使用的四个输送位互斥
+    private static final int SIGNAL=1<<4;
+
     // 储电箱蓝进橙出。其余设备的绿口按机型固定为加工机收电或发电机送电。
     static int mask(BlockEntity machine,int index) {
         int mode;
         if (machine instanceof GridPowerEntity grid) {
             mode=grid.shownPort(index);
             if (!grid.generator) return mode;
+            if (mode==MachinePortState.REDSTONE) return SIGNAL;
             int material=switch (MachinePortState.gridBase(mode)) {
                 case 1 -> 1;
                 case 3 -> 2;
@@ -25,12 +29,13 @@ final class MachinePortRenderer {
             return material|(MachinePortState.gridPower(mode)?4:0)|(mode&MachinePortState.COMPUTE);
         }
         if (machine instanceof MachineEntity e && e.tier>=2)
-            mode=e.portOptions.withCompute(e.computePort).current(e.sides[index]);
+            mode=e.portOptions.withCompute(e.computePort).current(e.shownPort(index));
         else if (machine instanceof LogisticsDriver.Entity e && e.tier>=2) mode=e.sides[index];
         else if (machine instanceof PipeAssembler.Entity e && e.tier>=2 && e.tier<=5) mode=e.sides[index];
         else if (machine instanceof ComputeServer.Entity e && ComputeServer.usable(e.tier)
                 && e.exterior(MachinePorts.side(e.getBlockState().getValue(Machines.FACING),index))) mode=e.side(index);
         else return 0;
+        if (mode==MachinePortState.REDSTONE) return SIGNAL;
         return MachinePortState.material(mode)|(MachinePortState.power(mode)?4:0)|(mode&MachinePortState.COMPUTE);
     }
 

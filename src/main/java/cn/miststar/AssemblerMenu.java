@@ -19,7 +19,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class AssemblerMenu extends AbstractContainerMenu {
+final class AssemblerMenu extends AbstractContainerMenu implements RedstoneMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<AssemblerMenu>> TYPE=MENUS.register("assembler",
             ()->IMenuTypeExtension.create((id,inv,buf)->new AssemblerMenu(id,inv,
@@ -30,7 +30,7 @@ final class AssemblerMenu extends AbstractContainerMenu {
     private final Player owner;
     private final MachineEntity machine;
     private final ContainerData data;
-    private final DataSlot blocked,locked,choiceLow,choiceHigh,countLow,countHigh;
+    private final DataSlot blocked,locked,choiceLow,choiceHigh,countLow,countHigh,signal;
     final int tier;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
@@ -60,7 +60,10 @@ final class AssemblerMenu extends AbstractContainerMenu {
         choiceHigh=sync(()->e.assembler.choice()>>>16);
         countLow=sync(()->e.assembler.count()&65535);
         countHigh=sync(()->e.assembler.count()>>>16);
+        signal=addDataSlot(MachineRedstone.slot(machine));
     }
+
+    @Override public int signalState() { return signal.get(); }
 
     private DataSlot sync(IntSupplier read) {
         return addDataSlot(new DataSlot() {
@@ -107,6 +110,7 @@ final class AssemblerMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player player,int id) {
         if (!canOperate(player)) return false;
+        if (id==MachineRedstone.BUTTON) return MachineRedstone.cycle(machine);
         if (id>=0 && id<5) {
             machine.setPort(id,machine.portOptions.toggle(machine.sides[id],false));
             return true;

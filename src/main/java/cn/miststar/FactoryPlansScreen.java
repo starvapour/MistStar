@@ -1,6 +1,5 @@
 package cn.miststar;
 
-import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -342,23 +341,12 @@ final class FactoryPlansScreen extends Screen {
         boolean rotor=plan.id().equals("wind");
         int width=siteWidth();
         int height=rotor?8:layers,front=rotor?1:0;
-        double diagonal=Math.hypot(width,deep+front);
-        float scale=(float)Math.min(142/diagonal,105/(height*.9+diagonal*.45));
-        if (plan.id().equals("solar")) {
-            // 定日镜外缘可超出镜座。按旋转后的纵向投影约束默认倍率，俯视时也要容得下整片场地。
-            double span=Math.hypot(width+1,deep+1),angle=Math.toRadians(pitch);
-            double projected=height*Math.cos(angle)+span*Math.abs(Math.sin(angle));
-            scale=(float)Math.min(scale,Math.min(142/span,116/projected));
-        }
-        scale*=zoom;
+        // 定日镜边缘在镜座外侧留出半格
+        int rim=plan.id().equals("solar")?1:0;
         var pose=g.pose();
         g.flush();
         g.enableScissor(left+8,top+54,left+157,top+176);
-        pose.pushPose();
-        pose.translate(82,115,170);
-        pose.scale(scale,-scale,scale);
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        PlanPreview.rotate(pose,82,width+rim,height,deep+front+rim,zoom,pitch,yaw);
         pose.translate(-width*.5-minX,-height*.5,(deep-front)*.5-1);
         // 完整机组以专件为原点，逐层装配时以单机为原点显示各个独立方块
         if (assembled || rotor && layer>=5) {

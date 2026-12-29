@@ -32,7 +32,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     @Override protected void init() {
         super.init();
         cycle=addRenderableWidget(Button.builder(grid("electric_mode"),btn->send(20))
-                .bounds(leftPos+BODY-73,topPos+5,47,15).build());
+                .bounds(leftPos+headerX()-50,topPos+5,47,15).build());
         cycle.visible=menu.steamProducer();
     }
 
@@ -62,6 +62,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     @Override int demand() { return menu.demand(); }
     @Override int received() { return menu.received(); }
     @Override MachinePortState portOptions() { return menu.portOptions(); }
+    @Override boolean portAvailable(int index) { return index!=2 || menu.value(21)==0; }
     @Override int portColor(int state) {
         if (state==3) return OUT;
         if (menu.generator && state==2) return FE;
@@ -76,7 +77,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         return grid(menu.geothermal?"pull_hot":menu.tower()?"pull_water":"pull_material");
     }
     @Override Component portLabel(int state) {
-        if (state==0 || state==MachinePortState.COMPUTE) return super.portLabel(state);
+        if (state==0 || state==MachinePortState.COMPUTE || state==MachinePortState.REDSTONE) return super.portLabel(state);
         if (state==3) return grid(!menu.steamExhaust()?"exhaust":menu.nuclearExhaust()?"steam_products":"steam_out");
         if (state==2) return grid("output");
         if (!menu.generator) return grid("input");
@@ -291,7 +292,8 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        int end=cycle.visible?BODY-77:tabX()-4;
+        cycle.setX(leftPos+headerX()-50);
+        int end=headerX()-(cycle.visible?54:4);
         center(g,title,(8+end)/2,9,end-8,DARK);
         var layout=banks();
         reservoirs(g,layout);

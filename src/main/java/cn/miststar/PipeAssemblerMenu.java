@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class PipeAssemblerMenu extends AbstractContainerMenu {
+final class PipeAssemblerMenu extends AbstractContainerMenu implements RedstoneMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<PipeAssemblerMenu>> TYPE=MENUS.register(PipeAssembler.KIND,
             ()->IMenuTypeExtension.create((id,inv,buf)->new PipeAssemblerMenu(id,inv,null,buf.readUnsignedByte())));
@@ -25,6 +26,7 @@ final class PipeAssemblerMenu extends AbstractContainerMenu {
     private final Player owner;
     private final PipeAssembler.Entity machine;
     private final ContainerData data;
+    private final DataSlot signal;
     private final SimpleContainer inventory;
     final int tier;
 
@@ -43,8 +45,8 @@ final class PipeAssemblerMenu extends AbstractContainerMenu {
                 if (index==0) return machine.progress;
                 if (index==1) return machine.duration();
                 if (index==4) return machine.wear;
-                if (index==5) return machine.split?1:machine.armed?2:0;
-                if (index==6) return machine.mask;
+                if (index==5) return (machine.split?1:0)|(machine.armed?2:0);
+                if (index==6) return machine.armed?machine.mask:PipeAssembler.Entity.channels(inventory);
                 if (index==7) return machine.pull?1:0;
                 if (index==8) return machine.push?1:0;
                 if (index>=9 && index<=13) return machine.sides[index-9];
@@ -64,10 +66,10 @@ final class PipeAssemblerMenu extends AbstractContainerMenu {
             int slot=i;
             addSlot(new Slot(inventory,i,left(i%5),i<5?48:94) {
                 @Override public boolean mayPlace(ItemStack stack) {
-                    return PipeAssembler.Entity.accepts(tier,mask(),split(),inventory,slot,stack);
+                    return PipeAssembler.Entity.accepts(tier,armed()?mask():0,split(),inventory,slot,stack);
                 }
                 @Override public boolean isActive() {
-                    return hasItem() || (split()?slot==0 || slot>=5:slot==5 || slot<5 && Integer.bitCount(mask())>=2 && enabled(slot));
+                    return hasItem() || (split()?slot==0 || slot>=5:slot==5 || slot<5);
                 }
             });
         }
@@ -83,15 +85,18 @@ final class PipeAssemblerMenu extends AbstractContainerMenu {
             addSlot(new Slot(inv,9+9*row+col,8+18*col,136+18*row));
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,8+18*col,194));
         addDataSlots(data);
+        signal=addDataSlot(MachineRedstone.slot(machine));
     }
+
+    @Override public int signalState() { return signal.get(); }
 
     static int left(int column) { return 39+26*column; }
     int value(int index) { return data.get(index); }
     int read(int index) { return MachineMenu.join(value(index),value(index+1)); }
     int mask() { return value(6); }
-    boolean enabled(int slot) { return (mask()&(1<<slot))!=0; }
-    boolean split() { return value(5)==1; }
-    boolean armed() { return value(5)==2; }
+    boolean split() { return (value(5)&1)!=0; }
+    boolean armed() { return (value(5)&2)!=0; }
+    boolean canStart() { return split() || Integer.bitCount(mask())>=2; }
     boolean canSwitch() {
         if (value(0)!=0) return false;
         for (int i=0;i<10;i++) if (getSlot(i).hasItem()) return false;
@@ -110,8 +115,10 @@ final class PipeAssemblerMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean clickMenuButton(Player player,int id) {
-        return player.containerMenu==this && stillValid(player) && player.mayBuild()
-                && player.level().mayInteract(player,machine.getBlockPos()) && machine.setting(id);
+        if (player.containerMenu!=this || !stillValid(player) || !player.mayBuild()
+                || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (id==MachineRedstone.BUTTON) return !machine.busy() && MachineRedstone.cycle(machine);
+        return machine.setting(id);
     }
 
     @Override public ItemStack quickMoveStack(Player player,int index) {

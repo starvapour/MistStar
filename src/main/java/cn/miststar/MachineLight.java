@@ -20,6 +20,39 @@ abstract class MachineLight extends BlockEntity {
         super(type,pos,state);
     }
 
+    int redstoneMode;
+
+    MachineLight signalOwner() { return this; }
+
+    boolean signalPort() {
+        return MachineRedstone.supports(this) && (this instanceof MachineEntity || this instanceof GridPowerEntity)
+                && Factories.workingPlan(this)!=null;
+    }
+
+    boolean redstoneAllowed() {
+        if (redstoneMode==0) return true;
+        if (this instanceof MachineEntity machine) return redstoneAllowed(Factories.inspect(machine),machine.sides);
+        if (this instanceof GridPowerEntity grid) return redstoneAllowed(Factories.inspect(grid),grid.sides);
+        return level.hasNeighborSignal(worldPosition)==(redstoneMode==1);
+    }
+
+    final boolean redstoneAllowed(Factories.Line line,int[] sides) {
+        if (redstoneMode==0) return true;
+        boolean powered=line.id().isEmpty()?level.hasNeighborSignal(worldPosition):MachineRedstone.powered(this,sides);
+        return powered==(redstoneMode==1);
+    }
+
+    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
+        super.saveAdditional(tag,lookup);
+        if (redstoneMode!=0) tag.putByte("RedstoneMode",(byte)redstoneMode);
+    }
+
+    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
+        super.loadAdditional(tag,lookup);
+        int mode=tag.getByte("RedstoneMode");
+        redstoneMode=mode>=1 && mode<=2 && MachineRedstone.supports(this)?mode:0;
+    }
+
     static int idle(int tier) { return tier==5?8:0; }
 
     static int working(String kind,int tier) {

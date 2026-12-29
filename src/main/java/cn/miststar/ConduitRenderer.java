@@ -83,6 +83,12 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
         }
     }
 
+    static void clearAnimations() {
+        MOTIONS.clear();
+        STREAMS.clear();
+        PULSES.clear();
+    }
+
     static void clear(ConduitEntity e) {
         MOTIONS.remove(e);
         STREAMS.remove(e);
@@ -90,6 +96,7 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
     }
 
     static void receive(ConduitTrace trace) {
+        if (ModelPreferences.opaquePipes()) return;
         var level=Minecraft.getInstance().level;
         if (level==null) return;
         long now=level.getGameTime();
@@ -135,7 +142,7 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
     }
 
     static boolean flowing(ConduitEntity e) {
-        if (e.opaque()) return false;
+        if (e.opaque() || ModelPreferences.opaquePipes()) return false;
         if (e.pipe().kind==Kind.BUNDLE) {
             for (var kind:BundleParts.KINDS) {
                 var lane=e.lane(kind);
@@ -166,7 +173,7 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
         if (e.pipe().tier==5) VeinEmission.pipe(e,pose,buffers,partial);
         boolean bundle=e.pipe().kind==Kind.BUNDLE;
         if (bundle) ConduitGlass.tracks(body,e.mask(),pose.last(),buffers,light,overlay);
-        if (e.opaque()) return;
+        if (e.opaque() || ModelPreferences.opaquePipes()) return;
         // 每路取自己的传输记录，共用一层管壁
         for (int bits=e.mask()&~1;bits!=0;bits&=bits-1) {
             var kind=BundleParts.KINDS[Integer.numberOfTrailingZeros(bits)];

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,8 +14,9 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 public final class PipeAssemblerScreen extends MachinePanel<PipeAssemblerMenu> {
-    private Toggle mode,lock;
-    private final Toggle[] choices=new Toggle[5];
+    private Toggle mode,run;
+    private final ItemStack[] samples=new ItemStack[BundleParts.KINDS.length];
+    private int sampleTier=-1;
 
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
         event.register(PipeAssemblerMenu.TYPE.get(),PipeAssemblerScreen::new);
@@ -26,24 +28,19 @@ public final class PipeAssemblerScreen extends MachinePanel<PipeAssemblerMenu> {
 
     @Override protected void init() {
         super.init();
-        mode=addRenderableWidget(new Toggle(20,103,5,48,16,ItemStack.EMPTY,PipeAssembler.label("assemble")));
-        lock=addRenderableWidget(new Toggle(26,91,93,72,18,ItemStack.EMPTY,PipeAssembler.label("confirm")));
-        for (int i=0;i<5;i++) {
-            var kind=BundleParts.KINDS[i];
-            var sample=new ItemStack(Conduits.pipe(kind,menu.tier));
-            choices[i]=addRenderableWidget(new Toggle(21+i,PipeAssemblerMenu.left(i)-2,22,20,20,sample,kind.label()));
-        }
+        mode=addRenderableWidget(new Toggle(true,headerX()-50,5,48,16));
+        run=addRenderableWidget(new Toggle(false,91,25,72,17));
     }
 
     private final class Toggle extends Button {
-        private final ItemStack icon;
-        private final int index;
+        private final boolean switcher;
         private int shown=-1;
 
-        Toggle(int id,int x,int y,int w,int h,ItemStack icon,Component name) {
-            super(leftPos+x,topPos+y,w,h,name,b->send(id),DEFAULT_NARRATION);
-            this.icon=icon;
-            index=id-21;
+        Toggle(boolean switcher,int x,int y,int w,int h) {
+            super(leftPos+x,topPos+y,w,h,Component.empty(),
+                    b->send(switcher?20:menu.armed()?PipeAssembler.STOP:PipeAssembler.START),DEFAULT_NARRATION);
+            this.switcher=switcher;
+            update();
         }
 
         @Override public boolean mouseClicked(double x,double y,int button) {
@@ -53,52 +50,39 @@ public final class PipeAssemblerScreen extends MachinePanel<PipeAssemblerMenu> {
         }
 
         void update() {
-            if (index==5) {
-                visible=!menu.split();
-                active=visible && menu.value(0)==0 && Integer.bitCount(menu.mask())>=2;
-                int value=menu.armed()?1:0;
-                if (shown!=value) {
-                    shown=value;
-                    setMessage(PipeAssembler.label(menu.armed()?"edit":"confirm"));
-                    setTooltip(Tooltip.create(PipeAssembler.label(menu.armed()?"edit_help":"confirm_help")));
-                }
-                return;
-            }
-            boolean switcher=index<0;
-            visible=switcher || !menu.split();
-            active=switcher?menu.canSwitch():!menu.armed() && menu.value(0)==0 && !menu.getSlot(index).hasItem();
-            int state=(switcher?menu.split():menu.enabled(index))?1:0;
+            active=switcher?menu.canSwitch():menu.armed() || menu.canStart();
+            int state=(switcher?menu.split():menu.armed())?1:0;
             if (!active) state+=2;
-            if (!switcher && menu.armed()) state+=4;
             if (state==shown) return;
             shown=state;
             if (switcher) {
                 setMessage(PipeAssembler.label(menu.split()?"split":"assemble"));
                 setTooltip(Tooltip.create(PipeAssembler.label(active?"switch":"empty")));
             } else {
-                var tip=getMessage().copy().append(" · ").append(PipeAssembler.label(menu.enabled(index)?"enabled":"disabled"));
-                setTooltip(Tooltip.create(tip.append("\n").append(PipeAssembler.label(menu.armed()?"edit_help":active?"select":"occupied"))));
+                setMessage(PipeAssembler.label(menu.armed()?"edit":"confirm"));
+                setTooltip(Tooltip.create(PipeAssembler.label(menu.armed()?"edit_help":active?"confirm_help":"choose")));
             }
         }
 
         @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
-            if (icon.isEmpty()) {
+            if (switcher || !menu.armed()) {
                 super.renderWidget(g,mx,my,partial);
                 return;
             }
-            int x=getX(),y=getY();
-            boolean selected=menu.enabled(index);
-            g.fill(x,y,x+20,y+20,isHoveredOrFocused()?0xffffffff:selected?IN:0xff6a6a6a);
-            g.fill(x+2,y+2,x+18,y+18,selected?0xffd4efff:0xffa4a4a4);
-            g.renderItem(icon,x+2,y+2);
-            if (!selected) g.fill(x+2,y+2,x+18,y+18,170,0x88979797);
+            // 缺料、满仓或红石暂停时仍可手动停止
+            int x=getX(),y=getY(),right=x+getWidth(),bottom=y+getHeight();
+            g.fill(x,y,right,bottom,isHoveredOrFocused()?0xffffffff:0xff511714);
+            g.fill(x+1,y+1,right-1,bottom-1,0xff8b1f1a);
+            g.fill(x+1,y+1,right-2,bottom-2,isHoveredOrFocused()?0xffe9513f:0xffc9382d);
+            g.fill(x+1,y+1,right-2,y+2,0xffff8976);
+            g.fill(x+7,y+5,x+14,y+12,0xffffffff);
+            fit(g,getMessage(),x+getWidth()/2+5,y+5,getWidth()-26,0xffffffff,true);
         }
     }
 
     @Override public void render(GuiGraphics g,int x,int y,float partial) {
         mode.update();
-        lock.update();
-        for (var button:choices) button.update();
+        run.update();
         super.render(g,x,y,partial);
         Component tip=null;
         if (isHovering(13,25,METER_W,HEIGHT,x,y)) {
@@ -110,24 +94,49 @@ public final class PipeAssemblerScreen extends MachinePanel<PipeAssemblerMenu> {
         else if (portsOpen() && isHovering(206,45,22,20,x,y)) tip=label("front_help");
         else if (hoveredSlot!=null && !hoveredSlot.hasItem()) {
             int i=hoveredSlot.index;
-            if (i<5) tip=PipeAssembler.label(menu.split()?"source":"material");
-            else if (i<10) tip=PipeAssembler.label("result");
+            if (i<5) tip=menu.split()?PipeAssembler.label("source").append("\n").append(PipeAssembler.label("restore"))
+                    :BundleParts.KINDS[i].label().copy().append("\n").append(PipeAssembler.label(locked(i)?"occupied":"material"));
+            else if (i<10) tip=menu.split()?BundleParts.KINDS[i-5].label():PipeAssembler.label("result");
             else if (i==10 && menu.tier>0) tip=menu.tier==1?label("fuel_help"):LogisticsDriver.label("battery_help");
         }
         if (tip!=null) g.renderTooltip(font,font.split(tip,180),x,y);
         else renderTooltip(g,x,y);
     }
 
+    private boolean locked(int slot) { return menu.armed() && (menu.mask()&(1<<slot))==0; }
+
+    // 第一根单管决定其余空槽的示例档位，样品只画在背景层
+    private void updateSamples() {
+        int tier=menu.tier;
+        for (int i=0;i<samples.length;i++) {
+            var stack=menu.getSlot(i).getItem();
+            if (!stack.isEmpty() && Block.byItem(stack.getItem()) instanceof Conduits.Pipe pipe) {
+                tier=pipe.tier;
+                break;
+            }
+        }
+        if (sampleTier==tier) return;
+        sampleTier=tier;
+        for (int i=0;i<samples.length;i++) samples[i]=new ItemStack(Conduits.pipe(BundleParts.KINDS[i],tier));
+    }
+
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,8,9,91,DARK,false);
+        mode.setX(leftPos+headerX()-50);
+        fit(g,title,8,9,headerX()-62,DARK,false);
+        fit(g,label("input"),61,30,47,0xff00567a,true);
+        if (!menu.split()) updateSamples();
         int first=menu.slots.size()-36;
         for (var slot:menu.slots) {
             if (!slot.isActive()) continue;
             int i=slot.index;
             well(g,slot.x,slot.y,i>=first?0:i<5?IN:i<10?OUT:menu.tier==1?IN:FE);
+            if (i<5 && !menu.split() && !slot.hasItem()) {
+                g.renderFakeItem(samples[i],slot.x,slot.y);
+                g.fill(slot.x,slot.y,slot.x+16,slot.y+16,170,locked(i)?0xc0444444:0x998b8b8b);
+            }
         }
         if (menu.tier>=2) {
             meter(g,13,25,menu.read(2),menu.read(14),CHARGE,FE);
@@ -138,10 +147,9 @@ public final class PipeAssemblerScreen extends MachinePanel<PipeAssemblerMenu> {
         } else meter(g,13,25,8-menu.value(4),8,0xffecc05a,0xffb99643);
         if (menu.split()) {
             fit(g,PipeAssembler.label("source"),66,52,100,0xff00567a,false);
-            fit(g,PipeAssembler.label("restore"),39,28,126,DARK,false);
         } else {
-            fit(g,label("output"),72,98,28,0xff843e09,true);
-            if (Integer.bitCount(menu.mask())<2) fit(g,PipeAssembler.label("choose"),101,52,126,0xff00567a,true);
+            boolean waiting=!menu.armed() && !menu.canStart();
+            fit(g,waiting?PipeAssembler.label("choose"):label("output"),64,98,100,waiting?0xff00567a:0xff843e09,false);
         }
         g.fill(46,69,152,72,0xff696969);
         g.fill(46,69,46+length(menu.value(0),menu.value(1),106),72,0xfffafafa);

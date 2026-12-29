@@ -39,8 +39,7 @@ final class DriverClamp {
     @SubscribeEvent public static void install(ModelEvent.ModifyBakingResult event) {
         var cache=new IdentityHashMap<BakedModel,Skin>();
         for (var block:BuiltInRegistries.BLOCK) {
-            if (!(block instanceof Conduits.Pipe pipe) || pipe.kind.signal()
-                    || !pipe.defaultBlockState().hasBlockEntity()) continue;
+            if (!(block instanceof Conduits.Pipe pipe)) continue;
             for (var state:pipe.getStateDefinition().getPossibleStates())
                 event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
                         (key,model)->cache.computeIfAbsent(model,Skin::new));
@@ -66,18 +65,27 @@ final class DriverClamp {
         private static final ModelProperty<BlockState> BODY=new ModelProperty<>();
         Skin(BakedModel original) { super(original); }
 
+        // 仅在选择多部件模型时替换管壁，不改区块内的连接与扳手设置
+        private static BlockState wall(BlockState state) {
+            return state!=null && ModelPreferences.opaquePipes()?state.setValue(Conduits.OPAQUE,true):state;
+        }
+
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
+            return super.getQuads(wall(state),side,random);
+        }
+
         @Override public ModelData getModelData(BlockAndTintGetter view,BlockPos pos,BlockState state,ModelData data) {
-            var shape=body(view,pos,state);
+            var shape=wall(body(view,pos,state));
             var result=super.getModelData(view,pos,shape,data);
             return shape==state?result:result.derive().with(BODY,shape).build();
         }
 
         @Override public ChunkRenderTypeSet getRenderTypes(BlockState state,RandomSource random,ModelData data) {
-            return super.getRenderTypes(data.has(BODY)?data.get(BODY):state,random,data);
+            return super.getRenderTypes(data.has(BODY)?data.get(BODY):wall(state),random,data);
         }
 
         @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType type) {
-            return super.getQuads(data.has(BODY)?data.get(BODY):state,side,random,data,type);
+            return super.getQuads(data.has(BODY)?data.get(BODY):wall(state),side,random,data,type);
         }
     }
 

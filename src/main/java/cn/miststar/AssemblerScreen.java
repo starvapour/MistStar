@@ -191,7 +191,7 @@ public final class AssemblerScreen extends MachinePanel<AssemblerMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,94,8,170,DARK);
+        fit(g,title,(headerX()+5)/2,8,headerX()-13,DARK);
         fit(g,text("pattern"),61,23,58,0xff805100);
         fit(g,label("input"),128,23,58,0xff00567a);
         fit(g,label("output"),187,23,33,0xff803600);

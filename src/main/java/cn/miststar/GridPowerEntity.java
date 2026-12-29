@@ -37,7 +37,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     // 停机后，只有待取出的产物继续开放橙口。单独剩下的原料仍可用手持气罐取回。
     private static final int PRODUCTS=3,RESIDUE=4;
     private int reactorPorts,steamPorts;
-    private boolean computePort;
+    private boolean computePort,signalPorts;
     private final ComputeLoad compute=new ComputeLoad();
     int energy,heat,heatRemainder;
     // 点火时锁定本批余热，停机、换插件和拆装均不重估。热液补充时含上一批结转的热量。
@@ -100,7 +100,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (level!=null && before.getValue(Machines.FACING)!=state.getValue(Machines.FACING)) invalidateCapabilities();
     }
 
-    private int storedPort(int mode) {
+    private int storedPort(int index,int mode) {
+        if (mode==MachinePortState.REDSTONE && (!generator || tier<3 || crank!=null || index==2)) return 0;
         return MachinePortState.grid(generator,crank==null && (!kind.equals("solar_generator") || tank!=null),
                 nuclear!=null || steam!=null).withCompute(nuclear!=null && tier==5).current(mode);
     }
@@ -115,9 +116,18 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 .withCompute(ComputeLoad.demand(line.id(),tier)>0);
     }
 
-    int portMode(int index,Factories.Line line) { return portOptions(line).current(sides[index]); }
+    // 左侧贴着辅机，拆站时保留已选的红石面，重新组装后恢复
+    boolean signalFace(int index,Factories.Line line) {
+        return index!=2 && tier>=3 && !line.id().isEmpty();
+    }
+
+    int portMode(int index,Factories.Line line) {
+        if (sides[index]==MachinePortState.REDSTONE && !signalFace(index,line)) return 0;
+        return portOptions(line).current(sides[index]);
+    }
 
     int shownPort(int index) {
+        if (sides[index]==MachinePortState.REDSTONE && (!signalPorts || index==2)) return 0;
         return MachinePortState.grid(generator,!ambient,reactorPorts!=0 && reactorPorts!=RESIDUE || (steamPorts&2)!=0)
                 .withCompute(computePort).current(sides[index]);
     }
@@ -135,13 +145,14 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     private void normalizePorts() {
-        for (int i=0;i<sides.length;i++) sides[i]=storedPort(sides[i]);
+        for (int i=0;i<sides.length;i++) sides[i]=storedPort(i,sides[i]);
     }
 
     void setPort(int index,int mode) {
         // 已成型但尚未迎来首刻时也先对齐结构，避免下一刻作废刚从机头取得的接口。
-        if (steam!=null && level!=null && !level.isClientSide && !isRemoved()) refreshPorts(Factories.inspect(this));
-        sides[index]=storedPort(mode);
+        if (generator && tier>=3 && level!=null && !level.isClientSide && !isRemoved()) refreshPorts(Factories.inspect(this));
+        if (mode==MachinePortState.REDSTONE && (!signalPorts || index==2)) return;
+        sides[index]=storedPort(index,mode);
         invalidateCapabilities();
         MachinePortState.changed(this,index);
         setChanged();
@@ -152,7 +163,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (busy) return false;
         if (id>=9 && id<=13) {
             int side=id-9;
-            setPort(side,portOptions(Factories.inspect(this)).next(sides[side],false));
+            var line=Factories.inspect(this);
+            setPort(side,portOptions(line).next(portMode(side,line),false,signalFace(side,line)));
             return true;
         } else if (steam!=null && id==20 && !isRemoved() && level!=null && !level.isClientSide) {
             var line=Factories.inspect(this);
@@ -327,7 +339,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
 
     // 氢气进入空炉后直接点火，沿用单机余热的限速、存档和拆装规则
     int burnHydrogen(int amount,boolean execute) {
-        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity()) return 0;
+        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity() || !redstoneAllowed()) return 0;
         refresh();
         int n=Math.min(amount,PowerTuning.gasRate(tier)-hydrogenUsed);
         n=Math.min(n,Math.ceilDiv(capacity()-energy,GridHydrogen.YIELD));
@@ -595,6 +607,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         for (int i=0;i<sides.length;i++) {
             int index=(first+i)%sides.length;
             int raw=portMode(index,line);
+            if (raw==MachinePortState.REDSTONE) continue;
             int mode=generator?MachinePortState.gridBase(raw):raw;
             // 同面送电独立于物料收发，关闭主动抽料或没有待排产物时也能送电
             if (generator && MachinePortState.gridPower(raw) && mode!=OUTPUT && energy>0 && remaining(limit)>0) {
@@ -681,12 +694,14 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (reactor==0 && nuclear!=null && nuclear.residue()) reactor=products()?PRODUCTS:RESIDUE;
         int cycle=steam==null?0:steam.ports(line);
         boolean requires=ComputeLoad.demand(line.id(),tier)>0;
-        boolean switched=ambient!=noInput || reactorPorts!=reactor || steamPorts!=cycle || computePort!=requires;
+        boolean signal=tier>=3 && !line.id().isEmpty();
+        boolean switched=ambient!=noInput || reactorPorts!=reactor || steamPorts!=cycle || computePort!=requires || signalPorts!=signal;
         if (switched) {
             ambient=noInput;
             reactorPorts=reactor;
             steamPorts=cycle;
             computePort=requires;
+            signalPorts=signal;
             invalidateCapabilities();
             for (int i=0;i<sides.length;i++)
                 if (sides[i]!=0 && sides[i]!=OUTPUT) MachinePortState.changed(this,i);
@@ -708,6 +723,18 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         var line=crank!=null?Factories.NONE:Factories.inspect(this);
         boolean switched=refreshPorts(line);
         if (steam!=null) steam.begin();
+        // 红石停机保留当前燃料、余热及算力余数，暂停发电、制汽、充电与主动收发
+        if (generator && !redstoneAllowed(line,sides)) {
+            condition=PowerStation.Condition.REDSTONE;
+            if (crank!=null) crank.stop();
+            boolean changed=turning() || switched;
+            active=flow=towerRunning=false;
+            output=coast=0;
+            fusionStart=-1;
+            updateLight(changed);
+            return;
+        }
+        if (crank!=null) condition=PowerStation.Condition.READY;
         int limit=PowerStation.rate(line,tier);
         // 组件刚装齐时，核心可能仍在释放单机余热。仅在聚变燃料实际供电后同步一次点火时刻。
         boolean fusing=line.id().equals("fusion") && (heat==0 || !station.isEmpty());
@@ -781,6 +808,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 normalizePorts();
                 pull=generator && tier>=3 && (bits&1024)!=0;
                 ambient=(bits&4096)!=0;
+                signalPorts=(bits&32768)!=0;
                 reactorPorts=(bits&16384)!=0?RESIDUE:(bits&8192)!=0?1:0;
                 steamPorts=tag.getByte("SteamPorts");
                 computePort=tag.getBoolean("ComputePort");
@@ -823,7 +851,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (coast>0) tag.putBoolean("Turning",true);
         if (fuelVisual!=0) tag.putInt("FuelVisual",fuelVisual);
         tag.putInt("Ports",MachinePortState.encode(sides,pull,push)|(ambient?4096:0)
-                |(reactorPorts!=0?8192:0)|(reactorPorts==RESIDUE?16384:0));
+                |(reactorPorts!=0?8192:0)|(reactorPorts==RESIDUE?16384:0)|(signalPorts?32768:0));
         if (computePort) tag.putBoolean("ComputePort",true);
         if (steamPorts!=0) tag.putByte("SteamPorts",(byte)steamPorts);
         return withLight(tag);

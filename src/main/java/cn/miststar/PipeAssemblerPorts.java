@@ -49,7 +49,7 @@ final class PipeAssemblerPorts {
             return open(slot)?machine.inventory.getItem(role==1?slot:slot+5).copy():ItemStack.EMPTY;
         }
         @Override public boolean isItemValid(int slot,ItemStack stack) {
-            return role==1 && open(slot) && (machine.split || machine.armed) && PipeAssembler.Entity.accepts(machine.tier,machine.mask,machine.split,
+            return role==1 && open(slot) && machine.armed && PipeAssembler.Entity.accepts(machine.tier,machine.mask,machine.split,
                     machine.inventory,slot,stack);
         }
         @Override public ItemStack insertItem(int slot,ItemStack stack,boolean simulate) {
@@ -83,7 +83,7 @@ final class PipeAssemblerPorts {
         for (int i=0;i<5 && budget()>0 && !machine.isRemoved();i++) {
             int index=(start+i)%5;
             int role=MachinePortState.material(machine.sides[index]);
-            if (role==1?!machine.pull || !machine.split && !machine.armed:role!=2 || !machine.push)
+            if (role==1?!machine.pull || !machine.armed:role!=2 || !machine.push)
                 continue;
             Direction face=MachinePorts.side(front,index);
             var pos=machine.getBlockPos().relative(face);

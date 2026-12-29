@@ -49,6 +49,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     final MachinePortState portOptions;
     final int[] sides=new int[5];
     final MachineDisplay display=new MachineDisplay(this);
+    private static final int SIGNAL_PORT=8192;
     private int shownPorts;
     boolean computePort;
     // 只由单机状态包触发，初次载入区块和读取存档不重放完工特效。
@@ -128,7 +129,24 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     int fluidCapacity() { return ProcessorTuning.fluidCapacity(kind,tier); }
     void changed() { setChanged(); }
 
-    private int portBits() { return MachinePortState.encode(sides,pull,push)|(computePort?4096:0); }
+    private int portBits() {
+        int bits=MachinePortState.encode(sides,pull,push)|(computePort?4096:0);
+        for (int mode:sides) if (mode==MachinePortState.REDSTONE) return signalPort()?bits|SIGNAL_PORT:bits;
+        return bits;
+    }
+
+    // 拆散后保留红石口的配置，单机只接收相邻方块的信号
+    int shownPort(int index) {
+        int mode=sides[index];
+        if (mode!=MachinePortState.REDSTONE) return mode;
+        boolean formed=level!=null && level.isClientSide?(shownPorts&SIGNAL_PORT)!=0:signalPort();
+        return formed?mode:0;
+    }
+
+    private int storedPort(int index,int mode) {
+        if (mode==MachinePortState.REDSTONE && (tier<3 || index==2)) return 0;
+        return portOptions.withCompute(tier>=3).current(mode);
+    }
 
     private void refreshCompute() {
         if (tier<3) return;
@@ -240,7 +258,8 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     }
 
     void setPort(int index,int mode) {
-        sides[index]=portOptions.withCompute(tier>=3).current(mode);
+        if (mode==MachinePortState.REDSTONE && (index==2 || !signalPort())) return;
+        sides[index]=storedPort(index,mode);
         MachinePorts.invalidate(this);
         MachinePortState.changed(this,index);
         changed();
@@ -250,7 +269,8 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         if (tier<2) return false;
         if (key>=9 && key<=13) {
             int i=key-9;
-            setPort(i,portOptions.withCompute(ComputeNetwork.requires(this)).next(sides[i],false));
+            var options=portOptions.withCompute(ComputeNetwork.requires(this));
+            setPort(i,options.next(shownPort(i),false,i!=2 && signalPort()));
             return true;
         } else if (tier>=3 && key==7 && portOptions.current(1)!=0) pull=!pull;
         else if (tier>=3 && key==8) push=!push;
@@ -421,7 +441,9 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     void tick() {
         refreshCompute();
-        if (Factories.auxiliary(this) || Factories.displayOnly(this)) {
+        // 红石暂停在主动收发、充电和加工之前生效，保留本批工时及分数工步
+        if (Factories.auxiliary(this) || Factories.displayOnly(this) || !redstoneAllowed()) {
+            if (assembler!=null) assembler.refresh();
             operator=null;
             coast=0;
             display.begin(0);
@@ -635,9 +657,10 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
             display.receive(tag);
             if (tag.contains("Ports")) {
                 int bits=tag.getInt("Ports");
+                shownPorts=bits;
                 MachinePortState.decode(bits,sides);
                 computePort=(bits&4096)!=0;
-                for (int i=0;i<sides.length;i++) sides[i]=portOptions.withCompute(tier>=3).current(sides[i]);
+                for (int i=0;i<sides.length;i++) sides[i]=storedPort(i,sides[i]);
                 pull=portOptions.current(1)!=0 && (bits&1024)!=0;
                 push=(bits&2048)!=0;
             }
@@ -660,7 +683,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         mode=tag.getInt("Mode");
         int[] saved=tag.getIntArray("Sides");
         for (int i=0;i<sides.length;i++)
-            sides[i]=saved.length==sides.length?portOptions.withCompute(tier>=3).current(saved[i]):0;
+            sides[i]=saved.length==sides.length?storedPort(i,saved[i]):0;
         pull=portOptions.current(1)!=0 && tag.getBoolean("Pull");
         push=tag.getBoolean("Push");
         recipeId=tag.contains("Recipe")?ResourceLocation.tryParse(tag.getString("Recipe")):null;
@@ -709,7 +732,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case 6 -> wear;
                 case 7 -> pull?1:0;
                 case 8 -> push?1:0;
-                case 9,10,11,12,13 -> sides[key-9];
+                case 9,10,11,12,13 -> level!=null && level.isClientSide?sides[key-9]:shownPort(key-9);
                 case 14 -> marked;
                 case 15 -> industrialLock?2:premixed?1:0;
                 case 16 -> (speed()*energyPerStep())&65535;
@@ -752,7 +775,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case 6 -> wear=value;
                 case 7 -> pull=portOptions.current(1)!=0 && value!=0;
                 case 8 -> push=value!=0;
-                case 9,10,11,12,13 -> sides[key-9]=portOptions.withCompute(tier>=3).current(value);
+                case 9,10,11,12,13 -> sides[key-9]=storedPort(key-9,value);
                 case 14 -> { marked=value; pinned=null; }
                 case 15 -> { industrialLock=value==2; premixed=value==1; pinned=null; }
                 case 17,18,19,20,MachineMenu.INPUT_HIGH,MachineMenu.OUTPUT_HIGH -> fluids.set(key,value);

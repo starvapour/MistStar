@@ -48,6 +48,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     @Override MachinePortState portOptions() {
         return menu.portOptions.withCompute(menu.value(MachineMenu.COMPUTE_DEMAND)>0);
     }
+    @Override boolean portAvailable(int index) { return index!=2 || menu.value(21)==0; }
     @Override int demand() { return menu.value(MachineMenu.COMPUTE_DEMAND); }
     @Override int received() { return menu.value(MachineMenu.COMPUTE_RECEIVED); }
 
@@ -145,7 +146,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,8,11,menu.tier>=2?tabX()-12:menu.bodyWidth-16,DARK,false);
+        fit(g,title,8,11,menu.tier>=2?headerX()-12:menu.bodyWidth-16,DARK,false);
         var recipe=menu.locked();
         if (menu.hasMarker()) {
             int color=markArea().contains(mx,my) || sampleSlot!=null?0xfffff2b9:0xffffcc57;
@@ -329,13 +330,14 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     }
 }
 
-abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> extends AbstractContainerScreen<T> {
     static final ResourceLocation INDICATORS=Cocoon.id("textures/gui/machine_indicators.png");
     static final int DARK=0xff373737, FACE=0xffc6c6c6, IN=0xff36a8ed, OUT=0xffff9739, FE=0xff4fc66e;
     private static final int[] PORT={0xff777777,IN,OUT,FE};
     private final List<Control> controls=new ArrayList<>();
     private final IntUnaryOperator data;
     private final int body,tier;
+    private SignalTab signal;
     private int controlButtons;
     private boolean expanded;
     private List<Rect2i> portBounds=List.of();
@@ -355,7 +357,13 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
 
     MachinePortState portOptions() { return MachinePortState.FULL; }
     int portCount() { return portOptions().count(); }
-    int portColor(int state) { return state==MachinePortState.COMPUTE?0xffbf80ed:PORT[state]; }
+    int portColor(int state) {
+        return switch (state) {
+            case MachinePortState.COMPUTE -> 0xffbf80ed;
+            case MachinePortState.REDSTONE -> 0xffff5149;
+            default -> PORT[state];
+        };
+    }
     boolean portAvailable(int index) { return true; }
     int demand() { return 0; }
     int received() { return 0; }
@@ -366,6 +374,9 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
     int transferButtons() { return tier<3?0:(transferAvailable(7)?1:0)+(transferAvailable(8)?1:0); }
     Component transferLabel(int id) { return label(id==7?"pull":"push"); }
     int tabX() { return body-23; }
+    final int signalX() { return tabX()-21; }
+    final int headerX() { return tier>=3 && menu.signalState()>=0?signalX():tabX(); }
+    private int legendRows() { return portCount()+(menu.signalState()>=3?1:0); }
     final boolean portsOpen() { return expanded; }
     public final List<Rect2i> portAreas() { return expanded?portBounds:List.of(); }
     Component portLabel(int state) { return label("port."+state); }
@@ -380,6 +391,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
         leftPos=Math.max(0,Math.min((width-body)/2,width-body-84));
         portBounds=List.of(new Rect2i(leftPos+body,topPos,84,imageHeight));
         addRenderableWidget(new PortTab());
+        if (tier>=3) signal=addRenderableWidget(new SignalTab());
         // 从操作面正视机器，左下角折出背面
         control(9,body+41,32,22);
         control(10,body+41,78,22);
@@ -398,20 +410,30 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
         for (var control:controls) control.update();
     }
 
-    private final class PortTab extends Button {
-        PortTab() {
-            super(leftPos+tabX(),topPos+5,18,15,label("ports"),button->togglePorts(),DEFAULT_NARRATION);
-            setTooltip(Tooltip.create(label("ports")));
+    private abstract class HeaderTab extends Button {
+        HeaderTab(int x,Component label,OnPress action) {
+            super(leftPos+x,topPos+5,18,15,label,action,DEFAULT_NARRATION);
         }
         @Override public boolean mouseClicked(double x,double y,int button) {
             if (!super.mouseClicked(x,y,button)) return false;
             captureControl(button);
             return true;
         }
-        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+        void background(GuiGraphics g,boolean selected) {
             int x=getX(),y=getY();
             g.fill(x,y,x+18,y+15,isHoveredOrFocused()?0xffffffff:DARK);
-            g.fill(x+1,y+1,x+17,y+14,expanded?0xff414141:0xff626262);
+            g.fill(x+1,y+1,x+17,y+14,selected?0xff414141:0xff626262);
+        }
+    }
+
+    private final class PortTab extends HeaderTab {
+        PortTab() {
+            super(tabX(),label("ports"),button->togglePorts());
+            setTooltip(Tooltip.create(getMessage()));
+        }
+        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+            background(g,expanded);
+            int x=getX(),y=getY();
             var ports=portOptions();
             int step=12/(ports.count()-1);
             for (int i=1;i<ports.count();i++) {
@@ -421,6 +443,47 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
             for (int i=0;i<4;i++) {
                 int px=x+(expanded?11+i:14-i);
                 g.fill(px,y+7-i,px+1,y+8+i,0xffffffff);
+            }
+        }
+    }
+
+    private final class SignalTab extends HeaderTab {
+        private final ItemStack dust=new ItemStack(Items.REDSTONE);
+        private int state=-1;
+
+        SignalTab() {
+            super(signalX(),Component.empty(),button->send(MachineRedstone.BUTTON));
+            update();
+        }
+
+        void update() {
+            int next=menu.signalState();
+            active=visible=next>=0;
+            if (state==next) return;
+            state=next;
+            if (!visible) return;
+            var message=label("redstone."+state%3);
+            setMessage(message);
+            setTooltip(Tooltip.create(state>=3?message.copy().append("\n").append(label("redstone.face")):message));
+        }
+
+        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+            int x=getX(),y=getY(),mode=state%3;
+            background(g,mode!=0);
+            g.pose().pushPose();
+            g.pose().translate(x+1,y+2,0);
+            g.pose().scale(.6875f,.6875f,1);
+            g.renderItem(dust,0,0);
+            g.pose().popPose();
+            // 横线表示常开，箭头分别指向高、低电平
+            if (mode==0) g.fill(x+11,y+7,x+16,y+9,0xffffffff);
+            else {
+                int ink=mode==1?0xffff8982:0xffefefef;
+                g.fill(x+13,y+4,x+14,y+11,ink);
+                for (int i=1;i<=2;i++) {
+                    int row=y+(mode==1?4+i:10-i);
+                    g.fill(x+13-i,row,x+14+i,row+1,ink);
+                }
             }
         }
     }
@@ -462,6 +525,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
     @Override protected void renderLabels(GuiGraphics g,int x,int y) {}
 
     void panels(GuiGraphics g) {
+        if (signal!=null) signal.update();
         for (var control:controls) control.update();
         panel(g,0,body);
         if (!expanded) return;
@@ -472,15 +536,16 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
         g.fill(30,45,52,65,0xffa8a8a8);
         fit(g,label("front"),41,51,20,DARK,true);
         var ports=portOptions();
-        for (int row=0;row<ports.count();row++) {
-            int mode=ports.at(row);
-            int y=93+(ports.count()==5?9:11)*row;
+        int rows=legendRows(),rateY=rows==6?146:139;
+        for (int row=0;row<rows;row++) {
+            int mode=row<ports.count()?ports.at(row):MachinePortState.REDSTONE;
+            int y=(rows==6?91:93)+(rows>=5?9:11)*row;
             g.fill(9,y,18,y+8,DARK);
             g.fill(10,y+1,17,y+7,portColor(mode));
             fit(g,portLabel(mode),22,y,56,DARK,false);
         }
-        if (demand()>0) fit(g,Component.literal(received()+" / "+demand()+" GFLOP/t"),41,139,72,0xff592276,true);
-        else fit(g,Component.literal(data.applyAsInt(16)+" FE/t"),41,139,70,0xff18582e,true);
+        if (demand()>0) fit(g,Component.literal(received()+" / "+demand()+" GFLOP/t"),41,rateY,72,0xff592276,true);
+        else fit(g,Component.literal(data.applyAsInt(16)+" FE/t"),41,rateY,70,0xff18582e,true);
         var hint=portHint();
         if (hint!=null) fit(g,hint,41,transferButtons()==1?179:165,70,DARK,true);
         g.pose().popPose();
@@ -600,8 +665,10 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
                 var options=portOptions();
                 if (options.overlays()) {
                     boolean computing=hasShiftDown() && options.hasCompute();
-                    send(id-9+(computing?25:0));
-                    playDownSound(minecraft.getSoundManager());
+                    if (state!=MachinePortState.REDSTONE) {
+                        send(id-9+(computing?25:0));
+                        playDownSound(minecraft.getSoundManager());
+                    }
                     captureControl(button);
                     return true;
                 }
@@ -617,8 +684,10 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
                     && (id!=7 && id!=8 || transferAvailable(id));
             boolean available=id<9 || id>13 || portAvailable(id-9);
             active=visible && available && (id<15 || data.applyAsInt(0)==0);
-            if (id==8 && visible) setY(topPos+(transferAvailable(7)?173:151));
+            if (visible && (id==7 || id==8))
+                setY(topPos+(id==8 && transferAvailable(7)?173:151)+(legendRows()==6?5:0));
             if (id>=9 && id<=13) value=available?portOptions().current(value):0;
+            if (id>=9 && id<=13 && value==MachinePortState.REDSTONE && menu.signalState()<3) value=0;
             // 改装机组后进料按钮、端口用途和悬停提示都随之刷新。
             int line=id>=7 && id<=13 && menu instanceof GridPowerMenu grid
                     ?grid.value(21)*8+grid.steamMode()*4+(grid.steamExhaust()?2:0)+(grid.nuclearExhaust()?1:0):0;
@@ -640,7 +709,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
                 var options=portOptions();
                 tip=label("change",message,options.labels(state,MachinePanel.this::portLabel));
                 if (!available) tip=label("internal");
-                else if (options.overlays()) {
+                else if (state!=MachinePortState.REDSTONE && options.overlays()) {
                     tip=tip.copy().append("\n").append(label("power_toggle"));
                     if (options.hasCompute()) tip=tip.copy().append("\n").append(label("compute_toggle"));
                 }
@@ -657,7 +726,10 @@ abstract class MachinePanel<T extends AbstractContainerMenu> extends AbstractCon
             g.fill(x,y,x+w,y+20,isHoveredOrFocused()?0xffffffff:DARK);
             g.fill(x+1,y+1,x+w-1,y+19,selected?DARK:0xffeeeeee);
             g.fill(x+2,y+2,x+w-1,y+19,0xff676767);
-            if (face && state!=0) {
+            if (face && state==MachinePortState.REDSTONE) {
+                color=portColor(state);
+                g.fill(x+2,y+2,x+w-2,y+18,color);
+            } else if (face && state!=0) {
                 var options=portOptions();
                 int count=0,part=0;
                 for (int i=1;i<options.count();i++) if (options.includes(state,options.at(i))) count++;

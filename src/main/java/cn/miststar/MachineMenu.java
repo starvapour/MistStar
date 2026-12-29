@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class MachineMenu extends AbstractContainerMenu {
+final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
@@ -31,6 +32,7 @@ final class MachineMenu extends AbstractContainerMenu {
     private final Player owner;
     private final MachineEntity machine;
     private final ContainerData data;
+    private final DataSlot signal;
     final String kind;
     final int tier,inputs,bodyWidth,height;
     final MachinePortState portOptions;
@@ -78,7 +80,10 @@ final class MachineMenu extends AbstractContainerMenu {
         // 只有锯木机有树皮槽，其他机型和客户端缺失机身时保留独立的同步占位
         machineSlot(sawmill?inventory:new SimpleContainer(1),sawmill?5:0,181,43,sawmill);
         addDataSlots(data);
+        signal=addDataSlot(MachineRedstone.slot(machine));
     }
+
+    @Override public int signalState() { return signal.get(); }
 
     private void machineSlot(Container inventory,int position,int x,int y,boolean active) {
         addSlot(new Slot(inventory,position,x,y) {
@@ -134,11 +139,12 @@ final class MachineMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player,int id) {
         if (player.containerMenu!=this || !stillValid(player) || player.isSpectator()
                 || !player.mayBuild() || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (id==MachineRedstone.BUTTON) return MachineRedstone.cycle(machine);
         if (tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {
             var options=portOptions.withCompute(ComputeNetwork.requires(machine));
             if (id>=25 && !options.hasCompute()) return false;
             int face=id%5;
-            machine.setPort(face,options.toggle(machine.sides[face],id>=25));
+            machine.setPort(face,options.toggle(machine.shownPort(face),id>=25));
             return true;
         }
         if (id>=CLEAR) {

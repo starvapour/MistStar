@@ -3777,7 +3777,8 @@ final class PdaScreen extends Screen {
                 case GLFW.GLFW_KEY_ESCAPE,GLFW.GLFW_KEY_BACKSPACE -> toggleSettings();
                 case GLFW.GLFW_KEY_UP,GLFW.GLFW_KEY_DOWN,GLFW.GLFW_KEY_TAB -> {
                     boolean prev=key==GLFW.GLFW_KEY_UP || key==GLFW.GLFW_KEY_TAB && (modifiers&GLFW.GLFW_MOD_SHIFT)!=0;
-                    settingFocus=settingFocus<0 ? (prev?2:0) : Math.floorMod(settingFocus+(prev?-1:1),3);
+                    settingFocus=settingFocus<0 ? (prev?SETTINGS.length:0)
+                            : Math.floorMod(settingFocus+(prev?-1:1),SETTINGS.length+1);
                 }
                 case GLFW.GLFW_KEY_ENTER,GLFW.GLFW_KEY_KP_ENTER,GLFW.GLFW_KEY_SPACE -> {
                     if (settingFocus>=0) chooseSetting(settingFocus);
@@ -5350,13 +5351,21 @@ final class PdaScreen extends Screen {
         playMailTick();
     }
 
+    private record Setting(String name,String hint,java.util.function.BooleanSupplier enabled,Runnable toggle) {}
+    private static final Setting[] SETTINGS={
+            new Setting("pda.miststar.biome","pda.miststar.environment_hint",()->Miststar.BIOME_HUD.get(),BiomeHud::toggle),
+            new Setting("pda.miststar.disable_model_animations","pda.miststar.animations_hint",
+                    ()->!ModelPreferences.animated(),ModelPreferences::toggle),
+            new Setting("pda.miststar.disable_transparent_pipes","pda.miststar.pipes_hint",
+                    ModelPreferences::opaquePipes,ModelPreferences::togglePipes)
+    };
+
     private void chooseSetting(int slot) {
-        if (slot==2) {
+        if (slot==SETTINGS.length) {
             toggleSettings();
             return;
         }
-        if (slot==0) BiomeHud.toggle();
-        else ModelPreferences.toggle();
+        SETTINGS[slot].toggle.run();
         playMailTick();
     }
 
@@ -5417,29 +5426,32 @@ final class PdaScreen extends Screen {
         g.fill(x+8,11,x+10,13,COLORS[1]);
     }
 
-    private int settingsY() {return 38+extra/2;}
+    private static final int SETTING_STEP=147/SETTINGS.length,SETTING_HEIGHT=SETTING_STEP-5;
+    private int settingsY() { return 29+extra/2; }
+    private int settingTop(int row) { return settingsY()+18+SETTING_STEP*row; }
+    private int backTop() { return settingTop(SETTINGS.length)+2; }
 
     private int settingAt(double x,double y) {
-        y-=settingsY();
-        if (x>=24 && x<284) {
-            if (y>=20 && y<70) return 0;
-            if (y>=76 && y<126) return 1;
+        if (x>=24 && x<284) for (int i=0;i<SETTINGS.length;i++) {
+            int top=settingTop(i);
+            if (y>=top && y<top+SETTING_HEIGHT) return i;
         }
-        return x>=100 && x<208 && y>=138 && y<158 ? 2 : -1;
+        return x>=100 && x<208 && y>=backTop() && y<backTop()+20 ? SETTINGS.length : -1;
     }
 
     private void drawSettings(GuiGraphics g,int mx,int my) {
-        int y=settingsY(),hover=settingAt(mx,my);
-        g.drawCenteredString(font,Component.translatable("pda.miststar.settings"),154,y,COLORS[1]);
-        for (int i=0;i<2;i++) {
-            int top=y+20+56*i;
-            boolean on=i==0 ? Miststar.BIOME_HUD.get() : !ModelPreferences.animated();
+        int hover=settingAt(mx,my);
+        g.drawCenteredString(font,Component.translatable("pda.miststar.settings"),154,settingsY(),COLORS[1]);
+        for (int i=0;i<SETTINGS.length;i++) {
+            int top=settingTop(i);
+            var setting=SETTINGS[i];
+            boolean on=setting.enabled.getAsBoolean();
             int accent=on?COLORS[1]:DIM;
-            g.fill(24,top,284,top+50,hover==i?0xFF214A5E:0xFF132E3F);
-            g.fill(24,top,26,top+50,hover==i?WHITE:accent);
-            if (settingFocus==i) g.renderOutline(24,top,260,50,WHITE);
-            var name=Component.translatable(i==0?"pda.miststar.biome":"pda.miststar.disable_model_animations");
-            var hint=Component.translatable(i==0?"pda.miststar.environment_hint":"pda.miststar.animations_hint");
+            g.fill(24,top,284,top+SETTING_HEIGHT,hover==i?0xFF214A5E:0xFF132E3F);
+            g.fill(24,top,26,top+SETTING_HEIGHT,hover==i?WHITE:accent);
+            if (settingFocus==i) g.renderOutline(24,top,260,SETTING_HEIGHT,WHITE);
+            var name=Component.translatable(setting.name);
+            var hint=Component.translatable(setting.hint);
             g.drawString(font,name,35,top+8,WHITE,false);
             g.drawWordWrap(font,hint,35,top+21,238,DIM);
             var value=Component.translatable(on?"options.on":"options.off");
@@ -5448,9 +5460,10 @@ final class PdaScreen extends Screen {
             int knob=on?262:250;
             g.fill(knob,top+8,knob+10,top+17,accent);
         }
-        g.fill(100,y+138,208,y+158,hover==2?0xFF287879:0xFF153444);
-        if (settingFocus==2) g.renderOutline(100,y+138,108,20,WHITE);
-        g.drawCenteredString(font,Component.translatable("gui.back"),154,y+144,hover==2?WHITE:COLORS[1]);
+        int back=backTop();
+        g.fill(100,back,208,back+20,hover==SETTINGS.length?0xFF287879:0xFF153444);
+        if (settingFocus==SETTINGS.length) g.renderOutline(100,back,108,20,WHITE);
+        g.drawCenteredString(font,Component.translatable("gui.back"),154,back+6,hover==SETTINGS.length?WHITE:COLORS[1]);
     }
 
     @Override

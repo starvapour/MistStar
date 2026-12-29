@@ -422,7 +422,8 @@ final class LogisticsDriver {
             drivenFaces=0;
             busy=true;
             try {
-                if (tier<2) batches=mechanical();
+                if (!redstoneAllowed()) batches=coast=0;
+                else if (tier<2) batches=mechanical();
                 else {
                     charge();
                     if (!isRemoved()) batches=work(sides.length,cost());

@@ -140,6 +140,11 @@ final class Machines {
             registerDefaultState(defaultBlockState().setValue(FACING,Direction.NORTH));
         }
 
+        @Override public boolean canConnectRedstone(BlockState state,BlockGetter world,BlockPos pos,Direction direction) {
+            return tier>=3 && tier<6 && direction!=null && state.hasBlockEntity()
+                    && MachineRedstone.connects(world.getBlockEntity(pos),direction.getOpposite());
+        }
+
         @Override public boolean hasDynamicLightEmission(BlockState state) {
             return this instanceof Processor || this instanceof GridPower.Unit;
         }

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class LogisticsDriverMenu extends AbstractContainerMenu {
+final class LogisticsDriverMenu extends AbstractContainerMenu implements RedstoneMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<LogisticsDriverMenu>> TYPE=MENUS.register(LogisticsDriver.KIND,
             ()->IMenuTypeExtension.create((id,inv,buf)->new LogisticsDriverMenu(id,inv,null,buf.readUnsignedByte())));
@@ -33,6 +34,7 @@ final class LogisticsDriverMenu extends AbstractContainerMenu {
     private final Player owner;
     private final LogisticsDriver.Entity machine;
     private final ContainerData data;
+    private final DataSlot signal;
     private final DriverFilter filter;
     private long serial,shown=-1;
     final int tier;
@@ -82,7 +84,10 @@ final class LogisticsDriverMenu extends AbstractContainerMenu {
             addSlot(new Slot(inv,9+9*row+col,8+18*col,136+18*row));
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,8+18*col,194));
         addDataSlots(data);
+        signal=addDataSlot(MachineRedstone.slot(machine));
     }
+
+    @Override public int signalState() { return signal.get(); }
 
     int value(int index) { return data.get(index); }
     private int read(int index) { return MachineMenu.join(value(index),value(index+1)); }
@@ -210,8 +215,10 @@ final class LogisticsDriverMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean clickMenuButton(Player player,int id) {
-        return tier>=2 && player.containerMenu==this && stillValid(player) && player.mayBuild()
-                && player.level().mayInteract(player,machine.getBlockPos()) && machine.setting(id);
+        if (tier<2 || player.containerMenu!=this || !stillValid(player) || !player.mayBuild()
+                || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (id==MachineRedstone.BUTTON) return !machine.busy() && MachineRedstone.cycle(machine);
+        return machine.setting(id);
     }
 
     @Override public ItemStack quickMoveStack(Player player,int index) {

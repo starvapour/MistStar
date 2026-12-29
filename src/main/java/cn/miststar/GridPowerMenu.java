@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-final class GridPowerMenu extends AbstractContainerMenu {
+final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu {
     static final int WIDTH=230, SLOT_Y=105;
     private static final int BASE_SIZE=24;
     private static final int FLUID=0,AMOUNT=1,CAPACITY=2,TEMPERATURE=3,YIELD=4,RATE=5;
@@ -35,6 +36,7 @@ final class GridPowerMenu extends AbstractContainerMenu {
     private final Player owner;
     private final GridPowerEntity machine;
     private final ContainerData data;
+    private final DataSlot signal;
     private final int[] extra;
     private final int steamBase,computeBase;
     private Factories.Line inspected=Factories.NONE;
@@ -134,7 +136,10 @@ final class GridPowerMenu extends AbstractContainerMenu {
             addSlot(new Slot(inv,9+9*row+col,left+18*col,141+18*row));
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,left+18*col,199));
         addDataSlots(data);
+        signal=addDataSlot(MachineRedstone.slot(machine));
     }
+
+    @Override public int signalState() { return signal.get(); }
 
     private static int index(String name) {
         if (!name.isEmpty()) for (int i=0;i<Factories.PLANS.size();i++)
@@ -270,12 +275,14 @@ final class GridPowerMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player,int id) {
         if (player.containerMenu!=this || !stillValid(player) || player.isSpectator() || !player.mayBuild()
                 || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (id==MachineRedstone.BUTTON) return MachineRedstone.cycle(machine);
         // 面板打开后机组仍可能解体，提交时由机器按当前结构复核
         if (generator && tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {
-            var options=machine.portOptions(Factories.inspect(machine));
+            var line=Factories.inspect(machine);
+            var options=machine.portOptions(line);
             if (id>=25 && !options.hasCompute()) return false;
             int face=id%5;
-            machine.setPort(face,options.toggle(machine.sides[face],id>=25));
+            machine.setPort(face,options.toggle(machine.portMode(face,line),id>=25));
             return true;
         }
         if (id==20) return steamProducer() && machine.setting(id);

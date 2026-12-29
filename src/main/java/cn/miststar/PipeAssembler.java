@@ -46,6 +46,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class PipeAssembler {
+    static final int START=26,STOP=27;
     static final String KIND="pipe_assembler";
     private static final List<DeferredHolder<Block,Unit>> UNITS=new ArrayList<>();
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"miststar");
@@ -220,6 +221,7 @@ final class PipeAssembler {
 
         void setPort(int index,int mode) {
             if (tier<2 || busy || index<0 || index>=sides.length) return;
+            if (mode==MachinePortState.REDSTONE) return;
             sides[index]=MachinePortState.FULL.current(mode);
             invalidateCapabilities();
             MachinePortState.changed(this,index);
@@ -245,19 +247,32 @@ final class PipeAssembler {
             }
             if (tier>=3 && id==7) pull=!pull;
             else if (tier>=3 && id==8) push=!push;
-            else if (id==20 || !split && id>=21 && id<=26) {
-                if (progress!=0) return false;
+            else if (id==20 || id==START || id==STOP) {
+                // 两位玩家同时按下停止时，后到的请求不能重启装配
+                if (id==START && armed || id==STOP && !armed) return false;
                 if (id==20) {
+                    if (progress!=0) return false;
                     for (int i=0;i<10;i++) if (!inventory.getItem(i).isEmpty()) return false;
                     split=!split;
+                    armed=split;
+                    mask=0;
+                } else if (armed) {
                     armed=false;
-                } else if (id==26) {
-                    if (Integer.bitCount(mask)<2) return false;
-                    armed=!armed;
+                    mask=0;
                 } else {
-                    if (armed || !inventory.getItem(id-21).isEmpty()) return false;
-                    mask^=1<<(id-21);
+                    // 按开机时的实物确定一批的通道，缺料时等待补齐而不改做更少通道的管道
+                    if (!split) {
+                        int selected=channels(inventory);
+                        if (Integer.bitCount(selected)<2) return false;
+                        mask=selected;
+                    }
+                    armed=true;
                 }
+                // 原料只在完工时扣除，停止时丢弃本次工步即可取回全部余料
+                progress=coast=0;
+                running=false;
+                operator=null;
+                plan=null;
                 dirty=true;
                 invalidateCapabilities();
                 updateLight(true);
@@ -370,11 +385,17 @@ final class PipeAssembler {
             }
         }
 
+        static int channels(SimpleContainer inventory) {
+            int bits=0;
+            for (int i=0;i<5;i++) if (!inventory.getItem(i).isEmpty()) bits|=1<<i;
+            return bits;
+        }
+
         static boolean accepts(int tier,int mask,boolean split,SimpleContainer inventory,int slot,ItemStack stack) {
             if (slot<0 || slot>=5 || stack.isEmpty() || !(Block.byItem(stack.getItem()) instanceof Conduits.Pipe pipe)) return false;
             if (pipe.tier==6?tier<2:pipe.tier>tier) return false;
             if (split) return slot==0 && pipe.kind==Conduits.Kind.BUNDLE && !BundleParts.split(stack).isEmpty();
-            if (Integer.bitCount(mask)<2 || pipe.kind.ordinal()!=slot || (mask&(1<<slot))==0
+            if (pipe.kind.ordinal()!=slot || mask!=0 && (mask&(1<<slot))==0
                     || !BundleParts.validSingle(stack)) return false;
             for (int i=0;i<5;i++) {
                 var old=inventory.getItem(i);
@@ -385,7 +406,7 @@ final class PipeAssembler {
         }
 
         private Plan prepare() {
-            if (!split && !armed) return null;
+            if (!armed) return null;
             var inputs=new ArrayList<ItemStack>(5);
             var outputs=new ArrayList<ItemStack>(5);
             var parts=new ArrayList<ItemStack>(5);
@@ -466,7 +487,7 @@ final class PipeAssembler {
             boolean before=running,moving=turning();
             running=false;
             busy=true;
-            try { process(); }
+            try { if (redstoneAllowed()) process(); }
             finally { busy=false; }
             coast=Math.max(running?3:0,coast-1);
             updateLight(before!=running || moving!=turning() || running && (progress==0 || (progress&3)==0));
@@ -475,6 +496,7 @@ final class PipeAssembler {
         private void saveSettings(CompoundTag tag) {
             tag.putBoolean("Split",split);
             tag.putBoolean("Armed",armed);
+            if (split && !armed) tag.putBoolean("SplitStopped",true);
             tag.putInt("Mask",mask);
             tag.putInt("Progress",progress);
             if (tier==0) tag.putInt("Wear",wear);
@@ -501,7 +523,8 @@ final class PipeAssembler {
             wear=tier==0?Math.clamp(tag.getInt("Wear"),0,7):0;
             split=tag.getBoolean("Split");
             mask=tag.getInt("Mask")&31;
-            armed=!split && Integer.bitCount(mask)>=2 && tag.getBoolean("Armed");
+            armed=split?!tag.getBoolean("SplitStopped"):Integer.bitCount(mask)>=2 && tag.getBoolean("Armed");
+            if (!armed || split) mask=0;
             if (tag.contains("Ports")) {
                 sampleTick=level==null?0:level.getGameTime();
                 clientDuration=Math.clamp(tag.getInt("Duration"),1,32000);
@@ -517,7 +540,7 @@ final class PipeAssembler {
                 pull=tier>=3 && tag.getBoolean("Pull");
                 push=tier>=3 && tag.getBoolean("Push");
                 var saved=tag.getIntArray("Sides");
-                for (int i=0;i<sides.length;i++) sides[i]=tier>=2 && saved.length==sides.length
+                for (int i=0;i<sides.length;i++) sides[i]=tier>=2 && saved.length==sides.length && saved[i]!=MachinePortState.REDSTONE
                         ?MachinePortState.FULL.current(saved[i]):0;
                 operator=null;
                 running=false;
