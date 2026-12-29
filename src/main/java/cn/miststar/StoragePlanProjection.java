@@ -49,7 +49,7 @@ final class StoragePlanProjection {
             box=new AABB(pos);
         }
     }
-    private record Model(BakedModel source,List<BakedQuad> faces) {}
+    private record Model(BakedModel source,boolean simple,List<BakedQuad> faces) {}
     private static StoragePlanProjection current;
     private final ClientLevel level;
     private final StoragePlan plan;
@@ -249,13 +249,14 @@ final class StoragePlanProjection {
 
     private List<BakedQuad> quads(Minecraft mc,BlockState state) {
         var model=mc.getBlockRenderer().getBlockModel(state);
+        boolean simple=ModelPreferences.simpleMachines();
         var known=cache.get(state);
-        if (known!=null && model==known.source) return known.faces;
+        if (known!=null && model==known.source && simple==known.simple) return known.faces;
         var faces=new ArrayList<BakedQuad>();
         var random=RandomSource.create(42);
         for (var side:Direction.values()) faces.addAll(model.getQuads(state,side,random,ModelData.EMPTY,null));
         faces.addAll(model.getQuads(state,null,random,ModelData.EMPTY,null));
-        cache.put(state,new Model(model,faces));
+        cache.put(state,new Model(model,simple,faces));
         return faces;
     }
 

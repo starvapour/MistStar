@@ -21,6 +21,17 @@ final class ComputeServerRenderer {
         if (shape==ComputeServer.Shape.SINGLE || x<0 || y<0 || z<0 || x>=shape.width || y>=shape.height || z>=shape.width)
             return;
         float time=e.getLevel()==null?0:e.getLevel().getGameTime()%3600+partial;
+        int range=CompactRack.range(e);
+        if (ModelPreferences.simpleMachines() || range>0) {
+            CompactRack.cell(e.tier,shape,x,y,z,e.running(),range==2?0:time,pose,buffers,light,overlay);
+            if (ComputeServer.usable(e.tier)) {
+                pose.pushPose();
+                MachineRenderer.orient(e,pose);
+                CompactDraw.ports(e,pose,buffers,light,overlay);
+                pose.popPose();
+            }
+            return;
+        }
         var out=buffers.getBuffer(Sheets.solidBlockSheet());
         // 外缘跳线与弯头稍退到接口后方，阵列内部的连接面保持对齐
         float pad=1/96f;
@@ -34,20 +45,27 @@ final class ComputeServerRenderer {
         var facing=e.getBlockState().getValue(Machines.FACING);
         for (int i=0;i<5;i++) if (MachinePortRenderer.mask(e,i)!=0)
             collar(e.tier,MachinePorts.side(facing,i),pose,out,light,overlay);
+        if (e.tier==5) VeinEmission.server(e,pose,buffers,partial);
+        pose.pushPose();
+        MachineRenderer.orient(e,pose);
+        MachinePortRenderer.render(e,pose,buffers,light,overlay);
+        pose.popPose();
     }
 
     static void preview(int tier,ComputeServer.Shape shape,float ticks,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         if (shape==ComputeServer.Shape.SINGLE) return;
-        var out=buffers.getBuffer(Sheets.solidBlockSheet());
+        boolean simple=ModelPreferences.simpleMachines();
+        var out=simple?null:buffers.getBuffer(Sheets.solidBlockSheet());
         for (int x=0;x<shape.width;x++) for (int z=0;z<shape.width;z++) for (int y=0;y<shape.height;y++) {
             pose.pushPose();
             pose.translate(x,y,z);
-            cell(tier,shape,x,y,z,ComputeServer.usable(tier),ticks,pose,out,light,overlay);
+            if (simple) CompactRack.cell(tier,shape,x,y,z,ComputeServer.usable(tier),ticks,pose,buffers,light,overlay);
+            else cell(tier,shape,x,y,z,ComputeServer.usable(tier),ticks,pose,out,light,overlay);
             pose.popPose();
         }
     }
 
-    private static ComputeRackModel.Part component(ComputeServer.Shape shape,int x,int y,int z) {
+    static ComputeRackModel.Part component(ComputeServer.Shape shape,int x,int y,int z) {
         boolean compact=shape==ComputeServer.Shape.CLUSTER;
         return switch (shape.kind(x,y,z)) {
             case ComputeServer.KIND -> compact?CABINET:y==0?LOWER:UPPER;
@@ -58,15 +76,17 @@ final class ComputeServerRenderer {
         };
     }
 
+    static void reverse(PoseStack pose) {
+        pose.pushPose();
+        pose.translate(1,0,1);
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+    }
+
     private static void cell(int tier,ComputeServer.Shape shape,int x,int y,int z,boolean running,float ticks,
                              PoseStack pose,VertexConsumer out,int light,int overlay) {
         var part=component(shape,x,y,z);
         // 相对的两列机柜和顶架都将线束朝向中间的换热与配线列
-        if (z==0) {
-            pose.pushPose();
-            pose.translate(1,0,1);
-            pose.mulPose(Axis.YP.rotationDegrees(180));
-        }
+        if (z==0) reverse(pose);
         int phase=((int)ticks+13*x+23*y+7*z)%40;
         boolean activity=running && phase!=0 && phase!=1 && phase!=15 && phase!=16 && phase!=17;
         mesh(tier,part).draw(pose.last(),out,light,overlay,activity);

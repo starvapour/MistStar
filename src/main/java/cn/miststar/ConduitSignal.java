@@ -32,18 +32,18 @@ final class ConduitSignal {
     }
 
     boolean render(ConduitPulse pulse,ConduitEntity pipe,BlockState body,float partial,
-                   PoseStack.Pose pose,MultiBufferSource buffers) {
+                   PoseStack.Pose pose,MultiBufferSource buffers,boolean compact) {
         double time=pipe.getLevel().getGameTime()+(double)partial;
         int mask=pulse.mask(pipe,body,time);
         if (Integer.bitCount(mask)<2) return false;
         float fade=pulse.fade(mask,time);
         if (pipe.pipe().kind==Conduits.Kind.COMPUTE) {
-            fiber(pulse,mask,time,fade,pose,buffers);
+            fiber(pulse,mask,time,fade,pose,buffers,compact);
         } else {
             var matrix=pose.pose();
             float x=matrix.m30(),y=matrix.m31(),z=matrix.m32();
             float distance=x*x+y*y+z*z;
-            int steps=distance<64?8:distance<256?4:2;
+            int steps=compact?1:distance<64?8:distance<256?4:2;
             electricity(pulse,pipe,mask,time,fade,steps,pose,buffers);
         }
         return true;
@@ -61,12 +61,12 @@ final class ConduitSignal {
     }
 
     // 算力只表示在线状态。单管居中、复合管走角落，全线一根光芯，同一节拍。
-    private void fiber(ConduitPulse pulse,int mask,double time,float fade,PoseStack.Pose pose,MultiBufferSource buffers) {
+    private void fiber(ConduitPulse pulse,int mask,double time,float fade,PoseStack.Pose pose,MultiBufferSource buffers,boolean compact) {
         float breath=.5f-.5f*(float)Math.cos((time%44)*Math.PI/22);
         int color=0xff000000|(int)((174+74*breath)*fade)<<16|(int)((118+107*breath)*fade)<<8|(int)(255*fade);
         int glow=(int)((41+54*breath)*fade)<<24|0x852aff;
         center(pulse.corner);
-        for (int layer=0;layer<2;layer++) {
+        for (int layer=0;layer<(compact?1:2);layer++) {
             var out=buffers.getBuffer(layer==0?CORE:GLOW);
             float width=(layer==0?.0105f:.022f)*fade;
             float radius=pulse.corner==null?width:width*.69f;

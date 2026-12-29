@@ -9,7 +9,10 @@ import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -20,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
@@ -36,7 +40,10 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
     private static final Map<ConduitEntity,ConduitPulse> PULSES=new WeakHashMap<>();
     private static final int DURATION=3;
     private static final int MAX_MOTIONS=32;
+    private static int sweep;
     private final ConduitSignal signals=new ConduitSignal();
+
+    private static int range(BlockPos pos) { return MachineDetail.range(pos,16,40); }
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(TYPE.get(),ctx->new ConduitRenderer());
@@ -90,9 +97,36 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
     }
 
     static void clear(ConduitEntity e) {
+        if (e.pipe().kind==Kind.BUNDLE) {
+            for (var kind:BundleParts.KINDS) if (e.has(kind)) clear(e.lane(kind));
+            return;
+        }
         MOTIONS.remove(e);
         STREAMS.remove(e);
         PULSES.remove(e);
+    }
+
+    // 视锥外或远处的管段不会进入逐帧绘制，定期回收过期记录，保留尚在路上的货物
+    @SubscribeEvent public static void expire(ClientTickEvent.Post event) {
+        if (++sweep<40) return;
+        sweep=0;
+        var level=Minecraft.getInstance().level;
+        if (level==null) {
+            clearAnimations();
+            return;
+        }
+        long now=level.getGameTime();
+        MOTIONS.entrySet().removeIf(entry->{
+            var lane=entry.getKey();
+            if (lane.isRemoved() || lane.getLevel()!=level) return true;
+            var list=entry.getValue();
+            list.removeIf(m->now>=m.start+DURATION);
+            return list.isEmpty();
+        });
+        STREAMS.entrySet().removeIf(entry->entry.getKey().isRemoved() || entry.getKey().getLevel()!=level
+                || entry.getValue().expired(now));
+        PULSES.entrySet().removeIf(entry->entry.getKey().isRemoved() || entry.getKey().getLevel()!=level
+                || !entry.getValue().active(entry.getKey(),now));
     }
 
     static void receive(ConduitTrace trace) {
@@ -101,18 +135,24 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
         if (level==null) return;
         long now=level.getGameTime();
         var path=trace.path();
-        var pos=trace.start();
+        var pos=trace.start().mutable();
         boolean signal=trace.pulse()!=0;
-        var style=!signal && trace.stack().isEmpty()?ConduitStream.Style.of(trace):null;
-        var kind=trace.pulse()<0?Kind.COMPUTE:signal?Kind.ENERGY:style==null?Kind.ITEM:style.gas()?Kind.GAS:Kind.LIQUID;
+        ConduitStream.Style style=null;
+        var kind=trace.pulse()<0?Kind.COMPUTE:signal?Kind.ENERGY:trace.stack().isEmpty()?null:Kind.ITEM;
         double step=Math.min(2,12.0/(path.length-1));
         ConduitPulse previous=null;
         for (int i=0;i<path.length-1;i++) {
             var before=previous;
             previous=null;
             var in=SIDES[path[i]];
-            pos=pos.relative(in);
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof ConduitEntity shell) || shell.opaque()) continue;
+            // 逐段判断距离，折返路线仍按原始段号排期，越界期间不连接两侧的光芯
+            pos.move(in);
+            if (range(pos)==2 || !level.hasChunkAt(pos)
+                    || !(level.getBlockEntity(pos) instanceof ConduitEntity shell) || shell.opaque()) continue;
+            if (kind==null) {
+                style=ConduitStream.Style.of(trace);
+                kind=style.gas()?Kind.GAS:Kind.LIQUID;
+            }
             var e=shell.lane(kind);
             if (e==null) continue;
             int rate=e.rate();
@@ -142,7 +182,7 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
     }
 
     static boolean flowing(ConduitEntity e) {
-        if (e.opaque() || ModelPreferences.opaquePipes()) return false;
+        if (e.opaque() || ModelPreferences.opaquePipes() || range(e.getBlockPos())==2) return false;
         if (e.pipe().kind==Kind.BUNDLE) {
             for (var kind:BundleParts.KINDS) {
                 var lane=e.lane(kind);
@@ -163,30 +203,40 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
     }
 
     @Override public AABB getRenderBoundingBox(ConduitEntity e) {
-        var bounds=new AABB(e.getBlockPos());
-        return e.mounts==0?bounds:bounds.inflate(.25);
+        // 货物跨过两段接缝时，中心仍在上一段，边缘已伸进下一格
+        var p=e.getBlockPos();
+        if (e.mounts==0 && !e.has(Kind.ITEM)) return new AABB(p);
+        return new AABB(p.getX()-.25,p.getY()-.25,p.getZ()-.25,p.getX()+1.25,p.getY()+1.25,p.getZ()+1.25);
     }
 
     @Override public void render(ConduitEntity e,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
-        var body=e.getBlockState();
-        if ((e.mounts|e.disconnectedMask())!=0) body=ConduitFittings.render(e,partial,pose,buffers,light,overlay);
-        if (e.pipe().tier==5) VeinEmission.pipe(e,pose,buffers,partial);
         boolean bundle=e.pipe().kind==Kind.BUNDLE;
-        if (bundle) ConduitGlass.tracks(body,e.mask(),pose.last(),buffers,light,overlay);
-        if (e.opaque() || ModelPreferences.opaquePipes()) return;
+        boolean covered=e.opaque() || ModelPreferences.opaquePipes();
+        boolean fittings=(e.mounts|e.disconnectedMask())!=0;
+        if (covered && !bundle && !fittings && e.pipe().tier!=5) return;
+        int detail=range(e.getBlockPos());
+        var body=e.getBlockState();
+        if (fittings) body=ConduitFittings.render(e,partial,pose,buffers,light,overlay);
+        if (detail==0 && e.pipe().tier==5) VeinEmission.pipe(e,pose,buffers,partial);
+        if (bundle && detail<2) ConduitGlass.tracks(body,e.mask(),pose.last(),buffers,light,overlay,detail==1);
+        if (covered) return;
+        if (detail==2) {
+            ConduitGlass.render(body,pose.last(),buffers,light,overlay,true);
+            return;
+        }
         // 每路取自己的传输记录，共用一层管壁
         for (int bits=e.mask()&~1;bits!=0;bits&=bits-1) {
             var kind=BundleParts.KINDS[Integer.numberOfTrailingZeros(bits)];
             var lane=e.lane(kind);
             if (kind.signal()) {
                 var pulse=PULSES.get(lane);
-                if (pulse!=null && !signals.render(pulse,lane,body,partial,pose.last(),buffers)) PULSES.remove(lane);
+                if (pulse!=null && !signals.render(pulse,lane,body,partial,pose.last(),buffers,detail==1)) PULSES.remove(lane);
             } else {
                 var stream=STREAMS.get(lane);
-                if (stream!=null && !stream.render(lane,body,partial,pose.last(),buffers,light,overlay)) STREAMS.remove(lane);
+                if (stream!=null && !stream.render(lane,body,partial,pose.last(),buffers,light,overlay,detail==1)) STREAMS.remove(lane);
             }
         }
-        ConduitGlass.render(body,pose.last(),buffers,light,overlay);
+        ConduitGlass.render(body,pose.last(),buffers,light,overlay,detail==1);
         var items=e.lane(Kind.ITEM);
         if (items==null) return;
         var list=MOTIONS.get(items);
@@ -207,14 +257,28 @@ final class ConduitRenderer implements BlockEntityRenderer<ConduitEntity> {
             pose.translate(.5+t*d.getStepX(),.5+t*d.getStepY(),.5+t*d.getStepZ());
             var renderer=Minecraft.getInstance().getItemRenderer();
             var model=renderer.getModel(m.stack,e.getLevel(),null,0);
-            // 朝向固定在世界坐标中，跨过弯头和管段接缝时保持不变。
-            pose.mulPose(Axis.YP.rotationDegrees(30f));
             float size=model.isGui3d()?.1875f:.35f;
             if (bundle) size*=.53f;
-            pose.scale(size,size,size);
-            renderer.render(m.stack,ItemDisplayContext.NONE,false,pose,buffers,light,overlay,model);
+            if (detail==0) {
+                // 近景朝向固定在世界坐标中，跨过弯头和管段接缝时保持不变
+                pose.mulPose(Axis.YP.rotationDegrees(30f));
+                pose.scale(size,size,size);
+                renderer.render(m.stack,ItemDisplayContext.NONE,false,pose,buffers,light,overlay,model);
+            } else {
+                pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+                cargo(model.getParticleIcon(),size*.5f,pose.last(),buffers,light,overlay);
+            }
             pose.popPose();
         }
         if (!pending) MOTIONS.remove(items);
+    }
+
+    // 中景用同一物品的图集精灵沿原轨迹移动，保留所在管段的光照
+    private static void cargo(TextureAtlasSprite sprite,float r,PoseStack.Pose p,MultiBufferSource buffers,int light,int overlay) {
+        var out=buffers.getBuffer(Sheets.cutoutBlockSheet());
+        out.addVertex(p,-r,-r,0).setColor(-1).setUv(sprite.getU0(),sprite.getV1()).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
+        out.addVertex(p,r,-r,0).setColor(-1).setUv(sprite.getU1(),sprite.getV1()).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
+        out.addVertex(p,r,r,0).setColor(-1).setUv(sprite.getU1(),sprite.getV0()).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
+        out.addVertex(p,-r,r,0).setColor(-1).setUv(sprite.getU0(),sprite.getV0()).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
     }
 }

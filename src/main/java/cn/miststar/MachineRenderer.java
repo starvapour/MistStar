@@ -19,8 +19,9 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.util.RandomSource;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -159,19 +160,12 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
             draw(machine,machine.id(),machine.turning() || machine.running(),partial,pose,buffers,light,overlay);
             return;
         }
-        // 拼合后的柜体按阵列坐标绘制，接口仍跟随各个节点的朝向
+        // 拼合后的柜体和端口由阵列统一选择细节等级
         clocks.remove(machine);
         ComputeServerRenderer.render(machine,partial,pose,buffers,light,overlay);
-        if (machine.tier==5) VeinEmission.server(machine,pose,buffers,partial);
-        if (ComputeServer.usable(machine.tier)) {
-            pose.pushPose();
-            orient(machine,pose);
-            MachinePortRenderer.render(machine,pose,buffers,light,overlay);
-            pose.popPose();
-        }
     }
 
-    private static void orient(BlockEntity machine,PoseStack pose) {
+    static void orient(BlockEntity machine,PoseStack pose) {
         pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-machine.getBlockState().getValue(Machines.FACING).toYRot()));
         pose.translate(-.5,0,-.5);
@@ -182,6 +176,30 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         draw(crank,crank.id,crank.turning(),partial,pose,buffers,light,overlay);
     }
 
+    // 六面外壳已在区块网格中，近中景只补表面的工作灯和端口
+    private static void compact(BlockEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,
+                                int light,int overlay) {
+        if (machine instanceof MachineEntity e) e.impactPending=false;
+        if (MachineDetail.range(machine.getBlockPos())>=2 || machine instanceof IdleCrank) return;
+        if (machine instanceof ComputeServer.Entity e && (!e.server() || !ComputeServer.usable(e.tier))) return;
+        // 空摇、余转和待料不算实际加工，工作灯使用服务端同步的运行状态
+        boolean active=switch (machine) {
+            case MachineEntity e -> e.active;
+            case GridPowerEntity e -> e.active();
+            case LogisticsDriver.Entity e -> e.active();
+            case PipeAssembler.Entity e -> e.active();
+            case ComputeServer.Entity e -> e.running();
+            default -> false;
+        };
+        pose.pushPose();
+        orient(machine,pose);
+        if (((Machines.Housing)machine.getBlockState().getBlock()).tier>=2)
+            CompactDraw.ports(machine,pose,buffers,light,overlay);
+        float time=machine.getLevel().getGameTime()%3600+partial;
+        CompactDraw.activity(pose,buffers,Direction.SOUTH,light,overlay,active,time);
+        pose.popPose();
+    }
+
     private void draw(BlockEntity machine,String id,boolean turning,float partial,PoseStack pose,
                       MultiBufferSource buffers,int light,int overlay) {
         if (FactorySkin.hidden(machine.getLevel(),machine.getBlockPos())) {
@@ -189,6 +207,11 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
             return;
         }
         var state=machine.getBlockState();
+        if (CompactModels.active(state,machine.getBlockPos())) {
+            clocks.remove(machine);
+            compact(machine,partial,pose,buffers,light,overlay);
+            return;
+        }
         var stages=models.get(id);
         if (stages==null) return;
         boolean idleCrank=machine instanceof IdleCrank;

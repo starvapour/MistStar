@@ -167,6 +167,7 @@ public final class Miststar {
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue BIOME_HUD=CLIENT_CONFIG.define("biomeHud",true);
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue DISABLE_MODEL_ANIMATIONS=CLIENT_CONFIG.define("disableModelAnimations",false);
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue DISABLE_TRANSPARENT_PIPES=CLIENT_CONFIG.define("disableTransparentPipes",false);
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue SIMPLE_MACHINES=CLIENT_CONFIG.define("simpleMachines",false);
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue DISABLE_ALBUM_ANIMATIONS=CLIENT_CONFIG.define("disableAlbumAnimations",false);
 
     public Miststar(IEventBus bus, ModContainer context) {

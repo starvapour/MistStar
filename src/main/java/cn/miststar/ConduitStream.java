@@ -64,10 +64,13 @@ final class ConduitStream {
         return false;
     }
 
-    boolean render(ConduitEntity e,BlockState body,float partial,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay) {
+    boolean expired(double now) { return now>=expires; }
+
+    boolean render(ConduitEntity e,BlockState body,float partial,PoseStack.Pose pose,MultiBufferSource buffers,
+                   int light,int overlay,boolean compact) {
         long tick=e.getLevel().getGameTime();
         double now=tick+(double)partial;
-        if (now>=expires) return false;
+        if (expired(now)) return false;
         int mask=0;
         Arm first=null,turn=null;
         for (var side:SIDES) {
@@ -83,7 +86,7 @@ final class ConduitStream {
         int period=gas?5:8;
         // 仅绘流柱正面，避免相邻管段背面排序差异造成横向色带；先于玻璃的固定批次提交。
         var layer=NeoForgeRenderTypes.getItemLayeredTranslucent(InventoryMenu.BLOCK_ATLAS);
-        var mesh=new Mesh(pose,buffers.getBuffer(layer),light,overlay,(tick%period+partial)/period,ConduitGlass.Lane.of(e));
+        var mesh=new Mesh(pose,buffers.getBuffer(layer),light,overlay,(tick%period+partial)/period,ConduitGlass.Lane.of(e),compact);
         // 直通时整格只绘一次，方块边界共用同一流向和纹理相位
         if (turn==null && Integer.bitCount(mask)==2 && first.equals(arms[first.travel.ordinal()])
                 && first.equals(arms[first.travel.getOpposite().ordinal()])) {
@@ -131,18 +134,20 @@ final class ConduitStream {
         final int light,overlay;
         final float shift;
         final ConduitGlass.Lane lane;
+        final boolean compact;
         TextureAtlasSprite sprite;
         Style style;
         Direction run,other;
         int lit,deep,body,crest;
 
-        Mesh(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,float shift,ConduitGlass.Lane lane) {
+        Mesh(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,float shift,ConduitGlass.Lane lane,boolean compact) {
             this.pose=pose;
             this.out=out;
             this.light=light;
             this.overlay=overlay;
             this.shift=shift;
             this.lane=lane;
+            this.compact=compact;
         }
 
         void style(Style next) {
@@ -183,6 +188,12 @@ final class ConduitStream {
             for (int tile=-1;tile<=0;tile++) {
                 float base=tile+shift;
                 if (base>=b || base+1<=a) continue;
+                // 中景保留相同的纹理滚动相位和亮峰位置，以两面插值代替四段压光
+                if (compact) {
+                    band(normal,travel,a,b,base,0,.70f,deep,crest);
+                    band(normal,travel,a,b,base,.70f,1,crest,deep);
+                    continue;
+                }
                 band(normal,travel,a,b,base,0,.53f,deep,body);
                 band(normal,travel,a,b,base,.53f,.70f,body,crest);
                 band(normal,travel,a,b,base,.70f,.80f,crest,body);

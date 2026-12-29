@@ -69,15 +69,17 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
                 .expandTowards((1-core.depth)*front.getStepX(),0,(1-core.depth)*front.getStepZ());
     }
 
-    private record Port(int x,int y,int z,Direction face,BlockPos pos) {}
+    record Port(int x,int y,int z,Direction face,BlockPos pos) {}
 
-    private static final class Assembly {
+    static final class Assembly {
         final int width,height,depth,tier,revision;
+        final Storage.Kind kind;
         final Direction front;
         final BlockPos origin;
         final List<BlockPos> ports;
         final List<Port> sockets=new ArrayList<>();
-        final StorageMesh mesh;
+        StorageMesh mesh;
+        CompactStorage compact;
         long lastLight=Long.MIN_VALUE;
         String medium="";
         FluidStack sample=FluidStack.EMPTY;
@@ -88,15 +90,13 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
             height=core.height;
             depth=core.depth;
             tier=core.tier;
+            kind=core.kind;
             front=core.front();
             origin=core.origin().immutable();
             revision=0;
             // 客户端仅在真实坐标改变时替换只读列表。连续吞吐只改变读数。
             ports=core.portPositions();
-            var model=new StorageModel(tier,core.kind,width,height,depth);
-            model.assemble();
-            for (var pos:ports) add(model,pos);
-            mesh=new StorageMesh(model);
+            for (var pos:ports) add(pos);
         }
 
         Assembly(StoragePlan plan) {
@@ -104,31 +104,41 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
             height=plan.height;
             depth=plan.depth;
             tier=plan.tier;
+            kind=plan.kind;
             front=Direction.SOUTH;
             origin=BlockPos.ZERO;
             revision=plan.revision;
             ports=List.of();
-            var model=new StorageModel(tier,plan.kind,width,height,depth);
-            model.assemble();
             for (var slot:plan.slots) {
                 var p=slot.local();
                 if (slot.part()==Storage.Part.PORT) {
                     int z=depth-1-p.getZ();
-                    model.socket(p.getX()*16,p.getY()*16,z*16);
                     sockets.add(new Port(p.getX(),p.getY(),z,slot.face(),null));
                 }
             }
-            mesh=new StorageMesh(model);
         }
 
-        private void add(StorageModel model,BlockPos pos) {
+        // 只在首次近看时构造体素网格，避免远处和简模也扫描整座仓库的空腔
+        void prepare(int range) {
+            if (range>0) {
+                if (compact==null) compact=new CompactStorage(this);
+                if (range>=2 || ModelPreferences.simpleMachines()) mesh=null;
+            } else if (mesh==null) {
+                var model=new StorageModel(tier,kind,width,height,depth);
+                model.assemble();
+                for (var port:sockets) model.socket(port.x*16,port.y*16,port.z*16);
+                mesh=new StorageMesh(model);
+                lastLight=Long.MIN_VALUE;
+            }
+        }
+
+        private void add(BlockPos pos) {
             var right=front.getCounterClockWise();
             int dx=pos.getX()-origin.getX(),dz=pos.getZ()-origin.getZ();
             int x=width/2+dx*right.getStepX()+dz*right.getStepZ();
             int y=1+pos.getY()-origin.getY();
             int z=depth-1+dx*front.getStepX()+dz*front.getStepZ();
             if (x<0 || x>=width || y<0 || y>=height || z<0 || z>=depth) return;
-            model.socket(x*16,y*16,z*16);
             var face=x==0?Direction.WEST:x==width-1?Direction.EAST:y==0?Direction.DOWN:
                     y==height-1?Direction.UP:z==0?Direction.NORTH:Direction.SOUTH;
             sockets.add(new Port(x,y,z,face,pos));
@@ -139,7 +149,7 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
                     && origin.equals(core.origin()) && ports==core.portPositions();
         }
 
-        void update(StorageCore core,int fallback) {
+        void update(StorageCore core,int fallback,int range) {
             if (!medium.equals(core.medium)) {
                 medium=core.medium;
                 sample=FluidStack.EMPTY;
@@ -154,6 +164,7 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
                     }
                 }
             }
+            if (range>0) return;
             var level=core.getLevel();
             long tick=level.getGameTime();
             if (tick==lastLight) return;
@@ -181,15 +192,16 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
     static void preview(StoragePlan plan,PoseStack pose,MultiBufferSource buffers,int light) {
         var model=PREVIEWS.get(plan);
         if (model==null || model.revision!=plan.revision) PREVIEWS.put(plan,model=new Assembly(plan));
-        draw(model,null,0,pose,buffers,light,OverlayTexture.NO_OVERLAY);
+        draw(model,null,0,pose,buffers,light,OverlayTexture.NO_OVERLAY,ModelPreferences.simpleMachines()?1:0);
     }
 
     @Override public void render(StorageCore core,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         if (core.getLevel()==null || !ready(core)) return;
         var model=models.get(core);
         if (model==null || !model.matches(core)) models.put(core,model=new Assembly(core));
-        model.update(core,light);
-        draw(model,core,partial,pose,buffers,light,overlay);
+        int range=MachineDetail.range(getRenderBoundingBox(core));
+        if (range==0 && ModelPreferences.simpleMachines()) range=1;
+        draw(model,core,partial,pose,buffers,light,overlay,range);
     }
 
     // 正交装配图及第三方阴影通道不按主相机剔面。透视主通道将眼点还原到模型局部纹素坐标。
@@ -219,7 +231,10 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
     }
 
     private static void draw(Assembly m,StorageCore core,float partial,PoseStack pose,
-                             MultiBufferSource buffers,int light,int overlay) {
+                             MultiBufferSource buffers,int light,int overlay,int range) {
+        if (range>0 && CompactModels.sprite("storage")==null) range=0;
+        m.prepare(range);
+        if (core!=null) m.update(core,light,range);
         var eye=viewpoint(core,pose);
         pose.pushPose();
         if (core!=null) {
@@ -239,11 +254,18 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
         if (m.sample.is(Fluids.LAVA)) tint=0xffff7725;
         else if (material==0) tint=m.sample.isEmpty()?0xff9fcbeb:
                 ARGB32.opaque(IClientFluidTypeExtensions.of(m.sample.getFluid()).getTintColor(m.sample));
+        if (range>0) {
+            m.compact.draw(m,core,frame,buffers,view,light,overlay,fill,tint,stored>capacity,range);
+            if (stored>0 && !m.icon.isEmpty() && (view==null || view.z>=16*m.depth-.1))
+                item(m,frame,buffers,light,overlay,m.depth-.001f);
+            pose.popPose();
+            return;
+        }
         int tileLight=core==null?light:-1;
         var solid=buffers.getBuffer(RenderType.entitySolid(SHEET));
         m.mesh.draw(frame,solid,view,tileLight,overlay,false,fill,tint,stored>capacity);
         for (var port:m.sockets) jack(m,port,core,pose,solid,eye,light,overlay);
-        if (stored>0 && !m.icon.isEmpty()) item(m,frame,buffers,light,overlay);
+        if (stored>0 && !m.icon.isEmpty()) item(m,frame,buffers,light,overlay,m.depth-.045f);
         if (stored>0 && !m.sample.isEmpty()) {
             int emission=m.sample.getFluidType().getLightLevel(m.sample);
             int lit=m.mesh.mediumLight(light,emission);
@@ -260,18 +282,24 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
         pose.popPose();
     }
 
+    static StoragePort port(Port port,StorageCore core) {
+        if (core==null) return null;
+        var level=core.getLevel();
+        if (!level.hasChunkAt(port.pos) || !(level.getBlockEntity(port.pos) instanceof StoragePort target)
+                || target.isRemoved() || !target.getBlockState().hasProperty(Storage.FORMED)
+                || !target.getBlockState().getValue(Storage.FORMED)) return null;
+        return target;
+    }
+
     private static void jack(Assembly m,Port port,StorageCore core,PoseStack pose,VertexConsumer out,Vec3 eye,int light,int overlay) {
         int mode=0;
         boolean active=false;
         if (core!=null) {
-            var level=core.getLevel();
-            var pos=port.pos;
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof StoragePort target)
-                    || target.isRemoved() || !target.getBlockState().hasProperty(Storage.FORMED)
-                    || !target.getBlockState().getValue(Storage.FORMED)) return;
+            var target=port(port,core);
+            if (target==null) return;
             mode=target.mode();
             active=target.active;
-            light=LevelRenderer.getLightColor(level,pos);
+            light=LevelRenderer.getLightColor(core.getLevel(),port.pos);
         }
         int id=2*mode+(active?1:0);
         var mesh=JACKS[m.tier][id];
@@ -291,15 +319,19 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
     }
 
     // 仓门下沿的物品标牌不占可配置端口，只读第一种物品的图标，不接收物品组件。
-    private static void item(Assembly m,PoseStack.Pose frame,MultiBufferSource buffers,int light,int overlay) {
+    private static void item(Assembly m,PoseStack.Pose frame,MultiBufferSource buffers,int light,int overlay,float z) {
         var mc=Minecraft.getInstance();
         var icon=mc.getItemRenderer().getModel(m.icon,mc.level,null,0).getParticleIcon();
         var out=buffers.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
-        float x=m.width/2+.5f,z=m.depth-.045f;
+        // 第一件货物本身是简模机器时，只取六面图左上角的正面
+        var texture=icon.contents().name();
+        boolean compact=texture.getNamespace().equals("miststar") && texture.getPath().startsWith("block/compact/");
+        float right=compact?icon.getU(1/3f):icon.getU1(),bottom=compact?icon.getV(.5f):icon.getV1();
+        float x=m.width/2+.5f;
         var draw=new Surface(frame,out,light,overlay);
-        draw.vertex(x-.22f,.395f,z,icon.getU0(),icon.getV1(),-1,0,0,1);
-        draw.vertex(x+.22f,.395f,z,icon.getU1(),icon.getV1(),-1,0,0,1);
-        draw.vertex(x+.22f,.835f,z,icon.getU1(),icon.getV0(),-1,0,0,1);
+        draw.vertex(x-.22f,.395f,z,icon.getU0(),bottom,-1,0,0,1);
+        draw.vertex(x+.22f,.395f,z,right,bottom,-1,0,0,1);
+        draw.vertex(x+.22f,.835f,z,right,icon.getV0(),-1,0,0,1);
         draw.vertex(x-.22f,.835f,z,icon.getU0(),icon.getV0(),-1,0,0,1);
     }
 

@@ -5357,7 +5357,9 @@ final class PdaScreen extends Screen {
             new Setting("pda.miststar.disable_model_animations","pda.miststar.animations_hint",
                     ()->!ModelPreferences.animated(),ModelPreferences::toggle),
             new Setting("pda.miststar.disable_transparent_pipes","pda.miststar.pipes_hint",
-                    ModelPreferences::opaquePipes,ModelPreferences::togglePipes)
+                    ModelPreferences::opaquePipes,ModelPreferences::togglePipes),
+            new Setting("pda.miststar.simple_machines","pda.miststar.simple_machines_hint",
+                    ModelPreferences::simpleMachines,ModelPreferences::toggleMachines)
     };
 
     private void chooseSetting(int slot) {
@@ -5426,10 +5428,10 @@ final class PdaScreen extends Screen {
         g.fill(x+8,11,x+10,13,COLORS[1]);
     }
 
-    private static final int SETTING_STEP=147/SETTINGS.length,SETTING_HEIGHT=SETTING_STEP-5;
+    private static final int SETTING_STEP=38,SETTING_HEIGHT=35;
     private int settingsY() { return 29+extra/2; }
-    private int settingTop(int row) { return settingsY()+18+SETTING_STEP*row; }
-    private int backTop() { return settingTop(SETTINGS.length)+2; }
+    private int settingTop(int row) { return settingsY()+14+SETTING_STEP*row; }
+    private int backTop() { return settingTop(SETTINGS.length)+1; }
 
     private int settingAt(double x,double y) {
         if (x>=24 && x<284) for (int i=0;i<SETTINGS.length;i++) {
@@ -5452,13 +5454,13 @@ final class PdaScreen extends Screen {
             if (settingFocus==i) g.renderOutline(24,top,260,SETTING_HEIGHT,WHITE);
             var name=Component.translatable(setting.name);
             var hint=Component.translatable(setting.hint);
-            g.drawString(font,name,35,top+8,WHITE,false);
-            g.drawWordWrap(font,hint,35,top+21,238,DIM);
+            g.drawString(font,name,35,top+4,WHITE,false);
+            g.drawWordWrap(font,hint,35,top+15,238,DIM);
             var value=Component.translatable(on?"options.on":"options.off");
-            g.drawString(font,value,242-font.width(value),top+8,accent,false);
-            g.fill(248,top+6,274,top+19,on?0xFF21797C:0xFF0B1B28);
+            g.drawString(font,value,242-font.width(value),top+4,accent,false);
+            g.fill(248,top+2,274,top+15,on?0xFF21797C:0xFF0B1B28);
             int knob=on?262:250;
-            g.fill(knob,top+8,knob+10,top+17,accent);
+            g.fill(knob,top+4,knob+10,top+13,accent);
         }
         int back=backTop();
         g.fill(100,back,208,back+20,hover==SETTINGS.length?0xFF287879:0xFF153444);

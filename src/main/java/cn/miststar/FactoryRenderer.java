@@ -74,15 +74,16 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         }
         var lines=new IdentityHashMap<Factories.Plan,Assembly>();
         var first=new HashSet<String>();
+        var compact=CompactFactory.load();
         for (var plan:Factories.PLANS) {
             String id="line_"+plan.id()+(first.add(plan.id())?"":"_alt");
-            lines.put(plan,new Assembly(next.get(id),next.get("ice_"+id)));
+            lines.put(plan,new Assembly(next.get(id),next.get("ice_"+id),new CompactFactory(id,compact.get(id))));
         }
         models=next;
         assemblies=lines;
     }
 
-    private record Assembly(Part[] machine,Part[] sculpture) {}
+    private record Assembly(Part[] machine,Part[] sculpture,CompactFactory compact) {}
 
     private record Rig(String id,Joint[] joints) {
         ModelResourceLocation location(Joint joint) {
@@ -234,12 +235,15 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
     }
 
     static void preview(PoseStack pose,MultiBufferSource buffers,Factories.Plan plan,boolean ice,int tier,int[] options) {
-        var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),null,OverlayTexture.NO_OVERLAY,false,ice,.34f,tier,-1);
-        connect(pose,view,Direction.SOUTH,plan,LightTexture.FULL_BRIGHT,0,true,null);
+        var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),null,OverlayTexture.NO_OVERLAY,false,ice,.34f,ice?6:tier,-1);
+        boolean compact=ModelPreferences.simpleMachines();
+        connect(pose,view,Direction.SOUTH,plan,LightTexture.FULL_BRIGHT,0,true,null,compact);
         for (int i=0;i<plan.unlocked(tier);i++) {
             if (options!=null && i<options.length && options[i]>0) continue;
-            socket(pose,view,Direction.SOUTH,plan.sockets().get(i),LightTexture.FULL_BRIGHT);
+            socket(pose,view,Direction.SOUTH,plan.sockets().get(i),LightTexture.FULL_BRIGHT,compact);
         }
+        if (compact && !ice && tier>=plan.tier())
+            CompactDraw.activity(pose,buffers,Direction.SOUTH,LightTexture.FULL_BRIGHT,view.overlay,false,0);
     }
 
     @Override public boolean shouldRenderOffScreen(Factories.Anchor anchor) {
@@ -277,25 +281,35 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         pose.popPose();
     }
 
-    private static void socket(PoseStack pose,View view,Direction face,Factories.Cell slot,int light) {
+    private static void socket(PoseStack pose,View view,Direction face,Factories.Cell slot,int light,boolean compact) {
         pose.pushPose();
         pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-face.toYRot()));
-        pose.translate(slot.x()-1.5,slot.y()-1+2.04/32,-slot.z()-.5);
+        pose.translate(slot.x()-1.5,slot.y()-1+(compact?2.25:2.04)/32,-slot.z()-.5);
         String mark=slot.part().equals("+")?"parallel":"series";
-        for (var piece:models.get("bed")) if (piece.joint.name.equals(mark)) piece.draw(pose,view,light,0,mark);
+        for (var piece:models.get("bed")) if (piece.joint.name.equals(mark)) {
+            // 简模底座只需露出顶面的串并联标记
+            if (!compact) piece.draw(pose,view,light,0,mark);
+            else for (var quad:piece.faces) if (quad.getDirection()==Direction.UP)
+                view.out.putBulkData(pose.last(),quad,1,1,1,1,LightTexture.FULL_BRIGHT,view.overlay);
+        }
         pose.popPose();
     }
 
     private static void connect(PoseStack pose,View view,Direction face,Factories.Plan plan,int light,double time,boolean clear,
-                                Factories.Anchor anchor) {
+                                Factories.Anchor anchor,boolean compact) {
         pose.pushPose();
         pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-face.toYRot()));
         pose.translate(-.5,0,-.5);
+        var line=assemblies.get(plan);
+        if (compact) {
+            line.compact.draw(pose.last(),view.out,view.eye,anchor,face,view.grade,light,view.overlay,clear);
+            pose.popPose();
+            return;
+        }
         var cursor=new BlockPos.MutableBlockPos();
         int prev=-1,lit=light;
-        var line=assemblies.get(plan);
         for (var piece:view.ice?line.sculpture:line.machine) {
             // 轮叶和机头外支架只提交到真实空出的方格，受阻时保留机座与各实物
             var p=piece.joint;
@@ -351,7 +365,10 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         var start=anchor.getBlockPos();
         var origin=start.relative(face.getClockWise());
         var plan=level==null?null:Factories.formed(level,origin,face,head);
-        var core=!head.ice && plan!=null && head.tier>=plan.tier()?level.getBlockEntity(origin):null;
+        if (plan==null && CompactModels.active(state,start)) return;
+        int range=plan==null?0:assemblies.get(plan).compact.range(start,face);
+        boolean compact=plan!=null && (ModelPreferences.simpleMachines() || range>0);
+        var core=range<2 && !head.ice && plan!=null && head.tier>=plan.tier()?level.getBlockEntity(origin):null;
         boolean active=false;
         double time=0;
         if (plan!=null && plan.power()) {
@@ -363,23 +380,36 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             boolean instant=display.instant() && display.finished(partial) && plan.id().equals(display.lastLineId());
             boolean working=display.working() && plan.id().equals(display.lineId());
             active=instant || machine.active && working;
-            time=instant?1-display.flash(partial):working?display.progress(partial):0;
+            if (!compact) time=instant?1-display.flash(partial):working?display.progress(partial):0;
         }
         boolean clear=plan==null || !(plan.id().equals("wind") || plan.id().equals("hydro"))
                 || PowerStation.clearance(level,origin,face,plan.id());
         active&=clear;
-        if (core instanceof GridPowerEntity)
+        if (compact) clocks.remove(anchor);
+        else if (core instanceof GridPowerEntity)
             time=clocks.computeIfAbsent(anchor,a->new Clock()).advance(active,level.getGameTime()+(double)partial);
         var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),viewpoint(anchor,pose),overlay,active,head.ice,
-                active?.94f+.06f*(float)Math.sin(3*TURN*time):.34f,head.tier,core==null?-1:FactoryTint.color(core));
+                active && !compact?.94f+.06f*(float)Math.sin(3*TURN*time):.34f,head.tier,core==null || compact?-1:FactoryTint.color(core));
         if (plan==null) {
             if (!head.ice) draw(pose,view,face,Factories.id(head.part,head.tier).replace("factory_",""),light,0,"");
             if (head.tier==5) VeinEmission.factory(anchor,pose,buffers,partial,null,false);
             return;
         }
-        connect(pose,view,face,plan,light,time,clear,anchor);
+        connect(pose,view,face,plan,light,time,clear,anchor,compact);
+        if (range>=2) return;
         var pos=new BlockPos.MutableBlockPos();
         int count=plan.unlocked(head.tier);
+        if (compact) {
+            // 插件实体方块已经进入区块网格，只给真正空着的槽位画标记
+            for (int i=0;i<count;i++) {
+                var slot=plan.sockets().get(i);
+                var block=Factories.loaded(level,slot.locate(pos,origin,face));
+                if (block!=null && block.isAir()) socket(pose,view,face,slot,light,true);
+            }
+            if (core!=null) CompactFactory.panel(head,core,face,pose,buffers,light,overlay,active,
+                    level.getGameTime()%3600+partial);
+            return;
+        }
         var idle=new View(view.out,view.eye,overlay,false,false,.34f,head.tier,-1);
         for (int i=0;i<plan.sockets().size();i++) {
             var slot=plan.sockets().get(i);
@@ -387,8 +417,8 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             var block=Factories.loaded(level,pos);
             if (block==null) continue;
             if (part.isEmpty()) {
-                if (i<count && block.isAir()) socket(pose,view,face,slot,light);
-            } else if (!head.ice && block.getBlock() instanceof Factories.Module module) {
+                if (i<count && block.isAir()) socket(pose,view,face,slot,light,false);
+            } else if (!head.ice && block.getBlock() instanceof Factories.Module module && !CompactModels.active(block,pos)) {
                 pose.pushPose();
                 pose.translate(pos.getX()-start.getX(),slot.y(),pos.getZ()-start.getZ());
                 boolean open=i<count && module.tier>=4;

@@ -17,9 +17,10 @@ final class ConduitGlass {
     private static final float OUTER=7.75f,INNER=6.30f;
     private static final int OUTSIDE=0xffffffff,INSIDE=0xffbccfe0;
     private static Vertex[][] shapes;
+    private static int[] outerCounts;
     private static final int[] COLORS={0xffffbb4a,0xff50adff,0xff57e0bb,0xffff7046,0xffc18bff};
     private static final float[] TRACKS={-7.5f,-6.5f,-5.5f,6.5f,5.5f};
-    private static Vertex[][][] tracks;
+    private static Vertex[][][] tracks,flatTracks;
 
     static int trackColor(int mask,int index) {
         if (index<0 || index>=COLORS.length) return -1;
@@ -53,20 +54,22 @@ final class ConduitGlass {
     // 图集重载时按六面组合一次烘好。直管内外各四面，弯管仅在管芯与支臂交界处分段
     static void bake(TextureAtlasSprite sprite) {
         var baked=new Vertex[64][];
+        var counts=new int[baked.length];
         for (int mask=0;mask<baked.length;mask++) {
             var corners=new ArrayList<Vertex>();
-            for (var side:SIDES) {
-                panels(corners,sprite,mask,side,OUTER);
-                panels(corners,sprite,mask,side,INNER);
-            }
+            for (var side:SIDES) panels(corners,sprite,mask,side,OUTER);
+            counts[mask]=corners.size();
+            for (var side:SIDES) panels(corners,sprite,mask,side,INNER);
             baked[mask]=corners.toArray(Vertex[]::new);
         }
+        outerCounts=counts;
         shapes=baked;
     }
 
     // 两边的嵌条分装物流与信号，直通段没有横箍，转角与多通只在支臂上装条
     static void bakeTracks(TextureAtlasSprite sprite) {
         var baked=new Vertex[10][TRACKS.length][];
+        var flat=new Vertex[10][TRACKS.length][];
         for (int part=0;part<baked.length;part++) {
             var run=part<6?SIDES[part|1]:part<9?SIDES[2*(part-6)+1]:Direction.UP;
             float start=part<6?(part%2==0?-16:8):part<9?-16:-3.8f;
@@ -88,8 +91,18 @@ final class ConduitGlass {
                     }
                 }
                 baked[part][index]=strip.toArray(Vertex[]::new);
+                // 两片斜面外缘共面，中景直接复用两端的四个顶点
+                var ribbon=new Vertex[16];
+                for (int i=0;i<16;i+=4) {
+                    ribbon[i]=strip.get(i*2);
+                    ribbon[i+1]=strip.get(i*2+1);
+                    ribbon[i+2]=strip.get(i*2+6);
+                    ribbon[i+3]=strip.get(i*2+7);
+                }
+                flat[part][index]=ribbon;
             }
         }
+        flatTracks=flat;
         tracks=baked;
     }
 
@@ -103,7 +116,7 @@ final class ConduitGlass {
         vertices.add(new Vertex(x/32,y/32,z/32,sprite.getU(.02f+.96f*u),sprite.getV(.02f+.96f*v),n,COLORS[channel]));
     }
 
-    static void tracks(BlockState state,int channels,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay) {
+    static void tracks(BlockState state,int channels,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay,boolean flat) {
         if (tracks==null || channels==0) return;
         int mask=0;
         for (int i=0;i<LINKS.length;i++) if (state.getValue(LINKS[i])) mask|=1<<i;
@@ -116,7 +129,7 @@ final class ConduitGlass {
         };
         var out=buffers.getBuffer(Sheets.cutoutBlockSheet());
         for (;parts!=0;parts&=parts-1) {
-            var strips=tracks[Integer.numberOfTrailingZeros(parts)];
+            var strips=(flat?flatTracks:tracks)[Integer.numberOfTrailingZeros(parts)];
             for (int bits=channels;bits!=0;bits&=bits-1) {
                 for (var vertex:strips[Integer.numberOfTrailingZeros(bits)]) vertex.draw(pose,out,light,overlay);
             }
@@ -230,11 +243,13 @@ final class ConduitGlass {
         }
     }
 
-    static void render(BlockState state,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay) {
+    static void render(BlockState state,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay,boolean outerOnly) {
         if (shapes==null) return;
         int mask=0;
         for (int i=0;i<LINKS.length;i++) if (state.getValue(LINKS[i])) mask|=1<<i;
         var out=buffers.getBuffer(Sheets.translucentCullBlockSheet());
-        for (var vertex:shapes[mask]) vertex.draw(pose,out,light,overlay);
+        var vertices=shapes[mask];
+        int count=outerOnly?outerCounts[mask]:vertices.length;
+        for (int i=0;i<count;i++) vertices[i].draw(pose,out,light,overlay);
     }
 }

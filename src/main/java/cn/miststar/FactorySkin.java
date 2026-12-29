@@ -29,27 +29,39 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-// 只替换区块网格中的散件。物品、投影与图鉴仍可直接绘制原模型。
+// 成型整机优先遮蔽散件，独立设备在区块编译时按本机画质选择外壳
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class FactorySkin extends BakedModelWrapper<BakedModel> {
     private static final ModelProperty<Boolean> HIDDEN=new ModelProperty<>();
+    private static final ModelProperty<Boolean> SIMPLE=new ModelProperty<>();
     private static final ModelData COVERED=ModelData.builder().with(HIDDEN,true).build();
+    private static final ModelData COMPACT=ModelData.builder().with(SIMPLE,true).build();
     private static final Map<Factories.Anchor,Site> heads=new IdentityHashMap<>();
     private static final Mask EMPTY=new Mask(null,LongSet.of());
     private static volatile Mask mask=EMPTY;
 
-    private FactorySkin(BakedModel original) { super(original); }
+    final BakedModel compact;
+
+    private FactorySkin(BakedModel original,BakedModel compact) {
+        super(original);
+        this.compact=compact;
+    }
 
     @SubscribeEvent public static void install(ModelEvent.ModifyBakingResult event) {
         for (var block:BuiltInRegistries.BLOCK) {
-            if (!(block instanceof Machines.Housing)) continue;
-            if (block instanceof Factories.Module module && Factories.PLANS.stream()
-                    .noneMatch(plan->plan.members().stream().anyMatch(cell->cell.part().equals(module.part)))) continue;
-            for (var state:block.getStateDefinition().getPossibleStates())
+            if (!(block instanceof Machines.Housing || block instanceof Storage.Unit || block instanceof MetalTable)) continue;
+            var id=BuiltInRegistries.BLOCK.getKey(block);
+            if (id.getPath().equals("liquid_tank_ice") || id.getPath().equals("gas_tank_ice")) continue;
+            var models=new CompactModels(event,block,id);
+            for (var state:block.getStateDefinition().getPossibleStates()) {
+                if (block instanceof ComputeServer.Unit && state.getValue(ComputeServer.FORMED)
+                        || block instanceof Storage.Unit && state.getValue(Storage.FORMED)) continue;
                 event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
-                        (key,model)->new FactorySkin(model));
+                        (key,model)->new FactorySkin(model,models.block(state,model)));
+            }
         }
     }
 
@@ -152,14 +164,28 @@ final class FactorySkin extends BakedModelWrapper<BakedModel> {
     @Override public ModelData getModelData(BlockAndTintGetter world,BlockPos pos,BlockState state,ModelData data) {
         var current=mask;
         if (current.positions.contains(pos.asLong()) && (!(world instanceof Level) || world==current.level)) return COVERED;
+        if (compact!=null && CompactModels.simple(pos)) return COMPACT;
         return super.getModelData(world,pos,state,data);
     }
 
+    // 图鉴和分层预览没有场景坐标，只服从手动选择
+    private BakedModel model(ModelData data) {
+        return compact!=null && (data.has(SIMPLE) || ModelPreferences.simpleMachines())?compact:originalModel;
+    }
+
+    @Override public TriState useAmbientOcclusion(BlockState state,ModelData data,RenderType type) {
+        return model(data).useAmbientOcclusion(state,data,type);
+    }
+
     @Override public ChunkRenderTypeSet getRenderTypes(BlockState state,RandomSource random,ModelData data) {
-        return data.has(HIDDEN)?ChunkRenderTypeSet.none():super.getRenderTypes(state,random,data);
+        return data.has(HIDDEN)?ChunkRenderTypeSet.none():model(data).getRenderTypes(state,random,data);
+    }
+
+    @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
+        return model(ModelData.EMPTY).getQuads(state,side,random);
     }
 
     @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType type) {
-        return data.has(HIDDEN)?List.of():super.getQuads(state,side,random,data,type);
+        return data.has(HIDDEN)?List.of():model(data).getQuads(state,side,random,data,type);
     }
 }
