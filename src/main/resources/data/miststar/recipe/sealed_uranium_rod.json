@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "NUN",
+    " L "
+  ],
+  "key": {
+    "I": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "N": {
+      "item": "miststar:nickel_plate"
+    },
+    "U": {
+      "item": "miststar:uranium_ingot"
+    },
+    "L": {
+      "item": "miststar:lithium_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:sealed_uranium_rod",
+    "count": 1
+  }
+}

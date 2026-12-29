@@ -109,6 +109,24 @@
         "recipe_id": "miststar:stone_assembler"
       }
     },
+    "stone_molder": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_molder"
+      }
+    },
+    "stone_fitter": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_fitter"
+      }
+    },
+    "stone_electrolyzer": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:stone_electrolyzer"
+      }
+    },
     "stone_generator": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
@@ -142,6 +160,9 @@
       "stone_pump",
       "stone_rock_former",
       "stone_assembler",
+      "stone_molder",
+      "stone_fitter",
+      "stone_electrolyzer",
       "stone_generator",
       "stone_cell"
     ]

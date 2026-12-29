@@ -35,9 +35,10 @@ public enum Settlement {
     public final int width, depth, height, spacing;
     final NpcRole primary, partner;
     private final Set<String> biomes;
+    static final List<Settlement> ALL = List.of(values());
     private static final Set<String> HABITATS = new HashSet<>();
     static {
-        for (var site : values()) HABITATS.addAll(site.biomes);
+        for (var site : ALL) HABITATS.addAll(site.biomes);
     }
 
     Settlement(int width,int depth,int height,int spacing,NpcRole primary,NpcRole partner,String... biomes) {

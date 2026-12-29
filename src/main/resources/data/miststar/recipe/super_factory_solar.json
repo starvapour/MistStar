@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:fluorite"
+    },
+    "U": {
+      "item": "miststar:factory_solar"
+    }
+  },
+  "result": {
+    "id": "miststar:super_factory_solar",
+    "count": 1
+  }
+}

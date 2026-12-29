@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ final class FlightWingModel {
     private final List<List<Piece>> joints=new ArrayList<>();
     private final float[] closed,open;
     private final String id;
+    private final int[] color=new int[13], lighting=new int[13];
 
     FlightWingModel(String id,float[] closed,float[] open) {
         this.id=id;
@@ -44,40 +46,70 @@ final class FlightWingModel {
         } catch(IOException ex) { throw new UncheckedIOException(ex); }
     }
 
-    private void draw(int joint,PoseStack pose,VertexConsumer out,int light,boolean thrust,boolean charged,float phase) {
-        for(var part:joints.get(joint)) {
-            float glow=switch(part.light) {
-                case 1 -> thrust?1:0;
-                case 2,3,4 -> charged?.35f+.65f*Math.max(0,Mth.cos(phase-part.light*1.3f)):0;
-                case 5 -> 1;
-                default -> 0;
-            };
-            int packed=glow==0?light:LightTexture.pack(Math.max(LightTexture.block(light),Math.round(15*glow)),LightTexture.sky(light));
-            part.mesh.render(pose,out,packed,OverlayTexture.NO_OVERLAY);
+    private void illuminate(int index,int light,float brightness,int tint) {
+        lighting[index]=LightTexture.pack(Math.max(LightTexture.block(light),Math.round(15*brightness)),LightTexture.sky(light));
+        color[index]=tint;
+    }
+
+    // 同一段脉络共享光照和顶点色，让阳光下也能看清光从翼根传向翼尖
+    private void lightWings(int light,boolean thrust,boolean charged,float t) {
+        lighting[0]=light;
+        color[0]=-1;
+        if (id.equals(FlightGear.JET)) illuminate(1,light,thrust?1:0,thrust?-1:0xff783128);
+        if (id.equals(FlightGear.PULSE)) {
+            for(int i=2;i<=4;i++) {
+                float pulse=.5f+.5f*Mth.cos(t*.24f-(i-2)*1.3f);
+                int v=Math.round(116+139*pulse);
+                illuminate(i,light,charged?.4f+.6f*pulse:0,charged?0xff000000|v<<16|v<<8|255:0xff384a58);
+            }
+        }
+        if (id.equals(FlightGear.STAR)) {
+            illuminate(5,light,1,-1);
+            for(int i=6;i<=12;i++) {
+                float pulse=.5f+.5f*Mth.cos(t*.17f-(i-6)*.69f);
+                pulse*=pulse;
+                int red=Math.round(115+140*pulse),green=Math.round(92+163*pulse);
+                illuminate(i,light,.6f+.4f*pulse,0xff0000ff|red<<16|green<<8);
+            }
         }
     }
 
-    void render(PoseStack pose,VertexConsumer out,int light,AbstractClientPlayer player,ItemStack stack,float t,float spread) {
+    private void draw(int joint,PoseStack pose,VertexConsumer out) {
+        for(var part:joints.get(joint))
+            part.mesh.render(pose,out,lighting[part.light],OverlayTexture.NO_OVERLAY,color[part.light]);
+    }
+
+    void render(PoseStack pose,VertexConsumer out,MultiBufferSource buffers,int light,AbstractClientPlayer player,
+                ItemStack stack,float t,float spread) {
         boolean star=id.equals(FlightGear.STAR),pulse=id.equals(FlightGear.PULSE);
         boolean thrust=id.equals(FlightGear.JET) && player.isFallFlying() && player.getDeltaMovement().y>.12;
         boolean charged=pulse && EquipmentEnergy.get(stack)>0;
-        float phase=t*.24f;
+        lightWings(light,thrust,charged,t);
         pose.pushPose();
         pose.translate(0,0,2.32f/16);
-        draw(0,pose,out,light,thrust,charged,phase);
+        draw(0,pose,out);
         if(star) {
             pose.pushPose();
             pose.translate(0,5.4f/16,5.25f/16);
             pose.mulPose(Axis.ZP.rotation(t*.042f));
-            draw(5,pose,out,light,false,false,phase);
+            draw(5,pose,out);
             pose.popPose();
         }
+        // 先画完全部实体再切换发光材质，避免折翼时光丝透过前排晶翎
+        vanes(pose,out,null,t,spread,charged);
+        if (star && spread>0) vanes(pose,null,buffers,t,spread,charged);
+        pose.popPose();
+    }
+
+    private void vanes(PoseStack pose,VertexConsumer out,MultiBufferSource filaments,float t,float spread,boolean charged) {
+        boolean star=id.equals(FlightGear.STAR),pulse=id.equals(FlightGear.PULSE);
+        float phase=t*.24f;
         // 前后翼指错开收放，薄膜只随气流抬起，晶翎可独立浮动
         for(int side=-1;side<=1;side+=2) {
             pose.pushPose();
             pose.scale(side,1,1);
             pose.translate(2.65f/16,2.45f/16,(id.equals(FlightGear.JET)?1.8f:2.32f)/16);
-            for(int j=0;j<4;j++) {
+            for(int j=0;j<4;j+=filaments==null?1:2) {
                 float opening=Mth.clamp(spread*1.24f-j*.08f,0,1);
                 float wave=Mth.sin(t*(star?.083f:.135f)-j*.61f);
                 float roll=Mth.lerp(opening,closed[j],open[j]);
@@ -88,11 +120,11 @@ final class FlightWingModel {
                 pose.mulPose(Axis.ZP.rotationDegrees(roll+wave*sway));
                 pose.mulPose(Axis.YP.rotationDegrees(-Mth.lerp(opening,12,star?5:8)+wave*sway));
                 pose.mulPose(Axis.XP.rotationDegrees((j-1.5f)*(pulse?5:3)));
-                draw(j+1,pose,out,light,thrust,charged,phase);
+                if (filaments==null) draw(j+1,pose,out);
+                else VeinEmission.wing(pose,filaments,t,spread,j==0);
                 pose.popPose();
             }
             pose.popPose();
         }
-        pose.popPose();
     }
 }

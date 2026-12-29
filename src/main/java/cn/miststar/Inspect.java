@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -36,6 +38,9 @@ final class Inspect {
                 new Target(HyperParticles.Vessel.class,HyperParticles.BLOCK.get().getClass()),
                 new Target(MetalTable.Grid.class,MetalTable.class),
                 new Target(GridPowerEntity.class,GridPower.Unit.class),
+                new Target(LogisticsDriver.Entity.class,LogisticsDriver.Unit.class),
+                new Target(ComputeServer.Entity.class,ComputeServer.Unit.class),
+                new Target(PipeAssembler.Entity.class,PipeAssembler.Unit.class),
                 new Target(ConduitEntity.class,Conduits.Pipe.class));
     }
 
@@ -44,7 +49,10 @@ final class Inspect {
         final ListTag visuals=new ListTag();
 
         void item(ItemStack stack) {
-            if (!stack.isEmpty()) icon("item",BuiltInRegistries.ITEM.getKey(stack.getItem()),stack.getCount());
+            if (stack.isEmpty()) return;
+            icon("item",BuiltInRegistries.ITEM.getKey(stack.getItem()),stack.getCount());
+            int channels=BundleParts.mask(stack);
+            if (Integer.bitCount(channels)>=2) visuals.getCompound(visuals.size()-1).putInt("Channels",channels);
         }
 
         void fluid(FluidStack stack) {
@@ -59,7 +67,7 @@ final class Inspect {
             visuals.add(tag);
         }
 
-        void progress(int done,int total) {
+        void progress(long done,long total) {
             var tag=new CompoundTag();
             tag.putInt("row",size());
             tag.putFloat("progress",Math.clamp((float)done/total,0f,1f));
@@ -73,7 +81,16 @@ final class Inspect {
     static boolean write(CompoundTag data,Player player,BlockEntity entity,Direction side) {
         if (!(player instanceof ServerPlayer) || entity==null || entity.isRemoved() || entity.getLevel()!=player.level()
                 || !player.canInteractWithBlock(entity.getBlockPos(),0)) return false;
-        var lines=lines(entity,side);
+        return encode(data,lines(entity,side));
+    }
+
+    // 玩家触及的是墙面，内部当选单元可能在整座仓库的另一端。
+    static boolean writeStorage(CompoundTag data,Player player,BlockPos hit) {
+        if (!(player instanceof ServerPlayer) || !player.canInteractWithBlock(hit,0)) return false;
+        return encode(data,storage(player.level(),hit));
+    }
+
+    static boolean encode(CompoundTag data,Rows lines) {
         if (lines.isEmpty()) return false;
         var payload=new CompoundTag();
         payload.put("lines",ROWS.encodeStart(NbtOps.INSTANCE,lines).getOrThrow());
@@ -111,8 +128,10 @@ final class Inspect {
                         var key=ResourceLocation.tryParse(v.getString(isItem?"item":"fluid"));
                         if (key==null) continue;
                         int amount=Math.max(1,v.getInt("amount"));
-                        if (isItem) item=new ItemStack(BuiltInRegistries.ITEM.get(key),Math.min(amount,99));
-                        else fluid=new FluidStack(BuiltInRegistries.FLUID.get(key),amount);
+                        if (isItem) {
+                            item=new ItemStack(BuiltInRegistries.ITEM.get(key),Math.min(amount,99));
+                            if (v.contains("Channels")) BundleParts.appearance(item,BundleParts.mask(v));
+                        } else fluid=new FluidStack(BuiltInRegistries.FLUID.get(key),amount);
                     }
                     icons.add(new Visual(row,item,fluid,progress));
                 }
@@ -122,11 +141,57 @@ final class Inspect {
         }
     }
 
+    static Component serverBlocker(int energy,int water,int steam,int tank) {
+        if (energy==0) return ComputeServer.label("empty");
+        if (tank>0 && steam>=tank) return Component.translatable("menu.miststar.grid.condition.steam_full");
+        if (tank>0 && water==0) return ComputeServer.label("no_water");
+        return null;
+    }
+
     static Rows lines(BlockEntity entity,Direction side) {
+        if (entity instanceof StorageCore || entity instanceof StoragePort)
+            return storage(entity.getLevel(),entity.getBlockPos());
         var lines=new Rows();
         if (entity instanceof MachineEntity machine) machine(lines,machine,side);
         else if (entity instanceof GridPowerEntity unit) power(lines,unit,side);
-        else if (entity instanceof PhaseTank.Vessel tank) tank(lines,tank);
+        else if (entity instanceof LogisticsDriver.Entity driver) driver(lines,driver,side);
+        else if (entity instanceof ComputeServer.Entity server) {
+            if (!server.assembled() || !server.intact()) return lines;
+            if (server.shape!=ComputeServer.Shape.SINGLE) lines.add(server.shape.title());
+            if (!ComputeServer.usable(server.tier)) lines.add(ComputeServer.label(server.tier==6?"ice":"dummy"));
+            else {
+                int flow=server.flow(),energy=server.totalStored();
+                lines.add(ComputeServer.label("load",flow,server.limit()));
+                lines.add(label("energy",energy,server.totalCapacity()));
+                if (server.cooling()) {
+                    int water=server.water(),steam=server.steam(),capacity=server.coolantCapacity();
+                    var blocker=serverBlocker(energy,water,steam,capacity);
+                    if (flow==0 && blocker!=null) lines.add(blocker);
+                    if (water>0) lines.fluid(new FluidStack(Fluids.WATER,water));
+                    lines.add(Component.translatable("menu.miststar.grid.steam_water",water,capacity));
+                    var gas=new FluidStack(ReactorGases.steam(),Math.max(1,steam));
+                    if (steam>0) lines.fluid(gas);
+                    lines.add(Component.translatable("machine.miststar.reservoir_out",gas.getHoverName(),steam,capacity));
+                }
+                int index=port(server,side);
+                lines.add(index<0?label("front"):face(index,server.portOptions().labels(server.mode(side),channel->switch (channel) {
+                    case 1 -> Component.translatable(server.pull?"menu.miststar.grid.pull_water":"menu.miststar.grid.water");
+                    case 2 -> Component.translatable(server.push?"menu.miststar.server.push_steam":"menu.miststar.grid.steam_out");
+                    default -> MachinePortState.describe(channel);
+                })));
+            }
+        } else if (entity instanceof PipeAssembler.Entity assembler) {
+            if (assembler.progress>0 || assembler.active()) lines.progress(assembler.progress,assembler.duration());
+            lines.add(PipeAssembler.label(assembler.split?"split":"assemble"));
+            if (assembler.tier==0) lines.add(Component.translatable("menu.miststar.machine.wear",8-assembler.wear));
+            if (assembler.tier==1) fuel(lines,assembler.inventory.getItem(10),true,assembler.burnTime,assembler.burnDuration);
+            if (assembler.tier>=2) {
+                lines.add(label("energy",assembler.energy,assembler.capacity()));
+                int index=port(assembler,side);
+                lines.add(index<0?label("front"):face(index,MachinePortState.describe(assembler.sides[index],assembler.pull,assembler.push)));
+            }
+            for (int i=0;i<10;i++) stack(lines,i<5?"input":"output",assembler.inventory.getItem(i));
+        } else if (entity instanceof PhaseTank.Vessel tank) tank(lines,tank);
         else if (entity instanceof HyperParticles.Vessel tank) {
             lines.add(tank.amount()==0?Component.translatable("tooltip.miststar.aggregation_tank.empty",HyperParticles.capacity())
                     :Component.translatable("tooltip.miststar.aggregation_tank",
@@ -134,9 +199,133 @@ final class Inspect {
         } else if (entity instanceof MetalTable.Grid table) grid(lines,table.input,0,table.input.getContainerSize());
         else if (entity instanceof ConduitEntity pipe) {
             var kind=pipe.pipe().kind;
-            lines.add(label("flow",kind.reading(pipe.flow()),kind.reading(pipe.rate())));
-            lines.add(label("port",Component.translatable("conduit.miststar."+side.getName()),pipe.mode(side).label()));
+            if (kind==Conduits.Kind.BUNDLE) {
+                for (var channel:Conduits.Kind.values()) {
+                    if (channel==kind) continue;
+                    var lane=pipe.lane(channel);
+                    if (lane!=null) lines.add(label("lane",channel.label(),channel.reading(lane.flow()),channel.reading(lane.rate())));
+                }
+            } else lines.add(label("flow",kind.reading(pipe.flow()),kind.reading(pipe.rate())));
+            var mode=pipe.mode(side);
+            var label=(kind.signal() || kind==Conduits.Kind.BUNDLE) && mode==PhaseTank.Mode.BOTH
+                    ?Component.translatable("conduit.miststar.connected"):mode.label();
+            lines.add(label("port",Component.translatable("conduit.miststar."+side.getName()),label));
         }
+        int demand=ComputeNetwork.demand(entity);
+        if (demand>0) lines.add(label("compute",ComputeNetwork.received(entity),demand));
+        return lines;
+    }
+
+    private static void driver(Rows lines,LogisticsDriver.Entity e,Direction side) {
+        // 与菜单共用判定，不能把转子停机后的惯性转动计为成功转运。
+        boolean electric=e.tier>=2;
+        int connected=e.connected(),cost=electric?e.cost():0,energy=electric?e.energy:0;
+        lines.add(LogisticsDriver.status(e.batches,connected,energy,cost).copy().withStyle(
+                e.active()?ChatFormatting.GREEN:connected==0?ChatFormatting.YELLOW:
+                        energy<cost?ChatFormatting.RED:ChatFormatting.GRAY));
+        if (connected>0) lines.add(LogisticsDriver.label("connected",connected));
+        if (e.tier==0) {
+            if (connected>0 && !e.turning()) lines.add(label("crank"));
+            lines.progress(8-e.wear,8);
+            lines.add(LogisticsDriver.label("wear",8-e.wear));
+        } else if (e.tier==1) {
+            var stack=e.inventory.getItem(0);
+            int burn=LogisticsDriver.Entity.burnValue(stack);
+            if (connected>0 && !e.turning()
+                    && e.burnTime+(long)burn*stack.getCount()<LogisticsDriver.Entity.INTERVAL)
+                lines.add(Component.translatable("menu.miststar.machine.stone_drive"));
+            fuel(lines,stack,burn>0,e.burnTime,e.burnDuration);
+        } else {
+            int capacity=e.capacity();
+            lines.progress(energy,capacity);
+            lines.add(label("energy",energy,capacity));
+            lines.add(LogisticsDriver.label("cost",cost));
+            stack(lines,"supply",e.inventory.getItem(0));
+        }
+        int index=port(e,side);
+        if (index<0) lines.add(label("front"));
+        else {
+            int mode=e.mode(side);
+            lines.add(face(index,mode==1?LogisticsDriver.label("pipe"):
+                    Component.translatable("menu.miststar.machine.port."+mode)));
+        }
+    }
+
+    private static Rows storage(Level level,BlockPos pos) {
+        var lines=new Rows();
+        if (level==null || level.isClientSide || !VaporCloud.loaded(level,pos)) return lines;
+        var state=level.getBlockState(pos);
+        if (!(state.getBlock() instanceof Storage.Unit unit)) return lines;
+        var core=state.getValue(Storage.FORMED)?StorageStructure.find(level,pos):null;
+        if (core==null || !core.formed || core.tier!=unit.tier || core.workingTier() && !core.operational()) {
+            lines.add(StorageMenu.label("unformed"));
+            return lines;
+        }
+        lines=storageView(core,false);
+        if (unit.part==Storage.Part.PORT && level.getBlockEntity(pos) instanceof StoragePort port) {
+            var mode=switch (port.mode()) {
+                case 1 -> port.active?"pull":"in";
+                case 2 -> port.active?"push":"out";
+                default -> "off";
+            };
+            lines.add(StorageMenu.label("side",StorageMenu.label(mode),
+                    Component.translatable("conduit.miststar."+port.outward().getName())));
+        }
+        return lines;
+    }
+
+    // 外观锚点在北墙第二排。偶数宽时从北面看选靠右的一格，需按装配时的方向反推。
+    static boolean onStorageWall(StorageCore core,BlockPos hit) {
+        var center=core.origin();
+        int x=hit.getX()-center.getX()+core.width-1-core.width/2;
+        int y=hit.getY()-center.getY()+1, z=hit.getZ()-center.getZ();
+        return x>=0 && x<core.width && y>=0 && y<core.height && z>=0 && z<core.depth
+                && (x==0 || x==core.width-1 || y==0 || y==core.height-1 || z==0 || z==core.depth-1);
+    }
+
+    // 客户端仅使用渲染已同步的首件注册名和总量。服务端也只取有限样品，丢弃自定义名称和组件。
+    static Rows storageView(StorageCore core,boolean preview) {
+        var lines=new Rows();
+        var stock=core.stock;
+        lines.add(StorageMenu.kindName(core.kind).copy().append(" · "+core.width+"×"+core.depth+"×"+core.height));
+        if (!core.workingTier()) {
+            lines.add(Storage.text("display"));
+            return lines;
+        }
+        long amount=preview?core.shown:stock.amount(), capacity=core.capacity();
+        if (capacity>0) lines.progress(amount,capacity);
+        var reading=Component.literal(amount+" / "+capacity);
+        var id=preview && !core.medium.isEmpty()?ResourceLocation.tryParse(core.medium):null;
+        switch (core.kind) {
+            case POWER -> lines.add(label("energy",amount,capacity));
+            case LIQUID,GAS -> {
+                var sample=preview?FluidStack.EMPTY:stock.fluid();
+                var fluid=id!=null?BuiltInRegistries.FLUID.get(id):sample.getFluid();
+                var plain=new FluidStack(fluid,1);
+                if (!plain.isEmpty()) lines.fluid(plain);
+                lines.add(reading.append(" mB"));
+                if (!plain.isEmpty()) lines.add(plain.getHoverName());
+                else if (amount==0) lines.add(StorageMenu.label("empty"));
+            }
+            case ITEM -> {
+                lines.add(StorageMenu.label("stacks",reading));
+                if (!preview) lines.add(StorageMenu.label("types",stock.types(),core.typeLimit()));
+                if (id!=null) {
+                    var sample=new ItemStack(BuiltInRegistries.ITEM.get(id));
+                    if (!sample.isEmpty()) {
+                        lines.item(sample);
+                        lines.add(Component.translatable(sample.getDescriptionId()));
+                    }
+                }
+                if (!preview) for (int i=0;i<Math.min(3,stock.size());i++) {
+                    var sample=new ItemStack(stock.sample(i).getItem());
+                    lines.item(sample);
+                    lines.add(StorageMenu.label("quantity",Component.translatable(sample.getDescriptionId()),stock.count(i)));
+                }
+            }
+        }
+        if (amount>capacity || !preview && stock.overflow())
+            lines.add(StorageMenu.label("overflow").copy().withStyle(ChatFormatting.YELLOW));
         return lines;
     }
 
@@ -147,6 +336,18 @@ final class Inspect {
     private static void stack(Rows lines,String key,ItemStack stack) {
         lines.item(stack);
         if (!stack.isEmpty()) lines.add(label(key,Component.translatable(stack.getDescriptionId()),stack.getCount()));
+    }
+
+    private static void fuel(Rows lines,ItemStack fuel,boolean usable,int remaining,int duration) {
+        if (remaining>0) {
+            if (duration>0) lines.progress(remaining,duration);
+            lines.add(Component.translatable("menu.miststar.machine.burn",remaining).withStyle(ChatFormatting.GOLD));
+        }
+        if (usable) stack(lines,"fuel",fuel);
+        else if (!fuel.isEmpty()) {
+            lines.item(fuel);
+            lines.add(Component.translatable("machine.miststar.byproduct",Component.translatable(fuel.getDescriptionId()),fuel.getCount()));
+        }
     }
 
     private static void grid(Rows lines,Container input,int first,int size) {
@@ -165,6 +366,9 @@ final class Inspect {
         // 使用工作循环的配方和整批出料判定，换料后不沿用上批耗时
         int work=e.inspectionState();
         boolean freezer=e.kind.equals("freezer");
+        boolean stoneFuel=MachineMenu.stoneFuel(e);
+        var fuel=stoneFuel?e.getItem(3):ItemStack.EMPTY;
+        boolean hasFuel=!fuel.isEmpty() && e.canPlaceItem(3,fuel);
         boolean alloy=e.kind.equals("alloy") && e.tier>=3;
         boolean marked=alloy && e.data.get(14)>=0;
         var locked=marked?e.locked():null;
@@ -175,8 +379,12 @@ final class Inspect {
         else if (work<=0) state="need_input";
         else if (e.tier>=2 && !e.sufficientPower()) state="need_power";
         else if (e.active) state="running";
+        else if (stoneFuel && (e.burnTime>0 || hasFuel)) state="ready";
         else state=e.tier<2?"crank":"ready";
-        var status=label(state).withStyle(switch (state) {
+        var status=stoneFuel && state.equals("crank")?Component.translatable("menu.miststar.machine.stone_drive"):label(state);
+        if (state.equals("ready") && ComputeNetwork.requires(e) && ComputeNetwork.received(e)==0)
+            status=PowerStation.Condition.COMPUTE.label().copy().withStyle(ChatFormatting.YELLOW);
+        else status.withStyle(switch (state) {
             case "running","ready" -> ChatFormatting.GREEN;
             case "blocked","missing_lock","need_power" -> ChatFormatting.RED;
             default -> ChatFormatting.YELLOW;
@@ -187,6 +395,7 @@ final class Inspect {
         if (total>0) lines.progress(progress,total);
         lines.add(total>0?label("batch",status,progress*100L/total,progress,total):status);
         if (e.tier==0) lines.add(Component.translatable("menu.miststar.machine.wear",8-e.wear));
+        if (stoneFuel) fuel(lines,fuel,hasFuel,e.burnTime,e.burnDuration);
         if (e.tier>=2) lines.add(label("energy",e.energy,e.energyCapacity()));
         if (freezer && e.water>0) lines.fluid(new FluidStack(Fluids.WATER,e.water));
         if (freezer) lines.add(label("water",Component.translatable("machine.miststar.mode."+e.mode),e.water,e.fluidCapacity()));
@@ -209,10 +418,8 @@ final class Inspect {
         int index=port(e,side);
         if (index<0) lines.add(label("front"));
         else {
-            int mode=e.sides[index];
-            var role=mode==1 && e.pull?PhaseTank.Mode.PULL.label():mode==2 && e.push?PhaseTank.Mode.PUSH.label()
-                    :Component.translatable("menu.miststar.machine.port."+mode);
-            lines.add(face(index,role));
+            int mode=e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.sides[index]);
+            lines.add(face(index,MachinePortState.describe(mode,e.pull,e.push)));
         }
     }
 
@@ -229,13 +436,15 @@ final class Inspect {
     }
 
     private static void power(Rows lines,GridPowerEntity e,Direction side) {
-        boolean renewable=false,tower=false;
+        // 同一次读数只检查一次结构。已结算的余热须按原站型复工
+        var line=e.generator?Factories.inspect(e):Factories.NONE;
+        boolean tower=line.id().equals("solar");
         if (e.generator) {
-            // 同一次读数只检查一次结构。已结算的余热须按原站型复工
-            var line=Factories.inspect(e);
-            renewable=PowerStation.renewable(line,e.kind);
-            tower=line.id().equals("solar");
+            boolean renewable=PowerStation.renewable(line,e.kind);
+            boolean steamInput=e.steam!=null && SteamCycle.accepts(line.id());
+            boolean steaming=e.steam!=null && e.steam.boiling(line);
             var fuel=e.getItem(0);
+            var hot=e.hotFluid();
             boolean station=!line.id().isEmpty();
             if (e.paused(line)) {
                 lines.add(Component.translatable("menu.miststar.grid.paused").withStyle(ChatFormatting.YELLOW));
@@ -243,36 +452,92 @@ final class Inspect {
                         Component.translatable("block.miststar.factory_"+e.station())));
             } else if (!e.condition().available()) lines.add(e.condition().label().copy().withStyle(ChatFormatting.YELLOW));
             else if (e.active()) {
-                lines.add(station?label("online"):label("generating",e.output()));
+                // 新机组可能正以单机功率释放先前的余热
+                if (steaming && e.output()>0) lines.add(label("generating",e.output()));
+                else if (!steaming) lines.add(station?label("online"):label("generating",e.output()));
                 if (e.condition()==PowerStation.Condition.DIM) lines.add(e.condition().label());
             }
-            else if (e.energy>=e.capacity()) lines.add(label("full"));
-            else if (e.heat==0 && !PowerStation.renewable(line,e.kind) && !PowerStation.accepts(line,e.kind,fuel)) {
+            else if (!steaming && e.energy>=e.capacity()) lines.add(label("full"));
+            else if (e.geothermal!=null && e.heat==0 && hot.isEmpty()) lines.add(PowerStation.Condition.HOT_FLUID.label());
+            else if (e.geothermal==null && e.heat==0 && !renewable && !PowerStation.accepts(line,e.kind,fuel)
+                    && !(steamInput && e.steam.amount()>0)
+                    && !(line.id().equals("fusion") && e.nuclear!=null && e.nuclear.gas(0)>=NuclearFuel.BATCH
+                    && e.nuclear.gas(1)>=NuclearFuel.BATCH)) {
                 lines.add(label("need_fuel"));
                 if (line.id().equals("fusion")) lines.add(Component.translatable("menu.miststar.grid.fusion_fuel"));
             } else lines.add(label("ready"));
             if (station) {
-                lines.add(label("station",Component.translatable("block.miststar.factory_"+line.id()),line.saving()+line.recovery()));
-                lines.add(label("station_rates",PowerStation.production(line,e.kind,e.tier),PowerStation.rate(line,e.tier)));
+                var name=Component.translatable("block.miststar.factory_"+line.id());
+                int rated=PowerStation.production(line,e.kind,e.tier);
+                if (steaming) {
+                    lines.add(name);
+                    lines.add(label("steam_rate",e.steam.output(),rated/SteamCycle.HEAT));
+                } else {
+                    lines.add(label("station",name,line.saving()+line.recovery()));
+                    lines.add(label("station_rates",rated,PowerStation.rate(line,e.tier)));
+                }
             }
             if (e.heat>0) lines.add(Component.translatable("menu.miststar.grid.heat",e.heat));
-            if (tower || e.water()>0) {
-                if (e.water()>0) lines.fluid(new FluidStack(Fluids.WATER,e.water()));
-                lines.add(label("water",Component.translatable("menu.miststar.grid.water"),e.water(),PowerTuning.waterCapacity()));
+            // 余汽与余水随核心保留，拆站后仍显示存量，但不再把旧机组视为进料端
+            if (e.steam!=null && (steamInput || steaming || e.steam.amount()>0)) {
+                int amount=e.steam.amount();
+                var steam=new FluidStack(ReactorGases.steam(),Math.max(1,amount));
+                if (amount>0) lines.fluid(steam);
+                lines.add(Component.translatable(steamInput?"machine.miststar.reservoir_in":"machine.miststar.reservoir_out",
+                        steam.getHoverName(),amount,e.steam.capacity()));
             }
-            stack(lines,tower?"input":"fuel",fuel);
-            if (e.inventory.getContainerSize()>2) stack(lines,"output",e.getItem(2));
+            if (tower || steaming || e.water()>0) {
+                if (e.water()>0) lines.fluid(new FluidStack(Fluids.WATER,e.water()));
+                lines.add(tower || steaming
+                        ?label("water",Component.translatable("menu.miststar.grid.water"),e.water(),PowerTuning.waterCapacity())
+                        :Component.translatable("menu.miststar.grid.water_left",e.water(),PowerTuning.waterCapacity()));
+            }
+            if (e.geothermal!=null) {
+                lines.fluid(hot);
+                lines.add(GridPowerMenu.reservoir(hot,PowerTuning.heatCapacity(e.tier)));
+                int temperature=hot.isEmpty()?0:HeatFluids.temperature(hot);
+                if (temperature>0) lines.add(Component.translatable("menu.miststar.grid.hot_value",
+                        temperature,HeatFluids.yieldFE(line,e.tier,hot)));
+            } else stack(lines,tower?"input":"fuel",fuel);
+            if (e.nuclear!=null) {
+                stack(lines,"output",e.getItem(2));
+                for (int i=0;i<4;i++) {
+                    int amount=e.nuclear.gas(i);
+                    if (amount==0) continue;
+                    var gas=new FluidStack(NuclearFuel.fluid(i),amount);
+                    lines.fluid(gas);
+                    lines.add(Component.translatable(i<2?"machine.miststar.reservoir_in":"machine.miststar.reservoir_out",
+                            gas.getHoverName(),amount,PowerTuning.gasCapacity()));
+                }
+            }
         } else lines.add(label(e.active()?"transferring":"standby",e.rate()));
         lines.add(label("energy",e.energy,e.capacity()));
         stack(lines,"charge",e.getItem(1));
         int index=port(e,side);
         if (index<0) lines.add(label("front"));
-        else lines.add(face(index,switch (e.sides[index]) {
-            case 1 -> tower?Component.translatable("menu.miststar.grid.water"):renewable?label("no_fuel_port"):e.generator?label(e.pull?"fuel_pull":"fuel_in"):label(e.pull?"power_pull":"power_in");
-            case 2 -> e.kind.equals("geothermal_generator")?label("bucket_output"):
-                    e.push?Component.translatable("menu.miststar.grid.direct"):label("power_out");
-            default -> PhaseTank.Mode.OFF.label();
-        }));
+        else {
+            int mode=e.portMode(index,line);
+            lines.add(face(index,MachinePortState.describe(e,line,mode)));
+        }
+    }
+
+    static Component powerInput(GridPowerEntity e,Factories.Line line,boolean pull) {
+        if (!e.generator) return label("power_in");
+        if (e.steam!=null && SteamCycle.accepts(line.id())) return label(pull?"steam_pull":"steam_fuel");
+        var water=Component.translatable(pull?"menu.miststar.grid.pull_water":"menu.miststar.grid.water");
+        if (line.id().equals("solar")) return water;
+        var input=e.geothermal!=null
+                ?Component.translatable(pull?"inspect.miststar.hot_pull":"menu.miststar.grid.hot_fluid")
+                :label(pull?"fuel_pull":"fuel_in");
+        if (e.steam!=null && e.steam.boiling(line)) input.append(" / ").append(water);
+        return input;
+    }
+
+    static Component powerExhaust(GridPowerEntity e,Factories.Line line) {
+        if (e.steam==null || !e.steam.exhaust(line)) return Component.translatable("menu.miststar.grid.exhaust");
+        boolean products=e.nuclear!=null && (NuclearFuel.type(line)!=0 || !e.getItem(2).isEmpty()
+                || e.nuclear.gas(2)>0 || e.nuclear.gas(3)>0);
+        return Component.translatable(products?"menu.miststar.grid.steam_products":"menu.miststar.grid.steam_out");
     }
 
     private static int port(BlockEntity e,Direction side) {

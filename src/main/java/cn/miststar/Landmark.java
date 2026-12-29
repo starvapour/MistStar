@@ -11,7 +11,7 @@ enum Landmark {
     LODGE("snow_grove",6,HunterLodge::design),
     DOME("nuclear_wasteland",6,StoneDome::design),
     ARCHIVE("qiumo_desert",7,BuriedArchive::design),
-    TIDE("abyss",7,TideFold::design),
+    TIDE("abyss",8,TideFold::design),
     SHELTER("tianhuang_barrens",3,CastawayShelter::design),
     JADE("tianzhu_mountain",3,JadeHollow::design),
     HIGHLAND("xiankong_mountain",3,HighlandHouse::design),

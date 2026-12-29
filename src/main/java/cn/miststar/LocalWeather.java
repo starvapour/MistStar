@@ -241,6 +241,7 @@ final class LocalWeather {
                     Wildlife.award(p,"radiation_suit_entry");
                     continue;
                 }
+                if (s.nuclearExposure() && LeadArmor.shield(p)) continue;
                 Wildlife.award(p,"radiation_enjoy");
             }
             if (p.tickCount%kind.interval.get()!=0) continue;

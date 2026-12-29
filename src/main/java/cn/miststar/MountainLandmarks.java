@@ -99,6 +99,9 @@ final class MountainLandmarks {
         double strength=extent(u,v)*north(x,z);
         if (strength<=.46) return SOLID;
         double interior=ease(.46,.85,strength)*ease(93,108,surface);
+        // 山脊定位使用原图，洞道与天坑在山内按实际格距展开。
+        u/=Geography.SCALE;
+        v/=Geography.SCALE;
         // 两组裂隙分别受主脊走向和局部节理牵引，宽处成厅，窄处或错层处保留岩柱
         double a=(v+47*Math.sin(u/61-v/109)+17*Math.sin(u/32+v/53)+26*noise+17*detail)/39;
         double b=(u+56*Math.cos(v/68+u/107)+14*Math.sin(v/27-u/49)-36*noise+19*detail)/59;

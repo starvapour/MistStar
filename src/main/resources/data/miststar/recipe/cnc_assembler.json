@@ -20,7 +20,7 @@
       "item": "minecraft:crafting_table"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:servo"
     },
     "U": {
       "item": "miststar:iron_assembler"

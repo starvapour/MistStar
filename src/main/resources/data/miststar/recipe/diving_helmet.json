@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LSL",
+    "CGC",
+    " S "
+  ],
+  "key": {
+    "L": {
+      "tag": "c:leathers"
+    },
+    "S": {
+      "item": "miststar:resin_gasket"
+    },
+    "G": {
+      "item": "miststar:glass_ingot"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    }
+  },
+  "result": {
+    "id": "miststar:diving_helmet",
+    "count": 1
+  }
+}

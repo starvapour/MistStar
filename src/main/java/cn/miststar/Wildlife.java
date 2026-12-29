@@ -699,7 +699,7 @@ final class Wildlife {
         food("bellhart", Foods.MUTTON, Foods.COOKED_MUTTON);
         food("white_auk", Foods.CHICKEN, Foods.COOKED_CHICKEN);
         food("leaper", Foods.SALMON, Foods.COOKED_SALMON);
-        item("bubble_cap", () -> new Item(new Item.Properties().food(Foods.BEETROOT)));
+        item("bubble_cap", () -> new ItemNameBlockItem(Shore.block(FieldMushrooms.BED), new Item.Properties().food(Foods.BEETROOT)));
         for (String key : java.util.List.of("sunback","leafback","bellhart","volt_runner","white_ridge","roost"))
             item(key+"_leather", () -> new Item(new Item.Properties()));
         item("night_cat_thread", () -> new Item(new Item.Properties()));

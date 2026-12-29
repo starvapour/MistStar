@@ -54,11 +54,12 @@ final class LakeBasins {
         if (weight<=0) return OUTSIDE;
         double height=basin(shore,14+2*noise,noise);
         double channel=1-smooth(77,106,x);
-        double cliff=smooth(0,9,north)*(1-smooth(58,190,north))*(1-smooth(105,247,x));
+        double cliff=smooth(0,9,north/Geography.SCALE)*(1-smooth(58,190,north))*(1-smooth(105,247,x));
         double top=103+2*noise+1.5*Math.sin(dx/76)+.018*north-4*channel;
         height+=(top-height)*cliff;
-        // 冰带内岸距从崖脚向北递增，0至9为落差带，9至55为上游槽
-        double ice=channel*smooth(-4,-1,north)*(1-smooth(37,55,north));
+        // 岸距从崖脚向北递增，近岸九个实际方块是落差带，外侧接原图上的上游槽。
+        double upper=north-9*Geography.SCALE;
+        double ice=channel*smooth(-4,-1,north/Geography.SCALE)*(1-smooth(28,46,upper));
         return new Sample(height,weight,shore,ice);
     }
 

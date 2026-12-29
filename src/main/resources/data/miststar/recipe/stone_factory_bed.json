@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FJF",
+    "FGF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "J": {
+      "item": "minecraft:cobblestone"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_factory_bed",
+    "count": 4
+  }
+}

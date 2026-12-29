@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:land/group_flora",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:giant_vinefruit"
+    },
+    "title": {
+      "translate": "advancement.miststar.rolling_fruit_hit"
+    },
+    "description": {
+      "translate": "advancement.miststar.rolling_fruit_hit.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

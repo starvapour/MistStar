@@ -17,6 +17,7 @@ final class AtlasSearch {
             Map.entry('栖', new String[]{"qi", "xi"}),
             Map.entry('核', new String[]{"he", "hu"}),
             Map.entry('剥', new String[]{"bo", "bao"}),
+            Map.entry('铝', new String[]{"lv", "lu"}),
             Map.entry('绿', new String[]{"lv", "lu"}),
             Map.entry('血', new String[]{"xue", "xie"}),
             Map.entry('弹', new String[]{"tan", "dan"}),
@@ -108,8 +109,7 @@ final class AtlasSearch {
                     String entry=id.endsWith(".desc")?id.substring(0,id.length()-5):id;
                     if (CityAtlas.ENTRIES.containsKey(entry) || Underdeep.IDS.contains(entry) || NpcDirectory.AVATARS.containsKey(entry)
                             || MachineGuide.machine(entry) || MachineGuide.AGES.contains(entry) || MachineGuide.GROUPS.contains(entry)
-                            || entry.equals(MachineGuide.ROOT) || entry.equals(MachineGuide.LINES)
-                            || entry.equals(MachineGuide.POWER_ROOT) || entry.equals(MachineGuide.LOGISTICS_ROOT) || entry.equals("ironbark_furnace")
+                            || MachineGuide.ROOTS.contains(entry) || entry.equals("ironbark_furnace")
                             || entry.equals(Bank.ENTRY) || entry.equals(Bank.OUTPOST)
                             || entry.equals(NpcDirectory.RACES) || entry.equals("subtab4") || entry.equals("subtab5") || entry.equals("lunar_sites")
                             || LunarJournal.site(entry)
@@ -224,24 +224,26 @@ final class AtlasSearch {
             return 0;
         }
 
+        // 每个音节只处理一次可达的查询位置，避免改名物品含重复音节时反复回溯
         private boolean matchSyllablePrefix(String q) {
-            for (int start = 0; start < syllables.size(); start++)
-                if (matchFrom(start, q, 0)) return true;
-            return false;
-        }
-
-        private boolean matchFrom(int idx, String q, int qi) {
-            if (qi >= q.length()) return true;
-            if (idx >= syllables.size()) return false;
-            for (String syl : syllables.get(idx)) {
-                int max = Math.min(syl.length(), q.length() - qi);
-                int matched = 0;
-                while (matched < max && syl.charAt(matched) == q.charAt(qi + matched)) matched++;
-                if (matched == 0) continue;
-                // 允许匹配完整音节或仅匹配首字母（如 bingt -> bing+t, hedl -> he+d+l）
-                if (matched == syl.length() && matchFrom(idx + 1, q, qi + matched)) return true;
-                if (qi + matched == q.length()) return true;
-                if (matchFrom(idx + 1, q, qi + 1)) return true;
+            BitSet positions=new BitSet(),next=new BitSet();
+            for (var variants:syllables) {
+                positions.set(0);
+                for (int offset=positions.nextSetBit(0);offset>=0;offset=positions.nextSetBit(offset+1)) {
+                    for (String syllable:variants) {
+                        if (syllable.charAt(0)!=q.charAt(offset)) continue;
+                        int length=Math.min(syllable.length(),q.length()-offset);
+                        if (q.regionMatches(offset,syllable,0,length)) {
+                            if (offset+length==q.length()) return true;
+                            next.set(offset+length);
+                        }
+                        next.set(offset+1);
+                    }
+                }
+                var old=positions;
+                positions=next;
+                next=old;
+                next.clear();
             }
             return false;
         }

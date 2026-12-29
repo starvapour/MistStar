@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ice_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ice_server_rack",
+      "miststar:ice_cable_tray",
+      "miststar:ice_cooling_unit"
+    ]
+  }
+}

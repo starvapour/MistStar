@@ -25,27 +25,19 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
         if (site==Landmark.WALK) return true;
         if ((c.x & c.z & 1)==0) return false;
         int x=c.x>>1, z=c.z>>1, n=site.step;
-        long key=RandomSupport.mixStafford13(seed^site.name().hashCode()^ChunkPos.asLong(Math.floorDiv(x,n),Math.floorDiv(z,n)));
-        return Math.floorMod(x,n)==Math.floorMod(key,n) && Math.floorMod(z,n)==Math.floorMod(key>>32,n);
+        int i=Math.floorDiv(x,n), j=Math.floorDiv(z,n);
+        long key=RandomSupport.mixStafford13(seed^site.name().hashCode()^ChunkPos.asLong(i,j));
+        return x==pick(i,n,key) && z==pick(j,n,key>>32);
+    }
+
+    // 在网格边缘留出空隙，避免两格各自抖动后把房子挤到一起
+    private static int pick(int cell,int step,long key) {
+        int margin=(step+1)/4;
+        return cell*step+margin+Math.floorMod(key,step-2*margin);
     }
 
     static boolean reserved(WorldGenLevel w,ChunkPos c) {
-        if ((c.x & c.z & 1)==0) return false;
-        long seed=w.getSeed();
-        for (int dx:new int[]{-1,1}) for (int dz:new int[]{-1,1}) {
-            var adjacent=new ChunkPos(c.x+dx,c.z+dz);
-            for (var settlement:Settlement.values())
-                if (SettlementFeature.candidate(seed,adjacent,settlement) && habitat(w,adjacent,settlement)) return true;
-        }
-        return false;
-    }
-
-    private static boolean habitat(WorldGenLevel w,ChunkPos c,Settlement settlement) {
-        // 与群系罗盘同取 Y=192 的地表气候，向外多查一圈覆盖群系边缘的偏移采样
-        int x=c.x*4,z=c.z*4;
-        for (int i=x-1;i<=x+4;i++) for (int j=z-1;j<=z+4;j++)
-            if (settlement.accepts(region(w.getUncachedNoiseBiome(i,48,j)))) return true;
-        return false;
+        return (c.x & c.z & 1)!=0 && SettlementFeature.reserved(w,c,null);
     }
 
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {

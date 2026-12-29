@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:gold_ingot"
+      "item": "miststar:hard_lead_plate"
     },
     "Y": {
-      "item": "minecraft:amethyst_shard"
+      "item": "miststar:heat_exchanger"
     },
     "U": {
       "item": "miststar:cnc_isotope_generator"

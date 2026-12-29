@@ -4,11 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.joml.Vector3f;
 import net.minecraft.world.item.BlockItem;
@@ -20,14 +22,26 @@ final class MachineWorkpiece {
     private MachineWorkpiece() {}
 
     record Frame(double phase,float compression,ItemStack first,ItemStack second,boolean product,
-                 boolean success,float flash,String kind,int tier) {
+                 boolean success,float flash,MachineEntity machine) {
         boolean stroke(int joint) {
-            return switch (kind) {
+            int tier=machine.tier;
+            return switch (machine.kind) {
                 case "press" -> tier>=3 || joint==2 || tier<=1 && joint==1;
+                case "molder" -> joint==1;
+                case "fitter" -> joint>=1 && joint<=3;
+                case "electrolyzer" -> joint==1 || joint==2;
                 case "squeezer" -> joint==(tier==1?3:2);
                 case "mill" -> tier==3 && joint==2;
                 default -> false;
             };
+        }
+
+        float travel(int joint) {
+            if (machine.fluids.electrolyzer)
+                return joint==1?machine.display.outputLevel():machine.display.oxygenLevel();
+            if (!machine.kind.equals("fitter")) return compression;
+            // 两侧先夹紧再下定位头，回程时先提头再松开夹具
+            return joint==3?ease((compression-.4f)/.6f):ease(compression/.4f);
         }
     }
 
@@ -51,7 +65,7 @@ final class MachineWorkpiece {
         boolean product=!start && (success || outputReady);
         ItemStack first=start?d.lastFirst():product?d.product():d.first();
         ItemStack second=start?d.lastSecond():product?ItemStack.EMPTY:d.second();
-        return new Frame(phase,press,first,second,product,success,flash,machine.kind,machine.tier);
+        return new Frame(phase,press,first,second,product,success,flash,machine);
     }
 
     // 原稿坐标为 1/32 格，朝前是 -Z。坐标在此只镜像一次，不反转物品纹理。
@@ -88,7 +102,7 @@ final class MachineWorkpiece {
 
     private static final Seat SAW=point(13,16,2,5),SQUEEZE=point(16,6,2,2),ROLL=point(16,14,3,8),
             WIRE=point(22,6,8,3),MELT=point(16,14,2,2),CAST=point(16,11,6,7),
-            FILL=point(16,15,8,3),PUMP=point(13,14,7,3),STONE=point(16,13,6,7);
+            FILL=point(16,15,8,3),PUMP=point(13,14,7,3),STONE=point(16,13,6,7),MOLD=point(16,9,7.5f,9);
 
     private static ParticleOptions swarf(MachineEntity e) {
         var raw=e.display.lastFirst();
@@ -113,6 +127,7 @@ final class MachineWorkpiece {
         if (setting==ParticleStatus.MINIMAL || mc.level==null || mc.level!=e.getLevel()) return;
         Seat seat=switch (e.kind) {
             case "press" -> IMPACT[e.tier];
+            case "molder" -> MOLD;
             case "mill" -> MILL[e.tier];
             case "sawmill" -> SAW;
             case "sifter" -> SIFTER[e.tier];
@@ -170,12 +185,13 @@ final class MachineWorkpiece {
         }
     }
 
-    static void render(MachineEntity e,Frame frame,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
+    static void render(Frame frame,PoseStack pose,MultiBufferSource buffers,int light,int overlay,float partial) {
+        var e=frame.machine;
         var d=e.display;
         if (d.multiblock()) return;
         if (e.impactPending && !frame.success) e.impactPending=false;
         if (frame.first.isEmpty() && d.inputFluid().isEmpty() && d.outputFluid().isEmpty()
-                && !frame.success) return;
+                && d.oxygenLevel()==0 && !frame.success) return;
         var p=pose.last().pose();
         if (p.m30()*p.m30()+p.m31()*p.m31()+p.m32()*p.m32()>32*32) return;
         if (e.impactPending && frame.product) {
@@ -184,11 +200,12 @@ final class MachineWorkpiece {
         }
         pose.pushPose();
         pose.scale(1f/32,1f/32,1f/32);
-        new Bench(pose,buffers,light,overlay).draw(e,frame);
+        new Bench(pose,buffers,light,overlay).draw(frame,partial);
         pose.popPose();
     }
 
     private record Bench(PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
+        private static final ResourceLocation BUBBLE=ResourceLocation.withDefaultNamespace("textures/particle/bubble.png");
         void part(ItemStack stack,float x,float y,float z,float w,float h,float d) {
             MachineMaterials.item(stack,pose,buffers,light,overlay,x,y+.016f,32-z,w,h-.034f,d);
         }
@@ -203,7 +220,8 @@ final class MachineWorkpiece {
                     w-.036f,h-.036f,d-.036f);
         }
 
-        void draw(MachineEntity e,Frame f) {
+        void draw(Frame f,float partial) {
+            var e=f.machine;
             var d=e.display;
             int t=e.tier;
             float p=(float)f.phase,press=f.compression;
@@ -218,6 +236,34 @@ final class MachineWorkpiece {
             float pulse=f.success && f.product?f.flash:0;
             switch (e.kind) {
                 case "press" -> press(a,t,press,f.product,f.success);
+                case "molder" -> {
+                    float gap=7-6*press;
+                    if (b.isEmpty()) pressPart(a,16,9,12,9.8f,gap,8.8f,7);
+                    else {
+                        pressPart(a,13.5f,9,12,4.8f,gap,8.8f,7);
+                        pressPart(b,18.5f,9,12,4.8f,gap,8.8f,7);
+                    }
+                }
+                case "fitter" -> {
+                    if (b.isEmpty()) part(a,16,9,12,8,3.45f,7.8f);
+                    else {
+                        float offset=4.3f-1.5f*f.travel(1);
+                        part(a,16-offset,9,12,5.3f,3.45f,7.8f);
+                        part(b,16+offset,9,12,5.3f,3.45f,7.8f);
+                    }
+                }
+                case "electrolyzer" -> {
+                    tank(in,level,8.04f,5.04f,4.04f,15.92f,3.92f,11.92f);
+                    double time=TankLight.angle(partial);
+                    TankRenderer.chamber(ReactorGases.hydrogen(),returned,time,pose,buffers,light,overlay,
+                            7.5f,9.05f,22,6.9f,13.9f,7.9f);
+                    TankRenderer.chamber(ReactorGases.oxygen(),d.oxygenLevel(),-time,pose,buffers,light,overlay,
+                            24.5f,9.05f,22,6.9f,13.9f,7.9f);
+                    if (d.working() && d.speed()>0) {
+                        bubbles(7.5f,4,p);
+                        bubbles(24.5f,2,p);
+                    }
+                }
                 case "mill" -> {
                     if (t==3) pressPart(a,13.5f,11,10.5f+1.5f*(float)Math.cos(4*Math.PI*p),8,
                             6-5*press,6,6);
@@ -305,6 +351,23 @@ final class MachineWorkpiece {
                         part(a,10,9,5,5,5,5);
                         part(b,16,9,5,5,5,5);
                     }
+                }
+            }
+        }
+
+        // 两极析气量为二比一，气泡只在观察窗内上浮，不创建世界粒子
+        void bubbles(float center,int count,float phase) {
+            var out=buffers.getBuffer(RenderType.entityTranslucent(BUBBLE));
+            var transform=pose.last();
+            for (int i=0;i<count;i++) {
+                float rise=(phase*2+i/(float)count)%1;
+                float x=center+(i%2==0?-1:1)*(1+rise);
+                float y=10+11*rise,r=.4f+.32f*rise;
+                int alpha=(int)(196*ease(Math.min(rise,1-rise)*6));
+                for (int n=0;n<4;n++) {
+                    boolean right=n==1 || n==2,top=n>=2;
+                    out.addVertex(transform,x+(right?r:-r),y+(top?r:-r),25.7f).setColor(255,255,255,alpha)
+                            .setUv(right?1:0,top?0:1).setOverlay(overlay).setLight(light).setNormal(transform,0,0,1);
                 }
             }
         }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "miststar:block/dune_pattern_grass_crop_stage0"
+    },
+    "age=1": {
+      "model": "miststar:block/dune_pattern_grass_crop_stage1"
+    },
+    "age=2": {
+      "model": "miststar:block/dune_pattern_grass_crop_stage2"
+    },
+    "age=3": {
+      "model": "miststar:block/dune_pattern_grass_crop_stage3"
+    }
+  }
+}

@@ -109,6 +109,24 @@
         "recipe_id": "miststar:wood_assembler"
       }
     },
+    "wood_molder": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_molder"
+      }
+    },
+    "wood_fitter": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_fitter"
+      }
+    },
+    "wood_electrolyzer": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "miststar:wood_electrolyzer"
+      }
+    },
     "wood_generator": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
@@ -142,6 +160,9 @@
       "wood_pump",
       "wood_rock_former",
       "wood_assembler",
+      "wood_molder",
+      "wood_fitter",
+      "wood_electrolyzer",
       "wood_generator",
       "wood_cell"
     ]

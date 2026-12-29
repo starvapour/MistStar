@@ -1,26 +1,42 @@
 package cn.miststar;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
+    private static final int BODY=GridPowerMenu.WIDTH, TOP=36, HEAT_X=202, ENERGY_X=214;
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
         event.register(GridPowerMenu.TYPE.get(),GridPowerScreen::new);
     }
 
     GridPowerScreen(GridPowerMenu menu,Inventory inv,Component title) {
-        super(menu,inv,title,176,198,menu.tier,key->key==16?PowerStation.rate(menu.line(),menu.tier):menu.value(key));
+        super(menu,inv,title,BODY,222,menu.tier,key->key==16?PowerStation.rate(menu.line(),menu.tier):menu.value(key));
     }
 
     private static Component grid(String key,Object... args) {
         return Component.translatable("menu.miststar.grid."+key,args);
     }
+
+    private Button cycle;
+
+    @Override protected void init() {
+        super.init();
+        cycle=addRenderableWidget(Button.builder(grid("electric_mode"),btn->send(20))
+                .bounds(leftPos+BODY-73,topPos+5,47,15).build());
+        cycle.visible=menu.steamProducer();
+    }
+
+    private boolean boiling() { return menu.steamProducer() && menu.steamMode()==1; }
 
     private Component station(int key) {
         return Component.translatable("factory.miststar.plan."+Factories.PLANS.get(menu.value(key)-1).id());
@@ -28,58 +44,157 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
 
     private Component fuelHint(Factories.Line line) {
         if (menu.kind.equals(MachineGuide.HAND)) return grid("hand_hint");
-        if (line.id().equals("solar") || menu.water()>0)
+        if (line.id().equals("solar") && !boiling())
             return grid("water_hint",menu.water(),PowerTuning.waterCapacity(),PowerTuning.waterUse());
         if (PowerStation.renewable(line,menu.kind)) return grid("ambient");
         if (line.id().equals("fusion") || line.id().equals("fission")) return grid(line.id()+"_fuel");
         return grid(menu.kind.equals("generator")?"fuel_help":menu.kind+"_fuel");
     }
 
-    @Override int portCount() { return 3; }
+    private Component hotHint() {
+        var fluid=menu.hotFluid();
+        var tip=GridPowerMenu.reservoir(fluid,menu.heatCapacity()).copy();
+        if (menu.heatTemperature()>0) tip.append("\n").append(grid("hot_value",menu.heatTemperature(),menu.heatYield()));
+        return tip.append("\n").append(Component.translatable("stats.miststar.fluid",menu.heatRate()))
+                .append("\n").append(grid("geothermal_generator_fuel"));
+    }
+
+    @Override int demand() { return menu.demand(); }
+    @Override int received() { return menu.received(); }
+    @Override MachinePortState portOptions() { return menu.portOptions(); }
     @Override int portColor(int state) {
-        if (state==2 || state==1 && !menu.generator) return FE;
-        if (state==1 && !menu.tower() && PowerStation.renewable(menu.line(),menu.kind)) return super.portColor(0);
+        if (state==3) return OUT;
+        if (menu.generator && state==2) return FE;
         return super.portColor(state);
     }
 
-    @Override void portMark(GuiGraphics g,int x,int y,int width,int state) {
-        if (portColor(state)!=FE) return;
-        // 顶部箭头与实物一致，地热复用口另带橙色空桶条
-        int cx=x+width/2;
-        for (int i=0;i<3;i++) {
-            int row=y+(state==2?2+i:4-i);
-            g.fill(cx-1-i,row,cx+1+i,row+1,DARK);
-        }
-        if (menu.geothermal && state==2) g.fill(x+2,y+16,x+width-2,y+18,OUT);
+    @Override boolean transferAvailable(int id) { return id==7 && menu.hasMaterialInput(); }
+    @Override Component transferLabel(int id) {
+        if (menu.steamInput()) return Component.translatable("inspect.miststar.steam_pull");
+        if (boiling() && !menu.tower())
+            return grid(menu.geothermal?"pull_hot":"pull_material").copy().append(" / ").append(grid("water"));
+        return grid(menu.geothermal?"pull_hot":menu.tower()?"pull_water":"pull_material");
     }
     @Override Component portLabel(int state) {
-        if (state==0) return super.portLabel(state);
-        if (state==2) return grid(menu.geothermal?"bucket_out":"output");
-        if (menu.tower()) return grid("water");
+        if (state==0 || state==MachinePortState.COMPUTE) return super.portLabel(state);
+        if (state==3) return grid(!menu.steamExhaust()?"exhaust":menu.nuclearExhaust()?"steam_products":"steam_out");
+        if (state==2) return grid("output");
         if (!menu.generator) return grid("input");
-        return grid(PowerStation.renewable(menu.line(),menu.kind)?"inactive_input":"fuel");
+        if (menu.steamInput()) return Component.translatable("inspect.miststar.steam_fuel");
+        if (boiling() && !menu.tower())
+            return grid(menu.geothermal?"hot_fluid":"fuel").copy().append(" / ").append(grid("water"));
+        if (menu.geothermal) return grid("hot_fluid");
+        if (menu.tower()) return grid("water");
+        return grid("fuel");
     }
-    @Override Component ironHint() { return grid("direct"); }
+    @Override Component portHint() { return menu.generator?grid("direct"):null; }
+
+    private boolean spentSlot() { return menu.nuclear && menu.getSlot(2).isActive(); }
+
+    private static final int STEAM=4, HOT=5, COOLANT=6;
+    private boolean heatBar() {
+        return menu.generator && (menu.heat()>0 || !PowerStation.renewable(menu.line(),menu.kind));
+    }
+    private boolean waterBar() { return menu.tower() || boiling() || menu.water()>0; }
+
+    // 换站时最多有四路进料、两路产物或三进三出。氚的两种用途始终分槽。
+    private record Banks(int inputs,int outputs) {
+        int pitch() { return Integer.bitCount(inputs|outputs)>4?22:27; }
+        int left() { return Math.max(36,34+(Integer.bitCount(inputs)-1)*pitch()); }
+        int right() { return Math.min(168,170-(Integer.bitCount(outputs)-1)*pitch()); }
+        boolean input(int index) { return (inputs&1<<index)!=0; }
+        int x(int index) {
+            boolean in=input(index);
+            int rank=Integer.bitCount((in?inputs:outputs)&((1<<index)-1));
+            return in?8+rank*pitch():176-rank*pitch();
+        }
+        boolean visible(int index) { return ((inputs|outputs)&1<<index)!=0; }
+    }
+
+    private Banks banks() {
+        int in=0,out=0;
+        if (menu.fusionStores()) {
+            in|=1<<0|1<<1;
+            out|=1<<2;
+        }
+        if (menu.fissionStores()) out|=1<<3;
+        if (menu.steamInput()) in|=1<<STEAM;
+        else if (menu.steamExhaust()) out|=1<<STEAM;
+        if (menu.geothermal) in|=1<<HOT;
+        if (waterBar()) in|=1<<COOLANT;
+        return new Banks(in,out);
+    }
+
+    private Component waterHint() {
+        if (menu.tower() && !boiling()) return fuelHint(menu.line());
+        return grid(boiling()?"steam_water":"water_left",menu.water(),PowerTuning.waterCapacity());
+    }
+
+    private Component fluidHint(int index) {
+        if (index==HOT) return hotHint();
+        if (index==COOLANT) return waterHint();
+        boolean steam=index==STEAM;
+        var fluid=steam?ReactorGases.steam():NuclearFuel.fluid(index);
+        var tip=Component.translatable((steam?menu.steamInput():index<2)?"machine.miststar.reservoir_in":"machine.miststar.reservoir_out",
+                new FluidStack(fluid,1).getHoverName(),steam?menu.steam():menu.gas(index),
+                steam?menu.steamCapacity():menu.gasCapacity());
+        if (!steam) return tip.append("\n").append(grid("reactor_hint"));
+        if (menu.steamInput()) return tip.append("\n").append(grid("steam_first"));
+        if (boiling()) tip.append("\n").append(Component.translatable("inspect.miststar.steam_rate",
+                menu.steamOutput(),PowerStation.production(menu.line(),menu.kind,menu.tier)/SteamCycle.HEAT));
+        return tip;
+    }
+
+    private Component gaugeHint(Banks layout,int x,int y) {
+        if (y<TOP || y>=TOP+HEIGHT) return null;
+        if (x>=ENERGY_X && x<ENERGY_X+METER_W)
+            return computeTip(grid("stored",menu.energy(),GridPower.capacity(menu.tier,menu.generator)));
+        if (x>=HEAT_X && x<HEAT_X+METER_W && heatBar())
+            return menu.initialHeat()>0?grid("heat_batch",menu.heat(),menu.initialHeat()):grid("heat",menu.heat());
+        for (int index=0;index<=COOLANT;index++) if (layout.visible(index)) {
+            int offset=x-layout.x(index);
+            if (offset>=0 && offset<TANK_W) return fluidHint(index);
+        }
+        return null;
+    }
+
+    Component gaugeHint(int x,int y) { return gaugeHint(banks(),x,y); }
+
+    private Component statusHint(Factories.Line line) {
+        if (menu.paused()) return grid("rebuild",station(17));
+        if (boiling()) return Component.translatable("inspect.miststar.steam_rate",menu.steamOutput(),
+                PowerStation.production(line,menu.kind,menu.tier)/SteamCycle.HEAT);
+        if (!line.id().isEmpty()) return grid("actual",menu.output()).copy().append("\n")
+                .append(grid("station_help",station(21),PowerStation.production(line,menu.kind,menu.tier),
+                        PowerStation.rate(line,menu.tier),line.saving()+line.recovery()));
+        if (menu.kind.equals(MachineGuide.HAND)) return grid("hand_hint");
+        return menu.generator?grid("actual",menu.output()):grid("portable");
+    }
 
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
+        cycle.visible=menu.steamProducer();
+        cycle.setMessage(grid(boiling()?"steam_mode":"electric_mode"));
         super.render(g,mx,my,partial);
-        var line=menu.line();
-        Component tip=null;
-        if (portsOpen() && isHovering(206,45,22,20,mx,my)) tip=label("front_help");
-        else if (isHovering(8,61,160,24,mx,my)) tip=grid("stored",menu.energy(),GridPower.capacity(menu.tier,menu.generator));
-        else if (menu.kind.equals(MachineGuide.HAND) && isHovering(9,20,120,13,mx,my)) tip=grid("hand_hint");
-        else if ((menu.tower() || menu.water()>0) && isHovering(9,85,158,13,mx,my)) tip=fuelHint(line);
-        else if (menu.paused() && isHovering(9,85,158,13,mx,my)) tip=grid("rebuild",station(17));
-        else if (menu.generator && isHovering(9,85,158,13,mx,my)) tip=grid("actual",menu.output());
-        else if (!line.id().isEmpty() && isHovering(40,20,menu.geothermal?70:90,39,mx,my))
-            tip=grid("station_help",station(21),PowerStation.production(line,menu.kind,menu.tier),
-                    PowerStation.rate(line,menu.tier),line.saving()+line.recovery());
-        else if (menu.generator && isHovering(8,20,32,15,mx,my)) tip=fuelHint(line);
-        else if (isHovering(44,32,menu.geothermal?66:84,25,mx,my)) tip=menu.generator?grid("actual",menu.output()):grid("portable");
-        else if (hoveredSlot!=null && !hoveredSlot.hasItem()) {
-            if (hoveredSlot.index==0) tip=fuelHint(line);
-            if (hoveredSlot.index==1) tip=grid("charge_help");
-            if (menu.geothermal && hoveredSlot.index==2) tip=grid("bucket_help");
+        var layout=banks();
+        int x=mx-leftPos,y=my-topPos;
+        Component tip=gaugeHint(layout,x,y>=TOP+HEIGHT && y<TOP+HEIGHT+12?TOP:y);
+        if (cycle.visible && cycle.isHovered()) tip=grid(boiling()?"switch_power":"switch_steam");
+        else if (portsOpen() && isHovering(BODY+30,45,22,20,mx,my)) tip=label("front_help");
+        else if (tip==null) {
+            if (y>=21 && y<TOP && x>=8 && x<BODY-8 ||
+                    y>=TOP && y<TOP+HEIGHT && x>=layout.left() && x<layout.right()) tip=statusHint(menu.line());
+            else if (hoveredSlot!=null) {
+                if (!hoveredSlot.hasItem()) {
+                    if (hoveredSlot.index==menu.batterySlot()) tip=grid("charge_help");
+                    else if (hoveredSlot.index==0) tip=fuelHint(menu.line());
+                    else if (spentSlot() && hoveredSlot.index==2) tip=Machines.item("spent_fuel_rod").getDescription();
+                }
+            } else if (y>=102 && y<124) {
+                if (x>=156 && x<200) tip=grid("charge_help");
+                else if (spentSlot() && x>=90 && x<130) tip=Machines.item("spent_fuel_rod").getDescription();
+                else if (x>=8 && x<90 && menu.geothermal) tip=hotHint();
+                else if (x>=8 && x<90 && menu.getSlot(0).isActive()) tip=fuelHint(menu.line());
+            }
         }
         if (tip!=null) g.renderTooltip(font,font.split(tip,179),mx,my);
         else renderTooltip(g,mx,my);
@@ -89,51 +204,114 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         fit(g,text,x,y,width,color,true);
     }
 
+    private void reservoirs(GuiGraphics g,Banks layout) {
+        for (int index=0;index<=COOLANT;index++) if (layout.visible(index)) {
+            int x=layout.x(index);
+            boolean in=layout.input(index);
+            FluidStack sample;
+            int amount,capacity,color;
+            Component label;
+            if (index==HOT) {
+                sample=menu.hotFluid();
+                amount=sample.getAmount();
+                capacity=menu.heatCapacity();
+                color=sample.isEmpty()?IN:IClientFluidTypeExtensions.of(sample.getFluid()).getTintColor(sample)|0xff000000;
+                label=Component.literal("°C");
+            } else if (index==COOLANT) {
+                sample=new FluidStack(Fluids.WATER,1);
+                amount=menu.water();
+                capacity=PowerTuning.waterCapacity();
+                color=0xff3f76e4;
+                label=grid("water_label");
+            } else {
+                boolean steam=index==STEAM;
+                var fluid=steam?ReactorGases.steam():NuclearFuel.fluid(index);
+                sample=new FluidStack(fluid,1);
+                amount=steam?menu.steam():menu.gas(index);
+                capacity=steam?menu.steamCapacity():menu.gasCapacity();
+                color=ReactorGases.tint(fluid);
+                label=steam?grid("steam_tag"):sample.getHoverName();
+                if (!steam && font.width(label)>layout.pitch()-1)
+                    label=Component.literal(index==0?"D":index==2?"He":"T");
+            }
+            tank(g,x,TOP,sample,amount,capacity,color,in?IN:OUT);
+            center(g,label,x+10,89,layout.pitch()-1,in?0xff00567a:0xff8a3d00);
+        }
+        if (heatBar()) {
+            meter(g,HEAT_X,TOP,menu.heat(),menu.initialHeat(),0xffe78328,OUT);
+            // 余热小火苗。两根表比流体仓窄，名称与数值保留在悬浮提示里。
+            meterIcon(g,HEAT_X,89,true);
+        }
+        meter(g,ENERGY_X,TOP,menu.energy(),GridPower.capacity(menu.tier,menu.generator),CHARGE,FE);
+        meterIcon(g,ENERGY_X,89,false);
+    }
+
+    private void readout(GuiGraphics g,Banks layout) {
+        boolean run=menu.value(4)!=0;
+        boolean steam=boiling();
+        boolean alert=menu.paused() || menu.condition()!=PowerStation.Condition.READY;
+        int value=steam?menu.steamOutput():menu.output();
+        Component heading=null;
+        if (menu.paused()) heading=grid("rebuild",station(17));
+        else if (alert) heading=menu.condition().label();
+        else if (menu.value(21)>0) heading=station(21);
+        else if (menu.kind.equals(MachineGuide.HAND)) heading=grid("hand");
+        else if (!menu.generator) heading=grid("portable");
+        if (heading!=null) center(g,heading,BODY/2,23,BODY-16,alert?0xff9e381a:0xff00594e);
+
+        int left=layout.left(),right=layout.right(),middle=(left+right)/2;
+        int width=right-left-6;
+        g.fill(left,TOP,right,TOP+50,0xffeeeeee);
+        g.fill(left,TOP,right-1,TOP+49,DARK);
+        g.fill(left+1,TOP+1,right-1,TOP+49,0xff222d36);
+        Component status=grid(menu.paused()?"paused":!run?"idle":!menu.generator?"flow":steam?"steaming":"generating");
+        int ink=run?0xff8df8df:0xffc6cccb;
+        if (!menu.generator || value<=0 || !run || menu.paused()) {
+            center(g,status,middle,TOP+20,width,ink);
+            return;
+        }
+        if (font.width(status)>width) {
+            var rows=font.split(status,width);
+            if (rows.size()==2) {
+                for (int i=0;i<2;i++) g.drawString(font,rows.get(i),middle-font.width(rows.get(i))/2,TOP+2+i*10,ink,false);
+            } else center(g,status,middle,TOP+8,width,ink);
+        } else center(g,status,middle,TOP+8,width,ink);
+        g.fill(left+5,TOP+22,right-5,TOP+23,0xff455461);
+        String unit=steam?"mB/t":"FE/t";
+        Component total=Component.literal(value+" "+unit);
+        int color=0xffffdc7d;
+        if (font.width(total)<=width) center(g,total,middle,TOP+30,width,color);
+        else {
+            center(g,Component.literal(Integer.toString(value)),middle,TOP+25,width,color);
+            center(g,Component.literal(unit),middle,TOP+36,width,color);
+        }
+    }
+
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        var line=menu.line();
-        boolean inlet=menu.getSlot(0).isActive();
-        int left=inlet?(menu.geothermal?34:46):10;
-        int right=menu.geothermal?110:130;
-        int center=(left+right)/2;
-        center(g,title,79,10,141,DARK);
-        if (!line.id().isEmpty()) center(g,station(21),center,24,right-left-4,0xff00594e);
-        if (menu.kind.equals(MachineGuide.HAND)) center(g,grid("hand"),center,24,right-left-4,0xff00594e);
-        if (inlet) center(g,grid(menu.kind.equals("solar_generator")?"water":"fuel"),
-                menu.geothermal?20:29,24,menu.geothermal?28:38,0xff00567a);
-        if (menu.geothermal) center(g,grid("bucket"),124,24,28,0xff803600);
-        center(g,grid("charge"),menu.geothermal?156:147,24,menu.geothermal?28:40,0xff155929);
-        for (var slot:menu.slots) if (slot.isActive()) {
-            well(g,slot.x,slot.y,slot.index==0?IN:slot.index==1?FE:menu.geothermal && slot.index==2?OUT:0);
-            if (slot.index==1 && !slot.hasItem()) bolt(g,slot.x,slot.y);
+        int end=cycle.visible?BODY-77:tabX()-4;
+        center(g,title,(8+end)/2,9,end-8,DARK);
+        var layout=banks();
+        reservoirs(g,layout);
+        readout(g,layout);
+        if (menu.geothermal) {
+            var fluid=menu.hotFluid();
+            Component name=fluid.isEmpty()?grid("hot_fluid"):fluid.getHoverName().copy().append(" · "+menu.heatTemperature()+" °C");
+            fit(g,name,8,109,144,0xff00567a,false);
+        } else if (menu.getSlot(0).isActive()) {
+            fit(g,grid(menu.tower()?"water":"fuel"),34,109,55,0xff00567a,false);
         }
-        g.fill(left,33,right,58,0xffededed);
-        g.fill(left,33,right-1,57,0xff222d36);
-        boolean running=menu.value(4)!=0;
-        Component status=grid(menu.paused()?"paused":!running?"idle":menu.generator?"generating":"flow");
-        center(g,status,center,36,right-left-6,running?0xff8df8df:0xffc6cccb);
-        int max=GridPower.capacity(menu.tier,menu.generator);
-        long percent=Math.min(100,100L*menu.energy()/max);
-        center(g,Component.literal(menu.generator?PowerStation.production(line,menu.kind,menu.tier)+" FE/t":percent+"%"),
-                center,47,right-left-6,0xffffdc7d);
-        // 额定容量高于一百万时仍按精确读数绘制刻度
-        g.fill(9,61,167,72,DARK);
-        g.fill(10,62,166,71,0xff505356);
-        int end=10+(int)Math.min(156,156L*menu.energy()/max);
-        g.fill(10,62,end,71,0xff34bab6);
-        g.fill(10,62,end,64,0xffa5fff7);
-        for (int i=1;i<12;i++) g.fill(10+13*i,68,11+13*i,71,0x99000000);
-        center(g,grid("stored",menu.energy(),max),88,75,160,DARK);
-        if (menu.paused()) center(g,grid("rebuild",station(17)),88,87,160,0xff9e381a);
-        else if (menu.condition()!=PowerStation.Condition.READY) center(g,menu.condition().label(),88,87,160,0xff9e381a);
-        else if (menu.tower() || menu.water()>0)
-            center(g,label("water",menu.water(),PowerTuning.waterCapacity()),88,87,160,0xff00567a);
-        else if (PowerStation.renewable(line,menu.kind)) center(g,grid("actual",menu.output()),88,87,160,0xff00594e);
-        else center(g,menu.generator?grid("heat",menu.heat()):grid("portable"),88,87,160,0xff4c5161);
-        g.fill(8,98,168,99,0xff999999);
-        g.drawString(font,playerInventoryTitle,8,103,DARK,false);
+        if (spentSlot()) center(g,grid("spent"),109,109,37,0xff8a3d00);
+        center(g,grid("charge"),178,109,41,0xff155929);
+        for (var slot:menu.slots) if (slot.isActive()) {
+            boolean battery=slot.index==menu.batterySlot();
+            well(g,slot.x,slot.y,battery?FE:slot.index==0?IN:menu.nuclear && slot.index==2?OUT:0);
+            if (battery && !slot.hasItem()) bolt(g,slot.x,slot.y);
+        }
+        g.fill(8,126,BODY-8,127,0xff999999);
+        g.drawString(font,playerInventoryTitle,(BODY-160)/2,129,DARK,false);
         g.pose().popPose();
     }
 }

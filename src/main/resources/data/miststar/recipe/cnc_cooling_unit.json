@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "YJY",
+    "FUF",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:galvanized_rotor"
+    },
+    "Y": {
+      "item": "miststar:copper_boiler_coil"
+    },
+    "J": {
+      "item": "miststar:copper_wire"
+    },
+    "U": {
+      "item": "miststar:iron_cooling_unit"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_cooling_unit",
+    "count": 1
+  }
+}

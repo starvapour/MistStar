@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"textures":{"particle":"miststar:block/conduit_glass","glass":"miststar:block/conduit_glass"},"render_type":"minecraft:translucent","elements":[{"from":[4.125,4.125,4.125],"to":[11.875,11.875,4.85],"faces":{"north":{"texture":"#glass","uv":[0,8,8,16]},"south":{"texture":"#glass","uv":[8,8,16,16]}}}]}

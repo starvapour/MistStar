@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " J ",
+    "XGX",
+    "FFF"
+  ],
+  "key": {
+    "J": {
+      "item": "minecraft:glass"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "F": {
+      "item": "miststar:ice_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_battery",
+    "count": 1
+  }
+}

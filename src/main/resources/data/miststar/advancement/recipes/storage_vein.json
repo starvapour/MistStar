@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:vein_core"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:vein_storage_power",
+      "miststar:vein_storage_liquid",
+      "miststar:vein_storage_gas",
+      "miststar:vein_storage_item",
+      "miststar:vein_storage_shell",
+      "miststar:vein_storage_port"
+    ]
+  }
+}

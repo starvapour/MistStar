@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:redstone"
+      "item": "miststar:lithium_cell"
     },
     "Y": {
-      "item": "minecraft:glass"
+      "item": "miststar:capacitor"
     },
     "U": {
       "item": "miststar:iron_cell"

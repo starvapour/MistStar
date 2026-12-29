@@ -37,7 +37,7 @@ final class DragonVolcano extends Feature<NoneFeatureConfiguration> {
 
     static int depth(long seed,double x,double z) {
         for (int i=0;i<CONES.length;i++) {
-            double dx=x-CONES[i].x(),dz=z-CONES[i].z();
+            double dx=(x-CONES[i].x())/Geography.SCALE,dz=(z-CONES[i].z())/Geography.SCALE;
             if (Math.abs(dx)>20 || Math.abs(dz)>20) continue;
             double angle=((seed>>>8)&255)*Math.PI/128+i*2.1;
             double u=dx*Math.cos(angle)+dz*Math.sin(angle),v=dz*Math.cos(angle)-dx*Math.sin(angle);

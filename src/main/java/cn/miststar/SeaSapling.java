@@ -92,7 +92,8 @@ final class SeaSapling extends SeaPart implements BonemealableBlock {
         if (state.getValue(STAGE) == 0) level.setBlockAndUpdate(pos, state.setValue(STAGE, 1));
         else {
             boolean east=random.nextBoolean();
-            if (!SeaTree.grow(level,pos,east,null)) SeaTree.grow(level,pos,!east,null);
+            if (SeaTree.grow(level,pos,east,null) || SeaTree.grow(level,pos,!east,null))
+                NativeMeadow.treeGrown(level,pos,random);
         }
     }
 }

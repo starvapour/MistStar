@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUG",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "B": {
+      "tag": "c:ingots/copper"
+    },
+    "U": {
+      "item": "miststar:stone_compute_pipe"
+    },
+    "X": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "miststar:iron_compute_pipe",
+    "count": 1
+  }
+}

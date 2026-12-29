@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "miststar:deuterium",
+    "miststar:tritium",
+    "miststar:helium",
+    "miststar:steam",
+    "miststar:hydrogen",
+    "miststar:oxygen"
+  ]
+}

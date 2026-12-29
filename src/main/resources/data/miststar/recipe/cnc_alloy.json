@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:furnace"
+      "item": "miststar:graphite_electrode"
     },
     "Y": {
-      "item": "minecraft:brick"
+      "item": "miststar:invar_plate"
     },
     "U": {
       "item": "miststar:iron_alloy"

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 3,
+  "first": {
+    "item": "miststar:aluminum_dust"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:bauxite_dust",
+    "count": 1
+  },
+  "ticks": 120,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "wash"
+}

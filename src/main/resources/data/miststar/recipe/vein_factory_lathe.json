@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "J": {
+      "item": "miststar:tungsten_steel_plate"
+    },
+    "U": {
+      "item": "miststar:super_factory_lathe"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_factory_lathe",
+    "count": 1
+  }
+}

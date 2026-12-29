@@ -40,6 +40,8 @@ final class IceCurtain {
                 || !rock(w.getBlockState(bed))) return false;
         double x=sample.x()+3020;
         double north=-96+6*Math.sin(x/41)-(sample.z()+4810);
+        x/=Geography.SCALE;
+        north/=Geography.SCALE;
         double fold=.54*Math.sin(x*.62+north*.027)+.29*Math.sin(x*1.15+1.7)+.17*Math.cos(x*.22-north*.1);
         if (sample.ice()<.23+.16*fold) return false;
         // 冰舌沿水流方向连续起伏，纵向裂纹随落差略偏转，横跨区块不重抽随机数

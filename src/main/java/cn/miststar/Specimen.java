@@ -9,8 +9,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -204,34 +206,73 @@ final class Specimen {
         }
     }
 
-    // 各种围岩共享视角和倍率，普通与深层矿可以直接并排比对
-    private void minerals(GuiGraphics g,java.util.List<ResourceLocation> samples,float time,int left,int top) {
+    private static final java.util.Map<String,java.util.List<ResourceLocation>> FARM_SAMPLES;
+    static {
+        var samples=new java.util.HashMap<String,java.util.List<ResourceLocation>>();
+        samples.put(Survey.INDIGO_FARMING,java.util.List.of(Cocoon.id("indigo_mat_grass"),Cocoon.id("indigo_mat_soil")));
+        samples.put(Survey.GIANT_FRUIT,java.util.List.of(Cocoon.id(NativeCrops.GIANT),Cocoon.id(NativeCrops.GIANT_VINE),
+                Cocoon.id(NativeCrops.GIANT_CRACKLE),Cocoon.id(NativeCrops.GIANT_GOURD)));
+        for (var field:Survey.CULTIVARS)
+            samples.put(field.entry(),java.util.List.of(Cocoon.id(field.seed()),Cocoon.id(field.sample())));
+        FARM_SAMPLES=java.util.Map.copyOf(samples);
+    }
+
+    static java.util.List<ResourceLocation> farmSamples(String key) {
+        return FARM_SAMPLES.getOrDefault(key,java.util.List.of());
+    }
+
+    // 作物没有独立物品时，成熟株上的配方查询仍指向实际播种材料。
+    private static BlockState matureCrop(String crop) {
+        var state=Shore.block(crop).defaultBlockState();
+        return switch (crop) {
+            case FieldCrackle.TRELLIS -> state.setValue(FieldCrackle.AGE,FieldCrackle.MATURE);
+            case FieldMushrooms.BED -> state.setValue(CropBlock.AGE,7);
+            case FieldBlooms.CROP -> state.setValue(CropBlock.AGE,7).setValue(Shore.Bloom.TONE,2);
+            default -> state.setValue(BlockStateProperties.AGE_3,3);
+        };
+    }
+
+    // 同组标本共享视角和倍率，方便并排比对
+    private void drawSamples(GuiGraphics g,String key,java.util.List<ResourceLocation> samples,float time,int left,int top,PdaIcons areas) {
         if (!manual) {
             pitch=27;
             yaw=35+time*.4f;
         }
+        Survey.Cultivar field=null;
+        if (FARM_SAMPLES.containsKey(key))
+            for (var candidate:Survey.CULTIVARS) if (candidate.entry().equals(key)) field=candidate;
         var pose=g.pose();
         int count=samples.size();
         for (int i=0;i<count;i++) {
             boolean single=count==1 || count==3 && i==0;
-            int x=single?237:i==count-1?266:208;
-            int y=count==3?(i==0?87:139):113;
+            int x=single?237:(count-i)%2==0?208:266;
+            int y=count<3?113:i<count-2?87:139;
             // 放大后各自裁切，避免相邻标本穿插
             if (count>1) g.enableScissor(left+(x>237?237:178),top+(y>113?113:59),
                     left+(x<237?237:297),top+(y<113?113:167));
             var item=BuiltInRegistries.ITEM.get(samples.get(i));
+            BlockState state=item instanceof net.minecraft.world.item.BlockItem host?host.getBlock().defaultBlockState():null;
+            if (field!=null && i==(field.crop().equals(field.sample())?1:0)) state=matureCrop(field.crop());
+            boolean tall=field!=null && state!=null && state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
+            int size=state==null?(field==null?64:40):count==1?50:count==2?35:29;
+            if (areas!=null && PdaIcons.enabled) {
+                int radius=(int)Math.ceil(size*zoom*.65f);
+                int height=tall?radius*2:radius;
+                areas.clip(left+(x>237?237:178),top+(y>113?113:59),left+(x<237?237:297),top+(y<113?113:167));
+                areas.mark(g,item.getDefaultInstance(),x-radius,y-height,2*radius,2*height);
+                areas.unclip();
+            }
             pose.pushPose();
             pose.translate(x,y,70);
-            if (item instanceof net.minecraft.world.item.BlockItem host) {
-                float size=(count==1?50:count==2?35:29)*zoom;
-                pose.scale(size,-size,size);
+            if (state!=null) {
+                pose.scale(size*zoom,-size*zoom,size*zoom);
                 pose.mulPose(Axis.XP.rotationDegrees(pitch));
                 pose.mulPose(Axis.YP.rotationDegrees(yaw));
-                pose.translate(-.5,-.5,-.5);
-                block(g,host.getBlock().defaultBlockState(),0,0,0);
+                pose.translate(-.5,tall?-1:-.5,-.5);
+                block(g,state,0,0,0);
+                if (tall) block(g,state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER),0,1,0);
             } else {
-                // 琥珀及采集流体没有可放置的原矿物品
-                pose.scale(4*zoom,4*zoom,1);
+                pose.scale(size*zoom/16,size*zoom/16,1);
                 g.renderItem(item.getDefaultInstance(),-8,-8);
             }
             pose.popPose();
@@ -241,6 +282,10 @@ final class Specimen {
     }
 
     void draw(GuiGraphics g,String key,int left,int top) {
+        draw(g,key,left,top,null);
+    }
+
+    void draw(GuiGraphics g,String key,int left,int top,PdaIcons areas) {
         var mc=Minecraft.getInstance();
         long gameTick=mc.level.getGameTime();
         float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);
@@ -283,11 +328,12 @@ final class Specimen {
         g.fill(178,59,297,167,0xff081923);
         var samples=LunarJournal.ROCKS.contains(key) ? java.util.List.of(Cocoon.id(key)) : MineralGuide.specimens(key,Minecraft.getInstance().level);
         if (samples.isEmpty()) samples=AlloyGuide.specimens(key);
+        if (samples.isEmpty()) samples=farmSamples(key);
         if (samples.isEmpty()) g.hLine(186,288,153,0xff194456);
         g.enableScissor(left+178,top+59,left+297,top+167);
         var role=NPC_PREVIEW.get(key);
         if (!samples.isEmpty()) {
-            minerals(g,samples,time,left,top);
+            drawSamples(g,key,samples,time,left,top,areas);
         } else if (role!=null) {
             drawNpc(g,key,role,time);
         } else if (key.equals("planet") || Survey.SKY.contains(key)) {

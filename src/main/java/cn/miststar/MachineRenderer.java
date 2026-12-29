@@ -42,6 +42,10 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Machines.TYPE.get(),context->new MachineRenderer());
         event.registerBlockEntityRenderer(GridPower.TYPE.get(),context->new MachineRenderer()::renderPower);
+        event.registerBlockEntityRenderer(LogisticsDriver.TYPE.get(),context->new MachineRenderer()::renderDriver);
+        event.registerBlockEntityRenderer(PipeAssembler.TYPE.get(),context->new MachineRenderer()::renderAssembler);
+        event.registerBlockEntityRenderer(ComputeServer.TYPE.get(),context->new MachineRenderer()::renderServer);
+        event.registerBlockEntityRenderer(IdleCrank.TYPE.get(),context->new MachineRenderer()::renderCrank);
     }
 
     @SubscribeEvent public static void items(FMLClientSetupEvent event) {
@@ -55,7 +59,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
     // 只给运动部件和受开关控制的发光件另行烘焙，固定外壳留在区块网格里
     @SubscribeEvent public static void additional(ModelEvent.RegisterAdditional event) {
         var rigs=new ArrayList<Rig>();
-        for (var name:List.of("machine_motion.json","grid_motion.json")) {
+        for (var name:List.of("machine_motion.json","grid_motion.json","driver_motion.json","digital_motion.json")) {
             try (var reader=Minecraft.getInstance().getResourceManager().openAsReader(Cocoon.id(name))) {
                 rigs.addAll(List.of(new Gson().fromJson(reader,Rig[].class)));
             } catch (IOException error) {
@@ -96,8 +100,8 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
             if (index==0) return;
             double amount=value*Math.sin(TURN*(time*rate+phase));
             if (work!=null && work.stroke(index)) {
-                // 模具的两爿相向合拢。一次加工只下压一次，完成回执到达后再开模。
-                amount=value*(1-2*work.compression())*(phase>.5f?-1:1);
+                // 模具和夹具随工单进退，电解机的指针跟随各自气仓的实际压力
+                amount=value*(1-2*work.travel(index))*(phase>.5f?-1:1);
             }
             if (mode.equals("slide")) {
                 pose.translate(axis.equals("x")?amount:0,axis.equals("y")?amount:0,axis.equals("z")?amount:0);
@@ -128,30 +132,86 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
 
     @Override public void render(MachineEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,
                                  int light,int overlay) {
-        draw(machine,machine.id,machine.active,partial,pose,buffers,light,overlay);
+        draw(machine,machine.id,machine.turning(),partial,pose,buffers,light,overlay);
     }
 
     private void renderPower(GridPowerEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,
                              int light,int overlay) {
         var id=BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath();
-        draw(machine,id,machine.active(),partial,pose,buffers,light,overlay);
+        draw(machine,id,machine.turning(),partial,pose,buffers,light,overlay);
     }
 
-    private void draw(BlockEntity machine,String id,boolean active,float partial,PoseStack pose,
+    private void renderDriver(LogisticsDriver.Entity machine,float partial,PoseStack pose,MultiBufferSource buffers,
+                              int light,int overlay) {
+        var id=BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath();
+        draw(machine,id,machine.turning(),partial,pose,buffers,light,overlay);
+    }
+
+    private void renderAssembler(PipeAssembler.Entity machine,float partial,PoseStack pose,MultiBufferSource buffers,
+                                 int light,int overlay) {
+        var id=BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath();
+        draw(machine,id,machine.turning(),partial,pose,buffers,light,overlay);
+    }
+
+    private void renderServer(ComputeServer.Entity machine,float partial,PoseStack pose,MultiBufferSource buffers,
+                              int light,int overlay) {
+        if (!machine.getBlockState().getValue(ComputeServer.FORMED)) {
+            draw(machine,machine.id(),machine.turning() || machine.running(),partial,pose,buffers,light,overlay);
+            return;
+        }
+        // 拼合后的柜体按阵列坐标绘制，接口仍跟随各个节点的朝向
+        clocks.remove(machine);
+        ComputeServerRenderer.render(machine,partial,pose,buffers,light,overlay);
+        if (machine.tier==5) VeinEmission.server(machine,pose,buffers,partial);
+        if (ComputeServer.usable(machine.tier)) {
+            pose.pushPose();
+            orient(machine,pose);
+            MachinePortRenderer.render(machine,pose,buffers,light,overlay);
+            pose.popPose();
+        }
+    }
+
+    private static void orient(BlockEntity machine,PoseStack pose) {
+        pose.translate(.5,0,.5);
+        pose.mulPose(Axis.YP.rotationDegrees(-machine.getBlockState().getValue(Machines.FACING).toYRot()));
+        pose.translate(-.5,0,-.5);
+    }
+
+    private void renderCrank(IdleCrank crank,float partial,PoseStack pose,MultiBufferSource buffers,
+                             int light,int overlay) {
+        draw(crank,crank.id,crank.turning(),partial,pose,buffers,light,overlay);
+    }
+
+    private void draw(BlockEntity machine,String id,boolean turning,float partial,PoseStack pose,
                       MultiBufferSource buffers,int light,int overlay) {
+        if (FactorySkin.hidden(machine.getLevel(),machine.getBlockPos())) {
+            clocks.remove(machine);
+            return;
+        }
         var state=machine.getBlockState();
         var stages=models.get(id);
-        var parts=stages[stages.length==1?0:state.getValue(Machines.DAMAGE)];
+        if (stages==null) return;
+        boolean idleCrank=machine instanceof IdleCrank;
+        var parts=stages[idleCrank || stages.length==1?0:state.getValue(Machines.DAMAGE)];
         var work=machine instanceof MachineEntity e?MachineWorkpiece.frame(e,partial):null;
-        double time=work!=null?work.phase():clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,active,partial);
+        boolean manual=machine instanceof MachineEntity e && e.tier<2
+                || machine instanceof PipeAssembler.Entity press && press.tier<2;
+        // 空摇只推进曲柄角度，不触发工作灯或加工机构
+        boolean active=switch (machine) {
+            case LogisticsDriver.Entity driver -> driver.tier>=2 && driver.active();
+            case PipeAssembler.Entity press -> press.tier>=2 && press.active();
+            case ComputeServer.Entity server -> server.running();
+            default -> turning && !idleCrank;
+        };
+        double rotation=manual || work==null?clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,turning,partial):0;
+        double time=machine instanceof PipeAssembler.Entity press?press.phase(partial):work!=null?work.phase():rotation;
         pose.pushPose();
-        pose.translate(.5,0,.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(Machines.FACING).toYRot()));
-        pose.translate(-.5,0,-.5);
+        orient(machine,pose);
         var solid=buffers.getBuffer(Sheets.solidBlockSheet());
         boolean ice=false;
         for (var part:parts) {
-            part.draw(pose,solid,light,overlay,time,active,false,work);
+            part.draw(pose,solid,light,overlay,manual && part.joint.axis.equals("y") && !part.joint.mode.equals("slide")
+                    ?rotation:time,active,false,work);
             ice|=part.joint.glass;
         }
         if (ice) {
@@ -160,10 +220,12 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
                 part.draw(pose,glass,light,overlay,time,active,true,work);
         }
         if (machine instanceof MachineEntity e) {
-            MachineWorkpiece.render(e,work,pose,buffers,light,overlay);
+            MachineWorkpiece.render(work,pose,buffers,light,overlay,partial);
             MachinePortRenderer.render(e,pose,buffers,light,overlay);
-        } else if (machine instanceof GridPowerEntity e) {
-            MachinePortRenderer.render(e,pose,buffers,light,overlay);
+        } else if (machine instanceof GridPowerEntity || machine instanceof LogisticsDriver.Entity driver && driver.tier>=2
+                || machine instanceof PipeAssembler.Entity press && press.tier>=2
+                || machine instanceof ComputeServer.Entity server && ComputeServer.usable(server.tier)) {
+            MachinePortRenderer.render(machine,pose,buffers,light,overlay);
         }
         if (id.startsWith("vein_"))
             VeinEmission.machine(pose,buffers,machine.getBlockPos(),VeinEmission.ticks(machine,partial),id,active);

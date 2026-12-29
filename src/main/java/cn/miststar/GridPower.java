@@ -52,24 +52,25 @@ final class GridPower {
     static void register(IEventBus bus) {
         for (String id:ids()) {
             int tier=TIERS.indexOf(id.substring(0,id.indexOf('_')));
+            String kind=id.substring(id.indexOf('_')+1);
             if (tier<2 || tier==6) {
-                var display=Miststar.BLOCKS.register(id,()->new Machines.Housing(tier));
+                var display=tier<2 && kind.equals(MachineGuide.HAND)?IdleCrank.register(id,tier)
+                        :Miststar.BLOCKS.register(id,()->new Machines.Housing(tier));
                 Wildlife.item(id,()->new BlockItem(display.get(),new Item.Properties()));
                 continue;
             }
-            String kind=id.substring(id.indexOf('_')+1);
             boolean generator=!kind.equals("cell");
             var block=Miststar.BLOCKS.register(id,()->new Unit(tier,kind));
             UNITS.add(block);
             Wildlife.item(id,()->generator?new BlockItem(block.get(),new Item.Properties()):new Cell(block.get()));
         }
         ENTITIES.register(bus);
+        IdleCrank.register(bus);
         GridPowerMenu.register(bus);
         bus.addListener((RegisterCapabilitiesEvent event)->{
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,TYPE.get(),GridPowerEntity::power);
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,TYPE.get(),GridPowerEntity::fuelPort);
-            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,TYPE.get(),
-                    (machine,face)->machine.tank==null?null:machine.tank.port(face));
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,TYPE.get(),GridPowerEntity::fluidPort);
         });
     }
 
@@ -133,9 +134,22 @@ final class GridPower {
 
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                           Player player,InteractionHand hand,BlockHitResult hit) {
-            if (stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET)) {
-                if (level.getBlockEntity(pos) instanceof GridPowerEntity e && e.tank!=null)
-                    return e.tank.interact(player,hand,hit.getDirection());
+            if (level.getBlockEntity(pos) instanceof GridPowerEntity e) {
+                if (!player.isSecondaryUseActive() && PhaseTankItem.isGasTank(stack)
+                        && GridHydrogen.hydrogen(PhaseTank.contents(stack))
+                        && e.gasPort(hit.getDirection()) instanceof GridHydrogen burner)
+                    return burner.interact(player,hand);
+                if (e.steam!=null && !player.isSecondaryUseActive() && stack.getItem() instanceof PhaseTankItem) {
+                    var result=e.steam.interact(player,hand,hit.getDirection());
+                    if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
+                }
+                if (e.nuclear!=null && !player.isSecondaryUseActive() && PhaseTankItem.isGasTank(stack) && e.reactorAccess())
+                    return e.nuclear.interact(player,hand,hit.getDirection());
+                if (e.steam!=null && (stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET)
+                        && (e.tank!=null || e.water()>=1000 || e.geothermal==null)))
+                    return e.steam.feed.interact(player,hand,hit.getDirection());
+                if (e.geothermal!=null && !player.isSecondaryUseActive() && GeothermalTank.container(stack))
+                    return e.geothermal.interact(player,hand,hit.getDirection());
             }
             return super.useItemOn(stack,state,level,pos,player,hand,hit);
         }

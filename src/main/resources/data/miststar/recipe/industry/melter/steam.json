@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "ticks": 320,
+  "first": {
+    "item": "miststar:copper_boiler_coil"
+  },
+  "first_count": 1,
+  "mold": true,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "output_fluid": {
+    "id": "miststar:steam",
+    "amount": 250
+  }
+}

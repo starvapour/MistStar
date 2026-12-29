@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "JGJ",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:vein_storage_shell"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "J": {
+      "item": "miststar:platinum_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_storage_port",
+    "count": 2
+  }
+}

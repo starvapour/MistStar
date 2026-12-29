@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -71,6 +72,20 @@ final class VeinEmission {
 
     // 控制点取自各机型的静态构件，单位为半个纹素。开曲线跨过棱角，留出管口、观察窗与运动行程。
     private static final Map<String,Trace[]> ROUTES=Map.ofEntries(
+        model("vein_server",
+            trace(3.1f, 1,8,18, 1,6,25, 4,5,30, 10,4,30, 21,5,30, 28,7,30, 31,10,26),
+            trace(3.5f, 30,12,26, 31,19,23, 31,26,17, 30,27,7, 26,26,3, 16,25,3, 7,26,4),
+            trace(3.2f, 24,28,28, 18,29,29, 8,29,29, 3,27,27, 1,24,20, 1,21,11, 3,18,5),
+            trace(2.8f, 4,27,6, 6,31,10, 7,31,20, 12,32,26, 21,31,26, 26,31,21)),
+        model("vein_pipe_assembler",
+            trace(3.2f, 1,10,24, 4,8,30, 9,6,30, 16,5,30, 25,6,30, 30,8,27, 31,13,22),
+            trace(3.4f, 31,15,21, 31,22,24, 29,26,29, 23,27,30, 13,28,30, 5,26,29, 2,23,26),
+            trace(3.2f, 1,23,25, 1,17,20, 1,12,9, 5,8,3, 13,6,3, 22,6,3, 29,8,4),
+            trace(3.1f, 6,29,24, 6,31,16, 8,31,7, 17,31,5, 25,32,8, 26,31,19, 27,28,24)),
+        model("vein_logistics_driver",
+            trace(3.5f, 3,10,27, 4,21,27, 4,27,26, 4,30,20, 4,30,8),
+            trace(3.3f, 29,22,27, 28,10,27, 28,5,26, 28,2,20, 28,2,8),
+            trace(3.2f, 5,27,26, 11,29,26, 16,30,27, 21,29,26, 27,27,26)),
         model("vein_mill",
             trace(3.8f, 4,12,29, 2,11,27, 0,10,23, 2,11,15, 3,14,8, 7,16,3, 13,17,0),
             trace(4.1f, 8,4,30, 17,5,31, 25,6,29, 30,7,26, 32,9,22, 30,12,15, 29,12,9),
@@ -93,6 +108,21 @@ final class VeinEmission {
             trace(3.9f, 6,5,29, 15,4,32, 23,4,31, 29,5,27, 31,6,21, 30,7,13, 28,9,8),
             trace(4.3f, 5,16,17, 2,15,11, 5,13,6, 10,12,3, 17,12,0, 25,14,4, 30,15,10, 27,16,17),
             trace(3.9f, 29,25,12, 29,24,19, 24,24,23, 16,26,24, 9,27,23, 5,28,17, 7,29,10, 13,29,6)),
+        model("vein_molder",
+            trace(3.7f, 2,5,16, 3,5,24, 7,5,29, 16,4,31, 24,5,30, 29,6,26, 30,9,20),
+            trace(3.5f, 30,11,20, 29,10,13, 28,8,6, 23,7,3, 14,6,4, 6,8,3, 4,12,9),
+            trace(3.9f, 2,13,18, 3,18,25, 6,21,30, 14,22,30, 22,23,29, 28,21,28, 30,16,21),
+            trace(3.1f, 27,24,24, 26,25,15, 23,26,9, 16,25,6, 8,24,9, 6,25,17, 9,27,23)),
+        model("vein_fitter",
+            trace(3.5f, 2,5,12, 3,5,21, 6,6,28, 13,5,30, 21,5,30, 28,6,28, 30,6,20),
+            trace(3.6f, 29,7,16, 28,9,9, 26,11,3, 19,9,2, 10,8,3, 5,11,6, 4,15,13),
+            trace(3.4f, 4,16,12, 5,21,17, 8,24,23, 16,25,24, 23,24,23, 27,21,17, 28,16,11),
+            trace(3.1f, 24,26,19, 23,26,11, 19,24,6, 12,23,5, 6,21,8, 5,20,14)),
+        model("vein_electrolyzer",
+            trace(3.6f, 3,8,14, 3,6,24, 7,4,29, 15,4,31, 24,4,29, 29,6,25, 29,10,19),
+            trace(3.5f, 29,15,17, 27,11,10, 25,9,4, 15,8,2, 7,7,4, 4,11,11, 3,17,17),
+            trace(3.1f, 3,17,22, 4,23,27, 8,26,27, 11,28,22, 9,30,15, 7,30,9, 5,25,6),
+            trace(3.1f, 26,22,6, 25,29,9, 23,30,16, 22,28,22, 25,26,27, 28,23,27, 29,18,22)),
         model("vein_freezer",
             trace(4.1f, 0,16,13, 1,18,17, 4,20,21, 11,22,23, 17,23,24, 25,22,22, 30,20,18, 32,18,12),
             trace(3.8f, 4,5,29, 3,6,24, 3,7,16, 4,8,9, 8,9,4, 15,10,0, 23,10,3),
@@ -202,10 +232,9 @@ final class VeinEmission {
             trace(4.5f, 26,17,6, 23,14,4, 14,11,3, 5,12,3, 1,10,12, 1,11,20),
             trace(4.1f, 6,22,25, 2,25,24, 6,28,22, 13,30,25, 19,30,26, 25,29,24, 29,26,20),
             trace(3.9f, 24,27,5, 21,28,7, 16,30,7, 9,29,8, 3,26,4, 4,22,10)),
-        model("prism",
-            trace(3.8f, 5,6,13, 6,8,21, 11,10,25, 16,12,30, 20,14,24, 25,15,20, 30,16,16),
-            trace(3.7f, 30,18,15, 24,19,12, 20,20,8, 16,21,2, 12,20,8, 8,18,13, 2,17,16),
-            trace(3.1f, 7,22,18, 13,24,21, 18,25,20, 21,26,16, 18,28,12, 15,30,13)),
+        model("factory_base",
+            trace(2.5f, 2,8,12, 2,8,22, 6,9,29, 15,9,30, 24,8,29, 29,8,25, 30,9,16),
+            trace(2.5f, 30,9,20, 30,8,10, 26,8,3, 17,9,2, 8,9,3, 3,8,7, 2,8,16)),
         model("pipe",
             trace(2.4f, 8,22,15, 8,23,21, 11,24,24, 18,23,24, 24,22,23, 24,20,18, 24,18,14),
             trace(2.2f, 24,11,15, 24,9,10, 21,8,8, 14,9,8, 8,10,9, 8,12,14))
@@ -262,6 +291,55 @@ final class VeinEmission {
         pose.popPose();
     }
 
+    // 星辉翼两根长晶翎的局部坐标。沿各自的活动关节追踪翼根到翼尖，时钟跟随佩戴者。
+    private static final Trace WING_TOP=trace(2.35f,1,1,20, 7,0,20, 15,1,19, 23,-1,19, 32,0,19, 44,-2,18);
+    private static final Trace WING_LOWER=trace(2.1f,1,1,20, 6,1,20, 13,0,20, 21,-1,19, 29,0,19, 39,-1,18);
+
+    static void wing(PoseStack pose,MultiBufferSource buffers,float age,float spread,boolean upper) {
+        float intensity=spread*fade(pose,7,16);
+        if (intensity<=0) return;
+        pose.pushPose();
+        pose.scale(UNIT,UNIT,UNIT);
+        pose.translate(0,0,upper?-12:-16);
+        var light=new VeinEmission(pose,buffers,BlockPos.ZERO,age,.88f,intensity,false,Body.MACHINE);
+        light.ribbon(upper?WING_TOP:WING_LOWER,upper?.17f:.58f,false);
+        pose.popPose();
+    }
+
+    private static final Trace[] RACK_RIM={trace(2.8f,
+            1,9,14, 2,7,23, 4,5,29, 10,3,29, 22,3,29, 27,4,29, 30,10,26, 31,13,21)};
+    private static final Trace[] PATCH_RIM={trace(2.6f,
+            2,25,17, 4,25,24, 9,26,26, 18,26,27, 25,25,26, 29,23,22, 30,19,17)};
+    private static final Trace[] TRAY_RIM={trace(2.6f,
+            0,19,24, 8,20,24, 15,19,25, 23,19,24, 32,19,24)};
+    private static final Trace[] FAN_RIM={trace(2.7f,
+            3,24,14, 5,27,23, 11,28,29, 21,28,29, 28,28,23, 29,26,13, 26,25,7)};
+
+    // 分别沿柜脚、跳线面、桥架梁和风扇护圈缠绕，避开中间的维护通道
+    static void server(ComputeServer.Entity server,PoseStack pose,MultiBufferSource buffers,float partial) {
+        var shape=server.shape;
+        var pos=server.getBlockPos();
+        if (shape==ComputeServer.Shape.SINGLE) return;
+        var path=switch (server.kind) {
+            case ComputeServer.KIND -> pos.getY()==server.origin.getY()?RACK_RIM:null;
+            case ComputeServer.RACK -> shape==ComputeServer.Shape.CLUSTER?PATCH_RIM:null;
+            case ComputeServer.TRAY -> TRAY_RIM;
+            case ComputeServer.HEAT -> FAN_RIM;
+            default -> null;
+        };
+        if (path==null) return;
+        float fade=fade(pose,12,26);
+        if (fade<=0) return;
+        pose.pushPose();
+        if (pos.getZ()==server.origin.getZ()) {
+            pose.translate(1,0,1);
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+        }
+        pose.scale(UNIT,UNIT,UNIT);
+        new VeinEmission(pose,buffers,pos,ticks(server,partial),server.running()?1:.8f,fade,false,Body.FACTORY).draw(path);
+        pose.popPose();
+    }
+
     static void tank(PoseStack pose,MultiBufferSource buffers,BlockPos pos,double ticks,boolean gas,boolean gui) {
         float fade=gui?1:fade(pose,9,20);
         if (fade<=0) return;
@@ -269,6 +347,50 @@ final class VeinEmission {
         pose.translate(-16,0,-16);
         new VeinEmission(pose,buffers,pos,ticks,gui?.65f:.85f,fade,gui,Body.TANK).draw(gas?"gas_tank":"liquid_tank");
         pose.popPose();
+    }
+
+    private static final Map<Factories.Plan,Trace[]> FRAMES=new IdentityHashMap<>();
+
+    // 专件在核心右侧一格。装配后沿整机底梁走线，不再跟随原先的单块棱镜。
+    private static Trace[] frame(Factories.Plan plan) {
+        int left=-32,right=0,depth=32;
+        for (var cell:plan.members()) if (cell.y()==0) {
+            left=Math.min(left,32*(cell.x()-1));
+            right=Math.max(right,32*cell.x());
+            depth=Math.max(depth,32*(cell.z()+1));
+        }
+        // 工坊下沿齐地台，电站前后各收一个单位，反应堆四面内收两个单位。
+        boolean reactor=plan.id().equals("fusion") || plan.id().equals("fission");
+        int inset=reactor?2:plan.power()?1:0;
+        int front=32-inset,back=32-depth+inset;
+        int cut=reactor?2:plan.power()?6:3;
+        int y=plan.power()?6:5;
+        if (reactor) {
+            left+=inset;
+            right-=inset;
+        }
+        return new Trace[]{
+            rail(left,front,1,0,right-left,cut,y),
+            rail(right,front,0,-1,front-back,cut,y),
+            rail(right,back,-1,0,right-left,cut,y),
+            rail(left,back,0,1,front-back,cut,y)
+        };
+    }
+
+    // 两端绕过切角后再淡出，短机身与长机身使用接近的曲线采样间距。
+    private static Trace rail(int x,int z,int dx,int dz,int length,int cut,int y) {
+        int run=length-2*cut;
+        int spans=Math.max(2,(run+11)/12);
+        int[] points=new int[3*(spans+5)];
+        for (int i=-2;i<=spans+2;i++) {
+            int u=i<0?0:i>spans?length:cut+Math.round(run*(float)i/spans);
+            int v=i<0?cut+(-i-1)*8:i>spans?cut+(i-spans-1)*8:0;
+            int n=3*(i+2);
+            points[n]=x+dx*u+dz*v;
+            points[n+1]=y+(i>0 && i<spans?(i%4==1?1:i%4==3?-1:0):0);
+            points[n+2]=z+dz*u-dx*v;
+        }
+        return trace(2.55f,points);
     }
 
     static void factory(Factories.Anchor anchor,PoseStack pose,MultiBufferSource buffers,float partial,
@@ -282,14 +404,12 @@ final class VeinEmission {
         pose.translate(-.5,0,-.5);
         pose.scale(UNIT,UNIT,UNIT);
         var light=new VeinEmission(pose,buffers,anchor.getBlockPos(),ticks(anchor,partial),active?1:.8f,fade,false,Body.FACTORY);
-        light.draw(((Factories.Head)state.getBlock()).part.equals("fusion")?"fusion":"resonance");
-        if (plan!=null) for (var cell:plan.members()) if (cell.part().equals("prism")) {
-            pose.pushPose();
-            pose.translate(32*(cell.x()-1),32*cell.y(),-32*cell.z());
-            new VeinEmission(pose,buffers,anchor.getBlockPos().offset(cell.x(),cell.y(),cell.z()),
-                    ticks(anchor,partial),active?.9f:.75f,fade,false,Body.FACTORY).draw("prism");
-            pose.popPose();
-        }
+        if (plan!=null) light.draw(FRAMES.computeIfAbsent(plan,VeinEmission::frame));
+        else light.draw(switch (((Factories.Head)state.getBlock()).part) {
+            case "fusion" -> "fusion";
+            case "resonance" -> "resonance";
+            default -> "factory_base";
+        });
         pose.popPose();
     }
 
@@ -303,6 +423,8 @@ final class VeinEmission {
             case LIQUID -> 1;
             case GAS -> 2;
             case ENERGY -> 3;
+            case COMPUTE -> 1;
+            case BUNDLE -> 2;
         };
         pose.mulPose(Axis.YP.rotationDegrees(turns*90));
         pose.translate(-.5,-.5,-.5);
@@ -312,7 +434,10 @@ final class VeinEmission {
     }
 
     private void draw(String id) {
-        var strands=ROUTES.get(id);
+        draw(ROUTES.get(id));
+    }
+
+    private void draw(Trace[] strands) {
         if (strands==null) return;
         for (var trace:strands) {
             float seed=offset+index++*.381966f;

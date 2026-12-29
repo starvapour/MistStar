@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
@@ -96,6 +98,7 @@ final class MachineWrench extends Item {
     private static int required(BlockState state) {
         if (state.getBlock() instanceof Factories.Module module) return module.toolTier();
         if (state.getBlock() instanceof Machines.Housing housing) return housing.tier==6?2:housing.tier;
+        if (state.getBlock() instanceof Storage.Unit unit) return unit.tier==6?2:unit.tier;
         if (state.getBlock() instanceof MetalTable) return 2;
         if (state.getBlock() instanceof Conduits.Pipe pipe) return pipe.tier==6?2:pipe.tier;
         return PhaseTank.toolTier(state);
@@ -105,20 +108,36 @@ final class MachineWrench extends Item {
         if (Conduits.toolTier(state)>=0) return Conduits.pack(state,entity);
         if (PhaseTank.toolTier(state)>=0) return PhaseTank.pack(state,entity);
         var result=new ItemStack(state.getBlock());
-        if (state.getBlock() instanceof Factories.Module || !state.hasBlockEntity()) return result;
+        if (state.getBlock() instanceof Factories.Module || entity instanceof IdleCrank || !state.hasBlockEntity()) return result;
         if (entity==null || entity.isRemoved() || entity.getBlockState()!=state) return ItemStack.EMPTY;
-        if (!(entity instanceof MachineEntity || entity instanceof GridPowerEntity || entity instanceof MetalTable.Grid))
+        if (entity instanceof StorageCore unit) return unit.pack();
+        if (entity instanceof StoragePort) return result;
+        if (!(entity instanceof MachineEntity || entity instanceof GridPowerEntity || entity instanceof LogisticsDriver.Entity
+                || entity instanceof ComputeServer.Entity || entity instanceof PipeAssembler.Entity || entity instanceof MetalTable.Grid))
             return ItemStack.EMPTY;
         entity.saveToItem(result,access);
         result.set(DataComponents.MAX_STACK_SIZE,1);
-        if (entity instanceof MachineEntity machine && machine.wear>0)
-            CustomData.update(DataComponents.CUSTOM_DATA,result,data->data.putInt("miststar_wear",machine.wear));
+        int wear=entity instanceof MachineEntity machine?machine.wear:entity instanceof LogisticsDriver.Entity driver?driver.wear
+                :entity instanceof PipeAssembler.Entity assembler?assembler.wear:0;
+        if (wear>0) CustomData.update(DataComponents.CUSTOM_DATA,result,data->data.putInt("miststar_wear",wear));
         if (entity instanceof GridPowerEntity power && !power.generator) {
             // 手持电池可继续充放电，放置时只采用物品上的实际剩余电量。
             EquipmentEnergy.restore(result,power.energy);
             CustomData.update(DataComponents.BLOCK_ENTITY_DATA,result,data->data.remove("Energy"));
         }
         return result;
+    }
+
+    private static boolean cycleStorage(ServerPlayer player,BlockPos pos) {
+        var level=player.serverLevel();
+        if (!(level.getBlockEntity(pos) instanceof StoragePort port)) return false;
+        var core=port.core();
+        if (core==null || !level.mayInteract(player,core.getBlockPos()) || !port.cycle(player.isShiftKeyDown())) return false;
+        player.displayClientMessage(Component.translatable("inspect.miststar.port",
+                Component.translatable("conduit.miststar."+port.outward().getName()),
+                Component.translatable("menu.miststar.machine.port."+port.mode())),true);
+        level.gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
+        return true;
     }
 
     @Override public InteractionResult onItemUseFirst(ItemStack stack,UseOnContext ctx) {
@@ -135,13 +154,23 @@ final class MachineWrench extends Item {
             if (!level.isClientSide) player.displayClientMessage(Component.translatable("machine.miststar.wrench_tier"),true);
             return InteractionResult.FAIL;
         }
+        // 外部能力可能在物品、电量或蒸汽尚未扣减时回调扳手
+        var entity=level.isClientSide?null:level.getBlockEntity(pos);
+        if (entity instanceof LogisticsDriver.Entity driver && driver.busy()
+                || entity instanceof PipeAssembler.Entity assembler && assembler.busy()
+                || entity instanceof ComputeServer.Entity server && server.busy()
+                || entity instanceof GridPowerEntity power && !power.canHandleFluid()) {
+            player.displayClientMessage(Component.translatable("machine.miststar.wrench_busy"),true);
+            return InteractionResult.FAIL;
+        }
         if (mode(stack)==1) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
             if (!(player instanceof ServerPlayer sp) || !player.mayUseItemAt(pos,ctx.getClickedFace(),stack))
                 return InteractionResult.FAIL;
-            boolean changed=state.getBlock() instanceof Conduits.Pipe
-                    ?WrenchPipes.configure(sp,ctx,tier,network(stack))
-                    :WrenchPorts.cycle(sp,pos,ctx.getClickedFace(),player.isShiftKeyDown());
+            boolean changed;
+            if (state.getBlock() instanceof Storage.Unit) changed=cycleStorage(sp,pos);
+            else if (state.getBlock() instanceof Conduits.Pipe) changed=WrenchPipes.configure(sp,ctx,tier,network(stack));
+            else changed=WrenchPorts.cycle(sp,pos,ctx.getClickedFace(),player.isShiftKeyDown());
             if (changed) level.playSound(null,pos,SoundEvents.LEVER_CLICK,SoundSource.BLOCKS,.45f,1.25f);
             else sp.displayClientMessage(Component.translatable("wrench.miststar.unavailable"),true);
             return InteractionResult.CONSUME;
@@ -154,7 +183,14 @@ final class MachineWrench extends Item {
             sp.displayClientMessage(Component.translatable("machine.miststar.ice_wrench"),true);
             return InteractionResult.CONSUME;
         }
-        var entity=level.getBlockEntity(pos);
+        if (state.getBlock() instanceof Storage.Unit) {
+            // 传输回调期间不能拆开阵列或提前复制待扣除的库存
+            var core=state.getValue(Storage.FORMED)?StorageStructure.find(level,pos):null;
+            if (core!=null && core.transfer.busy() || entity instanceof StorageCore unit && unit.transfer.busy()) {
+                sp.displayClientMessage(Component.translatable("machine.miststar.wrench_busy"),true);
+                return InteractionResult.FAIL;
+            }
+        }
         if (CommonHooks.fireBlockBreak(level,sp.gameMode.getGameModeForPlayer(),sp,pos,state).isCanceled()
                 || state!=level.getBlockState(pos) || entity!=level.getBlockEntity(pos)) return InteractionResult.FAIL;
         if (!pickup) {
@@ -184,6 +220,10 @@ final class MachineWrench extends Item {
 
     // 只认同系列的下一级，目录末尾的冰雕没有升级配方。
     static boolean isNext(Item from,Item to) {
+        if (Block.byItem(from) instanceof Conduits.Pipe pipe && pipe.kind==Conduits.Kind.BUNDLE) return false;
+        if (Block.byItem(from) instanceof Storage.Unit unit)
+            return unit instanceof Storage.CoreBlock && Block.byItem(to) instanceof Storage.CoreBlock next
+                    && unit.part==next.part && unit.tier<5 && next.tier==unit.tier+1;
         var first=BuiltInRegistries.ITEM.getKey(from);
         var next=BuiltInRegistries.ITEM.getKey(to);
         if (!first.getNamespace().equals("miststar") || !next.getNamespace().equals("miststar")) return false;
@@ -202,9 +242,25 @@ final class MachineWrench extends Item {
             setMode(result,mode(source),network(source));
             return true;
         }
+        if (source.getItem() instanceof PortableBattery) {
+            EquipmentEnergy.set(result,EquipmentEnergy.get(source));
+            return true;
+        }
         if (PhaseTank.tier(source)>=0) return PhaseTank.upgrade(source,result);
         if (Block.byItem(source.getItem()) instanceof Conduits.Pipe) return Conduits.upgrade(source,result,access);
         var block=Block.byItem(source.getItem());
+        if (block instanceof Storage.CoreBlock unit) {
+            var data=source.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (data==null) return true;
+            // 仅保留拆下的单元自身数据，不接收阵列外观包或其他仓型的库存
+            var tag=data.copyTag();
+            if (unit.tier<2 || source.getMaxStackSize()!=1 || !"miststar:storage_unit".equals(tag.getString("id"))
+                    || tag.contains("View") || !unit.part.name().equals(tag.getCompound(StorageStock.KEY).getString("Kind")))
+                return false;
+            result.set(DataComponents.BLOCK_ENTITY_DATA,data);
+            result.set(DataComponents.MAX_STACK_SIZE,1);
+            return true;
+        }
         if (!(block instanceof Machines.Housing)) return false;
         if (EquipmentEnergy.storesEnergy(source)) EquipmentEnergy.restore(result,EquipmentEnergy.get(source));
         var data=source.get(DataComponents.BLOCK_ENTITY_DATA);
@@ -212,7 +268,17 @@ final class MachineWrench extends Item {
         var tag=data.copyTag();
         if (block instanceof Machines.Processor) {
             if (!"miststar:processor".equals(tag.getString("id"))) return false;
-            for (String key:List.of("Wear","Progress","Duration","Recipe","FractionalStep","HeatCredit")) tag.remove(key);
+            for (String key:List.of("Wear","Progress","Duration","Recipe","FractionalStep","ComputeRemainder","ComputeDivisor","HeatCredit","BurnTime","BurnDuration")) tag.remove(key);
+        } else if (block instanceof PipeAssembler.Unit unit) {
+            if (!PipeAssembler.upgrade(unit,source,tag)) return false;
+        } else if (block instanceof ComputeServer.Unit unit) {
+            if (!ComputeServer.upgrade(unit,source,tag)) return false;
+        } else if (block instanceof LogisticsDriver.Unit unit) {
+            if (source.getMaxStackSize()!=1 || tag.contains("Ports") || !"miststar:logistics_driver".equals(tag.getString("id")))
+                return false;
+            // 木石的固定管口和余火不继承，槽中剩下的燃料或空桶随原机转入放电槽
+            if (unit.tier<2)
+                for (String key:List.of("Wear","BurnTime","BurnDuration","Sides","Energy")) tag.remove(key);
         } else if (block instanceof GridPower.Unit unit) {
             if (!"miststar:grid_power".equals(tag.getString("id"))) return false;
             if (!unit.generator) tag.remove("Energy");

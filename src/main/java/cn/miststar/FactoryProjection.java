@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +33,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -50,52 +48,99 @@ final class FactoryProjection {
     private static FactoryProjection current;
     private static KeyMapping pin,rotate,cycle,stop;
     private static final IKeyConflictContext CONTEXT=new IKeyConflictContext() {
-        @Override public boolean isActive() { return active() && KeyConflictContext.IN_GAME.isActive(); }
+        @Override public boolean isActive() {
+            return (active() || StoragePlanProjection.active()) && KeyConflictContext.IN_GAME.isActive();
+        }
         @Override public boolean conflicts(IKeyConflictContext other) {
             return other==this || KeyConflictContext.IN_GAME.conflicts(other);
         }
     };
 
     private enum Status {
-        MISSING(0x66e1ff), WRONG(0xff795d), TURN(0xffb366), SEPARATE(0xff795d), OUTSIDE(0xff795d),
+        MISSING(0x66e1ff), WRONG(0xff795d), TURN(0xffb366), SEPARATE(0xff795d), INCOMPATIBLE(0xff795d), OUTSIDE(0xff795d),
         ROTOR(0xff795d), UNKNOWN(0xacb9c9), MATCH(0x71efab);
         final int rgb;
         Status(int rgb) { this.rgb=rgb; }
     }
-    private record Part(Factories.Cell cell,Block block,int socket) {}
-    private record Mark(BlockPos pos,Part part,Status status) {}
+    private record Part(Factories.Cell cell,Block block) {}
+    private record Mark(BlockPos pos,Part part,Status status,AABB bounds) {
+        Mark(BlockPos pos,Part part,Status status) { this(pos,part,status,new AABB(pos)); }
+    }
     private final ClientLevel level;
     private final Factories.Plan plan;
+    private final ComputeServer.Shape servers;
+    private final List<Factories.Cell> border;
     private final boolean ice;
+    private final int tier;
     private final List<Part> parts=new ArrayList<>();
+    private final List<Factories.Cell> emptySockets=new ArrayList<>();
     private final List<Mark> marks=new ArrayList<>();
+    private final List<Mark> visibleMarks=new ArrayList<>();
+    private final Map<Block,ItemStack> samples=new IdentityHashMap<>();
+    private final Map<Block,List<BakedQuad>> frameModels=new IdentityHashMap<>();
     private final Map<BakedModel,List<BakedQuad>> models=new IdentityHashMap<>();
-    private int top,layer=-1,missing,wrong,unknown,matches;
+    private int left,right,back,top,layer=-1,missing,wrong,unknown,matches;
+    private AABB extent;
     private BlockPos origin;
     private Direction facing;
+    private int hintTicks=100;
     private boolean locked,manual;
     private Mark focus;
 
     private FactoryProjection(Minecraft mc,Factories.Plan plan,int coreTier,boolean ice,List<String> plugins) {
         this.level=mc.level;
         this.plan=plan;
-        this.ice=ice;
+        this.servers=null;
+        this.border=plan.border();
+        this.ice=ice || coreTier==6;
         this.facing=mc.player.getDirection().getOpposite();
-        int tier=ice?6:Math.clamp(coreTier,plan.tier(),5);
-        String core=ice?plan.core(true):MachineGuide.TIERS.get(tier)+"_"+plan.kind();
-        add(new Factories.Cell(0,0,0,core),core,-1);
-        String prefix=ice?"ice_factory_":"factory_";
-        for (var cell:plan.members()) add(cell,prefix+cell.part(),-1);
-        if (plan.id().equals("wind")) top=7;
-        for (int i=0;i<Math.min(plugins.size(),plan.unlocked(tier));i++) {
-            String plugin=plugins.get(i);
-            if ("drive".equals(plugin) || "return".equals(plugin) || "catch".equals(plugin))
-                add(plan.sockets().get(i),prefix+plugin,i);
+        this.tier=this.ice?6:coreTier;
+        String core=plan.core(tier);
+        add(new Factories.Cell(0,0,0,core),core);
+        for (var cell:plan.members()) add(cell,Factories.id(cell.part(),tier));
+        if (rotor()) top=7;
+        for (int i=0;i<plan.sockets().size();i++) {
+            var slot=plan.sockets().get(i);
+            String plugin=i<plugins.size() && i<plan.unlocked(tier)?plugins.get(i):"";
+            if (!plugin.isEmpty()) {
+                var block=BuiltInRegistries.BLOCK.get(Cocoon.id(plugin));
+                if (block instanceof Factories.Module module && module.option()) {
+                    int grade=this.ice?6:module.ice?tier:module.tier;
+                    add(slot,Factories.id(module.part,grade));
+                    continue;
+                }
+            }
+            emptySockets.add(slot);
+            if (i<plan.unlocked(tier)) top=Math.max(top,slot.y());
         }
     }
 
-    private void add(Factories.Cell cell,String id,int socket) {
-        parts.add(new Part(cell,BuiltInRegistries.BLOCK.getOptional(Cocoon.id(id)).orElseThrow(),socket));
+    private FactoryProjection(Minecraft mc,ComputeServer.Shape shape,int tier) {
+        this.level=mc.level;
+        this.plan=null;
+        this.servers=shape;
+        this.ice=tier==6;
+        this.tier=tier;
+        // 阵列以西北下角定位，按世界坐标从西到东、从北到南识别，单柜朝向不参与。
+        this.facing=Direction.NORTH;
+        border=new ArrayList<>();
+        for (int y=-1;y<=shape.height;y++) for (int z=-1;z<=shape.width;z++) for (int x=-1;x<=shape.width;x++) {
+            int outside=(x<0 || x==shape.width?1:0)+(y<0 || y==shape.height?1:0)+(z<0 || z==shape.width?1:0);
+            // Cell 的横轴是朝向的左手侧，朝北时取负值才沿世界 +X。
+            if (outside==0) {
+                String id=shape.id(tier,x,y,z);
+                add(new Factories.Cell(-x,y,z,id),id);
+            } else if (outside==1) border.add(new Factories.Cell(-x,y,z,""));
+        }
+    }
+
+    private boolean rotor() { return plan!=null && plan.id().equals("wind"); }
+
+    private void add(Factories.Cell cell,String id) {
+        parts.add(new Part(cell,BuiltInRegistries.BLOCK.getOptional(Cocoon.id(id)).orElseThrow()));
+        left=Math.min(left,cell.x());
+        right=Math.max(right,cell.x());
+        back=Math.max(back,cell.z());
         top=Math.max(top,cell.y());
     }
 
@@ -106,7 +151,18 @@ final class FactoryProjection {
     static void start(Factories.Plan plan,int coreTier,boolean ice,List<String> plugins) {
         var mc=Minecraft.getInstance();
         if (mc.level==null || mc.player==null || !mc.player.isAlive()) return;
-        current=new FactoryProjection(mc,plan,coreTier,ice,plugins);
+        show(mc,new FactoryProjection(mc,plan,coreTier,ice,plugins));
+    }
+
+    static void start(ComputeServer.Shape shape,int tier) {
+        var mc=Minecraft.getInstance();
+        if (mc.level==null || mc.player==null || !mc.player.isAlive()) return;
+        show(mc,new FactoryProjection(mc,shape,tier));
+    }
+
+    private static void show(Minecraft mc,FactoryProjection projection) {
+        StoragePlanProjection.cancel();
+        current=projection;
         if (mc.player.containerMenu!=mc.player.inventoryMenu) mc.player.closeContainer();
         else if (mc.screen!=null) mc.setScreen(null);
         current.refresh(mc);
@@ -127,6 +183,7 @@ final class FactoryProjection {
 
     @SubscribeEvent public static void unload(LevelEvent.Unload event) {
         if (active() && event.getLevel()==current.level) cancel();
+        StoragePlanProjection.unload(event.getLevel());
     }
 
     private static KeyMapping key(RegisterKeyMappingsEvent event,String id,int code) {
@@ -150,7 +207,11 @@ final class FactoryProjection {
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var p=current;
-        if (p==null) return;
+        if (p==null) {
+            if (StoragePlanProjection.active())
+                StoragePlanProjection.tick(pressed(stop),pressed(pin),pressed(rotate),pressed(cycle));
+            return;
+        }
         var mc=Minecraft.getInstance();
         if (mc.level!=p.level || mc.player==null || !mc.player.isAlive()) {
             cancel();
@@ -158,12 +219,13 @@ final class FactoryProjection {
         }
         boolean end=pressed(stop),move=pressed(pin),turn=pressed(rotate),next=pressed(cycle);
         if (mc.screen!=null || mc.getCameraEntity()!=mc.player) return;
+        if (p.hintTicks>0 && !mc.options.hideGui && !mc.isPaused()) p.hintTicks--;
         if (end) {
             cancel();
             return;
         }
         if (move && p.origin!=null) p.locked=!p.locked;
-        if (turn) {
+        if (turn && p.servers==null) {
             p.facing=p.facing.getClockWise();
             p.manual=true;
         }
@@ -182,12 +244,15 @@ final class FactoryProjection {
         var pos=hit.getBlockPos();
         var state=read(pos);
         if (state==null) return;
-        if (plan.accepts(state,ice)
-                || state.getBlock() instanceof Machines.Processor processor && processor.kind.equals(plan.kind())
-                || state.getBlock() instanceof GridPower.Unit unit && unit.kind.equals(plan.kind())) {
+        if (servers!=null) {
+            if (state.getBlock() instanceof ComputeServer.Unit unit && unit.tier==tier && state.getValue(ComputeServer.FORMED)
+                    && level.getBlockEntity(pos) instanceof ComputeServer.Entity server && server.shape==servers)
+                origin=server.origin;
+            else origin=state.is(parts.getFirst().block) || state.canBeReplaced()?pos:pos.relative(hit.getDirection());
+        } else if (state.getBlock() instanceof Machines.Housing housing && plan.accepts(state,housing.tier)) {
             origin=pos;
             if (!manual) facing=state.getValue(Machines.FACING);
-        } else if (state.getBlock() instanceof Factories.Head head && head.ice==ice && head.part.equals(plan.id())) {
+        } else if (state.getBlock() instanceof Factories.Head head && head.part.equals(plan.id())) {
             if (!manual) facing=state.getValue(Machines.FACING);
             origin=pos.relative(facing.getClockWise());
         } else {
@@ -195,16 +260,12 @@ final class FactoryProjection {
         }
     }
 
-    private Status inspect(Part part,BlockState state,int available) {
+    private Status inspect(Part part,BlockState state) {
         if (state==null) return Status.UNKNOWN;
-        if (part.cell.x()==0) {
-            if (plan.accepts(state,ice)) {
-                if (state.getValue(Machines.FACING)!=facing) return Status.TURN;
-                if (parts.getLast().socket>=available) return Status.WRONG;
-                return Status.MATCH;
-            }
-        } else if (state.is(part.block)) {
-            return part.block instanceof Factories.Head && state.getValue(Machines.FACING)!=facing?Status.TURN:Status.MATCH;
+        if (state.is(part.block)) {
+            // 核心和专件要朝向同一面，附机、底座及改装模块只核对图中选定的方块
+            boolean oriented=servers==null && (part==parts.getFirst() || part.block instanceof Factories.Head);
+            return oriented && state.getValue(Machines.FACING)!=facing?Status.TURN:Status.MATCH;
         }
         return state.isAir() || state.canBeReplaced()?Status.MISSING:Status.WRONG;
     }
@@ -215,13 +276,17 @@ final class FactoryProjection {
         focus=null;
         matches=missing=wrong=unknown=0;
         if (origin==null) return;
-        BlockState core=read(origin);
-        int available=core!=null && core.getBlock() instanceof Machines.Housing h?plan.unlocked(h.tier):0;
+        // 大型站从后排接近时以最近的场地边界决定可见距离，不能只量到远端的核心。
+        if (plan!=null && plan.id().equals("solar")) {
+            var across=facing.getCounterClockWise();
+            extent=new AABB(origin.relative(across,left)).minmax(
+                    new AABB(origin.relative(across,right).relative(facing,-back).above(top)));
+        }
         var cursor=new BlockPos.MutableBlockPos();
         for (var part:parts) {
             var pos=part.cell.locate(cursor,origin,facing).immutable();
             Status status=level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                    ?Status.OUTSIDE:inspect(part,read(pos),available);
+                    ?Status.OUTSIDE:inspect(part,read(pos));
             switch (status) {
                 case MATCH -> matches++;
                 case MISSING -> missing++;
@@ -230,20 +295,36 @@ final class FactoryProjection {
             }
             marks.add(new Mark(pos,part,status));
         }
-        // 与服务端使用同一条留缝规则。边界区块未同步时不提前报告完成
-        var seen=new HashSet<BlockPos>();
-        for (var edge:plan.border()) {
-            var pos=edge.locate(cursor,origin,facing).immutable();
-            if (!seen.add(pos) || pos.equals(origin)) continue;
+        // 试装时未指定的插槽也检查冰制属性，不把错误模块误报成机组共用底座。
+        for (var slot:emptySockets) {
+            var pos=slot.locate(cursor,origin,facing);
+            if (Factories.incompatibleOption(read(pos),ice)==null) continue;
+            marks.add(new Mark(pos.immutable(),null,Status.INCOMPATIBLE));
+            wrong++;
+        }
+        // 图纸边界已经去重。只保存冲突点，边界区块未同步时不提前报告完成。
+        for (var edge:border) {
+            var pos=edge.locate(cursor,origin,facing);
             var state=read(pos);
             if (state==null) unknown++;
-            else if (state.getBlock() instanceof Factories.Module module && module.ice==ice
+            else if (servers!=null?state.getBlock() instanceof ComputeServer.Unit unit && unit.tier==tier
+                    :state.getBlock() instanceof Factories.Module module && module.ice==ice
                     && (module instanceof Factories.Head || module.part.equals("bed"))) {
-                marks.add(new Mark(pos,null,Status.SEPARATE));
+                marks.add(new Mark(pos.immutable(),null,Status.SEPARATE));
                 wrong++;
             }
         }
-        if (plan.id().equals("wind")) {
+        // 相邻的两组设备可能各自齐件却共用同一辅机或外侧底座
+        if (plan!=null && complete()) {
+            var issue=plan.problem(level,origin,facing,tier,cursor);
+            if (issue!=null) {
+                var shared=issue.locate(cursor,origin,facing).immutable();
+                if (marks.removeIf(mark->mark.pos.equals(shared))) matches--;
+                marks.add(new Mark(shared,null,Status.SEPARATE));
+                wrong++;
+            }
+        }
+        if (rotor()) {
             var head=origin.relative(facing.getCounterClockWise());
             checkRotor(head.above(5));
             var center=head.relative(facing);
@@ -251,11 +332,12 @@ final class FactoryProjection {
                 checkRotor(center.relative(facing.getCounterClockWise(),dx).above(y));
         }
         var aim=mc.hitResult instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK?hit:null;
+        var adjacent=aim==null?null:aim.getBlockPos().relative(aim.getDirection());
         int best=-1;
         for (var mark:marks) {
             if (mark.status==Status.MATCH || !visible(mark)) continue;
             int rank=mark.status==Status.MISSING?1:mark.status==Status.UNKNOWN?0:2;
-            if (aim!=null && (mark.pos.equals(aim.getBlockPos()) || mark.pos.equals(aim.getBlockPos().relative(aim.getDirection())))) rank+=4;
+            if (aim!=null && (mark.pos.equals(aim.getBlockPos()) || mark.pos.equals(adjacent))) rank+=4;
             if (rank>best) {
                 best=rank;
                 focus=mark;
@@ -283,50 +365,98 @@ final class FactoryProjection {
         return Component.translatable(PREFIX+key,args);
     }
 
-    @SubscribeEvent public static void layers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(Cocoon.id("factory_projection"),(graphics,delta)->{
-            var mc=Minecraft.getInstance();
-            if (active() && current.shown(mc)) current.hud(mc,graphics);
-        });
+    static void drawHud(Minecraft mc,GuiGraphics g,int y) {
+        if (active() && current.shown(mc)) current.hud(mc,g,y);
+        else if (StoragePlanProjection.active()) StoragePlanProjection.drawHud(mc,g,y,pin,rotate,cycle,stop);
     }
 
     private boolean shown(Minecraft mc) {
         return mc.level==level && mc.player!=null && mc.player==mc.getCameraEntity() && mc.screen==null && !mc.options.hideGui;
     }
 
-    private void hud(Minecraft mc,GuiGraphics g) {
-        var title=Component.translatable("factory.miststar.plan."+plan.id());
+    private void hud(Minecraft mc,GuiGraphics g,int y) {
+        var font=mc.font;
+        var title=servers!=null?servers.title():Component.translatable("factory.miststar.plan."+plan.id());
         var direction=Component.translatable("direction.miststar."+facing.getName());
         var floor=layer<0?text("all"):Component.translatable("factory.miststar.plan.layer",layer+1,top+1);
-        var header=text("header",title,direction,floor,matches,parts.size());
+        var mode=text(locked?"fixed":"follow");
+        var heading=servers!=null?Component.translatable("server.miststar.plan.header",mode,floor)
+                :text("header",mode,direction,floor);
         var info=origin==null?text("aim"):complete()?text("done"):unknown>0?text("unloaded"):text("count",missing,wrong);
+        if (origin==null && servers!=null) info=Component.translatable("server.miststar.plan.aim");
+        if (complete() && servers!=null && !ComputeServer.usable(tier)) info=Component.translatable("server.miststar.plan.display");
+        if (complete() && plan!=null && tier<plan.tier()) info=Component.translatable("factory.miststar.plan.display",
+                Machines.item(plan.core(plan.tier())).getDescription());
+        int accent=complete()?0xff71efab:wrong>0?0xffff9070:0xff77e1fa;
+
+        // 尽量让字形落在整数像素上，行宽不随准星指向的部件变化
+        int gui=(int)mc.getWindow().getGuiScale();
+        float scale=gui>=3?Math.round(gui*.8f)/(float)gui:1f;
+        int width=Math.min(186,(int)(g.guiWidth()*.36f/scale));
+        int inner=width-16;
+        String count=matches+" / "+parts.size();
+        var names=font.split(title,inner-font.width(count)-6);
+        var state=font.split(heading,inner);
+        var status=font.split(info,inner);
+        var detail=Component.empty();
         if (focus!=null && focus.status!=Status.UNKNOWN) {
-            var p=focus.pos;
             var name=focus.part==null?Component.empty():focus.part.block.getName();
-            var detail=switch (focus.status) {
-                case SEPARATE -> text("gap");
+            detail.append(switch (focus.status) {
+                case SEPARATE -> servers!=null?Component.translatable("server.miststar.plan.gap"):text("gap");
+                case INCOMPATIBLE -> Component.translatable("factory.miststar.plan.module_match");
                 case ROTOR -> text("rotor");
                 case OUTSIDE -> text("outside");
                 case TURN -> text("turn",name,direction);
                 case MISSING -> text("add",name);
                 default -> text("replace",name);
-            };
-            info=Component.empty().append(info).append("   ").append(detail).append("  "+p.getX()+" "+p.getY()+" "+p.getZ());
+            });
+            detail.append("\n"+focus.pos.toShortString());
         }
-        var controls=text(locked?"locked":"move",pin.getTranslatedKeyMessage(),rotate.getTranslatedKeyMessage(),
-                cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage());
-        int width=Math.max(mc.font.width(header),Math.max(mc.font.width(info),mc.font.width(controls)))+20;
-        float scale=Math.min(1f,(g.guiWidth()-12f)/width);
-        int accent=complete()?0xff71efab:wrong>0?0xffff9070:0xff77e1fa;
+        var target=font.split(detail,inner);
+        List<net.minecraft.util.FormattedCharSequence> keys=List.of();
+        if (hintTicks>0) {
+            var hint=servers!=null?Component.translatable("server.miststar.plan."+(locked?"locked":"move"),
+                    pin.getTranslatedKeyMessage(),cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage())
+                    :text(locked?"locked":"move",pin.getTranslatedKeyMessage(),rotate.getTranslatedKeyMessage(),
+                    cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage());
+            keys=font.split(hint,inner);
+        }
+        int h=13+(names.size()+state.size()+status.size()+target.size()+keys.size())*11+(keys.isEmpty()?0:5);
         g.pose().pushPose();
-        g.pose().translate((g.guiWidth()-width*scale)*.5f,Math.max(7,g.guiHeight()-79-43*scale),0);
+        g.pose().translate(6,y,0);
         g.pose().scale(scale,scale,1);
-        g.fillGradient(0,0,width,43,0xe00a1a25,0xc306111a);
-        g.fill(0,0,2,43,accent);
-        g.fill(2,0,width,1,0x70678ca6);
-        g.drawString(mc.font,header,9,5,0xffedfaff,false);
-        g.drawString(mc.font,info,9,17,accent,false);
-        g.drawString(mc.font,controls,9,30,0xffc0d3df,false);
+        g.fillGradient(0,0,width,h,0xd00a2334,0xae051322);
+        g.fill(0,0,2,h,accent);
+        g.fill(2,0,width,1,0x6653b5c7);
+        g.drawString(font,count,width-8-font.width(count),5,accent,false);
+        int row=5;
+        for (var line:names) {
+            g.drawString(font,line,8,row,0xffedfaff,false);
+            row+=11;
+        }
+        g.fill(8,row,width-8,row+2,0xaa345467);
+        g.fill(8,row,8+inner*matches/parts.size(),row+2,accent);
+        row+=6;
+        for (var line:state) {
+            g.drawString(font,line,8,row,0xffafd4e4,false);
+            row+=11;
+        }
+        for (var line:status) {
+            g.drawString(font,line,8,row,accent,false);
+            row+=11;
+        }
+        for (var line:target) {
+            g.drawString(font,line,8,row,0xffedfaff,false);
+            row+=11;
+        }
+        if (!keys.isEmpty()) {
+            g.fill(8,row+1,width-8,row+2,0x6653b5c7);
+            row+=5;
+            for (var line:keys) {
+                g.drawString(font,line,8,row,0xffb2cedb,false);
+                row+=11;
+            }
+        }
         g.pose().popPose();
     }
 
@@ -337,30 +467,40 @@ final class FactoryProjection {
     }
 
     private List<BakedQuad> quads(Minecraft mc,Block block) {
-        var model=mc.getItemRenderer().getModel(new ItemStack(block),level,mc.player,0);
+        // 镜阵的同款底座只查询一次模型。下一帧仍解析当前模型，资源重载后不会沿用旧图集。
+        var ready=frameModels.get(block);
+        if (ready!=null) return ready;
+        var model=mc.getItemRenderer().getModel(samples.computeIfAbsent(block,ItemStack::new),level,mc.player,0);
         if (models.size()>32) models.clear();
-        return models.computeIfAbsent(model,m->{
+        var quads=models.computeIfAbsent(model,m->{
             var faces=new ArrayList<BakedQuad>();
             var random=RandomSource.create(42);
             for (var face:Direction.values()) faces.addAll(m.getQuads(null,face,random,ModelData.EMPTY,null));
             faces.addAll(m.getQuads(null,null,random,ModelData.EMPTY,null));
             return faces;
         });
+        frameModels.put(block,quads);
+        return quads;
     }
 
     private void draw(Minecraft mc,RenderLevelStageEvent event) {
         var eye=event.getCamera().getPosition();
-        if (origin.distToCenterSqr(eye)>48*48) return;
+        if ((extent==null?origin.distToCenterSqr(eye):extent.distanceToSqr(eye))>48*48) return;
         var pose=new PoseStack();
         var buffers=mc.renderBuffers().bufferSource();
         RenderType skin=RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
         var out=buffers.getBuffer(skin);
+        visibleMarks.clear();
+        frameModels.clear();
+        var turn=Axis.YP.rotationDegrees(-facing.toYRot());
         for (var mark:marks) {
-            if (!visible(mark) || mark.status!=Status.MISSING || !event.getFrustum().isVisible(new AABB(mark.pos))) continue;
+            if (!visible(mark) || mark.status==Status.UNKNOWN || !event.getFrustum().isVisible(mark.bounds)) continue;
+            visibleMarks.add(mark);
+            if (mark.status!=Status.MISSING) continue;
             var pos=mark.pos;
             pose.pushPose();
             pose.translate(pos.getX()+.5-eye.x,pos.getY()+.5-eye.y,pos.getZ()+.5-eye.z);
-            pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+            pose.mulPose(turn);
             pose.scale(.963f,.963f,.963f);
             pose.translate(-.5,-.5,-.5);
             float alpha=mark==focus?.55f:mark.part.cell.y()==0?.32f:.21f;
@@ -370,7 +510,7 @@ final class FactoryProjection {
         }
         buffers.endBatch(skin);
         var lines=buffers.getBuffer(RenderType.lines());
-        if (plan.id().equals("wind") && (layer<0 || layer>=3)) {
+        if (rotor() && (layer<0 || layer>=3)) {
             var middle=origin.relative(facing.getCounterClockWise()).relative(facing);
             int low=layer<0?3:layer,high=layer<0?7:layer;
             var area=new AABB(middle.relative(facing.getClockWise(),2).above(low)).minmax(
@@ -379,15 +519,14 @@ final class FactoryProjection {
             if (layer<0 || layer==5) LevelRenderer.renderLineBox(pose,lines,
                     new AABB(middle.relative(facing.getOpposite()).above(5)).move(-eye.x,-eye.y,-eye.z),1,.79f,.36f,.68f);
         }
-        for (var mark:marks) {
-            if (!visible(mark) || mark.status==Status.UNKNOWN || !event.getFrustum().isVisible(new AABB(mark.pos))) continue;
+        for (var mark:visibleMarks) {
             int color=mark.status.rgb;
-            var bounds=new AABB(mark.pos).move(-eye.x,-eye.y,-eye.z);
+            var bounds=mark.bounds.move(-eye.x,-eye.y,-eye.z);
             boolean installed=mark.status==Status.MATCH;
             if (!installed || complete() || mark.pos.equals(origin))
                 LevelRenderer.renderLineBox(pose,lines,bounds.inflate(mark.status==Status.MISSING?-.02:.005),
                         (color>>16)/255f,((color>>8)&255)/255f,(color&255)/255f,installed?.36f:mark==focus?1:.72f);
-            if (mark.pos.equals(origin)) {
+            if (servers==null && mark.pos.equals(origin)) {
                 var center=origin.getCenter().relative(facing,.53).subtract(eye);
                 var point=center.relative(facing,.26);
                 LevelRenderer.renderLineBox(pose,lines,new AABB(center,point).inflate(.075),1,.8f,.29f,1);

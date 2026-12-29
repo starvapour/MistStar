@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "UJU",
+    " F ",
+    "UGU"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "J": {
+      "item": "miststar:invar_rod"
+    },
+    "U": {
+      "item": "miststar:super_factory_bed"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_factory_bed",
+    "count": 4
+  }
+}

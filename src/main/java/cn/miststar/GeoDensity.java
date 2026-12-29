@@ -62,7 +62,8 @@ record GeoDensity(String axis,List<DensityFunction.NoiseHolder> fields) implemen
         if(cache.samples[i]==null || cache.keys[i]!=key || cache.source[i]!=noise){
             double n=value(2,x,z),f=value(3,x,z);
             var p=Geography.sample(x,z,value(0,x,z),value(1,x,z),n,f,value(4,x,z),value(5,x,z),value(6,x,z),value(7,x,z));
-            if (noise!=null && p.x()>-6800 && p.x()<-500 && p.z()>200 && p.z()<5800) {
+            // 短谷选址及长度按真实方块，原图筛选框在选址区四周另留谷壁和扭曲余量。
+            if (noise!=null && p.x()>-7200 && p.x()<-100 && p.z()>100 && p.z()<5800) {
                 int cx=Math.floorDiv(x,384),cz=Math.floorDiv(z,384);
                 if (cache.owner!=noise || cache.cellX!=cx || cache.cellZ!=cz) {
                     cache.owner=noise;
@@ -110,16 +111,20 @@ record GeoDensity(String axis,List<DensityFunction.NoiseHolder> fields) implemen
             default -> throw new IllegalArgumentException(axis);
         };
     }
-    private double value(int i,int x,int z){return fields.get(i).getValue(x,0,z);}
+    private double value(int i,int x,int z) {
+        return fields.get(i).getValue(Geography.fieldPosition(i,x),0,Geography.fieldPosition(i,z));
+    }
+    private static double value(net.minecraft.world.level.levelgen.RandomState state,int i,int x,int z) {
+        return state.getOrCreateNoise(ResourceKey.create(Registries.NOISE,ResourceLocation.fromNamespaceAndPath("miststar","geo_"+i)))
+                .getValue(Geography.fieldPosition(i,x),0,Geography.fieldPosition(i,z));
+    }
     static ValleyShape valley(net.minecraft.world.level.levelgen.RandomState state,int x,int z) {
-        return ValleyShape.pick(Math.floorDiv(x,384),Math.floorDiv(z,384),(i,u,v)->
-                state.getOrCreateNoise(ResourceKey.create(Registries.NOISE,ResourceLocation.fromNamespaceAndPath("miststar","geo_"+i))).getValue(u,0,v));
+        return ValleyShape.pick(Math.floorDiv(x,384),Math.floorDiv(z,384),(i,u,v)->value(state,i,u,v));
     }
     static Geography.Sample sample(WorldGenLevel w,BlockPos p) {
         var state=w.getLevel().getChunkSource().randomState();
         double[] a=new double[COUNT];
-        for(int i=0;i<COUNT;i++)
-            a[i]=state.getOrCreateNoise(ResourceKey.create(Registries.NOISE,ResourceLocation.fromNamespaceAndPath("miststar","geo_"+i))).getValue(p.getX(),0,p.getZ());
+        for(int i=0;i<COUNT;i++) a[i]=value(state,i,p.getX(),p.getZ());
         return Geography.sample(p.getX(),p.getZ(),a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);
     }
     static boolean crater(WorldGenLevel w,BlockPos p) {return sample(w,p).crater();}

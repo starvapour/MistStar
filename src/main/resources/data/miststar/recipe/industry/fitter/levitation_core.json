@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:flowing_crystal_reclaimed_shell"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:levitation_core",
+    "count": 1
+  },
+  "ticks": 240,
+  "second": {
+    "item": "miststar:vein_core"
+  },
+  "second_count": 1
+}

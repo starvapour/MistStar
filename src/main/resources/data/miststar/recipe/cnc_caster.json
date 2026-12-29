@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:clay_ball"
+      "item": "miststar:invar_plate"
     },
     "Y": {
-      "item": "minecraft:brick"
+      "item": "miststar:servo"
     },
     "U": {
       "item": "miststar:iron_caster"

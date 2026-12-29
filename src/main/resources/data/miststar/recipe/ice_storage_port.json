@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "JGJ",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:ice_storage_shell"
+    },
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "J": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_storage_port",
+    "count": 2
+  }
+}

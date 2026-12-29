@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_weather",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:lead_helmet"
+    },
+    "title": {
+      "translate": "advancement.miststar.lead_suit_entry"
+    },
+    "description": {
+      "translate": "advancement.miststar.lead_suit_entry.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

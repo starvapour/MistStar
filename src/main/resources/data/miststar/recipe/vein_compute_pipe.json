@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUG",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "B": {
+      "item": "miststar:resonant_matrix"
+    },
+    "U": {
+      "item": "miststar:super_compute_pipe"
+    },
+    "X": {
+      "item": "miststar:iridium_contact_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_compute_pipe",
+    "count": 1
+  }
+}

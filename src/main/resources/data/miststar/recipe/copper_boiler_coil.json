@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "W W",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "miststar:copper_plate"
+    },
+    "W": {
+      "item": "miststar:copper_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:copper_boiler_coil",
+    "count": 2
+  }
+}

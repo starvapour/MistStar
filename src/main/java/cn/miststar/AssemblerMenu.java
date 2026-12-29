@@ -107,6 +107,10 @@ final class AssemblerMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player player,int id) {
         if (!canOperate(player)) return false;
+        if (id>=0 && id<5) {
+            machine.setPort(id,machine.portOptions.toggle(machine.sides[id],false));
+            return true;
+        }
         if (id>=MARK && id<MARK+9) return !getCarried().isEmpty() && machine.assembler.mark(id-MARK,getCarried());
         if (id>=CLEAR && id<CLEAR+9) return machine.assembler.mark(id-CLEAR,ItemStack.EMPTY);
         if (id==PREVIOUS || id==NEXT) return machine.assembler.cycle(id==NEXT?1:-1);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:ice_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_bricks",
+    "count": 4
+  }
+}

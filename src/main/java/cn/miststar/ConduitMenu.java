@@ -24,13 +24,15 @@ final class ConduitMenu extends AbstractContainerMenu {
             ()->new MenuType<>((id,inv)->new ConduitMenu(id,inv,null),FeatureFlags.VANILLA_SET));
     private final Player owner;
     private final ConduitEntity line;
-    private final SimpleContainerData data=new SimpleContainerData(9);
+    private ConduitEntity channel;
+    private final SimpleContainerData data=new SimpleContainerData(10);
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
     private ConduitMenu(int id,Inventory inv,ConduitEntity line) {
         super(TYPE.get(),id);
         this.line=line;
+        if (line!=null) channel=next(-1);
         owner=inv.player;
         sync();
         addDataSlots(data);
@@ -45,18 +47,30 @@ final class ConduitMenu extends AbstractContainerMenu {
         var level=player.level();
         var pos=e.getBlockPos();
         return player.isAlive() && !player.isRemoved() && !player.isSpectator() && player.mayBuild()
-                && e.getLevel()==level && !e.isRemoved() && e.pipe().tier>=2 && player.canInteractWithBlock(pos,0)
+                && e.getLevel()==level && !e.isRemoved() && e.pipe().tier>=2 && e.usableMask()!=0 && player.canInteractWithBlock(pos,0)
                 && level.hasChunkAt(pos) && level.getBlockEntity(pos)==e && level.mayInteract(player,pos);
     }
 
-    private void sync() {
-        if (line==null || line.isRemoved()) return;
-        data.set(0,line.pipe().tier);
-        data.set(1,line.pipe().kind.ordinal());
-        data.set(2,line.speed());
-        for (var side:Conduits.SIDES) data.set(3+side.ordinal(),line.mode(side).ordinal());
+    private ConduitEntity next(int index) {
+        var kinds=BundleParts.KINDS;
+        int bits=line.usableMask();
+        for (int i=1;i<=kinds.length;i++) {
+            int n=(index+i)%kinds.length;
+            if ((bits&(1<<n))!=0) return line.lane(kinds[n]);
+        }
+        return null;
     }
 
+    private void sync() {
+        if (line==null || line.isRemoved() || channel==null) return;
+        data.set(0,line.pipe().tier);
+        data.set(1,channel.pipe().kind.ordinal());
+        data.set(2,channel.speed());
+        for (var side:Conduits.SIDES) data.set(3+side.ordinal(),channel.mode(side).ordinal());
+        data.set(9,line.pipe().kind==Conduits.Kind.BUNDLE?line.usableMask():0);
+    }
+
+    int channels() { return data.get(9); }
     int tier() { return data.get(0); }
     Conduits.Kind kind() { return Conduits.Kind.values()[data.get(1)]; }
     int speed() { return data.get(2); }
@@ -67,16 +81,23 @@ final class ConduitMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean clickMenuButton(Player player,int button) {
-        if (line==null || button<0 || button>=41 || player.containerMenu!=this || !stillValid(player)) return false;
+        if (line==null || channel==null || button<0 || button>41 || player.containerMenu!=this || !stillValid(player)
+                || channel.isRemoved() || line.lane(channel.pipe().kind)!=channel) return false;
+        if (button==41) {
+            if (Integer.bitCount(channels())<2) return false;
+            channel=next(kind().ordinal());
+            broadcastChanges();
+            return true;
+        }
         var side=button<36?Conduits.SIDES[button/6]:Direction.UP;
         if (!player.mayUseItemAt(line.getBlockPos(),side,ItemStack.EMPTY)) return false;
         if (button<36) {
             var mode=Mode.ALL[button%6];
-            if (!mode.available(tier())) return false;
-            line.configure(side,mode);
+            if (!mode.available(tier()) || kind().signal() && mode!=Mode.BOTH && mode!=Mode.OFF) return false;
+            channel.configure(side,mode);
         } else {
             if (tier()<3 || button-36>kind().lastStep(tier())) return false;
-            line.speed(button-36);
+            channel.speed(button-36);
         }
         player.level().gameEvent(player,GameEvent.BLOCK_CHANGE,line.getBlockPos());
         broadcastChanges();

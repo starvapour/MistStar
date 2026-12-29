@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stone_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:stone_storage_power",
+      "miststar:stone_storage_liquid",
+      "miststar:stone_storage_gas",
+      "miststar:stone_storage_item",
+      "miststar:stone_storage_shell",
+      "miststar:stone_storage_port"
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -17,6 +18,7 @@ final class WornRing {
     // 戒指专位优先，随后是通用位，最后才使用额外允许佩戴光戒的类别
     private static final int[] ORDER={7,8,0,1,2,3,4,5,6,9,10,11};
     private static final String[] TYPES=Arrays.stream(ORDER).mapToObj(AccessoryMenu::type).distinct().toArray(String[]::new);
+    private static final String[] GLOVE_TYPES={"hands","curio"};
     private record Access(Method inventory,Method groups,Method stacks,Method active,Method renders,
                           Method canToggle,Method updating) {}
     private record Group(Object handler,IItemHandler items,List<?> active,List<?> renders) {
@@ -112,24 +114,32 @@ final class WornRing {
     }
 
     private static Match select(ServerPlayer player,boolean visible) {
+        return select(player,visible,RiftRing.class,TYPES);
+    }
+
+    static boolean gloves(ServerPlayer player,boolean visible) {
+        return select(player,visible,DiveSuit.Gloves.class,GLOVE_TYPES)!=null;
+    }
+
+    private static Match select(ServerPlayer player,boolean visible,Class<? extends Item> kind,String[] types) {
         if (Accessories.builtin()) {
             var store=Accessories.storage(player);
             for (int i:ORDER) {
                 var stack=store.getItem(i);
-                if (stack.getItem() instanceof RiftRing && AccessoryMenu.accepts(i,stack) && (!visible || store.visible(i)))
+                if (kind.isInstance(stack.getItem()) && AccessoryMenu.accepts(i,stack) && (!visible || store.visible(i)))
                     return new Match(AccessoryMenu.type(i),i,stack);
             }
             return null;
         }
         var gear=external(player);
         if (gear==null) return null;
-        for (var type:TYPES) {
+        for (var type:types) {
             var group=gear.group(type);
             if (group==null) continue;
             for (int i=0;i<group.items.getSlots();i++) {
                 if (!group.enabled(i) || visible && !group.visible(i)) continue;
                 var stack=group.items.getStackInSlot(i);
-                if (stack.getItem() instanceof RiftRing) return new Match(type,i,stack);
+                if (kind.isInstance(stack.getItem())) return new Match(type,i,stack);
             }
         }
         return null;

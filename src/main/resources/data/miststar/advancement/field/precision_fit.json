@@ -1,0 +1,57 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "stasis_valve": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:stasis_valve"
+          }
+        ]
+      }
+    },
+    "servo_wing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:servo_wing"
+          }
+        ]
+      }
+    },
+    "levitation_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:levitation_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stasis_valve",
+      "servo_wing",
+      "levitation_core"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.precision_fit"
+    },
+    "description": {
+      "translate": "advancement.miststar.precision_fit.desc"
+    },
+    "icon": {
+      "id": "miststar:stasis_valve"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

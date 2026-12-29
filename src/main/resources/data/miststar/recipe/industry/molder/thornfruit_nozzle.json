@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "molder",
+  "tier": 1,
+  "first": {
+    "item": "miststar:air_sac_jellyfish_fragment"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:thornfruit_nozzle",
+    "count": 1
+  },
+  "ticks": 100,
+  "second": {
+    "item": "miststar:floating_thornfruit_seed_spine"
+  },
+  "second_count": 1
+}

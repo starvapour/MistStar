@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " J ",
+    "XGX",
+    "FFF"
+  ],
+  "key": {
+    "J": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "F": {
+      "item": "miststar:wood_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_battery",
+    "count": 1
+  }
+}

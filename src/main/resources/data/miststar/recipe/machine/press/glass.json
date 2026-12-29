@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "press",
+  "ticks": 100,
+  "first": {
+    "item": "minecraft:glass"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:glass_ingot",
+    "count": 1
+  }
+}

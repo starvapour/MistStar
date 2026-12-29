@@ -1,12 +1,16 @@
 package cn.miststar;
 
 import java.util.List;
+import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,10 +29,35 @@ public final class IndustrialJeiGas implements IModPlugin, IIngredientHelper<Ind
     record Vapor(FluidStack stack) {}
     static final IIngredientType<Vapor> TYPE=()->Vapor.class;
 
+    static void add(IRecipeSlotBuilder slot,FluidStack stack) {
+        slot.addIngredient(TYPE,new Vapor(stack.copy()));
+    }
+
+    // 同一份气体只显示一次，另为 Mek 原生化学品建反查索引
+    static void alias(IRecipeLayoutBuilder layout,RecipeIngredientRole role,FluidStack stack) {
+        if (!Conduits.MEK || stack.isEmpty() || !stack.isComponentsPatchEmpty()) return;
+        if (ReactorGases.isSteam(stack)) Mek.index(layout,role,stack.getAmount(),"steam");
+        else if (stack.is(ReactorGases.hydrogen())) Mek.index(layout,role,stack.getAmount(),"hydrogen");
+        else if (stack.is(ReactorGases.oxygen())) Mek.index(layout,role,stack.getAmount(),"oxygen");
+    }
+
+    private static final class Mek {
+        static void index(IRecipeLayoutBuilder layout,RecipeIngredientRole role,int amount,String key) {
+            var id=ResourceLocation.fromNamespaceAndPath("mekanism",key);
+            if (mekanism.client.recipe_viewer.jei.MekanismJEI.shouldLoad())
+                mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(id).ifPresent(chemical->
+                        layout.addInvisibleIngredients(role).addIngredient(
+                                mekanism.client.recipe_viewer.jei.MekanismJEI.TYPE_CHEMICAL,
+                                new mekanism.api.chemical.ChemicalStack(chemical,amount)));
+            if (key.equals("steam")) BuiltInRegistries.FLUID.getOptional(id).ifPresent(fluid->
+                    layout.addInvisibleIngredients(role).addFluidStack(fluid,amount));
+        }
+    }
+
     @Override public ResourceLocation getPluginUid() { return Cocoon.id("industrial_vapor"); }
     @Override public void registerIngredients(IModIngredientRegistration registration) {
-        var gases=MaterialPhases.MATERIALS.stream()
-                .map(key->new Vapor(new FluidStack(MaterialPhases.vapor(key),1000))).toList();
+        var gases=Stream.concat(MaterialPhases.MATERIALS.stream().map(key->MaterialPhases.vapor(key)),
+                ReactorGases.fluids().stream()).map(fluid->new Vapor(new FluidStack(fluid,1000))).toList();
         registration.register(TYPE,gases,this,this,FluidStack.CODEC.xmap(Vapor::new,Vapor::stack));
     }
 

@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 final class MachinePorts {
-    private static final int INPUT=1,OUTPUT=2,POWER=3;
+    private static final int INPUT=1,OUTPUT=2;
     private static final FluidStack WATER=new FluidStack(Fluids.WATER,1);
     private long time=Long.MIN_VALUE;
     private int items,water,energy,cursor;
@@ -25,13 +26,15 @@ final class MachinePorts {
 
     static void register(IEventBus bus) {
         bus.addListener((RegisterCapabilitiesEvent event)->{
+            FactoryPorts.register(event);
             var type=Machines.TYPE.get();
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(e,side)->{
+                if (e.kind.equals("pump") || e.fluids.electrolyzer) return null;
                 int mode=mode(e,side);
                 return mode==INPUT || mode==OUTPUT ? new Cargo(e,side,mode,false) : null;
             });
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,type,
-                    (e,side)->mode(e,side)==POWER ? new Power(e,side) : null);
+                    (e,side)->MachinePortState.power(configured(e,side)) ? new Power(e,side) : null);
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,type,
                     (e,side)->e.kind.equals("freezer") && mode(e,side)==INPUT ? new Inlet(e,side,false)
                             : e.fluids.port(side,mode(e,side),false));
@@ -52,7 +55,22 @@ final class MachinePorts {
         };
     }
 
+    static boolean compute(BlockEntity e,Direction face) {
+        if (face==null || e==null || e.isRemoved() || e.getLevel()==null) return false;
+        if (e instanceof ComputeServer.Entity server) return MachinePortState.compute(server.mode(face));
+        if (e instanceof MachineEntity machine) return machine.tier>=3 && MachinePortState.compute(configured(machine,face));
+        if (e instanceof GridPowerEntity grid && grid.generator && grid.tier>=3) {
+            var front=grid.getBlockState().getValue(Machines.FACING);
+            for (int i=0;i<grid.sides.length;i++) if (side(front,i)==face) return MachinePortState.compute(grid.sides[i]);
+        }
+        return false;
+    }
+
     private static int mode(MachineEntity e,Direction face) {
+        return MachinePortState.material(configured(e,face));
+    }
+
+    private static int configured(MachineEntity e,Direction face) {
         if (face==null || e.tier<2 || e.isRemoved() || e.getLevel()==null) return 0;
         var front=e.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         for (int i=0;i<e.sides.length;i++) if (side(front,i)==face) return e.sides[i];
@@ -90,8 +108,8 @@ final class MachinePorts {
     static int inputs(MachineEntity e) {
         if (e.assembler!=null) return MachineAssembler.SIZE;
         return switch (e.kind) {
-            case "alloy","freezer","squeezer","roller","wiremill","sifter","mill","press","melter","rock_former" -> 2;
-            case "pump" -> 0;
+            case "alloy","freezer","squeezer","roller","wiremill","sifter","mill","molder","fitter","melter","rock_former" -> 2;
+            case "pump","electrolyzer" -> 0;
             default -> 1;
         };
     }
@@ -173,7 +191,7 @@ final class MachinePorts {
     }
 
     private record Power(MachineEntity e,Direction face) implements IEnergyStorage {
-        @Override public boolean canReceive() { return mode(e,face)==POWER && !e.ports.busy; }
+        @Override public boolean canReceive() { return MachinePortState.power(configured(e,face)) && !e.ports.busy; }
         @Override public boolean canExtract() { return false; }
         @Override public int getEnergyStored() { return canReceive()?e.energy:0; }
         @Override public int getMaxEnergyStored() { return canReceive()?Math.max(e.energyCapacity(),e.energy):0; }
@@ -232,19 +250,20 @@ final class MachinePorts {
         int first=cursor;
         for (int i=0;i<e.sides.length;i++) {
             int index=(first+i)%e.sides.length;
-            int access=e.sides[index];
+            int access=MachinePortState.material(e.sides[index]);
             boolean pull=access==INPUT && e.pull;
             if (!pull && (access!=OUTPUT || !e.push)) continue;
             boolean fill=pull && e.kind.equals("freezer") && water>0 && e.water<e.fluidCapacity();
             boolean fluid=water>0 && (pull?e.fluids.inlet && e.fluids.input.getAmount()<e.fluidCapacity():
-                    e.fluids.outlet && !e.fluids.output.isEmpty());
+                    e.fluids.outlet && (!e.fluids.output.isEmpty() || !e.fluids.oxygen.isEmpty()));
             boolean cargo=items>0 && (pull?hasRoom(e):!e.getItem(2).isEmpty() || !e.getItem(4).isEmpty()
                     || e.kind.equals("sawmill") && !e.getItem(5).isEmpty() || spentBucket(e) || e.assembler!=null);
             if (!cargo && !fill && !fluid) continue;
             var face=side(front,index);
-            var pos=e.getBlockPos().relative(face);
-            if (!level.hasChunkAt(pos)) continue;
-            var opposite=face.getOpposite();
+            var neighbor=FactoryPorts.neighbor(e,front,index);
+            if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
+            var pos=neighbor.pos();
+            var opposite=neighbor.face().getOpposite();
             if (fill) {
                 var source=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,opposite);
                 if (source!=null) {
@@ -253,29 +272,58 @@ final class MachinePorts {
                 }
             }
             if (fluid) {
-                var target=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,opposite);
+                var target=!pull && e.fluids.electrolyzer?ReactorGases.neighbor(level,pos,opposite)
+                        :level.getCapability(Capabilities.FluidHandler.BLOCK,pos,opposite);
                 var tank=e.fluids.port(face,access,true);
                 boolean sent=false;
                 if (target!=null) {
-                    var filter=e.fluids.input;
-                    var moved=!pull?FluidUtil.tryFluidTransfer(target,tank,water,true)
+                    var filter=e.kind.equals("melter") || e.fluids.electrolyzer?WATER:e.fluids.input;
+                    var moved=!pull?pushFluid(tank,target)
+                            :e.kind.equals("squeezer")?pullSteam(tank,target)
                             :filter.isEmpty()?FluidUtil.tryFluidTransfer(tank,target,water,true)
                             :FluidUtil.tryFluidTransfer(tank,target,filter.copyWithAmount(water),true);
                     sent=!moved.isEmpty();
                 }
-                if (!sent && Conduits.MEK && e.kind.equals("filler"))
+                if (!sent && Conduits.MEK && (e.kind.equals("filler") || pull && e.kind.equals("squeezer")
+                        || !pull && e.kind.equals("melter") && e.fluids.output.getFluidType().isLighterThanAir()))
                     sent=MekGasPort.transfer(e,tank,pos,opposite,pull,water)>0;
                 if (sent) cursor=(index+1)%e.sides.length;
             }
             if (!cargo) continue;
-            var neighbor=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,opposite);
-            if (neighbor==null) continue;
+            var handler=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,opposite);
+            if (handler==null) continue;
             var here=new Cargo(e,face,access,true);
             int before=items;
-            if (pull) move(e,neighbor,here);
-            else move(e,here,neighbor);
+            if (pull) move(e,handler,here);
+            else move(e,here,handler);
             if (items<before) cursor=(index+1)%e.sides.length;
         }
+    }
+
+    // 气仓独立试送以便过滤管和已装气的罐子只收匹配的气体
+    private FluidStack pushFluid(IFluidHandler tank,IFluidHandler target) {
+        if (tank.getTanks()==1) return FluidUtil.tryFluidTransfer(target,tank,water,true);
+        for (int i=0;i<tank.getTanks();i++) {
+            var gas=tank.getFluidInTank(i);
+            if (gas.isEmpty()) continue;
+            var moved=FluidUtil.tryFluidTransfer(target,tank,gas.copyWithAmount(water),true);
+            if (!moved.isEmpty()) return moved;
+        }
+        return FluidStack.EMPTY;
+    }
+
+    // 外设可能同时存水和汽。用来源自身的流体种类取汽，进入压榨机后再归一化。
+    private FluidStack pullSteam(IFluidHandler tank,IFluidHandler source) {
+        var steam=new FluidStack(ReactorGases.steam(),water);
+        var moved=FluidUtil.tryFluidTransfer(tank,source,steam,true);
+        if (moved.isEmpty() && Conduits.MEK) {
+            for (int i=0;i<source.getTanks();i++) {
+                var fluid=source.getFluidInTank(i);
+                if (!fluid.is(ReactorGases.steam()) && ReactorGases.isSteam(fluid))
+                    return FluidUtil.tryFluidTransfer(tank,source,fluid.copyWithAmount(water),true);
+            }
+        }
+        return moved;
     }
 
     private void move(MachineEntity e,IItemHandler from,IItemHandler to) {

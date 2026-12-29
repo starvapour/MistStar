@@ -84,7 +84,14 @@ public final class BiomeHud {
         if (!mc.options.hideGui) ScannerView.staticNoise(g,mc);
         ScannerView.draw(g);
         TransitView.flash(g);
-        if (mc.level==null || mc.player==null || mc.options.hideGui || !Miststar.BIOME_HUD.get() || !carryingPda(mc.player)) return;
+        if (mc.level==null || mc.player==null || mc.options.hideGui) return;
+        int y=ScannerView.active()?29:6;
+        if (Miststar.BIOME_HUD.get() && carryingPda(mc.player)) y=environment(mc,g,y)+4;
+        FactoryProjection.drawHud(mc,g,y);
+    }
+
+    // 将缩放后的实际底边交给装配提示，隐藏扫描栏时不留空位
+    private static int environment(Minecraft mc,net.minecraft.client.gui.GuiGraphics g,int y) {
         var pos=mc.player.blockPosition();
         var id=mc.level.getBiome(pos).unwrapKey().orElseThrow().location();
         var biome=Component.translatableWithFallback(id.toLanguageKey("biome"),id.toString());
@@ -105,7 +112,7 @@ public final class BiomeHud {
         int h=46;
         int cyan=0xff63ede2;
         g.pose().pushPose();
-        g.pose().translate(6,ScannerView.active()?29:6,0);
+        g.pose().translate(6,y,0);
         float scale=Math.min(1f,g.guiWidth()*.44f/w);
         g.pose().scale(scale,scale,1);
         g.fillGradient(0,0,w,h,0xd00a2334,0xae051322);
@@ -121,6 +128,7 @@ public final class BiomeHud {
         g.drawString(font,weather,w-font.width(weather)-8,21,0xffa9d7e5,false);
         g.drawString(font,coordinates,9,34,cyan,false);
         g.pose().popPose();
+        return y+(int)Math.ceil(h*scale);
     }
 
     @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)

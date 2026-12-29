@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "X": {
+      "item": "minecraft:lever"
+    },
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "B": {
+      "item": "minecraft:cobblestone"
+    },
+    "U": {
+      "item": "miststar:wood_logistics_driver"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_logistics_driver",
+    "count": 1
+  }
+}

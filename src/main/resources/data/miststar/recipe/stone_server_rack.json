@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUJ",
+    "YGY"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "item": "minecraft:redstone"
+    },
+    "J": {
+      "item": "minecraft:cobblestone"
+    },
+    "U": {
+      "item": "miststar:wood_server_rack"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_server_rack",
+    "count": 1
+  }
+}

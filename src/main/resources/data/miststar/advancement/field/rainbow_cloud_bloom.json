@@ -1,0 +1,30 @@
+{
+  "parent": "miststar:land/group_flora",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:rainbow_cloud_bloom"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:rainbow_cloud_bloom"
+    },
+    "title": {
+      "translate": "advancement.miststar.rainbow_cloud_bloom"
+    },
+    "description": {
+      "translate": "advancement.miststar.rainbow_cloud_bloom.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

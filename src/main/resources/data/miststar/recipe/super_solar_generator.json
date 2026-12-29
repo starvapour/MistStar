@@ -20,7 +20,7 @@
       "item": "minecraft:glass"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:gold_contact_substrate"
     },
     "U": {
       "item": "miststar:cnc_solar_generator"

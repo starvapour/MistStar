@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:cracklefruit"
+    }
+  ],
+  "result": {
+    "id": "miststar:cracklefruit_seeds",
+    "count": 1
+  }
+}

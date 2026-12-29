@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:string"
+      "item": "miststar:drive_shaft"
     },
     "Y": {
-      "item": "minecraft:stick"
+      "item": "miststar:precision_bearing"
     },
     "U": {
       "item": "miststar:iron_sifter"

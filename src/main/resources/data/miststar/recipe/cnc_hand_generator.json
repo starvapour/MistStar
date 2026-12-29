@@ -20,7 +20,7 @@
       "item": "minecraft:lever"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:drive_shaft"
     },
     "U": {
       "item": "miststar:iron_hand_generator"

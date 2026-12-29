@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "FGF",
+    "YBY"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass"
+    },
+    "X": {
+      "item": "minecraft:lever"
+    },
+    "Y": {
+      "item": "minecraft:flint"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_pipe_assembler",
+    "count": 1
+  }
+}

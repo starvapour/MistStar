@@ -2,7 +2,10 @@ package cn.miststar;
 
 // 世界种子只通过外部连续噪声进入，气候和高程使用相同的弯曲平面
 final class Geography {
-    static final int PERIOD=24576;
+    // 地标、海陆轮廓和气候分带使用原图坐标。每个世界方块对应三格原图，Y 始终是实际高度。
+    static final int SCALE=3;
+    private static final int MAP_PERIOD=24576;
+    static final int PERIOD=MAP_PERIOD/SCALE;
     private static final double SEA=63, DIAGONAL=Math.sqrt(.5);
     record Sample(double x,double z,double temperature,double humidity,double continentalness,
                   double erosion,double ridges,double weight,double height,double ice,boolean crater) {}
@@ -11,7 +14,11 @@ final class Geography {
 
     private static double clip(double x) { return Math.clamp(x,-1,1); }
     private static double mix(double a,double b,double w) { return a+(b-a)*w; }
-    private static double fold(double v) { return v-PERIOD*Math.floor(v/PERIOD+.5); }
+    // 第四路是地表短波细节，亦用作城市和短谷的局部随机源，保留其真实波长。
+    static double fieldPosition(int field,int block) { return field==3?block:(double)block*SCALE; }
+    private static double fold(double v) { return v-MAP_PERIOD*Math.floor(v/MAP_PERIOD+.5); }
+    static double mapX(double worldX,double warp) { return fold(worldX*SCALE-3800+630*clip(warp)); }
+    static double mapZ(double worldZ,double warp) { return fold(worldZ*SCALE+2300+590*clip(warp)); }
     private static double sq(double x) { return x*x; }
     private static double distance(double x,double z) { return Math.sqrt(x*x+z*z); }
     private static double ease(double a,double b,double v) {
@@ -76,12 +83,14 @@ final class Geography {
             double edge=d-outer;
             double k=1-ease(8,108,edge);
             if (k<=0) return;
-            double top;
-            if (d<=36) top=122+1.6*sq(Math.min(d,20)/20)+19.4*ease(20,36,d);
+            // 山体随海陆版图缩放，中央小池、熔岩湖和口沿保留原来的实际格数。
+            double local=d/SCALE,top;
+            if (local<=36) top=122+1.6*sq(Math.min(local,20)/20)+19.4*ease(20,36,local);
             else {
-                double fade=ease(36,outer,d);
-                double slope=1-Math.clamp((d-36)/(outer-36),0,1);
-                double ash=(4*n+1.6*f)*ease(36,105,d);
+                double rim=36*SCALE;
+                double fade=ease(rim,outer,d);
+                double slope=1-Math.clamp((d-rim)/(outer-rim),0,1);
+                double ash=(4*n+1.6*f)*ease(rim,rim+69,d);
                 top=143-(island?80:64)*(1-.57*slope*slope-.43*slope)+ash*(island?1-fade:1);
                 if (island && edge>0) top=63-28*edge/(72+edge);
             }
@@ -94,7 +103,7 @@ final class Geography {
             r=mix(r,.28,k);
             e=mix(e,.04,k);
             e=mix(e,.987,flank);
-            crater=d<=20;
+            crater=local<=20;
         }
 
         // 天坑底部略高于水面，外圈先形成起伏沙台再过渡到自然荒漠
@@ -115,7 +124,7 @@ final class Geography {
 
     static Sample sample(double worldX,double worldZ,double warpX,double warpZ,double noise,double detail,
                          double climate,double wet,double ridge,double erosion) {
-        double x=fold(worldX-3800+630*clip(warpX)),z=fold(worldZ+2300+590*clip(warpZ));
+        double x=mapX(worldX,warpX),z=mapZ(worldZ,warpZ);
         double n=clip(noise),f=clip(detail),a=clip(climate),m=clip(wet),b=clip(erosion);
         double dx=x+3600,az=Math.abs(z);
         double coast=127*n+34*f+(124*a-77*m)*ease(600,1750,az);

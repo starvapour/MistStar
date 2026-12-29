@@ -7,7 +7,7 @@
 **Step through a wormhole into the sci-fi alien world of *《星体意识》* — explore a living biosphere beneath three moons in orbit.**
 
 <p>
-  <strong>English</strong> · <a href="README_zh.md">简体中文</a>
+  <strong>English</strong> · <a href="README_zh.md">简体中文</a> · <a href="https://www.curseforge.com/minecraft/mc-mods/miststar">CurseForge</a>
 </p>
 
 <p>
@@ -57,9 +57,9 @@ This is far more than a reskinned survival experience. Look up and watch three m
       <b>Roost Leviathan</b><br><sub>A living island drifting through the open ocean</sub>
     </td>
     <td align="center" width="50%">
-      <img src=".github/screenshots/gangli_fire_moon.jpg" alt="Gangli, the Moon of Fire under blazing fire rain" width="100%">
+      <img src=".github/screenshots/qingshang_lightning_tower.jpg" alt="Lightning strikes the tower beside two violet plumes on Qingshang" width="100%">
       <br>
-      <b>Gangli · Moon of Fire</b><br><sub>Molten seas beneath a storm of fire rain</sub>
+      <b>Qingshang · Moon of Thunder</b><br><sub>A lightning strike seen from the foot of the tower</sub>
     </td>
   </tr>
   <tr>
@@ -84,6 +84,39 @@ This is far more than a reskinned survival experience. Look up and watch three m
       <img src=".github/screenshots/mist_star_night_sky.jpg" alt="Mist Star night sky with the Eye of the Star and moons" width="100%">
       <br>
       <b>Night Sky of Mist Star</b><br><sub>Starband and orbiting moons rising above alien canopies</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Industry: From Hand-Cranked Frames to Fusion Plants
+
+Beyond exploration and wildlife, Mist Star features a complete six-tier industrial progression — starting with hand-cranked timber workshops and scaling through Stone, Iron, CNC, Superconducting, and Energy Vein eras, plus decorative Ice editions (seven styles in total). Grind, smelt, roll plates, draw wire, assemble precision parts, and electrolyze water into hydrogen and oxygen on standalone frames, then grow into multi-block production lines, bundled logistics pipes, expandable bulk warehouses, water-cooled compute arrays, and a full grid spanning wind, hydro, geothermal, solar thermal, fission, and fusion power. Built-in layered 3D blueprints and in-world projections in your PDA guide every large build block by block.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/machine_tiers.jpg" alt="Seven styles of Precision Assemblers displayed side by side" width="100%">
+      <br>
+      <b>Seven Machine Styles</b><br><sub>Precision Assemblers across decorative Ice, Wood, and Stone (top) through Iron, CNC, Superconducting, and Energy Vein (bottom)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/mineral_gallery.jpg" alt="Mist Star native ores and distinctive surface and seabed deposits on display" width="100%">
+      <br>
+      <b>Minerals of Mist Star</b><br><sub>Native and rare ores alongside distinctive deposits such as oil sand and manganese nodules</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/aggregation_tanks.jpg" alt="Five Aggregation Tanks holding exotic particles surrounded by single-block machines" width="100%">
+      <br>
+      <b>Standalone Machines &amp; Tanks</b><br><sub>Single-block processors paired with Aggregation Tanks holding distinct exotic particles</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fusion_complex.jpg" alt="A fusion reactor linked to a water-cooled compute center in front of a solar thermal tower" width="100%">
+      <br>
+      <b>Multi-Block Power Complex</b><br><sub>A fusion reactor linked to a water-cooled compute center, backed by a heliostat solar tower</sub>
     </td>
   </tr>
 </table>
@@ -117,17 +150,21 @@ This is far more than a reskinned survival experience. Look up and watch three m
 
 ---
 
+## Mod Compatibility
+
+Mist Star runs standalone with no required dependencies, and offers optional native integration with the following standards and mods:
+
+- **Common Material Tags**: Ores, raw metals, ingots, and dusts share standard tags for cross-mod recipes.
+- **NeoForge Fluids & Energy (FE)**: Fluid- and power-capable machinery, pipes, and tanks interoperate natively with standard fluid and FE networks.
+- **Mekanism**: Chemical handlers interoperate with supported gases such as steam.
+- **Curios API**: Automatically takes over the built-in accessory panel.
+- **Applied Energistics 2 (AE2)**: Generates meteorites in new Mist Star chunks for Certus Quartz and inscriber presses.
+
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) for **Minecraft Java 1.21.1** using **Java 21**. Recommended: `21.1.268` (minimum supported: `21.1.181`; other mods in a modpack may require a newer version).
-2. Place the Mist Star JAR file in your instance's `mods` folder. The filename starts with `miststar-` and ends in `.jar`. No additional mods are required.
+2. Download Mist Star from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/miststar) and place the `miststar-` JAR in your instance's `mods` folder. No additional mods are required.
 3. For multiplayer, install the exact same version on both client and server. Creating a new world is recommended; always back up existing saves first. Do not mix mod loaders or migrate saves from older Forge builds.
-
-## Wearing the Space-Cleaving Ring
-
-Click the button in the top left of your character preview or press `G` to open Accessories. The side panel provides 12 slots of 10 types, including two ring slots and two charm slots. Drag or Shift-click the ring to equip it. By default, press `V` to travel or sneak and press `V` to change the anchor. You can still use the ring in your hand by right-clicking or sneak-right-clicking.
-
-With **Curios** installed, the Curios panel replaces the built-in one. At login, each equipped accessory moves to a matching free slot or returns to your inventory. If your inventory is full, free one slot and close the screen. **Before removing Curios, put your accessories back in your inventory and save the game.** Items stored by Curios may become inaccessible after you remove it.
 
 ## Main Menu Music
 

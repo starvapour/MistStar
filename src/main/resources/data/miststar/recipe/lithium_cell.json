@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C A",
+    "GLI",
+    " W "
+  ],
+  "key": {
+    "C": {
+      "item": "miststar:copper_plate"
+    },
+    "A": {
+      "item": "miststar:aluminum_plate"
+    },
+    "G": {
+      "item": "miststar:graphite_electrode"
+    },
+    "L": {
+      "item": "miststar:lithium_ingot"
+    },
+    "I": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "W": {
+      "item": "miststar:solder_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:lithium_cell",
+    "count": 1
+  }
+}

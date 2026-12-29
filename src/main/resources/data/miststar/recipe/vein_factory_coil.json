@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "UJU",
+    "FG "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "J": {
+      "item": "miststar:silver_clad_wire"
+    },
+    "U": {
+      "item": "miststar:factory_coil"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_factory_coil",
+    "count": 2
+  }
+}

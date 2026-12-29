@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUY",
+    " G "
+  ],
+  "key": {
+    "U": {
+      "item": "miststar:wood_storage_power"
+    },
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "J": {
+      "item": "minecraft:cobblestone"
+    },
+    "X": {
+      "item": "minecraft:redstone"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_storage_power",
+    "count": 1
+  }
+}

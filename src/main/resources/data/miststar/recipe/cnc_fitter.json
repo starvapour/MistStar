@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "B": {
+      "item": "miststar:copper_wire"
+    },
+    "X": {
+      "item": "miststar:precision_bearing"
+    },
+    "Y": {
+      "item": "miststar:servo"
+    },
+    "U": {
+      "item": "miststar:iron_fitter"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_fitter",
+    "count": 1
+  }
+}

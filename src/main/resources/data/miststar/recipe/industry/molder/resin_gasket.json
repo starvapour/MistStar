@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "molder",
+  "tier": 1,
+  "first": {
+    "tag": "miststar:stasis_seals"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:resin_gasket",
+    "count": 2
+  },
+  "ticks": 80,
+  "second": {
+    "item": "minecraft:string"
+  },
+  "second_count": 1
+}

@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:flint"
+      "item": "miststar:cast_iron_plate"
     },
     "Y": {
-      "item": "minecraft:cobblestone"
+      "item": "miststar:laminated_stator"
     },
     "U": {
       "item": "miststar:cnc_mill"

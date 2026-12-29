@@ -320,6 +320,18 @@
     {
       "id": "miststar:flowing_crystal_vapor",
       "required": false
+    },
+    {
+      "id": "miststar:deuterium",
+      "required": false
+    },
+    {
+      "id": "miststar:tritium",
+      "required": false
+    },
+    {
+      "id": "miststar:helium",
+      "required": false
     }
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "U": {
+      "item": "miststar:cnc_pipe_assembler"
+    },
+    "X": {
+      "item": "miststar:laminated_stator"
+    },
+    "Y": {
+      "item": "miststar:shape_memory_bronze_rod"
+    }
+  },
+  "result": {
+    "id": "miststar:super_pipe_assembler",
+    "count": 1
+  }
+}

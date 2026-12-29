@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "first": {
+    "item": "miststar:nickel_steel_plate"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:turbine_blade",
+    "count": 4
+  },
+  "ticks": 200,
+  "line": "lathe"
+}

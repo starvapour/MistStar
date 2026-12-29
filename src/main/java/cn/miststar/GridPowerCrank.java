@@ -2,6 +2,7 @@ package cn.miststar;
 
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 // 原版按住使用键每四刻发出一次交互。每位玩家只能带动一台，连点不能叠加手摇时间。
@@ -19,7 +20,7 @@ final class GridPowerCrank {
     private int turns;
     private long generated=Long.MIN_VALUE;
 
-    private static boolean canTurn(GridPowerEntity machine,ServerPlayer player) {
+    static boolean canTurn(BlockEntity machine,ServerPlayer player) {
         var pos=machine.getBlockPos();
         return !machine.isRemoved() && !(player instanceof FakePlayer) && player.isAlive() && !player.isSpectator()
                 && !player.isShiftKeyDown() && !player.hasDisconnected() && !player.isRemoved()

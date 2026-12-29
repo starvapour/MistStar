@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "X": {
+      "item": "miststar:servo"
+    },
+    "Y": {
+      "item": "minecraft:piston"
+    },
+    "B": {
+      "tag": "c:ingots/copper"
+    },
+    "U": {
+      "item": "miststar:stone_logistics_driver"
+    }
+  },
+  "result": {
+    "id": "miststar:iron_logistics_driver",
+    "count": 1
+  }
+}

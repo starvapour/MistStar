@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:brick"
+      "item": "miststar:drive_shaft"
     },
     "Y": {
-      "item": "minecraft:cobblestone"
+      "item": "miststar:precision_bearing"
     },
     "U": {
       "item": "miststar:iron_roller"

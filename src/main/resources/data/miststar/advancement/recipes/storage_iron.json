@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:insulating_ceramic"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:iron_storage_power",
+      "miststar:iron_storage_liquid",
+      "miststar:iron_storage_gas",
+      "miststar:iron_storage_item",
+      "miststar:iron_storage_shell",
+      "miststar:iron_storage_port"
+    ]
+  }
+}

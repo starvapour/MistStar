@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " FJ",
+    "FGF",
+    "JF "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "J": {
+      "item": "minecraft:cobblestone"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_factory_combined_cycle",
+    "count": 1
+  }
+}

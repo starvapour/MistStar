@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YJY",
+    "F F",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:wood_ingot"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "X": {
+      "item": "minecraft:lever"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    },
+    "J": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_cooling_unit",
+    "count": 1
+  }
+}

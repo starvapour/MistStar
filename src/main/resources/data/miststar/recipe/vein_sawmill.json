@@ -17,10 +17,10 @@
       "item": "miststar:platinum_wire"
     },
     "X": {
-      "item": "minecraft:flint"
+      "item": "miststar:tungsten_steel_plate"
     },
     "Y": {
-      "item": "minecraft:stick"
+      "item": "miststar:flux_coupler"
     },
     "U": {
       "item": "miststar:super_sawmill"

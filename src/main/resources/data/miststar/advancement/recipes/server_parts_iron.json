@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:insulating_ceramic"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:iron_server_rack",
+      "miststar:iron_cable_tray",
+      "miststar:iron_cooling_unit"
+    ]
+  }
+}

@@ -13,6 +13,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.Items;
@@ -165,6 +170,12 @@ public final class Miststar {
 
     public Miststar(IEventBus bus, ModContainer context) {
         context.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,MachineTuning.SPEC,"miststar-machines.toml");
+        // 仅为 AE2 补充母星群系及海床判定，沿用原生陨石结构、选址和罗盘登记。
+        if (ModList.get().isLoaded("ae2")) {
+            bus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
+                    ResourceLocation.fromNamespaceAndPath("miststar", "datapacks/ae2"), PackType.SERVER_DATA,
+                    Component.translatable("pack.miststar.ae2"), PackSource.BUILT_IN, true, Pack.Position.TOP));
+        }
         NeoForge.EVENT_BUS.addListener(MachineStats::tooltip);
         NpcBubble.register(CLIENT_CONFIG);
         context.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,CLIENT_CONFIG.build(),"miststar-client.toml");
@@ -261,12 +272,17 @@ public final class Miststar {
         Wildlife.item("metal_file", MetalFile::new);
         MineralTools.register();
         MineralFluids.register(bus);
+        ReactorGases.register(bus);
         IndustryGoods.register();
         Machines.register(bus);
         MachineAssembler.register(bus);
         Conduits.register(bus);
         Factories.register(bus);
+        LogisticsDriver.register(bus);
+        ComputeServer.register(bus);
+        PipeAssembler.register(bus);
         GridPower.register(bus);
+        Storage.register(bus);
         CreativeCatalog.register();
         ENTITIES.register(bus);
         bus.addListener(Furball::placements);

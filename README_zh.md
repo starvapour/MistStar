@@ -7,7 +7,7 @@
 **踏过虫洞，降临小说《星体意识》的科幻异星世界——在三月同天的苍穹之下，探索一片异星生态的星球。**
 
 <p>
-  <a href="README.md">English</a> · <strong>简体中文</strong>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://www.curseforge.com/minecraft/mc-mods/miststar">CurseForge 项目页</a>
 </p>
 
 <p>
@@ -57,9 +57,9 @@
       <b>栖舰兽</b><br><sub>漂泊于无垠深海中的活体岛屿巨兽</sub>
     </td>
     <td align="center" width="50%">
-      <img src=".github/screenshots/gangli_fire_moon.jpg" alt="火之月罡离熔海与漫天火雨" width="100%">
+      <img src=".github/screenshots/qingshang_lightning_tower.jpg" alt="紫色雷暴中的擎殇引雷塔与升腾的气柱" width="100%">
       <br>
-      <b>火之月 · 罡离</b><br><sub>火雨倾泻之下的炽热熔岩卫星</sub>
+      <b>雷之月 · 擎殇</b><br><sub>从塔脚仰望闪电击中塔尖的一瞬</sub>
     </td>
   </tr>
   <tr>
@@ -84,6 +84,39 @@
       <img src=".github/screenshots/mist_star_night_sky.jpg" alt="岚星夜空的星眸银河与卫星" width="100%">
       <br>
       <b>岚星夜空</b><br><sub>林冠之上浮现的星眸银河与轨行卫星</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 工业体系：从手摇工坊到聚变厂区
+
+探索与采集之外，岚星同样搭起了一套跨越六个工业时代的完整工艺体系——从手摇木机起步，一路演进至石制、铁制、数控、超导与能脉时代，另附供基地装点的冰雕陈列款（共七种机款）。粉碎、冶炼、压板、拉丝、精密装配与电解制气各司其职，既能单机起步，也可随规模扩张拼出多方块产线、物流管网、可扩展大型仓储、水冷服务器机房，以及涵盖风、水、地热、光热、裂变与聚变的完整能源网络。调查终端内建有分层三维装配图与实时投影，搭建大型厂区时照图落块即可。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/machine_tiers.jpg" alt="从冰雕到能脉，七种机款的精密装配机同台陈列" width="100%">
+      <br>
+      <b>七种机款对照</b><br><sub>以精密装配机为例：冰雕陈列款与木制、石制（上），铁制、数控、超导、能脉（下）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/mineral_gallery.jpg" alt="岚星各类原生矿石与特色矿床分列展台" width="100%">
+      <br>
+      <b>岚星矿藏全貌</b><br><sub>深浅岩层中的原生与稀有矿脉，以及油砂、锰结核等特色矿床</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/aggregation_tanks.jpg" alt="五只盛放不同超宏族粒子的聚集形储罐与单方块设备" width="100%">
+      <br>
+      <b>单方块工坊与储罐</b><br><sub>各司其职的单机加工设备，以及环心封存着不同粒子的聚集形储罐</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fusion_complex.jpg" alt="聚变反应堆、水冷算力中心与后方的塔式光热电站" width="100%">
+      <br>
+      <b>大型多方块厂区</b><br><sub>网线连通聚变反应堆与水冷算力中心，远方定日镜阵将日光汇向塔顶</sub>
     </td>
   </tr>
 </table>
@@ -117,17 +150,21 @@
 
 ---
 
+## 模组兼容性
+
+岚星无需任何前置即可独立运行，同时原生支持以下模组与通用接口联动（均为可选）：
+
+- **通用材料标签**：矿石、粗矿、金属锭与矿粉接入通用标签，可与各类科技模组互通配方。
+- **NeoForge 流体与能量（FE）**：具备流体或电力功能的机械、管道与储罐原生兼容通用流体接口与 FE 电力网络。
+- **Mekanism（通用机械）**：化学品接口支持与蒸汽等兼容气体互通传输。
+- **Curios API**：自动接管内置饰品栏。
+- **Applied Energistics 2（应用能源 2）**：在岚星陆地与海床新区块按原版规则生成陨石，方便获取赛特斯石英与压印模板。
+
 ## 安装
 
 1. 为 Minecraft Java 1.21.1 安装 [NeoForge](https://neoforged.net/)，使用 Java 21。推荐 `21.1.268`，最低支持 `21.1.181`（整合包内的其他模组可能要求更高版本）。
-2. 将下载的岚星模组文件（以 `miststar-` 开头、以 `.jar` 结尾）放入该实例的 `mods` 目录。岚星无需额外的前置模组。
+2. 从 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/miststar) 下载岚星，将以 `miststar-` 开头的 `.jar` 文件放入该实例的 `mods` 目录。岚星无需额外的前置模组。
 3. 多人游戏请在客户端和服务端安装相同版本。建议新建世界，打开已有世界前先备份存档。请勿混用不同加载器的模组或直接迁入旧版存档。
-
-## 佩戴析空光戒
-
-在物品栏中点击人物框左上角的按钮，或按 `G` 打开饰品栏。背包左边有 10 类共 12 个位置，包括两个戒指位和两个护符位。拖动光戒或按住 Shift 点击即可佩戴。默认按 `V` 启程，潜行时按 `V` 更换时空锚点。手持光戒时仍可用右键和潜行右键。
-
-安装 **Curios** 后，将改由 Curios 饰品栏接替内置面板。登录时，原先佩戴的饰品会优先移入对应的 Curios 槽位，否则退回背包。如果背包已满，请腾出一格并关闭其他界面。**卸载 Curios 前请先把饰品放回背包并保存游戏**，以免移除模组后无法读取其中的装备。
 
 ## 主菜单音乐
 

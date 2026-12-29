@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "XGX",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:wood_ingot"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "B": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_compute_pipe",
+    "count": 8
+  }
+}

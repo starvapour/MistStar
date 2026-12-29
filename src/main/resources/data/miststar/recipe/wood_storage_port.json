@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "JGJ",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:wood_storage_shell"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "J": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_storage_port",
+    "count": 2
+  }
+}

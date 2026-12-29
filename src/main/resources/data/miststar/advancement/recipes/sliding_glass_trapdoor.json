@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:glass_pane"
+            "items": "miststar:glass_ingot"
           }
         ]
       }

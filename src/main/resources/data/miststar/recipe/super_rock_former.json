@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:cobblestone"
+      "item": "miststar:heat_exchanger"
     },
     "Y": {
-      "item": "minecraft:glass"
+      "item": "miststar:cast_iron_plate"
     },
     "U": {
       "item": "miststar:cnc_rock_former"

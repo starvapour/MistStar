@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUY",
+    " G "
+  ],
+  "key": {
+    "U": {
+      "item": "miststar:iron_storage_gas"
+    },
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:copper_wire"
+    },
+    "X": {
+      "item": "miststar:brass_rod"
+    },
+    "Y": {
+      "item": "miststar:invar_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_storage_gas",
+    "count": 1
+  }
+}

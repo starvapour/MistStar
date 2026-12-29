@@ -397,7 +397,10 @@ final class PhaseTank extends Block implements EntityBlock {
             int ports=(components().getOrDefault(PORTS.get(),CLOSED_PORTS)&~(7<<shift)) | mode.ordinal()<<shift;
             setComponents(DataComponentMap.builder().addAll(components())
                     .set(PORTS.get(),ports==CLOSED_PORTS?null:ports).build());
-            if (level!=null) invalidateCapabilities();
+            if (level!=null) {
+                invalidateCapabilities();
+                MachinePortState.dirty(level,worldPosition.relative(side));
+            }
             changed();
         }
 

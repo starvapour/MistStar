@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "JGJ",
+    " J "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:wood_ingot"
+    },
+    "G": {
+      "item": "miststar:wood_ingot"
+    },
+    "J": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "miststar:wood_factory_biomass",
+    "count": 1
+  }
+}

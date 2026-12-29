@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"conditions":[{"condition":"minecraft:survives_explosion"}],"entries":[{"type":"minecraft:item","name":"miststar:bubble_cap","functions":[{"function":"minecraft:set_count","count":3,"conditions":[{"condition":"minecraft:block_state_property","block":"miststar:bubblecap_bed","properties":{"age":"7"}}]}]}]}]}

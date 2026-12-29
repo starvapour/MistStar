@@ -8,6 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -51,7 +55,11 @@ final class Conduits {
             Block.box(2,5,5,4,11,11),Block.box(12,5,5,14,11,11)};
     static final boolean MEK=ModList.get().isLoaded("mekanism");
     enum Kind {
-        ITEM, LIQUID, GAS, ENERGY;
+        ITEM, LIQUID, GAS, ENERGY, COMPUTE, BUNDLE;
+
+        boolean signal() { return this==ENERGY || this==COMPUTE; }
+        boolean cargo() { return this==ITEM || this==LIQUID || this==GAS; }
+        Component label() { return Component.translatable("conduit.miststar.lane."+name().toLowerCase(Locale.ROOT)); }
 
         int maximumRate() { return this==ITEM?64:16_000_000; }
         int rate(int tier) { return MachineTuning.rate(this,tier); }
@@ -60,6 +68,7 @@ final class Conduits {
             return Component.translatable("conduit.miststar."+switch (this) {
                 case ITEM -> rate==1?"single":"cargo";
                 case ENERGY -> "power";
+                case COMPUTE -> "compute";
                 default -> "fluid";
             },rate);
         }
@@ -82,6 +91,8 @@ final class Conduits {
             result.add((i==6?"ice":MachineGuide.TIERS.get(i))+"_"+kind.name().toLowerCase(Locale.ROOT)+"_pipe");
         return List.copyOf(result);
     }
+
+    static Pipe pipe(Kind kind,int tier) { return BLOCKS.get(7*kind.ordinal()+tier).get(); }
 
     static int toolTier(BlockState state) {
         return state.getBlock() instanceof Pipe pipe?(pipe.tier==6?2:pipe.tier):-1;
@@ -112,7 +123,7 @@ final class Conduits {
 
     static boolean upgrade(ItemStack source,ItemStack result,HolderLookup.Provider lookup) {
         if (!(Block.byItem(source.getItem()) instanceof Pipe old) || !(Block.byItem(result.getItem()) instanceof Pipe next)
-                || next.kind!=old.kind || next.tier!=old.tier+1 || next.tier>=6 || result.getCount()!=1) return false;
+                || old.kind==Kind.BUNDLE || next.kind!=old.kind || next.tier!=old.tier+1 || next.tier>=6 || result.getCount()!=1) return false;
         var data=source.get(DataComponents.BLOCK_ENTITY_DATA);
         if (data!=null && (!old.operational() || !ConduitEntity.upgrade(old,data,result,lookup))) return false;
         if (opaque(source)) result.set(DataComponents.BLOCK_STATE,COVER);
@@ -124,7 +135,8 @@ final class Conduits {
         for (String id:ids()) {
             int tier=index%7;
             var kind=Kind.values()[index++/7];
-            var block=Miststar.BLOCKS.register(id,()->kind.rate(tier)>0?new Line(kind,tier):new Pipe(kind,tier));
+            var block=Miststar.BLOCKS.register(id,()->kind==Kind.BUNDLE || kind.rate(tier)>0?new Line(kind,tier)
+                    :kind.signal()?new DecorativeWire(kind,tier):new Pipe(kind,tier));
             BLOCKS.add(block);
             Wildlife.item(id,()->new BlockItem(block.get(),new Item.Properties()) {
                 @Override public boolean canFitInsideContainerItems(ItemStack stack) {
@@ -134,9 +146,17 @@ final class Conduits {
                 @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
                     super.appendHoverText(stack,context,lines,flag);
                     var pipe=block.get();
-                    lines.add(pipe.hint());
+                    if (kind==Kind.BUNDLE) {
+                        int mask=BundleParts.mask(stack);
+                        if (mask==0) lines.add(pipe.hint());
+                        for (var lane:BundleParts.KINDS) if ((mask&(1<<lane.ordinal()))!=0) {
+                            int rate=lane.rate(tier);
+                            var capacity=rate==0?Component.translatable("conduit.miststar.dormant"):lane.reading(rate);
+                            lines.add(Component.empty().append(lane.label()).append(" · ").append(capacity));
+                        }
+                    } else lines.add(pipe.hint());
                     if (opaque(stack)) lines.add(Component.translatable("wrench.miststar.covered"));
-                    if (tier==0 && (kind==Kind.LIQUID || kind==Kind.GAS))
+                    if (tier==0 && (BundleParts.mask(stack)&6)!=0)
                         lines.add(Component.translatable("conduit.miststar.cold"));
                     if (ConduitEntity.carrying(stack)) lines.add(Component.translatable("conduit.miststar.pending"));
                 }
@@ -159,7 +179,7 @@ final class Conduits {
         return shapes;
     }
 
-    // 冰雕及木石绝缘管只保留独立模型
+    // 六向接臂保存在方块状态里。可输送的管线与需要保存通道组合的管壳才配方块实体。
     static class Pipe extends Block {
         final Kind kind;
         final int tier;
@@ -175,10 +195,15 @@ final class Conduits {
         }
 
         int rate() { return kind.rate(tier); }
-        boolean operational() { return rate()>0; }
+        boolean operational() { return kind==Kind.BUNDLE || rate()>0; }
 
         Component hint() {
+            if (kind==Kind.BUNDLE) return Component.translatable("conduit.miststar.bundle");
+            if (kind==Kind.COMPUTE && tier!=6) return operational()
+                    ?Component.translatable("conduit.miststar.network",kind.reading(rate()))
+                    :Component.translatable("conduit.miststar.dormant");
             if (!operational()) return Component.translatable(tier==6?"machine.miststar.ice_joke":"conduit.miststar.insulated");
+            if (kind==Kind.ENERGY) return Component.translatable("conduit.miststar.wire",kind.reading(rate()));
             return Component.translatable("conduit.miststar."+(tier<2?"passive":tier==2?"iron":"active"),kind.reading(rate()));
         }
 
@@ -188,7 +213,7 @@ final class Conduits {
 
         @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
             var state=defaultBlockState().setValue(OPAQUE,opaque(context.getItemInHand()));
-            if (operational()) return state;
+            if (operational() || kind.signal()) return state;
             Direction axis=context.getHorizontalDirection();
             return state.setValue(LINKS[axis.ordinal()],true).setValue(LINKS[axis.getOpposite().ordinal()],true);
         }
@@ -198,10 +223,22 @@ final class Conduits {
             for (int i=0;i<6;i++) if (state.getValue(LINKS[i])) mask|=1<<i;
             var shape=SHAPES[mask];
             if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof ConduitEntity pipe) {
+                if (pipe.mounts!=0) shape=DriverGrip.shape(shape,pipe,mask);
                 int sealed=pipe.disconnectedMask()&~mask;
                 for (;sealed!=0;sealed&=sealed-1) shape=Shapes.or(shape,STOPS[Integer.numberOfTrailingZeros(sealed)]);
             }
             return shape;
+        }
+
+        @Override public ItemStack getCloneItemStack(LevelReader level,BlockPos pos,BlockState state) {
+            var stack=shell(state);
+            if (kind==Kind.BUNDLE && level.getBlockEntity(pos) instanceof ConduitEntity e)
+                BundleParts.appearance(stack,e.mask());
+            return stack;
+        }
+
+        @Override public ItemStack getCloneItemStack(BlockState state,HitResult hit,LevelReader level,BlockPos pos,Player player) {
+            return getCloneItemStack(level,pos,state);
         }
 
         @Override protected List<ItemStack> getDrops(BlockState state,LootParams.Builder params) {
@@ -211,7 +248,7 @@ final class Conduits {
         }
 
         @Override public BlockState playerWillDestroy(Level level,BlockPos pos,BlockState state,Player player) {
-            if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof ConduitEntity e && e.pending!=null) {
+            if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof ConduitEntity e && e.carrying()) {
                 var stack=shell(state);
                 e.pack(stack);
                 popResource(level,pos,stack);
@@ -222,10 +259,72 @@ final class Conduits {
         @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
             if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
             if (!level.isClientSide) {
-                if (tier>=2 && level.getBlockEntity(pos) instanceof ConduitEntity e) ConduitMenu.open(player,e);
-                else player.displayClientMessage(hint(),true);
+                if (tier>=2 && tier<6 && level.getBlockEntity(pos) instanceof ConduitEntity e && e.usableMask()!=0)
+                    ConduitMenu.open(player,e);
+                else if (tier==6) player.displayClientMessage(Component.translatable("machine.miststar.ice_joke"),true);
+                else if (kind==Kind.BUNDLE && level.getBlockEntity(pos) instanceof ConduitEntity bundle && bundle.mask()!=0) {
+                    var text=Component.empty();
+                    boolean first=true;
+                    for (var channel:BundleParts.KINDS) if (bundle.has(channel)) {
+                        if (!first) text.append(" · ");
+                        text.append(channel.label().copy().withColor(channel.rate(tier)>0?0xbbefff:0x808080));
+                        first=false;
+                    }
+                    player.displayClientMessage(text,true);
+                } else player.displayClientMessage(hint(),true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+    }
+
+    static final class DecorativeWire extends Pipe {
+        DecorativeWire(Kind kind,int tier) { super(kind,tier); }
+
+        @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving) {
+            super.onPlace(state,level,pos,old,moving);
+            if (!level.isClientSide && !old.is(this)) level.scheduleTick(pos,this,1);
+        }
+
+        @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block block,BlockPos from,boolean moving) {
+            if (!level.isClientSide) changed(level,pos);
+        }
+
+        void changed(Level level,BlockPos pos) {
+            // 等相邻机身放置完毕并恢复物品上的端口。已排入外设轮询时，立即响应本地操作。
+            if (level.getBlockTicks().hasScheduledTick(pos,this)) refresh(level,pos);
+            else level.scheduleTick(pos,this,1);
+        }
+
+        @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
+            refresh(level,pos);
+        }
+
+        private void refresh(Level level,BlockPos pos) {
+            var before=level.getBlockState(pos);
+            if (!before.is(this)) return;
+            var state=before;
+            boolean poll=false;
+            for (var side:SIDES) {
+                var next=pos.relative(side);
+                if (!level.hasChunkAt(next)) {
+                    poll=true;
+                    continue;
+                }
+                var adjacent=level.getBlockState(next);
+                boolean connected=false;
+                if (adjacent.getBlock() instanceof Pipe pipe) {
+                    connected=pipe instanceof DecorativeWire?pipe.kind==kind:
+                            level.getBlockEntity(next) instanceof ConduitEntity line && line.visible(kind,side.getOpposite());
+                } else if (!adjacent.isAir()) {
+                    connected=kind==Kind.COMPUTE?ComputeNetwork.connects(level,next,side.getOpposite())
+                            :ConduitPorts.energyFace(level,next,adjacent,side.getOpposite());
+                    // 其他模组可能独立开关电口，不产生方块更新。纯装饰线和岚星机器靠本地事件刷新。
+                    if (!(adjacent.getBlock() instanceof Machines.Housing) && (connected || adjacent.hasBlockEntity())) poll=true;
+                }
+                state=state.setValue(LINKS[side.ordinal()],connected);
+            }
+            if (state!=before && level.getBlockState(pos)==before) level.setBlock(pos,state,Block.UPDATE_CLIENTS);
+            if (poll) level.scheduleTick(pos,this,20+Math.floorMod(pos.hashCode(),20));
         }
     }
 

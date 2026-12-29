@@ -43,7 +43,10 @@ final class CreativeCatalog {
             "sandcastle_tree_foot", "sandcastle_tree_log", "sandcastle_tree_leaves",
             "sea_salt_root_1", "glass_thread_vine", "glass_thread_host_log", "sea_salt_tree_log", "sea_salt_tree_leaves",
             "sea_sapling", "sea_tree", "sea_branch", "silver_sac",
-            "curtain_anemone", "tall_grass", "bubblecap_mushroom_patch", "vinefruit_whole", "line_leaf_grass", "indigo_mat_grass", "indigo_mat_soil", "arcbamboo",
+            "curtain_anemone", "tall_grass", "bubblecap_mushroom_patch", "vinefruit_whole", NativeCrops.GIANT, NativeCrops.GIANT_VINE,
+            NativeCrops.GIANT_CRACKLE, NativeCrops.GIANT_GOURD, FieldBlooms.RAINBOW, FieldMushrooms.GIANT,
+            FieldCrackle.SEEDS, FieldCrackle.TRELLIS, "line_leaf_grass_seeds", "dune_pattern_grass_seeds", "resin_grass_seeds",
+            "tall_line_leaf_grass", "tall_dune_pattern_grass", "tall_resin_grass", "line_leaf_grass", "indigo_mat_grass", "indigo_mat_soil", "arcbamboo",
             "cloud_bloom_flower", "adhesive_gourd", "vapor_cloud_fruit", "vapor_cloud_fruit_spent_husk", "vapor_cloud_fruit_tree_log", "vapor_cloud_fruit_tree_leaves",
             "dune_pattern_grass", "beach_edge_shrub", "stone_fissure_moss","snow_membrane","canyon_sideways_sapling_observation","highforest_shell_grove_observation","cliff_shadow_tree",
             "thunderwood_mottled_standing_remains_log","thunderwood_mottled_standing_remains_needles","thunderwood_mottled_standing_remains_chipped_end",
@@ -69,6 +72,7 @@ final class CreativeCatalog {
             "stripe_stairs", "stripe_slab", "stripe_fence", "stripe_fence_gate",
             "stripe_door", "stripe_trapdoor", "stripe_pressure_plate", "stripe_button",
             "stripe_sign", "stripe_hanging_sign",
+            "ice_bricks","glass_bricks","sand_bricks","snow_bricks",
             "sliding_glass_door","sliding_glass_trapdoor","flowing_crystal_door","flowing_crystal_trapdoor",
             "common_moonprayer_tree_planks", "longlight_tree_living_planks",
             "moonprayer_ancestor_planks", "moonprayer_ancestor_panel",
@@ -83,7 +87,7 @@ final class CreativeCatalog {
             "leaf_bale", "dried_jawreed_block", "dried_ribbonweed_block", "dried_anchorgrass_block");
 
     private static final List<String> MATERIALS_ORDER = List.of(
-            "wood_ingot", "stone_ingot", "ice_ingot",
+            "wood_ingot", "stone_ingot", "ice_ingot", "glass_ingot", "sand_ingot", "snow_ingot",
             "tianming_crystal_frost_shard", "tianming_crystal_amber_shard", "tianming_crystal_magenta_shard",
             "tianming_crystal_light_blue_shard", "tianming_crystal_yellow_shard", "tianming_crystal_lime_shard",
             "tianming_crystal_rose_shard", "tianming_crystal_gray_shard", "tianming_crystal_light_gray_shard",
@@ -179,6 +183,8 @@ final class CreativeCatalog {
             "heartbind_inner_vine_garment", "shadow_fox_ceremonial_garment",
             "sunback_winter_cloak", "flowing_crystal_helmet", "flowing_crystal_chestplate",
             "flowing_crystal_leggings", "flowing_crystal_boots",
+            "lead_helmet", "lead_chestplate", "lead_leggings", "lead_boots",
+            "diving_helmet", "diving_chestplate", "diving_leggings", "diving_boots", "diving_gloves",
             "siphon_algae_helmet", "siphon_algae_chestplate", "siphon_algae_leggings", "siphon_algae_boots",
             "triple_tube_fish_bucket","bipolar_eel_bucket", "ridgeback_fish_bucket","thermocolor_fish_bucket","baitfish_bucket","knotfish_bucket","shoal_sandfish_bucket","sevenstripe_fish_bucket", "cleaner_suckerfish_bucket", "flamefish_bucket", "leaper_bucket", "canopy_fish_bucket",
             "sea_boat", "sea_chest_boat", "stripe_boat", "stripe_chest_boat", "forgewire_arcbamboo_raft", PlanetLoot.WRECK);
@@ -297,8 +303,14 @@ final class CreativeCatalog {
         for (String kind:MachineGuide.TYPES) ids.add("ice_"+kind);
         ids.addAll(List.of("ice_metal_crafting_table","liquid_tank_ice","gas_tank_ice"));
         ids.addAll(Conduits.ids());
+        ids.addAll(LogisticsDriver.ids());
+        ids.addAll(ComputeServer.ids());
+        for (String kind:MachineGuide.SERVER_PARTS) ids.addAll(ComputeServer.ids(kind));
+        ids.addAll(PipeAssembler.ids());
         ids.addAll(GridPower.ids());
+        ids.addAll(MachineGuide.models("machine_battery"));
         ids.addAll(Factories.ids());
+        ids.addAll(Storage.ids());
         return List.copyOf(ids);
     }
 
@@ -407,7 +419,10 @@ final class CreativeCatalog {
         for (String id : orderFor(tab)) {
             var item = byId.get(id);
             if (item == null || !emitted.add(id)) continue;
-            if (id.equals("cloud_bloom_flower")) {
+            if (item instanceof BlockItem block && block.getBlock() instanceof Conduits.Pipe pipe
+                    && pipe.kind==Conduits.Kind.BUNDLE) {
+                output.accept(BundleParts.example(pipe.tier));
+            } else if (id.equals("cloud_bloom_flower")) {
                 for (int tone=0;tone<Shore.Bloom.COLORS;tone++) output.accept(Shore.Bloom.flower(tone));
             } else {
                 output.accept(item);
@@ -420,6 +435,8 @@ final class CreativeCatalog {
             for (String material:MaterialPhases.MATERIALS)
                 output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
                         MaterialPhases.vapor(material),PhaseTank.capacity(1))));
+            for (var gas:ReactorGases.ALL)
+                output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(gas.fluid(),PhaseTank.capacity(1))));
         }
         // 新接入且尚未写入显式排序表的物品自动按类型归位，避免漏出创造栏
         byId.entrySet().stream()

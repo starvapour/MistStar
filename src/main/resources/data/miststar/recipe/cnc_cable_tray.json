@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "YUY",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:steel_rod"
+    },
+    "Y": {
+      "item": "miststar:tinned_copper_wire"
+    },
+    "U": {
+      "item": "miststar:iron_cable_tray"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_cable_tray",
+    "count": 1
+  }
+}

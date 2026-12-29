@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 4,
+  "ticks": 160,
+  "first": {
+    "item": "miststar:deuterium_pellet"
+  },
+  "first_count": 1,
+  "output_fluid": {
+    "id": "miststar:deuterium",
+    "amount": 100
+  }
+}

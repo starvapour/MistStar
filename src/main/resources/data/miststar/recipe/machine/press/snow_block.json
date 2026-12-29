@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "press",
+  "ticks": 100,
+  "first": {
+    "item": "minecraft:snow_block"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:snow_ingot",
+    "count": 1
+  }
+}

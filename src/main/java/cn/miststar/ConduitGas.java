@@ -3,7 +3,6 @@ package cn.miststar;
 import java.util.HashMap;
 import java.util.Map;
 import mekanism.api.Action;
-import mekanism.api.MekanismAPI;
 import mekanism.api.MekanismAPITags;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
@@ -31,13 +30,11 @@ record ConduitGas(ConduitEntity e,Direction side) implements IChemicalHandler {
     private static final Map<Holder<Chemical>,Fluid> VAPORS=new HashMap<>();
 
     static void register(RegisterCapabilitiesEvent event) {
-        for (var key:MaterialPhases.MATERIALS) {
-            var gas=MekanismAPI.CHEMICAL_REGISTRY.getHolder(Cocoon.id(key+"_vapor")).orElseThrow();
-            var fluid=MaterialPhases.vapor(key);
+        MekGasPort.forEachMapping((fluid,gas)->{
             GASES.put(fluid,gas);
             VAPORS.put(gas,fluid);
-        }
-        event.registerBlockEntity(BLOCK,Conduits.TYPE.get(),(e,d)->e.open(Kind.GAS,d)?new ConduitGas(e,d):null);
+        });
+        event.registerBlockEntity(BLOCK,Conduits.TYPE.get(),(e,d)->e.open(Kind.GAS,d)?new ConduitGas(e.lane(Kind.GAS),d):null);
     }
 
     private static boolean gaseous(Holder<Chemical> gas) {
@@ -53,7 +50,7 @@ record ConduitGas(ConduitEntity e,Direction side) implements IChemicalHandler {
     private static ChemicalStack chemical(Parcel p) {
         if (p.sample() instanceof ChemicalStack s && gaseous(s.getChemicalHolder())) return s.copyWithAmount(p.amount());
         if (p.sample() instanceof FluidStack f && f.isComponentsPatchEmpty()) {
-            var gas=GASES.get(f.getFluid());
+            var gas=GASES.get(ReactorGases.canonical(f.getFluid()));
             if (gaseous(gas)) return new ChemicalStack(gas,p.amount());
         }
         return ChemicalStack.EMPTY;

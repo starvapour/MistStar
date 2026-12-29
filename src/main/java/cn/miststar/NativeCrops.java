@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -25,6 +26,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -32,6 +35,8 @@ import java.util.function.Supplier;
 
 final class NativeCrops {
     static final String BERRY = "irrigator_violet_berry_crop", VINE = "vinefruit_crop";
+    static final String GIANT = "giant_violet_berry", GIANT_VINE = "giant_vinefruit";
+    static final String GIANT_CRACKLE = "giant_cracklefruit", GIANT_GOURD = "giant_adhesive_gourd";
     static final String STEM = "adhesive_gourd_stem", MOUND = "adhesive_gourd_mound";
     static final String VINE_SEEDS = "vinefruit_seeds", GOURD_SEEDS = "adhesive_gourd_seeds";
     private static final DeferredRegister<AttachmentType<?>> DATA =
@@ -45,6 +50,13 @@ final class NativeCrops {
         Shore.parts.put(VINE, Miststar.BLOCKS.register(VINE, () -> new FieldCrop(VINE_SEEDS)));
         Shore.parts.put(STEM, Miststar.BLOCKS.register(STEM, GourdStem::new));
         Shore.parts.put(MOUND, Miststar.BLOCKS.register(MOUND, Mound::new));
+        Shore.parts.put(IndigoFarmland.ID, Miststar.BLOCKS.register(IndigoFarmland.ID, IndigoFarmland::new));
+        GiantFruit.register(bus);
+        FieldMushrooms.register(bus);
+        FieldCrackle.register(bus);
+        FieldBlooms.register(bus);
+        FieldGrasses.register(bus);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, NativeCrops::harvest);
         Wildlife.item(VINE_SEEDS, () -> new ItemNameBlockItem(Shore.block(VINE), new Item.Properties()));
         Wildlife.item(GOURD_SEEDS, () -> new ItemNameBlockItem(Shore.block(STEM), new Item.Properties()));
     }
@@ -61,7 +73,26 @@ final class NativeCrops {
         @Override protected ItemLike getBaseSeedId() { return Wildlife.get(seed); }
     }
 
-    // Store the planter only on the owning chunk. Growth keeps this record, any removal clears it.
+    // 掉落表先用原土壤抽取大果，再按成熟采收次数扣除肥力
+    private static void harvest(BlockDropsEvent event) {
+        var state = event.getState();
+        if (state.getBlock() instanceof Mound) Mound.harvest(event);
+        if (!(state.getBlock() instanceof CropBlock crop) || crop instanceof GourdStem || !crop.isMaxAge(state)) return;
+        var level = event.getLevel();
+        var soil = event.getPos().below();
+        if (!(level.getBlockState(soil).getBlock() instanceof IndigoFarmland)) return;
+        if (crop instanceof FieldCrop && event.getBreaker() instanceof ServerPlayer player) {
+            for (var drop : event.getDrops()) {
+                if (drop.getItem().is(Wildlife.get(GIANT)) || drop.getItem().is(Wildlife.get(GIANT_VINE))) {
+                    Wildlife.award(player, "giant_berry");
+                    break;
+                }
+            }
+        }
+        IndigoFarmland.spent(level, soil);
+    }
+
+    // Only the owning chunk keeps the planter until removal
     static final class BerryCrop extends FieldCrop {
         private static final String SAVED = "miststar:berry_for_spring";
 
@@ -133,24 +164,45 @@ final class NativeCrops {
                 }
             }
             var target = pos.relative(direction);
-            var fruit = mound.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, direction.getOpposite());
-            return level.getWorldBorder().isWithinBounds(target) && level.isEmptyBlock(target)
-                    && fruit.canSurvive(level, target) && level.setBlockAndUpdate(target, fruit);
+            // 先记录结瓜时藤下的土壤，结瓜耗肥和之后换土都不会改变这株瓜的来源
+            var fruit = mound.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, direction.getOpposite())
+                    .setValue(Mound.INDIGO, level.getBlockState(pos.below()).getBlock() instanceof IndigoFarmland);
+            if (!level.getWorldBorder().isWithinBounds(target) || !level.isEmptyBlock(target)
+                    || !fruit.canSurvive(level, target) || !level.setBlockAndUpdate(target, fruit)) return false;
+            IndigoFarmland.spent(level, pos.below());
+            return true;
         }
     }
 
     static final class Mound extends Block {
+        static final BooleanProperty INDIGO = BooleanProperty.create("indigo");
         private static final VoxelShape COVERED = box(1, 0, 1, 15, 4, 15);
         private static final VoxelShape OPEN = box(1, 0, 1, 15, 6, 15);
 
         Mound() {
             super(Properties.ofFullCopy(Blocks.MOSS_CARPET).noCollission().noOcclusion().sound(SoundType.GRAVEL));
-            registerDefaultState(defaultBlockState().setValue(BlockStateProperties.OPEN, false)
+            registerDefaultState(defaultBlockState().setValue(BlockStateProperties.OPEN, false).setValue(INDIGO, false)
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         }
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.OPEN);
+            builder.add(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.OPEN, INDIGO);
+        }
+
+        static void harvest(BlockDropsEvent event) {
+            if (!event.getState().getValue(INDIGO) || !(event.getBreaker() instanceof ServerPlayer player)
+                    || player.isCreative() || player.isSpectator()) return;
+            var drops = event.getDrops();
+            if (drops.stream().noneMatch(drop -> drop.getItem().is(Wildlife.get(Geocarp.ID))
+                    || drop.getItem().is(Wildlife.get("adhesive_gourd_slurry")))) return;
+            var level = event.getLevel();
+            if (level.random.nextInt(48) != 0) return;
+            var p = event.getPos();
+            var fruit = new net.minecraft.world.entity.item.ItemEntity(level, p.getX() + .5, p.getY() + .25, p.getZ() + .5,
+                    new ItemStack(Wildlife.get(GIANT_GOURD)));
+            fruit.setDefaultPickUpDelay();
+            drops.add(fruit);
+            Wildlife.award(player, "giant_berry");
         }
 
         @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {

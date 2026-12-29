@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:ocean/group_abyss",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:diving_helmet"
+    },
+    "title": {
+      "translate": "advancement.miststar.first_dive"
+    },
+    "description": {
+      "translate": "advancement.miststar.first_dive.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

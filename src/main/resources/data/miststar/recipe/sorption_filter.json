@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "CFC",
+    " A "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ceramic_filter"
+    },
+    "A": {
+      "item": "miststar:activated_carbon"
+    },
+    "C": {
+      "item": "miststar:copper_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:sorption_filter",
+    "count": 1
+  }
+}

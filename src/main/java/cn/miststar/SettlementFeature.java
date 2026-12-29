@@ -17,6 +17,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
+    private static final int BUFFER = 4;
     private static final int[] COLUMNS = {8, 4, 12, 2, 13};
     private static final int[] DENSE_COLUMNS = {8, 4, 12, 2, 13, 6, 10, 1, 14, 3, 5, 7, 9, 11};
     private static final Rotation[] TURNS = Rotation.values();
@@ -31,6 +32,35 @@ final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
         long salt = RandomSupport.mixStafford13(seed ^ site.id.hashCode());
         if (Math.floorMod(chunk.z / 2, step) != Math.floorMod(salt, step)) return false;
         return Math.floorMod(chunk.x / 2, step) == Math.floorMod(RandomSupport.mixStafford13(salt ^ chunk.z), step);
+    }
+
+    // 聚落按原有选址顺序优先，随后是野外银行，最后是地标
+    static boolean reserved(WorldGenLevel level, ChunkPos chunk, Settlement current) {
+        long seed=level.getSeed();
+        if (current==Settlement.ALL.getFirst()) return false;
+        boolean landmark=(chunk.x & chunk.z & 1)!=0;
+        // 只读种子和气候，避免加载邻区块或依赖建筑的生成先后
+        for (int dx=1-BUFFER;dx<BUFFER;dx++) for (int dz=1-BUFFER;dz<BUFFER;dz++) {
+            if ((((chunk.x+dx) | (chunk.z+dz))&1)!=0 || (dx|dz)==0 || dx*dx+dz*dz>=BUFFER*BUFFER) continue;
+            var other=new ChunkPos(chunk.x+dx,chunk.z+dz);
+            for (var site:Settlement.ALL) {
+                if (site==current) break;
+                if (candidate(seed,other,site) && habitat(level,other,site)) return true;
+            }
+            if (landmark && BankOutpost.candidate(seed,other) && habitat(level,other,null)) return true;
+        }
+        return false;
+    }
+
+    private static boolean habitat(WorldGenLevel level,ChunkPos c,Settlement site) {
+        // 与群系罗盘同取地表气候，同时覆盖边界的群系采样偏移
+        int x=c.x*4,z=c.z*4;
+        for (int i=x-1;i<=x+4;i++) for (int j=z-1;j<=z+4;j++) {
+            var id=level.getUncachedNoiseBiome(i,48,j).unwrapKey().orElseThrow().location();
+            if (!id.getNamespace().equals("miststar")) continue;
+            if (site==null ? BankOutpost.job(id.getPath())!=null : site.accepts(id.getPath())) return true;
+        }
+        return false;
     }
 
     private static String biome(WorldGenLevel level, BlockPos p) {
@@ -121,8 +151,8 @@ final class SettlementFeature extends Feature<NoneFeatureConfiguration> {
         var level = context.level();
         if (!Starplate.onStar(level.getLevel())) return false;
         var chunk = new ChunkPos(context.origin());
-        for (var site : Settlement.values()) {
-            if (!candidate(level.getSeed(), chunk, site)) continue;
+        for (var site : Settlement.ALL) {
+            if (!candidate(level.getSeed(), chunk, site) || reserved(level,chunk,site)) continue;
             BlockPos fallback = null;
             boolean shore = switch (site) {
                 case DOCK, LAB, FERRY, DYE -> true;

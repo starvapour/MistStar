@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "miststar:block/tall_line_leaf_grass_lower"
+    },
+    "half=upper": {
+      "model": "miststar:block/tall_line_leaf_grass_upper"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "miststar:block/indigo_farmland",
+  "textures": {
+    "top": "miststar:block/indigo_farmland_moist",
+    "side": "miststar:block/indigo_farmland_moist_side"
+  }
+}

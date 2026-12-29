@@ -8,8 +8,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 final class MachineTuning {
     private MachineTuning() {}
 
-    private static final ModConfigSpec.IntValue[][] RATES=new ModConfigSpec.IntValue[4][6];
-    private static final ModConfigSpec.IntValue[][] MODULES=new ModConfigSpec.IntValue[3][2];
+    private static final ModConfigSpec.IntValue[][] RATES=new ModConfigSpec.IntValue[Conduits.Kind.values().length][6];
+    private static final ModConfigSpec.IntValue[][] MODULES=new ModConfigSpec.IntValue[6][2];
     static final ModConfigSpec SPEC;
 
     static {
@@ -17,10 +17,16 @@ final class MachineTuning {
         ProcessorTuning.define(builder);
         PowerTuning.define(builder);
         TankTuning.define(builder);
-        builder.comment("Shared transfer limit per pipe per tick, in items, mB or FE.").push("pipes");
+        StorageConfig.define(builder);
+        LogisticsTuning.define(builder);
+        ComputeServer.define(builder);
+        PipeAssemblerTuning.define(builder);
+        ComputeLoad.define(builder);
+        builder.comment("Shared transfer limit per channel per tick, in items, mB, FE or GFLOP.").push("pipes");
         int[][] defaults={{1,1,1,4,16,64},{50,125,250,1000,8000,32000},
-                {100,250,750,2000,64000,256000},{0,0,1000,4000,16000,64000}};
+                {100,250,750,2000,64000,256000},{0,0,1000,4000,16000,64000},{0,0,0,64,256,1024}};
         for (var kind:Conduits.Kind.values()) {
+            if (kind==Conduits.Kind.BUNDLE) continue;
             builder.push(kind.name().toLowerCase(Locale.ROOT));
             for (int t=0;t<6;t++) {
                 int n=defaults[kind.ordinal()][t];
@@ -33,6 +39,11 @@ final class MachineTuning {
         define(builder,0,"drive",25,12,100);
         define(builder,1,"return",4,8,12);
         define(builder,2,"catch",5,10,15);
+        builder.comment("Overrides for energy-vein modules, independent of the host machine tier.").push("vein");
+        define(builder,3,"drive",35,18,100);
+        define(builder,4,"return",6,12,12);
+        define(builder,5,"catch",8,15,15);
+        builder.pop();
         builder.pop();
         SPEC=builder.build();
     }
@@ -55,16 +66,25 @@ final class MachineTuning {
     }
 
     static int bonus(String module,boolean drive) {
+        return bonus(module,drive,4);
+    }
+
+    static int bonus(String module,boolean drive,int tier) {
+        if (tier<4 || tier>5) return 0;
         int index=switch (module) {
             case "drive" -> 0;
             case "return" -> 1;
             case "catch" -> 2;
             default -> -1;
         };
-        return index<0?0:get(MODULES[index][drive?0:1]);
+        return index<0?0:get(MODULES[index+(tier==5?3:0)][drive?0:1]);
     }
 
     static Component module(String part) {
-        return Component.translatable("factory.miststar."+part,bonus(part,true),bonus(part,false));
+        return module(part,4);
+    }
+
+    static Component module(String part,int tier) {
+        return Component.translatable("factory.miststar."+part,bonus(part,true,tier),bonus(part,false,tier));
     }
 }

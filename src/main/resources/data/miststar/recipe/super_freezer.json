@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:glass"
+      "item": "miststar:heat_exchanger"
     },
     "Y": {
-      "item": "minecraft:quartz"
+      "item": "miststar:nickel_steel_plate"
     },
     "U": {
       "item": "miststar:cnc_freezer"

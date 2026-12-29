@@ -25,15 +25,19 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
 
     @Override public void register(IWailaCommonRegistration registry) {
         for (var target:Inspect.targets()) registry.registerBlockDataProvider(this,target.entity());
+        registry.registerBlockDataProvider(this,Storage.Unit.class);
     }
 
     @Override public void appendServerData(CompoundTag data,BlockAccessor access) {
-        Inspect.write(data,access.getPlayer(),access.getBlockEntity(),access.getSide());
+        if (access.getBlock() instanceof Storage.Unit)
+            Inspect.writeStorage(data,access.getPlayer(),access.getPosition());
+        else Inspect.write(data,access.getPlayer(),access.getBlockEntity(),access.getSide());
     }
 
     @Override public void registerClient(IWailaClientRegistration registry) {
         var client=new Client();
         for (var target:Inspect.targets()) registry.registerBlockComponent(client,target.block());
+        registry.registerBlockComponent(client,Storage.Unit.class);
     }
 
     private static final class Client implements IBlockComponentProvider {

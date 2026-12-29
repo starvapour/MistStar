@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:dune_pattern_grass_specimen"
+    },
+    {
+      "item": "miststar:dune_pattern_grass_specimen"
+    }
+  ],
+  "result": {
+    "id": "miststar:dune_pattern_grass_seeds",
+    "count": 2
+  }
+}

@@ -13,8 +13,17 @@ import net.minecraft.world.item.ItemStack;
 /** 同页切换整机物品模型，保留静止方块模型中省去的曲柄和传动件。 */
 final class PdaMachinePreview {
     private static final int WHITE=0xffeaf2f1, DIM=0xffaac2c9;
-    private static final int SPLIT=238,PLANS=240;
+    private static final int PLANS=180,PLAN_END=290;
     private static final java.util.Map<String,String> DRAWINGS=drawings();
+    private static final class Bundles {
+        static final java.util.List<ItemStack> SAMPLES=java.util.stream.IntStream.range(0,7)
+                .mapToObj(BundleParts::example).toList();
+    }
+
+    static ItemStack sample(String page,int tier) {
+        return page.equals("machine_bundle_pipe")?Bundles.SAMPLES.get(tier):
+                MachineGuide.item(MachineGuide.models(page).get(tier)).getDefaultInstance();
+    }
 
     // 专件直接定位到对应装配图，主机则列出整类机型能带动的产线
     private static java.util.Map<String,String> drawings() {
@@ -27,6 +36,19 @@ final class PdaMachinePreview {
     }
 
     static String plan(String page) { return DRAWINGS.getOrDefault(page,""); }
+    // 通用构件从一套适用的装配图打开，玩家可在图内切换对应的仓储结构。
+    static Storage.Kind storagePlan(String page) {
+        return switch (page) {
+            case "storage_power" -> Storage.Kind.POWER;
+            case "storage_liquid","storage_port" -> Storage.Kind.LIQUID;
+            case "storage_gas" -> Storage.Kind.GAS;
+            case "storage_item","storage_shell" -> Storage.Kind.ITEM;
+            default -> null;
+        };
+    }
+    private static boolean hasPlans(String page) {
+        return MachineGuide.serverPlan(page) || storagePlan(page)!=null || !plan(page).isEmpty();
+    }
     private float yaw,pitch,zoom;
 
     PdaMachinePreview() { reset(); }
@@ -54,12 +76,8 @@ final class PdaMachinePreview {
         return MachineGuide.AGES.contains(page) || MachineGuide.machine(page) && pinned==tank(page);
     }
 
-    static boolean toggle(String page,double x,double y) {
-        return MachineGuide.machine(page) && x>=172 && x<(plan(page).isEmpty()?298:SPLIT) && y>=168 && y<185;
-    }
-
     static boolean structure(String page,double x,double y) {
-        return x>=PLANS && x<298 && y>=168 && y<185 && !plan(page).isEmpty();
+        return x>=PLANS && x<PLAN_END && y>=168 && y<185 && hasPlans(page);
     }
 
     private static final int ROW=149;
@@ -90,7 +108,7 @@ final class PdaMachinePreview {
     }
 
     // 模型与工作台配方共享同一排型号，切换视图不重置已选机型
-    static void controls(GuiGraphics g,Font font,String page,int part,boolean pinned,int mx,int my,int accent) {
+    static void controls(GuiGraphics g,Font font,String page,int part,boolean pinned,int mx,int my,int accent,PdaIcons areas) {
         var variants=MachineGuide.models(page);
         int hover=partAt(page,mx,my);
         int first=start(variants.size());
@@ -101,33 +119,30 @@ final class PdaMachinePreview {
             int x=first+i*18;
             g.fill(x,ROW,x+18,ROW+18,i==hover?WHITE:i==part?accent:0xff294757);
             g.fill(x+1,ROW+1,x+17,ROW+17,i==part?0xff234858:0xff081923);
-            g.renderItem(MachineGuide.item(variants.get(i)).getDefaultInstance(),x+1,ROW+1);
+            areas.draw(g,sample(page,i),x+1,ROW+1);
         }
-        boolean hot=toggle(page,mx,my);
-        boolean hasPlans=!plan(page).isEmpty();
-        int end=hasPlans?SPLIT:298;
-        String key=hasPlans?(model?"recipe_tab":"model_tab"):(model?"machine_recipe":"machine_models");
-        g.fill(172,168,end,185,hot?0xff28616c:0xff164248);
-        caption(g,font,Component.translatable("pda.miststar."+key),172,end,176,hot?WHITE:accent);
-        if (hasPlans) {
+        if (hasPlans(page)) {
             boolean hoverPlan=structure(page,mx,my);
-            g.fill(PLANS,168,298,185,hoverPlan?0xff346581:0xff204259);
-            caption(g,font,Component.translatable("pda.miststar.multiblock"),PLANS,298,176,hoverPlan?WHITE:0xffa1e1ff);
-        }
+            g.fill(PLANS,168,PLAN_END,185,hoverPlan?0xff346581:0xff204259);
+            caption(g,font,Component.translatable("pda.miststar.multiblock"),PLANS,PLAN_END,176,hoverPlan?WHITE:0xffa1e1ff);
+        } else caption(g,font,Component.translatable("pda.miststar.repeat_variant"),176,DIM);
     }
 
-    void draw(GuiGraphics g,String page,int part,int left,int top) {
+    void draw(GuiGraphics g,String page,int part,int left,int top,PdaIcons areas) {
         var mc=Minecraft.getInstance();
         var variants=MachineGuide.models(page);
         int count=variants.size();
         int age=MachineGuide.AGES.indexOf(page);
         boolean fixed=age>=0;
-        String id=fixed?MachineGuide.models("machine_mill").get(age):variants.get(Math.clamp(part,0,count-1));
-        var sample=new ItemStack(MachineGuide.item(id));
+        var sample=fixed?sample("machine_mill",age):sample(page,Math.clamp(part,0,count-1));
         int bottom=fixed?181:ROW-2;
         g.fill(172,59,298,bottom,0xff081923);
         if (fixed) caption(g,mc.font,sample.getHoverName(),67,DIM);
         g.enableScissor(left+172,top+75,left+298,top+bottom);
+        int radius=(int)Math.ceil((bottom-75)*.44f*zoom);
+        areas.clip(left+172,top+75,left+298,top+bottom);
+        areas.mark(g,sample,235-radius,(75+bottom)/2-radius,radius*2,radius*2);
+        areas.unclip();
         var pose=g.pose();
         pose.pushPose();
         pose.translate(235,(75+bottom)*.5,70);

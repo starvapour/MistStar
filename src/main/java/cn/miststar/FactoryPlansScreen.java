@@ -24,16 +24,17 @@ final class FactoryPlansScreen extends Screen {
     private static final String[] OPTIONS={"","drive","return","catch"};
     private static final String[] STATS={"","speed","saving","recovery"};
     private final Screen previous;
+    final PdaIcons ingredients=new PdaIcons();
     private final List<String> lines;
-    private final String ownerKind;
+    private final String ownerPlan;
     private final int ownerTier;
     private final Map<String,ItemStack> icons=new LinkedHashMap<>();
     private final Map<String,Integer> counts=new LinkedHashMap<>();
     private final List<Area> buttons=new ArrayList<>();
     private List<Factories.Plan> layouts;
     private Factories.Plan plan;
-    private int[] options;
-    private int line,layout,layer,layers,wide,deep,left,top,mx,my,coreTier;
+    private int[] options,moduleTiers;
+    private int line,layout,layer,layers,minX,maxX,deep,left,top,mx,my,coreTier,moduleTier;
     private boolean ice,dragging,model=true,assembled=true;
     private float yaw,pitch,zoom;
     private Component tooltip;
@@ -43,7 +44,7 @@ final class FactoryPlansScreen extends Screen {
     }
 
     static void open(Screen previous,String id) {
-        open(previous,id,0,false);
+        open(previous,id,-1,false);
     }
 
     static void open(Screen previous,String id,int tier,boolean ice) {
@@ -54,15 +55,19 @@ final class FactoryPlansScreen extends Screen {
     }
 
     static void open(Screen previous,Factories.Plan plan) {
-        Minecraft.getInstance().setScreen(new FactoryPlansScreen(previous,plan,false,plan.tier(),false));
+        open(previous,plan,plan.tier());
+    }
+
+    static void open(Screen previous,Factories.Plan plan,int tier) {
+        Minecraft.getInstance().setScreen(new FactoryPlansScreen(previous,plan,false,tier,tier==6));
     }
 
     private FactoryPlansScreen(Screen previous,Factories.Plan first,boolean filter,int tier,boolean ice) {
         super(label("title"));
         this.previous=previous;
-        this.ice=ice;
-        ownerKind=first.kind();
-        ownerTier=tier==6?first.tier():tier;
+        this.ice=ice || tier==6;
+        ownerPlan=first.id();
+        ownerTier=ice || tier<0 || tier==6?first.tier():filter?Math.max(first.tier(),tier):tier;
         lines=Factories.PLANS.stream().filter(p->!filter || p.kind().equals(first.kind()))
                 .map(Factories.Plan::id).distinct().toList();
         int index=Factories.PLANS.stream().filter(p->p.id().equals(first.id())).toList().indexOf(first);
@@ -97,21 +102,22 @@ final class FactoryPlansScreen extends Screen {
         layouts=Factories.PLANS.stream().filter(p->p.id().equals(lines.get(line))).toList();
         layout=Math.floorMod(index,layouts.size());
         plan=layouts.get(layout);
-        if (previousPlan==null || !previousPlan.id().equals(plan.id())) {
-            coreTier=plan.tier();
-            if (plan.kind().equals(ownerKind)) coreTier=Math.max(coreTier,ownerTier);
-        }
-        layer=wide=deep=0;
+        if (previousPlan==null || !previousPlan.id().equals(plan.id()))
+            coreTier=plan.id().equals(ownerPlan)?ownerTier:plan.tier();
+        layer=minX=maxX=deep=0;
         layers=2;
         counts.clear();
         for (var cell:plan.members()) {
             layers=Math.max(layers,cell.y()+1);
-            wide=Math.max(wide,cell.x()+1);
+            minX=Math.min(minX,cell.x());
+            maxX=Math.max(maxX,cell.x());
             deep=Math.max(deep,cell.z()+1);
             counts.merge(cell.part(),1,Integer::sum);
         }
-        if (plan.id().equals("wind") && !ice) layers=8;
+        if (plan.id().equals("wind") && working()) layers=8;
         options=new int[plan.sockets().size()];
+        moduleTiers=new int[options.length];
+        moduleTier=Math.max(4,coreTier);
         resetView();
     }
 
@@ -129,18 +135,22 @@ final class FactoryPlansScreen extends Screen {
         layer=assembled?0:next;
     }
     private ItemStack icon(String id) { return icons.computeIfAbsent(id,key->new ItemStack(Machines.item(key))); }
-    private ItemStack part(String part) { return icon((ice?"ice_":"")+"factory_"+part); }
-    private ItemStack core(int tier) { return icon((tier==6?"ice":MachineGuide.TIERS.get(tier))+"_"+plan.kind()); }
-    private int unlocked() { return plan.unlocked(ice?6:coreTier); }
+    private int grade() { return ice?6:coreTier; }
+    private boolean working() { return !ice && coreTier>=plan.tier(); }
+    private ItemStack part(String part) { return icon(Factories.id(part,grade())); }
+    private String moduleId(int index) { return Factories.id(OPTIONS[options[index]],ice?6:moduleTiers[index]); }
+    private ItemStack core(int tier) { return icon(plan.core(tier)); }
+    private int unlocked() { return plan.unlocked(grade()); }
 
     private void changeCore(int step) {
-        if (step==0) {
-            ice=!ice;
-            if (plan.id().equals("wind")) {
-                layers=ice?5:8;
-                layer=Math.min(layer,layers-1);
-            }
-        } else if (!ice) coreTier=plan.tier()+Math.floorMod(coreTier-plan.tier()+step,MachineGuide.TIERS.size()-plan.tier());
+        int next=step==0?(ice?coreTier:6):Math.floorMod(grade()+step,7);
+        ice=next==6;
+        if (!ice) coreTier=next;
+        moduleTier=Math.max(4,coreTier);
+        if (plan.id().equals("wind")) {
+            layers=working()?8:5;
+            layer=Math.min(layer,layers-1);
+        }
         // 降档及退出冰雕预览后，锁定位置不能残留试装样品
         Arrays.fill(options,unlocked(),options.length,0);
     }
@@ -172,6 +182,7 @@ final class FactoryPlansScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g,int x,int y,float delta) {
+        ingredients.begin();
         int sw=minecraft.getWindow().getGuiScaledWidth(),sh=minecraft.getWindow().getGuiScaledHeight();
         left=(sw-WIDTH)/2;
         top=(sh-HEIGHT)/2;
@@ -199,7 +210,7 @@ final class FactoryPlansScreen extends Screen {
         g.fill(7,195,297,196,0xff858585);
         text(g,hint(),8,202,203,INK,true);
         if (mx>=7 && mx<214 && my>=196 && my<216)
-            tooltip=plan.power() && !ice?powerDetail(plan.id()):hint();
+            tooltip=plan.power() && working()?powerDetail(plan.id()):hint();
         if (button(g,216,197,81,19,label("project"),true,this::project))
             tooltip=label("project_help");
         g.pose().popPose();
@@ -213,12 +224,14 @@ final class FactoryPlansScreen extends Screen {
     }
 
     private void project() {
-        var plugins=Arrays.stream(options).mapToObj(i->OPTIONS[i]).toList();
-        FactoryProjection.start(plan,ice?6:coreTier,ice,plugins);
+        var plugins=new ArrayList<String>();
+        for (int i=0;i<unlocked();i++) plugins.add(options[i]==0?"":moduleId(i));
+        FactoryProjection.start(plan,grade(),ice,plugins);
     }
 
     private Component hint() {
         if (ice) return label("frozen");
+        if (!working()) return label("display",core(plan.tier()).getHoverName());
         if (layer!=1 || model && assembled) return plan.power()?powerHint(plan.id()):label("hint");
         if (unlocked()==0) return label("unlock");
         return plan.power()?upgradeHint(plan):label("sockets");
@@ -240,24 +253,23 @@ final class FactoryPlansScreen extends Screen {
         text(g,label("back"),9,56,147,0xffa7bdcb,true);
         text(g,label("front"),9,179,147,0xffc7efe7,true);
         // 屏幕上缘朝后，额外标出机头前方和水轮外侧的环境位置
-        boolean rotor=!ice && plan.id().equals("wind");
-        int columns=wide+(!ice && plan.id().equals("hydro") || rotor?1:0);
-        int rows=deep+(!ice && (plan.id().equals("wind") || plan.id().equals("fission"))?1:0);
+        int columns=working()?siteWidth():maxX-minX+1;
+        int rows=deep+(working() && (plan.id().equals("wind") || plan.id().equals("fission"))?1:0);
         int side=Math.min(26,Math.min(144/columns,110/rows));
-        int x0=82-columns*side/2+(rotor?side:0),y0=121-rows*side/2;
-        for (int z=0;z<deep;z++) for (int x=0;x<wide;x++) {
+        int x0=82-columns*side/2-minX*side,y0=121-rows*side/2;
+        for (int z=0;z<deep;z++) for (int x=minX;x<=maxX;x++) {
             int u=x0+x*side,v=y0+(deep-z-1)*side;
             g.fill(u,v,u+side-1,v+side-1,0xff3a4a59);
             if (x==0 && z==0) {
                 g.fill(u,v+side-2,u+side-1,v+side,0xff73deff);
-                if (layer==0) tile(g,u,v,side,core(ice?6:coreTier),0xff73deff);
+                if (layer==0) tile(g,u,v,side,core(grade()),0xff73deff);
             }
         }
         for (var cell:plan.members()) if (cell.y()==layer) {
             int u=x0+cell.x()*side,v=y0+(deep-cell.z()-1)*side;
             tile(g,u,v,side,part(cell.part()),0xffafc0cf);
         }
-        if (plan.power() && !ice) site(g,x0,y0+(deep-1)*side,side);
+        if (plan.power() && working()) site(g,x0,y0+(deep-1)*side,side);
         if (layer!=1) return;
         for (int i=0;i<options.length;i++) {
             int index=i;
@@ -266,10 +278,12 @@ final class FactoryPlansScreen extends Screen {
             if (i>=unlocked()) {
                 tile(g,u,v,side,ItemStack.EMPTY,0xff7d8791);
                 int cx=u+side/2,cy=v+side/2;
-                g.fill(cx-3,cy-6,cx+3,cy,0xffc3cbd0);
-                g.fill(cx-1,cy-4,cx+1,cy,0xff465564);
-                g.fill(cx-5,cy-1,cx+5,cy+5,0xffc3cbd0);
-                g.fill(cx-1,cy+1,cx+1,cy+4,0xff465564);
+                boolean small=side<16;
+                int width=small?3:5,top=small?4:6,shackle=small?2:3;
+                g.fill(cx-shackle,cy-top,cx+shackle,cy,0xffc3cbd0);
+                g.fill(cx-1,cy-top+2,cx+1,cy,0xff465564);
+                g.fill(cx-width,cy-1,cx+width,cy+width,0xffc3cbd0);
+                g.fill(cx-1,cy+(small?0:1),cx+1,cy+width-1,0xff465564);
                 if (mx>=u && mx<u+side && my>=v && my<v+side)
                     tooltip=label("locked",core(i<plan.unlocked(4)?4:5).getHoverName());
                 continue;
@@ -277,16 +291,28 @@ final class FactoryPlansScreen extends Screen {
             boolean fast=cell.part().equals("+");
             int color=fast?AMBER:TEAL;
             int installed=options[i];
-            var stack=installed==0?ItemStack.EMPTY:part(OPTIONS[installed]);
+            var stack=installed==0?ItemStack.EMPTY:icon(moduleId(i));
             tile(g,u,v,side,stack,color);
             if (installed==0) text(g,Component.literal(fast?"=":"◇"),u,v+(side-9)/2,side-1,color,true);
             var area=new Area(u,v,side,side,()->{
-                if (index<unlocked()) options[index]=(options[index]+1)%OPTIONS.length;
+                if (index>=unlocked()) return;
+                if (ice || options[index]==0 || moduleTiers[index]==moduleTier)
+                    options[index]=(options[index]+1)%OPTIONS.length;
+                moduleTiers[index]=moduleTier;
             },()->{ if (index<unlocked()) options[index]=0; });
             buttons.add(area);
             if (area.hit(mx,my)) tooltip=label("tip",label(fast?"parallel":"series"),
                     installed==0?label("empty"):stack.getHoverName());
         }
+    }
+
+    private int siteWidth() {
+        int right=switch (plan.id()) {
+            case "wind" -> 3;
+            case "hydro" -> maxX+1;
+            default -> maxX;
+        };
+        return right-minX+1;
     }
 
     private void site(GuiGraphics g,int x,int y,int side) {
@@ -297,15 +323,16 @@ final class FactoryPlansScreen extends Screen {
                     marker(g,x+i*side,y+side,side,i==1 && layer==7?"sky":"air");
             }
             case "hydro" -> {
-                marker(g,x+4*side,y,side,layer==0?"water":"air");
-                marker(g,x+4*side,y-side,side,layer==0?"fall":"air");
+                int channel=x+(maxX+1)*side;
+                marker(g,channel,y,side,layer==0?"water":"air");
+                marker(g,channel,y-side,side,layer==0?"fall":"air");
             }
             case "fission" -> {
                 if (layer==0) for (int i=1;i<=2;i++) marker(g,x+i*side,y+side,side,"water");
             }
             case "solar" -> {
-                if (layer>1) for (int dx=1;dx<=5;dx+=2) for (int dz=1;dz<=5;dz+=2)
-                    if (dx!=3 || dz!=3) marker(g,x+dx*side,y-dz*side,side,"sky");
+                if (layer>1) for (var cell:plan.members()) if (cell.y()==1 && cell.part().equals("mast"))
+                    marker(g,x+cell.x()*side,y-cell.z()*side,side,"sky");
             }
         }
     }
@@ -313,10 +340,17 @@ final class FactoryPlansScreen extends Screen {
     private void preview(GuiGraphics g) {
         // 模型正面朝南，深度沿负 Z 增长，机头与核心各占完整一格
         boolean rotor=plan.id().equals("wind");
-        int width=wide+(rotor || plan.id().equals("hydro")?1:0);
+        int width=siteWidth();
         int height=rotor?8:layers,front=rotor?1:0;
         double diagonal=Math.hypot(width,deep+front);
-        float scale=(float)Math.min(142/diagonal,105/(height*.9+diagonal*.45))*zoom;
+        float scale=(float)Math.min(142/diagonal,105/(height*.9+diagonal*.45));
+        if (plan.id().equals("solar")) {
+            // 定日镜外缘可超出镜座。按旋转后的纵向投影约束默认倍率，俯视时也要容得下整片场地。
+            double span=Math.hypot(width+1,deep+1),angle=Math.toRadians(pitch);
+            double projected=height*Math.cos(angle)+span*Math.abs(Math.sin(angle));
+            scale=(float)Math.min(scale,Math.min(142/span,116/projected));
+        }
+        scale*=zoom;
         var pose=g.pose();
         g.flush();
         g.enableScissor(left+8,top+54,left+157,top+176);
@@ -325,17 +359,21 @@ final class FactoryPlansScreen extends Screen {
         pose.scale(scale,-scale,scale);
         pose.mulPose(Axis.XP.rotationDegrees(pitch));
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.translate(-width*.5+(rotor?1:0),-height*.5,(deep-front)*.5-1);
-        piece(g,core(ice?6:coreTier),0,0,0);
-        for (var cell:plan.members()) if (assembled || cell.y()<=layer)
-            piece(g,part(cell.part()),cell.x(),cell.y(),cell.z());
+        pose.translate(-width*.5-minX,-height*.5,(deep-front)*.5-1);
+        // 完整机组以专件为原点，逐层装配时以单机为原点显示各个独立方块
+        if (assembled || rotor && layer>=5) {
+            pose.pushPose();
+            pose.translate(1,0,0);
+            FactoryRenderer.preview(pose,g.bufferSource(),plan,ice,grade(),options);
+            pose.popPose();
+        } else {
+            piece(g,core(grade()),0,0,0);
+            for (var cell:plan.members()) if (cell.y()<=layer)
+                piece(g,part(cell.part()),cell.x(),cell.y(),cell.z());
+        }
         if (assembled || layer>=1) for (int i=0;i<unlocked();i++) if (options[i]>0) {
             var cell=plan.sockets().get(i);
-            piece(g,part(OPTIONS[options[i]]),cell.x(),cell.y(),cell.z());
-        }
-        if (assembled || rotor && layer>=5) {
-            pose.translate(1,0,0);
-            FactoryRenderer.preview(pose,g.bufferSource(),plan,ice);
+            piece(g,icon(moduleId(i)),cell.x(),cell.y(),cell.z());
         }
         pose.popPose();
         g.flush();
@@ -368,11 +406,13 @@ final class FactoryPlansScreen extends Screen {
                 for (int i=0;i<4;i++) g.fill(u-i-1,v-6+i,u+i,v-4+i,0xffffffff);
             }
         } else if (key.equals("sky")) {
-            g.fill(u-4,v-4,u+3,v+3,AMBER);
-            g.fill(u-3,v-3,u+2,v+2,0xffffffb0);
-            for (int offset=-7;offset<=5;offset+=12) {
-                g.fill(u-1,v+offset,u,v+offset+2,AMBER);
-                g.fill(u+offset,v-1,u+offset+2,v,AMBER);
+            boolean small=side<16;
+            int radius=small?2:4,ray=small?1:2,rim=small?4:7;
+            g.fill(u-radius,v-radius,u+radius-1,v+radius-1,AMBER);
+            g.fill(u-radius+1,v-radius+1,u+radius-2,v+radius-2,0xffffffb0);
+            for (int offset=-rim;offset<rim;offset+=2*rim-ray) {
+                g.fill(u-1,v+offset,u,v+offset+ray,AMBER);
+                g.fill(u+offset,v-1,u+offset+ray,v,AMBER);
             }
         } else {
             g.fill(u-6,v-4,u+2,v-3,0xffb8f3ff);
@@ -389,26 +429,30 @@ final class FactoryPlansScreen extends Screen {
         g.fill(x,y,x+side-1,y+side-1,color);
         g.fill(x+1,y+1,x+side-2,y+side-2,hover?0xff8095a2:0xff465564);
         if (stack.isEmpty()) return;
-        g.renderItem(stack,x+pad,y+pad);
+        if (side<18) {
+            // 大型镜阵每格小于一个物品图标，给边框和相邻格各留一个像素。
+            float scale=(side-3)/16f;
+            g.pose().pushPose();
+            g.pose().translate(x+1,y+1,0);
+            g.pose().scale(scale,scale,1);
+            ingredients.draw(g,stack,0,0);
+            g.pose().popPose();
+        } else ingredients.draw(g,stack,x+pad,y+pad);
         if (hover) tooltip=stack.getHoverName();
     }
 
     private void materials(GuiGraphics g) {
         g.fill(161,32,162,191,0xff909090);
-        boolean adjustable=!ice && plan.tier()<5;
-        text(g,label(adjustable || ice?"core":"minimum"),167,37,78,BLUE,false);
+        text(g,label("core"),167,37,78,BLUE,false);
         button(g,247,32,49,18,label(ice?"working":"ice"),ice,()->changeCore(0));
-        var core=core(ice?6:coreTier);
-        if (adjustable) {
-            var area=new Area(166,51,130,19,()->changeCore(1),()->changeCore(-1));
-            buttons.add(area);
-            boolean hover=area.hit(mx,my);
-            panel(g,166,51,130,19,hover?0xffb9ecff:0xffa4a4a4);
-            text(g,Component.literal(">"),283,56,10,INK,true);
-            if (hover) tooltip=label("change_core",core(plan.tier()).getHoverName());
-        }
-        g.renderItem(core,168,52);
-        text(g,core.getHoverName(),187,56,adjustable?94:109,INK,false);
+        var core=core(grade());
+        var area=new Area(166,51,130,19,()->changeCore(1),()->changeCore(-1));
+        buttons.add(area);
+        panel(g,166,51,130,19,area.hit(mx,my)?0xffb9ecff:0xffa4a4a4);
+        text(g,Component.literal(">"),283,56,10,INK,true);
+        if (area.hit(mx,my)) tooltip=label("change_core",core(plan.tier()).getHoverName());
+        ingredients.draw(g,core,168,52);
+        text(g,core.getHoverName(),187,56,94,INK,false);
         text(g,label("required"),167,71,129,BLUE,false);
         int x=166;
         for (var entry:counts.entrySet()) {
@@ -416,10 +460,13 @@ final class FactoryPlansScreen extends Screen {
             tile(g,x,82,22,icon,0xffe2e6e8);
             g.renderItemDecorations(font,icon,x+4,85,entry.getValue().toString());
             if (mx>=x && mx<x+22 && my>=82 && my<104) tooltip=icon.getHoverName().copy().append(" × "+entry.getValue());
-            x+=26;
+            x+=counts.size()>5?22:26;
         }
         int active=unlocked();
-        text(g,ice?label("options"):label("active",active,options.length),167,108,129,BLUE,false);
+        boolean choose=active>0 && !ice;
+        text(g,ice?label("options"):label("active",active,options.length),167,108,choose?71:129,BLUE,false);
+        if (choose && button(g,239,105,57,13,Component.translatable("atlas.miststar."+MachineGuide.AGES.get(moduleTier)),
+                false,()->moduleTier=(moduleTier+1)%6)) tooltip=label("module_tier");
         for (int i=0;i<OPTIONS.length;i++) {
             int option=i;
             x=166+(i==0?0:44+(i-1)*30);
@@ -429,30 +476,33 @@ final class FactoryPlansScreen extends Screen {
                 g.fill(x,119,x+width,141,0xff999999);
                 if (i==0) text(g,label("clear"),x,126,width,INK,true);
                 hover=mx>=x && mx<x+width && my>=119 && my<141;
-                if (hover) tooltip=label("unlock");
+                if (hover) tooltip=working()?label("unlock"):hint();
             } else {
-                boolean selected=Arrays.stream(options,0,active).allMatch(n->n==option);
+                boolean selected=Arrays.stream(options,0,active).allMatch(n->n==option)
+                        && (ice || option==0 || Arrays.stream(moduleTiers,0,active).allMatch(n->n==moduleTier));
                 hover=button(g,x,119,width,22,i==0?label("clear"):null,selected,()->{
                     Arrays.fill(options,0,unlocked(),option);
+                    Arrays.fill(moduleTiers,0,unlocked(),moduleTier);
                     if (model) assembled=true;
                     else layer=1;
                 });
             }
             if (i>0) {
-                var icon=part(OPTIONS[i]);
-                g.renderItem(icon,x+5,122);
-                if (hover && active>0) tooltip=label("fill",icon.getHoverName());
+                var icon=icon(Factories.id(OPTIONS[i],ice?6:moduleTier));
+                ingredients.draw(g,icon,x+5,122);
+                if (hover && active>0) tooltip=label("fill",icon.getHoverName()).copy()
+                        .append("\n").append(label("module_match"));
             }
         }
         int[] totals=new int[OPTIONS.length];
-        if (!ice) for (int i=0;i<active;i++) {
+        if (working()) for (int i=0;i<active;i++) {
             int option=options[i];
-            totals[option]+=plan.sockets().get(i).bonus(OPTIONS[option]);
+            totals[option]+=plan.sockets().get(i).bonus(OPTIONS[option],moduleTiers[i]);
         }
         g.fill(166,145,296,191,0xff354654);
         if (plan.power()) {
             var line=new Factories.Line(plan.id(),totals[1],totals[2],totals[3]);
-            int power=ice?0:PowerStation.production(line,plan.kind(),coreTier);
+            int power=working()?PowerStation.production(line,plan.kind(),coreTier):0;
             text(g,label("power"),171,150,55,0xffedf6fc,false);
             text(g,Component.literal(power+" FE/t"),228,150,65,AMBER,true);
             text(g,label("speed"),171,164,84,0xffedf6fc,false);
@@ -512,6 +562,7 @@ final class FactoryPlansScreen extends Screen {
         else if (lines.size()>1 && (key==GLFW.GLFW_KEY_LEFT || key==GLFW.GLFW_KEY_RIGHT))
             select(line+(key==GLFW.GLFW_KEY_LEFT?-1:1),0);
         else if (key==GLFW.GLFW_KEY_UP || key==GLFW.GLFW_KEY_DOWN) changeLayer(key==GLFW.GLFW_KEY_UP?1:-1);
+        else return super.keyPressed(key,scan,modifiers);
         return true;
     }
 

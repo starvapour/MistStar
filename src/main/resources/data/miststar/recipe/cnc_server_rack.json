@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUJ",
+    "YGY"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:nickel_contact_board"
+    },
+    "Y": {
+      "item": "miststar:tinned_copper_wire"
+    },
+    "J": {
+      "item": "miststar:copper_wire"
+    },
+    "U": {
+      "item": "miststar:iron_server_rack"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_server_rack",
+    "count": 1
+  }
+}

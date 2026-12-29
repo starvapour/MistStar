@@ -27,7 +27,7 @@ import net.minecraft.world.phys.AABB;
 
 /** 野外银行只利用原有聚落没有选中的地块。建筑、地基和行员均在本区块内落地。 */
 final class BankOutpost {
-    private static final int STEP=16;
+    static final int STEP=20;
     private static final int[] COLUMNS={8,6,10,4,11,7,9,5,12,3};
     private static final String MARK="miststar:bank_outpost";
     private final BlockPos center;
@@ -56,14 +56,23 @@ final class BankOutpost {
                 .filter(k->k.getNamespace().equals("miststar")).map(k->k.getPath()).orElse("");
     }
 
-    // 复用聚落的偶数区块网格，每格只选一个候选区块，完全不消耗原地物的随机流。
+    // 每片只取一个偶数区块，四边各留出至少四个区块
+    private static int position(int cell,long bits) {
+        int margin=4;
+        return cell*STEP+margin+2*Math.floorMod(bits,1+STEP/2-margin);
+    }
+
     static ChunkPos candidate(long seed,int cellX,int cellZ) {
         long bits=RandomSupport.mixStafford13(seed ^ ChunkPos.asLong(cellX,cellZ) ^ 0x36EF35A9831CE5A7L);
-        return new ChunkPos(cellX*STEP+4+2*((int)bits&3),cellZ*STEP+4+2*((int)(bits>>>2)&3));
+        return new ChunkPos(position(cellX,(int)bits),position(cellZ,bits>>32));
+    }
+
+    static boolean candidate(long seed,ChunkPos chunk) {
+        return chunk.equals(candidate(seed,Math.floorDiv(chunk.x,STEP),Math.floorDiv(chunk.z,STEP)));
     }
 
     static boolean place(WorldGenLevel level,ChunkPos chunk) {
-        if (!chunk.equals(candidate(level.getSeed(),Math.floorDiv(chunk.x,STEP),Math.floorDiv(chunk.z,STEP)))
+        if (!candidate(level.getSeed(),chunk) || SettlementFeature.reserved(level,chunk,null)
                 || CityFringe.overlaps(level,chunk.getMiddleBlockPosition(level.getSeaLevel()),13)) return false;
         var front=Direction.from2DDataValue((int)RandomSupport.mixStafford13(level.getSeed()^chunk.toLong())&3);
         for (int x:COLUMNS) for (int z:COLUMNS) {

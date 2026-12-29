@@ -25,16 +25,22 @@ final class MachineMenu extends AbstractContainerMenu {
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
-    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, DATA_SIZE=31;
+    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41;
     static final int WATER_HIGH=22, INPUT_HIGH=23, OUTPUT_HIGH=24, ENERGY_CAP=25, FLUID_CAP=27, RATE_HIGH=29, STEP_COST=30;
+    static final int BURN_TIME=31, BURN_DURATION=33, COMPUTE_DEMAND=35, COMPUTE_RECEIVED=37, OXYGEN=39, DATA_SIZE=41;
     private final Player owner;
     private final MachineEntity machine;
     private final ContainerData data;
     final String kind;
     final int tier,inputs,bodyWidth,height;
-    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,lineHead;
+    final MachinePortState portOptions;
+    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,lineHead,stoneFuel,electrolyzer;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
+
+    static boolean stoneFuel(MachineEntity e) {
+        return e!=null && e.tier==1 && Machines.operational(e.kind,1);
+    }
 
     MachineMenu(int window,Inventory inv,MachineEntity e) {
         super(TYPE.get(),window);
@@ -48,7 +54,10 @@ final class MachineMenu extends AbstractContainerMenu {
         freezer=kind.equals("freezer");
         alloy=kind.equals("alloy");
         sawmill=kind.equals("sawmill");
+        electrolyzer=e!=null && e.fluids.electrolyzer;
+        stoneFuel=stoneFuel(e);
         inputs=e==null?0:MachinePorts.inputs(e);
+        portOptions=e==null?MachinePortState.FULL:e.portOptions;
         secondary=e!=null && e.hasSecondary();
         fluidIn=e!=null && e.fluids.inlet;
         fluidOut=e!=null && e.fluids.outlet;
@@ -58,8 +67,8 @@ final class MachineMenu extends AbstractContainerMenu {
         int x=bodyWidth>176?47:43;
         machineSlot(inventory,0,inputs>1?x:x+12,43,inputs>0);
         machineSlot(inventory,1,x+25,43,inputs>1);
-        machineSlot(inventory,2,sawmill?133:secondary?141:bodyWidth>176?153:134,43,true);
-        machineSlot(inventory,3,10,77,tier>=2);
+        machineSlot(inventory,2,sawmill?133:secondary?141:bodyWidth>176?153:134,43,!electrolyzer);
+        machineSlot(inventory,3,10,77,tier>=2 || stoneFuel);
         int inventoryX=(bodyWidth-160)/2;
         for (int row=0;row<3;row++) for (int col=0;col<9;col++)
             addSlot(new Slot(inv,9+9*row+col,inventoryX+18*col,height-82+18*row));
@@ -93,6 +102,7 @@ final class MachineMenu extends AbstractContainerMenu {
             case 16 -> join(data.get(id),data.get(RATE_HIGH));
             case 18 -> join(data.get(id),data.get(INPUT_HIGH));
             case 20 -> join(data.get(id),data.get(OUTPUT_HIGH));
+            case BURN_TIME,BURN_DURATION,COMPUTE_DEMAND,COMPUTE_RECEIVED,OXYGEN -> join(data.get(id),data.get(id+1));
             default -> data.get(id);
         };
     }
@@ -124,6 +134,13 @@ final class MachineMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player,int id) {
         if (player.containerMenu!=this || !stillValid(player) || player.isSpectator()
                 || !player.mayBuild() || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {
+            var options=portOptions.withCompute(ComputeNetwork.requires(machine));
+            if (id>=25 && !options.hasCompute()) return false;
+            int face=id%5;
+            machine.setPort(face,options.toggle(machine.sides[face],id>=25));
+            return true;
+        }
         if (id>=CLEAR) {
             if (!hasMarker()) return false;
             if (id==CLEAR) return machine.pin(ItemStack.EMPTY);
@@ -148,6 +165,19 @@ final class MachineMenu extends AbstractContainerMenu {
         return allowed && machine.setting(id);
     }
 
+    private boolean insert(ItemStack stack) {
+        // 原木等两用材料先填可用的空原料格，再补空燃料格，避免把整批原料都烧掉。
+        if (stoneFuel && !getSlot(3).hasItem() && getSlot(3).mayPlace(stack)) {
+            for (int i=0;i<inputs;i++)
+                if (!getSlot(i).hasItem() && getSlot(i).mayPlace(stack) && moveItemStackTo(stack,i,i+1,false)) return true;
+            return moveItemStackTo(stack,3,4,false);
+        }
+        // 原版合并已有物品时不会检查 mayPlace，逐格验证配方限制。
+        for (int i=0;i<4;i++)
+            if (getSlot(i).mayPlace(stack) && moveItemStackTo(stack,i,i+1,false)) return true;
+        return false;
+    }
+
     @Override public ItemStack quickMoveStack(Player player,int index) {
         if (!stillValid(player) || index<0 || index>=slots.size()) return ItemStack.EMPTY;
         var slot=getSlot(index);
@@ -156,12 +186,7 @@ final class MachineMenu extends AbstractContainerMenu {
         var before=stack.copy();
         if (index<4 || index>=SECONDARY) {
             if (!moveItemStackTo(stack,4,SECONDARY,true)) return ItemStack.EMPTY;
-        } else {
-            // 原版合并已有物品时不会检查 mayPlace，逐格验证配方限制
-            for (int i=0;i<4;i++)
-                if (getSlot(i).mayPlace(stack) && moveItemStackTo(stack,i,i+1,false)) break;
-            if (stack.getCount()==before.getCount()) return ItemStack.EMPTY;
-        }
+        } else if (!insert(stack)) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         slot.onTake(player,stack);

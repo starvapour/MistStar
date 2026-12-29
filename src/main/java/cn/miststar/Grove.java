@@ -307,6 +307,7 @@ final class Grove {
         @Override public void performBonemeal(ServerLevel w,RandomSource r,BlockPos p,BlockState s) {
             int start=r.nextInt(3);
             for (int i=0;i<3;i++) if (grow(w,p,id,(start+i)%3)) {
+                NativeMeadow.treeGrown(w,p,r);
                 if (LIGHT.equals(id)) GlowdanceInsect.colonize(w,p);
                 return;
             }

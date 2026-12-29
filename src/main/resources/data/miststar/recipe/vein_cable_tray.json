@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FJF",
+    "YUY",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "X": {
+      "item": "miststar:spring_steel_rod"
+    },
+    "Y": {
+      "item": "miststar:ceramic_coated_winding"
+    },
+    "J": {
+      "item": "miststar:iridium_contact_plate"
+    },
+    "U": {
+      "item": "miststar:super_cable_tray"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_cable_tray",
+    "count": 1
+  }
+}

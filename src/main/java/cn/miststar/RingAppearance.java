@@ -19,6 +19,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 final class RingAppearance {
     static final byte HIDDEN=0, EMPTY=1, SOCKETED=2;
+    private static final int RING_MASK=3,GLOVES=4,SHOW_GLOVES=8;
     private static final Map<UUID,Byte> sent=new HashMap<>();
     // 客户端只记当前实体的外观，换世界后不沿用同名玩家的旧外观
     private static final Map<Player,Byte> shown=new WeakHashMap<>();
@@ -36,12 +37,16 @@ final class RingAppearance {
             if (entity instanceof Player player) {
                 // 重生时实体编号可能复用，先去掉弱引用中的旧对象
                 shown.remove(player);
-                if (msg.look==EMPTY || msg.look==SOCKETED) shown.put(player,msg.look);
+                if (msg.look!=HIDDEN) shown.put(player,msg.look);
             }
         });
     }
 
-    static byte look(Player player) { return shown.getOrDefault(player,HIDDEN); }
+    static byte look(Player player) { return (byte)(shown.getOrDefault(player,HIDDEN)&RING_MASK); }
+
+    static boolean gloves(Player player,boolean visible) {
+        return (shown.getOrDefault(player,HIDDEN)&(visible?SHOW_GLOVES:GLOVES))!=0;
+    }
 
     static void register() {
         var bus=NeoForge.EVENT_BUS;
@@ -59,8 +64,13 @@ final class RingAppearance {
 
     private static byte inspect(ServerPlayer player) {
         var ring=WornRing.visibleRing(player);
-        if (ring.isEmpty()) return HIDDEN;
-        return RiftRing.anchor(ring).getItem() instanceof RiftRing.Anchor?SOCKETED:EMPTY;
+        byte state=ring.isEmpty()?HIDDEN:RiftRing.anchor(ring).getItem() instanceof RiftRing.Anchor?SOCKETED:EMPTY;
+        // 隐藏的手套依旧影响客户端采掘速度，外观与功能分开同步
+        if (WornRing.gloves(player,false)) {
+            state|=GLOVES;
+            if (WornRing.gloves(player,true)) state|=SHOW_GLOVES;
+        }
+        return state;
     }
 
     private static void refresh(Player entity,boolean force) {

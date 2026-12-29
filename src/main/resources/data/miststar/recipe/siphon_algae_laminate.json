@@ -1,11 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "IFI"
+    "LFL"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "L": {
+      "tag": "c:plates/lead"
     },
     "F": {
       "item": "miststar:siphon_algae_film"

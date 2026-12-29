@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:resin_gasket"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:diving_helmet",
+      "miststar:diving_chestplate",
+      "miststar:diving_leggings",
+      "miststar:diving_boots",
+      "miststar:diving_gloves"
+    ]
+  }
+}

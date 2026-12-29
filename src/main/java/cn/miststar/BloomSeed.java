@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,19 +49,21 @@ final class BloomSeed extends Item {
         var bed=ctx.getClickedPos();
         var spot=bed.above();
         var seed=ctx.getItemInHand();
-        if (ctx.getClickedFace()!=Direction.UP || !world.getBlockState(bed).is(Shore.block("indigo_mat_soil")))
+        var soil=world.getBlockState(bed);
+        boolean field=soil.getBlock() instanceof FarmBlock;
+        if (ctx.getClickedFace()!=Direction.UP || !field && !soil.is(Shore.block("indigo_mat_soil")))
             return InteractionResult.PASS;
         if (player==null || !player.mayBuild() || player.isSpectator() || world.isOutsideBuildHeight(spot)
                 || !world.mayInteract(player,spot) || !player.mayUseItemAt(spot,Direction.UP,seed)
                 || !world.isEmptyBlock(spot)) return InteractionResult.FAIL;
         if (world instanceof ServerLevel server) {
-            var bloom=Shore.block("cloud_bloom_flower").defaultBlockState()
+            var bloom=field?FieldBlooms.seedling(server,spot):Shore.block("cloud_bloom_flower").defaultBlockState()
                     .setValue(Shore.Bloom.TONE,world.random.nextInt(Shore.Bloom.COLORS));
             if (!bloom.canSurvive(world,spot) || !server.setBlockAndUpdate(spot,bloom)) return InteractionResult.FAIL;
             seed.consume(1,player);
             world.gameEvent(player,GameEvent.BLOCK_PLACE,spot);
             world.playSound(null,spot,SoundEvents.GRASS_PLACE,SoundSource.BLOCKS,1,1);
-            Wildlife.award(player,"over_the_sea");
+            if (!field || soil.getBlock() instanceof IndigoFarmland) Wildlife.award(player,"over_the_sea");
         }
         return InteractionResult.sidedSuccess(world.isClientSide);
     }

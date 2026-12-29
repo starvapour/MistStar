@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " J ",
+    "XGX",
+    "FUF"
+  ],
+  "key": {
+    "J": {
+      "item": "miststar:copper_wire"
+    },
+    "X": {
+      "item": "miststar:lithium_cell"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "U": {
+      "item": "miststar:iron_battery"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_battery",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:drive_shaft"
+    },
+    "U": {
+      "item": "miststar:factory_lathe"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_factory_lathe",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:ice_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:ice_storage_power",
+      "miststar:ice_storage_liquid",
+      "miststar:ice_storage_gas",
+      "miststar:ice_storage_item",
+      "miststar:ice_storage_shell",
+      "miststar:ice_storage_port"
+    ]
+  }
+}

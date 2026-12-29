@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "first": {
+    "item": "miststar:nickel_steel_plate"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:heat_exchanger",
+    "count": 4
+  },
+  "ticks": 200,
+  "second": {
+    "item": "miststar:silver_braze_ingot"
+  },
+  "second_count": 1,
+  "line": "vacuum"
+}

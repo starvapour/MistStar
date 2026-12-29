@@ -51,15 +51,20 @@ final class Machines {
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<MachineEntity>> TYPE=TYPES.register("processor",()->
             BlockEntityType.Builder.of(MachineEntity::new,PROCESSORS.stream().map(DeferredHolder::get).toArray(Block[]::new)).build(null));
 
+    static int minimum(String kind) {
+        return switch (kind) {
+            case "mill","kiln","alloy","sifter","press","sawmill","squeezer" -> 0;
+            case "molder" -> 1;
+            default -> 2;
+        };
+    }
+
     static boolean operational(String kind,int tier) {
-        return tier<6 && (tier>=2 || switch (kind) {
-            case "mill","kiln","alloy","sifter","press","sawmill","squeezer" -> true;
-            default -> false;
-        });
+        return tier>=minimum(kind) && tier<6;
     }
 
     static void register(IEventBus bus) {
-        for (String id:List.of("stone_ingot","ice_ingot","quartz_dust","silicon"))
+        for (String id:List.of("stone_ingot","ice_ingot","glass_ingot","sand_ingot","snow_ingot","quartz_dust","silicon"))
             Wildlife.item(id,()->new Item(new Item.Properties()));
         for (String kind:MachineGuide.TYPES) {
             for (int i=0;i<MachineGuide.TIERS.size();i++) {
@@ -77,6 +82,8 @@ final class Machines {
         }
         for (String id:List.of("ice_metal_crafting_table","liquid_tank_ice","gas_tank_ice")) display(id,6);
         TYPES.register(bus);
+        DecorativeBricks.register();
+        PortableBattery.register();
         MachineWrench.register();
         WrenchMenu.register(bus);
         MachineUpgradeRecipe.register(bus);
@@ -90,7 +97,7 @@ final class Machines {
     static Item item(String id) { return BuiltInRegistries.ITEM.get(Cocoon.id(id)); }
 
     private static void display(String id,int tier) {
-        var block=Miststar.BLOCKS.register(id,()->new Housing(tier));
+        var block=tier<2?IdleCrank.register(id,tier):Miststar.BLOCKS.register(id,()->new Housing(tier));
         Wildlife.item(id,()->new BlockItem(block.get(),new Item.Properties()));
     }
 

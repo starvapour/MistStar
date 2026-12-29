@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "first": {
+    "item": "miststar:heavy_water_sample"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:deuterium_pellet",
+    "count": 4
+  },
+  "ticks": 480,
+  "second": {
+    "item": "miststar:graphite_electrode"
+  },
+  "second_count": 1,
+  "line": "cryo",
+  "mode": 4
+}

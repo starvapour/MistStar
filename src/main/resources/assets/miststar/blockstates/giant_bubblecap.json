@@ -1,0 +1,1 @@
+{"multipart":[{"when":{"half":"lower"},"apply":{"model":"miststar:block/giant_bubblecap_lower"}},{"when":{"half":"lower"},"apply":{"model":"miststar:block/giant_bubblecap_lower_spores"}},{"when":{"half":"upper"},"apply":{"model":"miststar:block/giant_bubblecap_upper"}},{"when":{"half":"upper"},"apply":{"model":"miststar:block/giant_bubblecap_upper_spores"}}]}

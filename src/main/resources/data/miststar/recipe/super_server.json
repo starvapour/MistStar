@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUF",
+    "YGB"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "U": {
+      "item": "miststar:cnc_server"
+    },
+    "X": {
+      "item": "miststar:gold_contact_substrate"
+    },
+    "Y": {
+      "item": "miststar:heat_exchanger"
+    }
+  },
+  "result": {
+    "id": "miststar:super_server",
+    "count": 1
+  }
+}

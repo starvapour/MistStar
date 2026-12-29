@@ -61,6 +61,8 @@ final class MaterialPhases {
     static VaporCloud cloud(String material) { return FORMS.get(material).cloud.get(); }
     static String texture(String material) { return DEFINITIONS.get(material).surface; }
 
+    static boolean organic(String material) { return DEFINITIONS.get(material).family.equals("organic"); }
+
     static int color(String material) { return 0xff000000 | DEFINITIONS.get(material).rgb; }
 
     static int celsius(String key,boolean gas) {

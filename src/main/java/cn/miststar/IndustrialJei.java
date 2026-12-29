@@ -22,6 +22,7 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -40,11 +41,20 @@ final class IndustrialJei {
     private IndustrialJei() {}
 
     // 虚拟灌装记录另附成对的空容器与装料样品，标签配方仍沿用实际配方表
-    private record Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after,int dust) {
+    private record Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after,
+                         int dust,FluidStack secondGas) {
         Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after) {
-            this(id,recipe,before,after,IndustrialWork.dustChance(recipe,0));
+            this(id,recipe,before,after,IndustrialWork.dustChance(recipe,0),FluidStack.EMPTY);
         }
         Entry(ResourceLocation id,IndustrialRecipe recipe) { this(id,recipe,List.of(),List.of()); }
+
+        static Entry electrolysis() {
+            var job=Electrolysis.JOB;
+            var recipe=new IndustrialRecipe("electrolyzer",Machines.minimum("electrolyzer"),"",Ingredient.EMPTY,0,
+                    Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,job.consumed().copy(),job.produced().copy(),
+                    false,-1,job.ticks());
+            return new Entry(job.id(),recipe,List.of(),List.of(),-1,new FluidStack(ReactorGases.oxygen(),Electrolysis.OXYGEN));
+        }
     }
 
     private record Operation(String kind,String line,int minimum,RecipeType<Entry> type) {
@@ -66,11 +76,11 @@ final class IndustrialJei {
 
     private static Map<String,Operation> operations() {
         Map<String,Operation> operations=new LinkedHashMap<>();
-        // 回磨合金与工业压制使用带时代门槛的工艺表，与基础配方分开索引
+        // 回磨合金和湿法筛分使用带时代门槛的工艺表，与基础配方分开索引
         operations.put("mill",new Operation("mill","",0));
-        operations.put("press",new Operation("press","",1));
+        operations.put("sifter",new Operation("sifter","",3));
         for (String kind:MachineGuide.EXTRA) if (!kind.equals("assembler"))
-            operations.put(kind,new Operation(kind,"",Machines.operational(kind,0)?0:2));
+            operations.put(kind,new Operation(kind,"",Machines.minimum(kind)));
         // 发电机按燃料或环境索引，由 GridPowerJei 创建对应工艺页
         for (var plan:Factories.PLANS) if (!plan.power())
             operations.putIfAbsent(plan.id(),new Operation(plan.kind(),plan.id(),plan.tier()));
@@ -87,9 +97,11 @@ final class IndustrialJei {
             registration.addRecipeCatalysts(RecipeTypes.CRAFTING,Machines.item(MachineGuide.TIERS.get(tier)+"_assembler"));
         for (var operation:OPERATIONS.values()) {
             if (!operation.line.isEmpty()) {
-                var head=Machines.item(operation.icon());
-                registration.addRecipeCatalysts(operation.type,head);
-                registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
+                for (int tier=0;tier<=6;tier++) {
+                    var head=Machines.item(Factories.id(operation.line,tier));
+                    if (tier>=operation.minimum && tier<6) registration.addRecipeCatalysts(operation.type,head);
+                    registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
+                }
             }
             for (int tier=operation.minimum;tier<MachineGuide.TIERS.size();tier++)
                 registration.addRecipeCatalysts(operation.type,Machines.item(MachineGuide.TIERS.get(tier)+"_"+operation.kind));
@@ -106,12 +118,15 @@ final class IndustrialJei {
             var list=entries.get(recipe.line().isEmpty()?recipe.kind():recipe.line());
             if (list!=null) list.add(new Entry(holder.id(),recipe));
         }
+        entries.get("electrolyzer").add(Entry.electrolysis());
         fluids(entries,"water",Fluids.WATER,true);
         fluids(entries,"lava",Fluids.LAVA,true);
         for (String key:MaterialPhases.MATERIALS) {
             fluids(entries,MaterialPhases.liquidId(key),MaterialPhases.liquid(key),MaterialPhases.existingLiquid(key));
             fluids(entries,key+"_vapor",MaterialPhases.vapor(key),false);
         }
+        for (var gas:ReactorGases.fluids())
+            fluids(entries,BuiltInRegistries.FLUID.getKey(gas).getPath(),gas,false);
         OPERATIONS.forEach((key,operation)->registration.addRecipes(operation.type,entries.get(key)));
     }
 
@@ -127,6 +142,8 @@ final class IndustrialJei {
         var empty=new ArrayList<ItemStack>();
         var filled=new ArrayList<ItemStack>();
         if (!fluid.getFluidType().isLighterThanAir()) container(new ItemStack(Items.BUCKET),batch,empty,filled);
+        if (fluid==ReactorGases.oxygen())
+            container(new ItemStack(Machines.item("diving_chestplate")),batch,empty,filled);
         for (int tier=0;tier<PhaseTank.TIERS;tier++)
             container(new ItemStack(Machines.item(PhaseTank.tank(fluid.getFluidType().isLighterThanAir(),tier))),batch,empty,filled);
         for (int mode=0;mode<2;mode++) {
@@ -175,13 +192,13 @@ final class IndustrialJei {
         }
 
         private static Component retained(IndustrialRecipe recipe) {
+            if (recipe.kind().equals("melter") && ReactorGases.isSteam(recipe.outputFluid())) return text("steam_coil");
             return text(recipe.kind().equals("rock_former")?"lava":"kept");
         }
 
         private static void fluid(IRecipeSlotBuilder slot,FluidStack stack) {
             slot.setStandardSlotBackground();
-            if (stack.getFluid() instanceof MaterialVapor)
-                slot.addIngredient(IndustrialJeiGas.TYPE,new IndustrialJeiGas.Vapor(stack.copy()));
+            if (stack.getFluid() instanceof MaterialVapor) IndustrialJeiGas.add(slot,stack);
             else slot.setFluidRenderer(stack.getAmount(),false,16,16)
                     .addFluidStack(stack.getFluid(),stack.getAmount(),stack.getComponentsPatch());
         }
@@ -232,7 +249,13 @@ final class IndustrialJei {
                         .addRichTooltipCallback((view,tip)->tip.add(text("byproduct")));
                 x+=gap;
             }
-            if (!recipe.outputFluid().isEmpty()) fluid(layout.addOutputSlot(x,5),recipe.outputFluid());
+            if (!entry.secondGas.isEmpty()) {
+                fluid(layout.addOutputSlot(99,5),recipe.outputFluid());
+                fluid(layout.addOutputSlot(141,5),entry.secondGas);
+                IndustrialJeiGas.alias(layout,RecipeIngredientRole.OUTPUT,entry.secondGas);
+            } else if (!recipe.outputFluid().isEmpty()) fluid(layout.addOutputSlot(x,5),recipe.outputFluid());
+            IndustrialJeiGas.alias(layout,RecipeIngredientRole.INPUT,recipe.inputFluid());
+            IndustrialJeiGas.alias(layout,RecipeIngredientRole.OUTPUT,recipe.outputFluid());
         }
 
         @Override public void draw(Entry entry,IRecipeSlotsView slots,GuiGraphics g,double mx,double my) {
@@ -242,7 +265,10 @@ final class IndustrialJei {
             else if (!r.inputFluid().isEmpty()) fit(g,text("input",r.inputFluid().getAmount()),2,28,79,0x214e83);
             else if (r.kind().equals("freezer") && r.mode()>=0)
                 fit(g,Component.translatable("machine.miststar.mode."+r.mode()),2,28,164,0x214e83);
-            if (!r.outputFluid().isEmpty()) fit(g,text("output",r.outputFluid().getAmount()),87,28,79,0x205453);
+            if (!entry.secondGas.isEmpty()) {
+                fit(g,Component.literal(r.outputFluid().getAmount()+" mB"),89,28,36,0x205453);
+                fit(g,Component.literal(entry.secondGas.getAmount()+" mB"),131,28,36,0x205453);
+            } else if (!r.outputFluid().isEmpty()) fit(g,text("output",r.outputFluid().getAmount()),87,28,79,0x205453);
             else if (!r.byproduct().isEmpty() || !r.bark().isEmpty()) fit(g,text("byproduct"),116,28,50,0x205453);
             else if (entry.dust>=0) fit(g,entry.dust==0?text("extra_catch"):text("extra_chance",entry.dust),87,28,79,0x205453);
             fit(g,text("duration",r.ticks()),2,41,79,0x303030);
@@ -254,6 +280,7 @@ final class IndustrialJei {
             else if (r.mold()) detail=retained(r);
             else if (r.kind().equals("rock_former")) detail=text("bucket");
             else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");
+            else if (r.kind().equals("electrolyzer")) detail=Component.translatable("machine.miststar.electrolyzer_ports");
             if (detail!=null) fit(g,detail,2,67,r.line().isEmpty()?164:111,0x214e83);
         }
 

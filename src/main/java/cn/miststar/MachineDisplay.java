@@ -85,9 +85,16 @@ final class MachineDisplay {
         var out=e.fluids.output;
         changed|=pair(d,INPUT,water?BuiltInRegistries.FLUID.getId(Fluids.WATER):id(in),water?0:tint(in));
         changed|=pair(d,OUTPUT,id(out),tint(out));
-        int capacity=water || !in.isEmpty() || !out.isEmpty()?e.fluidCapacity():0;
+        int capacity=water || !in.isEmpty() || !out.isEmpty() || e.fluids.electrolyzer?e.fluidCapacity():0;
         d[IN_LEVEL]=level(water?e.water:in.getAmount(),capacity);
-        d[OUT_LEVEL]=level(out.getAmount(),capacity);
+        // 电解机的两个气仓介质固定，沿用同一读数字段的低字节传氢压、高字节传氧压
+        int pressure=level(out.getAmount(),capacity);
+        if (e.fluids.electrolyzer) {
+            int oxygen=level(e.fluids.oxygen.getAmount(),capacity);
+            changed|=(d[OUT_LEVEL]>>>8==0)!=(oxygen==0);
+            pressure|=oxygen<<8;
+        }
+        d[OUT_LEVEL]=pressure;
         return changed;
     }
 
@@ -122,6 +129,7 @@ final class MachineDisplay {
         fluid=id(job.consumed());
         color=tint(job.consumed());
     }
+    void rate(int hundredths) { rate=hundredths; }
     void water() { fluid=BuiltInRegistries.FLUID.getId(Fluids.WATER); }
 
     private void commit(boolean item,boolean liquid) {
@@ -174,7 +182,8 @@ final class MachineDisplay {
         data[TOTAL]=ran || e.progress>0?e.duration:0;
         anchor=time;
         // 连续注液时限制液面包。介质变化、开停及成功不等待下一次液面采样。
-        int delta=Math.max(Math.abs(shownIn-data[IN_LEVEL]),Math.abs(shownOut-data[OUT_LEVEL]));
+        int delta=Math.max(Math.abs(shownIn-data[IN_LEVEL]),Math.abs((shownOut&255)-(data[OUT_LEVEL]&255)));
+        if (e.fluids.electrolyzer) delta=Math.max(delta,Math.abs((shownOut>>>8)-(data[OUT_LEVEL]>>>8)));
         if (dirty || delta>0 && time-lastLevel>=(delta>=16?4:20)) {
             shownIn=data[IN_LEVEL];
             shownOut=data[OUT_LEVEL];
@@ -217,7 +226,7 @@ final class MachineDisplay {
         if (e.progress>0) packet[TOTAL]=e.duration;
         if (left>0) packet[LEFT]=left;
         if (packet[SERIAL]==0 && packet[STEP]==0 && packet[A]==0 && packet[PRODUCT]==0
-                && packet[INPUT]==0 && packet[OUTPUT]==0) return;
+                && packet[INPUT]==0 && packet[OUTPUT]==0 && packet[OUT_LEVEL]==0) return;
         tag.putIntArray("Workpiece",packet);
     }
     void receive(CompoundTag tag) {
@@ -275,7 +284,8 @@ final class MachineDisplay {
     FluidStack workFluid() { return view().medium; }
     FluidStack lastInputFluid() { return view().lastMedium; }
     float inputLevel() { return data[IN_LEVEL]/255f; }
-    float outputLevel() { return data[OUT_LEVEL]/255f; }
+    float outputLevel() { return (data[OUT_LEVEL]&255)/255f; }
+    float oxygenLevel() { return (data[OUT_LEVEL]>>>8)/255f; }
     String lineId() { return name(data[LINE]); }
     String lastLineId() { return name(data[LAST_LINE]); }
     boolean multiblock() { return (finished(0)?data[LAST_LINE]:data[LINE])!=0; }

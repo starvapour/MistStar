@@ -1,6 +1,8 @@
 package cn.miststar;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,15 +13,19 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class GridPowerMenu extends AbstractContainerMenu {
-    private static final int DATA_SIZE=22;
+    static final int WIDTH=230, SLOT_Y=105;
+    private static final int BASE_SIZE=24;
+    private static final int FLUID=0,AMOUNT=1,CAPACITY=2,TEMPERATURE=3,YIELD=4,RATE=5;
+    private static final int GAS_CAPACITY=4,PENDING=5;
+    private static final int STEAM=0,STEAM_CAPACITY=1,STEAM_FLAGS=2,STEAM_OUTPUT=3;
     private static final PowerStation.Condition[] CONDITIONS=PowerStation.Condition.values();
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<GridPowerMenu>> TYPE=MENUS.register("grid_power",
@@ -29,11 +35,14 @@ final class GridPowerMenu extends AbstractContainerMenu {
     private final Player owner;
     private final GridPowerEntity machine;
     private final ContainerData data;
+    private final int[] extra;
+    private final int steamBase,computeBase;
     private Factories.Line inspected=Factories.NONE;
     private boolean awarded;
     final boolean generator;
     final String kind;
     final boolean geothermal;
+    final boolean nuclear;
     final int tier;
     private final int machineSlots;
 
@@ -50,15 +59,26 @@ final class GridPowerMenu extends AbstractContainerMenu {
         this.kind=kind;
         generator=!kind.equals("cell");
         geothermal=kind.equals("geothermal_generator");
-        machineSlots=geothermal?3:2;
+        nuclear=NuclearFuel.supports(kind,tier);
+        machineSlots=geothermal?1:nuclear?3:2;
+        // 机组可在开窗期间改装，附加读数的布局只按机身决定，保留既有热液和核电索引
+        int fields=geothermal?RATE+1:nuclear?PENDING+1:0;
+        steamBase=SteamCycle.supports(kind,tier)?fields:-1;
+        computeBase=fields+(steamBase<0?0:STEAM_OUTPUT+1);
+        extra=new int[computeBase+2];
+        int size=BASE_SIZE+extra.length*2;
         this.tier=tier;
         inspect();
-        var inventory=owner.level().isClientSide?new SimpleContainer(machineSlots):e.inventory;
+        var inventory=owner.level().isClientSide?new SimpleContainer(nuclear?3:2):e.inventory;
         // 客户端只保留本次菜单的副本，电量与余热分高低位同步
-        data=owner.level().isClientSide?new SimpleContainerData(DATA_SIZE):new ContainerData() {
-            @Override public int getCount() { return DATA_SIZE; }
+        data=owner.level().isClientSide?new SimpleContainerData(size):new ContainerData() {
+            @Override public int getCount() { return size; }
             @Override public void set(int id,int value) {}
             @Override public int get(int id) {
+                if (id>=BASE_SIZE) {
+                    int part=id-BASE_SIZE;
+                    return (extra[part/2]>>>((part%2)*16))&65535;
+                }
                 return switch (id) {
                     case 0 -> e.energy&65535;
                     case 1 -> e.energy>>>16;
@@ -67,9 +87,9 @@ final class GridPowerMenu extends AbstractContainerMenu {
                     case 4 -> e.active()?1:0;
                     case 5 -> e.condition().ordinal();
                     case 6 -> e.output()&65535;
-                    case 7 -> e.pull?1:0;
-                    case 8 -> e.push?1:0;
-                    case 9,10,11,12,13 -> e.sides[id-9];
+                    case 7 -> e.pull && hasMaterialInput(kind,inspected)?1:0;
+                    // 8 号原为主动送电开关，保留空位以免后面的面向和机组读数错位。
+                    case 9,10,11,12,13 -> e.portMode(id-9,inspected);
                     case 14 -> inspected.speed();
                     case 15 -> inspected.saving();
                     case 16 -> inspected.recovery();
@@ -78,11 +98,13 @@ final class GridPowerMenu extends AbstractContainerMenu {
                     case 19 -> e.water()&65535;
                     case 20 -> e.water()>>>16;
                     case 21 -> index(inspected.id());
+                    case 22 -> (int)(e.initialHeat()&65535);
+                    case 23 -> (int)(e.initialHeat()>>>16);
                     default -> 0;
                 };
             }
         };
-        addSlot(new Slot(inventory,0,geothermal?12:21,38) {
+        if (!geothermal) addSlot(new Slot(inventory,0,11,SLOT_Y) {
             @Override public boolean isActive() {
                 return generator && (hasItem() || tower() || !PowerStation.renewable(line(),kind));
             }
@@ -93,20 +115,24 @@ final class GridPowerMenu extends AbstractContainerMenu {
                 return generator && PowerStation.accepts(current,kind,stack);
             }
         });
-        addSlot(new Slot(inventory,1,geothermal?148:139,38) {
+        addSlot(new Slot(inventory,1,203,SLOT_Y) {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean mayPlace(ItemStack stack) {
                 var storage=stack.getCapability(Capabilities.EnergyStorage.ITEM);
                 return storage!=null && storage.canReceive();
             }
         });
-        if (geothermal) addSlot(new Slot(inventory,2,116,38) {
-            @Override public int getMaxStackSize() { return Items.BUCKET.getDefaultMaxStackSize(); }
+        // 是否装配会在开着菜单时改变。槽数只取决于机身，拆站后仍可取回已生成的乏料。
+        if (nuclear) addSlot(new Slot(inventory,2,133,SLOT_Y) {
+            @Override public boolean isActive() {
+                return hasItem() || pending()==NuclearFuel.FISSION || NuclearFuel.type(line())==NuclearFuel.FISSION;
+            }
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
+        int left=(WIDTH-160)/2;
         for (int row=0;row<3;row++) for (int col=0;col<9;col++)
-            addSlot(new Slot(inv,9+9*row+col,8+18*col,116+18*row));
-        for (int col=0;col<9;col++) addSlot(new Slot(inv,col,8+18*col,174));
+            addSlot(new Slot(inv,9+9*row+col,left+18*col,141+18*row));
+        for (int col=0;col<9;col++) addSlot(new Slot(inv,col,left+18*col,199));
         addDataSlots(data);
     }
 
@@ -120,6 +146,29 @@ final class GridPowerMenu extends AbstractContainerMenu {
     private void inspect() {
         if (owner.level().isClientSide) return;
         inspected=Factories.inspect(machine);
+        extra[computeBase]=ComputeLoad.demand(inspected.id(),tier);
+        extra[computeBase+1]=ComputeNetwork.received(machine);
+        if (geothermal) {
+            // 用同一份热液和当前机组计算读数，客户端无需自行推测温度或插件收益
+            var fluid=machine.hotFluid();
+            extra[FLUID]=BuiltInRegistries.FLUID.getId(fluid.getFluid());
+            extra[AMOUNT]=fluid.getAmount();
+            extra[CAPACITY]=PowerTuning.heatCapacity(tier);
+            extra[TEMPERATURE]=fluid.isEmpty()?0:HeatFluids.temperature(fluid);
+            extra[YIELD]=extra[TEMPERATURE]>0?HeatFluids.yieldFE(inspected,tier,fluid):0;
+            extra[RATE]=PowerTuning.heatRate(tier);
+        } else if (nuclear) {
+            for (int i=0;i<4;i++) extra[i]=machine.nuclear.gas(i);
+            extra[GAS_CAPACITY]=PowerTuning.gasCapacity();
+            extra[PENDING]=machine.nuclear.pending();
+        }
+        if (steamBase>=0) {
+            extra[steamBase+STEAM]=machine.steam.amount();
+            extra[steamBase+STEAM_CAPACITY]=machine.steam.capacity();
+            // 进汽站有存量时仍不能开排汽口，能否排汽由服务端按实际机组判断
+            extra[steamBase+STEAM_FLAGS]=machine.steam.mode()|(machine.steam.exhaust(inspected)?2:0);
+            extra[steamBase+STEAM_OUTPUT]=machine.steam.output();
+        }
         awardTower();
     }
 
@@ -151,9 +200,66 @@ final class GridPowerMenu extends AbstractContainerMenu {
     int value(int key) { return data.get(key); }
     int energy() { return (value(0)&65535)|(value(1)<<16); }
     int heat() { return (value(2)&65535)|(value(3)<<16); }
+    // 热液按需整 mB 补充。极高发电配置下，入账后、扣除本刻产量前可能略高于有符号 int 上限。
+    long initialHeat() { return (value(22)&65535L)|((value(23)&65535L)<<16); }
     int output() { return (value(6)&65535)|(value(18)<<16); }
     int water() { return (value(19)&65535)|(value(20)<<16); }
+    int batterySlot() { return geothermal?0:1; }
+
+    private int extraValue(int field) {
+        int offset=BASE_SIZE+field*2;
+        return MachineMenu.join(value(offset),value(offset+1));
+    }
+
+    private int hotValue(int field) { return geothermal?extraValue(field):0; }
+    int gas(int index) { return nuclear && index>=0 && index<4?extraValue(index):0; }
+    int gasCapacity() { return nuclear?extraValue(GAS_CAPACITY):0; }
+    int pending() { return nuclear?extraValue(PENDING):0; }
+    boolean fissionStores() { return nuclear && (getSlot(2).isActive() || gas(3)>0); }
+    boolean fusionStores() {
+        return nuclear && (pending()==NuclearFuel.FUSION || gas(0)>0 || gas(1)>0 || gas(2)>0
+                || NuclearFuel.type(line())==NuclearFuel.FUSION);
+    }
+    boolean nuclearExhaust() {
+        return nuclear && (NuclearFuel.type(line())!=0 || getSlot(2).hasItem() || gas(2)>0 || gas(3)>0);
+    }
+    boolean exhaustPort() { return steamExhaust() || nuclearExhaust(); }
+
+    private int steamValue(int field) { return steamBase<0?0:extraValue(steamBase+field); }
+    int steam() { return steamValue(STEAM); }
+    int steamWater() { return water(); }
+    int steamCapacity() { return steamValue(STEAM_CAPACITY); }
+    int steamMode() { return steamValue(STEAM_FLAGS)&1; }
+    int steamOutput() { return steamValue(STEAM_OUTPUT); }
+    boolean steamInput() { return steamBase>=0 && SteamCycle.accepts(line().id()); }
+    boolean steamProducer() { return steamBase>=0 && SteamCycle.produces(line().id()); }
+    boolean steamExhaust() { return (steamValue(STEAM_FLAGS)&2)!=0; }
+
+    int demand() { return extraValue(computeBase); }
+    int received() { return extraValue(computeBase+1); }
+    MachinePortState portOptions() {
+        return MachinePortState.grid(generator,hasMaterialInput(),exhaustPort()).withCompute(demand()>0);
+    }
+
+    FluidStack hotFluid() {
+        int amount=hotValue(AMOUNT);
+        return amount==0?FluidStack.EMPTY:new FluidStack(BuiltInRegistries.FLUID.byId(hotValue(FLUID)),amount);
+    }
+    int heatCapacity() { return hotValue(CAPACITY); }
+    int heatTemperature() { return hotValue(TEMPERATURE); }
+    int heatYield() { return hotValue(YIELD); }
+    int heatRate() { return hotValue(RATE); }
+
+    static Component reservoir(FluidStack fluid,int capacity) {
+        var name=fluid.isEmpty()?Component.translatable("hint.miststar.tank_empty"):fluid.getHoverName();
+        return Component.translatable("machine.miststar.reservoir_in",name,fluid.getAmount(),capacity);
+    }
+
     boolean tower() { return line().id().equals("solar"); }
+    static boolean hasMaterialInput(String kind,Factories.Line line) {
+        return !kind.equals("cell") && (line.id().equals("solar") || !PowerStation.renewable(line,kind));
+    }
+    boolean hasMaterialInput() { return hasMaterialInput(kind,line()); }
     PowerStation.Condition condition() { return CONDITIONS[value(5)]; }
 
     @Override public boolean stillValid(Player player) {
@@ -162,8 +268,18 @@ final class GridPowerMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean clickMenuButton(Player player,int id) {
-        return player.containerMenu==this && stillValid(player) && !player.isSpectator() && player.mayBuild()
-                && player.level().mayInteract(player,machine.getBlockPos()) && machine.setting(id);
+        if (player.containerMenu!=this || !stillValid(player) || player.isSpectator() || !player.mayBuild()
+                || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        // 面板打开后机组仍可能解体，提交时由机器按当前结构复核
+        if (generator && tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {
+            var options=machine.portOptions(Factories.inspect(machine));
+            if (id>=25 && !options.hasCompute()) return false;
+            int face=id%5;
+            machine.setPort(face,options.toggle(machine.sides[face],id>=25));
+            return true;
+        }
+        if (id==20) return steamProducer() && machine.setting(id);
+        return (id==7 || id>=9 && id<=13) && machine.setting(id);
     }
 
     @Override public ItemStack quickMoveStack(Player player,int index) {
@@ -175,7 +291,7 @@ final class GridPowerMenu extends AbstractContainerMenu {
         if (index<machineSlots) {
             if (!moveItemStackTo(stack,machineSlots,slots.size(),true)) return ItemStack.EMPTY;
         } else {
-            int target=getSlot(0).mayPlace(stack)?0:1;
+            int target=!geothermal && getSlot(0).mayPlace(stack)?0:batterySlot();
             if (!getSlot(target).mayPlace(stack) || !moveItemStackTo(stack,target,target+1,false)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);

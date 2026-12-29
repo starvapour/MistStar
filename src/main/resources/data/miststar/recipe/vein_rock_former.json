@@ -17,10 +17,10 @@
       "item": "miststar:platinum_wire"
     },
     "X": {
-      "item": "minecraft:cobblestone"
+      "item": "miststar:tungsten_steel_plate"
     },
     "Y": {
-      "item": "minecraft:glass"
+      "item": "miststar:heat_exchanger"
     },
     "U": {
       "item": "miststar:super_rock_former"

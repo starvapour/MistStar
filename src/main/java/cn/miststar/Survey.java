@@ -40,6 +40,32 @@ final class Survey {
     private static final String MEMORY="cocoon_sky";
     static final Set<String> PLANTS=Set.of(NeuralTree.ID,SeafloorVelvet.ID,Vinefruit.ID,Bubblecap.ID,SpireSkein.ID,StasisTree.ID,TallGrass.ID,HollowVine.ID,PrimordialVine.ID,CurtainAnemone.ID,SpireTree.ID,MountainBristle.ID,Ghostface.ID,Stormlink.ID,Firegod.ID,GlassThread.ID,CanyonSapling.ID,CliffSeedling.ID,Thunderwood.ID,CliffShadowTree.ID,"snow_membrane",TramVine.ID,Forgewire.ID,InvertedRoot.ID,Hostwood.ID,Needlewood.ID,DreamPollen.ID,Chimepipe.ID,DawnMist.ID,Clearspace.ID,Grove.MOON,Grove.LIGHT,Grove.ELDER,Ironbark.ID,ThawTree.ID,CoastalFlora.FELT,"meadow_seagrass",Starplate.ID,"light_platform","cracklefruit","dull_sedge",Highforest.ID,"dusk_carpet_colony","watermoon_surface_mat","siphon_algae","magnet_grass","volcanic_sulfur_grass","beach_edge_shrub",LuminousColony.ID,Frontier.SAND,Frontier.GRASS,Frontier.GLOW,"line_leaf_grass","starphantom_tree","sea_salt_tree","cloud_bloom_flower","adhesive_gourd","white_tower_coral","vapor_cloud_fruit","rain_canopy_tree","resin_grass","indigo_mat_grass","stone_fissure_moss","dish_bloom");
     static final Set<String> KEYS, SCANNABLE, PLACES;
+    static final String INDIGO_FARMING="indigo_farming", GIANT_FRUIT="giant_fruit";
+    private static final Map<String,String> GIANT_ORIGINS=Map.of(
+            NativeCrops.GIANT,IrrigatorDrake.ID,NativeCrops.GIANT_VINE,Vinefruit.ID,
+            NativeCrops.GIANT_CRACKLE,"cracklefruit",NativeCrops.GIANT_GOURD,Geocarp.ID);
+    record Cultivar(String entry,String species,String seed,String crop,String sample) {}
+    static final List<Cultivar> CULTIVARS=List.of(
+            new Cultivar("line_leaf_farming","line_leaf_grass","line_leaf_grass_seeds","line_leaf_grass_crop","tall_line_leaf_grass"),
+            new Cultivar("dune_pattern_farming",Frontier.GRASS,"dune_pattern_grass_seeds","dune_pattern_grass_crop","tall_dune_pattern_grass"),
+            new Cultivar("resin_farming","resin_grass","resin_grass_seeds","resin_grass_crop","tall_resin_grass"),
+            new Cultivar("bubblecap_farming",Bubblecap.ID,Bubblecap.FOOD,FieldMushrooms.BED,FieldMushrooms.GIANT),
+            new Cultivar("cracklefruit_farming","cracklefruit",FieldCrackle.SEEDS,FieldCrackle.TRELLIS,FieldCrackle.TRELLIS),
+            new Cultivar("cloud_bloom_farming","cloud_bloom_flower",BloomSeed.PARASOL,FieldBlooms.CROP,FieldBlooms.RAINBOW));
+    private static final Map<String,String> SEED_ENTRIES, CULTIVATED_PLANTS;
+    static {
+        var seeds=new HashMap<String,String>();
+        var plants=new HashMap<String,String>();
+        for (var field:CULTIVARS) {
+            seeds.put(field.seed,field.entry);
+            // 叶衣龙背上也能剪到泡菌株，保留已有的双物种解锁。
+            if (!field.seed.equals(Bubblecap.FOOD)) plants.put(field.seed,field.species);
+            plants.put(field.crop,field.species);
+            plants.put(field.sample,field.species);
+        }
+        SEED_ENTRIES=Map.copyOf(seeds);
+        CULTIVATED_PLANTS=Map.copyOf(plants);
+    }
     static final Set<String> FIELD_GEAR=Set.of(
             "thorn_blowpipe", "thorn_dart", "venom_dart", "frost_dart",
             "bounce_sling", "spinner_boomerang", "ghost_mouse_glider", "thornfruit_jet_pack",
@@ -69,7 +95,9 @@ final class Survey {
         var siphon=new java.util.ArrayList<String>();
         siphon.add(SiphonAlgae.LAMINATE);
         for (var piece:SiphonArmor.PIECES) siphon.add(SiphonArmor.id(piece));
+        pages.put("lead_chestplate",SiphonArmor.PIECES.stream().map(t->"lead_"+t.getName()).toList());
         pages.put("siphon_algae_chestplate",List.copyOf(siphon));
+        pages.put("diving_chestplate",List.of("diving_helmet","diving_chestplate","diving_leggings","diving_boots","diving_gloves"));
         pages.put("flowing_crystal_chestplate",SiphonArmor.PIECES.stream().map(t->CrystalGear.id(t.getName())).toList());
         pages.put("flowing_crystal_pickaxe",List.of("pickaxe","axe","shovel","hoe").stream().map(CrystalGear::id).toList());
         pages.put("ironbark_pickaxe",Ironbark.TOOLS.stream().filter(t->!t.equals("ironbark_sword")).toList());
@@ -326,6 +354,9 @@ final class Survey {
         keys.addAll(CityAtlas.CHARACTERS);
         keys.addAll(NpcDirectory.PARENTS.values());
         keys.add("figurine_guide");
+        keys.add(INDIGO_FARMING);
+        keys.add(GIANT_FRUIT);
+        keys.addAll(SEED_ENTRIES.values());
         keys.addAll(FLIGHT.subList(1,FLIGHT.size()));
         keys.add("star_enchanting_table");
         keys.addAll(MachineGuide.AGES.subList(1,MachineGuide.AGES.size()));
@@ -665,6 +696,7 @@ final class Survey {
                 var stack=e.getOriginalStack();
                 inscribed(p,stack);
                 var item=BuiltInRegistries.ITEM.getKey(stack.getItem());
+                obtainedCrop(p,item);
                 if (item.getNamespace().equals("miststar") && LunarJournal.ROCKS.contains(item.getPath())) unlock(p,item.getPath());
                 String mineral=MineralGuide.source(item);
                 if (!mineral.isEmpty()) unlock(p,mineral);
@@ -855,6 +887,17 @@ final class Survey {
         StarMail.firstFigurine(player);
     }
 
+    private static void obtainedCrop(ServerPlayer player,ResourceLocation item) {
+        if (!item.getNamespace().equals("miststar")) return;
+        String seed=SEED_ENTRIES.get(item.getPath());
+        if (seed!=null) unlock(player,seed);
+        String origin=GIANT_ORIGINS.get(item.getPath());
+        if (origin!=null) {
+            unlock(player,GIANT_FRUIT);
+            unlock(player,origin);
+        }
+    }
+
     static int admin(ServerPlayer player,boolean all) {
         // 重锁时以现有背包为基线，旧物品不会在下一刻重新开锁
         scans.remove(player);
@@ -919,6 +962,9 @@ final class Survey {
         if (name.equals(CrystalGear.COAT) || name.equals("sunback_milk_bucket")) return "sunback";
         if (name.equals("bellhart_milk_bucket")) return "bellhart";
         if (name.equals("irrigator_violet_berry_crop")) return IrrigatorDrake.ID;
+        if (GIANT_ORIGINS.containsKey(name)) return GIANT_FRUIT;
+        String plant=CULTIVATED_PLANTS.get(name);
+        if (plant!=null) return plant;
         if (name.equals("vinefruit_crop") || name.equals("vinefruit_seeds")) return Vinefruit.ID;
         if (name.equals("adhesive_gourd_seeds") || name.equals("adhesive_gourd_stem") || name.equals("adhesive_gourd_mound")) return Geocarp.ID;
         if (name.endsWith("_leather")) name=name.substring(0,name.length()-8);
@@ -1298,6 +1344,7 @@ final class Survey {
         MachineGuide.crafted(player,stack,input);
         var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!id.getNamespace().equals("miststar")) return;
+        obtainedCrop(player,id);
         String alloy=AlloyGuide.source(id);
         if (!alloy.isEmpty()) unlock(player,alloy);
         int step=FLIGHT.indexOf(id.getPath());
@@ -1316,6 +1363,8 @@ final class Survey {
         for (var item : now.entrySet()) {
             if (old!=null && item.getValue()<=old.getOrDefault(item.getKey(),0)) continue;
             String key=source(item.getKey());
+            obtainedCrop(p,item.getKey());
+            if (key.equals(GIANT_FRUIT)) continue;
             if (item.getKey().getPath().equals(Bubblecap.FOOD)) unlock(p,Bubblecap.ID);
             if (key.equals(StasisTree.ID) && item.getKey().getPath().equals(StasisTree.AMBER)) key=MineralGuide.AMBER;
             unlock(p,key);
@@ -1442,6 +1491,13 @@ final class Survey {
             var state=world.getBlockState(block.getBlockPos());
             key=state.is(Shore.block(DishBasin.ID)) && DishBasin.planted(state)?DishBloom.ID:
                     source(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+            if (key.equals(GIANT_FRUIT)) key="";
+            // 成形后的外壳对应整座设备，独立机壳和端口仍可查自己的构件页。
+            if (state.getBlock() instanceof Storage.Unit unit && unit.part==Storage.Part.SHELL
+                    && state.getValue(Storage.FORMED)) {
+                var storage=StorageStructure.find(world,block.getBlockPos());
+                if (storage!=null) key=MachineGuide.storagePage(storage.kind);
+            }
             if (state.getBlock() instanceof StasisTree && state.getValue(StasisTree.PART)==5
                     && state.getValue(StasisTree.CURE)==2) key=MineralGuide.AMBER;
             if (state.is(net.minecraft.world.level.block.Blocks.CHEST) && Transit.lunar(world))
@@ -1501,6 +1557,8 @@ final class Survey {
         // 扫描本人可以认识角色，信件署名和阅读进度仍由信箱管理
         if (fresh && (key.equals(Changming.ID) || key.equals(Xinglan.ID))) recordEntry(p,key);
         else if (fresh) unlock(p,key);
+        // 拾取蓝淀草也能认识物种，种植词条只在主动扫描后开放
+        if (key.equals("indigo_mat_grass") || key.equals("indigo_mat_soil")) unlock(p,INDIGO_FARMING);
         // 新解锁已由 recordEntry 记入历史；重扫已知词条与母星提示仍置顶记录
         if (!fresh && (SCANNABLE.contains(key) || key.equals("planet") || MachineGuide.machine(key))) recordScan(p,key);
         if (key.equals(LivingSpire.ID))

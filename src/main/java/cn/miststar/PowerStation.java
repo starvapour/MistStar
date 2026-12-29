@@ -1,27 +1,36 @@
 package cn.miststar;
 
 import cn.miststar.weather.WeatherKind;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 final class PowerStation {
     private PowerStation() {}
 
-    static Item fusionFuel() { return Machines.item("lanthanum_nickel_ingot"); }
+    static Item fusionFuel() { return Machines.item("deuterium_pellet"); }
+    static Item fissionFuel() { return Machines.item("sealed_uranium_rod"); }
+
+    static int gasYield(Factories.Line line) {
+        return line.id().equals("fusion")
+                ?PowerTuning.scale(PowerTuning.fuel("deuterium_tritium"),100+line.saving()+line.recovery()):0;
+    }
 
     enum Condition {
-        READY,NIGHT,SHADE,DIM,WIND,HYDRO,COOLING,BUCKETS,UNLOADED,WATER;
+        READY,NIGHT,SHADE,DIM,WIND,HYDRO,COOLING,HOT_FLUID,UNLOADED,WATER,DISPLAY_ONLY,REACTOR_FULL,STEAM_FULL,COMPUTE;
 
         Component label() {
             return Component.translatable("menu.miststar.grid.condition."+name().toLowerCase(Locale.ROOT));
@@ -48,14 +57,15 @@ final class PowerStation {
     }
 
     static String fuelGroup(Factories.Line line,String kind,ItemStack stack) {
-        if (stack.isEmpty() || renewable(line,kind)) return "";
-        if (line.id().equals("fission")) return stack.is(Machines.item("uranium_ingot"))?"uranium_ingot":"";
-        if (line.id().equals("fusion")) return stack.is(fusionFuel())?"hydrogen":"";
+        if (stack.isEmpty() || renewable(line,kind) || kind.equals("geothermal_generator")
+                || line.id().equals("geothermal")) return "";
+        if (line.id().equals("fission")) return kind.equals("generator") && stack.is(fissionFuel())?"sealed_uranium_rod":"";
+        if (line.id().equals("fusion")) return kind.equals("generator") && stack.is(fusionFuel())?"hydrogen":"";
         return switch (kind) {
             case "generator" -> GridPower.thermalGroup(stack);
-            case "geothermal_generator" -> stack.is(Items.LAVA_BUCKET)?"lava":"";
             case "biomass_generator" -> biomass(stack);
-            case "isotope_generator" -> stack.is(Machines.item("uranium_nugget"))?"uranium_nugget":"";
+            case "isotope_generator" -> stack.is(Machines.item("uranium_nugget"))?"uranium_nugget":
+                    stack.is(Machines.item("uranium_ingot"))?"isotope_ingot":"";
             default -> "";
         };
     }
@@ -94,7 +104,8 @@ final class PowerStation {
         String group=fuelGroup(line,kind,stack);
         int base=PowerTuning.fuel(group);
         int heat=switch (group) {
-            case "uranium_nugget","uranium_ingot","hydrogen" -> base;
+            case "isotope_ingot" -> PowerTuning.scale(PowerTuning.fuel("uranium_nugget"),900);
+            case "sealed_uranium_rod","uranium_nugget","hydrogen" -> base;
             default -> PowerTuning.scale(GridPower.yieldFE(base,tier),PowerTuning.percent(line.id()));
         };
         return PowerTuning.scale(heat,100+line.saving()+line.recovery());
@@ -118,7 +129,7 @@ final class PowerStation {
     }
 
     // 区块在方块变化时同步维护直射天空光下界，玻璃和玻璃板不计入遮挡。
-    static Condition sunlight(ServerLevel level,BlockPos top) {
+    static Condition sunlight(Level level,BlockPos top) {
         var chunk=level.getChunkSource().getChunkNow(top.getX()>>4,top.getZ()>>4);
         if (chunk==null) return Condition.UNLOADED;
         int bottom=chunk.getSkyLightSources().getLowestSourceY(top.getX()&15,top.getZ()&15);
@@ -132,14 +143,60 @@ final class PowerStation {
                 || sky.get(WeatherKind.RADIATION)>.46f || Orbits.obscured(Planets.observer(level));
     }
 
-    // 光热塔和八块定日镜分别检查上方日照，控制器可装在遮棚下。
-    static Condition mirrors(ServerLevel level,BlockPos origin,Direction face) {
+    // 从装配图取固定的受光面和水道，运行时只做朝向换算。
+    private static List<Factories.Cell> members(String id) {
+        return Factories.PLANS.stream().filter(plan->plan.id().equals(id)).findFirst().orElseThrow().members();
+    }
+
+    private static final List<Factories.Cell> COLLECTORS=members("solar").stream()
+            .filter(cell->cell.part().equals("mast") && (cell.y()==1 || cell.y()==4)).toList();
+    private static final Factories.Cell TOWER=COLLECTORS.stream().filter(cell->cell.y()==4).findFirst().orElseThrow();
+    private static final int CHANNEL=members("hydro").stream().mapToInt(Factories.Cell::x).max().orElseThrow()+1;
+
+    static BlockPos towerTop(BlockPos origin,Direction face) {
+        return TOWER.locate(new BlockPos.MutableBlockPos(),origin,face).above();
+    }
+
+    // 与装配图同向，镜心和塔冠吸热管均以格为单位。每束光打在塔冠朝向该镜的一侧。
+    record Ray(Vec3 mirror,Vec3 receiver) {}
+
+    static Ray reflection(int x,int z) {
+        double dx=x-TOWER.x(),dz=z-TOWER.z();
+        double rim=.25/Math.max(Math.abs(dx),Math.abs(dz));
+        return new Ray(new Vec3(x+.5,54./32,z+.5),
+                new Vec3(TOWER.x()+.5+dx*rim,TOWER.y()+20./32,TOWER.z()+.5+dz*rim));
+    }
+
+    static final List<Ray> RAYS=COLLECTORS.stream().filter(cell->cell.y()==1)
+            .map(cell->reflection(cell.x(),cell.z())).toList();
+    private static final List<Factories.Cell> PATHS=paths();
+
+    // 只在初始化时追踪镜心到吸热器的斜线。塔身内是光束终点，镜座正上方单独按直射日照检查。
+    private static List<Factories.Cell> paths() {
+        var cells=new LinkedHashSet<Factories.Cell>();
+        for (var ray:RAYS) {
+            BlockGetter.traverseBlocks(ray.mirror,ray.receiver,cells,(seen,pos)->{
+                if (pos.getY()>=2 && (pos.getX()!=TOWER.x() || pos.getZ()!=TOWER.z()))
+                    seen.add(new Factories.Cell(pos.getX(),pos.getY(),pos.getZ(),""));
+                return null;
+            },seen->null);
+        }
+        cells.removeIf(p->COLLECTORS.stream().anyMatch(c->c.x()==p.x() && c.z()==p.z()));
+        return List.copyOf(cells);
+    }
+
+    // 逐列检查塔和镜阵的受光情况，再检查格间反射光路。控制器自身可装在遮棚下。
+    static Condition mirrors(Level level,BlockPos origin,Direction face) {
         var pos=new BlockPos.MutableBlockPos();
-        for (int x=1;x<=5;x+=2) for (int z=1;z<=5;z+=2) {
-            pos.set(origin).move(face.getCounterClockWise(),x).move(face.getOpposite(),z)
-                    .move(Direction.UP,x==3 && z==3?5:2);
+        for (var cell:COLLECTORS) {
+            cell.locate(pos,origin,face).move(Direction.UP);
             var condition=sunlight(level,pos);
             if (condition!=Condition.READY) return condition;
+        }
+        for (var cell:PATHS) {
+            var state=Factories.loaded(level,cell.locate(pos,origin,face));
+            if (state==null) return Condition.UNLOADED;
+            if (!state.isAir() && state.getLightBlock(level,pos)>0) return Condition.SHADE;
         }
         return Condition.READY;
     }
@@ -171,7 +228,7 @@ final class PowerStation {
             return Condition.READY;
         }
         if (!id.equals("hydro")) return Condition.READY;
-        var inlet=origin.relative(right,4);
+        var inlet=origin.relative(right,CHANNEL);
         var outlet=inlet.relative(face.getOpposite());
         var first=loaded(level,inlet);
         var last=loaded(level,outlet);

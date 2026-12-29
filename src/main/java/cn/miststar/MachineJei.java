@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.constants.RecipeTypes;
@@ -28,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 final class MachineJei {
     private MachineJei() {}
@@ -71,9 +73,40 @@ final class MachineJei {
 
     static void handlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(MachineScreen.class, new AlloyMark());
+        registration.addGhostIngredientHandler(LogisticsDriverScreen.class,new DriverMarks());
         ports(registration, MachineScreen.class);
         ports(registration, AssemblerScreen.class);
         ports(registration, GridPowerScreen.class);
+        ports(registration, LogisticsDriverScreen.class);
+        ports(registration, ComputeServerScreen.class);
+    }
+
+    private static final class DriverMarks implements IGhostIngredientHandler<LogisticsDriverScreen> {
+        private static DriverFilter.Mark mark(Object value) {
+            if (value instanceof ItemStack stack) return DriverFilter.item(stack);
+            if (value instanceof FluidStack fluid) return DriverFilter.fluid(fluid);
+            if (value instanceof IndustrialJeiGas.Vapor gas) return DriverFilter.fluid(gas.stack());
+            return Conduits.MEK?DriverFilter.chemical(value):null;
+        }
+
+        @Override public <I> List<Target<I>> getTargetsTyped(LogisticsDriverScreen screen, ITypedIngredient<I> ingredient,
+                                                            boolean doStart) {
+            if (mark(ingredient.getIngredient())==null) return List.of();
+            var targets=new ArrayList<Target<I>>(LogisticsDriverScreen.FILTERS);
+            for(int i=0;i<LogisticsDriverScreen.FILTERS;i++) {
+                int index=i;
+                targets.add(new Target<I>() {
+                    @Override public Rect2i getArea() { return screen.filterArea(index); }
+                    @Override public void accept(I value) {
+                        var mark=mark(value);
+                        if (mark!=null && Minecraft.getInstance().screen==screen)
+                            screen.getMenu().ghost(index,mark);
+                    }
+                });
+            }
+            return targets;
+        }
+        @Override public void onComplete() {}
     }
 
     private static <S extends MachinePanel<?>> void ports(IGuiHandlerRegistration registration, Class<S> type) {

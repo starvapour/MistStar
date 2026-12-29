@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUY",
+    " G "
+  ],
+  "key": {
+    "U": {
+      "item": "miststar:cnc_storage_item"
+    },
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "minecraft:chest"
+    },
+    "Y": {
+      "item": "miststar:gold_contact_substrate"
+    }
+  },
+  "result": {
+    "id": "miststar:super_storage_item",
+    "count": 1
+  }
+}

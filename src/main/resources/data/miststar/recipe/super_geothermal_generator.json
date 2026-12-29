@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:bucket"
+      "item": "miststar:heat_exchanger"
     },
     "Y": {
-      "item": "minecraft:brick"
+      "item": "miststar:laminated_stator"
     },
     "U": {
       "item": "miststar:cnc_geothermal_generator"

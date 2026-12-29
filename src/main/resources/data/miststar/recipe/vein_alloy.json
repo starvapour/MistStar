@@ -17,10 +17,10 @@
       "item": "miststar:platinum_wire"
     },
     "X": {
-      "item": "minecraft:furnace"
+      "item": "miststar:iridium_contact_plate"
     },
     "Y": {
-      "item": "minecraft:brick"
+      "item": "miststar:heat_exchanger"
     },
     "U": {
       "item": "miststar:super_alloy"

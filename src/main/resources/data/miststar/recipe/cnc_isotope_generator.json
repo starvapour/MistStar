@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:gold_ingot"
+      "item": "miststar:hard_lead_plate"
     },
     "Y": {
-      "item": "minecraft:amethyst_shard"
+      "item": "miststar:constantan_wire"
     },
     "U": {
       "item": "miststar:iron_generator"

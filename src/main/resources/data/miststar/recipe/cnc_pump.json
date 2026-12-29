@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:bucket"
+      "item": "miststar:galvanized_rotor"
     },
     "Y": {
-      "item": "minecraft:stick"
+      "item": "miststar:drive_shaft"
     },
     "U": {
       "item": "miststar:iron_pump"

@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 120,
+  "first": {
+    "item": "miststar:sawdust"
+  },
+  "first_count": 3,
+  "input_fluid": {
+    "id": "miststar:steam",
+    "amount": 250
+  },
+  "result": {
+    "id": "minecraft:paper",
+    "count": 1
+  }
+}

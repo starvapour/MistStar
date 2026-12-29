@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:clay_ball"
+      "item": "miststar:heat_exchanger"
     },
     "Y": {
-      "item": "minecraft:brick"
+      "item": "miststar:invar_rod"
     },
     "U": {
       "item": "miststar:cnc_caster"

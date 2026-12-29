@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "J": {
+      "item": "miststar:nickel_sealed_magnet"
+    },
+    "U": {
+      "item": "miststar:factory_catch"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_factory_catch",
+    "count": 1
+  }
+}

@@ -20,7 +20,7 @@
       "item": "minecraft:crafting_table"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:iridium_contact_plate"
     },
     "U": {
       "item": "miststar:super_assembler"

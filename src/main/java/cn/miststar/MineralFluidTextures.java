@@ -18,6 +18,10 @@ public final class MineralFluidTextures {
             bind(event,fluid.type.get(),still,flow,0xffffffff);
         }
         var gas=Cocoon.id("block/vapor_side");
+        for (var medium:ReactorGases.ALL) {
+            var texture=Cocoon.id("block/reactor_gas_"+medium.id());
+            bind(event,medium.fluid().getFluidType(),texture,texture,medium.tint());
+        }
         for (String material:MaterialPhases.MATERIALS) {
             int color=MaterialPhases.color(material);
             if (!MaterialPhases.existingLiquid(material)) {

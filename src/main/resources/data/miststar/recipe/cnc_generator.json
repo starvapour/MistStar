@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:furnace"
+      "item": "miststar:rotor"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:tinned_copper_wire"
     },
     "U": {
       "item": "miststar:iron_generator"

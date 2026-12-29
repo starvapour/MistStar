@@ -1,0 +1,139 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "plant": "miststar:block/cloud_bloom_flower_4",
+    "particle": "miststar:block/cloud_bloom_flower_4"
+  },
+  "elements": [
+    {
+      "from": [
+        1.6,
+        -1,
+        8
+      ],
+      "to": [
+        14.4,
+        15,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          7,
+          8
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": false
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plant"
+        }
+      }
+    },
+    {
+      "from": [
+        1.6,
+        -1,
+        8
+      ],
+      "to": [
+        14.4,
+        15,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          7,
+          8
+        ],
+        "axis": "y",
+        "angle": -45,
+        "rescale": false
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plant"
+        }
+      }
+    },
+    {
+      "from": [
+        3.64,
+        11.11,
+        3.9
+      ],
+      "to": [
+        12.36,
+        11.11,
+        12.1
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          7,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            9
+          ],
+          "texture": "#plant"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            9
+          ],
+          "texture": "#plant"
+        }
+      }
+    }
+  ]
+}

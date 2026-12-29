@@ -99,6 +99,7 @@ final class SaplingNursery extends BushBlock implements BonemealableBlock {
         } finally {
             if (!planted) w.setBlock(p,state,WRITE);
         }
+        if (planted) NativeMeadow.treeGrown(w,p,r);
     }
 
     static boolean place(ServerLevel w,Map<BlockPos,BlockState> plan) {

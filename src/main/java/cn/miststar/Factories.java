@@ -1,8 +1,13 @@
 package cn.miststar;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,11 +29,13 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -44,28 +51,80 @@ final class Factories {
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<Anchor>> TYPE=TYPES.register("factory_head",()->
             BlockEntityType.Builder.of(Anchor::new,HEADS.stream().map(DeferredHolder::get).toArray(Block[]::new)).build(null));
 
-    // 正对核心，横坐标向右，纵深向后，首列是核心右侧的工艺专件
+    // 正对核心 X，横坐标向右，纵深向后。A 是左侧的同代单机，H 是右侧专件。
     static final List<Plan> PLANS=List.of(
-            plan("wash","mill",3,"H+","*"),
-            plan("wash","mill",3,"H++"),
-            plan("etch","squeezer",2,"H","+","*"),
-            plan("lathe","roller",2,"H+*"),
-            plan("flotation","mill",4,"H+D","*D*"," D"),
-            plan("flotation","mill",4,"H++D"," D+D"),
-            plan("vacuum","alloy",3,"H++","D D","DD*"),
-            plan("optics","wiremill",3,"H+D*"," D+D"),
-            plan("fraction","sifter",4,"H+*D","DC C","*CDC"," +D"),
-            plan("cryo","freezer",4,"H+D+","DCC*"," C D"," DC*"),
-            plan("resonance","melter",5,"H+DC+","*P CP","C PCP","DCC *"," +PD"),
-            plan("turbine","generator",3,"H+D*","DDDD","*DD+"),
-            plan("combined_cycle","generator",4,"H+D*D","DCCCD","*CDCD","DDCD+"),
-            plan("fusion","generator",5,"H+D*D","DCPCD","*PPPD","DCPCD","D+DD*"),
-            plan("wind","generator",2,"H+*","+++"),
-            plan("hydro","generator",2,"H++","*++"),
-            plan("geothermal","geothermal_generator",3,"H+D*","DDDD","D+DD"),
-            plan("biomass","biomass_generator",3,"H+D*","DD+D","*DDD"),
-            plan("solar","solar_generator",3,"H+DD*","MDMDM"," D D ","MDTDM"," D D ","M+M*M"),
-            plan("fission","generator",4,"H+D*D","DCCCD","DC*CD","DCCCD","D+DD*"));
+            plan("wash","mill",3,"@sifter","AXH","+D*"),
+            plan("wash","mill",3,"@sifter","+AXH*"),
+            plan("etch","squeezer",2,"@press","AXH","+B*"),
+            plan("lathe","roller",2,"@press","+AXH*"),
+            plan("flotation","mill",4,"@sifter","AXH","+C*","+D*"),
+            plan("flotation","mill",4,"@sifter","+AXH*","+DCD*"),
+            plan("vacuum","alloy",3,"@pump","AXH","+D*","+D*"),
+            plan("optics","wiremill",3,"@roller","+AXH*","+DDD*"),
+            plan("fraction","sifter",4,"@mill","+AXH*","DCCCD","+DDD*"),
+            plan("cryo","freezer",4,"@pump","+AXH*","DCCCD","DCDCD","+DDD*"),
+            plan("resonance","melter",5,"@alloy","+AXH*","DCCCD","DPPPD","DCCCD","+DDD*"),
+            plan("turbine","generator",3,"@pump","+AXH*","DDDDD","+DDD*"),
+            plan("combined_cycle","generator",4,"@pump","+AXH*","DCCCD","DCDCD","+DDD*"),
+            plan("fusion","generator",5,"@freezer","+AXH*","DCPCD","DPPPD","DCPCD","+DDD*"),
+            plan("wind","generator",2,"@cell","AXH","+B*"),
+            plan("hydro","generator",2,"@cell","AXH","+B*"),
+            plan("geothermal","geothermal_generator",3,"@pump","+AXH*","DDDDD","+DDD*"),
+            plan("biomass","biomass_generator",3,"@squeezer","+AXH*","DDDDD","+DDD*"),
+            plan("solar","solar_generator",3,"@pump","BB+AXH*BB","MBMDMDMBM","BBDDDDDBB","MBMDMDMBM","+BBDDDBB*",
+                    "MBMDTDMBM","BBBBBBBBB","MBMBMBMBM","BBBBBBBBB","MBMBMBMBM"),
+            plan("fission","generator",4,"@pump","+AXH*","DCCCD","DCCCD","DCCCD","+DDD*"));
+
+    // 保留原有可工作档的注册名，前代摆件和更高档另加材质前缀。
+    private static final Map<String,Integer> MINIMUM=minimums();
+    private static final List<String> PARTS=List.copyOf(MINIMUM.keySet());
+    private static final Set<String> AUXILIARIES=PLANS.stream().flatMap(plan->plan.members.stream())
+            .map(Cell::part).filter(part->part.startsWith("@")).map(part->part.substring(1)).collect(Collectors.toUnmodifiableSet());
+    private static final List<Cell> SOCKETS=PLANS.stream().flatMap(plan->plan.sockets.stream()).distinct().toList();
+
+    private static Map<String,Integer> minimums() {
+        var grades=new LinkedHashMap<String,Integer>();
+        for (var plan:PLANS) grades.put(plan.id,plan.tier);
+        for (String part:COLUMN) grades.put(part,switch (part) {
+            case "duct" -> 3;
+            case "coil" -> 4;
+            case "prism" -> 5;
+            default -> 2;
+        });
+        for (String part:OPTIONS) grades.put(part,4);
+        return java.util.Collections.unmodifiableMap(grades);
+    }
+
+    static List<String> parts() { return PARTS; }
+
+    static Module incompatibleOption(BlockState state,boolean ice) {
+        return state!=null && state.getBlock() instanceof Module m && m.ice!=ice && m.option()?m:null;
+    }
+
+    static int minimum(String part) {
+        if (part.startsWith("@")) return Machines.minimum(part.substring(1));
+        return MINIMUM.getOrDefault(part,0);
+    }
+
+    static String id(String part,int tier) {
+        String grade=tier==6?"ice":MachineGuide.TIERS.get(tier);
+        if (part.startsWith("@")) return grade+"_"+part.substring(1);
+        return (tier==minimum(part)?"":grade+"_")+"factory_"+part;
+    }
+
+    static List<String> variants(String part) {
+        var names=new ArrayList<String>(7);
+        for (int tier=0;tier<=6;tier++) names.add(id(part,tier));
+        return List.copyOf(names);
+    }
+
+    // 单机仍由自身方块实体保存物品和介质，组成工厂时只检查机型、档位，不镜像库存。
+    private static boolean unit(BlockState state,String kind,int tier) {
+        if (state==null || !(state.getBlock() instanceof Machines.Housing housing) || housing.tier!=tier) return false;
+        if (housing instanceof Machines.Processor machine) return machine.kind.equals(kind);
+        if (housing instanceof GridPower.Unit power) return power.kind.equals(kind);
+        return state.is(BuiltInRegistries.BLOCK.get(Cocoon.id(id("@"+kind,tier))));
+    }
 
     record Cell(int x,int y,int z,String part) {
         BlockPos.MutableBlockPos locate(BlockPos.MutableBlockPos pos,BlockPos origin,Direction face) {
@@ -73,96 +132,141 @@ final class Factories {
         }
 
         int bonus(String option) {
-            return MachineTuning.bonus(option,part.equals("+"));
+            return bonus(option,4);
         }
+
+        int bonus(String option,int tier) { return MachineTuning.bonus(option,part.equals("+"),tier); }
     }
 
     record Link(int x,int y,int z,boolean cross,String kind,float rise) {}
 
     record Plan(String id,String kind,int tier,List<Cell> members,List<Cell> border,List<Cell> sockets,List<Link> links) {
-        String core(boolean ice) { return (ice?"ice":MachineGuide.TIERS.get(tier))+"_"+kind; }
+        String core(boolean ice) { return core(ice?6:tier); }
+        String core(int grade) { return Factories.id("@"+kind,grade); }
         boolean power() { return kind.equals("generator") || kind.endsWith("_generator"); }
+        private boolean singleRow() { return sockets.getLast().z==0; }
 
         // 按装配图顺序开放固定位置，前面的空槽不把名额顺延给后面的插件
         int unlocked(int coreTier) {
+            if (coreTier<tier) return 0;
             return switch (coreTier) {
-                case 4 -> Math.min(2,sockets.size()-1);
+                case 4 -> Math.min(2,sockets.size());
                 case 5,6 -> sockets.size();
                 default -> 0;
             };
         }
 
         boolean accepts(BlockState state,boolean ice) {
-            if (state==null) return false;
-            if (ice) return state.is(BuiltInRegistries.BLOCK.get(Cocoon.id(core(true))));
-            if (power()) return state.getBlock() instanceof GridPower.Unit unit && unit.kind.equals(kind) && unit.tier>=tier;
-            return state.getBlock() instanceof Machines.Processor machine && machine.tier>=tier && machine.kind.equals(kind);
+            return state!=null && state.getBlock() instanceof Machines.Housing h && (h.tier==6)==ice && accepts(state,h.tier);
         }
+
+        boolean accepts(BlockState state,int grade) { return unit(state,kind,grade); }
 
         // 底座及专件在同层四向连通，立柱逐格承重，两套独立设备不能共用同一个底座或上方的插件
         Cell problem(Level level,BlockPos origin,Direction face,boolean ice,BlockPos.MutableBlockPos pos) {
+            var core=loaded(level,origin);
+            int grade=ice?6:core!=null && core.getBlock() instanceof Machines.Housing h?h.tier:tier;
+            return problem(level,origin,face,grade,pos);
+        }
+
+        Cell problem(Level level,BlockPos origin,Direction face,int grade,BlockPos.MutableBlockPos pos) {
+            return problem(level,origin,face,grade,pos,true);
+        }
+
+        private Cell problem(Level level,BlockPos origin,Direction face,int grade,BlockPos.MutableBlockPos pos,boolean exclusive) {
             LevelChunk chunk=null;
             for (var cell:members) {
                 chunk=chunkAt(level,cell.locate(pos,origin,face),chunk);
                 if (chunk==null) return cell;
                 var state=chunk.getBlockState(pos);
-                if (!(state.getBlock() instanceof Module m) || ice!=m.ice || !m.part.equals(cell.part)) return cell;
+                if (cell.part.startsWith("@")) {
+                    if (!unit(state,cell.part.substring(1),grade)) return cell;
+                    continue;
+                }
+                if (!(state.getBlock() instanceof Module m) || m.tier!=grade || !m.part.equals(cell.part)) return cell;
                 if (m instanceof Head && state.getValue(Machines.FACING)!=face) return cell;
+            }
+            // 可留空槽，但不能把先放好的异类模块当作空槽。非冰模块之间仍可跨代组合。
+            for (var slot:sockets) {
+                chunk=chunkAt(level,slot.locate(pos,origin,face),chunk);
+                var option=chunk==null?null:incompatibleOption(chunk.getBlockState(pos),grade==6);
+                if (option!=null) return new Cell(slot.x,slot.y,slot.z,option.part);
             }
             for (var cell:border) {
                 chunk=chunkAt(level,cell.locate(pos,origin,face),chunk);
-                if (chunk!=null && chunk.getBlockState(pos).getBlock() instanceof Module m && m.ice==ice
+                if (chunk!=null && chunk.getBlockState(pos).getBlock() instanceof Module m && m.ice==(grade==6)
                         && (m instanceof Head || m.part.equals("bed"))) return cell;
+            }
+            if (exclusive) {
+                // 左侧辅机未必面向核心。单排机最外端的底座也可能隔着辅机与另一台共用。
+                for (var cell:members) {
+                    if (cell.y!=0 || cell.z!=0) break;
+                    if (cell.x>=0 || cell.x==-2 && !singleRow()) continue;
+                    var shared=cell.locate(pos,origin,face).immutable();
+                    for (var other:Direction.Plane.HORIZONTAL)
+                        if (other!=face && owner(level,shared,other,-cell.x,grade,false)) return new Cell(cell.x,0,0,"");
+                }
             }
             return null;
         }
 
-        String plugin(Level level,BlockPos origin,Direction face,boolean ice,Cell slot,BlockPos.MutableBlockPos pos) {
+        private Module installed(Level level,BlockPos origin,Direction face,boolean ice,Cell slot,BlockPos.MutableBlockPos pos) {
             var state=loaded(level,slot.locate(pos,origin,face));
-            if (state!=null && state.getBlock() instanceof Module m && ice==m.ice && OPTIONS.contains(m.part)) return m.part;
-            return "";
+            return state!=null && state.getBlock() instanceof Module m && ice==m.ice && m.option()?m:null;
+        }
+
+        String plugin(Level level,BlockPos origin,Direction face,boolean ice,Cell slot,BlockPos.MutableBlockPos pos) {
+            var module=installed(level,origin,face,ice,slot,pos);
+            return module==null?"":module.part;
         }
 
         Line performance(Level level,BlockPos origin,Direction face,int coreTier) {
+            if (coreTier<tier || coreTier>5) return NONE;
             int count=unlocked(coreTier);
             if (count==0) return new Line(id,0,0,0);
             var pos=new BlockPos.MutableBlockPos();
             int speed=0,saving=0,recovery=0;
             for (int i=0;i<count;i++) {
                 var slot=sockets.get(i);
-                String option=plugin(level,origin,face,false,slot,pos);
-                switch (option) {
-                    case "drive"->speed+=slot.bonus(option);
-                    case "return"->saving+=slot.bonus(option);
-                    case "catch"->recovery+=slot.bonus(option);
+                var module=installed(level,origin,face,false,slot,pos);
+                if (module==null || module.tier<4) continue;
+                int bonus=slot.bonus(module.part,module.tier);
+                switch (module.part) {
+                    case "drive"->speed+=bonus;
+                    case "return"->saving+=bonus;
+                    case "catch"->recovery+=bonus;
                 }
             }
             return new Line(id,speed,saving,recovery);
         }
     }
 
-    private static Plan plan(String id,String kind,int tier,String... rows) {
+    private static Plan plan(String id,String kind,int tier,String assistant,String... rows) {
         var members=new ArrayList<Cell>();
         var sockets=new ArrayList<Cell>();
         var border=new LinkedHashSet<Cell>();
-        for (int y=0;y<5;y++) for (int z=0;z<rows.length;z++) for (int x=1;x<=rows[z].length();x++) {
-            char column=rows[z].charAt(x-1);
+        int radius=rows[0].length()/2;
+        for (int y=0;y<5;y++) for (int z=0;z<rows.length;z++) for (int x=-radius;x<=radius;x++) {
+            char column=rows[z].charAt(x+radius);
             // 风轮桁架直接竖在专件上。M 是定日镜座，T 是接入密封管路的集热塔
             String part=switch (column) {
                 case 'H' -> y==0?id:id.equals("wind")?"mast":null;
+                case 'A' -> y==0?assistant:null;
                 case 'M' -> y==0?"bed":y==1?"mast":null;
                 case 'T' -> y<2?COLUMN.get(y):"mast";
-                case '+','*' -> y==0?"bed":null;
+                case 'B','+','*' -> y==0?"bed":null;
                 case 'D','C','P' -> y<=" DCP".indexOf(column)?COLUMN.get(y):null;
                 default -> null;
             };
-            if (part==null) continue;
-            members.add(new Cell(x,y,z,part));
+            if (part==null && !(column=='X' && y==0)) continue;
+            if (column=='H' && y==0) members.addFirst(new Cell(x,y,z,part));
+            else if (part!=null) members.add(new Cell(x,y,z,part));
             if (y!=0) continue;
             if (column=='+' || column=='*') sockets.add(new Cell(x,1,z,String.valueOf(column)));
             for (var side:Direction.Plane.HORIZONTAL)
                 border.add(new Cell(x+side.getStepX(),0,z+side.getStepZ(),""));
         }
+        border.remove(new Cell(0,0,0,""));
         for (var cell:members) if (cell.y==0) border.remove(new Cell(cell.x,0,cell.z,""));
         return new Plan(id,kind,tier,List.copyOf(members),List.copyOf(border),List.copyOf(sockets),links(members));
     }
@@ -192,31 +296,76 @@ final class Factories {
         return level.getChunkSource().getChunkNow(x,z);
     }
 
-    private static BlockState loaded(Level level,BlockPos pos) {
+    static BlockState loaded(Level level,BlockPos pos) {
         var chunk=chunkAt(level,pos,null);
         return chunk==null?null:chunk.getBlockState(pos);
     }
 
     static Plan formed(Level level,BlockPos origin,Direction face,Head head) {
         var state=loaded(level,origin);
-        if (!head.plan.accepts(state,head.ice) || state.getValue(Machines.FACING)!=face) return null;
+        if (!head.plan.accepts(state,head.tier) || state.getValue(Machines.FACING)!=face) return null;
         var pos=new BlockPos.MutableBlockPos();
-        for (var plan:PLANS) if (plan.id.equals(head.part) && plan.problem(level,origin,face,head.ice,pos)==null) return plan;
+        for (var plan:PLANS) if (plan.id.equals(head.part) && plan.problem(level,origin,face,head.tier,pos)==null) return plan;
         return null;
     }
 
-    private static Plan selected(BlockEntity machine) {
+    // 只在模块与底座的冰制属性冲突时反查所属机组，不干涉未装配的独立摆件。
+    private static boolean incompatibleSlot(Level level,BlockPos pos,boolean ice) {
+        var bed=loaded(level,pos.below());
+        if (bed==null || !(bed.getBlock() instanceof Module base) || base.ice==ice || !base.part.equals("bed")) return false;
+        var origin=new BlockPos.MutableBlockPos();
+        for (var face:Direction.Plane.HORIZONTAL) for (var slot:SOCKETS) {
+            origin.set(pos).move(Direction.DOWN,slot.y).move(face.getClockWise(),slot.x).move(face,slot.z);
+            var state=loaded(level,origin);
+            if (state==null || !(state.getBlock() instanceof Machines.Housing unit) || unit instanceof Module
+                    || unit.tier!=base.tier || state.getValue(Machines.FACING)!=face) continue;
+            var cap=loaded(level,origin.relative(face.getCounterClockWise()));
+            if (cap==null || !(cap.getBlock() instanceof Head head) || head.tier!=base.tier) continue;
+            var plan=formed(level,origin,face,head);
+            if (plan!=null && plan.sockets.contains(slot)) return true;
+        }
+        return false;
+    }
+
+    // 另一套结构的完整性只查一层，避免两台机互相递归检查。未加载的区块不会被强载。
+    private static boolean owner(Level level,BlockPos shared,Direction face,int distance,int tier,boolean exclusive) {
+        var right=face.getCounterClockWise();
+        var origin=shared.relative(right,distance);
+        var state=loaded(level,origin);
+        if (state==null || !(state.getBlock() instanceof Machines.Housing h) || h instanceof Module
+                || h.tier!=tier || state.getValue(Machines.FACING)!=face) return false;
+        var cap=loaded(level,origin.relative(right));
+        if (cap==null || !(cap.getBlock() instanceof Head head) || head.tier!=tier || !head.plan.accepts(state,tier)) return false;
+        var pos=new BlockPos.MutableBlockPos();
+        for (var plan:PLANS) if (plan.id.equals(head.part) && (distance==1 || plan.singleRow())
+                && plan.problem(level,origin,face,tier,pos,exclusive)==null) return true;
+        return false;
+    }
+
+    static boolean auxiliary(BlockEntity machine) {
+        if (machine==null || machine.isRemoved() || machine.getLevel()==null
+                || !(machine.getBlockState().getBlock() instanceof Machines.Housing h) || h instanceof Module) return false;
+        if (h instanceof Machines.Processor processor && !AUXILIARIES.contains(processor.kind)
+                || h instanceof GridPower.Unit grid && !AUXILIARIES.contains(grid.kind)) return false;
+        for (var face:Direction.Plane.HORIZONTAL)
+            if (owner(machine.getLevel(),machine.getBlockPos(),face,1,h.tier,true)) return true;
+        return false;
+    }
+
+    private static Plan selected(BlockEntity machine,boolean display) {
         if (machine.isRemoved() || machine.getLevel()==null) return null;
         var origin=machine.getBlockPos();
         var face=machine.getBlockState().getValue(Machines.FACING);
         var level=machine.getLevel();
         var state=loaded(level,origin.relative(face.getCounterClockWise()));
-        if (state==null || !(state.getBlock() instanceof Head head) || head.ice) return null;
+        if (state==null || !(state.getBlock() instanceof Head head) || head.ice || (head.tier<head.plan.tier)!=display) return null;
         return formed(level,origin,face,head);
     }
 
+    static boolean displayOnly(BlockEntity machine) { return selected(machine,true)!=null; }
+
     private static Line inspect(BlockEntity machine,int tier) {
-        var plan=selected(machine);
+        var plan=selected(machine,false);
         return plan==null?NONE:plan.performance(machine.getLevel(),machine.getBlockPos(),
                 machine.getBlockState().getValue(Machines.FACING),tier);
     }
@@ -227,31 +376,24 @@ final class Factories {
     }
 
     static int lineIndex(BlockEntity machine) {
-        var plan=selected(machine);
+        var plan=selected(machine,false);
         return plan==null?0:PLANS.indexOf(plan)+1;
     }
 
     static List<String> ids() {
-        var parts=new LinkedHashSet<String>();
-        for (var plan:PLANS) parts.add(plan.id);
-        parts.addAll(COLUMN);
-        parts.addAll(OPTIONS);
-        var result=new ArrayList<String>();
-        for (String part:parts) {
-            result.add("factory_"+part);
-            result.add("ice_factory_"+part);
-        }
-        return List.copyOf(result);
+        return PARTS.stream().flatMap(part->variants(part).stream()).toList();
     }
 
     static void register(IEventBus bus) {
-        for (String id:ids()) {
-            boolean ice=id.startsWith("ice_");
-            String part=id.substring(id.indexOf("factory_")+8);
+        for (String part:PARTS) {
             var plan=PLANS.stream().filter(p->p.id.equals(part)).findFirst().orElse(null);
-            DeferredHolder<Block,Module> block=Miststar.BLOCKS.register(id,()->plan==null?new Module(part,ice):new Head(plan,ice));
-            if (plan!=null) HEADS.add(block);
-            Wildlife.item(id,()->new ModuleItem(block.get()));
+            for (int i=0;i<=6;i++) {
+                int tier=i;
+                String id=id(part,tier);
+                DeferredHolder<Block,Module> block=Miststar.BLOCKS.register(id,()->plan==null?new Module(part,tier):new Head(plan,tier));
+                if (plan!=null) HEADS.add(block);
+                Wildlife.item(id,()->new ModuleItem(block.get()));
+            }
         }
         TYPES.register(bus);
     }
@@ -262,9 +404,12 @@ final class Factories {
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
             super.appendHoverText(stack,context,lines,flag);
             var module=(Module)getBlock();
-            if (module instanceof Head head)
-                lines.add(Component.translatable("factory.miststar.place",Machines.item(head.plan.core(head.ice)).getDescription()));
-            else if (!module.ice) lines.add(MachineTuning.module(module.part));
+            if (module instanceof Head head) {
+                lines.add(Component.translatable("factory.miststar.place",Machines.item(head.plan.core(head.tier)).getDescription()));
+                if (head.tier<head.plan.tier) lines.add(head.displayHint());
+                int load=ComputeLoad.demand(head.part,head.tier);
+                if (load>0) lines.add(Component.translatable("factory.miststar.compute",load).withColor(0xc993ff));
+            } else if (!module.ice) lines.add(module.hint());
             if (module.ice) lines.add(Component.translatable("machine.miststar.ice_joke"));
         }
     }
@@ -272,25 +417,32 @@ final class Factories {
     static class Module extends Machines.Housing {
         final String part;
         final boolean ice;
-        private final int materialTier;
+        Module(String part,boolean ice) { this(part,ice?6:minimum(part)); }
 
-        Module(String part,boolean ice) {
-            this(part,ice,switch (part) {
-                case "duct" -> 3;
-                case "coil","drive","return","catch" -> 4;
-                case "prism" -> 5;
-                default -> 2;
-            });
-        }
-
-        private Module(String part,boolean ice,int tier) {
-            super(ice?6:tier);
+        Module(String part,int tier) {
+            super(tier);
             this.part=part;
-            this.ice=ice;
-            materialTier=tier;
+            this.ice=tier==6;
         }
 
-        int toolTier() { return materialTier; }
+        int toolTier() { return ice?minimum(part):tier; }
+        boolean option() { return OPTIONS.contains(part); }
+
+        @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            if (option() && incompatibleSlot(ctx.getLevel(),ctx.getClickedPos(),ice)) {
+                if (ctx.getPlayer() instanceof ServerPlayer player)
+                    player.displayClientMessage(Component.translatable("factory.miststar.plan.module_match"),true);
+                return null;
+            }
+            return super.getStateForPlacement(ctx);
+        }
+
+        private Component hint() {
+            if (ice) return Component.translatable("machine.miststar.ice_joke");
+            int minimum=minimum(part);
+            if (tier<minimum) return Component.translatable("factory.miststar.display_part",Machines.item(Factories.id(part,minimum)).getDescription());
+            return MachineTuning.module(part,tier);
+        }
 
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
@@ -301,30 +453,89 @@ final class Factories {
         @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
             if (player instanceof ServerPlayer sp) {
                 if (this instanceof Head head) head.explain(sp,pos,state.getValue(Machines.FACING));
-                else sp.displayClientMessage(ice?Component.translatable("machine.miststar.ice_joke"):MachineTuning.module(part),true);
+                else sp.displayClientMessage(hint(),true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
 
     static final class Anchor extends BlockEntity {
+        static Consumer<Anchor> track=anchor->{};
+        FactoryPorts.Binding ports;
+        boolean portsChanged;
+        final int[] versions=new int[2];
         Anchor(BlockPos pos,BlockState state) { super(TYPE.get(),pos,state); }
+        @Override public void onLoad() {
+            super.onLoad();
+            if (level!=null && level.isClientSide) track.accept(this);
+        }
+
+        @Override public void setBlockState(BlockState state) {
+            if (ports!=null && state!=getBlockState()) {
+                ports=null;
+                portsChanged=true;
+            }
+            super.setBlockState(state);
+        }
+
+        @Override public void onChunkUnloaded() {
+            ports=null;
+            super.onChunkUnloaded();
+        }
+
+        @Override public void setRemoved() {
+            ports=null;
+            super.setRemoved();
+        }
     }
 
     static final class Head extends Module implements EntityBlock {
         final Plan plan;
-        Head(Plan plan,boolean ice) {
-            super(plan.id,ice,plan.tier);
+        Head(Plan plan,boolean ice) { this(plan,ice?6:plan.tier); }
+        Head(Plan plan,int tier) {
+            super(plan.id,tier);
             this.plan=plan;
         }
 
+        private Component displayHint() {
+            return Component.translatable("factory.miststar.display",getName(),Machines.item(plan.core(plan.tier)).getDescription());
+        }
+
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new Anchor(pos,state); }
+
+        @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type) {
+            if (level.isClientSide || ice || tier<plan.tier || type!=TYPE.get()) return null;
+            return (world,pos,block,entity)->FactoryPorts.tick((Anchor)entity);
+        }
+
+        // 原来的水平注液面被装配件占住时，从专件的外接口使用同一次手持容器操作。
+        @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
+                                                            Player player,InteractionHand hand,BlockHitResult hit) {
+            if (!stack.isEmpty() && (GeothermalTank.container(stack)
+                    || stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM)!=null)
+                    && level.getBlockEntity(pos) instanceof Anchor anchor) {
+                var port=FactoryPorts.port(anchor,hit.getDirection());
+                if (port!=null && port.core().getBlockState().getBlock() instanceof Machines.Housing machine) {
+                    var held=player.getItemInHand(hand);
+                    var origin=port.core().getBlockPos();
+                    if (!level.isClientSide && (player.level()!=level || !player.isAlive() || player.isSpectator()
+                            || !player.mayBuild() || !player.canInteractWithBlock(pos,0) || !level.mayInteract(player,pos)
+                            || !level.mayInteract(player,origin) || !ItemStack.matches(held,stack)
+                            || !player.mayUseItemAt(pos,hit.getDirection(),held))) return ItemInteractionResult.CONSUME;
+                    var side=port.side();
+                    var target=new BlockHitResult(origin.getCenter().relative(side,.5),side,origin,false);
+                    var result=machine.useItemOn(held,port.core().getBlockState(),level,origin,player,hand,target);
+                    if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
+                }
+            }
+            return super.useItemOn(stack,state,level,pos,player,hand,hit);
+        }
 
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
             var pos=ctx.getClickedPos();
             for (var face:Direction.Plane.HORIZONTAL) {
                 var core=loaded(ctx.getLevel(),pos.relative(face.getClockWise()));
-                if (plan.accepts(core,ice) && core.getValue(Machines.FACING)==face)
+                if (plan.accepts(core,tier) && core.getValue(Machines.FACING)==face)
                     return defaultBlockState().setValue(Machines.FACING,face);
             }
             return super.getStateForPlacement(ctx);
@@ -332,7 +543,7 @@ final class Factories {
 
         @Override protected BlockState updateShape(BlockState state,Direction side,BlockState other,
                                                    LevelAccessor level,BlockPos pos,BlockPos neighbor) {
-            if (plan.accepts(other,ice) && other.getValue(Machines.FACING).getClockWise()==side)
+            if (plan.accepts(other,tier) && other.getValue(Machines.FACING).getClockWise()==side)
                 return state.setValue(Machines.FACING,other.getValue(Machines.FACING));
             return state;
         }
@@ -341,16 +552,23 @@ final class Factories {
             var level=player.serverLevel();
             var origin=anchor.relative(face.getClockWise());
             var core=loaded(level,origin);
-            if (!plan.accepts(core,ice) || core.getValue(Machines.FACING)!=face) {
-                indicate(player,origin,plan.core(ice));
+            if (plan.accepts(core,!ice) && core.getValue(Machines.FACING)==face) {
+                indicate(player,anchor,Factories.id(part,((Machines.Housing)core.getBlock()).tier));
+                return;
+            }
+            if (!plan.accepts(core,tier) || core.getValue(Machines.FACING)!=face) {
+                indicate(player,origin,plan.core(tier));
                 return;
             }
             var chosen=formed(level,origin,face,this);
             if (chosen!=null) {
+                if (tier<chosen.tier) {
+                    player.displayClientMessage(displayHint(),true);
+                    return;
+                }
                 if (!player.isSpectator()) Wildlife.award(player,ice?"line_ice":"line_ready");
                 if (ice) player.displayClientMessage(Component.translatable("factory.miststar.sculpture",getName()),true);
                 else {
-                    int tier=((Machines.Housing)core.getBlock()).tier;
                     var line=chosen.performance(level,origin,face,tier);
                     var message=chosen.power()?Component.translatable("factory.miststar.power_ready",getName(),
                             PowerStation.production(line,chosen.kind,tier),line.saving+line.recovery)
@@ -363,22 +581,29 @@ final class Factories {
             int best=-1;
             var pos=new BlockPos.MutableBlockPos();
             for (var candidate:PLANS) if (candidate.id.equals(part)) {
-                var issue=candidate.problem(level,origin,face,ice,pos);
-                int progress=issue.part.isEmpty()?candidate.members.size():candidate.members.indexOf(issue);
+                var issue=candidate.problem(level,origin,face,tier,pos);
+                int progress=candidate.members.indexOf(issue);
+                if (progress<0) progress=candidate.members.size();
                 if (progress>best) {
                     best=progress;
                     chosen=candidate;
                 }
             }
-            var issue=chosen.problem(level,origin,face,ice,pos);
-            indicate(player,pos,issue.part.isEmpty()?"":(ice?"ice_":"")+"factory_"+issue.part);
+            var issue=chosen.problem(level,origin,face,tier,pos);
+            if (OPTIONS.contains(issue.part))
+                indicate(player,pos,Component.translatable("factory.miststar.module_conflict",pos.getX(),pos.getY(),pos.getZ()));
+            else indicate(player,pos,issue.part.isEmpty()?"":Factories.id(issue.part,tier));
         }
 
         private void indicate(ServerPlayer player,BlockPos pos,String item) {
+            int x=pos.getX(),y=pos.getY(),z=pos.getZ();
+            indicate(player,pos,item.isEmpty()?Component.translatable("factory.miststar.separate",x,y,z)
+                    :Component.translatable("factory.miststar.missing",Machines.item(item).getDescription(),x,y,z));
+        }
+
+        private void indicate(ServerPlayer player,BlockPos pos,Component text) {
             var world=player.serverLevel();
             int x=pos.getX(),y=pos.getY(),z=pos.getZ();
-            var text=item.isEmpty()?Component.translatable("factory.miststar.separate",x,y,z)
-                    :Component.translatable("factory.miststar.missing",Machines.item(item).getDescription(),x,y,z);
             player.displayClientMessage(text,true);
             for (int i=0;i<8;i++) world.sendParticles(player,ParticleTypes.END_ROD,false,
                     x+.03+.94*(i&1),y+.03+.94*(i>>1&1),z+.03+.94*(i>>2),1,0,0,0,0);

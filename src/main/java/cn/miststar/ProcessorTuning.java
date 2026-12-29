@@ -31,10 +31,11 @@ final class ProcessorTuning {
                 boolean fluid=kind.equals("freezer") || IndustrialFluids.inlet(kind,tier) || IndustrialFluids.outlet(kind);
                 int speed=electric?1<<(tier-2):tier+1;
                 int items=speed*speed;
+                int minCost=kind.equals("electrolyzer")?Electrolysis.MIN_STEP_FE:1;
                 builder.push(MachineGuide.TIERS.get(tier));
                 family[tier]=new Settings(
                         builder.defineInRange("speed",speed,1,1024),
-                        electric?builder.defineInRange("energyPerStep",16,1,1024):null,
+                        electric?builder.defineInRange("energyPerStep",16,minCost,1024):null,
                         electric?builder.defineInRange("energyCapacity",MachineEntity.CAPACITY,1,MAX_FE):null,
                         fluid?builder.defineInRange("fluidCapacity",MachineEntity.WATER,1000,MAX_MB):null,
                         electric?builder.defineInRange("energyRate",1000*items,1,MAX_FE):null,

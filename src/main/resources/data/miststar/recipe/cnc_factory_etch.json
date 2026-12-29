@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:nickel_contact_board"
+    },
+    "U": {
+      "item": "miststar:factory_etch"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_factory_etch",
+    "count": 1
+  }
+}

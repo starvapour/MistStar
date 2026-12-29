@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:iron_nugget"
+      "item": "miststar:servo"
     },
     "Y": {
-      "item": "minecraft:string"
+      "item": "miststar:precision_bearing"
     },
     "U": {
       "item": "miststar:iron_wiremill"

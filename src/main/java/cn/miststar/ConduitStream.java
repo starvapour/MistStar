@@ -5,13 +5,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -63,7 +64,7 @@ final class ConduitStream {
         return false;
     }
 
-    boolean render(ConduitEntity e,float partial,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay) {
+    boolean render(ConduitEntity e,BlockState body,float partial,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay) {
         long tick=e.getLevel().getGameTime();
         double now=tick+(double)partial;
         if (now>=expires) return false;
@@ -72,7 +73,7 @@ final class ConduitStream {
         for (var side:SIDES) {
             int i=side.ordinal();
             var arm=arms[i];
-            if (arm==null || !arm.active(now) || !e.getBlockState().getValue(LINKS[i])) continue;
+            if (arm==null || !arm.active(now) || !body.getValue(LINKS[i])) continue;
             mask|=1<<i;
             if (first==null) first=arm;
             else if (arm.travel.getAxis()!=first.travel.getAxis()) turn=arm;
@@ -80,16 +81,28 @@ final class ConduitStream {
         if (first==null) return true;
         boolean gas=first.style.gas;
         int period=gas?5:8;
-        // 流柱在玻璃的固定批次之前绘制，避免斜视整片玻璃时被同批排序切断
-        var layer=RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS);
-        var mesh=new Mesh(pose,buffers.getBuffer(layer),light,overlay,(tick%period+partial)/period);
+        // 仅绘流柱正面，避免相邻管段背面排序差异造成横向色带；先于玻璃的固定批次提交。
+        var layer=NeoForgeRenderTypes.getItemLayeredTranslucent(InventoryMenu.BLOCK_ATLAS);
+        var mesh=new Mesh(pose,buffers.getBuffer(layer),light,overlay,(tick%period+partial)/period,ConduitGlass.Lane.of(e));
         // 直通时整格只绘一次，方块边界共用同一流向和纹理相位
         if (turn==null && Integer.bitCount(mask)==2 && first.equals(arms[first.travel.ordinal()])
                 && first.equals(arms[first.travel.getOpposite().ordinal()])) {
             mesh.draw(first,now,0,1);
             return true;
         }
-        // 弯头和分支只绘一块共用中心，沿实际接通的面开孔，避免管内叠面闪烁
+        if (turn!=null && Integer.bitCount(mask)==2 && first.style.equals(turn.style)) {
+            var a=SIDES[Integer.numberOfTrailingZeros(mask)];
+            var b=ConduitGlass.turn(mask,a);
+            var entry=first.travel==a?b:a;
+            var exit=entry==a?b:a;
+            var in=arms[entry.ordinal()];
+            var out=arms[exit.ordinal()];
+            if (in.travel==entry.getOpposite() && out.travel==exit) {
+                mesh.elbow(in,out,now);
+                return true;
+            }
+        }
+        // 分支只绘一块共用中心，沿实际接通的面开孔，避免管内叠面闪烁
         Arm hub=null;
         for (var side:SIDES) {
             if ((mask&(1<<side.ordinal()))==0) continue;
@@ -117,16 +130,19 @@ final class ConduitStream {
         final VertexConsumer out;
         final int light,overlay;
         final float shift;
+        final ConduitGlass.Lane lane;
         TextureAtlasSprite sprite;
         Style style;
+        Direction run,other;
         int lit,deep,body,crest;
 
-        Mesh(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,float shift) {
+        Mesh(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,float shift,ConduitGlass.Lane lane) {
             this.pose=pose;
             this.out=out;
             this.light=light;
             this.overlay=overlay;
             this.shift=shift;
+            this.lane=lane;
         }
 
         void style(Style next) {
@@ -134,8 +150,8 @@ final class ConduitStream {
             style=next;
             sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(next.texture);
             lit=LightTexture.pack(Math.max(LightTexture.block(light),next.emission),LightTexture.sky(light));
-            body=ARGB32.color(next.gas?208:237,next.color);
-            deep=ARGB32.multiply(body,next.gas?0x80d8d8d8:0xffb0b0b0);
+            body=ARGB32.opaque(next.color);
+            deep=ARGB32.multiply(body,next.gas?0xb0d8d8d8:0xffb0b0b0);
             crest=ARGB32.lerp(next.gas?.52f:.32f,body,0xffffffff);
         }
 
@@ -144,8 +160,17 @@ final class ConduitStream {
             if (a>=b) return;
             style(arm.style);
             for (var normal:SIDES) if (normal.getAxis()!=arm.travel.getAxis()) wall(normal,arm.travel,a,b);
-            if (a>start) cap(arm.travel.getOpposite(),.5f-a);
-            if (b<end) cap(arm.travel,b-.5f);
+            if (a>start || other!=null && a==.5f && arm.back(now)==a) cap(arm.travel.getOpposite(),.5f-a);
+            if (b<end || other!=null && b==.5f && arm.front(now)==b) cap(arm.travel,b-.5f);
+        }
+
+        void elbow(Arm in,Arm next,double now) {
+            run=in.travel.getOpposite();
+            other=next.travel;
+            draw(in,now,0,.5f);
+            other=run;
+            run=next.travel;
+            draw(next,now,.5f,1);
         }
 
         void cap(Direction n,float distance) {
@@ -187,7 +212,18 @@ final class ConduitStream {
         }
 
         void vertex(float x,float y,float z,float u,float v,int color,Direction n) {
-            out.addVertex(pose,x,y,z).setColor(color).setUv(u,v).setOverlay(overlay)
+            if (other!=null) {
+                // 与双层玻璃相同的斜切面。按距端口的比例收放沿轴坐标，
+                // 纹理、明暗带、移动液面一起转弯，两半在中点共用同一条截线。
+                float along=(x-.5f)*run.getStepX()+(y-.5f)*run.getStepY()+(z-.5f)*run.getStepZ();
+                float across=(x-.5f)*other.getStepX()+(y-.5f)*other.getStepY()+(z-.5f)*other.getStepZ();
+                float offset=(1-2*along)*across;
+                x+=offset*run.getStepX();
+                y+=offset*run.getStepY();
+                z+=offset*run.getStepZ();
+            }
+            var vertex=lane==null?out.addVertex(pose,x,y,z):lane.vertex(out,pose,x,y,z,R);
+            vertex.setColor(color).setUv(u,v).setOverlay(overlay)
                     .setLight(lit).setNormal(pose,n.getStepX(),n.getStepY(),n.getStepZ());
         }
     }

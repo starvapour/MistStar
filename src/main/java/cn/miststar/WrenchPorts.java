@@ -15,6 +15,12 @@ final class WrenchPorts {
         if (face==null || !level.hasChunkAt(pos)) return false;
         var entity=level.getBlockEntity(pos);
         if (entity==null || entity.isRemoved()) return false;
+        if (entity instanceof Factories.Anchor anchor) {
+            var port=FactoryPorts.port(anchor,face);
+            if (port==null || !level.mayInteract(player,port.core().getBlockPos())) return false;
+            entity=port.core();
+            face=port.side();
+        }
         Component side,role;
         if (entity instanceof PhaseTank.Vessel tank) {
             if (tank.tier()<2 || face.getAxis()!=Direction.Axis.Y) return false;
@@ -31,34 +37,30 @@ final class WrenchPorts {
             while (MachinePorts.side(front,index)!=face) index++;
             side=Component.translatable("menu.miststar.machine.side."+(9+index));
             if (entity instanceof MachineEntity machine) {
-                boolean inlet=MachinePorts.inputs(machine)>0 || machine.fluids.inlet;
-                int mode=next(machine.sides[index],4,inlet,reverse);
+                int mode=machine.portOptions.withCompute(ComputeNetwork.requires(machine)).next(machine.sides[index],reverse);
                 machine.setPort(index,mode);
-                role=Component.translatable("menu.miststar.machine.port."+mode);
+                role=MachinePortState.describe(mode);
+            } else if (entity instanceof ComputeServer.Entity server) {
+                if (!ComputeServer.usable(server.tier) || !server.exterior(face)) return false;
+                int mode=server.portOptions().next(server.side(index),reverse);
+                server.setPort(index,mode);
+                role=MachinePortState.describe(mode);
+            } else if (entity instanceof PipeAssembler.Entity assembler) {
+                if (assembler.tier>5) return false;
+                role=MachinePortState.describe(assembler.cycle(index,reverse));
+            } else if (entity instanceof LogisticsDriver.Entity driver) {
+                int mode=driver.cycle(index,reverse);
+                role=mode==1?LogisticsDriver.label("pipe"):Component.translatable("menu.miststar.machine.port."+mode);
             } else if (entity instanceof GridPowerEntity grid) {
                 var line=Factories.inspect(grid);
-                boolean water=line.id().equals("solar");
-                boolean inlet=!grid.generator || water || !PowerStation.renewable(line,grid.kind);
-                int mode=next(grid.sides[index],3,inlet,reverse);
+                int mode=grid.portOptions(line).next(grid.sides[index],reverse);
                 grid.setPort(index,mode);
-                role=switch (mode) {
-                    case 1 -> water?Component.translatable("menu.miststar.grid.water"):
-                            Component.translatable(grid.generator?"inspect.miststar.fuel_in":"inspect.miststar.power_in");
-                    case 2 -> Component.translatable(grid.kind.equals("geothermal_generator")
-                            ?"inspect.miststar.bucket_output":"inspect.miststar.power_out");
-                    default -> Mode.OFF.label();
-                };
+                role=MachinePortState.describe(grid,line,mode);
             } else return false;
         }
         player.displayClientMessage(Component.translatable("inspect.miststar.port",side,role),true);
         level.gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
         return true;
-    }
-
-    private static int next(int mode,int count,boolean inlet,boolean reverse) {
-        int step=reverse?-1:1;
-        int next=Math.floorMod(mode+step,count);
-        return next==1 && !inlet?next+step:next;
     }
 
     // 主动收发只在面板设置。扳手以原来的输送方向为起点。

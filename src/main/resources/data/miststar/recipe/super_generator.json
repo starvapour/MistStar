@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:furnace"
+      "item": "miststar:laminated_stator"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:nickel_aluminide_plate"
     },
     "U": {
       "item": "miststar:cnc_generator"

@@ -20,7 +20,7 @@
       "item": "minecraft:lever"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:laminated_stator"
     },
     "U": {
       "item": "miststar:cnc_hand_generator"

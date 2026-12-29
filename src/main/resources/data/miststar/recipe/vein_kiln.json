@@ -17,10 +17,10 @@
       "item": "miststar:platinum_wire"
     },
     "X": {
-      "item": "minecraft:furnace"
+      "item": "miststar:bauxite_dust"
     },
     "Y": {
-      "item": "minecraft:charcoal"
+      "item": "miststar:heat_exchanger"
     },
     "U": {
       "item": "miststar:super_kiln"

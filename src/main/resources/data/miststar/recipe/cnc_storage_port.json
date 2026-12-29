@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "JGJ",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:cnc_storage_shell"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:copper_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_storage_port",
+    "count": 2
+  }
+}

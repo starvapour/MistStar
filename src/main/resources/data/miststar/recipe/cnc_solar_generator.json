@@ -20,7 +20,7 @@
       "item": "minecraft:glass"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:polished_wafer"
     },
     "U": {
       "item": "miststar:iron_solar_generator"

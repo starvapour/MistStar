@@ -17,10 +17,10 @@
       "item": "miststar:platinum_wire"
     },
     "X": {
-      "item": "minecraft:glass"
+      "item": "miststar:flux_crystal"
     },
     "Y": {
-      "item": "minecraft:quartz"
+      "item": "miststar:heat_exchanger"
     },
     "U": {
       "item": "miststar:super_freezer"

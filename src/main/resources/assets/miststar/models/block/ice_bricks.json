@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "miststar:block/ice_bricks"
+  },
+  "render_type": "minecraft:translucent"
+}

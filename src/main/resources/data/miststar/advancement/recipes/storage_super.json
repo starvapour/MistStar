@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:superconducting_core"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:super_storage_power",
+      "miststar:super_storage_liquid",
+      "miststar:super_storage_gas",
+      "miststar:super_storage_item",
+      "miststar:super_storage_shell",
+      "miststar:super_storage_port"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "YJY",
+    "FUF",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "X": {
+      "item": "minecraft:bucket"
+    },
+    "Y": {
+      "tag": "c:ingots/copper"
+    },
+    "J": {
+      "tag": "c:ingots/copper"
+    },
+    "U": {
+      "item": "miststar:stone_cooling_unit"
+    }
+  },
+  "result": {
+    "id": "miststar:iron_cooling_unit",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:heat_exchanger"
+    },
+    "U": {
+      "item": "miststar:factory_geothermal"
+    }
+  },
+  "result": {
+    "id": "miststar:super_factory_geothermal",
+    "count": 1
+  }
+}

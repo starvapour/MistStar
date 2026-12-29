@@ -20,7 +20,7 @@
       "item": "minecraft:glass"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:phosphorus_dust"
     },
     "U": {
       "item": "miststar:super_solar_generator"

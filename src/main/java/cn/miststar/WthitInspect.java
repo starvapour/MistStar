@@ -12,6 +12,8 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class WthitInspect implements IWailaCommonPlugin,IDataProvider<BlockEntity> {
     @Override public void register(ICommonRegistrar registry) {
         for (var target:Inspect.targets()) registry.blockData(this,target.entity());
+        registry.blockData(this,StoragePort.class);
+        registry.blockData(this,StorageCore.class);
     }
 
     @Override public void appendData(IDataWriter data,IServerAccessor<BlockEntity> access,IPluginConfig config) {

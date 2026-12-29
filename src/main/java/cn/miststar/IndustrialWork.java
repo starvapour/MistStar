@@ -21,6 +21,7 @@ final class IndustrialWork {
     private final IndustrialPump pump;
     private List<RecipeHolder<IndustrialRecipe>> source,recipes=List.of();
     private int extraStep,refund;
+    private final ComputeLoad compute=new ComputeLoad();
     int fractionalStep() { return extraStep; }
     int clientLine;
     private boolean committing;
@@ -169,6 +170,7 @@ final class IndustrialWork {
             if (bucket.isEmpty()) return null;
             return new Job(key("pump",bucket),60,0,0,ItemStack.EMPTY,ItemStack.EMPTY,FluidStack.EMPTY,bucket,null,ItemStack.EMPTY,null);
         }
+        if (e.fluids.electrolyzer) return Electrolysis.JOB;
         if (e.kind.equals("filler")) return container();
         var a=e.getItem(0);
         var b=e.getItem(1);
@@ -191,8 +193,8 @@ final class IndustrialWork {
                 if (!r.line().isEmpty() && (!a.isEmpty() || !b.isEmpty())) reserved=true;
                 continue;
             }
-            if (!feed.isEmpty() && !feed.is(Fluids.WATER)
-                    && e.fluids.input.isEmpty()) continue;
+            if (!feed.isEmpty() && e.fluids.input.isEmpty()
+                    && !feed.is(Fluids.WATER) && !ReactorGases.isSteam(feed)) continue;
             return new Job(holder.id(),r.ticks(),r.mold() && !reverse?0:n,r.mold() && reverse?0:m,r.output(),
                     r.byproduct(),feed,r.outputFluid(),r.line().isEmpty()?null:line,r.bark(),r);
         }
@@ -275,18 +277,33 @@ final class IndustrialWork {
             e.duration=job.ticks;
             e.progress=0;
             extraStep=refund=0;
+            compute.reset();
             e.changed();
         }
         if (!supplied(job) || !ready(job)) return false;
         int saving=saving(job),cost=e.energyPerStep();
-        long scaled=(long)speed*(100+(job.line==null?0:job.line.speed()))+extraStep;
+        int rate=speed*(100+(job.line==null?0:job.line.speed()));
+        int demand=job.line==null?0:ComputeLoad.demand(job.line.id(),e.tier);
+        if (demand>0) {
+            if (e.energy<cost-(refund+cost*saving)/100) return false;
+            rate=compute.advance(e,demand,rate);
+            if (rate<0) return false;
+            e.display.rate(rate);
+        }
+        long scaled=(long)rate+extraStep;
         int step=(int)Math.min(scaled/100,e.duration-e.progress);
         if (e.tier>=2) {
             // 允许恰好够支付节能后最后一步的余电，含上一步不足 1 FE 的结转
             long max=(e.energy*100L+refund)/(cost*(100-saving));
             step=(int)Math.min(step,max);
         }
-        if (step<=0) return false;
+        // 很低的算力可能要多刻才折合一个工步，工步完成时才扣电
+        if (step<=0) {
+            if (demand==0) return false;
+            extraStep=(int)scaled;
+            e.changed();
+            return true;
+        }
         if (e.tier>=2) {
             extraStep=(int)(scaled%100);
             long gross=(long)step*cost;
@@ -330,10 +347,12 @@ final class IndustrialWork {
     }
 
     void save(CompoundTag tag) {
+        compute.save(tag);
         if (extraStep!=0) tag.putInt("FractionalStep",extraStep);
         if (refund!=0) tag.putInt("HeatCredit",refund);
     }
     void load(CompoundTag tag) {
+        compute.load(tag);
         extraStep=Math.floorMod(tag.getInt("FractionalStep"),100);
         refund=Math.floorMod(tag.getInt("HeatCredit"),100);
     }

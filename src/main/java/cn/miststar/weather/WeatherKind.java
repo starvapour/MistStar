@@ -20,7 +20,7 @@ public enum WeatherKind {
     public ModConfigSpec.BooleanValue enabled,damageEntities,moveEntities,breakBlocks,igniteFire;
     public ModConfigSpec.DoubleValue windForce,nuclearDamage;
     public ModConfigSpec.DoubleValue intensity,damage;
-    public ModConfigSpec.IntValue interval,amplifier,duration,radius,period,window,chance;
+    public ModConfigSpec.IntValue interval,amplifier,duration,radius,period,window,chance,leadProtectionSeconds;
     public ModConfigSpec.ConfigValue<String> effect;
 
     WeatherKind(double base) { this(base,0,0,0); }
@@ -61,9 +61,12 @@ public enum WeatherKind {
         breakBlocks=b.comment("Allow this weather to erode loose exposed surface blocks or ice at impact.").define("breakBlocks",false);
         if (this==STAR_THUNDER || chance!=null && this!=METEOR)
             igniteFire=b.comment("Use vanilla lightning fire for this weather, including nearby ignition and later flashes. Requires doFireTick.").define("igniteFire",true);
-        if (this==RADIATION)
+        if (this==RADIATION) {
+            leadProtectionSeconds=b.comment("Seconds of Nuclear Continent exposure covered by a full, undamaged lead suit.")
+                    .defineInRange("leadProtectionSeconds",900,1,86400);
             nuclearDamage=b.comment("Nuclear Continent Wasteland exposure damage per interval. Zero disables this source of damage.")
                     .defineInRange("nuclearDamage",1.,0.,100.);
+        }
         windForce=b.defineInRange("windForce",.12,0.,.8);
         interval=b.comment("Player exposure interval in ticks.").defineInRange("intervalTicks",20,5,72000);
         damage=b.comment("Extra periodic damage in health points. Zero leaves impact rules unchanged.").defineInRange("damage",0.,0.,100.);

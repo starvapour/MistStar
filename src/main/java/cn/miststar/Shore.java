@@ -369,7 +369,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
             }
         }
-        Bloom() { super(Properties.ofFullCopy(Blocks.POPPY)); }
+        Bloom() { super(Properties.ofFullCopy(Blocks.POPPY).offsetType(OffsetType.NONE)); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b) { b.add(TONE); }
         private static int tone(ItemStack stack) {
             var data=stack.get(DataComponents.CUSTOM_MODEL_DATA);

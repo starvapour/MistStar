@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YJY",
+    "F F",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:ice_ingot"
+    },
+    "X": {
+      "item": "minecraft:lever"
+    },
+    "Y": {
+      "item": "minecraft:glass"
+    },
+    "J": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_cooling_unit",
+    "count": 1
+  }
+}

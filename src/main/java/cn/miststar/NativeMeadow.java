@@ -1,14 +1,21 @@
 package cn.miststar;
 
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,26 +34,34 @@ public final class NativeMeadow {
 
     static final class Soil extends Block {
         Soil() { super(Properties.ofFullCopy(Blocks.DIRT).randomTicks()); }
+
+        @Override public BlockState getToolModifiedState(BlockState state,UseOnContext ctx,ItemAbility ability,boolean simulate) {
+            if (ability==ItemAbilities.HOE_TILL && ctx.getItemInHand().canPerformAction(ability) && HoeItem.onlyIfAirAbove(ctx))
+                return Shore.block(IndigoFarmland.ID).defaultBlockState();
+            return super.getToolModifiedState(state,ctx,ability,simulate);
+        }
+
+        // 原版树和纹叶树在树干放置时才会触发此回调
+        @Override public boolean onTreeGrow(BlockState state,LevelReader level,BiConsumer<BlockPos,BlockState> place,
+                                            RandomSource random,BlockPos pos,TreeConfiguration config) {
+            if (level instanceof ServerLevel && random.nextInt(8)==0) place.accept(pos,Blocks.GRASS_BLOCK.defaultBlockState());
+            return true;
+        }
+
         @Override protected void randomTick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
-            var p=pos.offset(random.nextInt(7)-3,1,random.nextInt(7)-3);
-            if (!level.hasChunkAt(p)) return;
-            var plant=level.getBlockState(p);
-            if (!PlanetEcology.nativeWorld(level)) {
-                if (plant.getBlock() instanceof CropBlock crop && !crop.isMaxAge(plant)) plant.randomTick(level,p,random);
-                return;
-            }
-            if (!plant.isAir()) return;
-            var grass=Shore.block(LINE).defaultBlockState();
-            if (!grass.canSurvive(level,p)) return;
-            for (var side:net.minecraft.core.Direction.Plane.HORIZONTAL) {
-                var neighbor=p.relative(side);
-                if (level.hasChunkAt(neighbor) && neighbor.closerThan(pos.above(),4)
-                        && level.getBlockState(neighbor).is(grass.getBlock())) {
-                    level.setBlockAndUpdate(p,grass);
-                    return;
-                }
+            var above=pos.above();
+            var sapling=level.getBlockState(above);
+            if (sapling.isRandomlyTicking() && (sapling.is(BlockTags.SAPLINGS) || sapling.getBlock() instanceof SeaSapling
+                    || sapling.is(Shore.block(PhantomTree.SEEDLING)))) {
+                sapling.randomTick(level,above,random);
             }
         }
+    }
+
+    static void treeGrown(ServerLevel level,BlockPos sapling,RandomSource random) {
+        var soil=sapling.below();
+        if (level.getBlockState(soil).getBlock() instanceof Soil && random.nextInt(8)==0)
+            level.setBlockAndUpdate(soil,Blocks.GRASS_BLOCK.defaultBlockState());
     }
 
     static boolean patch(LevelAccessor world,BlockPos origin,RandomSource rng,boolean blue,boolean wild) {

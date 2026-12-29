@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:glass"
+      "item": "miststar:brass_rod"
     },
     "Y": {
-      "item": "minecraft:iron_nugget"
+      "item": "miststar:invar_plate"
     },
     "U": {
       "item": "miststar:gas_tank_64"

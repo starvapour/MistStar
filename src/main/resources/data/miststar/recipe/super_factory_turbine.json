@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:nickel_aluminide_plate"
+    },
+    "U": {
+      "item": "miststar:factory_turbine"
+    }
+  },
+  "result": {
+    "id": "miststar:super_factory_turbine",
+    "count": 1
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "variants": {
+    "age=7,tone=0": {
+      "model": "miststar:block/cloud_bloom_crop_flower_0"
+    },
+    "age=7,tone=1": {
+      "model": "miststar:block/cloud_bloom_crop_flower_1"
+    },
+    "age=7,tone=2": {
+      "model": "miststar:block/cloud_bloom_crop_flower_2"
+    },
+    "age=7,tone=3": {
+      "model": "miststar:block/cloud_bloom_crop_flower_3"
+    },
+    "age=7,tone=4": {
+      "model": "miststar:block/cloud_bloom_crop_flower_4"
+    },
+    "age=7,tone=5": {
+      "model": "miststar:block/cloud_bloom_crop_flower_5"
+    },
+    "age=7,tone=6": {
+      "model": "miststar:block/cloud_bloom_crop_flower_6"
+    },
+    "age=7,tone=7": {
+      "model": "miststar:block/cloud_bloom_crop_flower_7"
+    },
+    "age=7,tone=8": {
+      "model": "miststar:block/cloud_bloom_crop_flower_8"
+    },
+    "age=7,tone=9": {
+      "model": "miststar:block/cloud_bloom_crop_flower_9"
+    },
+    "age=7,tone=10": {
+      "model": "miststar:block/cloud_bloom_crop_flower_10"
+    },
+    "age=7,tone=11": {
+      "model": "miststar:block/cloud_bloom_crop_flower_11"
+    },
+    "age=7,tone=12": {
+      "model": "miststar:block/cloud_bloom_crop_flower_12"
+    },
+    "age=7,tone=13": {
+      "model": "miststar:block/cloud_bloom_crop_flower_13"
+    },
+    "age=7,tone=14": {
+      "model": "miststar:block/cloud_bloom_crop_flower_14"
+    },
+    "age=7,tone=15": {
+      "model": "miststar:block/cloud_bloom_crop_flower_15"
+    },
+    "age=0": {
+      "model": "miststar:block/cloud_bloom_crop_stage0"
+    },
+    "age=1": {
+      "model": "miststar:block/cloud_bloom_crop_stage1"
+    },
+    "age=2": {
+      "model": "miststar:block/cloud_bloom_crop_stage2"
+    },
+    "age=3": {
+      "model": "miststar:block/cloud_bloom_crop_stage3"
+    },
+    "age=4": {
+      "model": "miststar:block/cloud_bloom_crop_stage4"
+    },
+    "age=5": {
+      "model": "miststar:block/cloud_bloom_crop_stage5"
+    },
+    "age=6": {
+      "model": "miststar:block/cloud_bloom_crop_stage6"
+    }
+  }
+}

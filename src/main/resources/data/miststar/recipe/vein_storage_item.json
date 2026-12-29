@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUY",
+    " G "
+  ],
+  "key": {
+    "U": {
+      "item": "miststar:super_storage_item"
+    },
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "J": {
+      "item": "miststar:resonant_matrix"
+    },
+    "X": {
+      "item": "minecraft:chest"
+    },
+    "Y": {
+      "item": "miststar:iridium_contact_plate"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_storage_item",
+    "count": 1
+  }
+}

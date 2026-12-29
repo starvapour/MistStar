@@ -17,10 +17,10 @@
       "item": "miststar:silver_wire"
     },
     "X": {
-      "item": "minecraft:charcoal"
+      "item": "miststar:heat_exchanger"
     },
     "Y": {
-      "item": "minecraft:bowl"
+      "item": "miststar:shape_memory_bronze_rod"
     },
     "U": {
       "item": "miststar:cnc_biomass_generator"

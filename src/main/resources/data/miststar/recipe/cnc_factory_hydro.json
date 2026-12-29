@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "JUG"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:aluminum_bronze_gear"
+    },
+    "U": {
+      "item": "miststar:factory_hydro"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_factory_hydro",
+    "count": 1
+  }
+}

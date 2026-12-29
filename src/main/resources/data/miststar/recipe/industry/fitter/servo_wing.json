@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 3,
+  "first": {
+    "item": "miststar:strata_wing_drake_wing_observation"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:servo_wing",
+    "count": 1
+  },
+  "ticks": 160,
+  "second": {
+    "item": "miststar:servo"
+  },
+  "second_count": 1
+}

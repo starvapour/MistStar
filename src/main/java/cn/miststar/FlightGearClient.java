@@ -86,7 +86,7 @@ public final class FlightGearClient {
             var vertices=ItemRenderer.getArmorFoilBuffer(buffers,RenderType.armorCutoutNoCull(gear.texture),chest.hasFoil());
             pose.pushPose();
             getParentModel().body.translateAndRotate(pose);
-            rigs.get(gear.id).render(pose,vertices,light,p,chest,time,spread);
+            rigs.get(gear.id).render(pose,vertices,buffers,light,p,chest,time,spread);
             pose.popPose();
         }
     }

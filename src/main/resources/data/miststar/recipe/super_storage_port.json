@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "JGJ",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:super_storage_shell"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:silver_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:super_storage_port",
+    "count": 2
+  }
+}

@@ -77,7 +77,7 @@ final class PhantomTree extends TreePart {
             if (s.getValue(STAGE)==0) {
                 w.setBlock(p,s.setValue(STAGE,1).setValue(LIT,w.isNight()),2);
                 w.scheduleTick(p,this,100);
-            } else PhantomTree.grow(w,p,false);
+            } else if (PhantomTree.grow(w,p,false)) NativeMeadow.treeGrown(w,p,r);
         }
         @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
             if (w.getMaxLocalRawBrightness(p.above())>=9 && r.nextInt(7)==0) performBonemeal(w,r,p,s);

@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 4,
+  "first": {
+    "item": "minecraft:glass"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:heavy_water_sample",
+    "count": 4
+  },
+  "ticks": 480,
+  "second": {
+    "item": "miststar:sorption_filter"
+  },
+  "second_count": 1,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 8000
+  },
+  "line": "fraction"
+}

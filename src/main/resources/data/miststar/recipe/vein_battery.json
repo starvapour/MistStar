@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " J ",
+    "XGX",
+    "FUF"
+  ],
+  "key": {
+    "J": {
+      "item": "miststar:platinum_wire"
+    },
+    "X": {
+      "item": "miststar:lithium_cell"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "F": {
+      "item": "miststar:nickel_steel_plate"
+    },
+    "U": {
+      "item": "miststar:super_battery"
+    }
+  },
+  "result": {
+    "id": "miststar:vein_battery",
+    "count": 1
+  }
+}

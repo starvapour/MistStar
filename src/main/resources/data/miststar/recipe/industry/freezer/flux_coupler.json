@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "first": {
+    "item": "miststar:nickel_sealed_magnet"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:flux_coupler",
+    "count": 1
+  },
+  "ticks": 260,
+  "second": {
+    "item": "miststar:flux_crystal"
+  },
+  "second_count": 1,
+  "line": "cryo",
+  "mode": 4
+}

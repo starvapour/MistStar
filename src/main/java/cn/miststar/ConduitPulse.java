@@ -1,108 +1,77 @@
 package cn.miststar;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.ArrayList;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor.ARGB32;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.state.BlockState;
 
 import static cn.miststar.Conduits.*;
 
-// 每次实际交付显示一枚顺着导线前进的脉冲。尖头、亮环和收细的尾线组成同一段封闭轮廓
+// 一条成功交付的轨迹同时点亮沿途各段，接臂只保留最后一次采样，不排队播放
 final class ConduitPulse {
-    private static final ResourceLocation WHITE=ResourceLocation.withDefaultNamespace("block/snow");
-    private static final float[] DISTANCE={0,.17f,.22f,.34f,.64f,.92f};
-    private static final float[] WIDTH={2,5,5,3.25f,2.8f,2};
-    private static final int[] TINT={0xffefffd5,0xffa8ff71,0xff32fa74,0xff00ea70,0xff17b866,0xff237844};
-    private static final float LENGTH=DISTANCE[DISTANCE.length-1];
-    private final ArrayList<Wave> waves=new ArrayList<>();
+    private static final int HOLD=16, FADE=8;
+    private final long[] until=new long[6];
+    private final float[] strength;
+    private int outgoing,joins;
+    private long first=Long.MIN_VALUE;
+    final ConduitGlass.Lane corner;
+    private ConduitGlass.Lane adjacent;
 
-    private record Wave(Direction in,Direction out,double start,float step) {
-        float position(double now) { return (float)((now-start)/step); }
-        boolean connected(ConduitEntity pipe) {
-            var state=pipe.getBlockState();
-            return state.getValue(LINKS[in.getOpposite().ordinal()]) && state.getValue(LINKS[out.ordinal()]);
-        }
+    ConduitPulse(ConduitEntity lane) {
+        corner=ConduitGlass.Lane.of(lane);
+        strength=lane.pipe().kind==Kind.ENERGY?new float[6]:null;
     }
 
-    void receive(Direction in,Direction out,long now,int index,float step) {
-        double arrival=now+index*(double)step;
-        for (int i=waves.size()-1;i>=0;i--) {
-            var pulse=waves.get(i);
-            if (pulse.position(now)>=1+LENGTH) waves.remove(i);
-            else if (pulse.in==in && pulse.out==out && Math.abs(pulse.start-arrival)<1) return;
+    void receive(Direction in,Direction out,long now,float amount,int rate,ConduitPulse previous) {
+        if (first==Long.MIN_VALUE || retired(now)) first=now;
+        int entry=in.getOpposite().ordinal(),exit=out.ordinal();
+        joins&=~(1<<entry|1<<exit);
+        // 只在单管这一侧收束到复合管的对应角落，无需在渲染时查询邻居
+        if (previous!=null) {
+            if (corner==null && previous.corner!=null) {
+                joins|=1<<entry;
+                adjacent=previous.corner;
+            } else if (corner!=null && previous.corner==null) {
+                previous.joins|=1<<in.ordinal();
+                previous.adjacent=corner;
+            }
         }
-        // 同一段可处于多条路径的交汇处，限制排队的显示样本数
-        if (waves.size()<12) waves.add(new Wave(in,out,arrival,step));
+        if (strength!=null) {
+            outgoing=outgoing&~(1<<entry)|1<<exit;
+            float load=(float)Math.sqrt(Math.clamp(amount/rate,0f,1f));
+            sample(entry,load,now);
+            sample(exit,load,now);
+        }
+        until[entry]=until[exit]=now+HOLD+FADE;
+    }
+
+    private boolean retired(long now) {
+        for (long tick:until) if (tick>now) return false;
+        return true;
+    }
+
+    private void sample(int i,float load,long now) {
+        strength[i]=until[i]<=now?load:strength[i]+.4f*(load-strength[i]);
+    }
+
+    int mask(ConduitEntity pipe,BlockState body,double now) {
+        if (pipe.rate()==0 || pipe.opaque()) return 0;
+        int mask=0;
+        for (int i=0;i<6;i++) if (until[i]>now && body.getValue(LINKS[i])) mask|=1<<i;
+        return mask&~pipe.disconnectedMask();
     }
 
     boolean active(ConduitEntity pipe,double now) {
-        for (var wave:waves) {
-            float position=wave.position(now);
-            if (position>=0 && position<1+LENGTH && wave.connected(pipe)) return true;
-        }
-        return false;
+        return Integer.bitCount(mask(pipe,pipe.getBlockState(),now))>=2;
     }
 
-    boolean render(ConduitEntity pipe,float partial,PoseStack.Pose pose,MultiBufferSource buffers,int overlay) {
-        double now=pipe.getLevel().getGameTime()+(double)partial;
-        Mesh mesh=null;
-        for (int i=waves.size()-1;i>=0;i--) {
-            var wave=waves.get(i);
-            float position=wave.position(now);
-            if (position<0) continue;
-            if (position>=1+LENGTH || !wave.connected(pipe)) {
-                waves.remove(i);
-                continue;
-            }
-            if (mesh==null) {
-                var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WHITE);
-                mesh=new Mesh(pose,buffers.getBuffer(Sheets.solidBlockSheet()),sprite.getU(.5f),sprite.getV(.5f),overlay);
-            }
-            if (wave.in==wave.out) mesh.draw(wave.in,wave.in,position,0,1);
-            else {
-                mesh.draw(wave.in,wave.out,position,0,.5f);
-                mesh.draw(wave.out,wave.in,position,.5f,1);
-            }
-        }
-        return !waves.isEmpty();
+    // 同一支路的短时断续供给在保持期内不重播亮起动画
+    float fade(int mask,double now) {
+        long end=0;
+        for (int i=0;i<6;i++) if ((mask&1<<i)!=0) end=Math.max(end,until[i]);
+        return (float)Math.clamp(Math.min((now-first+1)/4,(end-now)/FADE),0,1);
     }
 
-    private record Mesh(PoseStack.Pose pose,VertexConsumer out,float u,float v,int overlay) {
-        void draw(Direction run,Direction other,float head,float start,float end) {
-            for (int i=0;i<DISTANCE.length-1;i++) {
-                float a=head-DISTANCE[i+1],b=head-DISTANCE[i];
-                float lo=Math.max(start,a),hi=Math.min(end,b);
-                if (lo>=hi) continue;
-                float left=Math.clamp((lo-a)/(b-a),0,1),right=Math.clamp((hi-a)/(b-a),0,1);
-                float r1=WIDTH[i+1]+left*(WIDTH[i]-WIDTH[i+1]),r2=WIDTH[i+1]+right*(WIDTH[i]-WIDTH[i+1]);
-                int c1=ARGB32.lerp(left,TINT[i+1],TINT[i]),c2=ARGB32.lerp(right,TINT[i+1],TINT[i]);
-                for (var normal:SIDES) if (normal.getAxis()!=run.getAxis()) {
-                    point(run,other,normal,lo,r1,-1,c1);
-                    point(run,other,normal,hi,r2,-1,c2);
-                    point(run,other,normal,hi,r2,1,c2);
-                    point(run,other,normal,lo,r1,1,c1);
-                }
-            }
-        }
-
-        private void point(Direction d,Direction next,Direction n,float t,float r,int edge,int color) {
-            int ax=d.getStepX(),ay=d.getStepY(),az=d.getStepZ();
-            int nx=n.getStepX(),ny=n.getStepY(),nz=n.getStepZ();
-            int x=nx+edge*(ny*az-nz*ay);
-            int y=ny+edge*(nz*ax-nx*az);
-            int z=nz+edge*(nx*ay-ny*ax);
-            // 在转角处按斜截面拼接，进出两半共用四个顶点，离开中心后恢复垂直截面
-            int skew=x*next.getStepX()+y*next.getStepY()+z*next.getStepZ();
-            float length=(t-.5f)*32-skew*r*(1-Math.abs(2*t-1));
-            out.addVertex(pose,.5f+(x*r+ax*length)/32,.5f+(y*r+ay*length)/32,.5f+(z*r+az*length)/32)
-                    .setColor(color).setUv(u,v).setOverlay(overlay).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,nx,ny,nz);
-        }
-    }
+    boolean outward(int i) { return (outgoing&1<<i)!=0; }
+    float power(int i) { return strength[i]; }
+    boolean straight(int mask) { return (mask==3 || mask==12 || mask==48) && (mask&joins)==0; }
+    ConduitGlass.Lane target(int i) { return (joins&1<<i)==0?corner:adjacent; }
 }

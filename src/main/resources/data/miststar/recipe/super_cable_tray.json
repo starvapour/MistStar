@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "YUY",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:shape_memory_bronze_rod"
+    },
+    "Y": {
+      "item": "miststar:silver_clad_wire"
+    },
+    "U": {
+      "item": "miststar:cnc_cable_tray"
+    }
+  },
+  "result": {
+    "id": "miststar:super_cable_tray",
+    "count": 1
+  }
+}

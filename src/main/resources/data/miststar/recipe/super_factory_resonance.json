@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "J J",
+    "JGJ",
+    "FJF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:silver_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:super_factory_resonance",
+    "count": 1
+  }
+}

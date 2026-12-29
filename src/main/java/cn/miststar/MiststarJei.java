@@ -61,6 +61,7 @@ public final class MiststarJei implements IModPlugin {
 
     @Override public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         MachineJei.handlers(registration);
+        PdaJei.register(registration);
     }
 
     @Override public void registerRecipes(IRecipeRegistration registration) {

@@ -1,9 +1,12 @@
 package cn.miststar;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -18,11 +21,11 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 final class ConduitPorts {
     static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,TYPE.get(),
-                (e,d)->e.open(Kind.ITEM,d)?new Cargo(e,d):null);
+                (e,d)->e.open(Kind.ITEM,d)?new Cargo(e.lane(Kind.ITEM),d):null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,TYPE.get(),
-                (e,d)->e.open(Kind.ENERGY,d)?new Power(e,d):null);
+                (e,d)->e.open(Kind.ENERGY,d)?new Power(e.lane(Kind.ENERGY),d):null);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,TYPE.get(),
-                (e,d)->e.open(Kind.LIQUID,d) || e.open(Kind.GAS,d)?new Fluid(e,d):null);
+                ConduitPorts::fluid);
     }
 
     // 样品保留原组件，数量脱离外部槽位独立结算
@@ -39,6 +42,7 @@ final class ConduitPorts {
         boolean matches(Kind kind,Object filter) {
             if (kind==Kind.ITEM) return sample instanceof ItemStack;
             if (kind==Kind.ENERGY) return sample==Kind.ENERGY;
+            if (!kind.cargo()) return false;
             if (filter!=null && filter!=Kind.LIQUID && !(filter instanceof FluidStack))
                 return MEK && ConduitGas.representable(this,filter);
             if (sample instanceof FluidStack f)
@@ -58,6 +62,7 @@ final class ConduitPorts {
             if (kind==Kind.ITEM && tag.contains("Cargo"))
                 return ItemStack.parse(lookup,tag.get("Cargo")).map(s->new Parcel(s,s.getCount())).orElse(null);
             if (kind==Kind.ENERGY) return new Parcel(kind,tag.getInt("Power"));
+            if (kind!=Kind.LIQUID && kind!=Kind.GAS) return null;
             if (tag.contains("Medium"))
                 return FluidStack.parse(lookup,tag.get("Medium")).map(f->new Parcel(f,f.getAmount())).orElse(null);
             return kind==Kind.GAS && MEK?ConduitGas.load(tag,lookup):null;
@@ -100,6 +105,36 @@ final class ConduitPorts {
         }
     }
 
+    private static IFluidHandler fluid(ConduitEntity e,Direction side) {
+        var liquid=e.open(Kind.LIQUID,side)?new Fluid(e.lane(Kind.LIQUID),side):null;
+        var gas=e.open(Kind.GAS,side)?new Fluid(e.lane(Kind.GAS),side):null;
+        return liquid==null?gas:gas==null?liquid:new Pair(liquid,gas);
+    }
+
+    // 两种介质共用 NeoForge 流体接口。无指定介质的抽取一次只交付其中一种
+    private record Pair(Fluid liquid,Fluid gas) implements IFluidHandler {
+        @Override public int getTanks() { return 2; }
+        @Override public int getTankCapacity(int tank) {
+            return tank==0?liquid.getTankCapacity(0):tank==1?gas.getTankCapacity(0):0;
+        }
+        @Override public FluidStack getFluidInTank(int tank) {
+            return tank==0?liquid.getFluidInTank(0):tank==1?gas.getFluidInTank(0):FluidStack.EMPTY;
+        }
+        @Override public boolean isFluidValid(int tank,FluidStack stack) {
+            return tank==0?liquid.isFluidValid(0,stack):tank==1 && gas.isFluidValid(0,stack);
+        }
+        @Override public int fill(FluidStack stack,FluidAction action) {
+            return (PhaseTank.accepts(true,stack)?gas:liquid).fill(stack,action);
+        }
+        @Override public FluidStack drain(FluidStack stack,FluidAction action) {
+            return (PhaseTank.accepts(true,stack)?gas:liquid).drain(stack,action);
+        }
+        @Override public FluidStack drain(int amount,FluidAction action) {
+            var result=liquid.drain(amount,action);
+            return result.isEmpty()?gas.drain(amount,action):result;
+        }
+    }
+
     private record Fluid(ConduitEntity e,Direction side) implements IFluidHandler {
         @Override public int getTanks() { return 1; }
         @Override public int getTankCapacity(int tank) { return tank==0?e.rate():0; }
@@ -133,22 +168,31 @@ final class ConduitPorts {
 
     static boolean connected(ConduitEntity e,Direction face) { return terminal(e,face)!=null; }
 
+    static boolean energyFace(Level level,BlockPos pos,BlockState state,Direction face) {
+        return level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,state,null,face)!=null;
+    }
+
     static Terminal terminal(ConduitEntity e,Direction face) {
         var level=e.getLevel();
         var pos=e.getBlockPos().relative(face);
         var dir=face.getOpposite();
         if (!level.hasChunkAt(pos) || level.getBlockEntity(pos) instanceof ConduitEntity) return null;
         return switch (e.pipe().kind) {
+            case COMPUTE, BUNDLE -> null;
             case ITEM -> {
                 var h=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,dir);
                 yield h==null?null:new Inventory(h);
             }
             case ENERGY -> {
+                if (level.getBlockState(pos).getBlock() instanceof DecorativeWire) yield null;
                 var h=level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,dir);
                 yield h==null?null:new Battery(h);
             }
             case GAS, LIQUID -> {
                 var h=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,dir);
+                if (h instanceof ComputeServer.Port port && port.inlet()!=(e.pipe().kind==Kind.LIQUID)) yield null;
+                if (h instanceof GridHydrogen && e.pipe().kind!=Kind.GAS) yield null;
+                if (h instanceof IndustrialFluids.Port port && !port.connects(e.pipe().kind==Kind.GAS)) yield null;
                 Terminal fluid=h==null?null:new Vessel(h);
                 yield e.pipe().kind==Kind.GAS && MEK?ConduitGas.terminal(level,pos,dir,fluid):fluid;
             }

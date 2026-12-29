@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -66,6 +67,12 @@ final class TankRenderer {
         var fluid=stack.getItem() instanceof BucketItem bucket?bucket.content:
                 stack.getItem() instanceof PhaseTankItem?PhaseTank.contents(stack).getFluid():null;
         if (fluid==null) return;
+        if (ReactorGases.sealed(fluid)) {
+            var type=fluid.getFluidType();
+            event.getToolTip().add(Component.translatable("hint.miststar.phase_heat",
+                    type.getTemperature()-273,type.getLightLevel()).withStyle(ChatFormatting.GRAY));
+            return;
+        }
         String key=MaterialPhases.key(fluid);
         if (key.isEmpty()) return;
         boolean gas=fluid instanceof MaterialVapor;
@@ -195,13 +202,26 @@ final class TankRenderer {
         var sprite=atlas.apply(texture==null?WHITE:texture);
         if (tank.gas) {
             var mist=buffers.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
-            new Volume(pose,mist,lit,overlay,sprite,rgb).gas(tank.tier,level,TankLight.angle(partial));
+            new Volume(pose,mist,lit,overlay,sprite,rgb).gas(tank.tier==5?6.06f:5.06f,20.94f,level,TankLight.angle(partial));
             var meter=buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
             new Volume(pose,meter,lit,overlay,atlas.apply(WHITE),rgb).meter(level);
         } else {
             var out=buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
             new Volume(pose,out,lit,overlay,sprite,rgb).liquid(tank.tier,level);
         }
+    }
+
+    static void chamber(Fluid gas,float pressure,double time,PoseStack pose,MultiBufferSource buffers,int light,int overlay,
+                        float x,float y,float z,float width,float height,float depth) {
+        if (pressure==0) return;
+        var style=IClientFluidTypeExtensions.of(gas);
+        var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(style.getStillTexture());
+        var mist=buffers.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
+        pose.pushPose();
+        pose.translate(x,y,z);
+        pose.scale(width/(2*Volume.R),1,depth/(2*Volume.R));
+        new Volume(pose.last(),mist,light,overlay,sprite,style.getTintColor()).gas(0,height,pressure,time);
+        pose.popPose();
     }
 
     private record Volume(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,TextureAtlasSprite sprite,int color) {
@@ -235,8 +255,7 @@ final class TankRenderer {
         }
 
         // 两层错开的八角雾壳共用侧面动画，肩部较浓，存量只改变雾密度
-        private void gas(int tier,float level,double time) {
-            float bottom=tier==5?6.06f:5.06f,top=20.94f;
+        private void gas(float bottom,float top,float level,double time) {
             float density=(.35f+.65f*level)*Math.min(1,level*12);
             for (int layer=0;layer<2;layer++) {
                 float r=R-layer*2.2f,c=r-4+layer;

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "UFU",
+    "JG "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:silver_braze_ingot"
+    },
+    "U": {
+      "item": "miststar:factory_duct"
+    }
+  },
+  "result": {
+    "id": "miststar:super_factory_duct",
+    "count": 3
+  }
+}

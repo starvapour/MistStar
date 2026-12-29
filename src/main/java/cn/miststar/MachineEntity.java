@@ -46,9 +46,11 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     final String kind,id;
     final int tier;
     final MachinePorts ports=new MachinePorts();
+    final MachinePortState portOptions;
     final int[] sides=new int[5];
     final MachineDisplay display=new MachineDisplay(this);
     private int shownPorts;
+    boolean computePort;
     // 只由单机状态包触发，初次载入区块和读取存档不重放完工特效。
     boolean impactPending;
 
@@ -58,6 +60,10 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     final IndustrialWork industry;
     private final Map<ResourceLocation,Integer> smelted=new HashMap<>();
     int progress,duration,wear,energy,water,mode;
+    int burnTime,burnDuration;
+    private int coast;
+
+    boolean turning() { return active || coast>0; }
     boolean pull,push,active;
     ResourceLocation recipeId;
     private ResourceLocation lockId;
@@ -82,6 +88,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         fluids=new IndustrialFluids(this);
         industry=new IndustrialWork(this);
         assembler=kind.equals("assembler")?new MachineAssembler(this):null;
+        portOptions=MachinePorts.inputs(this)>0 || fluids.inlet?MachinePortState.FULL:MachinePortState.NO_INPUT;
     }
 
     @Override public Component getDisplayName() { return Machines.wornName(getBlockState().getBlock().getName(),wear); }
@@ -121,10 +128,22 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     int fluidCapacity() { return ProcessorTuning.fluidCapacity(kind,tier); }
     void changed() { setChanged(); }
 
-    private int portBits() { return MachinePortState.encode(sides,pull,push); }
+    private int portBits() { return MachinePortState.encode(sides,pull,push)|(computePort?4096:0); }
+
+    private void refreshCompute() {
+        if (tier<3) return;
+        boolean needed=false;
+        for (int mode:sides) if (MachinePortState.compute(mode)) {
+            needed=ComputeNetwork.requires(this);
+            break;
+        }
+        if (needed==computePort) return;
+        computePort=needed;
+        for (int i=0;i<sides.length;i++) if (MachinePortState.compute(sides[i])) MachinePortState.changed(this,i);
+    }
 
     @Override int emission() {
-        int working=active?MachineLight.working(kind,tier):0;
+        int working=turning()?MachineLight.working(kind,tier):0;
         return Math.max(working,Math.max(fluid(fluids.input),fluid(fluids.output)));
     }
 
@@ -221,7 +240,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     }
 
     void setPort(int index,int mode) {
-        sides[index]=mode;
+        sides[index]=portOptions.withCompute(tier>=3).current(mode);
         MachinePorts.invalidate(this);
         MachinePortState.changed(this,index);
         changed();
@@ -231,9 +250,9 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         if (tier<2) return false;
         if (key>=9 && key<=13) {
             int i=key-9;
-            setPort(i,(sides[i]+1)%4);
+            setPort(i,portOptions.withCompute(ComputeNetwork.requires(this)).next(sides[i],false));
             return true;
-        } else if (tier>=3 && key==7) pull=!pull;
+        } else if (tier>=3 && key==7 && portOptions.current(1)!=0) pull=!pull;
         else if (tier>=3 && key==8) push=!push;
         else if (key==15 && marked>=0 && !industrialLock) return bind(new ItemStack(Item.byId(marked)),!premixed);
         else if (key>=20 && progress==0 && (key<=24 && kind.equals("freezer")
@@ -254,7 +273,8 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         return pair(r.first(),r.second(),a,b) || pair(r.first(),r.second(),b,a);
     }
     @Override public boolean canPlaceItem(int slot,ItemStack stack) {
-        if (slot==3) return tier>=2 && (EquipmentEnergy.source(stack)>0 || stack.getCapability(Capabilities.EnergyStorage.ITEM)!=null);
+        if (slot==3 && tier==1) return burnValue(stack)>0;
+        if (slot==3) return tier>=2 && LogisticsDriver.Entity.acceptsBattery(stack);
         if (assembler!=null) return assembler.accepts(slot,stack);
         if (slot<0 || slot>=MachinePorts.inputs(this) || stack.isEmpty()) return false;
         if (industrialLock) return industry.accepts(slot,stack);
@@ -386,12 +406,44 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         return tier<2 || energy>=energyPerStep() || energy>0 && industry.discountedStep();
     }
 
+    private static int burnValue(ItemStack stack) {
+        if (stack.isEmpty() || stack.getCount()>1 && stack.hasCraftingRemainingItem()) return 0;
+        return Math.max(0,stack.getBurnTime(RecipeType.SMELTING));
+    }
+
+    private void ignite(int value) {
+        var fuel=getItem(3);
+        var remainder=fuel.getCraftingRemainingItem();
+        fuel.shrink(1);
+        if (fuel.isEmpty()) items.set(3,remainder);
+        burnTime=burnDuration=value;
+    }
+
     void tick() {
+        refreshCompute();
+        if (Factories.auxiliary(this) || Factories.displayOnly(this)) {
+            operator=null;
+            coast=0;
+            display.begin(0);
+            int bits=portBits();
+            boolean changed=display.finish(false) || active || shownPorts!=bits;
+            shownPorts=bits;
+            active=false;
+            updateLight(changed);
+            return;
+        }
         boolean running;
+        boolean manual=false;
+        int ignition=0;
         if (tier<2) {
             running=operator!=null && level.getGameTime()<=crankUntil && operator.isAlive()
                     && operator.level()==level && stillValid(operator) && operator.containerMenu==operator.inventoryMenu;
             if (!running) operator=null;
+            manual=running;
+            if (tier==1 && !manual) {
+                if (burnTime==0) ignition=burnValue(getItem(3));
+                running=burnTime>0 || ignition>0;
+            }
         } else {
             MachinePorts.tick(this);
             charge();
@@ -414,8 +466,19 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         display.begin(speed);
         boolean next=assembler!=null?assembler.work(speed):running && work(speed);
         if (!isRemoved()) {
+            // 只有能实际推进加工时才点燃新燃料。已经点燃的燃料和熔炉一样持续燃烧。
+            if (next && ignition>0) ignite(ignition);
+            if (burnTime>0) {
+                if (--burnTime==0) burnDuration=0;
+                changed();
+            }
+            boolean previous=turning();
+            // 手摇脉冲之间留三刻惯性，刚交付一批时也不中断转动。余转不推进配方。
+            if (next && manual) coast=4;
+            else if (running || progress==0 && getItem(0).isEmpty()) coast=0;
+            else if (coast>0) coast--;
             int bits=portBits();
-            boolean changed=display.finish(next) || active!=next || shownPorts!=bits;
+            boolean changed=display.finish(next) || active!=next || previous!=(next || coast>0) || shownPorts!=bits;
             shownPorts=bits;
             active=next;
             updateLight(changed);
@@ -541,6 +604,10 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         tag.putInt("Progress",progress);
         tag.putInt("Duration",duration);
         tag.putInt("Energy",energy);
+        if (burnTime>0) {
+            tag.putInt("BurnTime",burnTime);
+            tag.putInt("BurnDuration",burnDuration);
+        }
         tag.putInt("Water",water);
         display.save(tag);
         tag.putInt("Mode",mode);
@@ -563,12 +630,15 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         super.loadAdditional(tag,lookup);
         if (tag.contains("Active")) {
             active=tag.getBoolean("Active");
+            coast=tag.getBoolean("Turning")?1:0;
             wear=tag.getInt("Wear");
             display.receive(tag);
             if (tag.contains("Ports")) {
-                int bits=tag.getShort("Ports");
+                int bits=tag.getInt("Ports");
                 MachinePortState.decode(bits,sides);
-                pull=(bits&1024)!=0;
+                computePort=(bits&4096)!=0;
+                for (int i=0;i<sides.length;i++) sides[i]=portOptions.withCompute(tier>=3).current(sides[i]);
+                pull=portOptions.current(1)!=0 && (bits&1024)!=0;
                 push=(bits&2048)!=0;
             }
             return;
@@ -584,12 +654,14 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         duration=tag.getInt("Duration");
         // 降低上限只停止新入库，已存能量和水仍可用于后续加工。
         energy=Math.max(0,tag.getInt("Energy"));
+        burnDuration=tier==1?Math.max(0,tag.getInt("BurnDuration")):0;
+        burnTime=Math.clamp(tag.getInt("BurnTime"),0,burnDuration);
         water=Math.max(0,tag.getInt("Water"));
         mode=tag.getInt("Mode");
         int[] saved=tag.getIntArray("Sides");
         for (int i=0;i<sides.length;i++)
-            sides[i]=saved.length==sides.length && saved[i]>=0 && saved[i]<=3?saved[i]:0;
-        pull=tag.getBoolean("Pull");
+            sides[i]=saved.length==sides.length?portOptions.withCompute(tier>=3).current(saved[i]):0;
+        pull=portOptions.current(1)!=0 && tag.getBoolean("Pull");
         push=tag.getBoolean("Push");
         recipeId=tag.contains("Recipe")?ResourceLocation.tryParse(tag.getString("Recipe")):null;
         display.restore(tag);
@@ -606,8 +678,9 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag=new CompoundTag();
         tag.putBoolean("Active",active);
+        if (coast>0) tag.putBoolean("Turning",true);
         tag.putInt("Wear",wear);
-        if (tier>=2) tag.putShort("Ports",(short)portBits());
+        if (tier>=2) tag.putInt("Ports",portBits());
         display.send(tag);
         return withLight(tag);
     }
@@ -649,6 +722,16 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case MachineMenu.FLUID_CAP+1 -> fluidCapacity()>>>16;
                 case MachineMenu.RATE_HIGH -> (speed()*energyPerStep())>>>16;
                 case MachineMenu.STEP_COST -> energyPerStep();
+                case MachineMenu.BURN_TIME -> burnTime&65535;
+                case MachineMenu.BURN_TIME+1 -> burnTime>>>16;
+                case MachineMenu.BURN_DURATION -> burnDuration&65535;
+                case MachineMenu.BURN_DURATION+1 -> burnDuration>>>16;
+                case MachineMenu.COMPUTE_DEMAND -> ComputeLoad.demand(MachineEntity.this)&65535;
+                case MachineMenu.COMPUTE_DEMAND+1 -> ComputeLoad.demand(MachineEntity.this)>>>16;
+                case MachineMenu.COMPUTE_RECEIVED -> ComputeNetwork.received(MachineEntity.this)&65535;
+                case MachineMenu.COMPUTE_RECEIVED+1 -> ComputeNetwork.received(MachineEntity.this)>>>16;
+                case MachineMenu.OXYGEN -> fluids.oxygen.getAmount()&65535;
+                case MachineMenu.OXYGEN+1 -> fluids.oxygen.getAmount()>>>16;
                 default -> 0;
             };
         }
@@ -667,9 +750,9 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case MachineMenu.WATER_HIGH -> water=MachineMenu.join(water,value);
                 case 5 -> mode=value;
                 case 6 -> wear=value;
-                case 7 -> pull=value!=0;
+                case 7 -> pull=portOptions.current(1)!=0 && value!=0;
                 case 8 -> push=value!=0;
-                case 9,10,11,12,13 -> sides[key-9]=value;
+                case 9,10,11,12,13 -> sides[key-9]=portOptions.withCompute(tier>=3).current(value);
                 case 14 -> { marked=value; pinned=null; }
                 case 15 -> { industrialLock=value==2; premixed=value==1; pinned=null; }
                 case 17,18,19,20,MachineMenu.INPUT_HIGH,MachineMenu.OUTPUT_HIGH -> fluids.set(key,value);

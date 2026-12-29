@@ -1,0 +1,214 @@
+package cn.miststar;
+
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+// 每个单元只持久化自己的库存。整机视图由成形时选出的单元临时维护
+final class StorageCore extends BlockEntity {
+    static final DeferredHolder<BlockEntityType<?>,BlockEntityType<StorageCore>> TYPE=Storage.TYPES.register("storage_unit",()->
+            BlockEntityType.Builder.of(StorageCore::new,Storage.CORES.stream().map(s->s.get()).toArray(Block[]::new)).build(null));
+
+    static void register() { StorageStructure.register(); }
+
+    final Storage.Kind kind;
+    final int tier;
+    final StorageStock local;
+    final StoragePool stock;
+    final StorageTransfer transfer=new StorageTransfer();
+    int width,depth,height,cells;
+    boolean formed,dirty=true;
+    StorageCore leader;
+    StorageStructure layout;
+    private boolean pending,shapeChanged;
+    private long checkAt;
+    private BlockPos frontCenter;
+    private List<BlockPos> portPositions=List.of(),cellPositions=List.of();
+    long shown;
+    int tint;
+    String medium="";
+
+    StorageCore(BlockPos pos,BlockState state) {
+        super(TYPE.get(),pos,state);
+        var unit=(Storage.Unit)state.getBlock();
+        tier=unit.tier;
+        kind=Storage.Kind.valueOf(unit.part.name());
+        local=new StorageStock(this);
+        stock=new StoragePool(this);
+        frontCenter=pos;
+    }
+
+    Direction front() { return Direction.NORTH; }
+    BlockPos origin() { return frontCenter; }
+    List<BlockPos> portPositions() { return portPositions; }
+    List<BlockPos> cellPositions() { return cellPositions; }
+    List<StoragePort> ports() { return layout==null?List.of():layout.ports; }
+    boolean includes(BlockPos pos) { return layout!=null && layout.contains(pos); }
+    boolean workingTier() { return tier>=2 && tier<=5; }
+    boolean operational() {
+        return workingTier() && formed && !dirty && !isRemoved() && layout!=null && layout.loaded();
+    }
+    int typeLimit() { return StorageConfig.types(tier)*cells; }
+    int rate() { return StorageConfig.rate(kind,tier); }
+    long capacity() { return (long)StorageConfig.unit(kind,tier)*cells; }
+
+    void changed() {
+        setChanged();
+        if (leader!=null) leader.pending=true;
+    }
+
+    void tick() {
+        if (leader!=null && leader!=this) return;
+        long now=level.getGameTime();
+        if (dirty || now>=checkAt) rebuild();
+        if (!formed) return;
+        if (operational()) StorageTransfer.tick(this);
+        if (pending && (now+worldPosition.asLong())%4==0) send();
+    }
+
+    void rebuild() {
+        if (level==null || level.isClientSide || isRemoved()) return;
+        if (leader!=null && leader!=this) {
+            leader.rebuild();
+            return;
+        }
+        dirty=false;
+        checkAt=level.getGameTime()+40+Math.floorMod(worldPosition.hashCode(),13);
+        var next=StorageStructure.scan(this);
+        if (layout!=null && layout.matches(next)) return;
+        release();
+        if (next!=null) next.form();
+    }
+
+    void attach(StorageStructure structure) {
+        shapeChanged=true;
+        layout=structure;
+        formed=true;
+        dirty=false;
+        checkAt=level.getGameTime()+40+Math.floorMod(worldPosition.hashCode(),13);
+        width=structure.x;
+        height=structure.y;
+        depth=structure.z;
+        cells=structure.units.size();
+        frontCenter=structure.min.offset(width-1-width/2,1,0);
+        portPositions=structure.ports.stream().map(BlockEntity::getBlockPos).toList();
+        cellPositions=structure.units.stream().map(BlockEntity::getBlockPos).toList();
+        stock.bind(structure.units);
+    }
+
+    void release() {
+        if (leader!=null && leader!=this) {
+            leader.release();
+            return;
+        }
+        if (layout==null) return;
+        var old=layout;
+        layout=null;
+        formed=false;
+        stock.bind(List.of());
+        width=height=depth=cells=0;
+        portPositions=cellPositions=List.of();
+        old.detach();
+        send();
+    }
+
+    void send() {
+        pending=false;
+        if (!isRemoved() && VaporCloud.loaded(level,worldPosition) && level.getBlockEntity(worldPosition)==this)
+            level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),Block.UPDATE_CLIENTS);
+    }
+
+    static boolean hasContents(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA,CustomData.EMPTY).contains("StorageStock");
+    }
+
+    ItemStack pack() {
+        var stack=new ItemStack(getBlockState().getBlock());
+        if (local.amount()>0) {
+            saveToItem(stack,level.registryAccess());
+            stack.set(DataComponents.MAX_STACK_SIZE,1);
+        }
+        return stack;
+    }
+
+    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
+        super.saveAdditional(tag,provider);
+        local.save(tag,provider);
+    }
+
+    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
+        super.loadAdditional(tag,provider);
+        if (tag.contains("View")) {
+            formed=tag.getBoolean("View");
+            width=tag.getInt("X");
+            height=tag.getInt("Y");
+            depth=tag.getInt("Z");
+            frontCenter=BlockPos.of(tag.getLong("Center"));
+            portPositions=positions(tag,"Ports",portPositions);
+            cells=tag.getInt("Cells");
+            shown=tag.getLong("Amount");
+            medium=tag.getString("Medium");
+            tint=tag.getInt("Tint");
+        } else {
+            local.load(tag,provider);
+            dirty=true;
+        }
+    }
+
+    private static List<BlockPos> positions(CompoundTag tag,String key,List<BlockPos> previous) {
+        if (!tag.contains(key)) return previous;
+        var data=tag.getLongArray(key);
+        if (previous.size()==data.length) {
+            int i=0;
+            while (i<data.length && previous.get(i).asLong()==data[i]) i++;
+            if (i==data.length) return previous;
+        }
+        return java.util.Arrays.stream(data).mapToObj(BlockPos::of).toList();
+    }
+
+    // 只同步外观和聚合读数。仓库明细由菜单按页发送
+    private CompoundTag view(boolean shape) {
+        var tag=new CompoundTag();
+        tag.putBoolean("View",formed);
+        if (!formed) return tag;
+        tag.putInt("X",width);
+        tag.putInt("Y",height);
+        tag.putInt("Z",depth);
+        tag.putLong("Center",frontCenter.asLong());
+        if (shape) {
+            tag.putLongArray("Ports",portPositions.stream().mapToLong(BlockPos::asLong).toArray());
+        }
+        tag.putInt("Cells",cells);
+        tag.putLong("Amount",stock.amount());
+        if (kind==Storage.Kind.ITEM && stock.size()>0)
+            tag.putString("Medium",BuiltInRegistries.ITEM.getKey(stock.sample(0).getItem()).toString());
+        if (kind==Storage.Kind.GAS || kind==Storage.Kind.LIQUID) {
+            var fluid=stock.fluid();
+            if (!fluid.isEmpty()) {
+                tag.putString("Medium",BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
+                var key=MaterialPhases.key(fluid.getFluid());
+                tag.putInt("Tint",key.isEmpty()?ReactorGases.tint(fluid.getFluid()):MaterialPhases.color(key));
+            }
+        }
+        return tag;
+    }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider provider) { return view(true); }
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        boolean shape=shapeChanged;
+        shapeChanged=false;
+        return ClientboundBlockEntityDataPacket.create(this,(entity,access)->view(shape));
+    }
+}

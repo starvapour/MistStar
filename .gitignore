@@ -49,6 +49,13 @@
 !/src/main/resources/data/**/*.json
 !/src/main/resources/data/**/*.mcfunction
 !/src/main/resources/assets/
+!/src/main/resources/datapacks/
+!/src/main/resources/datapacks/ae2/
+!/src/main/resources/datapacks/ae2/pack.mcmeta
+!/src/main/resources/datapacks/ae2/data/
+!/src/main/resources/datapacks/ae2/data/**/
+!/src/main/resources/datapacks/ae2/data/ae2/tags/worldgen/biome/has_meteorites.json
+!/src/main/resources/datapacks/ae2/data/c/tags/worldgen/biome/is_ocean.json
 !/src/main/resources/resourcepacks/
 !/src/main/resources/resourcepacks/menu_music/
 !/src/main/resources/resourcepacks/menu_music/pack.mcmeta

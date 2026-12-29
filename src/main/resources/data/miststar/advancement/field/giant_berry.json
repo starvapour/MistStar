@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:land/group_flora",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:giant_violet_berry"
+    },
+    "title": {
+      "translate": "advancement.miststar.giant_berry"
+    },
+    "description": {
+      "translate": "advancement.miststar.giant_berry.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

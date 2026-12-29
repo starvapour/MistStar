@@ -13,7 +13,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-// 水留在光伏控制器内，拆塔后可手动提水，自动接口只在重新成塔时开放。
+// 水随控制器保存。拆站后仍可手动取回，只有工作中的进水口接受新水。
 final class GridPowerWater {
     private final GridPowerEntity machine;
     int amount;
@@ -43,10 +43,11 @@ final class GridPowerWater {
         var level=player.level();
         var pos=machine.getBlockPos();
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        if (player.isSpectator() || !player.mayBuild() || !level.mayInteract(player,pos)
-                || !player.canInteractWithBlock(pos,0) || !player.mayUseItemAt(pos,face,stack))
+        if (!machine.canHandleFluid() || !player.isAlive() || player.isSpectator() || !player.mayBuild()
+                || !level.mayInteract(player,pos) || !player.canInteractWithBlock(pos,0)
+                || !player.mayUseItemAt(pos,face,stack) || player.getCooldowns().isOnCooldown(stack.getItem()))
             return ItemInteractionResult.CONSUME;
-        if (pour?!room() || !Factories.inspect(machine).id().equals("solar"):amount<1000)
+        if (pour?!room() || !machine.steam.canFillWater(Factories.inspect(machine)):amount<1000)
             return ItemInteractionResult.CONSUME;
         amount+=pour?1000:-1000;
         machine.setChanged();

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "WFW",
+    "WCW",
     "DCD",
     "VPV"
   ],
@@ -11,10 +11,7 @@
       "item": "miststar:canopy_pulse_wings"
     },
     "C": {
-      "item": "miststar:flowing_crystal_reclaimed_shell"
-    },
-    "F": {
-      "item": "miststar:flowing_crystal_reclaimed_shell"
+      "item": "miststar:levitation_core"
     },
     "W": [
       {

@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:flint"
+      "item": "miststar:steel_gear"
     },
     "Y": {
-      "item": "minecraft:cobblestone"
+      "item": "miststar:drive_shaft"
     },
     "U": {
       "item": "miststar:iron_mill"

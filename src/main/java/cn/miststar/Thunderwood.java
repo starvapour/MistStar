@@ -154,10 +154,12 @@ final class Thunderwood extends BushBlock implements BonemealableBlock {
 
     @Override public boolean isValidBonemealTarget(LevelReader w,BlockPos p,BlockState s) { return site(w,p); }
     @Override public boolean isBonemealSuccess(Level w,RandomSource r,BlockPos p,BlockState s) { return r.nextFloat()<.45f; }
-    @Override public void performBonemeal(ServerLevel w,RandomSource r,BlockPos p,BlockState s) { grow(w,p,0); }
+    @Override public void performBonemeal(ServerLevel w,RandomSource r,BlockPos p,BlockState s) {
+        if (grow(w,p,0)) NativeMeadow.treeGrown(w,p,r);
+    }
 
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-        if (r.nextInt(14)==0 && w.getMaxLocalRawBrightness(p.above())>=9) grow(w,p,0);
+        if (r.nextInt(14)==0 && w.getMaxLocalRawBrightness(p.above())>=9) performBonemeal(w,r,p,s);
     }
 
     private static final class Crown extends LeavesBlock {

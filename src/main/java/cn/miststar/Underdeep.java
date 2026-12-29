@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -87,19 +88,44 @@ final class Underdeep extends Structure {
                 key->ctx.chunkGenerator().getBaseColumn(x,z,ctx.heightAccessor(),ctx.randomState()));
     }
 
-    // 同类按网格分开，不同遗址按种子与起点竞争，同一对候选从任一方向判断都只有一个优先者
+    // 同种和异种遗址都按种子与起点竞争，起点自身不参与避让
     static boolean precedes(long seed,ChunkPos a,String first,ChunkPos b,String second) {
         long left=RandomSupport.mixStafford13(seed^a.toLong()^RandomSupport.mixStafford13(first.hashCode()));
         long right=RandomSupport.mixStafford13(seed^b.toLong()^RandomSupport.mixStafford13(second.hashCode()));
         return left<right || left==right && first.compareTo(second)<0;
     }
 
-    private List<BoundingBox> neighbors(GenerationContext ctx,int x0,int z0,int radius) {
-        var result=new ArrayList<BoundingBox>();
+    private static final int[] EXITS={3,9,16,UnderdeepPlan.MAX_EXIT};
+    private static final Map<UnderdeepPlan,BoundingBox[][]> CLEARANCE=new ConcurrentHashMap<>();
+
+    private static BoundingBox[][] clearance(UnderdeepPlan plan) {
+        var result=new BoundingBox[EXITS.length][4];
+        for (int i=0;i<EXITS.length;i++) for (var turn:Rotation.values())
+            result[i][turn.ordinal()]=plan.box(BlockPos.ZERO,turn,EXITS[i]).inflatedBy(16,0,16);
+        return result;
+    }
+
+    // 短接洞优先，同样长度再按种子排序。长巷包含所有更短的入口范围，四种朝向都要留岩层
+    record Neighbor(int x,int z,BoundingBox[][] bounds,boolean ahead) {
+        Neighbor(int x,int z,UnderdeepPlan plan,boolean ahead) {
+            this(x,z,CLEARANCE.computeIfAbsent(plan,Underdeep::clearance),ahead);
+        }
+
+        boolean blocks(BoundingBox box,int index) {
+            int stage=ahead?index:index-1;
+            if (stage<0) return false;
+            for (var other:bounds[stage])
+                if (box.intersects(x+other.minX(),z+other.minZ(),x+other.maxX(),z+other.maxZ())) return true;
+            return false;
+        }
+    }
+
+    private List<Neighbor> neighbors(GenerationContext ctx,int x0,int z0,int radius) {
+        var result=new ArrayList<Neighbor>();
+        var zones=new HashMap<Long,ResourceLocation>();
         var sets=ctx.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
         var structures=ctx.registryAccess().registryOrThrow(Registries.STRUCTURE);
         for (String other:IDS) {
-            if (other.equals(id)) continue;
             var key=Cocoon.id(other);
             var set=sets.get(key);
             if (set==null || !(set.placement() instanceof RandomSpreadStructurePlacement grid)
@@ -111,21 +137,17 @@ final class Underdeep extends Structure {
                 for (int j=Math.floorDiv((z0-margin)>>4,step);j<=Math.floorDiv((z0+margin)>>4,step);j++) {
                     var pos=grid.getPotentialStructureChunk(ctx.seed(),i*step,j*step);
                     int x=pos.getMiddleBlockX(),z=pos.getMiddleBlockZ();
-                    if (Math.abs(x-x0)>margin || Math.abs(z-z0)>margin
-                            || !precedes(ctx.seed(),pos,other,ctx.chunkPos(),id)
+                    if (Math.abs(x-x0)>margin || Math.abs(z-z0)>margin || other.equals(id) && pos.equals(ctx.chunkPos())
                             || !grid.applyAdditionalChunkRestrictions(pos.x,pos.z,ctx.seed())
-                            || !site.columns.contains(district(ctx,x,z))) continue;
-                    // 未生成的邻址只查四个可能朝向，长巷侧面的空白不得按最长半径整片占用
-                    for (var turn:Rotation.values())
-                        result.add(plan.box(pos.getMiddleBlockPosition(0),turn,UnderdeepPlan.MAX_EXIT).inflatedBy(16,0,16));
+                            || !site.columns.contains(zones.computeIfAbsent(pos.toLong(),k->district(ctx,x,z)))) continue;
+                    result.add(new Neighbor(x,z,plan,precedes(ctx.seed(),pos,other,ctx.chunkPos(),id)));
                 }
         }
         return result;
     }
 
-    private static boolean conflict(List<BoundingBox> neighbors,BoundingBox box) {
-        for (var other:neighbors)
-            if (box.intersects(other.minX(),other.minZ(),other.maxX(),other.maxZ())) return true;
+    private static boolean conflict(List<Neighbor> neighbors,BoundingBox box,int index) {
+        for (var other:neighbors) if (other.blocks(box,index)) return true;
         return false;
     }
 
@@ -200,9 +222,15 @@ final class Underdeep extends Structure {
         var terrain=new HashMap<Long,NoiseColumn>();
         int turn=ctx.random().nextInt(4);
         // 用既有洞道的实心底与上方空气确定入口层，短掘进段把模板口接至天然洞
-        for (int distance:new int[]{3,9,16,UnderdeepPlan.MAX_EXIT}) for (int n=0;n<4;n++) {
+        int blocked=0;
+        for (int i=0;i<EXITS.length;i++) for (int n=0;n<4;n++) {
+            if ((blocked & 1<<n)!=0) continue;
+            int distance=EXITS[i];
             Rotation facing=Rotation.values()[(turn+n)&3];
-            if (conflict(neighbors,plan.box(origin,facing,distance))) continue;
+            if (conflict(neighbors,plan.box(origin,facing,distance),i)) {
+                blocked|=1<<n;
+                continue;
+            }
             var mouth=plan.entrance.west(distance).rotate(facing).offset(x,0,z);
             int a=mouth.getX(),b=mouth.getZ();
             var cave=column(ctx,terrain,a,b);

@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " J ",
+    "XGX",
+    "FUF"
+  ],
+  "key": {
+    "J": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "miststar:lithium_cell"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "U": {
+      "item": "miststar:cnc_battery"
+    }
+  },
+  "result": {
+    "id": "miststar:super_battery",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "UJU",
+    " F ",
+    "UGU"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:steel_rod"
+    },
+    "U": {
+      "item": "miststar:factory_mast"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_factory_mast",
+    "count": 4
+  }
+}

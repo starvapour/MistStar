@@ -3,20 +3,23 @@
   "pattern": [
     "CSC",
     "GPG",
-    "GRG"
+    "RVR"
   ],
   "key": {
     "C": {
       "item": "minecraft:iron_ingot"
     },
     "S": {
-      "tag": "miststar:stasis_seals"
+      "item": "miststar:resin_gasket"
     },
     "G": {
       "item": "minecraft:glass"
     },
     "P": {
       "item": "minecraft:ender_pearl"
+    },
+    "V": {
+      "item": "miststar:stasis_valve"
     },
     "R": {
       "item": "minecraft:redstone"

@@ -17,13 +17,26 @@ final class ConduitRoutes {
     private boolean current=true;
     private final List<List<End>> paths=new ArrayList<>(java.util.Collections.nCopies(4,null));
     private List<Gap> gaps;
-    private int cursor;
+    int cursor,chargeCursor;
     private End firstDisplay;
     private int samples;
     private boolean stagger;
+    private LogisticsNetwork.Grid grid;
+    private final ConduitRoutes survey;
 
-    void invalidate() { current=false; }
-    boolean valid() { return current; }
+    ConduitRoutes() { this(null); }
+    ConduitRoutes(ConduitRoutes survey) { this.survey=survey; }
+
+    void invalidate() {
+        if (!current) return;
+        current=false;
+        if (grid!=null) {
+            grid.clear();
+            grid=null;
+            gaps=null;
+        }
+    }
+    boolean valid() { return current && (survey==null || survey.current); }
 
     // FULL 票消失后，边缘区块可降级为生成依赖而不卸载实体，恢复时也不会再发 onLoad
     private record Gap(ConduitEntity border,BlockPos beyond) {}
@@ -33,7 +46,7 @@ final class ConduitRoutes {
         gaps.add(new Gap(border,beyond));
     }
 
-    private void checkGaps() {
+    void checkGaps() {
         if (gaps==null || !current) return;
         for (var gap:gaps) {
             var level=gap.border.getLevel();
@@ -74,7 +87,7 @@ final class ConduitRoutes {
     }
 
     // 一圈交付次数恰好是五的倍数时跳过一次采样机会，避免同一组支路始终不显示
-    private void display(ConduitEntity root,Direction side,End end,boolean outward,Object sample,int moved) {
+    void display(ConduitEntity root,Direction side,End end,boolean outward,Object sample,int moved) {
         var level=root.getLevel();
         if (level.players().isEmpty()) return;
         long now=level.getGameTime();
@@ -94,7 +107,16 @@ final class ConduitRoutes {
     }
 
     // 每个入口按两个方向分别建最短路树，热介质另行绕开木段，环路在入队时去重
-    private List<End> find(ConduitEntity root,boolean outward,boolean hot) {
+    List<End> wires(ConduitEntity root) { return find(root,true,false); }
+
+    // 动力信号沿已连通的管段传递。货物仍单独按阀门方向和耐热等级选路。
+    List<End> survey(ConduitEntity root,LogisticsNetwork.Grid network) {
+        grid=network;
+        return find(root,true,false);
+    }
+
+    List<End> find(ConduitEntity root,boolean outward,boolean hot) {
+        boolean signal=grid!=null;
         int index=(outward?2:0)+(hot?1:0);
         var known=paths.get(index);
         if (known!=null && valid()) return known;
@@ -108,15 +130,18 @@ final class ConduitRoutes {
         while (!queue.isEmpty()) {
             Step step=queue.remove();
             var e=step.node;
-            if (e.dirty) e.refresh();
-            e.watch(this);
+            if (e.needsRefresh()) e.refresh();
+            if (!valid()) return List.of();
+            // 驱动器有限个寻路树共享连通网的一套失效监听，不向每个管段反复登记。
+            if (survey==null) e.watch(this);
+            if (signal) e.logistics=grid;
             for (var side:SIDES) {
                 int bit=1<<side.ordinal();
-                if (!(outward?e.mode(side).output():e.mode(side).input())) continue;
+                if (signal?e.mode(side)==PhaseTank.Mode.OFF:!(outward?e.mode(side).output():e.mode(side).input())) continue;
                 if (crossesChunk(e.getBlockPos(),side)) {
                     var adjacent=e.getBlockPos().relative(side);
                     if (!VaporCloud.loaded(level,adjacent)) {
-                        waitFor(e,adjacent);
+                        if (survey==null) waitFor(e,adjacent);
                         continue;
                     }
                 }
@@ -126,34 +151,36 @@ final class ConduitRoutes {
                     continue;
                 }
                 var pos=e.getBlockPos().relative(side);
-                if (seen.contains(pos) || !level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof ConduitEntity next)
-                        || next.isRemoved() || next.pipe().kind!=root.pipe().kind) continue;
+                if (seen.contains(pos) || !level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof ConduitEntity shell))
+                    continue;
+                var next=shell.lane(root.pipe().kind);
+                if (next==null || next.isRemoved() || next.rate()==0) continue;
                 var mode=next.mode(side.getOpposite());
-                if (hot && next.pipe().tier==0 || !(outward?mode.input():mode.output())) {
+                if (signal?mode==PhaseTank.Mode.OFF:hot && next.pipe().tier==0 || !(outward?mode.input():mode.output())) {
                     // 单向阀可能从环路另一面再次到达，先刷新脏节点以免新树监听到自己的形状更新
-                    if (next.dirty) next.refresh();
+                    if (next.needsRefresh()) next.refresh();
                     // 热路径也需记录被排除的木段，换成耐热管后立即重算
-                    next.watch(this);
+                    if (survey==null) next.watch(this);
                     continue;
                 }
                 seen.add(pos);
                 queue.add(new Step(next,step,side,step.wood || next.pipe().tier==0,step.depth+1));
             }
         }
-        paths.set(index,result);
+        if (!signal && survey==null) paths.set(index,result);
         return result;
     }
 
     private static boolean allowed(ConduitEntity e,Direction side,boolean inward) {
         return !busy && e.getLevel() instanceof ServerLevel level && level.getServer().isSameThread()
-                && !e.isRemoved() && VaporCloud.loaded(level,e.getBlockPos()) && level.getBlockEntity(e.getBlockPos())==e
+                && !e.isRemoved() && VaporCloud.loaded(level,e.getBlockPos()) && level.getBlockEntity(e.getBlockPos())==e.physical()
                 && e.remaining()>0
                 && (inward?e.mode(side).input():e.mode(side).output());
     }
 
-    private static ConduitRoutes routes(ConduitEntity root) {
+    static ConduitRoutes routes(ConduitEntity root) {
         if (root.routes!=null) root.routes.checkGaps();
-        if (root.dirty) root.refresh();
+        if (root.needsRefresh()) root.refresh();
         if (root.routes==null || !root.routes.valid()) root.routes=new ConduitRoutes();
         return root.routes;
     }
@@ -162,6 +189,8 @@ final class ConduitRoutes {
         if (sample.amount()<=0 || !allowed(e,side,true) || !sample.matches(e.pipe().kind,null)) return 0;
         busy=true;
         try {
+            if (e.pipe().kind==Kind.ENERGY)
+                return ConduitEnergy.external(e,side,true,sample.amount(),simulate,false);
             var p=routes(e).route(e,side,true,sample,sample.amount(),null,simulate,null);
             return p==null?0:p.amount();
         } finally { busy=false; }
@@ -170,12 +199,26 @@ final class ConduitRoutes {
     static Parcel take(ConduitEntity e,Direction side,int amount,Object filter,boolean simulate) {
         if (amount<=0 || !allowed(e,side,false)) return null;
         busy=true;
-        try { return routes(e).route(e,side,false,null,amount,filter,simulate,null); }
+        try {
+            if (e.pipe().kind==Kind.ENERGY) {
+                int n=ConduitEnergy.external(e,side,false,amount,simulate,false);
+                return n>0?new Parcel(Kind.ENERGY,n):null;
+            }
+            return routes(e).route(e,side,false,null,amount,filter,simulate,null);
+        }
+        finally { busy=false; }
+    }
+
+    static void power(ConduitEntity e) {
+        if (busy || !(e.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
+                || e.isRemoved() || !VaporCloud.loaded(level,e.getBlockPos()) || level.getBlockEntity(e.getBlockPos())!=e.physical()) return;
+        busy=true;
+        try { ConduitEnergy.distribute(e); }
         finally { busy=false; }
     }
 
     static boolean pump(ConduitEntity e,Direction side,boolean pull) {
-        if (!allowed(e,side,pull) || e.pending!=null) return false;
+        if (!allowed(e,side,pull) || e.pending!=null || !e.pipe().kind.cargo()) return false;
         busy=true;
         try {
             var local=terminal(e,side);
@@ -183,12 +226,21 @@ final class ConduitRoutes {
         } finally { busy=false; }
     }
 
+    static int drive(ConduitEntity pipe,int limit,DriverFilter filter) {
+        if (busy || !pipe.pipe().kind.cargo()) return 0;
+        busy=true;
+        try { return LogisticsNetwork.transfer(pipe,limit,filter); }
+        finally { busy=false; }
+    }
+
     static void retry(ConduitEntity e) {
         if (busy || e.remaining()<=0) return;
         busy=true;
         try {
             int n=0;
-            if (e.pulled) {
+            if (e.pulled && e.pipe().kind==Kind.ENERGY) {
+                n=ConduitEnergy.external(e,e.origin,true,e.pending.amount(),false,e.fromStorage);
+            } else if (e.pulled) {
                 var sent=routes(e).route(e,e.origin,true,e.pending,e.pending.amount(),null,false,null);
                 if (sent!=null) n=sent.amount();
             } else if (e.mode(e.origin).output()) {
@@ -209,6 +261,7 @@ final class ConduitRoutes {
     private Parcel route(ConduitEntity root,Direction side,boolean outward,Parcel input,int limit,Object filter,
                          boolean simulate,Terminal local) {
         var origin=root.getBlockPos().relative(side);
+        var storage=StorageTransfer.owner(root.getLevel(),origin);
         boolean hot=input!=null && !input.cold();
         boolean bypass;
         do {
@@ -218,7 +271,8 @@ final class ConduitRoutes {
             for (int i=0;i<count;i++) {
                 int index=(cursor+i)%count;
                 var end=ends.get(index);
-                if (origin.equals(end.position())) continue;
+                // 端口虽然是不同方块，回到同一核心仍是原库存，不能作为另一端或消耗管路额度。
+                if (origin.equals(end.position()) || storage!=null && storage.includes(end.position())) continue;
                 int max=end.step.limit(limit);
                 if (max<=0) continue;
                 var remote=end.endpoint();
@@ -246,39 +300,45 @@ final class ConduitRoutes {
                     declined=null;
                     if (simulate) return p.with(n);
 
-                    // 模拟或抽取回调可能切换另一端的能力，提交时重新按原位置和朝向取得接口
-                    Parcel actual=p.with(n);
-                    if (source!=null) {
-                        var from=outward?terminal(root,side):end.endpoint();
-                        if (from==null || slot>=from.slots() || !valid()) continue;
-                        actual=from.withdraw(slot,actual);
-                    }
-                    if (actual==null) continue;
-                    int moved;
-                    if (target==null) moved=actual.amount();
-                    else if (!valid() || !actual.matches(root.pipe().kind,filter) || end.step.wood && !actual.cold()) moved=0;
-                    else {
-                        var to=outward?end.endpoint():terminal(root,side);
-                        moved=to==null || !valid()?0:to.put(actual,false);
-                    }
-                    // 外部设备在模拟后缩量时，已抽出的余量随管节保存并优先重试
-                    if (local!=null && moved<actual.amount()) {
-                        root.pending=actual.with(actual.amount()-moved);
-                        root.origin=side;
-                        root.pulled=outward;
-                        root.setChanged();
-                    }
-                    int charged=local==null?moved:actual.amount();
-                    if (charged<=0) return null;
-                    end.step.debit(charged);
+                    var sent=deliver(root,side,end,outward,slot,p.with(n),filter,source!=null,target!=null);
+                    if (sent==null) continue;
+                    if (sent.amount()<=0) return null;
                     cursor=(index+1)%count;
-                    if (moved>0) display(root,side,end,outward,actual.sample(),moved);
-                    return actual.with(charged);
+                    return sent;
                 }
             }
             if (hot || root.pipe().tier==0) break;
             hot=true;
         } while (bypass);
         return null;
+    }
+
+    // 模拟或抽取回调可能切换另一端的能力，提交时重新按原位置和朝向取得接口。
+    Parcel deliver(ConduitEntity root,Direction side,End end,boolean outward,int slot,Parcel actual,Object filter,
+                   boolean source,boolean target) {
+        if (source) {
+            var from=outward?terminal(root,side):end.endpoint();
+            if (from==null || slot>=from.slots() || !valid()) return null;
+            actual=from.withdraw(slot,actual);
+            if (actual==null) return null;
+        }
+        int moved;
+        if (!target) moved=actual.amount();
+        else if (!valid() || !actual.matches(root.pipe().kind,filter) || end.step.wood && !actual.cold()) moved=0;
+        else {
+            var to=outward?end.endpoint():terminal(root,side);
+            moved=to==null || !valid()?0:to.put(actual,false);
+        }
+        // 外部设备在模拟后缩量时，已抽出的余量随管节保存并优先重试。
+        if (source && target && moved<actual.amount()) {
+            root.pending=actual.with(actual.amount()-moved);
+            root.origin=side;
+            root.pulled=outward;
+            root.setChanged();
+        }
+        int charged=source && target?actual.amount():moved;
+        if (charged>0) end.step.debit(charged);
+        if (moved>0) display(root,side,end,outward,actual.sample(),moved);
+        return actual.with(charged);
     }
 }

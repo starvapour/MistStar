@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " J ",
+    "XGX",
+    "FUF"
+  ],
+  "key": {
+    "J": {
+      "tag": "c:ingots/copper"
+    },
+    "X": {
+      "item": "miststar:lithium_cell"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "U": {
+      "item": "miststar:stone_battery"
+    }
+  },
+  "result": {
+    "id": "miststar:iron_battery",
+    "count": 1
+  }
+}

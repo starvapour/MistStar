@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:glass_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:glass_bricks",
+    "count": 4
+  }
+}

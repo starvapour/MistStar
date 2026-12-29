@@ -3,6 +3,12 @@
   "values": [
     "miststar:irrigator_violet_berry_crop",
     "miststar:vinefruit_crop",
-    "miststar:adhesive_gourd_stem"
+    "miststar:adhesive_gourd_stem",
+    "miststar:bubblecap_bed",
+    "miststar:cracklefruit_trellis",
+    "miststar:cloud_bloom_crop",
+    "miststar:line_leaf_grass_crop",
+    "miststar:dune_pattern_grass_crop",
+    "miststar:resin_grass_crop"
   ]
 }

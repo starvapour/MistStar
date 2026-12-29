@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "wiremill",
+  "tier": 3,
+  "first": {
+    "item": "miststar:silicon_steel_plate"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:laminated_stator",
+    "count": 2
+  },
+  "ticks": 240,
+  "second": {
+    "item": "miststar:ceramic_coated_winding"
+  },
+  "second_count": 2,
+  "line": "optics"
+}

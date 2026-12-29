@@ -4,7 +4,7 @@
   "pattern": [
     "FXF",
     "YGY",
-    " F "
+    " H "
   ],
   "key": {
     "F": {
@@ -18,6 +18,9 @@
     },
     "Y": {
       "item": "miststar:osmiridium_plate"
+    },
+    "H": {
+      "item": "miststar:lanthanum_nickel_plate"
     }
   },
   "result": {

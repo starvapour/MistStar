@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,7 +40,11 @@ final class WrenchPipes {
         var level=player.serverLevel();
         var pos=ctx.getClickedPos();
         var state=level.getBlockState(pos);
-        var side=branch(ctx);
+        Direction side=null;
+        if (level.getBlockEntity(pos) instanceof ConduitEntity line && line.mounts!=0) {
+            side=DriverGrip.hit(line,state,ctx.getClickLocation().subtract(Vec3.atLowerCornerOf(pos)));
+        }
+        if (side==null) side=branch(ctx);
         if (side!=null) {
             if (!(level.getBlockEntity(pos) instanceof ConduitEntity pipe)) return false;
             if (!pipe.disconnected(side) && !state.getValue(LINKS[side.ordinal()])) return false;
@@ -96,6 +101,13 @@ final class WrenchPipes {
             return mask;
         }
 
+        private boolean shared(BlockPos pos,BlockPos next,Direction side) {
+            if (!(level.getBlockEntity(pos) instanceof ConduitEntity a)
+                    || !(level.getBlockEntity(next) instanceof ConduitEntity b)) return false;
+            for (var kind:BundleParts.KINDS) if (a.visible(kind,side) && b.visible(kind,side.getOpposite())) return true;
+            return false;
+        }
+
         boolean step(ServerPlayer player) {
             if (player.level()!=level || !player.isAlive() || !player.mayBuild() || player.isSpectator()) return true;
             for (int budget=256;budget>0 && !todo.isEmpty();budget--) {
@@ -115,6 +127,7 @@ final class WrenchPipes {
                     if (!(adjacent.getBlock() instanceof Pipe other) || other.kind!=kind || toolTier(adjacent)>tier
                             || other.operational()!=pipe.operational()) continue;
                     if ((openings(next,adjacent) & (1<<side.getOpposite().ordinal()))==0) continue;
+                    if (kind==Kind.BUNDLE && !shared(pos,next,side)) continue;
                     seen.add(next);
                     todo.addLast(next);
                 }

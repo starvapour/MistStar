@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 160,
+  "first": [
+    {
+      "item": "miststar:carbon_dust"
+    },
+    {
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "first_count": 1,
+  "input_fluid": {
+    "id": "miststar:steam",
+    "amount": 250
+  },
+  "result": {
+    "id": "miststar:activated_carbon",
+    "count": 1
+  }
+}

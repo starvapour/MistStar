@@ -20,7 +20,7 @@
       "item": "minecraft:lever"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "item": "miststar:flux_coupler"
     },
     "U": {
       "item": "miststar:super_hand_generator"

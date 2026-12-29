@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 3,
+  "first": {
+    "item": "miststar:apatite_dust"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:phosphorus_dust",
+    "count": 1
+  },
+  "ticks": 140,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  }
+}

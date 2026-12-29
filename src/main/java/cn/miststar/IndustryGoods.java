@@ -28,7 +28,11 @@ final class IndustryGoods {
             "control_unit","vacuum_substrate","superconducting_core","flux_crystal","resonant_matrix","vein_core",
             "manganese_tin_charge","manganese_iron_charge","aluminum_copper_charge",
             "nickel_contact_board","tinned_copper_wire","galvanized_rotor","silver_clad_wire",
-            "gold_contact_substrate","ceramic_coated_winding","nickel_sealed_magnet","iridium_contact_plate");
+            "gold_contact_substrate","ceramic_coated_winding","nickel_sealed_magnet","iridium_contact_plate",
+            "drive_shaft","heat_exchanger","laminated_stator","flux_coupler",
+            "lithium_cell","heavy_water_sample","deuterium_pellet","sealed_uranium_rod","spent_fuel_rod",
+            "copper_boiler_coil","activated_carbon","sorption_filter","turbine_blade",
+            "resin_gasket","stasis_valve","thornfruit_nozzle","servo_wing","levitation_core");
     static final List<String> IDS=items();
 
     private static List<String> items() {

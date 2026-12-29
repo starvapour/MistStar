@@ -64,13 +64,17 @@ final class PhaseTankItem extends BlockItem {
     }
 
     @Override public int getBarColor(ItemStack stack) {
-        String key=MaterialPhases.key(PhaseTank.contents(stack).getFluid());
+        var fluid=PhaseTank.contents(stack).getFluid();
+        int tint=ReactorGases.tint(fluid);
+        if (tint!=0) return tint&0xffffff;
+        String key=MaterialPhases.key(fluid);
         return key.isEmpty()?(gas?0xd2aaff:0x68cfff):MaterialPhases.color(key)&0xffffff;
     }
 
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
         super.appendHoverText(stack,context,lines,flag);
-        lines.add(PhaseTank.reading(PhaseTank.contents(stack),tier).copy().withStyle(ChatFormatting.AQUA));
+        var medium=PhaseTank.contents(stack);
+        lines.add(PhaseTank.reading(medium,tier).copy().withStyle(ChatFormatting.AQUA));
         if (tier==0) lines.add(Component.translatable("hint.miststar.tank_cold").withStyle(ChatFormatting.GOLD));
         if (tier==1) lines.add(Component.translatable("hint.miststar.tank_manual").withStyle(ChatFormatting.GRAY));
         if (tier>=2) {
@@ -78,7 +82,9 @@ final class PhaseTankItem extends BlockItem {
             lines.add(Component.translatable(tier==2?"hint.miststar.tank_passive":"hint.miststar.tank_flow",
                     PhaseTank.rate(gas,tier)).withStyle(ChatFormatting.GRAY));
         }
-        lines.add(Component.translatable(PhaseTank.contents(stack).isEmpty()?"hint.miststar.tank_use":"hint.miststar.tank_filled").withStyle(ChatFormatting.GRAY));
+        String hint=medium.isEmpty()?"hint.miststar.tank_use":ReactorGases.sealed(medium.getFluid())?
+                "hint.miststar.tank_sealed":"hint.miststar.tank_filled";
+        lines.add(Component.translatable(hint).withStyle(ChatFormatting.GRAY));
     }
 
     private boolean canUse(Player player,ItemStack held) {
@@ -246,6 +252,7 @@ final class PhaseTankItem extends BlockItem {
         var held=player.getItemInHand(hand);
         if (!canUse(player,held)) return InteractionResultHolder.pass(held);
         var current=PhaseTank.contents(held);
+        if (ReactorGases.sealed(current.getFluid())) return InteractionResultHolder.pass(held);
         // 一格世界方块不携带流体组件。带组分的介质仍可在两个容器之间转移
         if (!current.isComponentsPatchEmpty()) return InteractionResultHolder.fail(held);
         boolean pour=!player.isSecondaryUseActive() && current.getAmount()>=VOLUME;

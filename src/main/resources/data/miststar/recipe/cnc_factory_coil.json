@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FJF",
+    "JGJ",
+    "FJF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:steel_plate"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "miststar:copper_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_factory_coil",
+    "count": 2
+  }
+}

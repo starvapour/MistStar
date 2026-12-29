@@ -17,10 +17,10 @@
       "item": "miststar:copper_wire"
     },
     "X": {
-      "item": "minecraft:charcoal"
+      "item": "miststar:ceramic_filter"
     },
     "Y": {
-      "item": "minecraft:bowl"
+      "item": "miststar:galvanized_rotor"
     },
     "U": {
       "item": "miststar:iron_biomass_generator"

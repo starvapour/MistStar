@@ -1,0 +1,30 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "FUG",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "B": {
+      "item": "miststar:silver_wire"
+    },
+    "U": {
+      "item": "miststar:cnc_compute_pipe"
+    },
+    "X": {
+      "item": "miststar:silver_clad_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:super_compute_pipe",
+    "count": 1
+  }
+}

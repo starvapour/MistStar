@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:wood_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:wood_storage_power",
+      "miststar:wood_storage_liquid",
+      "miststar:wood_storage_gas",
+      "miststar:wood_storage_item",
+      "miststar:wood_storage_shell",
+      "miststar:wood_storage_port"
+    ]
+  }
+}

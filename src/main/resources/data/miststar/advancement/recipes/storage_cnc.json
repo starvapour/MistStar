@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:control_unit"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:cnc_storage_power",
+      "miststar:cnc_storage_liquid",
+      "miststar:cnc_storage_gas",
+      "miststar:cnc_storage_item",
+      "miststar:cnc_storage_shell",
+      "miststar:cnc_storage_port"
+    ]
+  }
+}

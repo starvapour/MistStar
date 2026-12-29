@@ -23,7 +23,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -35,10 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -175,10 +171,6 @@ final class HyperParticles {
     }
 
     private static final class Tank extends Block implements EntityBlock {
-        // 三环绕中心转动，固定交互轮廓覆盖低座、环心与外环扫过的范围
-        private static final VoxelShape BODY=Shapes.or(box(2,0,2,14.5,2,14.5),box(4.5,1.08,4.5,11.5,15.92,11.5),
-                box(2,3,2,14,14,14),box(.58,5,4,15.42,12,12),box(4,5,.58,12,12,15.42));
-
         Tank() {
             super(Properties.of().strength(2.5f,6f).sound(SoundType.METAL).noOcclusion().noLootTable()
                     .pushReaction(PushReaction.BLOCK));
@@ -192,10 +184,6 @@ final class HyperParticles {
                     || !(level.getBlockEntity(pos) instanceof Vessel vessel)) return InteractionResult.PASS;
             if (!level.isClientSide) player.displayClientMessage(reading(vessel.stored()),true);
             return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
-            return BODY;
         }
 
         @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack) {

@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "line": "fraction",
+  "tier": 4,
+  "ticks": 280,
+  "first": {
+    "item": "miststar:sorption_filter"
+  },
+  "first_count": 1,
+  "input_fluid": {
+    "id": "miststar:crude_oil",
+    "amount": 1000
+  },
+  "result": {
+    "id": "miststar:bitumen",
+    "count": 2
+  },
+  "byproduct": {
+    "id": "miststar:carbon_dust",
+    "count": 1
+  }
+}

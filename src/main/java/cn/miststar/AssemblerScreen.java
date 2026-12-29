@@ -155,7 +155,7 @@ public final class AssemblerScreen extends MachinePanel<AssemblerMenu> {
             if (!id.isEmpty()) tip=Component.empty().append(tip).append("\n").append(id.getHoverName());
         } else if (isHovering(114,114,84,20,mx,my)) {
             tip=menu.locked()?text("locked"):menu.choice()>0?text("lock_help"):text("help");
-        } else if (isHovering(8,24,15,44,mx,my)) tip=label("charge",menu.energy(),energyCapacity(),
+        } else if (overGauge(12,19,mx,my)) tip=label("charge",menu.energy(),energyCapacity(),
                 MachineMenu.join(menu.value(16),menu.value(MachineMenu.RATE_HIGH)));
         else if (portsOpen() && isHovering(236,45,22,20,mx,my)) tip=label("front_help");
         else if (isHovering(35,94,160,8,mx,my)) tip=label("progress",menu.value(0),MachineAssembler.STEPS);
@@ -223,12 +223,7 @@ public final class AssemblerScreen extends MachinePanel<AssemblerMenu> {
             g.fill(160+i,45-h,161+i,45+h,DARK);
             g.fill(160+i,45-h+1,161+i,45+h,i*MachineAssembler.STEPS<menu.value(0)*13?GOLD:0xff969696);
         }
-        int top=66-Math.clamp(menu.energy()*41L/Math.max(1,energyCapacity()),0,41);
-        g.fill(10,24,24,67,DARK);
-        g.fill(11,25,23,66,0xff535353);
-        g.fill(11,top,23,66,FE);
-        g.fill(11,top,13,66,0x4affffff);
-        for (int y=30;y<66;y+=6) g.fill(19,y,23,y+1,0x88000000);
+        meter(g,12,19,menu.energy(),energyCapacity(),CHARGE,FE);
         g.fill(35,95,195,100,DARK);
         g.fill(36,96,194,99,0xff787878);
         g.fill(36,96,36+158*menu.value(0)/MachineAssembler.STEPS,99,GOLD);

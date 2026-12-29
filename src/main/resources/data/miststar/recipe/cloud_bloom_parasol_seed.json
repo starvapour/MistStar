@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:cloud_bloom_flower"
+    },
+    {
+      "item": "miststar:cloud_bloom_pollen"
+    }
+  ],
+  "result": {
+    "id": "miststar:cloud_bloom_parasol_seed",
+    "count": 1
+  }
+}

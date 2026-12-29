@@ -1,6 +1,6 @@
 package cn.miststar;
 
-/** Coordinates are already warped and folded into the 24576-block continent tile. */
+/** Coordinates are already warped and folded into the 24576-unit continent map. */
 final class SeaLandmarks {
     static final int SEA = 63;
     record Sample(double weight, double height, double continentalness, double temperature, double erosion) {}

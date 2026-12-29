@@ -41,7 +41,7 @@ final class MetalTable extends CraftingTableBlock implements EntityBlock {
     static final DirectionProperty FACING=HorizontalDirectionalBlock.FACING;
     private static final MapCodec<MetalTable> TABLE_CODEC=simpleCodec(MetalTable::new);
     static final DeferredHolder<Block,MetalTable> BLOCK=Miststar.BLOCKS.register(ID,()->
-            new MetalTable(Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5f)));
+            new MetalTable(Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5f).noOcclusion()));
     static final DeferredHolder<Item,BlockItem> ITEM=Miststar.ITEMS.register(ID,()->new BlockItem(BLOCK.get(),new Item.Properties()));
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"miststar");
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<Grid>> TYPE=TYPES.register(ID,()->

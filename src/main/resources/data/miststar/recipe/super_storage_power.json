@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "JUY",
+    " G "
+  ],
+  "key": {
+    "U": {
+      "item": "miststar:cnc_storage_power"
+    },
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "miststar:silver_wire"
+    },
+    "X": {
+      "item": "miststar:lithium_cell"
+    },
+    "Y": {
+      "item": "miststar:silver_clad_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:super_storage_power",
+    "count": 1
+  }
+}

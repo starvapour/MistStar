@@ -11,6 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.material.Fluid;
@@ -38,6 +39,10 @@ record ConduitTrace(BlockPos start,byte[] path,ItemStack stack,Fluid fluid,int g
     // 只同步模型所需信息，箱内物品、书页和设备存档不随动画广播
     static ItemStack display(ItemStack item) {
         var stack=new ItemStack(item.getItem());
+        if (item.getItem() instanceof BlockItem block && block.getBlock() instanceof Conduits.Pipe pipe
+                && pipe.kind==Conduits.Kind.BUNDLE) {
+            BundleParts.appearance(stack,BundleParts.mask(item));
+        }
         stack.set(DataComponents.CUSTOM_MODEL_DATA,item.get(DataComponents.CUSTOM_MODEL_DATA));
         stack.set(DataComponents.DYED_COLOR,item.get(DataComponents.DYED_COLOR));
         var contents=item.get(DataComponents.POTION_CONTENTS);
@@ -65,8 +70,8 @@ record ConduitTrace(BlockPos start,byte[] path,ItemStack stack,Fluid fluid,int g
         if (visible==null) return;
         var level=(ServerLevel)root.getLevel();
         int size=end.step().depth();
-        // 依实际交付量选脉冲速度。长线限制总延迟，按整条路线计算后再裁剪玩家视野
-        float pulse=sample==Conduits.Kind.ENERGY?Math.min(3.5f,24f/size)*(1-.025f*(31-Integer.numberOfLeadingZeros(moved))):0;
+        // 传递实际交付的 FE；收端用各段额定流量求亮度，整条通路同时点亮。
+        float pulse=sample==Conduits.Kind.ENERGY?moved:sample==Conduits.Kind.COMPUTE?-moved:0;
         byte[] path=new byte[size+1];
         path[outward?0:size]=direction(side.getOpposite(),outward);
         path[outward?size:0]=direction(end.side(),outward);

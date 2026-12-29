@@ -13,16 +13,17 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 final class GridPowerEntity extends MachineLight implements MenuProvider {
-    private static final int INPUT=1,OUTPUT=2;
+    private static final int INPUT=1,OUTPUT=2,EXHAUST=3;
     final int tier;
     final String kind;
     final boolean generator;
@@ -30,11 +31,23 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     final SimpleContainer inventory;
     final GridPowerCrank crank;
     final GridPowerWater tank;
-    int energy,heat;
+    final GeothermalTank geothermal;
+    final NuclearFuel nuclear;
+    final SteamCycle steam;
+    // 停机后，只有待取出的产物继续开放橙口。单独剩下的原料仍可用手持气罐取回。
+    private static final int PRODUCTS=3,RESIDUE=4;
+    private int reactorPorts,steamPorts;
+    private boolean computePort;
+    private final ComputeLoad compute=new ComputeLoad();
+    int energy,heat,heatRemainder;
+    // 点火时锁定本批余热，停机、换插件和拆装均不重估。热液补充时含上一批结转的热量。
+    private long initialHeat;
     private String station="";
-    boolean pull,push,ambient;
+    boolean pull,ambient;
+    final boolean push=true;
     private boolean active,busy,flow,towerRunning;
-    private int fuelLeft,bucketLeft,transferred,cursor,output;
+    private long fusionStart=-1;
+    private int fuelLeft,hydrogenUsed,transferred,cellFlow,cursor,output;
     private PowerStation.Condition condition=PowerStation.Condition.READY;
     private long weatherAfter,weatherPosition=Long.MIN_VALUE;
     private WeatherControl.Area weatherOverride;
@@ -47,11 +60,13 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         tier=unit.tier;
         kind=unit.kind;
         generator=unit.generator;
-        push=tier==2;
         crank=kind.equals(MachineGuide.HAND)?new GridPowerCrank():null;
         tank=kind.equals("solar_generator") && tier>=3?new GridPowerWater(this):null;
         ambient=kind.equals("solar_generator") || crank!=null;
-        inventory=new SimpleContainer(geothermal()?3:2);
+        geothermal=kind.equals("geothermal_generator")?new GeothermalTank(this):null;
+        nuclear=NuclearFuel.supports(kind,tier)?new NuclearFuel(this):null;
+        steam=SteamCycle.supports(kind,tier)?new SteamCycle(this):null;
+        inventory=new SimpleContainer(nuclear==null?2:3);
         inventory.addListener(c->setChanged());
     }
 
@@ -65,12 +80,17 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     int rate() { return PowerStation.rate(Factories.inspect(this),tier); }
     int production() { return PowerStation.production(Factories.inspect(this),kind,tier); }
     int output() { return output; }
-    int water() { return tank==null?0:tank.amount; }
+    long initialHeat() { return heat>0?Math.max(initialHeat,heat):0; }
+    int water() { return steam==null?0:steam.water(); }
     boolean towerRunning() { return towerRunning; }
     PowerStation.Condition condition() { return condition; }
-    private boolean geothermal() { return kind.equals("geothermal_generator"); }
+    FluidStack hotFluid() { return geothermal==null?FluidStack.EMPTY:geothermal.contents(); }
+    private int coast;
+    int fuelVisual;
     boolean active() { return active; }
-    @Override int emission() { return active?working(kind,tier):0; }
+    long fusionStart() { return fusionStart; }
+    boolean turning() { return active || coast>0; }
+    @Override int emission() { return turning()?working(kind,tier):0; }
     String station() { return station; }
     boolean paused(Factories.Line line) { return heat>0 && !station.isEmpty() && !station.equals(line.id()); }
 
@@ -80,8 +100,48 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (level!=null && before.getValue(Machines.FACING)!=state.getValue(Machines.FACING)) invalidateCapabilities();
     }
 
+    private int storedPort(int mode) {
+        return MachinePortState.grid(generator,crank==null && (!kind.equals("solar_generator") || tank!=null),
+                nuclear!=null || steam!=null).withCompute(nuclear!=null && tier==5).current(mode);
+    }
+
+    private boolean products() {
+        return nuclear!=null && (nuclear.gas(2)>0 || nuclear.gas(3)>0 || !getItem(2).isEmpty());
+    }
+
+    MachinePortState portOptions(Factories.Line line) {
+        return MachinePortState.grid(generator,!generator || GridPowerMenu.hasMaterialInput(kind,line),
+                nuclear!=null && (NuclearFuel.type(line)!=0 || products()) || steam!=null && steam.exhaust(line))
+                .withCompute(ComputeLoad.demand(line.id(),tier)>0);
+    }
+
+    int portMode(int index,Factories.Line line) { return portOptions(line).current(sides[index]); }
+
+    int shownPort(int index) {
+        return MachinePortState.grid(generator,!ambient,reactorPorts!=0 && reactorPorts!=RESIDUE || (steamPorts&2)!=0)
+                .withCompute(computePort).current(sides[index]);
+    }
+
+    boolean reactorAccess() {
+        if (nuclear==null) return false;
+        if (level!=null && level.isClientSide) return reactorPorts!=0;
+        return nuclear.residue() || level!=null && NuclearFuel.type(Factories.inspect(this))!=0;
+    }
+
+    boolean exhaustPort() {
+        if (nuclear==null) return false;
+        if (level!=null && level.isClientSide) return reactorPorts!=0 && reactorPorts!=RESIDUE;
+        return products() || level!=null && NuclearFuel.type(Factories.inspect(this))!=0;
+    }
+
+    private void normalizePorts() {
+        for (int i=0;i<sides.length;i++) sides[i]=storedPort(sides[i]);
+    }
+
     void setPort(int index,int mode) {
-        sides[index]=mode;
+        // 已成型但尚未迎来首刻时也先对齐结构，避免下一刻作废刚从机头取得的接口。
+        if (steam!=null && level!=null && !level.isClientSide && !isRemoved()) refreshPorts(Factories.inspect(this));
+        sides[index]=storedPort(mode);
         invalidateCapabilities();
         MachinePortState.changed(this,index);
         setChanged();
@@ -89,23 +149,49 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     boolean setting(int id) {
+        if (busy) return false;
         if (id>=9 && id<=13) {
             int side=id-9;
-            setPort(side,(sides[side]+1)%3);
+            setPort(side,portOptions(Factories.inspect(this)).next(sides[side],false));
             return true;
-        } else if (tier>=3 && id==7) pull=!pull;
-        else if (tier>=3 && id==8) push=!push;
+        } else if (steam!=null && id==20 && !isRemoved() && level!=null && !level.isClientSide) {
+            var line=Factories.inspect(this);
+            if (!SteamCycle.produces(line.id())) return false;
+            steam.toggle();
+            refreshPorts(line);
+        } else if (generator && tier>=3 && id==7 && GridPowerMenu.hasMaterialInput(kind,Factories.inspect(this))) pull=!pull;
         else return false;
         setChanged();
         updateLight(true);
         return true;
     }
 
-    private int mode(Direction side) {
-        if (level==null || side==null || isRemoved()) return 0;
+    private int sideIndex(Direction side) {
+        if (level==null || side==null || isRemoved()) return -1;
         var front=getBlockState().getValue(Machines.FACING);
-        for (int i=0;i<sides.length;i++) if (MachinePorts.side(front,i)==side) return sides[i];
-        return 0;
+        for (int i=0;i<sides.length;i++) if (MachinePorts.side(front,i)==side) return i;
+        return -1;
+    }
+
+    // 给水、蒸汽端口还要复核当前装配图。先查面设置，避免同一次查询重复扫描整座塔。
+    int configured(Direction side) {
+        int index=sideIndex(side);
+        return index<0?0:generator?MachinePortState.gridBase(sides[index]):sides[index];
+    }
+
+    int mode(Direction side) {
+        int i=sideIndex(side);
+        if (i<0) return 0;
+        int mode=sides[i];
+        if (!generator || mode==0 || mode==OUTPUT) return mode;
+        return MachinePortState.gridBase(level.isClientSide?shownPort(i):portMode(i,Factories.inspect(this)));
+    }
+
+    private int electric(Direction side) {
+        int index=sideIndex(side);
+        if (index<0) return 0;
+        if (!generator) return sides[index];
+        return MachinePortState.gridPower(sides[index])?OUTPUT:0;
     }
 
     // 主动与被动、进出及物品充电共用整机的电量预算，换面不会补充余量
@@ -114,10 +200,23 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (lastTick==now) return;
         lastTick=now;
         transferred=0;
-        bucketLeft=fuelLeft=PowerTuning.ITEMS.get(tier);
+        hydrogenUsed=0;
+        cellFlow=0;
+        fuelLeft=PowerTuning.ITEMS.get(tier);
     }
 
     private int remaining(int limit) { return Math.max(0,limit-transferred); }
+
+    // 直连和电线共用箱间方向。只在真实转移后锁定，发电机供电和普通负载用电不占方向。
+    boolean cellAllowed(boolean sending) {
+        if (generator || isRemoved() || level==null || level.isClientSide) return false;
+        refresh();
+        return cellFlow==0 || cellFlow==(sending?OUTPUT:INPUT);
+    }
+
+    void cellMoved(boolean sending) {
+        if (cellAllowed(sending)) cellFlow=sending?OUTPUT:INPUT;
+    }
 
     private void transfer(int delta) {
         if (delta==0) return;
@@ -128,16 +227,15 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     IEnergyStorage power(Direction side) {
-        int access=mode(side);
-        if (access==OUTPUT || access==INPUT && !generator) return new Port(side,access);
-        return null;
+        int access=electric(side);
+        return access==OUTPUT || access==INPUT && !generator?new Port(side,access):null;
     }
 
     private final class Port implements IEnergyStorage {
         private final Direction side;
         private final int access;
         Port(Direction side,int access) { this.side=side; this.access=access; }
-        private boolean open() { return mode(side)==access && !busy; }
+        private boolean open() { return !busy && electric(side)==access; }
         @Override public boolean canReceive() { return access==INPUT && open(); }
         @Override public boolean canExtract() { return access==OUTPUT && open(); }
         @Override public int getEnergyStored() { return open()?energy:0; }
@@ -155,20 +253,22 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             if (amount<=0 || !canExtract() || !simulate && level.isClientSide) return 0;
             refresh();
             int n=Math.min(amount,energy);
-            // 请求超过单机额度时才复查扩建结构，拆装不能刷新当刻已用额度
+            // 请求超出单机额度或配置了机组降额时复查结构，拆装不能刷新当刻已用额度
             int base=GridPower.rate(tier);
-            if (n>remaining(base)) n=Math.min(n,remaining(rate()));
+            if (n>remaining(base) || generator && PowerTuning.percent("transfer")<100)
+                n=Math.min(n,remaining(generator?rate():base));
             if (!simulate) transfer(-n);
             return n;
         }
     }
 
     IItemHandler fuelPort(Direction side) {
-        if (!generator || ambient || tank!=null || crank!=null) return null;
-        if (geothermal() && mode(side)==OUTPUT) return buckets(side);
-        if (mode(side)!=INPUT) return null;
+        if (!generator || tank!=null || crank!=null || geothermal!=null) return null;
+        int access=mode(side);
+        if (access==EXHAUST) return nuclear!=null && exhaustPort()?spentPort(side):null;
+        if (access!=INPUT) return null;
         return new IItemHandler() {
-            private boolean open(int slot) { return slot==0 && !ambient && mode(side)==INPUT && !busy; }
+            private boolean open(int slot) { return slot==0 && !busy && mode(side)==INPUT; }
             @Override public int getSlots() { return 1; }
             @Override public ItemStack getStackInSlot(int slot) { return open(slot)?getItem(0).copy():ItemStack.EMPTY; }
             @Override public int getSlotLimit(int slot) { return open(slot)?inventory.getMaxStackSize():0; }
@@ -184,38 +284,82 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         };
     }
 
-    boolean waterOpen(Direction side,boolean internal) {
-        return (internal || !busy) && mode(side)==INPUT && Factories.inspect(this).id().equals("solar");
-    }
-
-    private IItemHandler buckets(Direction side) {
+    private IItemHandler spentPort(Direction side) {
         return new IItemHandler() {
-            private boolean open(int slot) { return slot==0 && mode(side)==OUTPUT && !busy; }
+            private boolean open(int slot) { return slot==0 && !busy && mode(side)==EXHAUST && exhaustPort(); }
             @Override public int getSlots() { return 1; }
             @Override public ItemStack getStackInSlot(int slot) { return open(slot)?getItem(2).copy():ItemStack.EMPTY; }
-            @Override public int getSlotLimit(int slot) { return open(slot)?Items.BUCKET.getDefaultMaxStackSize():0; }
+            @Override public int getSlotLimit(int slot) { return open(slot)?inventory.getMaxStackSize():0; }
             @Override public boolean isItemValid(int slot,ItemStack stack) { return false; }
             @Override public ItemStack insertItem(int slot,ItemStack stack,boolean simulate) { return stack; }
             @Override public ItemStack extractItem(int slot,int amount,boolean simulate) {
-                if (!open(slot) || amount<=0 || !simulate && level.isClientSide) return ItemStack.EMPTY;
+                if (amount<=0 || !open(slot) || !simulate && level.isClientSide) return ItemStack.EMPTY;
                 refresh();
-                int n=Math.min(amount,Math.min(bucketLeft,getItem(2).getCount()));
+                int n=Math.min(amount,Math.min(fuelLeft,getItem(2).getCount()));
                 if (n<=0) return ItemStack.EMPTY;
                 if (simulate) return getItem(2).copyWithCount(n);
-                bucketLeft-=n;
+                fuelLeft-=n;
                 return inventory.removeItem(2,n);
             }
         };
     }
 
-    private void pushBuckets(IItemHandler to) {
-        int n=Math.min(bucketLeft,getItem(2).getCount());
-        int accepted=n-ItemHandlerHelper.insertItem(to,getItem(2).copyWithCount(n),false).getCount();
-        if (accepted>0) {
-            bucketLeft-=accepted;
-            inventory.removeItem(2,accepted);
-        }
+    private boolean sendSpent(IItemHandler target) {
+        int n=Math.min(fuelLeft,getItem(2).getCount());
+        if (n<=0) return false;
+        var remaining=ItemHandlerHelper.insertItemStacked(target,getItem(2).copyWithCount(n),false);
+        int sent=n-Math.clamp(remaining.getCount(),0,n);
+        if (sent==0) return false;
+        inventory.removeItem(2,sent);
+        fuelLeft-=sent;
+        return true;
     }
+
+    boolean waterOpen(Direction side,boolean internal) {
+        return steam!=null && (internal || !busy) && configured(side)==INPUT && steam.canFillWater(Factories.inspect(this));
+    }
+
+    IFluidHandler gasPort(Direction face) {
+        if (kind.equals("generator") && configured(face)==INPUT && GridHydrogen.accepts(this,Factories.inspect(this)))
+            return new GridHydrogen(this,face);
+        return SteamCycle.join(nuclear==null?null:nuclear.port(face),steam==null?null:steam.port(face));
+    }
+
+    // 氢气进入空炉后直接点火，沿用单机余热的限速、存档和拆装规则
+    int burnHydrogen(int amount,boolean execute) {
+        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity()) return 0;
+        refresh();
+        int n=Math.min(amount,PowerTuning.gasRate(tier)-hydrogenUsed);
+        n=Math.min(n,Math.ceilDiv(capacity()-energy,GridHydrogen.YIELD));
+        if (n<=0) return 0;
+        if (execute) {
+            hydrogenUsed+=n;
+            heat=n*GridHydrogen.YIELD;
+            initialHeat=heat;
+            fuelVisual=-net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(ReactorGases.hydrogen());
+            station="";
+            setChanged();
+        }
+        return n;
+    }
+
+    IFluidHandler fluidPort(Direction face) {
+        int access=configured(face);
+        if (access!=INPUT && access!=EXHAUST) return null;
+        if (access==INPUT) {
+            if (tank!=null) return tank.port(face);
+            var water=steam==null || steam.mode()==0?null:steam.feed.port(face);
+            if (geothermal!=null) return SteamCycle.join(geothermal.port(face),water);
+            if (water!=null) return water;
+        }
+        return gasPort(face);
+    }
+
+    boolean hotOpen(Direction side,boolean internal) {
+        return (internal || !busy) && mode(side)==INPUT;
+    }
+
+    boolean canHandleFluid() { return !busy && !isRemoved(); }
 
     private ItemStack insertFuel(ItemStack stack,boolean simulate) {
         var current=getItem(0);
@@ -253,7 +397,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 var face=getBlockState().getValue(Machines.FACING);
                 var light=PowerStation.mirrors(world,worldPosition,face);
                 if (!light.available()) return light;
-                top=worldPosition.relative(face.getCounterClockWise(),3).relative(face.getOpposite(),3).above(5);
+                top=PowerStation.towerTop(worldPosition,face);
             } else {
                 var light=PowerStation.sunlight(world,top);
                 if (!light.available()) return light;
@@ -276,50 +420,131 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         };
     }
 
-    private boolean bucketFits() {
-        var stack=getItem(2);
-        return stack.isEmpty() || stack.is(Items.BUCKET) && stack.getCount()<stack.getMaxStackSize();
+    private int releaseHeat(Factories.Line line,int limit,boolean oldSingle) {
+        long credit=1000L*heat+heatRemainder;
+        long missing=1000L*limit-credit;
+        long added=0;
+        if (!oldSingle && missing>0) {
+            int perBucket=geothermal.yieldFE(line);
+            if (perBucket<=0 && heat==0) condition=PowerStation.Condition.HOT_FLUID;
+            if (perBucket>0) fuelVisual=-net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(geothermal.fluidType());
+            added=geothermal.consume(missing,perBucket);
+            credit+=added;
+            if (added>0) {
+                station=line.id();
+                initialHeat=credit/1000;
+            }
+        }
+        int produced=(int)Math.min(limit,credit/1000);
+        heat=(int)(credit/1000-produced);
+        heatRemainder=(int)(credit%1000);
+        // 小于 1 FE 的零头只参与下一次相加，不再享受机组或插件加成。
+        if (heat==0) station="";
+        if (produced>0 || added>0) setChanged();
+        return produced;
     }
 
     private int generate(Factories.Line line) {
         if (crank!=null) return crank.generate(this);
+        // 装饰成型时不能自动回退到单机发电，已存电量仍可输出。
+        if (line.id().isEmpty() && Factories.displayOnly(this)) {
+            condition=PowerStation.Condition.DISPLAY_ONLY;
+            return 0;
+        }
         boolean tower=tank!=null && line.id().equals("solar");
         if (tower) tank.emptyBucket();
-        // 新建机组先按原单机功率释放上次的零散余热，不能用普通燃料点燃聚变
-        if (heat>0 && station.isEmpty()) line=Factories.NONE;
+        boolean boiler=steam!=null && steam.boiling(line);
+        boolean useSteam=steam!=null && steam.amount()>0 && SteamCycle.accepts(line.id());
+        // 单机余热仍按原有额度结算。汽轮优先用汽，锅炉则只把旧热转为蒸汽，不能借此点燃新燃料。
+        boolean oldSingle=heat>0 && station.isEmpty() && !line.id().isEmpty();
+        if (oldSingle && !boiler && !useSteam) line=Factories.NONE;
         condition=environment(line);
-        if (tower && condition.available() && water()<PowerTuning.waterUse()) condition=PowerStation.Condition.WATER;
-        if (geothermal() && heat==0 && !bucketFits()) condition=PowerStation.Condition.BUCKETS;
-        if (!condition.available() || energy>=capacity() || paused(line)) return 0;
+        if (!condition.available() || paused(line)) return 0;
         int rated=PowerStation.production(line,kind,tier);
         if (condition==PowerStation.Condition.DIM) rated/=2;
-        int limit=Math.min(rated,capacity()-energy);
-        if (PowerStation.renewable(line,kind)) {
-            if (limit<=0) return 0;
-            if (tower) tank.amount-=PowerTuning.waterUse();
-            energy+=limit;
-            setChanged();
-            return limit;
+        // 热量只能走一条路径。外送时不要求电池有空位，也不额外收取直接发电的塔用水。
+        if (boiler) {
+            if (steam.amount()>=steam.capacity()) condition=PowerStation.Condition.STEAM_FULL;
+            else if (water()==0) condition=PowerStation.Condition.WATER;
+            else {
+                int budget=steam.budget(rated);
+                if (oldSingle) {
+                    int n=Math.min(budget,Math.min(heat,GridPower.production(kind,tier)));
+                    heat-=n;
+                    steam.boil(n);
+                } else if (budget>0) {
+                    int released=tower?budget:geothermal!=null?releaseHeat(line,budget,false):burn(line,budget);
+                    steam.boil(released);
+                }
+            }
+            return 0;
         }
+        if (tower && water()<PowerTuning.waterUse()) {
+            condition=PowerStation.Condition.WATER;
+            return 0;
+        }
+        int limit=Math.min(rated,capacity()-energy);
+        if (limit<=0) return 0;
+        if (line.id().equals("fusion")) {
+            if (nuclear==null || !nuclear.ready(NuclearFuel.FUSION)) {
+                condition=PowerStation.Condition.REACTOR_FULL;
+                return 0;
+            }
+            if (heat==0 && (nuclear.gas(0)<NuclearFuel.BATCH || nuclear.gas(1)<NuclearFuel.BATCH)
+                    && !PowerStation.accepts(line,kind,getItem(0))) return 0;
+            // 只缩减本刻可释放的热量，保留本批燃料和待结算的氦气
+            int allowance=compute.advance(this,ComputeLoad.demand(line.id(),tier),rated);
+            if (allowance<0) {
+                condition=PowerStation.Condition.COMPUTE;
+                return 0;
+            }
+            if (allowance==0) {
+                setChanged();
+                return 0;
+            }
+            limit=Math.min(limit,allowance);
+        }
+        int produced;
+        if (useSteam) produced=steam.consume(limit);
+        else if (geothermal!=null) produced=releaseHeat(line,limit,oldSingle);
+        else if (PowerStation.renewable(line,kind)) {
+            if (tower) tank.amount-=PowerTuning.waterUse();
+            produced=limit;
+        } else produced=burn(line,limit);
+        if (produced>0) {
+            energy+=produced;
+            setChanged();
+        }
+        return produced;
+    }
+
+    private int burn(Factories.Line line,int limit) {
+        int reactor=NuclearFuel.type(line);
         int produced=0;
         do {
+            if (reactor!=0 && (nuclear==null || !nuclear.ready(reactor))) {
+                if (produced==0) condition=PowerStation.Condition.REACTOR_FULL;
+                break;
+            }
             if (heat==0) {
-                int batch=PowerStation.yieldFE(line,kind,tier,getItem(0));
-                if (batch==0 || geothermal() && !bucketFits()) break;
-                inventory.removeItem(0,1);
-                if (geothermal()) inventory.setItem(2,new ItemStack(Items.BUCKET,getItem(2).getCount()+1));
+                int batch=reactor==0?PowerStation.yieldFE(line,kind,tier,getItem(0)):nuclear.start(line);
+                if (batch==0) break;
+                if (reactor==0) {
+                    fuelVisual=net.minecraft.world.item.Item.getId(getItem(0).getItem());
+                    inventory.removeItem(0,1);
+                }
                 heat=batch;
+                initialHeat=batch;
                 station=line.id();
             }
             int n=Math.min(limit-produced,heat);
             heat-=n;
             produced+=n;
-            if (heat==0) station="";
+            if (heat==0) {
+                station="";
+                if (reactor!=0) nuclear.complete();
+            }
         } while (produced<limit && !line.id().isEmpty());
-        if (produced>0) {
-            energy+=produced;
-            setChanged();
-        }
         return produced;
     }
 
@@ -328,85 +553,185 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         int transferLeft=remaining(limit);
         if (transferLeft==0 || energy==0 || stack.isEmpty()) return;
         var battery=stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (battery!=null && battery.canReceive())
-            transfer(-battery.receiveEnergy(Math.min(energy,transferLeft),false));
+        if (battery!=null && battery.canReceive()) send(battery,transferLeft);
+    }
+
+    private void send(IEnergyStorage target,int allowance) {
+        int offer=Math.min(energy,allowance);
+        if (offer>0) transfer(-Math.clamp(target.receiveEnergy(offer,false),0,offer));
+    }
+
+    private void connect(FactoryPorts.Neighbor neighbor,int allowance,boolean sending) {
+        var pos=neighbor.pos();
+        var endpoint=level.getBlockEntity(pos);
+        // 岚星电线统一按网络调度。两台岚星设备直连时由输出端送电，蓝口另可从外部被动电源抽取。
+        if (endpoint instanceof ConduitEntity || !sending && (endpoint instanceof GridPowerEntity
+                || endpoint instanceof Factories.Anchor || endpoint instanceof StoragePort)) return;
+        var target=level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,neighbor.face().getOpposite());
+        if (target==null) return;
+        boolean accepts=target.canReceive(),supplies=target.canExtract();
+        if (sending && !accepts || !sending && !supplies) return;
+        var cell=StorageTransfer.cell(endpoint);
+        boolean between=!generator && (cell!=null || accepts && supplies);
+        if (between && (!cellAllowed(sending) || !StorageTransfer.cellAllowed(cell,!sending))) return;
+        int before=transferred;
+        if (sending) send(target,allowance);
+        else {
+            int request=Math.min(allowance,capacity()-energy);
+            if (request>0) transfer(Math.clamp(target.extractEnergy(request,false),0,request));
+        }
+        if (between && transferred!=before) {
+            cellMoved(sending);
+            StorageTransfer.cellMoved(cell,!sending);
+        }
     }
 
     // 依次轮换已加载邻居，只按对端实际接收或交付的数量扣账
     private void neighbors(Factories.Line line,int limit) {
         var front=getBlockState().getValue(Machines.FACING);
-        boolean tower=tank!=null && line.id().equals("solar");
+        boolean waterIn=steam!=null && steam.canFillWater(line);
+        boolean steamIn=steam!=null && SteamCycle.accepts(line.id());
         int first=cursor;
         for (int i=0;i<sides.length;i++) {
             int index=(first+i)%sides.length;
-            boolean input=sides[index]==INPUT && pull;
-            boolean buckets=!input && geothermal() && tier>=3 && bucketLeft>0 && !getItem(2).isEmpty();
-            if (!input && (sides[index]!=OUTPUT || !push || energy==0 && !buckets)) continue;
-            if (input && tower) {
-                if (!tank.needsWater()) continue;
-                var face=MachinePorts.side(front,index);
-                var pos=worldPosition.relative(face);
-                if (!level.hasChunkAt(pos)) continue;
-                var from=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,face.getOpposite());
-                int before=tank.amount;
-                if (from!=null) tank.pull(face,from);
-                if (tank.amount!=before && cursor==first) cursor=(index+1)%sides.length;
+            int raw=portMode(index,line);
+            int mode=generator?MachinePortState.gridBase(raw):raw;
+            // 同面送电独立于物料收发，关闭主动抽料或没有待排产物时也能送电
+            if (generator && MachinePortState.gridPower(raw) && mode!=OUTPUT && energy>0 && remaining(limit)>0) {
+                var neighbor=FactoryPorts.neighbor(this,front,index);
+                if (neighbor!=null && level.hasChunkAt(neighbor.pos())) {
+                    int before=transferred;
+                    connect(neighbor,remaining(limit),true);
+                    if (transferred!=before && cursor==first) cursor=(index+1)%sides.length;
+                }
+            }
+            if (mode==0 || mode==OUTPUT && energy==0) continue;
+            if (mode==EXHAUST) {
+                boolean gas=nuclear!=null && nuclear.hasGas();
+                boolean vapor=steam!=null && steam.exhaust(line) && steam.canSend();
+                boolean rod=nuclear!=null && fuelLeft>0 && !getItem(2).isEmpty();
+                if (!gas && !vapor && !rod) continue;
+                var neighbor=FactoryPorts.neighbor(this,front,index);
+                if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
+                var target=neighbor.face().getOpposite();
+                boolean changed=false;
+                if (gas || vapor) {
+                    var to=ReactorGases.neighbor(level,neighbor.pos(),target);
+                    if (to!=null) {
+                        var side=MachinePorts.side(front,index);
+                        if (gas) changed=nuclear.send(side,to);
+                        if (vapor) changed|=steam.send(side,to);
+                    }
+                }
+                if (rod) {
+                    var to=level.getCapability(Capabilities.ItemHandler.BLOCK,neighbor.pos(),target);
+                    if (to!=null) changed|=sendSpent(to);
+                }
+                if (changed && cursor==first) cursor=(index+1)%sides.length;
                 continue;
             }
-            boolean fuel=input && generator;
+            boolean material=mode==INPUT && generator;
+            if (material && !pull || !generator && mode==INPUT && energy>=capacity()) continue;
             int transferLeft=remaining(limit);
-            if (fuel) {
+            boolean water=material && waterIn && steam.feed.needsWater();
+            boolean hot=material && geothermal!=null && geothermal.needsFluid();
+            boolean vapor=material && steamIn && steam.needsSteam();
+            boolean gas=material && nuclear!=null && NuclearFuel.type(line)==NuclearFuel.FUSION && nuclear.needsGas();
+            boolean hydrogen=material && heat==0 && getItem(0).isEmpty() && energy<capacity()
+                    && GridHydrogen.accepts(this,line);
+            boolean items=false;
+            if (material) {
                 var stack=getItem(0);
-                if (fuelLeft==0 || PowerStation.renewable(line,kind)
-                        || !stack.isEmpty() && stack.getCount()>=stack.getMaxStackSize()) continue;
-            } else if (!buckets && (transferLeft==0 || input && energy>=capacity())) continue;
+                items=fuelLeft>0 && geothermal==null && !PowerStation.renewable(line,kind)
+                        && (stack.isEmpty() || stack.getCount()<stack.getMaxStackSize());
+                if (!items && !gas && !vapor && !water && !hot && !hydrogen) continue;
+            } else if (transferLeft==0) continue;
+            var neighbor=FactoryPorts.neighbor(this,front,index);
+            if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
+            int before=material?fuelLeft:transferred;
             var face=MachinePorts.side(front,index);
-            var pos=worldPosition.relative(face);
-            if (!level.hasChunkAt(pos)) continue;
-            if (buckets) {
-                var target=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,face.getOpposite());
-                if (target!=null) pushBuckets(target);
-                if (transferLeft==0 || energy==0) continue;
+            var target=neighbor.face().getOpposite();
+            if (water || hot) {
+                var from=level.getCapability(Capabilities.FluidHandler.BLOCK,neighbor.pos(),target);
+                if (from!=null) {
+                    int oldWater=water(),oldHot=hot?geothermal.amount():0;
+                    if (water) steam.feed.pull(face,from);
+                    if (hot) geothermal.pull(face,from);
+                    if ((oldWater!=water() || hot && oldHot!=geothermal.amount()) && cursor==first)
+                        cursor=(index+1)%sides.length;
+                }
             }
-            int before=fuel?fuelLeft:transferred;
-            if (fuel) {
-                var inventory=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,face.getOpposite());
+            if (gas || vapor || hydrogen) {
+                var from=ReactorGases.neighbor(level,neighbor.pos(),target);
+                if (from!=null && (hydrogen?new GridHydrogen(this,face).pull(from)
+                        :gas?nuclear.pull(face,from):steam.pull(face,from)) && cursor==first)
+                    cursor=(index+1)%sides.length;
+            }
+            if (items) {
+                var inventory=level.getCapability(Capabilities.ItemHandler.BLOCK,neighbor.pos(),neighbor.face().getOpposite());
                 if (inventory!=null) pullFuel(inventory,line);
-            } else {
-                var other=level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,face.getOpposite());
-                if (other==null) continue;
-                if (input && other.canExtract()) transfer(other.extractEnergy(Math.min(transferLeft,capacity()-energy),false));
-                else if (!input && other.canReceive()) transfer(-other.receiveEnergy(Math.min(transferLeft,energy),false));
-            }
-            if (before!=(fuel?fuelLeft:transferred) && cursor==first) cursor=(index+1)%sides.length;
+            } else if (!material) connect(neighbor,transferLeft,mode==OUTPUT);
+            if (before!=(material?fuelLeft:transferred) && cursor==first) cursor=(index+1)%sides.length;
         }
+    }
+
+    private boolean refreshPorts(Factories.Line line) {
+        boolean noInput=generator && !GridPowerMenu.hasMaterialInput(kind,line);
+        int reactor=nuclear==null?0:NuclearFuel.type(line);
+        if (reactor==0 && nuclear!=null && nuclear.residue()) reactor=products()?PRODUCTS:RESIDUE;
+        int cycle=steam==null?0:steam.ports(line);
+        boolean requires=ComputeLoad.demand(line.id(),tier)>0;
+        boolean switched=ambient!=noInput || reactorPorts!=reactor || steamPorts!=cycle || computePort!=requires;
+        if (switched) {
+            ambient=noInput;
+            reactorPorts=reactor;
+            steamPorts=cycle;
+            computePort=requires;
+            invalidateCapabilities();
+            for (int i=0;i<sides.length;i++)
+                if (sides[i]!=0 && sides[i]!=OUTPUT) MachinePortState.changed(this,i);
+        }
+        return switched;
     }
 
     void tick() {
         if (busy || isRemoved() || level==null || level.isClientSide) return;
-        refresh();
-        var line=crank!=null?Factories.NONE:Factories.inspect(this);
-        boolean noInput=generator && PowerStation.renewable(line,kind) && !line.id().equals("solar");
-        boolean switched=ambient!=noInput;
-        if (switched) {
-            ambient=noInput;
-            invalidateCapabilities();
-            for (int i=0;i<sides.length;i++) if (sides[i]==INPUT) MachinePortState.changed(this,i);
+        if (!generator && Factories.auxiliary(this)) {
+            if (active) {
+                active=flow=false;
+                updateLight(true);
+            }
+            return;
         }
+        refresh();
+        int visual=fuelVisual;
+        var line=crank!=null?Factories.NONE:Factories.inspect(this);
+        boolean switched=refreshPorts(line);
+        if (steam!=null) steam.begin();
         int limit=PowerStation.rate(line,tier);
+        // 组件刚装齐时，核心可能仍在释放单机余热。仅在聚变燃料实际供电后同步一次点火时刻。
+        boolean fusing=line.id().equals("fusion") && (heat==0 || !station.isEmpty());
         output=generator?generate(line):0;
-        towerRunning=output>0 && line.id().equals("solar");
+        fusing&=output>0;
+        boolean ignitionChanged=fusing!=(fusionStart>=0);
+        if (ignitionChanged) fusionStart=fusing?level.getGameTime():-1;
+        boolean boiling=steam!=null && steam.output()>0;
+        towerRunning=(output>0 || boiling) && line.id().equals("solar");
         // 对端回调期间关闭本机外部接口，防止环路重复读取尚未扣除的电量
         busy=true;
         try {
             charge(limit);
-            if (pull || push && (energy>0 || geothermal() && tier>=3 && !getItem(2).isEmpty())) neighbors(line,limit);
+            if (pull || !generator || energy>0 || nuclear!=null && (nuclear.hasGas() || !getItem(2).isEmpty())
+                    || steam!=null && steam.exhaust(line) && steam.canSend()) neighbors(line,limit);
         } finally {
             busy=false;
         }
-        boolean running=generator?output>0:flow;
+        boolean running=generator?output>0 || boiling:flow;
         flow=false;
-        if (active!=running || switched) {
+        // 手摇包晚到时仅维持曲柄和照明。发电、缓存与界面读数仍以实际输出为准。
+        boolean previous=turning();
+        coast=crank==null || running?0:active?3:Math.max(0,coast-1);
+        if (active!=running || ignitionChanged || switched || previous!=(running || coast>0) || visual!=fuelVisual) {
             active=running;
             updateLight(true);
         }
@@ -423,9 +748,21 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         super.saveAdditional(tag,lookup);
         ContainerHelper.saveAllItems(tag,inventory.getItems(),lookup);
         tag.putInt("Energy",energy);
-        if (water()>0) tag.putInt("Water",water());
+        if (steam!=null) steam.save(tag);
+        if (geothermal!=null) {
+            geothermal.save(tag,lookup);
+            tag.putInt("HeatRemainder",heatRemainder);
+        }
         tag.putInt("Heat",heat);
+        if (heat>0) tag.putLong("InitialHeat",initialHeat());
+        if (heat>0 && fuelVisual!=0) {
+            var registry=fuelVisual>0?net.minecraft.core.registries.BuiltInRegistries.ITEM:net.minecraft.core.registries.BuiltInRegistries.FLUID;
+            var key=registry.getHolder(Math.abs(fuelVisual));
+            key.ifPresent(value->tag.putString(fuelVisual>0?"FuelItem":"FuelFluid",value.key().location().toString()));
+        }
         if (!station.isEmpty()) tag.putString("Station",station);
+        if (nuclear!=null) nuclear.save(tag);
+        compute.save(tag);
         tag.putBoolean("Pull",pull);
         tag.putBoolean("Push",push);
         tag.putIntArray("Sides",sides);
@@ -435,31 +772,60 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         super.loadAdditional(tag,lookup);
         if (tag.contains("Active")) {
             active=tag.getBoolean("Active");
+            fusionStart=tag.contains("FusionStart")?tag.getLong("FusionStart"):-1;
+            coast=tag.getBoolean("Turning")?1:0;
+            fuelVisual=tag.getInt("FuelVisual");
             if (tag.contains("Ports")) {
-                int bits=tag.getShort("Ports");
+                int bits=tag.getInt("Ports");
                 MachinePortState.decode(bits,sides);
-                pull=(bits&1024)!=0;
-                push=(bits&2048)!=0;
+                normalizePorts();
+                pull=generator && tier>=3 && (bits&1024)!=0;
                 ambient=(bits&4096)!=0;
+                reactorPorts=(bits&16384)!=0?RESIDUE:(bits&8192)!=0?1:0;
+                steamPorts=tag.getByte("SteamPorts");
+                computePort=tag.getBoolean("ComputePort");
             }
             return;
         }
         inventory.getItems().clear();
         ContainerHelper.loadAllItems(tag,inventory.getItems(),lookup);
         energy=Math.max(0,tag.getInt("Energy"));
-        if (tank!=null) tank.amount=Math.max(0,tag.getInt("Water"));
+        if (steam!=null) steam.load(tag);
+        if (geothermal!=null) {
+            inventory.getItems().set(0,ItemStack.EMPTY);
+            geothermal.load(tag,lookup);
+            heatRemainder=Math.clamp(tag.getInt("HeatRemainder"),0,999);
+        }
         heat=generator && crank==null && !kind.equals("solar_generator")?Math.max(0,tag.getInt("Heat")):0;
+        initialHeat=heat==0?0:Math.clamp(tag.getLong("InitialHeat"),(long)heat,0xffffffffL);
+        var fuelKey=net.minecraft.resources.ResourceLocation.tryParse(tag.getString(tag.contains("FuelItem")?"FuelItem":"FuelFluid"));
+        fuelVisual=0;
+        if (heat>0 && fuelKey!=null) {
+            var ids=net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            var liquids=net.minecraft.core.registries.BuiltInRegistries.FLUID;
+            fuelVisual=tag.contains("FuelItem")?ids.getId(ids.get(fuelKey)):-liquids.getId(liquids.get(fuelKey));
+        }
         station=heat==0?"":tag.getString("Station");
-        pull=tier>=3 && tag.getBoolean("Pull");
-        push=tier<3 || tag.getBoolean("Push");
+        if (nuclear!=null) nuclear.load(tag);
+        compute.load(tag);
+        pull=generator && tier>=3 && tag.getBoolean("Pull");
         var saved=tag.getIntArray("Sides");
-        if (saved.length==sides.length) System.arraycopy(saved,0,sides,0,sides.length);
+        if (saved.length==sides.length) {
+            System.arraycopy(saved,0,sides,0,sides.length);
+            normalizePorts();
+        }
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
         var tag=new CompoundTag();
         tag.putBoolean("Active",active);
-        tag.putShort("Ports",(short)(MachinePortState.encode(sides,pull,push)|(ambient?4096:0)));
+        if (fusionStart>=0) tag.putLong("FusionStart",fusionStart);
+        if (coast>0) tag.putBoolean("Turning",true);
+        if (fuelVisual!=0) tag.putInt("FuelVisual",fuelVisual);
+        tag.putInt("Ports",MachinePortState.encode(sides,pull,push)|(ambient?4096:0)
+                |(reactorPorts!=0?8192:0)|(reactorPorts==RESIDUE?16384:0));
+        if (computePort) tag.putBoolean("ComputePort",true);
+        if (steamPorts!=0) tag.putByte("SteamPorts",(byte)steamPorts);
         return withLight(tag);
     }
 

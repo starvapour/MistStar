@@ -11,17 +11,32 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 final class MachinePortRenderer {
-    // 机壳只标识端口用途。自动收发由配置面板控制。
-    static int style(BlockEntity machine,int index) {
-        if (machine instanceof MachineEntity e) return e.tier>=2?e.sides[index]-1:-1;
-        if (machine instanceof GridPowerEntity e) {
-            return switch (e.sides[index]) {
-                case 1 -> e.ambient?-1:e.generator?0:2;
-                case 2 -> e.kind.equals("geothermal_generator")?3:2;
-                default -> -1;
+    // 储电箱蓝进橙出。其余设备的绿口按机型固定为加工机收电或发电机送电。
+    static int mask(BlockEntity machine,int index) {
+        int mode;
+        if (machine instanceof GridPowerEntity grid) {
+            mode=grid.shownPort(index);
+            if (!grid.generator) return mode;
+            int material=switch (MachinePortState.gridBase(mode)) {
+                case 1 -> 1;
+                case 3 -> 2;
+                default -> 0;
             };
+            return material|(MachinePortState.gridPower(mode)?4:0)|(mode&MachinePortState.COMPUTE);
         }
-        return -1;
+        if (machine instanceof MachineEntity e && e.tier>=2)
+            mode=e.portOptions.withCompute(e.computePort).current(e.sides[index]);
+        else if (machine instanceof LogisticsDriver.Entity e && e.tier>=2) mode=e.sides[index];
+        else if (machine instanceof PipeAssembler.Entity e && e.tier>=2 && e.tier<=5) mode=e.sides[index];
+        else if (machine instanceof ComputeServer.Entity e && ComputeServer.usable(e.tier)
+                && e.exterior(MachinePorts.side(e.getBlockState().getValue(Machines.FACING),index))) mode=e.side(index);
+        else return 0;
+        return MachinePortState.material(mode)|(MachinePortState.power(mode)?4:0)|(mode&MachinePortState.COMPUTE);
+    }
+
+    static int style(BlockEntity machine,int index) {
+        int channels=mask(machine,index);
+        return channels==0?-1:Integer.numberOfTrailingZeros(channels);
     }
 
     // 机器渲染器已转向实际操作面，这里只处理原稿朝南时的相对方向
@@ -29,37 +44,55 @@ final class MachinePortRenderer {
         VertexConsumer out=null;
         BakedQuad[][] sockets=null;
         for (int i=0;i<5;i++) {
-            int style=style(machine,i);
-            if (style<0) continue;
-            if (sockets==null) {
-                var id=BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath();
-                sockets=ConduitFittings.sockets(id);
-                if (sockets==null) return;
+            int channels=mask(machine,i);
+            if (channels==0) continue;
+            if (out==null) {
+                // 这三种机身已内置贴板，不重复安装导套
+                if (!(machine instanceof LogisticsDriver.Entity || machine instanceof PipeAssembler.Entity
+                        || machine instanceof ComputeServer.Entity)) {
+                    var id=BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock()).getPath();
+                    sockets=ConduitFittings.sockets(id);
+                    if (sockets==null) return;
+                }
                 out=buffers.getBuffer(Sheets.solidBlockSheet());
             }
-            ConduitFittings.draw(sockets[i],pose,out,light,overlay);
+            if (sockets!=null) ConduitFittings.draw(sockets[i],pose,out,light,overlay);
             pose.pushPose();
             pose.translate(.5,.5,.5);
             var side=MachinePorts.side(Direction.SOUTH,i);
             if (side==Direction.UP) pose.mulPose(Axis.XP.rotationDegrees(-90));
             else if (side==Direction.DOWN) pose.mulPose(Axis.XP.rotationDegrees(90));
             else pose.mulPose(Axis.YP.rotationDegrees(-side.toYRot()));
-            int tile=24+style;
             if (i==3 && machine instanceof MachineEntity e && e.id.equals("iron_alloy")) {
                 // 轮缘转至格边，护圈中间留空
-                plate(pose.last(),out,light,overlay,tile,-8,10,8,12,3,0,13,3);
-                plate(pose.last(),out,light,overlay,tile,-12,-12,12,-10,0,13,16,16);
-                plate(pose.last(),out,light,overlay,tile,-12,-10,-10,8,0,3,3,13);
-                plate(pose.last(),out,light,overlay,tile,10,-10,12,8,13,3,16,13);
-                plate(pose.last(),out,light,overlay,tile,-12,8,-8,12,3,3,13,13);
-                plate(pose.last(),out,light,overlay,tile,8,8,12,12,3,3,13,13);
-            } else plate(pose.last(),out,light,overlay,tile,-8,-8,8,8,0,0,16,16);
+                plate(pose.last(),out,light,overlay,channels,-8,10,8,12,3,0,13,3);
+                plate(pose.last(),out,light,overlay,channels,-12,-12,12,-10,0,13,16,16);
+                plate(pose.last(),out,light,overlay,channels,-12,-10,-10,8,0,3,3,13);
+                plate(pose.last(),out,light,overlay,channels,10,-10,12,8,13,3,16,13);
+                plate(pose.last(),out,light,overlay,channels,-12,8,-8,12,3,3,13,13);
+                plate(pose.last(),out,light,overlay,channels,8,8,12,12,3,3,13,13);
+            } else plate(pose.last(),out,light,overlay,channels,-8,-8,8,8,0,0,16,16);
             pose.popPose();
         }
     }
 
-    private static void plate(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,int tile,
+    private static void plate(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,int channels,
                               int left,int bottom,int right,int top,int u0,int v0,int u1,int v1) {
+        // 同一块端盖按通道分区取贴图，各色边缘相接，无共面重叠
+        int count=Integer.bitCount(channels),part=0;
+        int half=right==8 && left==-8 && bottom==-8?8:12;
+        for (int bits=channels;bits!=0;bits&=bits-1) {
+            int a=Math.max(left,-half+2*half*part/count);
+            int b=Math.min(right,-half+2*half*(++part)/count);
+            if (b<=a) continue;
+            float scale=(float)(u1-u0)/(right-left);
+            segment(pose,out,light,overlay,24+Integer.numberOfTrailingZeros(bits),a,bottom,b,top,
+                    u0+(a-left)*scale,v0,u0+(b-left)*scale,v1);
+        }
+    }
+
+    private static void segment(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,int tile,
+                                int left,int bottom,int right,int top,float u0,int v0,float u1,int v1) {
         var sprite=ConduitFittings.atlas();
         int x=tile%8*16,y=tile/8*16;
         float minU=sprite.getU((x+u0+.05f)/128),maxU=sprite.getU((x+u1-.05f)/128);

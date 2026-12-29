@@ -17,10 +17,10 @@
       "item": "miststar:resonant_matrix"
     },
     "X": {
-      "item": "minecraft:gold_ingot"
+      "item": "miststar:flux_coupler"
     },
     "Y": {
-      "item": "minecraft:amethyst_shard"
+      "item": "miststar:heat_exchanger"
     },
     "U": {
       "item": "miststar:super_isotope_generator"

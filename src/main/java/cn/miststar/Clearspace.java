@@ -191,9 +191,12 @@ final class Clearspace {
         }
         @Override public boolean isValidBonemealTarget(LevelReader w,BlockPos p,BlockState s) { return true; }
         @Override public boolean isBonemealSuccess(Level w,RandomSource r,BlockPos p,BlockState s) { return r.nextFloat()<.45f; }
-        @Override public void performBonemeal(ServerLevel w,RandomSource r,BlockPos p,BlockState s) { grow(w,p,r,false); }
+        @Override public void performBonemeal(ServerLevel w,RandomSource r,BlockPos p,BlockState s) {
+            if (grow(w,p,r,false)) NativeMeadow.treeGrown(w,p,r);
+        }
         @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
-            if (r.nextInt(14)==0 && (w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) || w.getMaxLocalRawBrightness(p.above())>=9)) grow(w,p,r,false);
+            if (r.nextInt(14)==0 && (w.getBiome(p).is(PlanetEcology.NUCLEAR_WASTELAND) || w.getMaxLocalRawBrightness(p.above())>=9))
+                performBonemeal(w,r,p,s);
         }
         @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext ctx) {
             return box(3,0,3,13,14,13);

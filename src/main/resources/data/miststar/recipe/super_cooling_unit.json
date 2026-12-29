@@ -1,0 +1,33 @@
+{
+  "type": "miststar:machine_upgrade",
+  "category": "misc",
+  "pattern": [
+    "YJY",
+    "FUF",
+    "XGX"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:magnalium_plate"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:laminated_stator"
+    },
+    "Y": {
+      "item": "miststar:heat_exchanger"
+    },
+    "J": {
+      "item": "miststar:silver_wire"
+    },
+    "U": {
+      "item": "miststar:cnc_cooling_unit"
+    }
+  },
+  "result": {
+    "id": "miststar:super_cooling_unit",
+    "count": 1
+  }
+}
