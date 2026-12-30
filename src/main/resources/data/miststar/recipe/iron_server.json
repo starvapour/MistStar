@@ -23,7 +23,7 @@
       "tag": "c:ingots/copper"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "result": {

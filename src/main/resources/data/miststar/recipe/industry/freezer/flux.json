@@ -3,7 +3,7 @@
   "kind": "freezer",
   "tier": 4,
   "first": {
-    "item": "miststar:magnetocaloric_alloy_ingot"
+    "tag": "c:ingots/magnetocaloric_alloy"
   },
   "first_count": 1,
   "result": {

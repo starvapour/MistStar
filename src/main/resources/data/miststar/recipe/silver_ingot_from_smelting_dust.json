@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:silver_dust"
+    "tag": "c:dusts/silver"
   },
   "result": {
     "id": "miststar:silver_ingot",

@@ -3,7 +3,7 @@
   "kind": "roller",
   "tier": 2,
   "first": {
-    "item": "miststar:steel_plate"
+    "tag": "c:plates/steel"
   },
   "first_count": 1,
   "result": {
@@ -12,7 +12,7 @@
   },
   "ticks": 140,
   "second": {
-    "item": "miststar:bronze_ingot"
+    "tag": "c:ingots/bronze"
   },
   "second_count": 1,
   "line": "lathe"

@@ -8,22 +8,22 @@
   ],
   "key": {
     "C": {
-      "item": "miststar:copper_plate"
+      "tag": "c:plates/copper"
     },
     "A": {
-      "item": "miststar:aluminum_plate"
+      "tag": "c:plates/aluminum"
     },
     "G": {
       "item": "miststar:graphite_electrode"
     },
     "L": {
-      "item": "miststar:lithium_ingot"
+      "tag": "c:ingots/lithium"
     },
     "I": {
       "item": "miststar:insulating_ceramic"
     },
     "W": {
-      "item": "miststar:solder_wire"
+      "tag": "c:wires/solder"
     }
   },
   "result": {

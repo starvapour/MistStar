@@ -14,7 +14,7 @@
       "item": "miststar:superconducting_core"
     },
     "J": {
-      "item": "miststar:silver_wire"
+      "tag": "c:wires/silver"
     }
   },
   "result": {

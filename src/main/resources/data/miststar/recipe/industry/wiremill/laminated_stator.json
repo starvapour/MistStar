@@ -3,7 +3,7 @@
   "kind": "wiremill",
   "tier": 3,
   "first": {
-    "item": "miststar:silicon_steel_plate"
+    "tag": "c:plates/silicon_steel"
   },
   "first_count": 4,
   "result": {

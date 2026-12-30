@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:bitumen"
+      "tag": "c:bitumen"
     },
     {
-      "item": "miststar:bitumen"
+      "tag": "c:bitumen"
     },
     {
-      "item": "miststar:bitumen"
+      "tag": "c:bitumen"
     },
     {
-      "item": "miststar:bitumen"
+      "tag": "c:bitumen"
     },
     {
       "item": "minecraft:bucket"

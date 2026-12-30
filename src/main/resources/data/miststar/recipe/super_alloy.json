@@ -8,19 +8,19 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "G": {
       "item": "miststar:superconducting_core"
     },
     "B": {
-      "item": "miststar:silver_wire"
+      "tag": "c:wires/silver"
     },
     "X": {
       "item": "miststar:heat_exchanger"
     },
     "Y": {
-      "item": "miststar:kovar_rod"
+      "tag": "c:rods/kovar"
     },
     "U": {
       "item": "miststar:cnc_alloy"

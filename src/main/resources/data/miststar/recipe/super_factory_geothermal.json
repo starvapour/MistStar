@@ -6,7 +6,7 @@
       "item": "miststar:factory_geothermal"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
       "item": "miststar:heat_exchanger"

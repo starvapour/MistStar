@@ -3,7 +3,7 @@
   "kind": "roller",
   "tier": 2,
   "first": {
-    "item": "miststar:steel_rod"
+    "tag": "c:rods/steel"
   },
   "first_count": 2,
   "result": {

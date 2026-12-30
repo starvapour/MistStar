@@ -6,10 +6,10 @@
       "item": "miststar:super_factory_optics"
     },
     {
-      "item": "miststar:nickel_steel_plate"
+      "tag": "c:plates/nickel_steel"
     },
     {
-      "item": "miststar:osmiridium_rod"
+      "tag": "c:rods/osmiridium"
     },
     {
       "item": "miststar:vein_core"

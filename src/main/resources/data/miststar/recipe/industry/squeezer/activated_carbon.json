@@ -5,7 +5,7 @@
   "ticks": 160,
   "first": [
     {
-      "item": "miststar:carbon_dust"
+      "tag": "c:dusts/carbon"
     },
     {
       "item": "minecraft:charcoal"

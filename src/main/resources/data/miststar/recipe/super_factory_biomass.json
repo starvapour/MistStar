@@ -6,10 +6,10 @@
       "item": "miststar:factory_biomass"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:shape_memory_bronze_rod"
+      "tag": "c:rods/shape_memory_bronze"
     },
     {
       "item": "miststar:superconducting_core"

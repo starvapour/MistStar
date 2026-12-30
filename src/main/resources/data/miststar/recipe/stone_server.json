@@ -20,7 +20,7 @@
       "item": "miststar:wood_server"
     },
     "X": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "Y": {
       "item": "minecraft:glass"

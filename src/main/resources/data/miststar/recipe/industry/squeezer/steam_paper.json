@@ -4,7 +4,7 @@
   "tier": 3,
   "ticks": 120,
   "first": {
-    "item": "miststar:sawdust"
+    "tag": "c:dusts/wood"
   },
   "first_count": 3,
   "input_fluid": {

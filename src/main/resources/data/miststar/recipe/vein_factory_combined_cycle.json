@@ -6,7 +6,7 @@
       "item": "miststar:factory_combined_cycle"
     },
     {
-      "item": "miststar:nickel_steel_plate"
+      "tag": "c:plates/nickel_steel"
     },
     {
       "item": "miststar:heat_exchanger"

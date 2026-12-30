@@ -6,10 +6,10 @@
       "item": "miststar:factory_vacuum"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:kovar_rod"
+      "tag": "c:rods/kovar"
     },
     {
       "item": "miststar:superconducting_core"

@@ -8,19 +8,19 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "G": {
       "item": "miststar:control_unit"
     },
     "B": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     },
     "X": {
-      "item": "miststar:hard_lead_plate"
+      "tag": "c:plates/hard_lead"
     },
     "Y": {
-      "item": "miststar:constantan_wire"
+      "tag": "c:wires/constantan"
     },
     "U": {
       "item": "miststar:iron_generator"

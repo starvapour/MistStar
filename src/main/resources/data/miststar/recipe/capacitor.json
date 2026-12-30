@@ -8,13 +8,13 @@
   ],
   "key": {
     "P": {
-      "item": "miststar:copper_plate"
+      "tag": "c:plates/copper"
     },
     "C": {
       "item": "miststar:insulating_ceramic"
     },
     "I": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "result": {

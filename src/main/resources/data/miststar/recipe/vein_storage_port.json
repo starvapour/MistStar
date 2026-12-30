@@ -14,7 +14,7 @@
       "item": "miststar:vein_core"
     },
     "J": {
-      "item": "miststar:platinum_wire"
+      "tag": "c:wires/platinum"
     }
   },
   "result": {

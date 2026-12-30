@@ -11,13 +11,13 @@
       "item": "miststar:cnc_storage_item"
     },
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "G": {
       "item": "miststar:superconducting_core"
     },
     "J": {
-      "item": "miststar:silver_wire"
+      "tag": "c:wires/silver"
     },
     "X": {
       "item": "minecraft:chest"

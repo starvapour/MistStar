@@ -17,10 +17,10 @@
       "item": "minecraft:glass"
     },
     "X": {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:ingots/gold"
     },
     "Y": {
-      "item": "minecraft:amethyst_shard"
+      "tag": "c:gems/amethyst"
     }
   },
   "result": {

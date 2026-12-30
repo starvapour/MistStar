@@ -3,7 +3,7 @@
   "kind": "mill",
   "tier": 3,
   "first": {
-    "item": "miststar:aluminum_dust"
+    "tag": "c:dusts/aluminum"
   },
   "first_count": 1,
   "result": {

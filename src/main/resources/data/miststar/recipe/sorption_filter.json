@@ -14,7 +14,7 @@
       "item": "miststar:activated_carbon"
     },
     "C": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     }
   },
   "result": {

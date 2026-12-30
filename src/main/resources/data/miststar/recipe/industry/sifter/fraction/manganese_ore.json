@@ -3,7 +3,7 @@
   "kind": "sifter",
   "tier": 5,
   "first": {
-    "item": "miststar:manganese_nodule"
+    "tag": "c:ores/manganese"
   },
   "first_count": 1,
   "result": {

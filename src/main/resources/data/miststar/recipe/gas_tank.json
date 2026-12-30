@@ -20,7 +20,7 @@
       "item": "minecraft:glass"
     },
     "Y": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     },
     "U": {
       "item": "miststar:gas_tank_wood"

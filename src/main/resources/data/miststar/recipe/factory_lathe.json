@@ -14,7 +14,7 @@
       "item": "miststar:insulating_ceramic"
     },
     "X": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "Y": {
       "item": "minecraft:flint"

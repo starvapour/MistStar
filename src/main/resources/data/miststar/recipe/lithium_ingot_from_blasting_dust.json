@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:lithium_dust"
+    "tag": "c:dusts/lithium"
   },
   "result": {
     "id": "miststar:lithium_ingot",

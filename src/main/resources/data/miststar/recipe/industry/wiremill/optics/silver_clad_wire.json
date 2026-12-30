@@ -3,7 +3,7 @@
   "kind": "wiremill",
   "tier": 3,
   "first": {
-    "item": "miststar:electrum_wire"
+    "tag": "c:wires/electrum"
   },
   "first_count": 4,
   "result": {
@@ -12,7 +12,7 @@
   },
   "ticks": 140,
   "second": {
-    "item": "miststar:silver_nugget"
+    "tag": "c:nuggets/silver"
   },
   "second_count": 1,
   "line": "optics"

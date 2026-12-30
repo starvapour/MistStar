@@ -3,7 +3,7 @@
   "kind": "alloy",
   "tier": 4,
   "first": {
-    "item": "miststar:iron_platinum_plate"
+    "tag": "c:plates/iron_platinum"
   },
   "first_count": 1,
   "result": {
@@ -12,7 +12,7 @@
   },
   "ticks": 240,
   "second": {
-    "item": "miststar:iridium_nugget"
+    "tag": "c:nuggets/iridium"
   },
   "second_count": 1,
   "line": "vacuum"

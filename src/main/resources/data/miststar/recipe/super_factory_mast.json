@@ -15,10 +15,10 @@
       "item": "miststar:cnc_factory_mast"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:bitumen"
+      "tag": "c:bitumen"
     },
     {
       "item": "miststar:superconducting_core"

@@ -8,7 +8,7 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "G": {
       "item": "miststar:superconducting_core"
@@ -17,7 +17,7 @@
       "item": "miststar:rotor"
     },
     "Y": {
-      "item": "miststar:bronze_plate"
+      "tag": "c:plates/bronze"
     }
   },
   "result": {

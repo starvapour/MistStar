@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:copper_dust"
+    "tag": "c:dusts/copper"
   },
   "result": {
     "id": "minecraft:copper_ingot",

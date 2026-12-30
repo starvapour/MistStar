@@ -15,10 +15,10 @@
       "item": "miststar:super_factory_bed"
     },
     {
-      "item": "miststar:nickel_steel_plate"
+      "tag": "c:plates/nickel_steel"
     },
     {
-      "item": "miststar:invar_rod"
+      "tag": "c:rods/invar"
     },
     {
       "item": "miststar:vein_core"

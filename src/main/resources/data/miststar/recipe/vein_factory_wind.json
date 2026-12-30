@@ -6,10 +6,10 @@
       "item": "miststar:super_factory_wind"
     },
     {
-      "item": "miststar:nickel_steel_plate"
+      "tag": "c:plates/nickel_steel"
     },
     {
-      "item": "miststar:ruby"
+      "tag": "c:gems/ruby"
     },
     {
       "item": "miststar:vein_core"

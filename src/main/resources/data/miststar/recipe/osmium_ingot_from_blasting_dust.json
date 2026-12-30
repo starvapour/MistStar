@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:osmium_dust"
+    "tag": "c:dusts/osmium"
   },
   "result": {
     "id": "miststar:osmium_ingot",

@@ -3,7 +3,7 @@
   "kind": "fitter",
   "tier": 2,
   "first": {
-    "item": "miststar:copper_wire"
+    "tag": "c:wires/copper"
   },
   "first_count": 2,
   "result": {

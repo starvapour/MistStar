@@ -17,7 +17,7 @@
       "item": "minecraft:cobblestone"
     },
     "X": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     },
     "Y": {
       "item": "minecraft:glass"

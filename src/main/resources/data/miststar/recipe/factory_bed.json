@@ -14,7 +14,7 @@
       "item": "miststar:insulating_ceramic"
     },
     "X": {
-      "item": "miststar:iron_plate"
+      "tag": "c:plates/iron"
     },
     "Y": {
       "item": "minecraft:stone"

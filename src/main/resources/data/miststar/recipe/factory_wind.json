@@ -17,7 +17,7 @@
       "item": "miststar:rotor"
     },
     "Y": {
-      "item": "miststar:aluminum_plate"
+      "tag": "c:plates/aluminum"
     }
   },
   "result": {

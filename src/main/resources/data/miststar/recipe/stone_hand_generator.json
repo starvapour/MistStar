@@ -20,7 +20,7 @@
       "item": "minecraft:lever"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "U": {
       "item": "miststar:wood_hand_generator"

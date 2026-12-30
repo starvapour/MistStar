@@ -17,7 +17,7 @@
       "tag": "c:ingots/copper"
     },
     "X": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     },
     "Y": {
       "item": "minecraft:string"

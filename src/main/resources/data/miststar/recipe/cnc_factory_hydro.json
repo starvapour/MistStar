@@ -6,10 +6,10 @@
       "item": "miststar:factory_hydro"
     },
     {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     {
-      "item": "miststar:aluminum_bronze_gear"
+      "tag": "c:gears/aluminum_bronze"
     },
     {
       "item": "miststar:control_unit"

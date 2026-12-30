@@ -8,16 +8,16 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "G": {
       "item": "miststar:superconducting_core"
     },
     "B": {
-      "item": "miststar:silver_wire"
+      "tag": "c:wires/silver"
     },
     "X": {
-      "item": "miststar:alnico_rod"
+      "tag": "c:rods/alnico"
     },
     "Y": {
       "item": "miststar:servo"

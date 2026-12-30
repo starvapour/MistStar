@@ -3,7 +3,7 @@
   "kind": "alloy",
   "tier": 3,
   "first": {
-    "item": "miststar:nickel_steel_plate"
+    "tag": "c:plates/nickel_steel"
   },
   "first_count": 4,
   "result": {
@@ -12,7 +12,7 @@
   },
   "ticks": 200,
   "second": {
-    "item": "miststar:silver_braze_ingot"
+    "tag": "c:ingots/silver_braze"
   },
   "second_count": 1,
   "line": "vacuum"

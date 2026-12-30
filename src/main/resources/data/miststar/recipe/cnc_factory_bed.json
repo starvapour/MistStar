@@ -15,10 +15,10 @@
       "item": "miststar:factory_bed"
     },
     {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     {
-      "item": "miststar:invar_plate"
+      "tag": "c:plates/invar"
     },
     {
       "item": "miststar:control_unit"

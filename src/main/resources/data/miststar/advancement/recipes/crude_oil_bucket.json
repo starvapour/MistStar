@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "miststar:bitumen"
+            "items": "#c:bitumen"
           }
         ]
       }

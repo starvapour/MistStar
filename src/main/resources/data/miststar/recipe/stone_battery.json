@@ -11,7 +11,7 @@
       "item": "minecraft:cobblestone"
     },
     "X": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "G": {
       "item": "miststar:stone_ingot"

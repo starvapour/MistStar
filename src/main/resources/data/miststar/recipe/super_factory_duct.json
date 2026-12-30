@@ -12,10 +12,10 @@
       "item": "miststar:factory_duct"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:silver_braze_ingot"
+      "tag": "c:ingots/silver_braze"
     },
     {
       "item": "miststar:superconducting_core"

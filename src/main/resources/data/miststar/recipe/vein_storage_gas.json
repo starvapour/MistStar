@@ -11,7 +11,7 @@
       "item": "miststar:super_storage_gas"
     },
     "F": {
-      "item": "miststar:nickel_steel_plate"
+      "tag": "c:plates/nickel_steel"
     },
     "G": {
       "item": "miststar:vein_core"
@@ -20,10 +20,10 @@
       "item": "miststar:resonant_matrix"
     },
     "X": {
-      "item": "miststar:lanthanum_nickel_plate"
+      "tag": "c:plates/lanthanum_nickel"
     },
     "Y": {
-      "item": "miststar:kovar_rod"
+      "tag": "c:rods/kovar"
     }
   },
   "result": {

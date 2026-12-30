@@ -6,10 +6,10 @@
       "item": "miststar:factory_turbine"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:nickel_aluminide_plate"
+      "tag": "c:plates/nickel_aluminide"
     },
     {
       "item": "miststar:superconducting_core"

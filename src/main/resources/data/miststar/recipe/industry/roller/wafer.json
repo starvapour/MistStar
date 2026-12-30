@@ -3,7 +3,7 @@
   "kind": "roller",
   "tier": 2,
   "first": {
-    "item": "miststar:silicon"
+    "tag": "c:silicon"
   },
   "first_count": 1,
   "result": {

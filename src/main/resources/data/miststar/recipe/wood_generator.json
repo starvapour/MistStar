@@ -20,7 +20,7 @@
       "item": "minecraft:furnace"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "result": {

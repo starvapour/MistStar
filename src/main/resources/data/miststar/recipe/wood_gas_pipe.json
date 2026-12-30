@@ -11,7 +11,7 @@
       "item": "miststar:wood_ingot"
     },
     "X": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     },
     "G": {
       "item": "miststar:wood_ingot"

@@ -14,7 +14,7 @@
       "item": "miststar:ice_ingot"
     },
     "X": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "Y": {
       "item": "minecraft:string"

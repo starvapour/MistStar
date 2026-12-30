@@ -17,7 +17,7 @@
       "item": "minecraft:stone"
     },
     "Y": {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     }
   },
   "result": {

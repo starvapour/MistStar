@@ -12,7 +12,7 @@
   },
   "ticks": 120,
   "second": {
-    "item": "miststar:nickel_nugget"
+    "tag": "c:nuggets/nickel"
   },
   "second_count": 1,
   "line": "etch"

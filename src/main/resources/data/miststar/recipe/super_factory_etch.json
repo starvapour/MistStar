@@ -6,7 +6,7 @@
       "item": "miststar:cnc_factory_etch"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
       "item": "miststar:gold_contact_substrate"

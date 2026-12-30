@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:iron_dust"
+    "tag": "c:dusts/iron"
   },
   "result": {
     "id": "minecraft:iron_ingot",

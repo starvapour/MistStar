@@ -14,7 +14,7 @@
       "item": "miststar:superconducting_core"
     },
     "X": {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     },
     "Y": {
       "item": "minecraft:stone"

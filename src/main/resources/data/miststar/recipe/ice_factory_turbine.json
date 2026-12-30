@@ -14,7 +14,7 @@
       "item": "miststar:control_unit"
     },
     "X": {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     },
     "Y": {
       "item": "minecraft:glass"

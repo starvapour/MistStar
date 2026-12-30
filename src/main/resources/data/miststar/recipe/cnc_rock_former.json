@@ -8,19 +8,19 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "G": {
       "item": "miststar:control_unit"
     },
     "B": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     },
     "X": {
-      "item": "miststar:silumin_plate"
+      "tag": "c:plates/silumin"
     },
     "Y": {
-      "item": "miststar:brass_rod"
+      "tag": "c:rods/brass"
     },
     "U": {
       "item": "miststar:iron_rock_former"

@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:tungsten_dust"
+    "tag": "c:dusts/tungsten"
   },
   "result": {
     "id": "miststar:tungsten_ingot",

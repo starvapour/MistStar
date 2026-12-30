@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:zinc_dust"
+    "tag": "c:dusts/zinc"
   },
   "result": {
     "id": "miststar:zinc_ingot",

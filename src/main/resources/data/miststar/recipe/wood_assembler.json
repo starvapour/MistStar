@@ -20,7 +20,7 @@
       "item": "minecraft:crafting_table"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "result": {

@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:iridium_dust"
+    "tag": "c:dusts/iridium"
   },
   "result": {
     "id": "miststar:iridium_ingot",

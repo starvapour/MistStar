@@ -8,7 +8,7 @@
   ],
   "key": {
     "J": {
-      "item": "miststar:silver_wire"
+      "tag": "c:wires/silver"
     },
     "X": {
       "item": "miststar:lithium_cell"
@@ -17,7 +17,7 @@
       "item": "miststar:superconducting_core"
     },
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "U": {
       "item": "miststar:cnc_battery"

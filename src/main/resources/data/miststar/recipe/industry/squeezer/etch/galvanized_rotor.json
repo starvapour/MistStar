@@ -12,7 +12,7 @@
   },
   "ticks": 120,
   "second": {
-    "item": "miststar:zinc_nugget"
+    "tag": "c:nuggets/zinc"
   },
   "second_count": 1,
   "line": "etch"

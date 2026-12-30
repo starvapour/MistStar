@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:antimony_dust"
+    "tag": "c:dusts/antimony"
   },
   "result": {
     "id": "miststar:antimony_ingot",

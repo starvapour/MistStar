@@ -3,7 +3,7 @@
   "kind": "sifter",
   "tier": 3,
   "first": {
-    "item": "miststar:apatite_dust"
+    "tag": "c:dusts/apatite"
   },
   "first_count": 2,
   "result": {

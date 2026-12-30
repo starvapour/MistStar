@@ -8,13 +8,13 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "G": {
       "item": "miststar:superconducting_core"
     },
     "X": {
-      "item": "miststar:magnetocaloric_alloy_plate"
+      "tag": "c:plates/magnetocaloric_alloy"
     },
     "Y": {
       "item": "minecraft:packed_ice"

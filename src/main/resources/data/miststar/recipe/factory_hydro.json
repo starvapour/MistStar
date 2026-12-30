@@ -17,7 +17,7 @@
       "item": "miststar:rotor"
     },
     "Y": {
-      "item": "miststar:bronze_plate"
+      "tag": "c:plates/bronze"
     }
   },
   "result": {

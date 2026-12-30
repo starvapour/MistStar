@@ -11,16 +11,16 @@
       "item": "miststar:iron_storage_liquid"
     },
     "F": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "G": {
       "item": "miststar:control_unit"
     },
     "J": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     },
     "X": {
-      "item": "miststar:brass_plate"
+      "tag": "c:plates/brass"
     },
     "Y": {
       "item": "minecraft:glass"

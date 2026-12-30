@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:cobalt_dust"
+    "tag": "c:dusts/cobalt"
   },
   "result": {
     "id": "miststar:cobalt_ingot",

@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": {
-      "item": "miststar:silver_wire"
+      "tag": "c:wires/silver"
     },
     "W": {
       "item": "miststar:field_winding"

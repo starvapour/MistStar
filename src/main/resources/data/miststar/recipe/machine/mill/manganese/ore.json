@@ -3,7 +3,7 @@
   "kind": "mill",
   "ticks": 100,
   "first": {
-    "item": "miststar:manganese_nodule"
+    "tag": "c:ores/manganese"
   },
   "first_count": 1,
   "result": {

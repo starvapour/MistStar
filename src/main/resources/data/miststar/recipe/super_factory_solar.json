@@ -6,10 +6,10 @@
       "item": "miststar:factory_solar"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:fluorite"
+      "tag": "c:gems/fluorite"
     },
     {
       "item": "miststar:superconducting_core"

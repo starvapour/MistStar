@@ -6,7 +6,7 @@
       "item": "miststar:cnc_factory_wind"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
       "item": "miststar:laminated_stator"

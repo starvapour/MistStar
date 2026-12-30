@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:tin_dust"
+    "tag": "c:dusts/tin"
   },
   "result": {
     "id": "miststar:tin_ingot",

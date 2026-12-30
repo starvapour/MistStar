@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:magnesium_dust"
+    "tag": "c:dusts/magnesium"
   },
   "result": {
     "id": "miststar:magnesium_ingot",

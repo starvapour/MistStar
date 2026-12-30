@@ -12,7 +12,7 @@
   },
   "ticks": 160,
   "second": {
-    "item": "minecraft:gold_nugget"
+    "tag": "c:nuggets/gold"
   },
   "second_count": 1,
   "line": "vacuum"

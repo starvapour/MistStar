@@ -11,13 +11,13 @@
       "item": "miststar:insulating_ceramic"
     },
     "N": {
-      "item": "miststar:nickel_plate"
+      "tag": "c:plates/nickel"
     },
     "U": {
-      "item": "miststar:uranium_ingot"
+      "tag": "c:ingots/uranium"
     },
     "L": {
-      "item": "miststar:lithium_ingot"
+      "tag": "c:ingots/lithium"
     }
   },
   "result": {

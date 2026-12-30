@@ -3,7 +3,7 @@
   "kind": "squeezer",
   "tier": 2,
   "first": {
-    "item": "miststar:copper_plate"
+    "tag": "c:plates/copper"
   },
   "first_count": 1,
   "result": {

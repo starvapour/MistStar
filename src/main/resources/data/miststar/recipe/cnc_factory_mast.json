@@ -15,10 +15,10 @@
       "item": "miststar:factory_mast"
     },
     {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     {
-      "item": "miststar:steel_rod"
+      "tag": "c:rods/steel"
     },
     {
       "item": "miststar:control_unit"

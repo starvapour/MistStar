@@ -17,10 +17,10 @@
       "tag": "c:ingots/copper"
     },
     "X": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "Y": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     },
     "U": {
       "item": "miststar:stone_electrolyzer"

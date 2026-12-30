@@ -8,7 +8,7 @@
   ],
   "key": {
     "J": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     },
     "X": {
       "item": "miststar:lithium_cell"
@@ -17,7 +17,7 @@
       "item": "miststar:control_unit"
     },
     "F": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "U": {
       "item": "miststar:iron_battery"

@@ -6,10 +6,10 @@
       "item": "miststar:cnc_factory_hydro"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:alnico_rod"
+      "tag": "c:rods/alnico"
     },
     {
       "item": "miststar:superconducting_core"

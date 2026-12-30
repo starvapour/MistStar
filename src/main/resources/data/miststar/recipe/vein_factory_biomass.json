@@ -6,10 +6,10 @@
       "item": "miststar:super_factory_biomass"
     },
     {
-      "item": "miststar:nickel_steel_plate"
+      "tag": "c:plates/nickel_steel"
     },
     {
-      "item": "miststar:lignite_coal_dust"
+      "tag": "c:dusts/lignite_coal"
     },
     {
       "item": "miststar:vein_core"

@@ -8,10 +8,10 @@
   ],
   "key": {
     "P": {
-      "item": "miststar:copper_plate"
+      "tag": "c:plates/copper"
     },
     "W": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     }
   },
   "result": {

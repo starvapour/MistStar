@@ -3,7 +3,7 @@
   "kind": "alloy",
   "tier": 4,
   "first": {
-    "item": "miststar:samarium_cobalt_plate"
+    "tag": "c:plates/samarium_cobalt"
   },
   "first_count": 2,
   "result": {
@@ -12,7 +12,7 @@
   },
   "ticks": 200,
   "second": {
-    "item": "miststar:nickel_nugget"
+    "tag": "c:nuggets/nickel"
   },
   "second_count": 1,
   "line": "vacuum"

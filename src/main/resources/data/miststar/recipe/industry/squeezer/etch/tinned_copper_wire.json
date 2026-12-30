@@ -3,7 +3,7 @@
   "kind": "squeezer",
   "tier": 2,
   "first": {
-    "item": "miststar:copper_wire"
+    "tag": "c:wires/copper"
   },
   "first_count": 4,
   "result": {
@@ -12,7 +12,7 @@
   },
   "ticks": 100,
   "second": {
-    "item": "miststar:tin_nugget"
+    "tag": "c:nuggets/tin"
   },
   "second_count": 1,
   "line": "etch"

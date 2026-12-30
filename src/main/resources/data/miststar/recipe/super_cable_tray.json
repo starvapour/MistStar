@@ -8,13 +8,13 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     "G": {
       "item": "miststar:superconducting_core"
     },
     "X": {
-      "item": "miststar:shape_memory_bronze_rod"
+      "tag": "c:rods/shape_memory_bronze"
     },
     "Y": {
       "item": "miststar:silver_clad_wire"

@@ -11,7 +11,7 @@
       "item": "miststar:tinned_copper_wire"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "B": {
       "item": "miststar:precision_bearing"

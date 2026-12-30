@@ -14,7 +14,7 @@
       "item": "miststar:insulating_ceramic"
     },
     "X": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "Y": {
       "tag": "c:ingots/copper"

@@ -20,7 +20,7 @@
       "item": "minecraft:glass"
     },
     "Y": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "U": {
       "item": "miststar:wood_solar_generator"

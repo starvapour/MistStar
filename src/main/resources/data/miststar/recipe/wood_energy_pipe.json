@@ -11,7 +11,7 @@
       "item": "miststar:wood_ingot"
     },
     "X": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "G": {
       "item": "miststar:wood_ingot"

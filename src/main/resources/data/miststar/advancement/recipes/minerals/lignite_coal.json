@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "miststar:lignite_coal"
+            "items": "#c:gems/lignite_coal"
           }
         ]
       }

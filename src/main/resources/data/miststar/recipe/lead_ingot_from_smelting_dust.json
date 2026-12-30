@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:lead_dust"
+    "tag": "c:dusts/lead"
   },
   "result": {
     "id": "miststar:lead_ingot",

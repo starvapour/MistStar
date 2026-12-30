@@ -23,7 +23,7 @@
       "item": "minecraft:piston"
     },
     "Y": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     }
   },
   "result": {

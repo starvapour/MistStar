@@ -8,13 +8,13 @@
   ],
   "key": {
     "F": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "G": {
       "item": "miststar:insulating_ceramic"
     },
     "Y": {
-      "item": "miststar:brass_plate"
+      "tag": "c:plates/brass"
     }
   },
   "result": {

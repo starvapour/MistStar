@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "miststar:copper_wire"
+            "items": "#c:wires/copper"
           }
         ]
       }

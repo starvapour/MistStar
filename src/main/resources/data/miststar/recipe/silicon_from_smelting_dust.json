@@ -4,7 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:quartz_dust"
+    "tag": "c:dusts/quartz"
   },
   "result": {
     "id": "miststar:silicon",

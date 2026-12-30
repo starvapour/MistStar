@@ -8,7 +8,7 @@
   ],
   "key": {
     "P": {
-      "item": "miststar:iron_plate"
+      "tag": "c:plates/iron"
     },
     "I": {
       "tag": "c:ingots/copper"

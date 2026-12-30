@@ -6,10 +6,10 @@
       "item": "miststar:cnc_factory_lathe"
     },
     {
-      "item": "miststar:magnalium_plate"
+      "tag": "c:plates/magnalium"
     },
     {
-      "item": "miststar:invar_rod"
+      "tag": "c:rods/invar"
     },
     {
       "item": "miststar:superconducting_core"

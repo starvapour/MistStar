@@ -11,13 +11,13 @@
       "item": "miststar:iron_storage_item"
     },
     "F": {
-      "item": "miststar:steel_plate"
+      "tag": "c:plates/steel"
     },
     "G": {
       "item": "miststar:control_unit"
     },
     "J": {
-      "item": "miststar:copper_wire"
+      "tag": "c:wires/copper"
     },
     "X": {
       "item": "minecraft:chest"

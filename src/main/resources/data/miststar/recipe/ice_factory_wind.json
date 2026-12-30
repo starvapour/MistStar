@@ -14,7 +14,7 @@
       "item": "miststar:insulating_ceramic"
     },
     "X": {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     },
     "Y": {
       "item": "minecraft:flint"

@@ -4,7 +4,7 @@
   "cookingtime": 100,
   "experience": 0.0,
   "ingredient": {
-    "item": "miststar:manganese_dust"
+    "tag": "c:dusts/manganese"
   },
   "result": {
     "id": "miststar:manganese_ingot",
