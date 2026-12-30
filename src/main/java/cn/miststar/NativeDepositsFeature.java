@@ -3,6 +3,7 @@ package cn.miststar;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 final class NativeDepositsFeature extends Feature<NoneFeatureConfiguration> {
+    private static final ResourceLocation GORGE=ResourceLocation.parse("miststar:wailing_gorge");
+
     NativeDepositsFeature() { super(NoneFeatureConfiguration.CODEC); }
 
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
@@ -29,6 +32,7 @@ final class NativeDepositsFeature extends Feature<NoneFeatureConfiguration> {
             field.quartz();
         }
         field.bands();
+        if (field.wet) field.gorgeSand();
         return field.placed;
     }
 
@@ -277,6 +281,35 @@ final class NativeDepositsFeature extends Feature<NoneFeatureConfiguration> {
                 if (depth[i]>0 && Math.abs(bed[i].getY()+depth[i]-p.getY())<=1) return true;
             }
             return false;
+        }
+
+        // 只沿鬼哭峡的露天水线替换一层焦岩，保留地表形状、原有水源和沉积矿物
+        void gorgeSand() {
+            var r=random("soul_sand");
+            if (r.nextInt(3)==0) return;
+            int line=w.getSeaLevel()-1,start=r.nextInt(256);
+            var shore=new LinkedHashSet<BlockPos>();
+            for (int k=0;k<256;k++) {
+                int i=(start+k*97)&255;
+                var p=bed[i];
+                if (occupied[i] || depth[i]>10 || top[i]!=p.getY()+depth[i]
+                        || top[i]<line || top[i]>line+1) continue;
+                if (!volcanic(w.getBlockState(p)) || !w.getBiome(p).is(GORGE)) continue;
+                if (depth[i]==0?!bank(p):top[i]!=line || !openWater(p,depth[i])) continue;
+                if (rock(w.getBlockState(p.below())) && free(p)) shore.add(p);
+            }
+            if (shore.size()<2) return;
+            var starts=new ArrayList<>(shore);
+            starts.sort(Comparator.comparingInt(p->depth[index(p)]));
+            // 优先干岸和浅滩，水下按水深限制可能形成的气泡柱总高度
+            for (int i=0;i<Math.min(starts.size(),12);i++) {
+                var p=starts.get(i);
+                int d=depth[index(p)],limit=d==0?10:Math.min(5,24/d);
+                var band=patch(r,shore,p,9,3,limit);
+                if (band.size()<2) continue;
+                for (var q:band) if (w.setBlock(q,Blocks.SOUL_SAND.defaultBlockState(),2)) placed=true;
+                return;
+            }
         }
 
         void quartz() {

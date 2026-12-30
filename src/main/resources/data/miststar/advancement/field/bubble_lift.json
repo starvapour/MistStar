@@ -2,9 +2,13 @@
   "parent": "miststar:craft/group_gear",
   "criteria": {
     "discover": {
-      "trigger": "minecraft:recipe_crafted",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "recipe_id": "miststar:porous_sand"
+        "items": [
+          {
+            "items": "minecraft:soul_sand"
+          }
+        ]
       }
     }
   },

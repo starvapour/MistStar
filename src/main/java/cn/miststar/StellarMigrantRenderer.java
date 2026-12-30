@@ -1,7 +1,6 @@
 package cn.miststar;
 
 import cn.miststar.client.model.StellarMigrantAvianGeometry;
-import cn.miststar.client.model.StellarMigrantAvianDisplay;
 import cn.miststar.client.model.StellarMigrantAvianGeometry.Form;
 import cn.miststar.client.model.StellarMigrantAvianGeometry.P;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -15,6 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
@@ -74,9 +74,7 @@ public final class StellarMigrantRenderer extends EntityRenderer<StellarMigrant>
         if (mob.isInvisible()) return;
         var shape=shapes.get(form(mob));
         boolean young=mob.juvenile();
-        float time=mob.tickCount+partial;
-        var motion=new StellarMigrantAvianDisplay(young,time,mob.beat(partial),mob.drive(partial),
-                mob.sleepBlend(partial),mob.bank(partial),mob.stride(partial),mob.walking(partial));
+        var motion=AvianBody.motion(mob,partial);
         int overlay=LivingEntityRenderer.getOverlayCoords(mob,0);
         float scale=young?.069f:.131f;
         pose.pushPose();
@@ -84,12 +82,15 @@ public final class StellarMigrantRenderer extends EntityRenderer<StellarMigrant>
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         if (mob.deathTime>0) pose.mulPose(Axis.ZP.rotationDegrees(Math.min(90,5*(mob.deathTime+partial))));
         pose.scale(scale,scale,scale);
-        motion.body(pose);
+        var joint=new Matrix4f();
+        motion.body(joint);
+        pose.mulPose(joint);
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(shape.atlas));
         for (var part:shape.parts) {
             if (part.id==100) out=buffers.getBuffer(RenderType.entityTranslucent(shape.atlas));
             pose.pushPose();
-            motion.animate(pose,part.id);
+            motion.animate(joint.identity(),part.id);
+            pose.mulPose(joint);
             draw(part,pose.last(),out,light,overlay);
             pose.popPose();
         }

@@ -72,7 +72,7 @@ final class CreativeCatalog {
             "stripe_stairs", "stripe_slab", "stripe_fence", "stripe_fence_gate",
             "stripe_door", "stripe_trapdoor", "stripe_pressure_plate", "stripe_button",
             "stripe_sign", "stripe_hanging_sign",
-            "ice_bricks","glass_bricks","sand_bricks","snow_bricks",
+            "ice_bricks","glass_bricks","sand_bricks","red_sand_bricks","soul_bricks","snow_bricks",
             "sliding_glass_door","sliding_glass_trapdoor","flowing_crystal_door","flowing_crystal_trapdoor",
             "common_moonprayer_tree_planks", "longlight_tree_living_planks",
             "moonprayer_ancestor_planks", "moonprayer_ancestor_panel",
@@ -87,7 +87,7 @@ final class CreativeCatalog {
             "leaf_bale", "dried_jawreed_block", "dried_ribbonweed_block", "dried_anchorgrass_block");
 
     private static final List<String> MATERIALS_ORDER = List.of(
-            "wood_ingot", "stone_ingot", "ice_ingot", "glass_ingot", "sand_ingot", "snow_ingot",
+            "wood_ingot", "stone_ingot", "ice_ingot", "glass_ingot", "sand_ingot", "red_sand_ingot", "soul_ingot", "snow_ingot",
             "tianming_crystal_frost_shard", "tianming_crystal_amber_shard", "tianming_crystal_magenta_shard",
             "tianming_crystal_light_blue_shard", "tianming_crystal_yellow_shard", "tianming_crystal_lime_shard",
             "tianming_crystal_rose_shard", "tianming_crystal_gray_shard", "tianming_crystal_light_gray_shard",

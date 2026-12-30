@@ -18,6 +18,7 @@ final class BlueSpineDrake extends FlyingMob {
     static DeferredHolder<EntityType<?>, EntityType<BlueSpineDrake>> TYPE;
     private static final EntityDataAccessor<Boolean> LATE=SynchedEntityData.defineId(BlueSpineDrake.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DIVE=SynchedEntityData.defineId(BlueSpineDrake.class,EntityDataSerializers.BOOLEAN);
+    final GiantBody.Motion wings=new GiantBody.Motion(BlueSpineDrakeGeometry.CYCLE*2);
     int quillTicks;
     private BlockPos home;
     private int rest,attackTicks;

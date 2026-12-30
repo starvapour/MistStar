@@ -1971,10 +1971,9 @@ final class Wildlife {
 
         @Override public void tick() {
             super.tick();
-            if (level().isClientSide) {
-                previousFold=fold;
-                fold=net.minecraft.util.Mth.approach(fold,sheltered()?1:0,.075f);
-            }
+            // 收颈时两端按同一速度过渡，受击部位随头部移动。
+            previousFold=fold;
+            fold=net.minecraft.util.Mth.approach(fold,sheltered()?1:0,.075f);
         }
 
         void shelter(cn.miststar.weather.WeatherSample sample) {

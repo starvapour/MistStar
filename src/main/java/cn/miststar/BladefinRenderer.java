@@ -79,7 +79,7 @@ final class BladefinRenderer extends EntityRenderer<Bladefin> {
     }
     @Override public void render(Bladefin mob,float yaw,float partial,PoseStack pose,MultiBufferSource draw,int light) {
         if (mob.isInvisible()) return;
-        var frame=joints((mob.tickCount+partial)*1.6f);
+        var frame=joints(mob.swim.render(mob,partial)*1.6f);
         var mid=root.getChild("mid");
         mid.yRot=frame.mid();
         mid.getChild("end").yRot=frame.end();

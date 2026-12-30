@@ -2,6 +2,7 @@ package cn.miststar;
 
 import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,6 +22,7 @@ final class CryogenicBeast extends PathfinderMob {
     private float heading;
     private int wary;
     private int study=-1;
+    private static final EntityDataAccessor<Integer> EPOCH=SynchedEntityData.defineId(CryogenicBeast.class,EntityDataSerializers.INT);
 
     static void register() {
         TYPE=Wildlife.animal(ID,CryogenicBeast::new,WIDTH,HEIGHT,
@@ -36,7 +38,19 @@ final class CryogenicBeast extends PathfinderMob {
     @Override protected boolean canRide(Entity e) { return false; }
     @Override public AABB getBoundingBoxForCulling() { return space(position(),getScale(),isVehicle()); }
     void preview(int form) { if (!isAddedToLevel()) study=form; }
-    double phase(float partial) { return study<0 ? tickCount+partial : study*120; }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(EPOCH,0);
+    }
+    @Override public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide) entityData.set(EPOCH,(int)level().getGameTime()-tickCount);
+    }
+    double phase(float partial) {
+        if (study>=0) return study*120;
+        int age=level().isClientSide && isAddedToLevel()?(int)level().getGameTime()-entityData.get(EPOCH):tickCount;
+        return age+partial;
+    }
 
     // 普通碰撞按躯干宽，安置和转向验算全部姿态的水平外接圆
     static AABB space(Vec3 foot,float scale,boolean riding) {

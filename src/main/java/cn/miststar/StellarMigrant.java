@@ -11,6 +11,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.joml.Vector3f;
 
 final class StellarMigrant extends FlyingMob {
     static final String ID="stellar_migrant_avian";
@@ -23,6 +24,8 @@ final class StellarMigrant extends FlyingMob {
 
     private static final EntityDataAccessor<Boolean> YOUNG=SynchedEntityData.defineId(StellarMigrant.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(StellarMigrant.class,EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Integer> WING_TICK=SynchedEntityData.defineId(StellarMigrant.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> WING_START=SynchedEntityData.defineId(StellarMigrant.class,EntityDataSerializers.VECTOR3);
     private static final byte DRIFT=0,REST=1,THRUST=2;
     private int cycle,course,alert,cooldown;
     private Vec3 heading=Vec3.ZERO;
@@ -36,6 +39,8 @@ final class StellarMigrant extends FlyingMob {
         super.defineSynchedData(b);
         b.define(YOUNG,false);
         b.define(MODE,DRIFT);
+        b.define(WING_TICK,0);
+        b.define(WING_START,new Vector3f());
     }
     boolean juvenile() { return entityData.get(YOUNG); }
     void juvenile(boolean young) { entityData.set(YOUNG,young); }
@@ -47,6 +52,7 @@ final class StellarMigrant extends FlyingMob {
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (key==YOUNG) refreshDimensions();
+        if (key==WING_TICK || key==WING_START) restoreWings=true;
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -79,8 +85,13 @@ final class StellarMigrant extends FlyingMob {
         return true;
     }
 
-    // 动作在客户端按游戏刻积分，变速时不重置相位，图鉴预览由独立时钟驱动
+    // 仅在飞行状态改变或重新开始计时时同步相位起点，中途进入视野也能复原扑翼姿态。
+    private boolean restoreWings=true;
+    private int lastPose=-1,lastTick;
     private float phase,oldPhase,power,oldPower,sleep,oldSleep,roll,oldRoll,step,oldStep,walk,oldWalk;
+    float poseTime(float partial) {
+        return isAddedToLevel()?(float)(level().getGameTime()%(2000*Math.PI))+partial:tickCount+partial;
+    }
     float beat(float partial) { return isAddedToLevel()?Mth.lerp(partial,oldPhase,phase):(tickCount+partial)*.28f; }
     float drive(float partial) { return isAddedToLevel()?Mth.lerp(partial,oldPower,power):.38f; }
     float sleepBlend(float partial) { return Mth.lerp(partial,oldSleep,sleep); }
@@ -88,16 +99,44 @@ final class StellarMigrant extends FlyingMob {
     float stride(float partial) { return Mth.lerp(partial,oldStep,step); }
     float walking(float partial) { return Mth.lerp(partial,oldWalk,walk); }
 
+    private float rate() { return (juvenile()?.48f:.145f)+(juvenile()?.24f:.23f)*power; }
+    private void wings() {
+        power=Mth.approach(power,thrust()?1:0,thrust()?.15f:.065f);
+        sleep=Mth.approach(sleep,resting()?1:0,.075f);
+        phase+=rate();
+    }
     private void advancePose() {
+        int now=(int)level().getGameTime();
+        if (!level().isClientSide) {
+            int state=entityData.get(MODE)+(juvenile()?4:0);
+            if (state!=lastPose || now!=lastTick+1) {
+                entityData.set(WING_TICK,now);
+                entityData.set(WING_START,new Vector3f(phase,power,sleep));
+                lastPose=state;
+            }
+        } else if (restoreWings || now!=lastTick+1) {
+            restoreWings=false;
+            var start=entityData.get(WING_START);
+            phase=start.x;
+            power=start.y;
+            sleep=start.z;
+            int elapsed=Math.max(0,now-entityData.get(WING_TICK));
+            // 推力和休眠的过渡最长 16 刻，此后直接按稳定速度推进。
+            for (int i=0;i<Math.min(16,elapsed);i++) wings();
+            phase=(float)((phase+Math.max(0,elapsed-16)*(double)rate())%Mth.TWO_PI);
+        }
+        lastTick=now;
         oldPhase=phase;
         oldPower=power;
         oldSleep=sleep;
         oldRoll=roll;
         oldStep=step;
         oldWalk=walk;
-        power=Mth.approach(power,thrust()?1:0,thrust()?.15f:.065f);
-        sleep=Mth.approach(sleep,resting()?1:0,.075f);
-        phase+=(juvenile()?.48f:.145f)+(juvenile()?.24f:.23f)*power;
+        wings();
+        if (phase>=Mth.TWO_PI) {
+            phase-=Mth.TWO_PI;
+            oldPhase-=Mth.TWO_PI;
+        }
         float turn=Mth.clamp(Mth.wrapDegrees(getYRot()-yRotO)/6,-1,1);
         roll=Mth.lerp(.23f,roll,turn);
         float moved=(float)Math.hypot(getX()-xo,getZ()-zo);
@@ -107,8 +146,8 @@ final class StellarMigrant extends FlyingMob {
 
     @Override public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
         advancePose();
+        if (!level().isClientSide) return;
         if (!thrust() || !isAlive() || isInvisible() || tickCount%2!=0) return;
         // 三只脚的中央各有一个喷口，幼鸟只闪短促微光
         var rear=Vec3.directionFromRotation(0,getYRot()).scale(-1);
@@ -119,7 +158,7 @@ final class StellarMigrant extends FlyingMob {
             double x=i*(young?.099:.485);
             var p=position().add(rear.scale(z)).add(side.scale(x));
             level().addParticle(young?ParticleTypes.END_ROD:ParticleTypes.SOUL_FIRE_FLAME,
-                    p.x,p.y+(young?.04:2.06-.131*(.28*Mth.sin(tickCount*.11f)-.48*power*Mth.sin(phase-.52f))),p.z,rear.x*.12,-.039,rear.z*.12);
+                    p.x,p.y+(young?.04:2.06-.131*(.28*Mth.sin(poseTime(0)*.11f)-.48*power*Mth.sin(phase-.52f))),p.z,rear.x*.12,-.039,rear.z*.12);
         }
     }
 

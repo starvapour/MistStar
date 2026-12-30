@@ -88,6 +88,8 @@ final class CoastalFlora extends BushBlock implements BonemealableBlock {
             var q=w.getHeightmapPos(surface,column);
             if (first!=null && first.distSqr(q)>9 || !habitat(w,q,FELT) || !state.canSurvive(w,q)) continue;
             if (!biome.equals(Grove.biomeAt(w,q)) || !w.setBlock(q,state,2)) continue;
+            // 仅在新区块里成功长出的原生菌毡下铺一格菌丝。放置、催生和事后扩散不改土。
+            if (w instanceof WorldGenRegion) w.setBlock(q.below(),Blocks.MYCELIUM.defaultBlockState(),2);
             if (first!=null) return true;
             first=q;
         }

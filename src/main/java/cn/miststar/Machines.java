@@ -64,7 +64,8 @@ final class Machines {
     }
 
     static void register(IEventBus bus) {
-        for (String id:List.of("stone_ingot","ice_ingot","glass_ingot","sand_ingot","snow_ingot","quartz_dust","silicon"))
+        for (String id:List.of("stone_ingot","ice_ingot","glass_ingot","sand_ingot","red_sand_ingot","soul_ingot",
+                "snow_ingot","quartz_dust","silicon"))
             Wildlife.item(id,()->new Item(new Item.Properties()));
         for (String kind:MachineGuide.TYPES) {
             for (int i=0;i<MachineGuide.TIERS.size();i++) {

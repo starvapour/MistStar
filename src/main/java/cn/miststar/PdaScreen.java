@@ -953,7 +953,7 @@ final class AtlasTree {
                     new Node("tide_heart", Items.HEART_OF_THE_SEA, "tide_heart",
                         new Node("crown_conduit", Items.CONDUIT, "crown_conduit"))),
                 new Node("crystal_star", Items.NETHER_STAR, "crystal_star"),
-                new Node("porous_sand", Items.SOUL_SAND, "porous_sand",
+                new Node("porous_sand", Items.SOUL_SAND, null,
                     new Node("compact_soil", Items.SOUL_SOIL, "compact_soil")),
                 new Node("deep_strata", Items.ANCIENT_DEBRIS, null,
                     new Node("cave_drips", Items.POINTED_DRIPSTONE, null),

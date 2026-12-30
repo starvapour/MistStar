@@ -32,7 +32,8 @@ final class SighWhaleRenderer extends EntityRenderer<SighWhale> {
         pose.scale(1,-1,1);
         boolean bare=mob.stage()==1 || mob.stage()==2;
         var root=bare?calf:adult;
-        SighWhaleParts.animate(root,(mob.tickCount+partial)*(bare?1.6f:1),1,bare);
+        float age=bare?(mob.tickCount+partial)*1.6f:GiantBody.cycle(mob,SighWhaleGeometry.CYCLE)+partial;
+        SighWhaleParts.animate(root,age,1,bare);
         // 幼鲸交付骨架长 71.18 像素，初见和数日后分别长一格和 2.08 格
         float scale=bare?16f*(mob.stage()==1?1:2.08f)/71.18f:SighWhaleGeometry.SCALE*mob.getScale();
         root.xScale=root.yScale=root.zScale=scale;

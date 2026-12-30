@@ -17,7 +17,7 @@ final class EchoBasinWhaleRenderer extends EntityRenderer<EchoBasinWhale> {
     @Override public void render(EchoBasinWhale whale,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (whale.isInvisible()) return;
         boolean calf=whale.isBaby();
-        int frame=calf?80+Math.floorMod(whale.tickCount+whale.getId(),96)/2:Math.floorMod(whale.tickCount+whale.getId(),160)/2;
+        int frame=(calf?80:0)+GiantBody.cycle(whale,calf?96:160)/2;
         var mesh=frames.computeIfAbsent(frame,k->k>=80?EchoBasinCalfGeometry.visual((k-80)*2):EchoBasinWhaleParts.visual(k*2,1));
         pose.pushPose();
         pose.translate(0,whale.getBbHeight()*.5,0);

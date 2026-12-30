@@ -29,6 +29,9 @@ public abstract class MovingDeck implements BodySurface {
         ACTIVE.addIfAbsent(this);
         SkyHits.register(this);
     }
+    static void unload(net.minecraft.world.level.Level level) {
+        ACTIVE.removeIf(deck->deck.owner.level()==level);
+    }
     final void forget() { ACTIVE.remove(this); SkyHits.unregister(this); }
 
     final void align(float yaw) {

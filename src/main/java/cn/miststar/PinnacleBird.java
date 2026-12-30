@@ -4,6 +4,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceLocation;
@@ -23,12 +24,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.Optional;
 import java.util.UUID;
 
 @EventBusSubscriber(modid="miststar")
-final class PinnacleBird extends FlyingMob implements OwnableEntity {
+final class PinnacleBird extends FlyingMob implements OwnableEntity, IEntityWithComplexSpawn {
     // 翼展约 30.5 格，实体碰撞限定在躯干，翼尖不阻挡降落。
     static final float SIZE=3.5f;
     static final double JET_SIDE=1.16*SIZE,JET_Y=1.88*SIZE;
@@ -51,7 +53,7 @@ final class PinnacleBird extends FlyingMob implements OwnableEntity {
     private Vec3 approachStart,forward;
     private int approachTick,approachLength;
     private boolean lured;
-    private int groundedTicks;
+    private int groundedTicks,poseOffset;
     private float brake,oldBrake;
     private int delay=220,remaining,veer;
     private float wings=1,previous=1;
@@ -109,6 +111,28 @@ final class PinnacleBird extends FlyingMob implements OwnableEntity {
     }
     boolean bows() { return mealPose==BOW_LEFT || mealPose==BOW_RIGHT; }
     int mealSide() { return mealPose==BITE_LEFT || mealPose==BOW_LEFT?1:-1; }
+    float poseAge(float partial) { return poseOffset+tickCount+partial; }
+
+    // 新进入视距的玩家从当前收翼和啄食进度开始，后续双端按同一套动作推进
+    @Override public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+        buffer.writeVarInt(tickCount);
+        buffer.writeVarInt(groundedTicks);
+        buffer.writeFloat(wings);
+        buffer.writeFloat(brake);
+        buffer.writeFloat(lastLift);
+        buffer.writeByte(mealPose);
+        buffer.writeByte(poseTicks);
+    }
+
+    @Override public void readSpawnData(RegistryFriendlyByteBuf buffer) {
+        poseOffset=buffer.readVarInt()-tickCount;
+        groundedTicks=buffer.readVarInt();
+        previous=wings=buffer.readFloat();
+        oldBrake=brake=buffer.readFloat();
+        lastLift=buffer.readFloat();
+        mealPose=buffer.readByte();
+        poseTicks=buffer.readByte();
+    }
 
     @Override public void handleEntityEvent(byte event) {
         if (event>=BITE_LEFT && event<=BOW_RIGHT) {
@@ -220,7 +244,9 @@ final class PinnacleBird extends FlyingMob implements OwnableEntity {
         if (!ownedBy(player)) meals++;
         var left=Vec3.directionFromRotation(0,getYRot()-90);
         boolean nearLeft=player.position().subtract(position()).dot(left)>=0;
-        level().broadcastEntityEvent(this,meals>=3?(nearLeft?BOW_LEFT:BOW_RIGHT):(nearLeft?BITE_LEFT:BITE_RIGHT));
+        mealPose=meals>=3?(nearLeft?BOW_LEFT:BOW_RIGHT):(nearLeft?BITE_LEFT:BITE_RIGHT);
+        poseTicks=CHEW;
+        level().broadcastEntityEvent(this,mealPose);
         if (ownedBy(player)) return;
         // 一次停留期间只认同一位投喂者，逾时重新结识
         feeder=player.getUUID();
@@ -453,7 +479,6 @@ final class PinnacleBird extends FlyingMob implements OwnableEntity {
 
     @Override public void aiStep() {
         super.aiStep();
-        if (!level().isClientSide) return;
         if (poseTicks>0) poseTicks=feeding() && !isVehicle()?poseTicks-1:0;
         previous=wings;
         lastLift=Mth.lerp(.45f,lastLift,entityData.get(LIFT));
@@ -462,6 +487,7 @@ final class PinnacleBird extends FlyingMob implements OwnableEntity {
         float target=mode()==GLIDE ? Mth.clamp((float)(24+entityData.get(LAND_Y)-getY())/21,0,1) : 0;
         brake=Mth.lerp(.32f,brake,target);
         wings=Mth.clamp(wings+(feeding() ? (groundedTicks<8?0:-.045f) : mode()==STUN?-.07f:.065f),0,1);
+        if (!level().isClientSide) return;
         if (mode()==CLIMB || mode()==CRUISE && tickCount%5==0) {
             var left=Vec3.directionFromRotation(0,getYRot()+90).scale(JET_SIDE);
             var plume=exhaust(1).scale(climbing()?1.15:.17);

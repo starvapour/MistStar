@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "miststar:soul_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:soul_bricks",
+    "count": 4
+  }
+}

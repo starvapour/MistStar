@@ -38,7 +38,7 @@ public final class RingfishRenderer extends EntityRenderer<Ringfish> {
     @Override public ResourceLocation getTextureLocation(Ringfish fish) { return BODY; }
     @Override public void render(Ringfish fish,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (fish.isInvisible()) return;
-        float age=fish.tickCount+partial;
+        float age=GiantBody.cycle(fish,RingfishGeometry.CYCLE)+partial;
         int overlay=LivingEntityRenderer.getOverlayCoords(fish,0);
         pose.pushPose();
         pose.translate(0,fish.getBbHeight()*.5,0);

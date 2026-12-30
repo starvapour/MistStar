@@ -15,8 +15,7 @@
     "recipes": [
       "miststar:jelly_eye",
       "miststar:jelly_tear",
-      "miststar:sewn_membrane",
-      "miststar:porous_sand"
+      "miststar:sewn_membrane"
     ]
   }
 }

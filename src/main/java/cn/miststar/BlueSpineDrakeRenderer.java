@@ -29,7 +29,7 @@ final class BlueSpineDrakeRenderer extends EntityRenderer<BlueSpineDrake> {
         } else {
             pose.translate(0,-.64,0);
             pose.scale(-1,-1,1);
-            BlueSpineDrakeParts.animate(root,age,mob.diving()?.45f:1,mob.diving()?0:.8f,mob.diving()?1:0,0);
+            BlueSpineDrakeParts.animate(root,mob.wings.render(mob,partial),mob.diving()?.45f:1,mob.diving()?0:.8f,mob.diving()?1:0,0);
             root.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,LivingEntityRenderer.getOverlayCoords(mob,0));
         }
         pose.popPose();

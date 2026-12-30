@@ -9,6 +9,8 @@ import net.minecraft.world.phys.Vec3;
 interface BodySurface {
     LivingEntity entity();
     AABB extent();
+    default boolean active() { return true; }
+    default boolean intersects(AABB area) { return extent().intersects(area); }
     Vec3 clip(Vec3 from,Vec3 to,float padding);
     boolean inReach(Player player,double range);
 }

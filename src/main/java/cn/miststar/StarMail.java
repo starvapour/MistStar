@@ -86,6 +86,7 @@ final class StarMail {
             new Message("mail.miststar.intro.2", "intro", SENDER_MYSTERY, false, false, false),
             new Message("mail.miststar.intro.3", "intro", SENDER_MYSTERY, false, false, false),
             new Message("mail.miststar.intro.4", "intro", SENDER_MYSTERY, false, false, false),
+            new Message("mail.miststar.intro.settings", "intro", SENDER_MYSTERY, false, false, false),
             new Message("mail.miststar.intro.5", "intro", SENDER_MYSTERY, false, false, false),
             new Message("mail.miststar.intro.6", "intro", SENDER_MYSTERY, false, false, false),
             new Message("mail.miststar.intro.7", "intro", SENDER_XINGLAN, false, true, false)

@@ -17,15 +17,6 @@ final class StormBellRenderer extends EntityRenderer<StormBell> {
     private static final class Depths {
         final float[] depth=new float[THREADS];
         int last=-100;
-        float raisedAt=-100;
-        float lift(StormBell bell,float partial) {
-            float now=bell.tickCount+partial;
-            if (bell.mode()==StormBell.CHARGING) {
-                raisedAt=now;
-                return Mth.clamp((bell.elapsed()+partial)/24,0,1);
-            }
-            return Mth.clamp(1-(now-raisedAt)/24,0,1);
-        }
         Depths() { Arrays.fill(depth,StormBell.REACH); }
         void update(StormBell bell) {
             if (!bell.isAddedToLevel() || bell.tickCount-last<15) return;
@@ -78,7 +69,7 @@ final class StormBellRenderer extends EntityRenderer<StormBell> {
         float time=bell.tickCount+partial;
         float phase=(float)(time*Mth.TWO_PI/(STUDY_CYCLE*20));
         var depth=beds.computeIfAbsent(bell,b->new Depths());
-        float up=depth.lift(bell,partial);
+        float up=bell.lift(partial);
         depth.update(bell);
         int overlay=LivingEntityRenderer.getOverlayCoords(bell,0);
         var skin=draw.getBuffer(RenderType.entityCutoutNoCull(SKIN));

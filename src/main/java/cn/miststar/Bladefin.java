@@ -17,6 +17,8 @@ import net.minecraft.world.phys.*;
 
 final class Bladefin extends WaterAnimal {
     static final String ID="bladefin_pelagic_fish", FINS=ID+"_observation";
+    // 75 刻恰好是两个完整摆尾周期
+    final GiantBody.Motion swim=new GiantBody.Motion(75);
     private Entity quarry;
     private Vec3 course=Vec3.ZERO, flight=Vec3.ZERO;
     private int arc,rest,alarm,anger,pursuit;

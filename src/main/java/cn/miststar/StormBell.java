@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.*;
@@ -26,6 +27,7 @@ final class StormBell extends WaterAnimal {
     private static final ResourceLocation MOUNTAIN=ResourceLocation.parse("miststar:xiankong_mountain");
     private static final EntityDataAccessor<Integer> MODE=SynchedEntityData.defineId(StormBell.class,EntityDataSerializers.INT);
     private int reserve=6,delay=38,timer,animation,depart;
+    private int lastMode=QUIET,releasedAt=-100;
     private int lastBolt=-20;
     private Vec3 course=Vec3.ZERO;
 
@@ -39,10 +41,19 @@ final class StormBell extends WaterAnimal {
     }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (key==MODE) animation=tickCount;
+        if (key==MODE) {
+            if (lastMode==CHARGING) releasedAt=tickCount;
+            lastMode=mode();
+            animation=tickCount;
+        }
     }
     int mode() { return entityData.get(MODE); }
     int elapsed() { return tickCount-animation; }
+    // 以实体的充能切换时刻为准，离开视野期间腕足也会完成回落。
+    float lift(float partial) {
+        return mode()==CHARGING?Mth.clamp((elapsed()+partial)/24,0,1)
+                :Mth.clamp(1-(tickCount-releasedAt+partial)/24,0,1);
+    }
     int charge() { return reserve; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean isPushedByFluid() { return false; }

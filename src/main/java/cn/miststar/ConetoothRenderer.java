@@ -16,7 +16,7 @@ final class ConetoothRenderer extends EntityRenderer<Conetooth> {
     @Override public ResourceLocation getTextureLocation(Conetooth fish) { return SKIN; }
     @Override public void render(Conetooth fish,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         if (fish.isInvisible()) return;
-        float phase=((fish.tickCount+(fish.isAddedToLevel()?fish.getId():0))%32+partial)*(Mth.TWO_PI/32);
+        float phase=(GiantBody.cycle(fish,32)+partial)*(Mth.TWO_PI/32);
         float speed=Mth.clamp((float)fish.getDeltaMovement().length()*4,0,1);
         ConetoothCaveFishParts.animate(model,phase,speed);
         float scale=fish.getScale();

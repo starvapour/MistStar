@@ -1,7 +1,6 @@
 package cn.miststar;
 
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.util.Mth;
 
 final class RockplateGiantDrakeParts {
     final ModelPart root=RockplateGiantDrakeGeometry.bake();
@@ -18,34 +17,22 @@ final class RockplateGiantDrakeParts {
     }
 
     void animate(RockplateGiantDrake mob,float partial) {
-        float rise=mob.rise(partial),sip=mob.sip(partial);
-        float stride=mob.previewGait>=0?1:mob.isAddedToLevel()?Mth.clamp(mob.walkAnimation.speed(partial)*6,0,1):0;
-        float phase=mob.previewGait>=0?mob.previewGait*Mth.TWO_PI:mob.walkAnimation.position(partial)*.76f;
-        float sway=Mth.sin(phase)*stride;
-        body.y=-42.4f-29*rise+1.2f*sway*sway;
-        neck.xRot=.11f-.58f*rise+.57f*sip;
-        neck.z=-46-6*sip;
-        head.xRot=.075f*sip-neck.xRot;
-        head.yRot=.035f*sway;
-        head.getChild("jaw").xRot=.024f*sip;
+        var pose=RockplatePose.at(mob,partial);
+        body.y=pose.bodyY();
+        neck.xRot=pose.neckPitch();
+        neck.z=pose.neckZ();
+        head.xRot=pose.headPitch();
+        head.yRot=pose.headYaw();
+        head.getChild("jaw").xRot=pose.jawPitch();
         for (int i=0;i<tail.length;i++) {
-            tail[i].xRot=i==0?-.20f-.19f*rise:.016f;
-            tail[i].yRot=.009f*Mth.sin(i*.9f)+.022f*stride*Mth.sin(phase-i*.5f);
+            tail[i].xRot=pose.tailPitch(i);
+            tail[i].yRot=pose.tailYaw(i);
         }
         for (int i=0;i<hip.length;i++) {
-            float diagonal=(i==0 || i==3)?1:-1;
-            float down=-body.y-12-4*Math.max(0,diagonal*sway);
-            float forward=8*diagonal*stride*Mth.cos(phase);
-            plant(i,down,forward);
+            var leg=pose.leg(i);
+            hip[i].xRot=leg.hip();
+            knee[i].xRot=leg.knee();
+            foot[i].xRot=leg.foot();
         }
-    }
-
-    // 背甲升降时反求膝角，让支撑腿始终踩在地上
-    private void plant(int i,float down,float dz) {
-        double bend=Math.acos(Math.min(1,Math.hypot(down,dz)/60))*(i<2?1:-1);
-        double tilt=Math.atan2(dz,down);
-        hip[i].xRot=(float)(tilt+bend);
-        knee[i].xRot=(float)(-2*bend);
-        foot[i].xRot=(float)(bend-tilt);
     }
 }

@@ -6,17 +6,21 @@ public final class StellarMigrantAvianGeometry {
     public record V(double x,double y,double z) {}
     public record P(V loc,double u,double v) {}
     public interface Surface { void face(int id,P a,P b,P c,P d); }
+    public interface BoxSink { void box(int id,double x,double y,double z,double w,double h,double d); }
     public static String texture(Form f) {
         return "miststar:textures/entity/stellar_migrant_avian_"+(f==Form.JUVENILE?"juvenile":"adult")+".png";
     }
     private final boolean young,rest;
     private final Surface out;
-    private StellarMigrantAvianGeometry(Form f,Surface s) {
+    private final BoxSink boxes;
+    private StellarMigrantAvianGeometry(Form f,Surface s,BoxSink boxes) {
         young=f==Form.JUVENILE;
         rest=f==Form.ADULT_REST;
         out=s;
+        this.boxes=boxes;
     }
-    public static void emit(Form f,Surface s) { new StellarMigrantAvianGeometry(f,s).draw(); }
+    public static void emit(Form f,Surface s) { new StellarMigrantAvianGeometry(f,s,null).draw(); }
+    public static void boxes(Form f,BoxSink sink) { new StellarMigrantAvianGeometry(f,null,sink).draw(); }
 
     // 每面按实际边长裁取像素，避免同一羽纹在长飞羽和短覆羽上拉伸
     private void face(int id,int mat,V a,V b,V c,V d,double w,double h) {
@@ -26,6 +30,10 @@ public final class StellarMigrantAvianGeometry {
         out.face(id,new P(a,u,v),new P(b,x,v),new P(c,x,y),new P(d,u,y));
     }
     private void box(int id,int mat,double x,double y,double z,double w,double h,double d) {
+        if (boxes!=null) {
+            boxes.box(id,x,y,z,w,h,d);
+            return;
+        }
         V a=new V(x,y,z),b=new V(x+w,y,z),c=new V(x+w,y+h,z),e=new V(x,y+h,z);
         V f=new V(x,y,z+d),g=new V(x+w,y,z+d),i=new V(x+w,y+h,z+d),j=new V(x,y+h,z+d);
         face(id,mat,e,c,b,a,w,h);
