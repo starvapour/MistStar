@@ -15,9 +15,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 
 final class FlightWingModel {
-    private record Piece(ModelPart mesh,int light) {}
+    private record Piece(ModelPart.Cube cube,float x,float y,float z,Quaternionf rotation,int light) {}
     private final List<List<Piece>> joints=new ArrayList<>();
     private final float[] closed,open;
     private final String id;
@@ -41,8 +42,15 @@ final class FlightWingModel {
                         .addBox(-w/2,-h/2,-d/2,w,h,d),pose);
             }
             var root=LayerDefinition.create(mesh,128,128).bakeRoot();
-            for(int i=0;i<boxes.length;i++)
-                joints.get((int)boxes[i][0]).add(new Piece(root.getChild("p"+i),(int)boxes[i][10]));
+            var stack=new PoseStack();
+            for(int i=0;i<boxes.length;i++) {
+                var part=root.getChild("p"+i);
+                var joint=joints.get((int)boxes[i][0]);
+                int light=(int)boxes[i][10];
+                var rotation=part.xRot==0 && part.yRot==0 && part.zRot==0?null:
+                        new Quaternionf().rotationZYX(part.zRot,part.yRot,part.xRot);
+                part.visit(stack,(pose,name,index,cube)->joint.add(new Piece(cube,part.x/16,part.y/16,part.z/16,rotation,light)));
+            }
         } catch(IOException ex) { throw new UncheckedIOException(ex); }
     }
 
@@ -75,8 +83,21 @@ final class FlightWingModel {
     }
 
     private void draw(int joint,PoseStack pose,VertexConsumer out) {
-        for(var part:joints.get(joint))
-            part.mesh.render(pose,out,lighting[part.light],OverlayTexture.NO_OVERLAY,color[part.light]);
+        var pieces=joints.get(joint);
+        if (pieces.isEmpty()) return;
+        // 同一翼指内都是固定叶片，复制一次保留父级法线标记，逐片按原版的平移、旋转顺序复位
+        var parent=pose.last();
+        var local=parent.copy();
+        for(int i=0;i<pieces.size();i++) {
+            var part=pieces.get(i);
+            local.pose().set(parent.pose()).translate(part.x,part.y,part.z);
+            local.normal().set(parent.normal());
+            if (part.rotation!=null) {
+                local.pose().rotate(part.rotation);
+                local.normal().rotate(part.rotation);
+            }
+            part.cube.compile(local,out,lighting[part.light],OverlayTexture.NO_OVERLAY,color[part.light]);
+        }
     }
 
     void render(PoseStack pose,VertexConsumer out,MultiBufferSource buffers,int light,AbstractClientPlayer player,

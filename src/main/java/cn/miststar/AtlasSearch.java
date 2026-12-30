@@ -5,7 +5,9 @@ import java.util.*;
 
 /** 岚星内置中文拼音与双语检索，不依赖任何外部拼音模组 */
 final class AtlasSearch {
-    private static final Transliterator LATIN = init();
+    private static final class Romanization {
+        static final Transliterator LATIN=init();
+    }
     // 常用多音字补充读音，避免检索漏命中
     private static final Map<Character, String[]> POLYPHONES = Map.ofEntries(
             Map.entry('长', new String[]{"chang", "zhang"}),
@@ -66,13 +68,42 @@ final class AtlasSearch {
         return text.toLowerCase(Locale.ROOT).replace("ü", "v").replace(" ", "").replace("·", "").replace("-", "").trim();
     }
 
+    // 每个字仍按当前 ICU 的单字读音。资源包额外文字与其它 ICU 版本按需转写。
+    private static final class Readings {
+        static final String[][] BUILTIN=load();
+        private static String[][] load() {
+            var entries=new String[0x5200][];
+            var stream=AtlasSearch.class.getResourceAsStream("/assets/miststar/search/syllables.json");
+            if (stream==null) return entries;
+            try (var file=new java.io.InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8)) {
+                var table=com.google.gson.JsonParser.parseReader(file).getAsJsonObject();
+                if (!com.ibm.icu.util.VersionInfo.ICU_VERSION.toString().equals(table.get("icu").getAsString()))
+                    return entries;
+                for (var group:table.getAsJsonObject("syllables").entrySet()) {
+                    String sound=group.getKey(),letters=group.getValue().getAsString();
+                    String[] syllable=sound.isEmpty()?new String[0]:new String[]{sound};
+                    for (int i=0;i<letters.length();i++) {
+                        char c=letters.charAt(i);
+                        if (c>=0x4e00 && c<=0x9fff) entries[c-0x4e00]=syllable;
+                    }
+                }
+            } catch (java.io.IOException | com.google.gson.JsonParseException ignored) {
+                // 读不到内置表时正常转写。
+            }
+            POLYPHONES.forEach((c,options)->entries[c-0x4e00]=options);
+            return entries;
+        }
+    }
+
     private static String[] readings(char ch) {
         if (ch < 0x4E00 || ch > 0x9FFF) return null;
+        var cached=Readings.BUILTIN[ch-0x4e00];
+        if (cached!=null) return cached;
         return CHAR_CACHE.computeIfAbsent(ch, c -> {
             var preset = POLYPHONES.get(c);
             if (preset != null) return preset;
-            if (LATIN == null) return new String[0];
-            String raw = LATIN.transliterate(String.valueOf(c)).toLowerCase(Locale.ROOT)
+            if (Romanization.LATIN == null) return new String[0];
+            String raw = Romanization.LATIN.transliterate(String.valueOf(c)).toLowerCase(Locale.ROOT)
                     .replace("ü", "v").replaceAll("[^a-z]", "");
             return raw.isEmpty() ? new String[0] : new String[]{raw};
         });
@@ -138,74 +169,105 @@ final class AtlasSearch {
     static final class Index {
         final String raw;
         final String compact;
-        final List<String> fulls;
-        final List<String> initials;
-        final List<String[]> syllables;
+        private String[] fulls,initials;
+        private String[][] syllables;
+        private long starts;
 
         Index(String text) {
             raw = text == null ? "" : text.toLowerCase(Locale.ROOT);
             compact = normalize(raw);
-            var fullSet = new LinkedHashSet<String>();
-            var initSet = new LinkedHashSet<String>();
-            var sylList = new ArrayList<String[]>();
-            buildVariants(raw, fullSet, initSet, sylList);
-            fulls = List.copyOf(fullSet);
-            initials = List.copyOf(initSet);
-            syllables = List.copyOf(sylList);
         }
 
-        private static void buildVariants(String src, Set<String> fulls, Set<String> inits, List<String[]> syls) {
-            List<StringBuilder> fBuilders = new ArrayList<>();
-            List<StringBuilder> iBuilders = new ArrayList<>();
-            fBuilders.add(new StringBuilder());
-            iBuilders.add(new StringBuilder());
-            StringBuilder asciiBuf = new StringBuilder();
-            for (int i = 0; i < src.length(); i++) {
-                char c = src.charAt(i);
-                if (c >= 0x4E00 && c <= 0x9FFF) {
-                    if (!asciiBuf.isEmpty()) {
-                        String token = asciiBuf.toString();
-                        syls.add(new String[]{token});
-                        for (var sb : fBuilders) sb.append(token);
-                        for (var sb : iBuilders) sb.append(token.charAt(0));
-                        asciiBuf.setLength(0);
-                    }
-                    String[] opts = readings(c);
-                    if (opts == null || opts.length == 0) continue;
-                    syls.add(opts);
-                    if (opts.length == 1 || fBuilders.size() >= 8) {
-                        for (var sb : fBuilders) sb.append(opts[0]);
-                        for (var sb : iBuilders) sb.append(opts[0].charAt(0));
-                    } else {
-                        var nextF = new ArrayList<StringBuilder>();
-                        var nextI = new ArrayList<StringBuilder>();
-                        for (int b = 0; b < fBuilders.size(); b++) {
-                            for (String opt : opts) {
-                                nextF.add(new StringBuilder(fBuilders.get(b)).append(opt));
-                                nextI.add(new StringBuilder(iBuilders.get(b)).append(opt.charAt(0)));
-                            }
-                        }
-                        fBuilders = nextF;
-                        iBuilders = nextI;
-                    }
-                } else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
-                    asciiBuf.append(c);
-                } else if (!asciiBuf.isEmpty()) {
-                    String token = asciiBuf.toString();
-                    syls.add(new String[]{token});
-                    for (var sb : fBuilders) sb.append(token);
-                    for (var sb : iBuilders) sb.append(token.charAt(0));
-                    asciiBuf.setLength(0);
+        // 先查原文与去分隔符后的文字，只有拼音或英文查询需要构造音节
+        private void prepare() {
+            // 按连续英文数字和单个汉字预留位置，长英文说明不按字符数分配音节数组
+            int count=0;
+            boolean word=false;
+            for (int i=0;i<raw.length();i++) {
+                char c=raw.charAt(i);
+                boolean next=ascii(c);
+                if (next && !word || c>=0x4e00 && c<=0x9fff) count++;
+                word=next;
+            }
+            var tokens=new String[count][];
+            int size=0,variants=1,capacity=0;
+            long bits=0;
+            for (int i=0;i<raw.length();) {
+                char c=raw.charAt(i++);
+                String[] options;
+                if (ascii(c)) {
+                    int start=i-1;
+                    while (i<raw.length() && ascii(raw.charAt(i))) i++;
+                    options=new String[]{raw.substring(start,i)};
+                } else {
+                    options=readings(c);
+                    if (options==null || options.length==0) continue;
                 }
+                tokens[size++]=options;
+                int width=options[0].length();
+                if (options.length>1 && variants<8) {
+                    variants*=options.length;
+                    for (int k=1;k<options.length;k++) width=Math.max(width,options[k].length());
+                }
+                capacity+=width;
+                // 全拼停止分支后，音节前缀匹配仍允许该字的全部读音
+                for (String option:options) bits|=startBit(option.charAt(0));
             }
-            if (!asciiBuf.isEmpty()) {
-                String token = asciiBuf.toString();
-                syls.add(new String[]{token});
-                for (var sb : fBuilders) sb.append(token);
-                for (var sb : iBuilders) sb.append(token.charAt(0));
+            starts=bits;
+            syllables=size==count?tokens:Arrays.copyOf(tokens,size);
+            if (size==0) {
+                fulls=initials=new String[0];
+                return;
             }
-            for (var sb : fBuilders) if (!sb.isEmpty()) fulls.add(sb.toString());
-            for (var sb : iBuilders) if (!sb.isEmpty()) inits.add(sb.toString());
+            var names=new String[variants];
+            var heads=new String[variants];
+            buildVariants(0,variants,new StringBuilder(capacity),new StringBuilder(size),names,heads);
+            initials=trim(heads);
+            fulls=trim(names);
+        }
+
+        private static long startBit(char c) { return 1L<<(c>='a'?c-'a'+10:c-'0'); }
+
+        private static boolean ascii(char c) {
+            return c>='a' && c<='z' || c>='0' && c<='9';
+        }
+
+        // 只在分支处递归，最多三层。右侧读音先变化，与逐字展开时的先后顺序相同
+        private void buildVariants(int from,int remaining,StringBuilder name,StringBuilder head,String[] names,String[] heads) {
+            for (int i=from;i<syllables.length;i++) {
+                var options=syllables[i];
+                if (options.length>1 && remaining>1) {
+                    int prefix=name.length();
+                    for (String option:options) {
+                        name.append(option);
+                        head.append(option.charAt(0));
+                        buildVariants(i+1,remaining/options.length,name,head,names,heads);
+                        name.setLength(prefix);
+                        head.setLength(i);
+                    }
+                    return;
+                }
+                name.append(options[0]);
+                head.append(options[0].charAt(0));
+            }
+            addUnique(names,name);
+            addUnique(heads,head);
+        }
+
+        private static void addUnique(String[] variants,StringBuilder value) {
+            for (int i=0;i<variants.length;i++) {
+                if (variants[i]==null) {
+                    variants[i]=value.toString();
+                    return;
+                }
+                if (variants[i].contentEquals(value)) return;
+            }
+        }
+
+        private static String[] trim(String[] variants) {
+            int count=variants.length;
+            while (count>0 && variants[count-1]==null) count--;
+            return count==variants.length?variants:Arrays.copyOf(variants,count);
         }
 
         /** 返回匹配分值（越小越靠前，0 表示不匹配） */
@@ -216,6 +278,7 @@ final class AtlasSearch {
             if (raw.contains(queryRaw) || compact.contains(queryNorm)) return 3;
             boolean asciiQuery = isAsciiAlphaNum(queryNorm);
             if (!asciiQuery) return 0;
+            if (fulls==null) prepare();
             for (String f : fulls) if (f.startsWith(queryNorm)) return 4;
             for (String init : initials) if (init.startsWith(queryNorm)) return 5;
             for (String f : fulls) if (f.contains(queryNorm)) return 6;
@@ -224,8 +287,32 @@ final class AtlasSearch {
             return 0;
         }
 
-        // 每个音节只处理一次可达的查询位置，避免改名物品含重复音节时反复回溯
+        // 普通查询用一个 64 位整数记录可达位置，长物品名仍走不限长度的位集
         private boolean matchSyllablePrefix(String q) {
+            if ((starts&startBit(q.charAt(0)))==0) return false;
+            if (q.length()>Long.SIZE) return matchLongPrefix(q);
+            long positions=1;
+            for (var variants:syllables) {
+                long next=1;
+                while (positions!=0) {
+                    int offset=Long.numberOfTrailingZeros(positions);
+                    positions&=positions-1;
+                    for (String syllable:variants) {
+                        if (syllable.charAt(0)!=q.charAt(offset)) continue;
+                        int length=Math.min(syllable.length(),q.length()-offset);
+                        if (q.regionMatches(offset,syllable,0,length)) {
+                            if (offset+length==q.length()) return true;
+                            next|=1L<<(offset+length);
+                        }
+                        next|=1L<<(offset+1);
+                    }
+                }
+                positions=next;
+            }
+            return false;
+        }
+
+        private boolean matchLongPrefix(String q) {
             BitSet positions=new BitSet(),next=new BitSet();
             for (var variants:syllables) {
                 positions.set(0);

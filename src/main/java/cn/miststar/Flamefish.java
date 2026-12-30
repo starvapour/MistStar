@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -80,13 +81,30 @@ final class Flamefish extends AbstractFish {
     }
 
     static boolean seaTree(ServerLevel level, BlockPos pos) {
-        if (!level.hasChunkAt(pos)) return false;
-        var block = level.getBlockState(pos);
+        return level.hasChunkAt(pos) && seaTree(level.getBlockState(pos));
+    }
+
+    private static boolean seaTree(BlockState block) {
         return block.is(Miststar.TREE.get()) || block.is(Miststar.BRANCH.get()) || block.is(Miststar.POD.get());
     }
 
     private static boolean water(ServerLevel level,BlockPos pos) {
         return level.hasChunkAt(pos) && level.isWaterAt(pos);
+    }
+
+    // 搜索半径固定。按原版顺序一次筛出球内偏移，等距离目标的先后不变
+    private static final byte[] TREE_OFFSETS=treeOffsets();
+
+    private static byte[] treeOffsets() {
+        var offsets=new byte[17*11*17*3];
+        int length=0;
+        for (var p:BlockPos.withinManhattan(BlockPos.ZERO,8,5,8)) {
+            if (!BlockPos.ZERO.closerThan(p,9)) continue;
+            offsets[length++]=(byte)p.getX();
+            offsets[length++]=(byte)p.getY();
+            offsets[length++]=(byte)p.getZ();
+        }
+        return java.util.Arrays.copyOf(offsets,length);
     }
 
     boolean nearTree() { return home!=null; }
@@ -96,9 +114,12 @@ final class Flamefish extends AbstractFish {
         if (home!=null && center.closerThan(home,12) && seaTree(world,home)) return;
         if (home!=null) navigation.stop();
         home=null;
-        // Stagger searches. Never load a chunk to find a tree.
-        for (var p : BlockPos.withinManhattan(center,8,5,8)) {
-            if (!center.closerThan(p,9) || !seaTree(world,p)) continue;
+        long sections=AiSearch.sections(world,center,8,5,Flamefish::seaTree);
+        if (sections==0) return;
+        var p=new BlockPos.MutableBlockPos();
+        for (int i=0;i<TREE_OFFSETS.length;i+=3) {
+            p.setWithOffset(center,TREE_OFFSETS[i],TREE_OFFSETS[i+1],TREE_OFFSETS[i+2]);
+            if (!AiSearch.contains(sections,p) || !seaTree(world,p)) continue;
             if (!water(world,p) && !water(world,p.north()) && !water(world,p.south())
                     && !water(world,p.east()) && !water(world,p.west())) continue;
             home=p.immutable();

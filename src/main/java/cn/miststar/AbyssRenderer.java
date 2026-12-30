@@ -13,12 +13,14 @@ import cn.miststar.LongbodyTwistwormParts.Glow;
 final class AbyssRenderer<T extends Mob> extends EntityRenderer<T> {
     private final ResourceLocation texture;
     private final ModelPart fish;
+    private final BipolarEelMesh eel;
     private final ModelPart[] layers;
     private static final ResourceLocation GLOW=ResourceLocation.fromNamespaceAndPath("miststar","textures/entity/longbody_twistworm_glow.png");
     AbyssRenderer(EntityRendererProvider.Context ctx,String key) {
         super(ctx);
         texture=ResourceLocation.fromNamespaceAndPath("miststar","textures/entity/"+key+".png");
         fish=key.equals(AbyssFish.TUBE)?TripleTubeFishParts.bake():null;
+        eel=key.equals(AbyssFish.EEL)?new BipolarEelMesh():null;
         layers=key.equals(RockbedAnimal.WORM)?new ModelPart[]{LongbodyTwistwormParts.bake(Pass.CORE),
                 LongbodyTwistwormParts.bake(Pass.GLOW),LongbodyTwistwormParts.bake(Pass.SKIN)}:null;
     }
@@ -43,7 +45,7 @@ final class AbyssRenderer<T extends Mob> extends EntityRenderer<T> {
                 float phase=age%BipolarEelGeometry.TURN_CYCLE/BipolarEelGeometry.TURN_CYCLE;
                 float flip=mob.isAddedToLevel()?animal.roll(partial)
                         :Math.clamp(.5f-(float)Math.cos(phase*2*Math.PI),0,1);
-                BipolarEelMesh.render(pose.last(),out,light,overlay,age,.65f,flip);
+                eel.render(pose.last(),out,light,overlay,age,.65f,flip);
             }
         } else if (mob instanceof RockbedAnimal animal) {
             float tuck=animal.curled()?1:0;

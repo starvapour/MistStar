@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -1348,10 +1349,10 @@ final class PdaScreen extends Screen {
     private record Point(Node node,Point parent,int x,int y,int depth,String group) {}
     private record Cluster(Node branch,int minX,int maxX,int minY,int maxY) {}
     private static final class Chart {
-        final java.util.List<Point> points=new java.util.ArrayList<>();
-        final java.util.List<Cluster> clusters=new java.util.ArrayList<>();
-        final java.util.Map<String,Cluster> byGroup=new java.util.LinkedHashMap<>();
-        final java.util.Map<String,Point> byKey=new java.util.HashMap<>();
+        final java.util.List<Point> points;
+        final java.util.List<Cluster> clusters;
+        final java.util.Map<String,Cluster> byGroup;
+        final java.util.Map<String,Point> byKey;
         double x,y,zoom,tx,ty,tzoom;
         boolean anim;
         int low,high,minY,maxY;
@@ -1359,7 +1360,23 @@ final class PdaScreen extends Screen {
         private record LocalNode(Node node,int parentIdx,int x,int y,int depth) {}
         private record Fan(Node branch,java.util.List<LocalNode> nodes,int minX,int maxX,int minY,int maxY) {}
 
+        // 节点、分组和边界只在排版时写入，每个窗口独立持有当前视角与动画目标
+        Chart(Chart layout) {
+            points=layout.points;
+            clusters=layout.clusters;
+            byGroup=layout.byGroup;
+            byKey=layout.byKey;
+            low=layout.low;
+            high=layout.high;
+            minY=layout.minY;
+            maxY=layout.maxY;
+        }
+
         Chart(Node root) {
+            points=new java.util.ArrayList<>();
+            clusters=new java.util.ArrayList<>();
+            byGroup=new java.util.LinkedHashMap<>();
+            byKey=new java.util.HashMap<>();
             if (root.key.equals("terminal")) {
                 // 岚星调查终端与第一类科技互为独立节点，不拉连线，左右居中排布
                 int n=1+root.children.length;
@@ -2165,17 +2182,23 @@ final class PdaScreen extends Screen {
                                AtlasSearch.Index titleIdx,AtlasSearch.Index sheetIdx,AtlasSearch.Index descIdx) {}
     private record SearchHit(SearchEntry entry,int score) {}
 
-    private final Chart[] charts=java.util.Arrays.stream(maps).map(Chart::new).toArray(Chart[]::new);
-    private final Node[] civilizationMenu=java.util.Arrays.stream(maps[4].children).flatMap(branch ->
-            branch.key.equals(CityAtlas.PEOPLE) ? java.util.stream.Stream.of(branch)
-                    : java.util.stream.Stream.concat(java.util.stream.Stream.of(branch),java.util.Arrays.stream(branch.children)))
-            .toArray(Node[]::new);
-    private final Node[] machineMenu=java.util.Arrays.stream(charts)
-            .filter(c->c.byKey.containsKey(MachineGuide.ROOT))
-            .flatMap(c->c.clusters.stream()).map(Cluster::branch).toArray(Node[]::new);
+    // 只保留与语言、存档和玩家无关的目录顺序及几何数据
+    private static final class Catalog {
+        static final Chart[] layouts=java.util.Arrays.stream(AtlasTree.MAPS).map(Chart::new).toArray(Chart[]::new);
+        static final Node[] civilizationMenu=java.util.Arrays.stream(AtlasTree.MAPS[4].children).flatMap(branch ->
+                branch.key.equals(CityAtlas.PEOPLE) ? java.util.stream.Stream.of(branch)
+                        : java.util.stream.Stream.concat(java.util.stream.Stream.of(branch),java.util.Arrays.stream(branch.children)))
+                .toArray(Node[]::new);
+        static final Node[] machineMenu=java.util.Arrays.stream(layouts)
+                .filter(c->c.byKey.containsKey(MachineGuide.ROOT))
+                .flatMap(c->c.clusters.stream()).map(Cluster::branch).toArray(Node[]::new);
+        static final java.util.Map<String,Link> links=destinations(layouts);
+    }
+
+    private final Chart[] charts=java.util.Arrays.stream(Catalog.layouts).map(Chart::new).toArray(Chart[]::new);
     private Node[] sideGroups() {
-        if (maps[page].key.equals(MachineGuide.ROOT)) return machineMenu;
-        return page==4?civilizationMenu:maps[page].children;
+        if (maps[page].key.equals(MachineGuide.ROOT)) return Catalog.machineMenu;
+        return page==4?Catalog.civilizationMenu:maps[page].children;
     }
     private Chart chart() { return charts[page]; }
     private int edge,extra;
@@ -2235,8 +2258,20 @@ final class PdaScreen extends Screen {
     private int sideScroll;
     private String activeGroup="",highlightKey="";
     private long lastFrameNs;
-    private java.util.List<SearchEntry> index;
-    private String indexedLang="";
+    // 单独持有可复用的搜索结果。资源重载时不必为清空缓存而初始化整棵目录。
+    static final class SearchCache {
+        private static java.util.List<SearchEntry> index;
+        private static Language language;
+
+        static void clear() {
+            index=null;
+            language=null;
+        }
+    }
+
+    private static long surveyRevision;
+    private Language queryLanguage;
+    private long queryRevision;
     private final java.util.List<SearchHit> searchHits=new java.util.ArrayList<>();
 
     private double fitZoom(Chart c) {
@@ -2390,10 +2425,10 @@ final class PdaScreen extends Screen {
         }
     }
 
+    // 语言表实例随资源重载替换，匿名人物揭晓或撤回也会作废旧文本
     private void ensureIndex() {
-        String lang=minecraft.getLanguageManager().getSelected();
-        if (index!=null && lang.equals(indexedLang)) return;
-        indexedLang=lang;
+        var language=Language.getInstance();
+        if (SearchCache.index!=null && language==SearchCache.language) return;
         var list=new java.util.ArrayList<SearchEntry>();
         for (int p=0;p<maps.length;p++) {
             for (var pt:charts[p].points) {
@@ -2410,7 +2445,8 @@ final class PdaScreen extends Screen {
                 }
             }
         }
-        index=list;
+        SearchCache.index=java.util.List.copyOf(list);
+        SearchCache.language=language;
     }
 
     // 单件名称仍可检索，但同一套装备只返回一条记录
@@ -2433,6 +2469,14 @@ final class PdaScreen extends Screen {
         return title.toString();
     }
 
+    // 已打开的搜索框保持滚动位置，重载后仍按当前解锁状态重排
+    private void refreshSearch() {
+        if (query.isEmpty() || queryRevision==surveyRevision && queryLanguage==Language.getInstance()) return;
+        int previous=sideScroll;
+        updateSearch(query);
+        sideScroll=Math.min(previous,sideMaxScroll());
+    }
+
     private void updateSearch(String next) {
         query=next==null ? "" : next.trim();
         sideScroll=0;
@@ -2440,11 +2484,13 @@ final class PdaScreen extends Screen {
         syncSearchBox();
         if (query.isEmpty()) return;
         ensureIndex();
+        queryLanguage=SearchCache.language;
+        queryRevision=surveyRevision;
         String qRaw=query.toLowerCase(java.util.Locale.ROOT);
         String qNorm=AtlasSearch.normalize(query);
         if (qNorm.isEmpty()) return;
         var bestByNode=new java.util.LinkedHashMap<String,SearchHit>();
-        for (var e:index) {
+        for (var e:SearchCache.index) {
             if (CityAtlas.CHARACTERS.contains(e.node.key) && locked(e.node)) continue;
             if ("yikong_disc_observation_folio".equals(e.sheetKey) && locked(e.node)) continue;
             int score=0;
@@ -2474,7 +2520,16 @@ final class PdaScreen extends Screen {
                 .thenComparingInt(h->h.entry.page));
     }
 
+    private final java.util.Map<Node,int[]> branchCounts=new java.util.IdentityHashMap<>();
+    private long countedRevision;
+
     private int[] countBranch(Node root) {
+        if (countedRevision!=surveyRevision) {
+            countedRevision=surveyRevision;
+            branchCounts.clear();
+        }
+        var cached=branchCounts.get(root);
+        if (cached!=null) return cached;
         int total=0,got=0;
         var seen=new java.util.HashSet<String>();
         var stack=new java.util.ArrayDeque<Node>();
@@ -2487,7 +2542,9 @@ final class PdaScreen extends Screen {
             }
             for (var ch:cur.children) stack.push(ch);
         }
-        return new int[]{got,total};
+        var counts=new int[]{got,total};
+        branchCounts.put(root,counts);
+        return counts;
     }
 
     private int countLeaves(Node root) {
@@ -2624,8 +2681,8 @@ final class PdaScreen extends Screen {
     }
 
     // 附页按自身键索引，跳转毛球币时仍由毛球节点管理解锁和翻页
-    private final java.util.Map<String,Link> destinations=destinations();
-    private java.util.Map<String,Link> destinations() {
+    private final java.util.Map<String,Link> destinations=Catalog.links;
+    private static java.util.Map<String,Link> destinations(Chart[] charts) {
         var result=new java.util.HashMap<String,Link>();
         for (int i=0;i<charts.length;i++) for (var point:charts[i].points) {
             var node=point.node;
@@ -2824,17 +2881,23 @@ final class PdaScreen extends Screen {
     }
 
     static void update(boolean replace,java.util.Collection<String> ids) {
-        boolean knewSpore=known.contains(OriginSpore.ID);
-        if (replace) known.clear();
-        for (String id : ids) if (Survey.KEYS.contains(id)) {
-            if (known.add(id) && !replace) ScannerView.discovered(id);
+        boolean namesChanged=false,changed=replace;
+        if (replace) {
+            for (String key:CityAtlas.CHARACTERS) if (known.contains(key)!=ids.contains(key)) namesChanged=true;
+            known.clear();
         }
+        for (String id : ids) if (Survey.KEYS.contains(id)) {
+            boolean added=known.add(id);
+            if (replace || !added) continue;
+            changed=true;
+            namesChanged|=CityAtlas.CHARACTERS.contains(id);
+            ScannerView.discovered(id);
+        }
+        if (namesChanged) SearchCache.clear();
+        if (changed) surveyRevision++;
         if (Minecraft.getInstance().screen instanceof PdaScreen screen) {
             screen.history.removeIf(v->locked(v.entry));
-            boolean namesChanged=replace || !java.util.Collections.disjoint(ids,CityAtlas.CHARACTERS);
-            if (namesChanged) screen.index=null;
-            if ((namesChanged || knewSpore!=known.contains(OriginSpore.ID)) && !screen.query.isEmpty())
-                screen.updateSearch(screen.query);
+            screen.refreshSearch();
             if (screen.selected!=null && locked(screen.selected)) {
                 screen.history.clear();
                 screen.selected=null;
@@ -3876,38 +3939,52 @@ final class PdaScreen extends Screen {
         return iconAreas.at(x,y);
     }
 
-    private void icon(GuiGraphics g,Node node,int x,int y) {
+    // 目录固定，只复用图标的资源名。物品、帧号、模型替换和 JEI 命中仍在绘制时读取。
+    private final java.util.IdentityHashMap<Node,ResourceLocation> iconTextures=new java.util.IdentityHashMap<>();
+    private final java.util.IdentityHashMap<Node,ResourceLocation> speciesTextures=new java.util.IdentityHashMap<>();
+
+    private ResourceLocation speciesIcon(Node node) {
+        return speciesTextures.computeIfAbsent(node,n->Cocoon.id("textures/gui/"+n.key+".png"));
+    }
+
+    private static ResourceLocation staticIcon(Node node) {
         var avatar=NpcDirectory.AVATARS.get(node.key);
-        if (avatar!=null) g.blit(Cocoon.id(avatar),x,y,0,0,16,16,16,16);
-        else if (CityAtlas.CHARACTERS.contains(node.key)) {
-            var portrait=switch (node.key) {
+        if (avatar!=null) return Cocoon.id(avatar);
+        if (CityAtlas.CHARACTERS.contains(node.key)) return switch (node.key) {
                 case "xinglan" -> XINGLAN_AVATAR;
                 case "daoxue" -> DAOXUE_AVATAR;
                 case "xiaoji" -> XIAOJI_AVATAR;
                 default -> CHANGMING_AVATAR;
             };
-            g.blit(portrait,x,y,0,0,16,16,16,16);
+        if (node.key.equals(NpcDirectory.RACES) || node.key.equals("omniscient_feather")) return null;
+        if (node.key.startsWith("status_"))
+            return Cocoon.id("textures/mob_effect/"+node.key.substring("status_".length())+".png");
+        if (node.key.startsWith("enchantment_"))
+            return Cocoon.id("textures/enchantment/"+node.key.substring("enchantment_".length())+".png");
+        if (SentinelEcho.PAGE.equals(node.key) || XiRelics.PAGE.equals(node.key) || BarkStudy.PAGE.equals(node.key) || node.key.equals("mistjaw_fossil_note") || node.key.equals("blackmountain_section_codex") || node.key.equals("yikong_disc_observation_folio") || TECH_GUI_ICONS.contains(node.key) || node.key.equals("silkbind_white_silk_curtain") || node.key.equals(Highforest.ID) || node.key.equals(StarGatherer.ID) || node.key.equals(Inkshade.ID) || node.key.equals(OrondeVillager.ID) || node.key.equals(CranialDome.ID) || node.key.equals(Lingting.ID) || node.key.equals(TianyuanRecord.ID) || node.key.equals(SeaChaffBug.ID) || node.key.equals(IceLittoralGel.ID) || node.key.equals(HoverSeed.ID) || node.key.equals(DullSedge.ID) || node.key.equals(StasisDecomposer.ID) || node.key.equals(QuasarGel.ID) || node.key.equals(Vinefolk.ID) || node.key.equals(Yixing.ID) || node.key.equals(RefugeLink.ID) || node.key.equals(CloudFolk.ID) || node.key.equals(HorizonFolk.ID) || node.key.equals(Endseer.ID) || node.key.equals(OceanStarFolk.ID) || node.key.equals(StarEnvoy.ID) || node.key.equals(StarElf.ID) || node.key.equals(QuartzEdgeButterfly.ID) || node.key.equals(LibrarySpirit.ID) || node.key.equals(CanyonSapling.ID) || node.key.equals(Sluicefish.ID) || node.key.equals(FootmawDrake.ID) || node.key.equals(Darkeye.ID) || node.key.equals(AstralEyestalk.ID) || node.key.equals(WoodlandPlatedBeast.ID) || node.key.equals(ShimmerMoteColony.ID) || node.key.equals(SilkSpider.ID) || node.key.equals(PorcelainFurBeast.ID) || node.key.equals(FlutebeakCrane.ID) || node.key.equals(PulseBeast.ID) || node.key.equals(WheelfaceBeast.ID) || node.key.equals(LivingFlyingDisc.ID) || node.key.equals(SeaJetHunter.ID) || node.key.equals(PrismBeetle.ID) || node.key.equals(SeaCrow.ID) || node.key.equals(PrismDancer.ID) || node.key.equals(StrataWingDrake.ID) || node.key.equals(MistwingLuan.ID) || node.key.equals(CanopyFanbackGiant.ID) || node.key.equals(SkyLightFilter.ID) || node.key.equals(PhantomPlumeQiyi.ID) || node.key.equals(AscendingCloud.ID) || node.key.equals(SilverCrystalVortex.ID) || node.key.equals(SkybridgeFlyer.WEAVER) || node.key.equals(SkybridgeFlyer.GLIDER) || node.key.equals(CryogenicBeast.ID) || node.key.equals(FlagSymbiont.ID) || node.key.equals(NightmareDrake.ID) || node.key.equals(EchoMote.ID) || node.key.equals(FractalDust.ID) || node.key.equals(MistFen.ID) || node.key.equals(GlimmerSheet.ID) || node.key.equals(Abyssfolk.ID) || node.key.equals(MillenniumBi.ID) || node.key.equals(Ringeye.ID) || node.key.equals(Moonclack.ID) || node.key.equals(MeltLink.ID) || node.key.equals(CrystalSoul.ID) || node.key.equals(StringFlash.ID) || node.key.equals(Eraser.ID) || node.key.equals(LightExcavator.ID) || node.key.equals(ImitationVessel.ID) || node.key.equals(Sightwright.ID) || node.key.equals(Trifocal.ID) || node.key.equals(Ironspine.ID) || node.key.equals(IrisRecord.ID) || node.key.equals(RingworldOrb.ID) || node.key.equals(DriftLens.ID) || node.key.equals(WakeRecord.ID) || node.key.equals(BlackMountainFolk.ID) || node.key.equals(Youhai.ID) || node.key.equals(Eversleeper.ID) || node.key.equals(ColdflameMistbird.ID) || node.key.equals(DarkLantern.ID) || node.key.equals(PrimordialOrigin.ID) || node.key.equals(GoldscaleButterfly.ID) || node.key.equals(SeaGlowSwarm.ID) || node.key.equals(GildedCliffBird.ID) || node.key.equals(LongneckRaptor.ID) || node.key.equals(Dragonbird.ID) || node.key.equals(Noctiluca.ID) || node.key.equals(AlgaRaft.ID) || node.key.equals(CrookedTubeGnat.ID) || node.key.equals(GreyRingCrane.ID) || node.key.equals(CavernMantisCrab.ID) || node.key.equals(RotorwingGnat.ID) || node.key.equals(Cocoon.ID) || node.key.equals(StellarSpot.ID) || node.key.equals(Flyby.ID) || Survey.COCOON.contains(node.key))
+            return Cocoon.id("textures/gui/"+node.key+".png");
+        return null;
+    }
+
+    private void icon(GuiGraphics g,Node node,int x,int y) {
+        var image=iconTextures.get(node);
+        if (image==null && !iconTextures.containsKey(node)) {
+            image=staticIcon(node);
+            iconTextures.put(node,image);
         }
+        if (image!=null) g.blit(image,x,y,0,0,16,16,16,16);
         else if (node.key.equals(NpcDirectory.RACES)) {
             int i=0;
             for (var branch:NpcDirectory.DATA.branches()) {
                 g.blit(Cocoon.id(branch.avatar()),x+i%2*8,y+i/2*8,8,8,0,0,16,16,16,16);
                 i++;
             }
-        } else if (node.key.startsWith("status_")) {
-            var id=node.key.substring("status_".length());
-            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/mob_effect/"+id+".png"),x,y,0,0,16,16,16,16);
-        } else if (node.key.startsWith("enchantment_")) {
-            var id=node.key.substring("enchantment_".length());
-            g.blit(Cocoon.id("textures/enchantment/"+id+".png"),x,y,0,0,16,16,16,16);
         } else if (node.key.equals("omniscient_feather")) {
             if (PdaIcons.enabled) net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(Cocoon.id("admin_feather"))
                     .ifPresent(item->iconAreas.mark(g,item.getDefaultInstance(),x,y,16,16));
             int frame=(int)((System.currentTimeMillis()/100)%48);
             g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/item/admin_feather.png"),x,y,16,16,0,frame*32,32,32,32,1536);
-        } else if (SentinelEcho.PAGE.equals(node.key) || XiRelics.PAGE.equals(node.key) || BarkStudy.PAGE.equals(node.key) || node.key.equals("mistjaw_fossil_note") || node.key.equals("blackmountain_section_codex") || node.key.equals("yikong_disc_observation_folio") || TECH_GUI_ICONS.contains(node.key) || node.key.equals("silkbind_white_silk_curtain") || node.key.equals(Highforest.ID) || node.key.equals(StarGatherer.ID) || node.key.equals(Inkshade.ID) || node.key.equals(OrondeVillager.ID) || node.key.equals(CranialDome.ID) || node.key.equals(Lingting.ID) || node.key.equals(TianyuanRecord.ID) || node.key.equals(SeaChaffBug.ID) || node.key.equals(IceLittoralGel.ID) || node.key.equals(HoverSeed.ID) || node.key.equals(DullSedge.ID) || node.key.equals(StasisDecomposer.ID) || node.key.equals(QuasarGel.ID) || node.key.equals(Vinefolk.ID) || node.key.equals(Yixing.ID) || node.key.equals(RefugeLink.ID) || node.key.equals(CloudFolk.ID) || node.key.equals(HorizonFolk.ID) || node.key.equals(Endseer.ID) || node.key.equals(OceanStarFolk.ID) || node.key.equals(StarEnvoy.ID) || node.key.equals(StarElf.ID) || node.key.equals(QuartzEdgeButterfly.ID) || node.key.equals(LibrarySpirit.ID) || node.key.equals(CanyonSapling.ID) || node.key.equals(Sluicefish.ID) || node.key.equals(FootmawDrake.ID) || node.key.equals(Darkeye.ID) || node.key.equals(AstralEyestalk.ID) || node.key.equals(WoodlandPlatedBeast.ID) || node.key.equals(ShimmerMoteColony.ID) || node.key.equals(SilkSpider.ID) || node.key.equals(PorcelainFurBeast.ID) || node.key.equals(FlutebeakCrane.ID) || node.key.equals(PulseBeast.ID) || node.key.equals(WheelfaceBeast.ID) || node.key.equals(LivingFlyingDisc.ID) || node.key.equals(SeaJetHunter.ID) || node.key.equals(PrismBeetle.ID) || node.key.equals(SeaCrow.ID) || node.key.equals(PrismDancer.ID) || node.key.equals(StrataWingDrake.ID) || node.key.equals(MistwingLuan.ID) || node.key.equals(CanopyFanbackGiant.ID) || node.key.equals(SkyLightFilter.ID) || node.key.equals(PhantomPlumeQiyi.ID) || node.key.equals(AscendingCloud.ID) || node.key.equals(SilverCrystalVortex.ID) || node.key.equals(SkybridgeFlyer.WEAVER) || node.key.equals(SkybridgeFlyer.GLIDER) || node.key.equals(CryogenicBeast.ID) || node.key.equals(FlagSymbiont.ID) || node.key.equals(NightmareDrake.ID) || node.key.equals(EchoMote.ID) || node.key.equals(FractalDust.ID) || node.key.equals(MistFen.ID) || node.key.equals(GlimmerSheet.ID) || node.key.equals(Abyssfolk.ID) || node.key.equals(MillenniumBi.ID) || node.key.equals(Ringeye.ID) || node.key.equals(Moonclack.ID) || node.key.equals(MeltLink.ID) || node.key.equals(CrystalSoul.ID) || node.key.equals(StringFlash.ID) || node.key.equals(Eraser.ID) || node.key.equals(LightExcavator.ID) || node.key.equals(ImitationVessel.ID) || node.key.equals(Sightwright.ID) || node.key.equals(Trifocal.ID) || node.key.equals(Ironspine.ID) || node.key.equals(IrisRecord.ID) || node.key.equals(RingworldOrb.ID) || node.key.equals(DriftLens.ID) || node.key.equals(WakeRecord.ID) || node.key.equals(BlackMountainFolk.ID) || node.key.equals(Youhai.ID) || node.key.equals(Eversleeper.ID) || node.key.equals(ColdflameMistbird.ID) || node.key.equals(DarkLantern.ID) || node.key.equals(PrimordialOrigin.ID) || node.key.equals(GoldscaleButterfly.ID) || node.key.equals(SeaGlowSwarm.ID) || node.key.equals(GildedCliffBird.ID) || node.key.equals(LongneckRaptor.ID) || node.key.equals(Dragonbird.ID) || node.key.equals(Noctiluca.ID) || node.key.equals(AlgaRaft.ID) || node.key.equals(CrookedTubeGnat.ID) || node.key.equals(GreyRingCrane.ID) || node.key.equals(CavernMantisCrab.ID) || node.key.equals(RotorwingGnat.ID) || node.key.equals(Cocoon.ID) || node.key.equals(StellarSpot.ID) || node.key.equals(Flyby.ID) || Survey.COCOON.contains(node.key))
-            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),x,y,0,0,16,16,16,16);
-        else if (node.key.equals(Starplate.ID)) Specimen.starplateIcon(g,x,y);
+        } else if (node.key.equals(Starplate.ID)) Specimen.starplateIcon(g,x,y);
         else if (node.key.equals("lunar_shuanglin")) Specimen.sky(g,"shuanglin",x,y,16);
         else if (node.key.equals("lunar_gangli")) Specimen.sky(g,"gangli",x,y,16);
         else if (node.key.equals("lunar_qingshang")) Specimen.sky(g,"qingshang",x,y,16);
@@ -3922,16 +3999,14 @@ final class PdaScreen extends Screen {
         g.pose().scale(scale,scale,1);
         if (locked(node)) g.drawCenteredString(font,"?",8,4,0xff88939d);
         else if (Wildlife.SPECIES.containsKey(node.key))
-            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),0,0,0,0,16,16,16,16);
+            g.blit(speciesIcon(node),0,0,0,0,16,16,16,16);
         else icon(g,node,0,0);
         g.pose().popPose();
     }
 
-    private void badge(GuiGraphics g,Point pt,boolean hot,boolean target,float nodeScale) {
+    private void badgeBase(GuiGraphics g,Point pt,boolean hot,boolean target,int r,int accent) {
         var node=pt.node;
         boolean rootNode=pt.depth==0;
-        int r = rootNode ? 19 : pt.depth==1 ? 16 : 14;
-        int accent = pageColor(page);
         if (target) {
             int pulse=(int)(120+80*Math.sin(System.currentTimeMillis()*.008));
             hex(g,0,0,r+4,(pulse<<24)|(accent&0xFFFFFF));
@@ -3955,26 +4030,75 @@ final class PdaScreen extends Screen {
         if (locked(node)) {
             hex(g,0,0,r,0xff485560);
             hex(g,0,0,r-1,0xff202932);
-            g.drawCenteredString(font,"?",0,-4,0xff98a5ad);
+        }
+    }
+
+    private record BadgeLabel(net.minecraft.util.FormattedCharSequence visual,int width,int halfVisual) {}
+    private final java.util.IdentityHashMap<Node,BadgeLabel> badgeLabels=new java.util.IdentityHashMap<>();
+    private Language labelLanguage;
+    private net.minecraft.client.gui.Font labelFont;
+    private long labelRevision;
+    private boolean labelUnicode,labelJapanese;
+    private int questionHalf;
+
+    // 角色身份公开、语言包重载和字体选项都可能改变同一节点的标题或宽度。
+    private void checkBadgeFont() {
+        var language=Language.getInstance();
+        boolean unicode=minecraft.options.forceUnicodeFont().get();
+        boolean japanese=minecraft.options.japaneseGlyphVariants().get();
+        if (labelLanguage==language && labelFont==font && labelRevision==surveyRevision
+                && unicode==labelUnicode && japanese==labelJapanese) return;
+        labelLanguage=language;
+        labelFont=font;
+        labelRevision=surveyRevision;
+        labelUnicode=unicode;
+        labelJapanese=japanese;
+        questionHalf=font.width("?")/2;
+        badgeLabels.clear();
+    }
+
+    private BadgeLabel badgeLabel(Node node) {
+        var label=badgeLabels.get(node);
+        if (label==null) {
+            var title=text(node.key);
+            var visual=title.getVisualOrderText();
+            // 背景按组件宽度，居中按排版后的宽度，保留从右到左的文字处理。
+            label=new BadgeLabel(visual,font.width(title),font.width(visual)/2);
+            badgeLabels.put(node,label);
+        }
+        return label;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void badge(GuiGraphics g,GuiGraphics shapes,Point pt,boolean hot,boolean target,float nodeScale) {
+        var node=pt.node;
+        int r=pt.depth==0 ? 19 : pt.depth==1 ? 16 : 14;
+        int accent=pageColor(page);
+        shapes.pose().last().pose().set(g.pose().last().pose());
+        shapes.drawManaged(()->badgeBase(shapes,pt,hot,target,r,accent));
+        if (locked(node)) {
+            g.drawString(font,"?",-questionHalf,-4,0xff98a5ad);
         } else if (Wildlife.SPECIES.containsKey(node.key))
-            g.blit(ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/"+node.key+".png"),-8,-8,0,0,16,16,16,16);
+            g.blit(speciesIcon(node),-8,-8,0,0,16,16,16,16);
         else icon(g,node,-8,-8);
         boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key);
         boolean showLabel=major || hot || target || chart().zoom>=.52
                 || MachineGuide.ROOTS.contains(maps[page].key) && pt.group.equals(activeGroup);
         if (!showLabel) return;
-        var label = text(node.key);
+        var label=badgeLabel(node);
         // 一级群系与选中节点保持清晰屏幕字号，低缩放时也能直接认出群系
         float maxW=major ? 82f : 62f;
-        float base=Math.min(1f,maxW/Math.max(1,font.width(label)));
+        float base=Math.min(1f,maxW/Math.max(1,label.width));
         float scale=major ? Math.max(base,.82f/Math.max(.35f,nodeScale)) : base;
         g.pose().pushPose();
         g.pose().translate(0,r+1,0);
         g.pose().scale(scale,scale,1);
-        int w=font.width(label)/2+3;
-        g.fill(-w,-1,w,9,major ? 0xF00B2233 : 0xE6091724);
-        if (major && node.key.equals(activeGroup)) g.fill(-w,8,w,9,accent);
-        g.drawCenteredString(font,label,0,0,locked(node) ? 0xff88939d : (hot || target || major) ? accent : WHITE);
+        int w=label.width/2+3;
+        if (major && node.key.equals(activeGroup)) {
+            underlay(g,-w,-1,w,9,0xF00B2233);
+            g.fill(-w,8,w,9,accent);
+        } else g.fill(-w,-1,w,9,major ? 0xF00B2233 : 0xE6091724);
+        g.drawString(font,label.visual,-label.halfVisual,0,locked(node) ? 0xff88939d : (hot || target || major) ? accent : WHITE);
         g.pose().popPose();
     }
 
@@ -4211,10 +4335,24 @@ final class PdaScreen extends Screen {
 
     static final int MAIL_CARD_H = 34;
 
+    // 仅用于紧接下一次同层 fill 的底色。按原顶点序写入，同一小点由最后一块统一提交。
+    private static void underlay(GuiGraphics g,int left,int top,int right,int bottom,int color) {
+        if (g.getClass()!=GuiGraphics.class) {
+            g.fill(left,top,right,bottom,color);
+            return;
+        }
+        var m=g.pose().last().pose();
+        var out=g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        out.addVertex(m,right,bottom,0).setColor(color);
+        out.addVertex(m,right,top,0).setColor(color);
+        out.addVertex(m,left,top,0).setColor(color);
+        out.addVertex(m,left,bottom,0).setColor(color);
+    }
+
     static void drawUnreadDot(GuiGraphics g,int x,int y) {
-        g.fill(x,y+1,x+6,y+5,0xFF7A0D18);
-        g.fill(x+1,y,x+5,y+6,0xFF7A0D18);
-        g.fill(x+1,y+1,x+5,y+5,0xFFFF2B3A);
+        underlay(g,x,y+1,x+6,y+5,0xFF7A0D18);
+        underlay(g,x+1,y,x+5,y+6,0xFF7A0D18);
+        underlay(g,x+1,y+1,x+5,y+5,0xFFFF2B3A);
         g.fill(x+2,y+1,x+3,y+2,0xFFFFB8C0);
     }
 
@@ -4223,8 +4361,8 @@ final class PdaScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(0,0,210);
         if (small) {
-            g.fill(x,y+1,x+4,y+3,0xFF7A0D18);
-            g.fill(x+1,y,x+3,y+4,0xFF7A0D18);
+            underlay(g,x,y+1,x+4,y+3,0xFF7A0D18);
+            underlay(g,x+1,y,x+3,y+4,0xFF7A0D18);
             g.fill(x+1,y+1,x+3,y+3,0xFFFF2B3A);
         } else drawUnreadDot(g,x,y);
         g.pose().popPose();
@@ -4612,20 +4750,90 @@ final class PdaScreen extends Screen {
         }
     }
 
-    private void graph(GuiGraphics g,int mx,int my) {
-        stepCamera();
+    // 连续同色像素可在裁切后一次提交，保留原始曲线取整。
+    private static final class GraphPixels {
+        private final GuiGraphics g;
+        private final int left,top,right,bottom;
+        GraphPixels(GuiGraphics g,int left,int top,int right,int bottom) {
+            this.g=g;
+            this.left=left;
+            this.top=top;
+            this.right=right;
+            this.bottom=bottom;
+        }
+
+        void rect(int x,int y,int endX,int endY,int color) {
+            g.fill(x,y,endX,endY,color);
+        }
+
+        private void span(boolean horizontal,int start,int end,int fixed,int color) {
+            if (horizontal) rect(start,fixed,end,fixed+1,color);
+            else rect(fixed,start,fixed+1,end,color);
+        }
+
+        void edge(int x,int y,int tx,int ty,boolean curved,int color) {
+            int dx=tx-x,dy=ty-y,n=Math.max(Math.abs(dx),Math.abs(dy));
+            if (n==0) return;
+            // 反推整数插值在副轴上的等值区间。超长连线仍按原来的 int 乘法逐点取样。
+            if (!curved && n<=46340) {
+                boolean horizontal=Math.abs(dx)==n;
+                int major=horizontal?x:y,minor=horizontal?y:x;
+                int delta=horizontal?dy:dx,m=Math.abs(delta);
+                boolean forward=(horizontal?dx:dy)>0;
+                int lo=horizontal?left:top,hi=horizontal?right:bottom;
+                int min=horizontal?top:left,max=horizontal?bottom:right;
+                int start=Math.max(0,forward?lo-major:major-hi+1);
+                int end=Math.min(n,forward?hi-major:major-lo+1);
+                for (int i=start;i<end;) {
+                    int k=m*i/n;
+                    // k=floor(m*i/n)，下段从 ceil((k+1)*n/m) 开始。终点 i=n 不绘制。
+                    int next=m==0?end:Math.min(end,((k+1)*n-1)/m+1);
+                    int fixed=delta<0?minor-k:minor+k;
+                    if (fixed>=min && fixed<max) {
+                        int from=forward?major+i:major-next+1;
+                        int to=forward?major+next:major-i+1;
+                        span(horizontal,from,to,fixed,color);
+                    }
+                    i=next;
+                }
+                return;
+            }
+
+            // 一级曲线的取整会重复或跳过像素，只合并严格相邻且不重叠的连续采样。
+            boolean horizontal=Math.abs(dx)==n;
+            int step=(horizontal?dx:dy)>0?1:-1;
+            int first=0,last=0,fixed=0;
+            boolean open=false;
+            for (int i=0;i<n;i++) {
+                double t=(double)i/n;
+                int px=x+dx*i/n;
+                int py=curved?y+(int)Math.round(dy*(t*t*(3-2*t)*.28+.72*t)):y+dy*i/n;
+                if (px<left || px>=right || py<top || py>=bottom) continue;
+                int a=horizontal?px:py,b=horizontal?py:px;
+                if (open && (fixed!=b || a!=last+step)) {
+                    span(horizontal,Math.min(first,last),Math.max(first,last)+1,fixed,color);
+                    open=false;
+                }
+                if (!open) {
+                    first=a;
+                    fixed=b;
+                    open=true;
+                }
+                last=a;
+            }
+            if (open) span(horizontal,Math.min(first,last),Math.max(first,last)+1,fixed,color);
+        }
+    }
+
+    private void graphLines(GuiGraphics g,Point hoverPt,int ox,int oy) {
         int accent=pageColor(page);
-        Point hoverPt=pointAt(mx,my);
         Node hover=hoverPt==null ? null : hoverPt.node;
         var c=chart();
         int vt=viewTop(),gl=graphLeft(),gr=graphRight(),bot=185+extra;
-        if (sidebarOpen) drawSidebar(g,mx,my);
-        g.enableScissor(left+gl,panelTop()+vt,left+gr,panelTop()+bot);
-        iconAreas.clip(left+gl,panelTop()+vt,left+gr,panelTop()+bot);
-        int ox=(int)Math.round(graphMidX()+c.x),oy=(int)Math.round(midY()+c.y);
+        var pixels=new GraphPixels(g,gl,vt,gr,bot);
         for (int y=vt+Math.floorMod(oy-vt,16);y<bot;y+=16)
             for (int x=gl+Math.floorMod(ox-gl+((oy-y)/16%2)*14,28);x<gr;x+=28)
-                g.fill(x,y,x+1,y+1,0x60567886);
+                pixels.rect(x,y,x+1,y+1,0x60567886);
         // 仅在选中或悬停某群系时淡淡浮现其外框，常态保持纯粹星图质感
         if (!maps[page].key.equals("planet")) {
             for (var cl:c.clusters) {
@@ -4654,28 +4862,97 @@ final class PdaScreen extends Screen {
                 int tx=ox+(int)Math.round(p.x*c.zoom),ty=oy+(int)Math.round(p.y*c.zoom);
                 int color=hotLine ? accent : locked(p.node)?0xff364955:0xff497788;
                 if (Math.max(x,tx)<gl || Math.min(x,tx)>gr || Math.max(y,ty)<vt || Math.min(y,ty)>bot) continue;
-                int n=Math.max(Math.abs(tx-x),Math.abs(ty-y));
-                for (int i=0;i<n;i++) {
-                    double t=(double)i/n;
-                    int px=x+(tx-x)*i/n;
-                    int py=p.depth==1 ? y+(int)Math.round((ty-y)*(t*t*(3-2*t)*.28+.72*t)) : y+(ty-y)*i/n;
-                    if (insideGraph(px,py)) g.fill(px,py,px+1,py+1,color);
-                }
+                if (!mailOpen) pixels.edge(x,y,tx,ty,p.depth==1,color);
                 if (c.zoom>.52) hex(g,(tx+x)/2,(ty+y)/2,2,color);
             }
         }
+    }
+
+    // 仅收集无文字、无角标的普通小节点。重叠时先交付上一组，保留原遮挡次序。
+    private final Point[] smallNodes=new Point[32];
+
+    private boolean overlapsSmall(Point p,int count,double gap) {
+        for (int i=0;i<count;i++) {
+            var q=smallNodes[i];
+            if (Math.abs(p.x-q.x)<gap && Math.abs(p.y-q.y)<gap) return true;
+        }
+        return false;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void drawSmall(GuiGraphics g,GuiGraphics shapes,int ox,int oy,int count,boolean questions,float scale) {
+        var base=g.pose().last().pose();
+        var matrix=shapes.pose().last().pose();
+        double zoom=chart().zoom;
+        int accent=pageColor(page);
+        shapes.drawManaged(()->{
+            for (int i=0;i<count;i++) {
+                var p=smallNodes[i];
+                matrix.set(base).translate((float)(ox+p.x*zoom),(float)(oy+p.y*zoom),0).scale(scale,scale,1);
+                if (questions) {
+                    hex(shapes,0,0,14,0xff485560);
+                    hex(shapes,0,0,13,0xff202932);
+                } else badgeBase(shapes,p,false,false,14,accent);
+            }
+        });
+        shapes.drawManaged(()->{
+            for (int i=0;i<count;i++) {
+                var p=smallNodes[i];
+                matrix.set(base).translate((float)(ox+p.x*zoom),(float)(oy+p.y*zoom),0).scale(scale,scale,1);
+                if (questions) shapes.drawString(font,"?",-questionHalf,-4,0xff98a5ad);
+                else shapes.blit(speciesIcon(p.node),-8,-8,0,0,16,16,16,16);
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private void graph(GuiGraphics g,int mx,int my) {
+        stepCamera();
+        int accent=pageColor(page);
+        Point hoverPt=pointAt(mx,my);
+        Node hover=hoverPt==null ? null : hoverPt.node;
+        var c=chart();
+        int vt=viewTop(),gl=graphLeft(),gr=graphRight(),bot=185+extra;
+        if (sidebarOpen) drawSidebar(g,mx,my);
+        g.enableScissor(left+gl,panelTop()+vt,left+gr,panelTop()+bot);
+        iconAreas.clip(left+gl,panelTop()+vt,left+gr,panelTop()+bot);
+        int ox=(int)Math.round(graphMidX()+c.x),oy=(int)Math.round(midY()+c.y);
+        // 底纹和连线合批，互不遮挡的小节点可按组绘制。独立画布保留外层托管状态
+        var shapes=new GuiGraphics(minecraft,g.bufferSource());
+        shapes.pose().last().pose().set(g.pose().last().pose());
+        shapes.drawManaged(()->graphLines(shapes,hoverPt,ox,oy));
         // 先画普通节点，最后画一级群系与高亮/悬停节点保证文字不被遮挡
+        float size=(float)Math.min(c.zoom*1.32,Math.max(.72,c.zoom));
+        checkBadgeFont();
+        boolean overview=c.zoom<.52;
+        boolean machines=overview && MachineGuide.ROOTS.contains(maps[page].key);
+        double gap=overview ? (Math.max(32,font.width("?")+8)*size+1)/c.zoom : 0;
         for (int pass=0;pass<2;pass++) {
+            int count=0;
+            boolean questions=false;
             for (var p:c.points) {
                 boolean topPass=p.depth<=1 || p.node==hover || p.node.key.equals(highlightKey);
                 if ((pass==1)!=topPass) continue;
                 double x=ox+p.x*c.zoom,y=oy+p.y*c.zoom;
                 if (x<gl-90 || x>gr+90 || y<vt-60 || y>bot+60) continue;
+                boolean simple=overview && !topPass && !(machines && p.group.equals(activeGroup))
+                        && !unreadBranches.contains(p.node) && !NpcDirectory.isRace(p.node.key);
+                boolean question=simple && locked(p.node);
+                if (simple && !question && !Wildlife.SPECIES.containsKey(p.node.key)) simple=false;
+                if (count>0 && (!simple || questions!=question || count==smallNodes.length || overlapsSmall(p,count,gap))) {
+                    drawSmall(g,shapes,ox,oy,count,questions,size);
+                    count=0;
+                }
+                if (simple) {
+                    questions=question;
+                    smallNodes[count++]=p;
+                    continue;
+                }
                 g.pose().pushPose();
                 g.pose().translate(x,y,0);
-                float scale=(float)Math.min(c.zoom*1.32,Math.max(.72,c.zoom));
+                float scale=size;
                 g.pose().scale(scale,scale,1);
-                badge(g,p,p.node==hover,p.node.key.equals(highlightKey),scale);
+                badge(g,shapes,p,p.node==hover,p.node.key.equals(highlightKey),scale);
                 g.pose().popPose();
                 if (unreadBranches.contains(p.node)) {
                     boolean small=scale<.48f;
@@ -4684,6 +4961,7 @@ final class PdaScreen extends Screen {
                     atlasDot(g,(int)Math.round(x)+d-half,(int)Math.round(y)-d-half,small);
                 }
             }
+            if (count>0) drawSmall(g,shapes,ox,oy,count,questions,size);
         }
         g.disableScissor();
         iconAreas.unclip();
@@ -4944,11 +5222,14 @@ final class PdaScreen extends Screen {
     private record RecipeTarget(Link link,int part,int finish) {}
     private record Product(ItemStack stack,RecipeTarget target) {}
     private java.util.Map<net.minecraft.world.item.Item,java.util.List<Product>> products;
+    private java.util.Collection<?> indexedRecipes;
 
-    // 只索引终端实际列出的配方，物品名和配方名可能不同
+    // 只索引终端实际列出的配方，客户端收到新配方表后重新取成品
     private void indexProducts() {
-        products=new java.util.HashMap<>();
         var manager=minecraft.level.getRecipeManager();
+        var source=manager.getRecipes();
+        if (indexedRecipes==source) return;
+        products=new java.util.HashMap<>();
         // 不同植物的晾晒附页共用标题键，按各自所属词条保留实际产物
         for (int p=0;p<charts.length;p++) for (var point:charts[p].points) {
             var entry=point.node;
@@ -4967,6 +5248,7 @@ final class PdaScreen extends Screen {
                 }
             }
         }
+        indexedRecipes=source;
     }
 
     private RecipeTarget itemDestination(ItemStack stack) {
@@ -4991,7 +5273,7 @@ final class PdaScreen extends Screen {
                     && (id.getNamespace().equals("miststar") || node.icon!=null && stack.is(node.icon.asItem())))
                 return new RecipeTarget(exact,-1,0);
         }
-        if (products==null) indexProducts();
+        indexProducts();
         for (var product:products.getOrDefault(stack.getItem(),java.util.List.of())) {
             if (!locked(product.target.link.entry) && ItemStack.isSameItemSameComponents(product.stack,stack))
                 return product.target;
@@ -5471,6 +5753,7 @@ final class PdaScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         iconAreas.begin();
+        refreshSearch();
         super.render(g, mouseX, mouseY, delta);
         int mx = mouseX-left;
         int my = mouseY-panelTop();

@@ -265,12 +265,13 @@ final class ConduitEntity extends BlockEntity {
         boolean laneChanged=false;
         dirty=false;
         int shape=0;
-        if (lanes==null) shape=scan();
+        if (lanes==null) shape=scan(null);
         else {
             mounts=links=ends=0;
+            var neighbors=new Neighbors();
             for (var lane:lanes) if (lane!=null) {
                 int contacts=lane.mounts,connected=lane.links,ports=lane.ends;
-                shape|=lane.scan();
+                shape|=lane.scan(neighbors);
                 laneChanged|=contacts!=lane.mounts || connected!=lane.links || ports!=lane.ends;
                 links|=lane.links;
                 ends|=lane.ends;
@@ -282,28 +283,47 @@ final class ConduitEntity extends BlockEntity {
         else if ((mounts!=old || laneChanged) && !isRemoved()) level.sendBlockUpdated(worldPosition,state,state,Block.UPDATE_CLIENTS);
     }
 
-    private int scan() {
+    // 仅在同一管壳本次刷新中共用空气与相邻管壳，各路独立判断阀门、速率和可见性
+    private static final class Neighbors {
+        int known;
+        final ConduitEntity[] pipes=new ConduitEntity[6];
+
+        void remember(Direction side,ConduitEntity pipe) {
+            known|=1<<side.ordinal();
+            pipes[side.ordinal()]=pipe;
+        }
+    }
+
+    private int scan(Neighbors neighbors) {
         dirty=false;
         int mask=0,ports=0,fittings=0,decoration=0;
         var kind=part.kind;
         boolean usable=rate()>0;
         for (var side:SIDES) {
-            var pos=worldPosition.relative(side);
             int bit=1<<side.ordinal();
-            if (mode(side)==Mode.OFF || !level.hasChunkAt(pos)) continue;
-            var adjacent=level.getBlockEntity(pos);
+            boolean known=neighbors!=null && (neighbors.known&bit)!=0;
+            if (mode(side)==Mode.OFF || known && neighbors.pipes[side.ordinal()]==null) continue;
+            var pos=known?neighbors.pipes[side.ordinal()].getBlockPos():worldPosition.relative(side);
+            if (!known && !level.hasChunkAt(pos)) continue;
+            var adjacent=known?neighbors.pipes[side.ordinal()]:level.getBlockEntity(pos);
             var face=side.getOpposite();
             if (adjacent instanceof ConduitEntity next) {
+                if (!known && neighbors!=null) neighbors.remember(side,next);
                 if (usable && next.open(kind,face)) mask|=bit;
                 else if (next.visible(kind,face)) decoration|=bit;
                 continue;
             }
             var neighbor=level.getBlockState(pos);
-            if (neighbor.isAir()) continue;
+            if (neighbor.isAir()) {
+                if (neighbors!=null) neighbors.remember(side,null);
+                continue;
+            }
             if (neighbor.getBlock() instanceof Pipe pipe) {
                 if (pipe.kind==kind && (pipe.kind.signal() || neighbor.getValue(LINKS[face.ordinal()]))) decoration|=bit;
                 continue;
             }
+            // 外设能力回调可能改动其他方向，后续通道须重新取邻居
+            if (neighbors!=null) neighbors.known=0;
             if (kind.cargo() && adjacent instanceof LogisticsDriver.Entity driver && driver.accepts(face)) {
                 decoration|=bit;
                 if (usable) fittings|=socket(driver,face)<<(2*side.ordinal());

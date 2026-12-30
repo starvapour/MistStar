@@ -98,18 +98,27 @@ final class Baitfish extends AbstractFish {
                 return;
             }
         }
-        Vec3 sum=Vec3.ZERO,heading=Vec3.ZERO,separate=Vec3.ZERO;
+        // 按邻鱼原有顺序累加各轴，避免每条邻鱼都创建新的合计向量。
+        double sx=0,sy=0,sz=0,hx=0,hy=0,hz=0;
+        Vec3 separate=Vec3.ZERO;
         int count=0;
         for (var peer:level().getEntitiesOfClass(Baitfish.class,area.inflate(5),e->e!=this && e.isAlive())) {
             Vec3 d=peer.position().subtract(position());
-            sum=sum.add(d);
-            heading=heading.add(peer.course);
+            sx+=d.x;
+            sy+=d.y;
+            sz+=d.z;
+            var heading=peer.course;
+            hx+=heading.x;
+            hy+=heading.y;
+            hz+=heading.z;
             if (d.lengthSqr()<.09) separate=separate.subtract(d.normalize());
             count++;
         }
-        if (count>0) course=course.scale(.55).add(sum.scale(.75/count)).add(heading.scale(.7/count))
-                .add(separate).normalize();
-        else if (random.nextInt(5)==0) course=forward();
+        if (count>0) {
+            double cohesion=.75/count,alignment=.7/count;
+            course=course.scale(.55).add(sx*cohesion,sy*cohesion,sz*cohesion)
+                    .add(hx*alignment,hy*alignment,hz*alignment).add(separate).normalize();
+        } else if (random.nextInt(5)==0) course=forward();
     }
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }

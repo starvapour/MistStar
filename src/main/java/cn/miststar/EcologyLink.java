@@ -50,8 +50,16 @@ public final class EcologyLink {
     }
 
     static <T extends LivingEntity> T nearest(Mob mob,Class<T> kind,int radius,Predicate<T> filter) {
-        return nearby(mob,kind,radius,filter,8).stream().filter(mob::hasLineOfSight)
-                .min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
+        // 先收齐至多八个候选，再逐个检查视线。同距时保留先遇到的目标。
+        var candidates=nearby(mob,kind,radius,filter,8);
+        T best=null;
+        for (int i=0;i<candidates.size();i++) {
+            var candidate=candidates.get(i);
+            if (!mob.hasLineOfSight(candidate)) continue;
+            if (best==null || Double.compare(mob.distanceToSqr(best),mob.distanceToSqr(candidate))>0)
+                best=candidate;
+        }
+        return best;
     }
 
     private static boolean prey(Mob mob,LivingEntity e) {

@@ -6,8 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -114,18 +112,23 @@ record GeoDensity(String axis,List<DensityFunction.NoiseHolder> fields) implemen
     private double value(int i,int x,int z) {
         return fields.get(i).getValue(Geography.fieldPosition(i,x),0,Geography.fieldPosition(i,z));
     }
-    private static double value(net.minecraft.world.level.levelgen.RandomState state,int i,int x,int z) {
-        return state.getOrCreateNoise(ResourceKey.create(Registries.NOISE,ResourceLocation.fromNamespaceAndPath("miststar","geo_"+i)))
-                .getValue(Geography.fieldPosition(i,x),0,Geography.fieldPosition(i,z));
-    }
     static ValleyShape valley(net.minecraft.world.level.levelgen.RandomState state,int x,int z) {
-        return ValleyShape.pick(Math.floorDiv(x,384),Math.floorDiv(z,384),(i,u,v)->value(state,i,u,v));
+        return ValleyShape.pick(Math.floorDiv(x,384),Math.floorDiv(z,384),CityGrid.lookup(state)::noise);
     }
     static Geography.Sample sample(WorldGenLevel w,BlockPos p) {
-        var state=w.getLevel().getChunkSource().randomState();
-        double[] a=new double[COUNT];
-        for(int i=0;i<COUNT;i++) a[i]=value(state,i,p.getX(),p.getZ());
-        return Geography.sample(p.getX(),p.getZ(),a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);
+        var f=CityGrid.lookup(w.getLevel().getChunkSource().randomState());
+        int x=p.getX(),z=p.getZ();
+        return Geography.sample(x,z,f.noise(0,x,z),f.noise(1,x,z),f.noise(2,x,z),f.noise(3,x,z),
+                f.noise(4,x,z),f.noise(5,x,z),f.noise(6,x,z),f.noise(7,x,z));
     }
-    static boolean crater(WorldGenLevel w,BlockPos p) {return sample(w,p).crater();}
+
+    // 坑底与熔池由原图坐标决定，只有前两路噪声参与坐标扭曲
+    record MapPoint(double x,double z) {}
+    static MapPoint project(CityGrid.Lookup f,BlockPos p) {
+        int x=p.getX(),z=p.getZ();
+        return new MapPoint(Geography.mapX(x,f.noise(0,x,z)),Geography.mapZ(z,f.noise(1,x,z)));
+    }
+    static boolean crater(WorldGenLevel w,BlockPos p) {
+        return DragonVolcano.inside(project(CityGrid.lookup(w.getLevel().getChunkSource().randomState()),p));
+    }
 }

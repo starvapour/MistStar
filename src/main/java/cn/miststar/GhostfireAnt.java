@@ -98,9 +98,9 @@ final class GhostfireAnt extends PathfinderMob {
             return;
         }
         if ((tickCount+getId())%20!=0) return;
-        if (home==null || !w.hasChunkAt(home) || !w.getBlockState(home).is(Shore.block(NEST)) || !blockPosition().closerThan(home,9))
-            home=BlockPos.findClosestMatch(blockPosition(),5,2,p->w.hasChunkAt(p) && w.getBlockState(p).is(Shore.block(NEST)))
-                    .map(BlockPos::immutable).orElse(null);
+        var nest=Shore.block(NEST);
+        if (home==null || !w.hasChunkAt(home) || !w.getBlockState(home).is(nest) || !blockPosition().closerThan(home,9))
+            home=AiSearch.nearest(w,blockPosition(),5,2,nest);
         if (home!=null) {
             var center=Vec3.atCenterOf(home);
             var intruder=w.getNearestPlayer(center.x,center.y,center.z,1.6,true);

@@ -1,6 +1,9 @@
 package cn.miststar;
 
+import io.netty.buffer.ByteBuf;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,6 +26,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -372,6 +376,7 @@ final class Survey {
     private static List<String> recentScans=List.of();
     static List<String> recentScans() { return recentScans; }
     private static final Map<ServerPlayer,Map<ResourceLocation,Integer>> counts=new WeakHashMap<>();
+    private static final Map<ResourceLocation,String> inventoryPages=new ConcurrentHashMap<>();
     static final int DURATION=5;
     private static final int RANGE=256;
     private record CompassJump() implements CustomPacketPayload {
@@ -405,13 +410,31 @@ final class Survey {
     }
     record Focus(String key,int entity,long started) {}
     private static final Map<ServerPlayer,Focus> scans=new HashMap<>();
+
+    // 短 ASCII 键的 UTF-8 长度只占一个 VarInt 字节，直接写入包内，省去逐条临时缓冲
+    static StreamCodec<ByteBuf,String> keyCodec(int limit) {
+        var utf=ByteBufCodecs.stringUtf8(limit);
+        return StreamCodec.of((buf,key)->{
+            if (key!=null && key.length()<128 && key.length()<=limit && ascii(key)) {
+                buf.writeByte(key.length());
+                buf.writeCharSequence(key,StandardCharsets.US_ASCII);
+            } else utf.encode(buf,key);
+        },utf::decode);
+    }
+
+    private static boolean ascii(String key) {
+        for (int i=0;i<key.length();i++) if (key.charAt(i)>127) return false;
+        return true;
+    }
+
+    private static final StreamCodec<ByteBuf,String> ENTRY_KEY=keyCodec(32767);
     record Sync(boolean replace,List<String> ids) implements CustomPacketPayload {
         static final Type<Sync> TYPE = MiststarPayloads.type("survey/sync");
         @Override public Type<Sync> type() { return TYPE; }
 
         void encode(net.minecraft.network.FriendlyByteBuf b) {
             b.writeBoolean(replace);
-            b.writeCollection(ids,(buf,id)->buf.writeUtf(id));
+            b.writeCollection(ids,ENTRY_KEY);
         }
         static Sync decode(net.minecraft.network.FriendlyByteBuf b) {
             return new Sync(b.readBoolean(),b.readList(buf->buf.readUtf()));
@@ -494,7 +517,7 @@ final class Survey {
         registrar.playToServer(CompassJump.TYPE,StreamCodec.unit(new CompassJump()),
                 (s,ctx)->BiomeCompass.jump((ServerPlayer)ctx.player()));
         registrar.playToClient(History.TYPE,StreamCodec.ofMember(
-                (s,b)->b.writeCollection(s.ids,(buf,id)->buf.writeUtf(id)),
+                (s,b)->b.writeCollection(s.ids,ENTRY_KEY),
                 b->new History(b.readList(buf->buf.readUtf()))),(s,ctx)->{
                     recentScans=List.copyOf(s.ids);
                     PdaScreen.refreshHistory();
@@ -685,6 +708,9 @@ final class Survey {
     }
 
     static void register() {
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e)->{
+            if (e.getUpdateCause()==TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) inventoryPages.clear();
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.MobEffectEvent.Added e)->{
             if (e.getEntity() instanceof ServerPlayer player) experienced(player,e.getEffectInstance());
         });
@@ -1302,6 +1328,12 @@ final class Survey {
         };
     }
 
+    // 仅复用岚星注册名对应的固定来源，机型页公开，拾取或拆下成品不推进制作记录
+    static String inventoryPage(ResourceLocation id) {
+        if (!id.getNamespace().equals("miststar")) return source(id);
+        return inventoryPages.computeIfAbsent(id,key->MachineGuide.source(key.getPath()).isEmpty()?source(key):"");
+    }
+
     private static Map<ResourceLocation,Integer> collect(ServerPlayer p) {
         var now=new HashMap<ResourceLocation,Integer>();
         var inventory=p.getInventory();
@@ -1312,15 +1344,14 @@ final class Survey {
             var stack=inventory.getItem(i);
             if (stack.isEmpty()) continue;
             inscribed(p,stack);
-            var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
             // 储罐的物品标识不随内容改变，直接按当前所装的物质解锁
             if (stack.getItem() instanceof PhaseTankItem) {
                 String page=source(stack);
                 if (!page.isEmpty()) unlock(p,page);
-            } else if (id.getNamespace().equals("miststar") && !MachineGuide.source(id.getPath()).isEmpty()) {
-                // 机型页公开，拾取、交易或拆下成品均不推进制作记录。
                 continue;
-            } else if (!source(id).isEmpty()) now.merge(id,stack.getCount(),Integer::sum);
+            }
+            var id=BuiltInRegistries.ITEM.getKey(stack.getItem());
+            if (!inventoryPage(id).isEmpty()) now.merge(id,stack.getCount(),Integer::sum);
         }
         return now;
     }
@@ -1362,7 +1393,7 @@ final class Survey {
         if (old==null && p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG).contains(TAG)) return;
         for (var item : now.entrySet()) {
             if (old!=null && item.getValue()<=old.getOrDefault(item.getKey(),0)) continue;
-            String key=source(item.getKey());
+            String key=inventoryPage(item.getKey());
             obtainedCrop(p,item.getKey());
             if (key.equals(GIANT_FRUIT)) continue;
             if (item.getKey().getPath().equals(Bubblecap.FOOD)) unlock(p,Bubblecap.ID);

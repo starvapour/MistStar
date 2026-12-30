@@ -35,6 +35,7 @@ public final class MistSky extends DimensionSpecialEffects.OverworldEffects {
         return lunar ? null : super.getSunriseColor(time,partial);
     }
     private static final ResourceLocation EYE=texture("eye"), STARS=texture("stars");
+    private static final float[] EYE_GRID=eyeGrid();
     private static final ResourceLocation SUN=ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
     private static final ResourceLocation[] MOONS={texture("shuanglin"),texture("gangli"),texture("qingshang")};
     private static final Orbits[] ORDER={Orbits.QINGSHANG,Orbits.GANGLI,Orbits.SHUANGLIN};
@@ -252,21 +253,40 @@ public final class MistSky extends DimensionSpecialEffects.OverworldEffects {
         RenderSystem.setShaderTexture(0,EYE);
         RenderSystem.setShaderColor(1,1,1,alpha);
         var b=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX);
+        eyeMesh(b,view);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    private static void eyeMesh(BufferBuilder b,Matrix4f view) {
         for (int y=0;y<128;y+=8) for (int x=0;x<256;x+=8) {
             starVertex(b,view,x,y);
             starVertex(b,view,x+8,y);
             starVertex(b,view,x+8,y+8);
             starVertex(b,view,x,y+8);
         }
-        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    // 等角度采样保持中央星团近圆，远端星弧贴近东西地平线
+    // 四边形共享格点的天球坐标和 UV，视角与日周运动仍逐帧变换
+    private static float[] eyeGrid() {
+        var grid=new float[33*17*5];
+        float radiansPerPixel=82*Mth.DEG_TO_RAD/112;
+        int i=0;
+        for (int y=0;y<=128;y+=8) for (int x=0;x<=256;x+=8) {
+            float lon=(x-128)*radiansPerPixel,lat=(y-64)*radiansPerPixel;
+            float r=100*Mth.cos(lat);
+            grid[i++]=r*Mth.sin(lon);
+            grid[i++]=r*Mth.cos(lon);
+            grid[i++]=100*Mth.sin(lat);
+            grid[i++]=x/256f;
+            grid[i++]=y/128f;
+        }
+        return grid;
     }
 
     private static void starVertex(BufferBuilder b,Matrix4f view,int x,int y) {
-        // 等角度采样保持中央星团近圆，远端星弧贴近东西地平线
-        float radiansPerPixel=82*Mth.DEG_TO_RAD/112;
-        float lon=(x-128)*radiansPerPixel,lat=(y-64)*radiansPerPixel;
-        float r=100*Mth.cos(lat);
-        b.addVertex(view,r*Mth.sin(lon),r*Mth.cos(lon),100*Mth.sin(lat)).setUv(x/256f,y/128f);
+        int i=((y>>3)*33+(x>>3))*5;
+        b.addVertex(view,EYE_GRID[i],EYE_GRID[i+1],EYE_GRID[i+2]).setUv(EYE_GRID[i+3],EYE_GRID[i+4]);
     }
 
     private static void dome(Matrix4f view,ClientLevel level,Camera camera,float partial,float sun) {

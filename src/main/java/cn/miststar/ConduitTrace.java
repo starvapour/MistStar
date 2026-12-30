@@ -72,34 +72,48 @@ record ConduitTrace(BlockPos start,byte[] path,ItemStack stack,Fluid fluid,int g
         int size=end.step().depth();
         // 传递实际交付的 FE；收端用各段额定流量求亮度，整条通路同时点亮。
         float pulse=sample==Conduits.Kind.ENERGY?moved:sample==Conduits.Kind.COMPUTE?-moved:0;
-        byte[] path=new byte[size+1];
-        path[outward?0:size]=direction(side.getOpposite(),outward);
-        path[outward?size:0]=direction(end.side(),outward);
-        for (var step=end.step();step.previous()!=null;step=step.previous()) {
-            int index=step.depth()-1;
-            path[outward?index:size-index]=direction(step.via(),outward);
-        }
+        byte[] path=null;
         ItemStack display=null;
         var fluid=sample instanceof FluidStack stack?stack.getFluid():Fluids.EMPTY;
         int color=0;
+        var tip=visible.node().getBlockPos();
+        // 管段逐格相邻，剩余折线不超过 depth-1 格。多留一格，仅排除一定看不到任何一段的玩家
+        double range=48.0+visible.depth();
+        double far=range*range;
         for (var player:level.players()) {
             if (player.connection==null || !player.connection.hasChannel(TYPE)) continue;
             int first=size,last=-1;
-            BlockPos start=null;
-            for (var step=visible;step!=null;step=step.previous()) {
-                if (step.node().opaque() || !step.node().getBlockPos().closerToCenterThan(player.position(),48)) continue;
+            BlockPos entry=null;
+            var position=player.position();
+            double distance=tip.distToCenterSqr(position);
+            if (distance>far) continue;
+            if (distance<48.0*48.0) {
+                first=last=outward?visible.depth()-1:size-visible.depth();
+                entry=tip;
+            } else if (visible.depth()>1 && root.getBlockPos().distToCenterSqr(position)>far) continue;
+            for (var step=visible.previous();step!=null;step=step.previous()) {
+                if (step.node().opaque() || !step.node().getBlockPos().closerToCenterThan(position,48)) continue;
                 int i=outward?step.depth()-1:size-step.depth();
                 if (i<first) {
                     first=i;
-                    start=step.node().getBlockPos().relative(Conduits.SIDES[path[i]].getOpposite());
+                    entry=step.node().getBlockPos();
                 }
                 last=Math.max(last,i);
             }
-            if (start!=null) {
-                if (display==null) {
+            if (entry!=null) {
+                // 首位能看见管线的玩家触发路径编码，每个收件人只计算一次首段之前的坐标
+                if (path==null) {
+                    path=new byte[size+1];
+                    path[outward?0:size]=direction(side.getOpposite(),outward);
+                    path[outward?size:0]=direction(end.side(),outward);
+                    for (var step=end.step();step.previous()!=null;step=step.previous()) {
+                        int index=step.depth()-1;
+                        path[outward?index:size-index]=direction(step.via(),outward);
+                    }
                     display=sample instanceof ItemStack item?display(item):ItemStack.EMPTY;
                     if (pulse==0 && display.isEmpty() && fluid==Fluids.EMPTY && Conduits.MEK) color=Chemical.color(sample);
                 }
+                var start=entry.relative(Conduits.SIDES[path[first]].getOpposite());
                 PacketDistributor.sendToPlayer(player,
                         new ConduitTrace(start,first==0 && last==size-1?path:Arrays.copyOfRange(path,first,last+2),display,fluid,color,pulse));
             }

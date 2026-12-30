@@ -239,11 +239,13 @@ final class NpcTravel {
     static boolean nearThunderwood(ServerLevel w, BlockPos p, int radius) {
         var leaves = Shore.block(Thunderwood.LEAVES);
         var log = Shore.block(Thunderwood.LOG);
+        long sections = AiSearch.sections(w,p,radius,radius,s->s.is(log) || s.is(leaves));
+        if (sections == 0) return false;
         var trunks = new ArrayDeque<BlockPos>();
         var seen = new HashSet<BlockPos>();
         // 只从指定球内的活树树干或天然枝梢起算
         for (var q : BlockPos.betweenClosed(p.offset(-radius,-radius,-radius), p.offset(radius,radius,radius))) {
-            if (p.distSqr(q) > radius * radius || !w.hasChunkAt(q)) continue;
+            if (!AiSearch.contains(sections,q) || p.distSqr(q) > radius * radius || !w.hasChunkAt(q)) continue;
             var state = w.getBlockState(q);
             if (state.is(log)) {
                 var pos = q.immutable();

@@ -1,6 +1,5 @@
 package cn.miststar;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.joml.Vector3f;
 
@@ -20,26 +19,56 @@ final class BipolarEelGeometry {
 
     record Snapshot(List<PelagicBoxes.Face> faces) {}
 
+    // 每台渲染器独立持有一圈网格。面与 UV 固定，两层表皮共用的转角逐帧原位更新
+    static final class Rig {
+        private final Vector3f[][] corners=new Vector3f[PATH.length][4];
+        private final Snapshot mesh;
+
+        Rig() {
+            for (var row:corners) for (int i=0;i<row.length;i++) row[i]=new Vector3f();
+            mesh=skin(corners);
+        }
+
+        Snapshot pose(float age,float motion,float flip) {
+            bend(corners,age,motion,flip);
+            return mesh;
+        }
+    }
+
+    private static final double[] PHASE=new double[PATH.length],WIDTH=new double[PATH.length];
+    static {
+        for (int i=0;i<PATH.length;i++) {
+            PHASE[i]=i*Math.PI*2/PATH.length;
+            WIDTH[i]=5.15+.32*Math.cos(PHASE[i]*3-.4);
+        }
+    }
+
     static Snapshot frame(float age,float motion,float flip) {
+        return new Rig().pose(age,motion,flip);
+    }
+
+    private static void bend(Vector3f[][] corners,float age,float motion,float flip) {
         double tick=age%CYCLE*Math.PI*2/CYCLE;
         double turn=Math.PI*flip*flip*(3-2*flip);
         double wave=Math.sin(turn);
-        var corners=new Vector3f[PATH.length][4];
         for (int i=0;i<PATH.length;i++) {
             Joint p=PATH[i];
-            double phase=i*Math.PI*2/PATH.length;
+            double phase=PHASE[i];
             double bend=(1-.95*wave)*motion*(2.2*Math.sin(2*phase-tick)+.85*Math.cos(phase+tick));
             // The leading side turns first. The centre stays open even halfway through the roll.
             double twist=turn+.51*wave*p.z/16;
             double c=Math.cos(twist),s=Math.sin(twist);
-            double width=5.15+.32*Math.cos(phase*3-.4);
+            double width=WIDTH[i];
             for (int j=0;j<4;j++) {
                 double radial=j%2==0?-width:width;
                 double height=j<2?-2:2;
                 double r=radial*c-height*s;
-                corners[i][j]=new Vector3f((float)(p.x+p.nx*r),(float)(bend+radial*s+height*c),(float)(p.z+p.nz*r));
+                corners[i][j].set((float)(p.x+p.nx*r),(float)(bend+radial*s+height*c),(float)(p.z+p.nz*r));
             }
         }
+    }
+
+    private static Snapshot skin(Vector3f[][] corners) {
         var ring=new PelagicBoxes(256);
         int u=0;
         for (int i=0;i<PATH.length;i++) {

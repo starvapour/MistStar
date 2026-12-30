@@ -294,44 +294,59 @@ final class StoragePool {
     }
 
     ItemStack insert(ItemStack stack,boolean simulate) {
-        if (owner.kind!=Storage.Kind.ITEM || !StorageStock.allowed(stack) || overflow()) return stack;
-        int left=stack.getCount(), limit=Math.max(1,stack.getMaxStackSize());
+        int n=insertCount(stack,stack.getCount(),simulate);
+        if (n==0) return stack;
+        return n==stack.getCount()?ItemStack.EMPTY:stack.copyWithCount(stack.getCount()-n);
+    }
+
+    int insertCount(ItemStack stack,int requested,boolean simulate) {
+        if (requested<=0 || owner.kind!=Storage.Kind.ITEM || !StorageStock.allowed(stack) || overflow()) return 0;
+        int offered=Math.min(requested,stack.getCount());
         var row=index.get(new Key(stack));
+        if (row==null && newType.isEmpty()) return 0;
+        // 与货架和索引一致，以单件样品的上限计算散组和空组，避免限流时受原堆数量影响
+        int left=offered;
+        int limit=row!=null?row.limit:Math.max(1,stack.getCount()==1
+                ?stack.getMaxStackSize():stack.copyWithCount(1).getMaxStackSize());
         // 先补齐散组，再在同类货架上开整组。模拟时第二步只计算空组，不能重复计算散组。
         if (row!=null) {
             for (int i=row.tails.nextSetBit(0);i>=0 && left>0;i=row.tails.nextSetBit(i+1)) {
                 var local=units.get(i);
                 int space=limit-(int)(local.count(local.slot(stack))%limit);
-                left-=put(i,stack,Math.min(left,space),simulate);
+                left-=put(i,row,stack,Math.min(left,space),simulate);
             }
-            if (left>0) {
-                var same=(BitSet)row.sources.clone();
-                same.and(free);
-                left=fillGroups(same,stack,limit,left,simulate);
-            }
+            if (left>0) left=fillGroups(row,true,stack,limit,left,simulate);
         }
-        if (left>0) {
-            var empty=(BitSet)newType.clone();
-            if (row!=null) empty.andNot(row.sources);
-            left=fillGroups(empty,stack,limit,left,simulate);
-        }
-        return left==0?ItemStack.EMPTY:left==stack.getCount()?stack:stack.copyWithCount(left);
+        if (left>0) left=fillGroups(row,false,stack,limit,left,simulate);
+        return offered-left;
     }
 
-    private int fillGroups(BitSet candidates,ItemStack stack,int limit,int left,boolean simulate) {
-        for (int i=candidates.nextSetBit(0);i>=0 && left>0;i=candidates.nextSetBit(i+1)) {
+    // 按位号递增求交集或差集。放入货物只更新当前单元，下一位起仍可直接读取
+    private int fillGroups(Row row,boolean same,ItemStack stack,int limit,int left,boolean simulate) {
+        var candidates=same?free:newType;
+        int i=candidates.nextSetBit(0);
+        while (i>=0 && left>0) {
+            if (row!=null) {
+                int next=same?row.sources.nextSetBit(i):row.sources.nextClearBit(i);
+                if (next<0) break;
+                if (next!=i) {
+                    i=candidates.nextSetBit(next);
+                    continue;
+                }
+            }
             long space=(capacity-units.get(i).amount())*limit;
-            left-=put(i,stack,(int)Math.min(left,space),simulate);
+            left-=put(i,row,stack,(int)Math.min(left,space),simulate);
+            i=candidates.nextSetBit(i+1);
         }
         return left;
     }
 
-    private int put(int i,ItemStack stack,int n,boolean simulate) {
+    private int put(int i,Row row,ItemStack stack,int n,boolean simulate) {
         if (simulate) return n;
         var local=units.get(i);
         long before=local.amount();
-        int inserted=n-local.insert(stack.copyWithCount(n),false).getCount();
-        if (inserted>0) adjust(findOrAdd(stack),i,before,inserted);
+        int inserted=local.insertCount(stack,n,false);
+        if (inserted>0) adjust(row==null?findOrAdd(stack):row,i,before,inserted);
         return inserted;
     }
 
@@ -355,7 +370,7 @@ final class StoragePool {
         for (int i=candidates.nextSetBit(0);i>=0 && left>0;i=candidates.nextSetBit(i+1)) {
             var local=units.get(i);
             long before=local.amount();
-            int got=local.take(local.slot(row.key.sample),left,false).getCount();
+            int got=local.takeCount(local.slot(row.key.sample),left,false);
             if (got>0) adjust(row,i,before,-got);
             left-=got;
         }

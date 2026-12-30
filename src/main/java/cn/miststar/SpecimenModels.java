@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Sheets;
@@ -80,10 +81,11 @@ public final class SpecimenModels {
         render(g.pose(),g.bufferSource(),model,15728880);
     }
 
-    static void render(com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,
+    static void render(PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,
                        ModelResourceLocation model,int light) {
         var mc=Minecraft.getInstance();
+        var out=buffers.getBuffer(Sheets.cutoutBlockSheet());
         mc.getItemRenderer().renderModelLists(mc.getModelManager().getModel(model),ItemStack.EMPTY,light,
-                OverlayTexture.NO_OVERLAY,pose,buffers.getBuffer(Sheets.cutoutBlockSheet()));
+                OverlayTexture.NO_OVERLAY,pose,ItemFaceBatch.forModel(out));
     }
 }

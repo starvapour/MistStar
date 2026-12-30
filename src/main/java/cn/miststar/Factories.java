@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -78,9 +79,15 @@ final class Factories {
     // 保留原有可工作档的注册名，前代摆件和更高档另加材质前缀。
     private static final Map<String,Integer> MINIMUM=minimums();
     private static final List<String> PARTS=List.copyOf(MINIMUM.keySet());
-    private static final Set<String> AUXILIARIES=PLANS.stream().flatMap(plan->plan.members.stream())
-            .map(Cell::part).filter(part->part.startsWith("@")).map(part->part.substring(1)).collect(Collectors.toUnmodifiableSet());
+    private static final Direction[] HORIZONTAL=Direction.Plane.HORIZONTAL.stream().toArray(Direction[]::new);
+    private static final Map<String,List<Plan>> LAYOUTS=PLANS.stream()
+            .collect(Collectors.groupingBy(Plan::id,Collectors.toUnmodifiableList()));
+    private static final Map<String,String> AUXILIARY_KIND=PLANS.stream().flatMap(plan->plan.members.stream())
+            .map(Cell::part).filter(part->part.startsWith("@")).distinct()
+            .collect(Collectors.toUnmodifiableMap(part->part,part->part.substring(1)));
+    private static final Set<String> AUXILIARIES=Set.copyOf(AUXILIARY_KIND.values());
     private static final List<Cell> SOCKETS=PLANS.stream().flatMap(plan->plan.sockets.stream()).distinct().toList();
+    private static final Map<Plan,Scan[]> SCANS=scans();
 
     private static Map<String,Integer> minimums() {
         var grades=new LinkedHashMap<String,Integer>();
@@ -106,9 +113,13 @@ final class Factories {
         return MINIMUM.getOrDefault(part,0);
     }
 
+    private static String machineId(String kind,int tier) {
+        return (tier==6?"ice":MachineGuide.TIERS.get(tier))+"_"+kind;
+    }
+
     static String id(String part,int tier) {
+        if (part.startsWith("@")) return machineId(part.substring(1),tier);
         String grade=tier==6?"ice":MachineGuide.TIERS.get(tier);
-        if (part.startsWith("@")) return grade+"_"+part.substring(1);
         return (tier==minimum(part)?"":grade+"_")+"factory_"+part;
     }
 
@@ -120,15 +131,19 @@ final class Factories {
 
     // 单机仍由自身方块实体保存物品和介质，组成工厂时只检查机型、档位，不镜像库存。
     private static boolean unit(BlockState state,String kind,int tier) {
-        if (state==null || !(state.getBlock() instanceof Machines.Housing housing) || housing.tier!=tier) return false;
-        if (housing instanceof Machines.Processor machine) return machine.kind.equals(kind);
-        if (housing instanceof GridPower.Unit power) return power.kind.equals(kind);
-        return state.is(BuiltInRegistries.BLOCK.get(Cocoon.id(id("@"+kind,tier))));
+        if (state==null) return false;
+        var block=state.getBlock();
+        if (block instanceof Machines.Processor machine) return machine.tier==tier && machine.kind.equals(kind);
+        if (block instanceof GridPower.Unit power) return power.tier==tier && power.kind.equals(kind);
+        return block instanceof Machines.Housing housing && housing.tier==tier
+                && state.is(BuiltInRegistries.BLOCK.get(Cocoon.id(machineId(kind,tier))));
     }
 
     record Cell(int x,int y,int z,String part) {
         BlockPos.MutableBlockPos locate(BlockPos.MutableBlockPos pos,BlockPos origin,Direction face) {
-            return pos.set(origin).move(face.getCounterClockWise(),x).move(Direction.UP,y).move(face,-z);
+            // 装配图的横轴沿面朝向逆时针转九十度，纵深与面朝向相反
+            int dx=face.getStepX(),dz=face.getStepZ();
+            return pos.set(origin.getX()+dz*x-dx*z,origin.getY()+y,origin.getZ()-dx*x-dz*z);
         }
 
         int bonus(String option) {
@@ -139,6 +154,41 @@ final class Factories {
     }
 
     record Link(int x,int y,int z,boolean cross,String kind,float rise) {}
+
+    // 只展开图纸中的格子、朝向和待查的相邻机组位置，不保存任何世界、区块或方块状态。
+    private record Check(Cell cell,int x,int y,int z,String auxiliary) {}
+    private record Shared(Cell cell,Direction face,int x,int z) {}
+    private record Scan(Check[] checks,int members,int socketEnd,Shared[] shared) {
+        static Scan of(Plan plan,Direction face) {
+            var checks=new ArrayList<Check>();
+            var shared=new ArrayList<Shared>();
+            var offset=new BlockPos.MutableBlockPos();
+            for (var group:List.of(plan.members,plan.sockets,plan.border)) for (var cell:group) {
+                cell.locate(offset,BlockPos.ZERO,face);
+                checks.add(new Check(cell,offset.getX(),offset.getY(),offset.getZ(),AUXILIARY_KIND.get(cell.part)));
+            }
+            for (var cell:plan.members) {
+                if (cell.y!=0 || cell.z!=0) break;
+                if (cell.x>=0 || cell.x==-2 && !plan.singleRow()) continue;
+                for (var other:HORIZONTAL) if (other!=face) {
+                    cell.locate(offset,BlockPos.ZERO,face).move(other.getCounterClockWise(),-cell.x);
+                    shared.add(new Shared(cell,other,offset.getX(),offset.getZ()));
+                }
+            }
+            return new Scan(checks.toArray(Check[]::new),plan.members.size(),plan.members.size()+plan.sockets.size(),
+                    shared.toArray(Shared[]::new));
+        }
+    }
+
+    private static Map<Plan,Scan[]> scans() {
+        var map=new IdentityHashMap<Plan,Scan[]>();
+        for (var plan:PLANS) {
+            var turns=new Scan[HORIZONTAL.length];
+            for (var face:HORIZONTAL) turns[face.get2DDataValue()]=Scan.of(plan,face);
+            map.put(plan,turns);
+        }
+        return map;
+    }
 
     record Plan(String id,String kind,int tier,List<Cell> members,List<Cell> border,List<Cell> sockets,List<Link> links) {
         String core(boolean ice) { return core(ice?6:tier); }
@@ -174,38 +224,45 @@ final class Factories {
         }
 
         private Cell problem(Level level,BlockPos origin,Direction face,int grade,BlockPos.MutableBlockPos pos,boolean exclusive) {
-            LevelChunk chunk=null;
-            for (var cell:members) {
-                chunk=chunkAt(level,cell.locate(pos,origin,face),chunk);
-                if (chunk==null) return cell;
-                var state=chunk.getBlockState(pos);
-                if (cell.part.startsWith("@")) {
-                    if (!unit(state,cell.part.substring(1),grade)) return cell;
-                    continue;
+            var turns=SCANS.get(this);
+            int turn=face.get2DDataValue();
+            var scan=turns==null || turn<0?Scan.of(this,face):turns[turn];
+            // 按原顺序读取，跨缝往返时复用本次检查最近的两个区块。
+            LevelChunk chunk=null,previous=null;
+            for (int i=0;i<scan.checks.length;i++) {
+                var check=scan.checks[i];
+                var cell=check.cell;
+                pos.setWithOffset(origin,check.x,check.y,check.z);
+                if (!contains(chunk,pos)) {
+                    var next=chunkAt(level,pos,previous);
+                    previous=chunk;
+                    chunk=next;
                 }
-                if (!(state.getBlock() instanceof Module m) || m.tier!=grade || !m.part.equals(cell.part)) return cell;
-                if (m instanceof Head && state.getValue(Machines.FACING)!=face) return cell;
-            }
-            // 可留空槽，但不能把先放好的异类模块当作空槽。非冰模块之间仍可跨代组合。
-            for (var slot:sockets) {
-                chunk=chunkAt(level,slot.locate(pos,origin,face),chunk);
-                var option=chunk==null?null:incompatibleOption(chunk.getBlockState(pos),grade==6);
-                if (option!=null) return new Cell(slot.x,slot.y,slot.z,option.part);
-            }
-            for (var cell:border) {
-                chunk=chunkAt(level,cell.locate(pos,origin,face),chunk);
-                if (chunk!=null && chunk.getBlockState(pos).getBlock() instanceof Module m && m.ice==(grade==6)
+                if (i<scan.members) {
+                    if (chunk==null) return cell;
+                    var state=chunk.getBlockState(pos);
+                    if (check.auxiliary!=null) {
+                        if (!unit(state,check.auxiliary,grade)) return cell;
+                    } else {
+                        if (!(state.getBlock() instanceof Module m) || m.tier!=grade || !m.part.equals(cell.part)) return cell;
+                        if (m instanceof Head && state.getValue(Machines.FACING)!=face) return cell;
+                    }
+                } else if (i<scan.socketEnd) {
+                    var option=chunk==null?null:incompatibleOption(chunk.getBlockState(pos),grade==6);
+                    if (option!=null) return new Cell(cell.x,cell.y,cell.z,option.part);
+                } else if (chunk!=null && chunk.getBlockState(pos).getBlock() instanceof Module m && m.ice==(grade==6)
                         && (m instanceof Head || m.part.equals("bed"))) return cell;
             }
-            if (exclusive) {
-                // 左侧辅机未必面向核心。单排机最外端的底座也可能隔着辅机与另一台共用。
-                for (var cell:members) {
-                    if (cell.y!=0 || cell.z!=0) break;
-                    if (cell.x>=0 || cell.x==-2 && !singleRow()) continue;
-                    var shared=cell.locate(pos,origin,face).immutable();
-                    for (var other:Direction.Plane.HORIZONTAL)
-                        if (other!=face && owner(level,shared,other,-cell.x,grade,false)) return new Cell(cell.x,0,0,"");
+            if (exclusive && scan.shared.length!=0) {
+                for (var other:scan.shared) {
+                    pos.setWithOffset(origin,other.x,0,other.z);
+                    var cell=other.cell;
+                    if (owner(level,pos,other.face,-cell.x,grade,false,chunk,previous)) {
+                        cell.locate(pos,origin,face);
+                        return new Cell(cell.x,0,0,"");
+                    }
                 }
+                scan.shared[scan.shared.length-1].cell.locate(pos,origin,face);
             }
             return null;
         }
@@ -290,10 +347,12 @@ final class Factories {
     }
 
     // 每次查询只读已驻留的区块，不保留跨刻机器归属，也不创建辅助方块或第二份库存
+    private static boolean contains(LevelChunk chunk,BlockPos pos) {
+        return chunk!=null && chunk.getPos().x==(pos.getX()>>4) && chunk.getPos().z==(pos.getZ()>>4);
+    }
+
     private static LevelChunk chunkAt(Level level,BlockPos pos,LevelChunk last) {
-        int x=pos.getX()>>4,z=pos.getZ()>>4;
-        if (last!=null && last.getPos().x==x && last.getPos().z==z) return last;
-        return level.getChunkSource().getChunkNow(x,z);
+        return contains(last,pos)?last:level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
     }
 
     static BlockState loaded(Level level,BlockPos pos) {
@@ -305,7 +364,10 @@ final class Factories {
         var state=loaded(level,origin);
         if (!head.plan.accepts(state,head.tier) || state.getValue(Machines.FACING)!=face) return null;
         var pos=new BlockPos.MutableBlockPos();
-        for (var plan:PLANS) if (plan.id.equals(head.part) && plan.problem(level,origin,face,head.tier,pos)==null) return plan;
+        for (int i=0;i<head.layouts.size();i++) {
+            var plan=head.layouts.get(i);
+            if (plan.problem(level,origin,face,head.tier,pos)==null) return plan;
+        }
         return null;
     }
 
@@ -328,17 +390,20 @@ final class Factories {
     }
 
     // 另一套结构的完整性只查一层，避免两台机互相递归检查。未加载的区块不会被强载。
-    private static boolean owner(Level level,BlockPos shared,Direction face,int distance,int tier,boolean exclusive) {
+    private static boolean owner(Level level,BlockPos origin,Direction face,int distance,int tier,boolean exclusive,
+                                 LevelChunk chunk,LevelChunk previous) {
         var right=face.getCounterClockWise();
-        var origin=shared.relative(right,distance);
-        var state=loaded(level,origin);
+        if (!contains(chunk,origin)) chunk=chunkAt(level,origin,previous);
+        var state=chunk==null?null:chunk.getBlockState(origin);
         if (state==null || !(state.getBlock() instanceof Machines.Housing h) || h instanceof Module
                 || h.tier!=tier || state.getValue(Machines.FACING)!=face) return false;
-        var cap=loaded(level,origin.relative(right));
+        var pos=new BlockPos.MutableBlockPos().set(origin).move(right);
+        var cap=contains(chunk,pos)?chunk.getBlockState(pos):loaded(level,pos);
         if (cap==null || !(cap.getBlock() instanceof Head head) || head.tier!=tier || !head.plan.accepts(state,tier)) return false;
-        var pos=new BlockPos.MutableBlockPos();
-        for (var plan:PLANS) if (plan.id.equals(head.part) && (distance==1 || plan.singleRow())
-                && plan.problem(level,origin,face,tier,pos,exclusive)==null) return true;
+        for (int i=0;i<head.layouts.size();i++) {
+            var plan=head.layouts.get(i);
+            if ((distance==1 || plan.singleRow()) && plan.problem(level,origin,face,tier,pos,exclusive)==null) return true;
+        }
         return false;
     }
 
@@ -347,8 +412,11 @@ final class Factories {
                 || !(machine.getBlockState().getBlock() instanceof Machines.Housing h) || h instanceof Module) return false;
         if (h instanceof Machines.Processor processor && !AUXILIARIES.contains(processor.kind)
                 || h instanceof GridPower.Unit grid && !AUXILIARIES.contains(grid.kind)) return false;
-        for (var face:Direction.Plane.HORIZONTAL)
-            if (owner(machine.getLevel(),machine.getBlockPos(),face,1,h.tier,true)) return true;
+        var candidate=new BlockPos.MutableBlockPos();
+        for (var face:HORIZONTAL) {
+            candidate.set(machine.getBlockPos()).move(face.getCounterClockWise());
+            if (owner(machine.getLevel(),candidate,face,1,h.tier,true,null,null)) return true;
+        }
         return false;
     }
 
@@ -493,10 +561,12 @@ final class Factories {
 
     static final class Head extends Module implements EntityBlock {
         final Plan plan;
+        private final List<Plan> layouts;
         Head(Plan plan,boolean ice) { this(plan,ice?6:plan.tier); }
         Head(Plan plan,int tier) {
             super(plan.id,tier);
             this.plan=plan;
+            layouts=LAYOUTS.get(plan.id);
         }
 
         @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {

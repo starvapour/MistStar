@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -32,6 +33,24 @@ record LunarDensity(String moon,boolean climate,DensityFunction.NoiseHolder fiel
     @Override public double compute(FunctionContext ctx) {
         Sample site=column(ctx.blockX(),ctx.blockZ());
         return climate?site.zone-1:site.ground+.5-ctx.blockY();
+    }
+
+    @Override public void fillArray(double[] values,ContextProvider provider) {
+        // 原版单元从最高层向下按 X、Z 依次填入，每下降一格密度恰好增加一
+        if (!climate && values.length==128 && provider.getClass()==NoiseChunk.class) {
+            var first=provider.forIndex(0);
+            int x=first.blockX(),y=first.blockY(),z=first.blockZ();
+            var last=provider.forIndex(127);
+            if (last.blockX()==x+3 && last.blockY()==y-7 && last.blockZ()==z+3) {
+                var columns=cache();
+                int i=0;
+                for (int dx=0;dx<4;dx++) for (int dz=0;dz<4;dz++)
+                    values[i++]=column(columns,x+dx,z+dz).ground+.5-y;
+                for (;i<values.length;i++) values[i]=values[i-16]+1;
+                return;
+            }
+        }
+        provider.fillAllDirectly(values,this);
     }
 
     static Sample sample(RandomState state,int x,int z) {
@@ -62,7 +81,10 @@ record LunarDensity(String moon,boolean climate,DensityFunction.NoiseHolder fiel
     }
 
     private Sample column(int x,int z) {
-        Columns columns=cache();
+        return column(cache(),x,z);
+    }
+
+    private Sample column(Columns columns,int x,int z) {
         int i=(x&31)|((z&31)<<5);
         long key=ChunkPos.asLong(x,z);
         if (columns.samples[i]==null || columns.keys[i]!=key) {

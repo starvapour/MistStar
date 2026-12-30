@@ -162,8 +162,21 @@ final class FoliageMimicInsect extends FlyingMob implements Specimen.Animated {
         }
         if(home!=null && !perch(w,home))home=null;
         if(home==null && (tickCount<=1 || phase%40==0)){
-            home=BlockPos.findClosestMatch(here,8,6,p->branch(w,p)).map(BlockPos::immutable).orElse(null);
-            if(home==null)home=BlockPos.findClosestMatch(here,3,4,p->perch(w,p)).map(BlockPos::immutable).orElse(null);
+            // 搜的是栖点下方的支撑枝，向下平移一格才能覆盖跨区段的最低一层
+            var log=Shore.block(GlassThread.LOG);
+            if(AiSearch.sections(w,here.below(),8,6,s->s.is(log))!=0)
+                home=BlockPos.findClosestMatch(here,8,6,p->branch(w,p)).map(BlockPos::immutable).orElse(null);
+            if(home==null){
+                var support=new BlockPos.MutableBlockPos();
+                for(var p:BlockPos.withinManhattan(here,3,4,3)){
+                    if(!w.hasChunkAt(p) || !w.isEmptyBlock(p))continue;
+                    support.setWithOffset(p,Direction.DOWN);
+                    if(w.getBlockState(support).isFaceSturdy(w,support,Direction.UP)){
+                        home=p.immutable();
+                        break;
+                    }
+                }
+            }
         }
         if(home==null){
             mode(RETURN);moveToPoint(position().add(0,getY()<w.getMinBuildHeight()+2?.08:-.06,0),.08);return;

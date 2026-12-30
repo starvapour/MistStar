@@ -64,26 +64,25 @@ final class OceanStockRenderer extends MobRenderer<OceanStock, OceanStockRendere
         }
 
         @Override public void renderToBuffer(PoseStack pose,VertexConsumer out,int light,int overlay,int color) {
-            var matrix=pose.last();
+            var batch=new EntityFaces(pose.last(),out,light,overlay,color);
             int index=0;
             if (lizard) {
-                for (var b:scales) index=box(matrix,out,light,overlay,color,index,b.x(),b.y(),b.z(),b.w(),b.h(),b.d());
+                for (var b:scales) index=box(batch,index,b.x(),b.y(),b.z(),b.w(),b.h(),b.d());
             } else {
-                for (var b:fleece) index=box(matrix,out,light,overlay,color,index,b.x(),b.y()+b.rise(),b.z(),b.w(),b.h()-b.rise(),b.d());
+                for (var b:fleece) index=box(batch,index,b.x(),b.y()+b.rise(),b.z(),b.w(),b.h()-b.rise(),b.d());
             }
         }
 
-        private int box(PoseStack.Pose matrix,VertexConsumer out,int light,int overlay,int color,int index,
-                        double x,double y,double z,double w,double h,double d) {
+        private int box(EntityFaces batch,int index,double x,double y,double z,double w,double h,double d) {
             // 将向上的局部 Y 轴换算到原版足底高度
             for (int side=0;side<6;side++) {
                 int[] normal=NORMALS[side];
+                batch.normal(normal[0],normal[1],normal[2]);
                 for (int corner:QUADS[side]) {
                     float px=(float)(x+((corner&4)==0?0:w))/16;
                     float py=(float)(24-y-((corner&2)==0?0:h))/16;
                     float pz=(float)(z+((corner&1)==0?0:d))/16;
-                    out.addVertex(matrix,px,py,pz).setColor(color).setUv(uv[index],uv[index+1])
-                            .setOverlay(overlay).setLight(light).setNormal(matrix,normal[0],normal[1],normal[2]);
+                    batch.vertex(px,py,pz,uv[index],uv[index+1]);
                     index+=2;
                 }
             }

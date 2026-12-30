@@ -34,7 +34,9 @@ final class ComputeNetwork {
         var machine=loaded(level,pos);
         if (machine instanceof Factories.Anchor anchor) {
             var port=FactoryPorts.port(anchor,face);
-            return port!=null && MachinePorts.compute(port.core(),port.side()) && requires(port.core());
+            // 本次查询接口时刚核验过整座结构，直接使用这次绑定的装配图和档位
+            return port!=null && MachinePorts.compute(port.core(),port.side())
+                    && ComputeLoad.demand(port.binding().plan().id(),port.binding().head().tier)>0;
         }
         if (machine instanceof ComputeServer.Entity) return ComputeServer.output(machine,face);
         if (!MachinePorts.compute(machine,face) || !requires(machine)) return false;

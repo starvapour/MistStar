@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -8,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import static cn.miststar.ConduitPorts.*;
 import static cn.miststar.Conduits.*;
@@ -67,11 +70,19 @@ final class ConduitRoutes {
     }
 
     record Step(ConduitEntity node,Step previous,Direction via,boolean wood,int depth) {
-        int limit(int requested) {
+        int limit(int requested) { return limit(requested,null); }
+
+        int limit(int requested,Reference2IntMap<BlockEntity> reserved) {
+            // 一次限额检查不访问外设，同一区块的连续管段共用加载状态，每段仍独立核算
+            long chunk=0;
             for (Step s=this;s!=null && requested>0;s=s.previous) {
                 var e=s.node;
-                if (e.isRemoved() || !e.getLevel().hasChunkAt(e.getBlockPos())) return 0;
-                requested=Math.min(requested,e.remaining());
+                var pos=e.getBlockPos();
+                long key=ChunkPos.asLong(pos);
+                if (e.isRemoved() || (s==this || key!=chunk) && !e.getLevel().hasChunkAt(pos)) return 0;
+                chunk=key;
+                int left=e.remaining();
+                requested=Math.min(requested,reserved==null?left:left-reserved.getInt(e));
             }
             return requested;
         }

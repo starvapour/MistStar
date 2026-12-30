@@ -26,13 +26,22 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
+@EventBusSubscriber(modid="miststar")
 final class BiomeCompass extends BlockItem {
     static final List<String> BIOMES=List.of("polar_ice","tianzhu_mountain","snow_grove","northern_plains","prairie","moonlight_forest",
             "indigo_glade","gulong_rainforest","tianming_valley","qiumo_desert","tianhuang_barrens","xundi_rift","dragon_volcano","nuclear_wasteland",
             "star_isles","xiankong_mountain","rainbow_shelf","abyss","polar_sea","wailing_gorge","river","deep_caverns","cloud_vault",
             "sacred_city","qiyue_ancestral_land","underground_great_wall","xun_city");
     private static final Map<ItemStack,Search> searches=new WeakHashMap<>();
+
+    // 搜索结果持有世界，不能只等物品弱键回收。卸载时保留罗盘上记录的目标和坐标。
+    @SubscribeEvent public static void unload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level) searches.values().removeIf(search->search.level==level);
+    }
 
     BiomeCompass() { super(Miststar.DIAL.get(),new Properties().stacksTo(1)); }
 
@@ -119,7 +128,11 @@ final class BiomeCompass extends BlockItem {
     }
 
     static boolean local(Level level,CompoundTag tag) {
-        return tag.getString("dimension").equals(level.dimension().location().toString());
+        var id=level.dimension().location();
+        String dimension=tag.getString("dimension");
+        int n=id.getNamespace().length();
+        return dimension.length()==n+1+id.getPath().length() && dimension.charAt(n)==':'
+                && dimension.startsWith(id.getNamespace()) && dimension.endsWith(id.getPath());
     }
 
     static double bearing(double dx,double dz,float yaw) {
@@ -555,16 +568,24 @@ final class BiomeCompass extends BlockItem {
 
     @Override public void inventoryTick(ItemStack stack,Level world,Entity entity,int slot,boolean selected) {
         if (!(world instanceof ServerLevel level) || !(entity instanceof ServerPlayer player)) return;
-        var tag=data(stack);
+        var stored=stack.get(DataComponents.CUSTOM_DATA);
+        if (stored==null) return;
+        // 本次只读组件，状态或目标点改变时再通过 update 写入独立副本。
+        var tag=stored.getUnsafe();
         var target=tag.getString("biome");
         if (target.isEmpty()) return;
         if (!local(level,tag)) { clear(stack); return; }
         if (!selected && player.getOffhandItem()!=stack) return;
         var pos=player.blockPosition();
+        var biome=level.getBiome(pos);
+        var search=searches.get(stack);
         String status;
-        if (level.getBiome(pos).is(location(target))) status="inside";
-        else {
-            var search=searches.get(stack);
+        BlockPos point;
+        if (biome.is(search!=null && target.equals(search.target)?search.id:location(target))) {
+            status="inside";
+            point=null;
+            searches.remove(stack);
+        } else {
             if (search==null || search.level!=level || !target.equals(search.target)
                     || !pos.closerThan(search.origin,search.done ? 48 : 512)) {
                 search=new Search(level,pos,target);
@@ -577,16 +598,17 @@ final class BiomeCompass extends BlockItem {
                 player.displayClientMessage(Component.translatable("compass.miststar.progress",
                         name(target),search.radius),true);
             status=!search.done ? "search" : search.best==null ? "missing" : "found";
-            if (status.equals("found") && (!tag.contains("point") || tag.getLong("point")!=search.best.asLong())) {
-                tag.putLong("point",search.best.asLong());
-                tag.remove("status");
-            }
+            point=search.done?search.best:null;
         }
-        if (status.equals("inside")) searches.remove(stack);
-        if (status.equals(tag.getString("status"))) return;
-        if (!status.equals("found")) tag.remove("point");
-        tag.putString("status",status);
-        stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
+        boolean moved=point!=null && (!tag.contains("point") || tag.getLong("point")!=point.asLong());
+        if (!moved && status.equals(tag.getString("status"))) return;
+        stack.set(DataComponents.CUSTOM_DATA,stored.update(copy->{
+            if (moved) {
+                copy.putLong("point",point.asLong());
+                copy.remove("status");
+            } else if (point==null) copy.remove("point");
+            copy.putString("status",status);
+        }));
         player.displayClientMessage(Component.translatable("compass.miststar."+status,name(target)),true);
     }
 }

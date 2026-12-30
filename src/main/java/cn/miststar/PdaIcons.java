@@ -1,12 +1,44 @@
 package cn.miststar;
 
 import java.util.ArrayList;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 
 // 和图标一起记录当帧实际物品、缩放与裁剪区域，不从词条反推物品或轮播进度。
+@EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class PdaIcons {
+    // 仅预热本包的小图，保留独立采样、资源包优先级与原版重载流程。
+    @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(new SimplePreparableReloadListener<ArrayList<ResourceLocation>>() {
+            @Override protected ArrayList<ResourceLocation> prepare(ResourceManager resources,ProfilerFiller profiler) {
+                var icons=new ArrayList<ResourceLocation>();
+                for (var e:resources.listResources("textures/gui",id->id.getNamespace().equals("miststar")
+                        && id.getPath().endsWith(".png") && id.getPath().lastIndexOf('/')=="textures/gui".length()).entrySet()) {
+                    if (e.getValue().sourcePackId().equals("mod/miststar")) icons.add(e.getKey());
+                }
+                return icons;
+            }
+
+            @Override protected void apply(ArrayList<ResourceLocation> icons,ResourceManager resources,ProfilerFiller profiler) {
+                PdaScreen.SearchCache.clear();
+                var mc=Minecraft.getInstance();
+                if (mc.level!=null) return;
+                var textures=mc.getTextureManager();
+                for (var id:icons) textures.getTexture(id);
+            }
+        });
+    }
+
     record Hit(ItemStack stack,Rect2i area) {}
     private final ArrayList<Hit> hits=new ArrayList<>();
     private int left,top,right,bottom;

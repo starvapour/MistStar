@@ -3,6 +3,7 @@ package cn.miststar;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -49,6 +50,7 @@ final class Conduits {
     static final BooleanProperty OPAQUE=BooleanProperty.create("opaque");
     private static final BlockItemStateProperties COVER=BlockItemStateProperties.EMPTY.with(OPAQUE,true);
     private static final VoxelShape[] SHAPES=shapes();
+    private static final AtomicReferenceArray<VoxelShape> FITTED=new AtomicReferenceArray<>(1<<12);
     private static final VoxelShape[] STOPS={
             Block.box(5,2,5,11,4,11),Block.box(5,12,5,11,14,11),
             Block.box(5,5,2,11,11,4),Block.box(5,5,12,11,11,14),
@@ -218,16 +220,29 @@ final class Conduits {
             return state.setValue(LINKS[axis.ordinal()],true).setValue(LINKS[axis.getOpposite().ordinal()],true);
         }
 
+        // 管心、六向接臂、封口和驱动夹爪都不占方块的八个角
+        @Override protected boolean isCollisionShapeFullBlock(BlockState state,BlockGetter level,BlockPos pos) {
+            return false;
+        }
+
+        @Override protected boolean propagatesSkylightDown(BlockState state,BlockGetter level,BlockPos pos) {
+            return state.getFluidState().isEmpty();
+        }
+
         @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
             int mask=0;
             for (int i=0;i<6;i++) if (state.getValue(LINKS[i])) mask|=1<<i;
-            var shape=SHAPES[mask];
-            if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof ConduitEntity pipe) {
-                if (pipe.mounts!=0) shape=DriverGrip.shape(shape,pipe,mask);
-                int sealed=pipe.disconnectedMask()&~mask;
-                for (;sealed!=0;sealed&=sealed-1) shape=Shapes.or(shape,STOPS[Integer.numberOfTrailingZeros(sealed)]);
-            }
-            return shape;
+            if (!state.hasBlockEntity() || !(level.getBlockEntity(pos) instanceof ConduitEntity pipe)) return SHAPES[mask];
+            int drivers=pipe.mounts==0?0:DriverGrip.drivers(pipe,mask);
+            int sealed=pipe.disconnectedMask()&~mask;
+            if ((drivers|sealed)==0) return SHAPES[mask];
+            // 每面四种状态。接臂上的附加位表示夹爪，空面上的附加位表示封口
+            int key=mask|((drivers|sealed)<<6);
+            var shape=FITTED.get(key);
+            if (shape!=null) return shape;
+            shape=DriverGrip.shape(SHAPES[mask],mask,drivers,mask|sealed);
+            for (int bits=sealed;bits!=0;bits&=bits-1) shape=Shapes.or(shape,STOPS[Integer.numberOfTrailingZeros(bits)]);
+            return FITTED.compareAndSet(key,null,shape)?shape:FITTED.get(key);
         }
 
         @Override public ItemStack getCloneItemStack(LevelReader level,BlockPos pos,BlockState state) {

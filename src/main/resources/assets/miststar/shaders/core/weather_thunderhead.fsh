@@ -82,6 +82,7 @@ vec4 thunderHead(vec3 ray,float t,float day) {
 
 void main() {
     vec3 ray=normalize(worldRay);
+    if (ray.y<=-.15) { fragColor=vec4(0.); return; }
     vec4 pixel=thunderHead(ray,Clock.x,smoothstep(-.23,.29,cos(Clock.y)));
     fragColor=vec4(pixel.rgb,pixel.a*Opacity*smoothstep(-.15,.01,ray.y));
 }

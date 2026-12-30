@@ -28,6 +28,15 @@ final class DragonVolcano extends Feature<NoneFeatureConfiguration> {
     private record Cone(int x,int z) {}
     private static final Cone[] CONES={new Cone(-5350,-3560),new Cone(-2600,-6640),new Cone(-1600,5330)};
 
+    // 与 Geography 的火山内圈使用相同的距离计算顺序，边界仍归坑底
+    static boolean inside(GeoDensity.MapPoint point) {
+        for (var cone:CONES) {
+            double dx=point.x()-cone.x,dz=point.z()-cone.z;
+            if (Math.sqrt(dx*dx+dz*dz)/Geography.SCALE<=20) return true;
+        }
+        return false;
+    }
+
     // 同一地理周期中至少各有一座大湖和小池火山，跨区块不重新抽签
     static boolean large(long seed,int index) {
         long mix=seed^(seed>>>31);
@@ -62,10 +71,11 @@ final class DragonVolcano extends Feature<NoneFeatureConfiguration> {
     // 每个区块只负责自己的熔岩列，先封底和四壁，邻块未装饰时也不会留下流出口
     private static boolean crater(WorldGenLevel w,BlockPos corner) {
         boolean placed=false;
+        var fields=CityGrid.lookup(w.getLevel().getChunkSource().randomState());
         for (int x=0;x<16;x++) for (int z=0;z<16;z++) {
             var p=corner.offset(x,SURFACE,z);
-            var geo=GeoDensity.sample(w,p);
-            if (!geo.crater() || !w.getBiome(p).is(BIOME)) continue;
+            var geo=GeoDensity.project(fields,p);
+            if (!inside(geo) || !w.getBiome(p).is(BIOME)) continue;
             int depth=depth(w.getSeed(),geo.x(),geo.z());
             if (depth==0) continue;
             w.setBlock(p.below(depth),Blocks.SMOOTH_BASALT.defaultBlockState(),2);

@@ -151,11 +151,12 @@ final class IrrigatorDrake extends FlyingMob implements Specimen.Animated {
         if (water==null || !w.hasChunkAt(water) || !w.getFluidState(water).is(FluidTags.WATER))
             water=BlockPos.findClosestMatch(here.atY(w.getSeaLevel()-1),14,0,q->w.hasChunkAt(q)
                     && w.getFluidState(q).is(FluidTags.WATER) && w.isEmptyBlock(q.above())).map(BlockPos::immutable).orElse(null);
-        if (nursery!=null && (!w.hasChunkAt(nursery) || !w.getBlockState(nursery).is(Shore.block(DrakeNook.CACHE)))) nursery=null;
-        if (nursery==null)
-            nursery=BlockPos.findClosestMatch(here,9,5,q->w.hasChunkAt(q) && w.getBlockState(q).is(Shore.block(DrakeNook.CACHE))).map(BlockPos::immutable).orElse(null);
-        if (crop==null || !w.hasChunkAt(crop) || !w.getBlockState(crop).is(Shore.block(CliffSeedling.ID)))
-            crop=BlockPos.findClosestMatch(here,8,5,q->w.hasChunkAt(q) && w.getBlockState(q).is(Shore.block(CliffSeedling.ID))).map(BlockPos::immutable).orElse(null);
+        var cache=Shore.block(DrakeNook.CACHE);
+        var seed=Shore.block(CliffSeedling.ID);
+        if (nursery==null || !w.hasChunkAt(nursery) || !w.getBlockState(nursery).is(cache))
+            nursery=AiSearch.nearest(w,here,9,5,cache);
+        if (crop==null || !w.hasChunkAt(crop) || !w.getBlockState(crop).is(seed))
+            crop=AiSearch.nearest(w,here,8,5,seed);
     }
     private void glide(Vec3 dest,double speed) {
         var dir=dest.subtract(position());

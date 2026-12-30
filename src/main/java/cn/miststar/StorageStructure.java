@@ -59,7 +59,10 @@ final class StorageStructure {
 
     boolean loaded() {
         var source=level.getChunkSource();
-        for (var part:chunks) if (source.getChunkNow(part.x,part.z)==null) return false;
+        for (int i=0;i<chunks.size();i++) {
+            var part=chunks.get(i);
+            if (source.getChunkNow(part.x,part.z)==null) return false;
+        }
         return true;
     }
 
@@ -129,7 +132,14 @@ final class StorageStructure {
         int down=wall(world,start,Direction.DOWN),up=wall(world,start,Direction.UP);
         if (down==0 || up==0 || down+up>15) return null;
         var min=start.getBlockPos().offset(-left,-down,-front);
-        var structure=new StorageStructure(world,min,left+right+1,down+up+1,front+back+1);
+        int x=left+right+1,y=down+up+1,z=front+back+1;
+        // 周期复检仍逐格查世界。成员与端口顺序未变时沿用原有坐标和列表
+        var current=start.layout;
+        if (current!=null && current.min.equals(min) && current.x==x && current.y==y && current.z==z) {
+            if (!current.loaded()) return null;
+            if (current.validate(start)) return current;
+        }
+        var structure=new StorageStructure(world,min,x,y,z);
         return structure.loaded() && structure.validate(start)?structure:null;
     }
 
@@ -137,30 +147,43 @@ final class StorageStructure {
         var index=worlds.computeIfAbsent(level,s->new Index());
         var medium=FluidStack.EMPTY;
         var cursor=new BlockPos.MutableBlockPos();
+        boolean checking=this==start.layout;
+        int cells=0,sockets=0;
+        LevelChunk chunk=null;
         for (int j=0;j<y;j++) for (int k=0;k<z;k++) for (int i=0;i<x;i++) {
             cursor.setWithOffset(min,i,j,k);
             int borders=(i==0 || i==x-1?1:0)+(j==0 || j==y-1?1:0)+(k==0 || k==z-1?1:0);
-            var state=level.getBlockState(cursor);
+            int cx=cursor.getX()>>4,cz=cursor.getZ()>>4;
+            if (chunk==null || chunk.getPos().x!=cx || chunk.getPos().z!=cz) {
+                chunk=level.getChunkSource().getChunkNow(cx,cz);
+                if (chunk==null) return false;
+            }
+            var state=chunk.getBlockState(cursor);
             if (borders==0 && state.isAir()) continue;
             if (!(state.getBlock() instanceof Storage.Unit part) || part.tier!=start.tier) return false;
             var owner=index.owners.get(cursor);
             if (owner!=null && owner!=start && owner!=start.leader) return false;
             if (borders==0) {
-                if (!(level.getBlockEntity(cursor) instanceof StorageCore cell) || cell.isRemoved()
+                if (!(chunk.getBlockEntity(cursor,LevelChunk.EntityCreationType.IMMEDIATE) instanceof StorageCore cell) || cell.isRemoved()
                         || cell.kind!=start.kind || cell.tier!=start.tier) return false;
                 var sample=cell.local.fluid();
                 if (!sample.isEmpty()) {
                     if (!medium.isEmpty() && !FluidStack.isSameFluidSameComponents(medium,sample)) return false;
                     medium=sample;
                 }
-                units.add(cell);
+                if (checking) {
+                    if (cells>=units.size() || units.get(cells++)!=cell) return false;
+                } else units.add(cell);
             } else if (borders==1 && part.part==Storage.Part.PORT) {
-                if (!(level.getBlockEntity(cursor) instanceof StoragePort port) || port.isRemoved()) return false;
-                ports.add(port);
+                if (!(chunk.getBlockEntity(cursor,LevelChunk.EntityCreationType.IMMEDIATE) instanceof StoragePort port)
+                        || port.isRemoved()) return false;
+                if (checking) {
+                    if (sockets>=ports.size() || ports.get(sockets++)!=port) return false;
+                } else ports.add(port);
             } else if (part.part!=Storage.Part.SHELL) return false;
-            blocks.add(cursor.immutable());
+            if (!checking) blocks.add(cursor.immutable());
         }
-        return units.contains(start);
+        return (!checking || cells==units.size() && sockets==ports.size()) && units.contains(start);
     }
 
     private Direction normal(BlockPos pos) {

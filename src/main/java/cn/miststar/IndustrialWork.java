@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -7,9 +8,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
@@ -35,9 +39,12 @@ final class IndustrialWork {
         var all=IndustrialRecipe.all(e.getLevel());
         if (source!=all) {
             source=all;
-            candidates=null;
+            feeds=null;
+            current=previous=null;
+            lastA=lastB=ItemStack.EMPTY;
             recipes=all.stream().filter(h->h.value().kind().equals(e.kind) && h.value().tier()<=e.tier)
                     .sorted(java.util.Comparator.comparing(h->h.value().line().isEmpty())).toList();
+            custom=recipes.stream().anyMatch(h->!ordinary(h.value().first()) || !ordinary(h.value().second()));
         }
         return recipes;
     }
@@ -54,20 +61,80 @@ final class IndustrialWork {
         return (a.isEmpty() || r.first().test(a)) && (b.isEmpty() || r.second().test(b));
     }
 
-    // 只缓存物品匹配结果，组装、插件、锁定、料量与仓内流体在结算前仍逐项重查
-    private List<RecipeHolder<IndustrialRecipe>> candidates;
+    private static boolean matches(IndustrialRecipe r,ItemStack a,ItemStack b) {
+        return pair(r,a,b) || r.secondCount()>0 && pair(r,b,a);
+    }
+
+    private static boolean ordinary(Ingredient ingredient) {
+        return ingredient.getClass()==Ingredient.class && !ingredient.isCustom();
+    }
+
+    // 自定义配料的展示样本不能代表实际判定，保留原先逐次进料检查和带组件的工作快照
+    private boolean custom;
     private ItemStack lastA=ItemStack.EMPTY,lastB=ItemStack.EMPTY;
 
-    private List<RecipeHolder<IndustrialRecipe>> candidates(ItemStack a,ItemStack b) {
-        var available=recipes();
-        if (available.isEmpty()) return available;
-        if (candidates==null || !ItemStack.matches(lastA,a) || !ItemStack.matches(lastB,b)) {
-            lastA=a.copy();
-            lastB=b.copy();
-            candidates=available.stream().filter(h->pair(h.value(),a,b)
-                    || h.value().secondCount()>0 && pair(h.value(),b,a)).toList();
+    // 进料只记首个物品匹配位置，未命中也能在第一条满足的配方处停止，不为换料生成新列表
+    private static final class Feeds {
+        private final Item[] first=new Item[16],second=new Item[first.length];
+        private final int[] start=new int[first.length];
+        private int next;
+
+        int find(List<RecipeHolder<IndustrialRecipe>> recipes,ItemStack a,ItemStack b) {
+            Item x=a.getItem(),y=b.getItem();
+            for (int i=0;i<first.length && first[i]!=null;i++)
+                if (first[i]==x && second[i]==y) return start[i];
+            int index=0;
+            while (index<recipes.size() && !matches(recipes.get(index).value(),a,b)) index++;
+            first[next]=x;
+            second[next]=y;
+            start[next]=index;
+            next=(next+1)%first.length;
+            return index;
         }
-        return candidates;
+    }
+    private Feeds feeds;
+
+    // 工作与进料互不淘汰。只为首个普通单机配方复用固定物料描述，不记录能否开工
+    private record Selection(Item a,Item b,Fluid medium,List<RecipeHolder<IndustrialRecipe>> rows,
+                             boolean reverse,Job head) {
+        boolean same(Item first,Item second,Fluid fluid) {
+            return a==first && b==second && medium==fluid;
+        }
+    }
+    private Selection current,previous;
+
+    private Selection candidates(ItemStack a,ItemStack b) {
+        var available=recipes();
+        if (available.isEmpty()) return null;
+        if (custom) {
+            if (current==null || !ItemStack.matches(lastA,a) || !ItemStack.matches(lastB,b)) {
+                lastA=a.copy();
+                lastB=b.copy();
+                var rows=available.stream().filter(h->matches(h.value(),a,b)).toList();
+                current=new Selection(null,null,null,rows,false,null);
+            }
+            return current;
+        }
+        Item first=a.getItem(),second=b.getItem();
+        // 铸造模具通用于多种熔液，工作时才按介质缩小范围，实际流体组件仍在下方核对
+        Fluid medium=e.kind.equals("caster") && !e.fluids.input.isEmpty()?e.fluids.input.getFluid():null;
+        if (current!=null && current.same(first,second,medium)) return current;
+        if (previous!=null && previous.same(first,second,medium)) {
+            var hit=previous;
+            previous=current;
+            return current=hit;
+        }
+        var rows=new ArrayList<RecipeHolder<IndustrialRecipe>>();
+        for (var holder:available) {
+            var r=holder.value();
+            if (medium!=null && r.line().isEmpty() && !r.inputFluid().isEmpty() && !r.inputFluid().is(medium)) continue;
+            if (matches(r,a,b)) rows.add(holder);
+        }
+        var head=rows.isEmpty()?null:rows.getFirst();
+        boolean reverse=head!=null && !pair(head.value(),a,b);
+        Job fixed=head!=null && head.value().line().isEmpty()?plan(head,reverse,null):null;
+        previous=current;
+        return current=new Selection(first,second,medium,rows,reverse,fixed);
     }
 
     private boolean packable(ItemStack item) {
@@ -91,10 +158,16 @@ final class IndustrialWork {
         var a=slot==0?stack:e.getItem(0);
         var b=slot==1?stack:e.getItem(1);
         Factories.Line line=null;
-        for (var holder:recipes()) {
+        var choices=recipes();
+        if (choices.isEmpty()) return false;
+        if (!custom && feeds==null) feeds=new Feeds();
+        int start=custom?0:feeds.find(choices,a,b);
+        for (int i=start;i<choices.size();i++) {
+            var holder=choices.get(i);
             if (!e.permits(holder)) continue;
             var r=holder.value();
-            if (r.mode()>=0 && e.mode!=r.mode() || !pair(r,a,b) && (r.secondCount()==0 || !pair(r,b,a))) continue;
+            // 索引只跳过前段。第三方程序化配方有时会把样本堆直接交给机器，仍须核对当前配料。
+            if (r.mode()>=0 && e.mode!=r.mode() || !matches(r,a,b)) continue;
             if (r.line().isEmpty()) return true;
             if (line==null) line=Factories.inspect(e);
             if (line.id().equals(r.line())) return true;
@@ -163,6 +236,13 @@ final class IndustrialWork {
     private static final Job WAITING=new Job(null,0,0,0,ItemStack.EMPTY,ItemStack.EMPTY,
             FluidStack.EMPTY,FluidStack.EMPTY,null,ItemStack.EMPTY,null);
 
+    private static Job plan(RecipeHolder<IndustrialRecipe> holder,boolean reverse,Factories.Line line) {
+        var r=holder.value();
+        int first=r.mold()?0:r.firstCount(),second=r.secondCount();
+        return new Job(holder.id(),r.ticks(),reverse?second:first,reverse?first:second,r.output(),
+                r.byproduct(),r.inputFluid(),r.outputFluid(),r.line().isEmpty()?null:line,r.bark(),r);
+    }
+
     Job job() {
         if (committing) return null;
         if (pump!=null) {
@@ -177,7 +257,11 @@ final class IndustrialWork {
         if (a.isEmpty() && b.isEmpty() && e.fluids.input.isEmpty()) return null;
         Factories.Line line=null;
         boolean reserved=false;
-        for (var holder:candidates(a,b)) {
+        var selection=candidates(a,b);
+        if (selection==null) return null;
+        var choices=selection.rows;
+        for (int i=0;i<choices.size();i++) {
+            var holder=choices.get(i);
             if (!e.permits(holder)) continue;
             var r=holder.value();
             if (r.mode()>=0 && r.mode()!=e.mode) continue;
@@ -188,6 +272,8 @@ final class IndustrialWork {
             var feed=r.inputFluid();
             if (!feed.isEmpty() && !e.fluids.input.isEmpty() && !FluidStack.isSameFluidSameComponents(feed,e.fluids.input)) continue;
             boolean reverse=!pair(r,a,b);
+            if (!custom && reverse && (r.secondCount()==0 || !pair(r,b,a))) continue;
+            boolean fixed=i==0 && selection.head!=null && selection.reverse==reverse;
             int n=reverse?r.secondCount():r.firstCount(),m=reverse?r.firstCount():r.secondCount();
             if (a.getCount()<n || b.getCount()<m) {
                 if (!r.line().isEmpty() && (!a.isEmpty() || !b.isEmpty())) reserved=true;
@@ -195,8 +281,7 @@ final class IndustrialWork {
             }
             if (!feed.isEmpty() && e.fluids.input.isEmpty()
                     && !feed.is(Fluids.WATER) && !ReactorGases.isSteam(feed)) continue;
-            return new Job(holder.id(),r.ticks(),r.mold() && !reverse?0:n,r.mold() && reverse?0:m,r.output(),
-                    r.byproduct(),feed,r.outputFluid(),r.line().isEmpty()?null:line,r.bark(),r);
+            return fixed?selection.head:plan(holder,reverse,line);
         }
         return reserved?WAITING:null;
     }

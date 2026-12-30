@@ -12,21 +12,21 @@ final class PelagicDraw {
                       int light,int overlay,boolean lights) {
         var normal=new Vector3f();
         var edge=new Vector3f();
+        var batch=EntityFaces.white(pose,out,light,overlay);
         for (var face:faces) {
             if ((face.surface()!=0)!=lights) continue;
             var a=face.a().p();
             normal.set(face.b().p()).sub(a).cross(edge.set(face.d().p()).sub(a)).normalize();
-            emit(pose,out,face.a(),scale,normal,light,overlay);
-            emit(pose,out,face.b(),scale,normal,light,overlay);
-            emit(pose,out,face.c(),scale,normal,light,overlay);
-            emit(pose,out,face.d(),scale,normal,light,overlay);
+            batch.normal(normal.x,normal.y,normal.z);
+            emit(batch,face.a(),scale);
+            emit(batch,face.b(),scale);
+            emit(batch,face.c(),scale);
+            emit(batch,face.d(),scale);
         }
     }
 
-    private static void emit(PoseStack.Pose pose,VertexConsumer out,PelagicBoxes.Vertex vertex,float scale,
-                             Vector3f normal,int light,int overlay) {
+    private static void emit(EntityFaces batch,PelagicBoxes.Vertex vertex,float scale) {
         var p=vertex.p();
-        out.addVertex(pose,p.x*scale,p.y*scale,p.z*scale).setColor(255,255,255,255)
-                .setUv(vertex.u(),vertex.v()).setOverlay(overlay).setLight(light).setNormal(pose,normal.x,normal.y,normal.z);
+        batch.vertex(p.x*scale,p.y*scale,p.z*scale,vertex.u(),vertex.v());
     }
 }

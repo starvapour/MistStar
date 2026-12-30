@@ -61,8 +61,8 @@ final class ComputeLoad {
         else if (tile instanceof GridPowerEntity e && e.tier==5 && e.kind.equals("generator")) tier=e.tier;
         else return 0;
         // 接口与仪表只关心装配图，无需再扫描各插槽的性能加成
-        int index=Factories.lineIndex(tile);
-        return index==0?0:demand(Factories.PLANS.get(index-1).id(),tier);
+        var plan=Factories.workingPlan(tile);
+        return plan==null?0:demand(plan.id(),tier);
     }
 
     // 加工以百分之一工步计，发电以 FE 计，余数只属于同一额定需求，供算为零时连余数也不动

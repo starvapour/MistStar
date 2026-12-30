@@ -32,7 +32,7 @@ final class ComputeServerRenderer {
             }
             return;
         }
-        var out=buffers.getBuffer(Sheets.solidBlockSheet());
+        var out=ItemFaceBatch.forModel(buffers.getBuffer(Sheets.solidBlockSheet()));
         // 外缘跳线与弯头稍退到接口后方，阵列内部的连接面保持对齐
         float pad=1/96f;
         pose.pushPose();
@@ -55,7 +55,7 @@ final class ComputeServerRenderer {
     static void preview(int tier,ComputeServer.Shape shape,float ticks,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         if (shape==ComputeServer.Shape.SINGLE) return;
         boolean simple=ModelPreferences.simpleMachines();
-        var out=simple?null:buffers.getBuffer(Sheets.solidBlockSheet());
+        var out=simple?null:ItemFaceBatch.forModel(buffers.getBuffer(Sheets.solidBlockSheet()));
         for (int x=0;x<shape.width;x++) for (int z=0;z<shape.width;z++) for (int y=0;y<shape.height;y++) {
             pose.pushPose();
             pose.translate(x,y,z);

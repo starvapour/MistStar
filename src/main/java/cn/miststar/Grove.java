@@ -98,7 +98,26 @@ final class Grove {
         return false;
     }
 
-    // 祖树只缓存相对坐标与方块状态，不保留世界引用
+    // 按树冠计算叶距时的顺序保留相对坐标和状态，每株的树脂、根脚和地形适配仍在投放时处理
+    private static Map<BlockPos,BlockState> layout(Crown tree) {
+        var plan=new LinkedHashMap<BlockPos,BlockState>();
+        tree.send(plan::put);
+        return Collections.unmodifiableMap(plan);
+    }
+
+    private static final class Ordinary {
+        static final List<Map<BlockPos,BlockState>> MOONS=build(MOON),LIGHTS=build(LIGHT);
+        private static List<Map<BlockPos,BlockState>> build(String id) {
+            var plans=new ArrayList<Map<BlockPos,BlockState>>();
+            for (int form=0;form<3;form++) {
+                var tree=new Crown(id);
+                tree.ordinary(BlockPos.ZERO,id,form);
+                plans.add(layout(tree));
+            }
+            return List.copyOf(plans);
+        }
+    }
+
     private static final class Elder {
         static final Map<BlockPos,BlockState> PLAN=build();
         static final List<BlockPos> ROOTS=PLAN.keySet().stream().filter(p->p.getY()==0).toList();
@@ -106,9 +125,7 @@ final class Grove {
         private static Map<BlockPos,BlockState> build() {
             var tree=new Crown(ELDER);
             tree.ancestor();
-            var layout=new LinkedHashMap<BlockPos,BlockState>();
-            tree.send(layout::put);
-            return Collections.unmodifiableMap(layout);
+            return layout(tree);
         }
     }
     static void structure(String id,int form,BlockPos p,BiConsumer<BlockPos,BlockState> put) {
@@ -142,6 +159,11 @@ final class Grove {
         }
         if (ELDER.equals(id)) {
             Elder.PLAN.forEach((at,state)->put.accept(p.offset(at),state));
+            return;
+        }
+        if ((MOON.equals(id) || LIGHT.equals(id)) && form>=0 && form<3) {
+            var plans=MOON.equals(id)?Ordinary.MOONS:Ordinary.LIGHTS;
+            plans.get(form).forEach((at,state)->put.accept(p.offset(at),state));
             return;
         }
         var tree=new Crown(id);

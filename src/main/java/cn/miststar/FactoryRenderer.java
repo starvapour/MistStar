@@ -235,8 +235,9 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
     }
 
     static void preview(PoseStack pose,MultiBufferSource buffers,Factories.Plan plan,boolean ice,int tier,int[] options) {
-        var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),null,OverlayTexture.NO_OVERLAY,false,ice,.34f,ice?6:tier,-1);
+        var solid=buffers.getBuffer(Sheets.solidBlockSheet());
         boolean compact=ModelPreferences.simpleMachines();
+        var view=new View(compact?solid:ItemFaceBatch.forModel(solid),null,OverlayTexture.NO_OVERLAY,false,ice,.34f,ice?6:tier,-1);
         connect(pose,view,Direction.SOUTH,plan,LightTexture.FULL_BRIGHT,0,true,null,compact);
         for (int i=0;i<plan.unlocked(tier);i++) {
             if (options!=null && i<options.length && options[i]>0) continue;
@@ -388,7 +389,8 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         if (compact) clocks.remove(anchor);
         else if (core instanceof GridPowerEntity)
             time=clocks.computeIfAbsent(anchor,a->new Clock()).advance(active,level.getGameTime()+(double)partial);
-        var view=new View(buffers.getBuffer(Sheets.solidBlockSheet()),viewpoint(anchor,pose),overlay,active,head.ice,
+        var solid=buffers.getBuffer(Sheets.solidBlockSheet());
+        var view=new View(compact?solid:ItemFaceBatch.forModel(solid),viewpoint(anchor,pose),overlay,active,head.ice,
                 active && !compact?.94f+.06f*(float)Math.sin(3*TURN*time):.34f,head.tier,core==null || compact?-1:FactoryTint.color(core));
         if (plan==null) {
             if (!head.ice) draw(pose,view,face,Factories.id(head.part,head.tier).replace("factory_",""),light,0,"");
@@ -431,7 +433,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             if (plan.id().equals("fusion")) FusionGlass.draw(pose,buffers,face,true);
             return;
         }
-        if (core!=null) FactoryShell.ports(head,core,face,pose,view.out,light,overlay);
+        if (core!=null) FactoryShell.ports(head,core,face,pose,solid,light,overlay);
         // 切换物品和液体渲染缓冲区之前，先完成所有共享方块纹理的提交
         if (core instanceof MachineEntity machine)
             FactoryTransfer.draw(anchor,plan,machine,face,partial,pose,buffers,light,overlay);

@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 
 final class UnderstoryRenderer extends EntityRenderer<Understory> {
     private final ModelPart body;
+    private final ForestMouseRig mouse;
     private final ResourceLocation skin;
     UnderstoryRenderer(EntityRendererProvider.Context context,String id) {
         super(context);
@@ -22,6 +23,7 @@ final class UnderstoryRenderer extends EntityRenderer<Understory> {
             case "forest_mouse" -> ForestMouseParts.bake();
             default -> MossCrawlerParts.bake();
         };
+        mouse=ForestMouseGeometry.ID.equals(id)?new ForestMouseRig(body):null;
         shadowRadius=id.equals("hollow_gourd")?1.05f:id.equals("moss_crawler")?.86f:.19f;
     }
     @Override public ResourceLocation getTextureLocation(Understory mob) { return skin; }
@@ -44,7 +46,7 @@ final class UnderstoryRenderer extends EntityRenderer<Understory> {
         if (mob.gourd()) {
             float shake=mob.hurtTime>0?1-(mob.hurtTime-partial)/10:0;
             HollowGourdParts.animate(body,age,shake,mob.state()/4f,mob.primed(),0);
-        } else if (mob.mouse()) ForestMouseParts.animate(body,age,walk,Math.max(0,walk*2-1),mob.state()==1);
+        } else if (mob.mouse()) mouse.animate(age,walk,Math.max(0,walk*2-1),mob.state()==1);
         else if (mob.spider()) SilkbindSpiderParts.animate(body,age,walk,1-walk,mob.state(),mob.state()==1);
         else if (mob.clam()) {
             // 贝壳稿以格为单位，ModelPart 绘制时会再除以十六

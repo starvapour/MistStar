@@ -2,6 +2,7 @@ package cn.miststar;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
@@ -13,9 +14,11 @@ import static cn.miststar.weather.WeatherKind.*;
 
 /** Actual world-space volumes. The camera only supplies the origin of the render coordinates. */
 final class GroundStorm {
+    private static final int ROOF_WIDTH=72,ROOF_DEPTH=48;
     private static GroundStorm incoming,outgoing;
     private static long switched;
     private final WeatherPhysics.Track path;
+    private final int[] roofs=new int[ROOF_WIDTH*ROOF_DEPTH];
     private float base;
     private long previous=Long.MIN_VALUE;
     private GroundStorm(WeatherPhysics.Track path) { this.path=path; }
@@ -69,10 +72,11 @@ final class GroundStorm {
         RenderSystem.disableBlend();
     }
     // 用整个四边形投影内最高的屋顶裁下沿，防止长旋臂跨过顶点之间的窄屋檐
-    private static final class RoofClip {
+    private final class RoofClip {
         private final BufferBuilder buffer;
         private final net.minecraft.client.multiplayer.ClientLevel level;
         private final double cx,cz;
+        private final int originX,originZ;
         private final float base;
         private final float[] x=new float[4],y=new float[4],z=new float[4],colors=new float[16];
         private final net.minecraft.core.BlockPos.MutableBlockPos pos=new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -84,6 +88,21 @@ final class GroundStorm {
             this.cx=cx;
             this.base=base;
             this.cz=cz;
+            originX=Mth.floor(cx)-ROOF_WIDTH/2;
+            originZ=Mth.floor(cz)-ROOF_DEPTH/2;
+            // 前后两道风暴各用自己的数组。仅复用这次绘制的列，下一帧立即反映屋顶变化
+            Arrays.fill(roofs,Integer.MIN_VALUE);
+        }
+        private int roof(int u,int v) {
+            int dx=u-originX,dz=v-originZ;
+            if (dx<0 || dz<0 || dx>=ROOF_WIDTH || dz>=ROOF_DEPTH) return read(u,v);
+            int slot=dx+dz*ROOF_WIDTH;
+            int value=roofs[slot];
+            if (value==Integer.MIN_VALUE) roofs[slot]=value=read(u,v);
+            return value;
+        }
+        private int read(int u,int v) {
+            return level.hasChunkAt(pos.set(u,0,v))?level.getHeight(Heightmap.Types.MOTION_BLOCKING,u,v):Integer.MAX_VALUE;
         }
         RoofClip addVertex(Matrix4f m,float u,float h,float v) {
             matrix=m;
@@ -111,8 +130,9 @@ final class GroundStorm {
             float floor=level.getMinBuildHeight()-base;
             for (int u=Mth.floor(cx+minX);u<=Mth.floor(cx+maxX);u++)
                 for (int v=Mth.floor(cz+minZ);v<=Mth.floor(cz+maxZ);v++) {
-                    if (!level.hasChunkAt(pos.set(u,0,v))) return;
-                    floor=Math.max(floor,level.getHeight(Heightmap.Types.MOTION_BLOCKING,u,v)-base);
+                    int height=roof(u,v);
+                    if (height==Integer.MAX_VALUE) return;
+                    floor=Math.max(floor,height-base);
                     if (floor>=maxY) return;
                 }
             for (int i=0;i<4;i++)

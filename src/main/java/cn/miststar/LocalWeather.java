@@ -3,6 +3,7 @@ package cn.miststar;
 import cn.miststar.weather.*;
 import java.lang.ref.WeakReference;
 import java.util.*;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.*;
 import net.minecraft.network.codec.StreamCodec;
@@ -13,6 +14,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -94,18 +98,31 @@ final class LocalWeather {
         return w.hasChunkAt(p) && w.getHeight(Heightmap.Types.MOTION_BLOCKING,p.getX(),p.getZ())<=p.getY();
     }
     static boolean warm(ServerLevel w,BlockPos p) {
-        int r=WARMTH.radius.get();
+        int r=WARMTH.radius.get(),px=p.getX(),pz=p.getZ();
+        int low=Math.max(p.getY()-3,w.getMinBuildHeight()),high=Math.min(p.getY()+2,w.getMaxBuildHeight()-1);
         var tree=Shore.block(ThawTree.ID);
-        var b=new BlockPos.MutableBlockPos();
-        for (int x=p.getX()-r;x<=p.getX()+r;x++)
-            for (int z=p.getZ()-r;z<=p.getZ()+r;z++) {
-                int dx=x-p.getX(),dz=z-p.getZ();
-                if (dx*dx+dz*dz>r*r) continue;
-                var chunk=w.getChunkSource().getChunkNow(x>>4,z>>4);
+        Predicate<BlockState> root=state->state.is(tree) && ThawTree.root(state);
+        // 每个已加载区块只取一次。调色板可能保留已拆掉的树根，命中后仍按原圆柱查实
+        for (int cx=(px-r)>>4;cx<=(px+r)>>4;cx++)
+            for (int cz=(pz-r)>>4;cz<=(pz+r)>>4;cz++) {
+                var chunk=w.getChunkSource().getChunkNow(cx,cz);
                 if (chunk==null) continue;
-                for (int y=p.getY()-3;y<=p.getY()+2;y++) {
-                    var state=chunk.getBlockState(b.set(x,y,z));
-                    if (state.is(tree) && ThawTree.root(state)) return true;
+                boolean standard=!w.isDebug() && chunk.getClass()==LevelChunk.class;
+                for (int sy=low>>4;sy<=high>>4;sy++) {
+                    var section=standard?chunk.getSection(w.getSectionIndexFromSectionY(sy)):null;
+                    // 调试世界与自定义区块的可见方块不一定来自调色板
+                    boolean direct=section!=null && section.getClass()==LevelChunkSection.class;
+                    if (direct && (section.hasOnlyAir() || !section.maybeHas(root))) continue;
+                    var pos=direct?null:new BlockPos.MutableBlockPos();
+                    int y0=Math.max(low,sy<<4),y1=Math.min(high,(sy<<4)+15);
+                    for (int x=Math.max(px-r,cx<<4);x<=Math.min(px+r,(cx<<4)+15);x++)
+                        for (int z=Math.max(pz-r,cz<<4);z<=Math.min(pz+r,(cz<<4)+15);z++) {
+                            int dx=x-px,dz=z-pz;
+                            if (dx*dx+dz*dz>r*r) continue;
+                            for (int y=y0;y<=y1;y++)
+                                if (root.test(direct?section.getBlockState(x&15,y&15,z&15)
+                                        :chunk.getBlockState(pos.set(x,y,z)))) return true;
+                        }
                 }
             }
         return false;

@@ -30,9 +30,7 @@ final class TwinSawSerpentRenderer extends EntityRenderer<TwinSawSerpent> {
             boolean right=preview?i==1:second;
             pose.pushPose();
             if (preview) pose.translate(right?.16:-.16,0,0);
-            TwinSawSerpentParts.animate(model,age,weave,!right,right);
-            TwinSawSerpentParts.renderTubes(pose,out,light,overlay,age,weave,!right,right);
-            model.render(pose,out,light,overlay);
+            TwinSawSerpentParts.draw(model,pose,out,light,overlay,age,weave,right);
             pose.popPose();
         }
         pose.popPose();

@@ -108,50 +108,87 @@ final class AdminFeatherRenderer extends BlockEntityWithoutLevelRenderer {
         }
     }
 
-    private static void drawVanes(VertexConsumer out,PoseStack.Pose frame,float parity,float quad,int overlay) {
-        int nt=24,nu=4;
-        var gx=new float[nt+1][nu+1];
-        var gy=new float[nt+1][nu+1];
-        var gz=new float[nt+1][nu+1];
-        var gc=new int[nt+1][nu+1];
-
-        for (int side=-1;side<=1;side+=2) {
-            for (int it=0;it<=nt;it++) {
-                float t=it/(float)nt;
-                float sBase=.16f+t*.81f;
-                var ax=shaftPt(sBase,parity);
-                float wMax=envelope(t,side,parity);
-                float lit=.5f+.5f*(side*parity*Mth.cos(t*1.85f-.35f)+.42f*quad*Mth.sin(t*2.8f));
-                for (int iu=0;iu<=nu;iu++) {
-                    float f=iu/(float)nu;
-                    float w=wMax*f;
-                    float upSweep=w*(.74f+.32f*t)*(float)Math.pow(f,.92);
-                    float cup=.042f*Mth.sqrt(Math.max(0f,wMax))*(float)Math.pow(f,1.35)
-                            +.018f*side*quad*Mth.sin(t*Mth.PI)*(float)Math.pow(f,1.2);
-                    gx[it][iu]=ax.x+side*w;
-                    gy[it][iu]=ax.y+upSweep;
-                    gz[it][iu]=ax.z+cup;
-                    float val=Mth.clamp(.12f+.58f*lit+(1f-f)*(1f-f)*.26f+t*t*.16f,0f,1f);
-                    int alpha=(int)(248*(.90f+.10f*lit));
-                    gc[it][iu]=rampColor(val,alpha);
-                }
+    // 羽片只沿长度方向拼接相邻两行，保持原来的正反面顺序与 720° 连续姿势。
+    private static final class Vanes {
+        private static final int ROWS=24,COLS=4,PITCH=COLS+1;
+        private static final float[] WIDTH=new float[ROWS+1];
+        private static final float[] UP=new float[PITCH],CUP=new float[PITCH],TWIST=new float[PITCH];
+        static {
+            for (int i=0;i<=ROWS;i++) WIDTH[i]=envelope(i/(float)ROWS,1,0);
+            for (int i=0;i<=COLS;i++) {
+                float f=i/(float)COLS;
+                UP[i]=(float)Math.pow(f,.92);
+                CUP[i]=(float)Math.pow(f,1.35);
+                TWIST[i]=(float)Math.pow(f,1.2);
             }
-            for (int it=0;it<nt;it++) {
-                float v0=1f-it/(float)nt,v1=1f-(it+1)/(float)nt;
-                for (int iu=0;iu<nu;iu++) {
-                    float u0=iu/(float)nu,u1=(iu+1)/(float)nu;
-                    putV(out,frame,gx[it][iu],gy[it][iu],gz[it][iu],u0,v0,gc[it][iu],overlay);
-                    putV(out,frame,gx[it+1][iu],gy[it+1][iu],gz[it+1][iu],u0,v1,gc[it+1][iu],overlay);
-                    putV(out,frame,gx[it+1][iu+1],gy[it+1][iu+1],gz[it+1][iu+1],u1,v1,gc[it+1][iu+1],overlay);
-                    putV(out,frame,gx[it][iu+1],gy[it][iu+1],gz[it][iu+1],u1,v0,gc[it][iu+1],overlay);
+        }
 
-                    putV(out,frame,gx[it][iu+1],gy[it][iu+1],gz[it][iu+1],u1,v0,gc[it][iu+1],overlay);
-                    putV(out,frame,gx[it+1][iu+1],gy[it+1][iu+1],gz[it+1][iu+1],u1,v1,gc[it+1][iu+1],overlay);
-                    putV(out,frame,gx[it+1][iu],gy[it+1][iu],gz[it+1][iu],u0,v1,gc[it+1][iu],overlay);
-                    putV(out,frame,gx[it][iu],gy[it][iu],gz[it][iu],u0,v0,gc[it][iu],overlay);
+        private final float[] x=new float[2*PITCH],y=new float[2*PITCH],z=new float[2*PITCH];
+        private final int[] color=new int[2*PITCH];
+        private final VertexConsumer out;
+        private final PoseStack.Pose pose;
+        private final int overlay;
+        private final boolean direct;
+        private final Vector3f position=new Vector3f(),normal=new Vector3f();
+
+        Vanes(VertexConsumer out,PoseStack.Pose pose,int overlay) {
+            this.out=out;
+            this.pose=pose;
+            this.overlay=overlay;
+            direct=ItemFaceBatch.supported(out);
+            if (direct) pose.transformNormal(0,1,0,normal);
+        }
+
+        private void emit(int i,float u,float v) {
+            if (!direct) {
+                putV(out,pose,x[i],y[i],z[i],u,v,color[i],overlay);
+                return;
+            }
+            pose.pose().transformPosition(x[i],y[i],z[i],position);
+            out.addVertex(position.x,position.y,position.z,color[i],u,v,overlay,LightTexture.FULL_BRIGHT,
+                    normal.x,normal.y,normal.z);
+        }
+
+        void draw(float parity,float quad) {
+            for (int side=-1;side<=1;side+=2) {
+                for (int it=0;it<=ROWS;it++) {
+                    int row=(it&1)*PITCH;
+                    float t=it/(float)ROWS;
+                    var ax=shaftPt(.16f+t*.81f,parity);
+                    float wMax=WIDTH[it]*(1f+.30f*side*parity);
+                    float lit=.5f+.5f*(side*parity*Mth.cos(t*1.85f-.35f)+.42f*quad*Mth.sin(t*2.8f));
+                    float cup=.042f*Mth.sqrt(Math.max(0f,wMax));
+                    float twist=.018f*side*quad*Mth.sin(t*Mth.PI);
+                    int alpha=(int)(248*(.90f+.10f*lit));
+                    for (int iu=0;iu<=COLS;iu++) {
+                        float f=iu/(float)COLS,w=wMax*f;
+                        x[row+iu]=ax.x+side*w;
+                        y[row+iu]=ax.y+w*(.74f+.32f*t)*UP[iu];
+                        z[row+iu]=ax.z+(cup*CUP[iu]+twist*TWIST[iu]);
+                        float val=Mth.clamp(.12f+.58f*lit+(1f-f)*(1f-f)*.26f+t*t*.16f,0f,1f);
+                        color[row+iu]=rampColor(val,alpha);
+                    }
+                    if (it==0) continue;
+                    float v0=1f-(it-1)/(float)ROWS,v1=1f-t;
+                    for (int iu=0;iu<COLS;iu++) {
+                        int a=PITCH-row+iu,b=row+iu;
+                        float u0=iu/(float)COLS,u1=(iu+1)/(float)COLS;
+                        emit(a,u0,v0);
+                        emit(b,u0,v1);
+                        emit(b+1,u1,v1);
+                        emit(a+1,u1,v0);
+                        emit(a+1,u1,v0);
+                        emit(b+1,u1,v1);
+                        emit(b,u0,v1);
+                        emit(a,u0,v0);
+                    }
                 }
             }
         }
+    }
+
+    private static void drawVanes(VertexConsumer out,PoseStack.Pose frame,float parity,float quad,int overlay) {
+        new Vanes(out,frame,overlay).draw(parity,quad);
     }
 
     private static void drawDownPlumules(VertexConsumer out,PoseStack.Pose frame,float parity,int overlay) {

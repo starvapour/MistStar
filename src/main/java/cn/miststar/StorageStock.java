@@ -144,32 +144,43 @@ final class StorageStock {
     }
 
     ItemStack insert(ItemStack stack,boolean simulate) {
-        if (core.kind!=Storage.Kind.ITEM || !allowed(stack)) return stack;
+        int n=insertCount(stack,stack.getCount(),simulate);
+        if (n==0) return stack;
+        return n==stack.getCount()?ItemStack.EMPTY:stack.copyWithCount(stack.getCount()-n);
+    }
+
+    int insertCount(ItemStack stack,int requested,boolean simulate) {
+        if (requested<=0 || core.kind!=Storage.Kind.ITEM || !allowed(stack)) return 0;
         int types=localTypeLimit();
         long free=localCapacity()-used;
-        if (free<0 || items.size()>types) return stack;
+        if (free<0 || items.size()>types) return 0;
         var entry=index.get(new Key(stack));
         if (entry==null) {
-            if (free==0 || items.size()==types) return stack;
+            if (free==0 || items.size()==types) return 0;
             entry=new Entry(stack,items.size());
         }
         // 即便没有空组，末组仍可补齐。先限到本次最多可传入的组数，避免大容量乘法溢出。
         long remainder=entry.count%entry.limit;
         long space=Math.min(free,Integer.MAX_VALUE)*entry.limit+(remainder==0?0:entry.limit-remainder);
-        int n=(int)Math.min(stack.getCount(),Math.min(Long.MAX_VALUE-entry.count,space));
-        if (n==0) return stack;
-        if (!simulate) {
+        int n=(int)Math.min(Math.min(requested,stack.getCount()),Math.min(Long.MAX_VALUE-entry.count,space));
+        if (n>0 && !simulate) {
             add(entry,n);
             core.changed();
         }
-        return n==stack.getCount()?ItemStack.EMPTY:stack.copyWithCount(stack.getCount()-n);
+        return n;
     }
 
     ItemStack take(int slot,int n,boolean simulate) {
         var entry=entry(slot);
         if (entry==null || n<=0) return ItemStack.EMPTY;
+        return entry.sample.copyWithCount(takeCount(slot,n,simulate));
+    }
+
+    // 整仓在合并多个单元的出库数量后才复制一次样品
+    int takeCount(int slot,int n,boolean simulate) {
+        var entry=entry(slot);
+        if (entry==null || n<=0) return 0;
         int sent=(int)Math.min(entry.count,Math.min(n,entry.limit));
-        var result=entry.sample.copyWithCount(sent);
         if (!simulate) {
             long before=entry.stacks();
             entry.count-=sent;
@@ -184,7 +195,7 @@ final class StorageStock {
             }
             core.changed();
         }
-        return result;
+        return sent;
     }
 
     private ListTag saveItems(HolderLookup.Provider access) {

@@ -230,7 +230,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         double time=machine instanceof PipeAssembler.Entity press?press.phase(partial):work!=null?work.phase():rotation;
         pose.pushPose();
         orient(machine,pose);
-        var solid=buffers.getBuffer(Sheets.solidBlockSheet());
+        var solid=ItemFaceBatch.forModel(buffers.getBuffer(Sheets.solidBlockSheet()));
         boolean ice=false;
         for (var part:parts) {
             part.draw(pose,solid,light,overlay,manual && part.joint.axis.equals("y") && !part.joint.mode.equals("slide")
@@ -238,7 +238,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
             ice|=part.joint.glass;
         }
         if (ice) {
-            var glass=buffers.getBuffer(Sheets.translucentCullBlockSheet());
+            var glass=ItemFaceBatch.forModel(buffers.getBuffer(Sheets.translucentCullBlockSheet()));
             for (var part:parts) if (part.joint.glass)
                 part.draw(pose,glass,light,overlay,time,active,true,work);
         }

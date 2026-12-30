@@ -132,7 +132,7 @@ final class AtlasUnread {
 
     static void registerPayloads(PayloadRegistrar registrar) {
         var key=ByteBufCodecs.stringUtf8(128);
-        var keys=key.apply(ByteBufCodecs.list(4096));
+        var keys=Survey.keyCodec(128).apply(ByteBufCodecs.list(4096));
         registrar.playToClient(Update.TYPE,StreamCodec.ofMember((u,b)->{
             b.writeEnum(u.change);
             keys.encode(b,u.keys);

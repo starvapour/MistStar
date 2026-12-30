@@ -57,8 +57,7 @@ final class DriverGrip {
         return cache[index]=new AABB(a,b);
     }
 
-    static VoxelShape shape(VoxelShape shape,ConduitEntity pipe,int mask) {
-        int drivers=drivers(pipe,mask),occupied=mask|pipe.disconnectedMask();
+    static VoxelShape shape(VoxelShape shape,int mask,int drivers,int occupied) {
         for (int bits=drivers;bits!=0;bits&=bits-1) {
             var side=SIDES[Integer.numberOfTrailingZeros(bits)];
             var jaw=opening(occupied,side);

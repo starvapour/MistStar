@@ -16,6 +16,10 @@ import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.*;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -115,6 +119,24 @@ final class CanopyFanbackGiant extends FlyingMob implements FlyingAnimal {
         var coreHi=BlockPos.containing(box.maxX+1,box.maxY,Math.min(box.maxZ,midZ+32));
         return w.hasChunksAt(coreLo,coreHi);
     }
+    // 必须覆盖原版碰撞游标的外扩边界，否则邻格伸入的形状也可能挡路。
+    private static boolean emptySections(ServerLevel w,AABB box) {
+        int minY=Mth.floor(box.minY-1e-7)-1,maxY=Mth.floor(box.maxY+1e-7)+1;
+        if (w.isOutsideBuildHeight(minY) || w.isOutsideBuildHeight(maxY)) return false;
+        int from=w.getSectionIndex(minY),to=w.getSectionIndex(maxY);
+        int minX=(Mth.floor(box.minX-1e-7)-1)>>4,maxX=(Mth.floor(box.maxX+1e-7)+1)>>4;
+        int minZ=(Mth.floor(box.minZ-1e-7)-1)>>4,maxZ=(Mth.floor(box.maxZ+1e-7)+1)>>4;
+        for (int x=minX;x<=maxX;x++) for (int z=minZ;z<=maxZ;z++) {
+            var chunk=w.getChunkSource().getChunkNow(x,z);
+            if (chunk==null || chunk.getClass()!=LevelChunk.class) return false;
+            for (int i=from;i<=to;i++) {
+                var section=chunk.getSection(i);
+                if (section.getClass()!=LevelChunkSection.class || !section.hasOnlyAir()) return false;
+            }
+        }
+        return true;
+    }
+
     static boolean clear(LevelReader w,AABB box,Entity self){
         if(!loaded(w,box))return false;
         // 仅对已加载的区块段做碰撞与液体检查，绝不为远端体节强载区块，常规视距下也能正常生成与飞行
@@ -124,7 +146,17 @@ final class CanopyFanbackGiant extends FlyingMob implements FlyingAnimal {
             var hi=BlockPos.containing(Math.nextDown(box.maxX),Math.nextDown(box.maxY),Math.nextDown(z1));
             if(!w.hasChunksAt(lo,hi))continue;
             var slice=new AABB(box.minX,box.minY,z,box.maxX,box.maxY,z1);
-            if(!w.noCollision(self,slice) || w.containsAnyLiquid(slice))return false;
+            if (w instanceof ServerLevel level && level.getClass()==ServerLevel.class && !level.isDebug()
+                    && level.getServer().isSameThread() && emptySections(level,slice)) {
+                if (!level.getEntityCollisions(self,slice).isEmpty()) return false;
+                if (self!=null) {
+                    var border=level.getWorldBorder();
+                    if (border.isInsideCloseToBorder(self,slice)
+                            && Shapes.joinIsNotEmpty(border.getCollisionShape(),Shapes.create(slice),BooleanOp.AND)) return false;
+                }
+                // 实体碰撞判定可能触发第三方回调，仍以回调后的流体为准。
+                if (!emptySections(level,slice) && level.containsAnyLiquid(slice)) return false;
+            } else if (!w.noCollision(self,slice) || w.containsAnyLiquid(slice)) return false;
         }
         return true;
     }

@@ -181,13 +181,14 @@ final class StorageTransfer {
             return slot==0 && e.mode==IN && e.open() && StorageStock.allowed(stack);
         }
         @Override public ItemStack insertItem(int slot,ItemStack stack,boolean simulate) {
-            if (slot!=0 || !StorageStock.allowed(stack)) return stack;
+            if (slot!=0 || stack.isEmpty()) return stack;
             int n=e.begin(stack.getCount(),IN);
             if (n==0) return stack;
             try {
-                int moved=n-e.core.stock.insert(stack.copyWithCount(n),simulate).getCount();
+                int moved=e.core.stock.insertCount(stack,n,simulate);
                 e.debit(moved,simulate);
-                return moved==0?stack:stack.copyWithCount(stack.getCount()-moved);
+                if (moved==0) return stack;
+                return moved==stack.getCount()?ItemStack.EMPTY:stack.copyWithCount(stack.getCount()-moved);
             } finally { e.end(); }
         }
         @Override public ItemStack extractItem(int slot,int amount,boolean simulate) {
@@ -355,8 +356,7 @@ final class StorageTransfer {
                 slots=core.stock.size();
             } else {
                 var offer=port.extractItem(slot,max,true);
-                if (!StorageStock.allowed(offer)) continue;
-                int n=Math.min(max,offer.getCount()-core.stock.insert(offer,true).getCount());
+                int n=core.stock.insertCount(offer,max,true);
                 if (n<=0) continue;
                 if (!link.active()) break;
                 var actual=port.extractItem(slot,n,false);
@@ -364,7 +364,7 @@ final class StorageTransfer {
                 int size=actual.getCount();
                 int count=Math.min(n,size);
                 int accepted=ItemStack.isSameItemSameComponents(actual,offer)
-                        ?count-core.stock.insert(actual.copyWithCount(count),false).getCount():0;
+                        ?core.stock.insertCount(actual,count,false):0;
                 moved+=accepted;
                 if (accepted>0) misses=0;
                 if (accepted<size) {

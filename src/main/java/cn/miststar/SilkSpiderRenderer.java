@@ -13,8 +13,26 @@ import net.minecraft.world.phys.Vec3;
 final class SilkSpiderRenderer extends EntityRenderer<SilkSpider> {
     private static final ResourceLocation SKIN=ResourceLocation.parse("miststar:textures/entity/silk_spider.png");
     private static final int COUNT=SilkSpiderGeometry.FRAMES;
-    private static final SilkSpiderGeometry.Face[][] FRAMES=new SilkSpiderGeometry.Face[COUNT*3][];
-    static {for(int i=0;i<FRAMES.length;i++)FRAMES[i]=SilkSpiderGeometry.bake(i);}
+    private static final BoxFrames FRAMES=bake();
+
+    private static BoxFrames bake() {
+        var out=new BoxFrames.Baker(COUNT*3);
+        for (int i=0;i<COUNT*3;i++) {
+            var faces=SilkSpiderGeometry.bake(i);
+            out.begin(faces.length);
+            for (var face:faces) {
+                var n=face.normal();
+                out.normal(n.x(),n.y(),n.z());
+                for (int k=0;k<4;k++) {
+                    var p=face.corners()[k];
+                    out.vertex(p.x(),p.y(),p.z(),(face.u()+(k>=2?7.96f:.04f))/256,
+                            (face.v()+(k==1||k==2?.04f:7.96f))/256);
+                }
+            }
+        }
+        return out.finish();
+    }
+
     SilkSpiderRenderer(EntityRendererProvider.Context ctx){super(ctx);shadowRadius=.13f;}
     @Override public ResourceLocation getTextureLocation(SilkSpider m){return SKIN;}
     @Override public void render(SilkSpider m,float yaw,float partial,PoseStack stack,MultiBufferSource buffers,int light){
@@ -27,16 +45,7 @@ final class SilkSpiderRenderer extends EntityRenderer<SilkSpider> {
         stack.mulPose(Axis.YP.rotationDegrees(180-yaw));
         float k=m.getScale();
         stack.scale(k,k,k);
-        var pose=stack.last();
-        for(var face:FRAMES[index]){
-            var n=face.normal();
-            for(int i=0;i<4;i++){
-                var p=face.corners()[i];
-                surface.addVertex(pose,(float)p.x(),(float)p.y(),(float)p.z()).setColor(0xffffffff)
-                        .setUv((face.u()+(i>=2?7.96f:.04f))/256,(face.v()+(i==1||i==2?.04f:7.96f))/256)
-                        .setOverlay(overlay).setLight(light).setNormal(pose,(float)n.x(),(float)n.y(),(float)n.z());
-            }
-        }
+        FRAMES.draw(index,new EntityFaces(stack.last(),surface,light,overlay,-1));
         stack.popPose();
         if(m.strung() && m.isAlive())silk(m,partial,stack.last(),buffers.getBuffer(RenderType.entityTranslucent(SKIN)));
         super.render(m,yaw,partial,stack,buffers,light);

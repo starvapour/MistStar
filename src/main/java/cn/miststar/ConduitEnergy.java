@@ -1,11 +1,16 @@
 package cn.miststar;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -16,29 +21,37 @@ import static cn.miststar.ConduitRoutes.*;
 // 电网只保留寻路树。每轮重新读取外设的供受电能力，模拟与实际交付之间不持有外部接口。
 final class ConduitEnergy {
     static final int RECEIVE=1,SUPPLY=2;
-    private final Map<BlockPos,Device> devices=new LinkedHashMap<>();
-    private final Map<BlockPos,Device> contacts=new HashMap<>();
-    private final Map<StorageCore,Integer> matrices=new IdentityHashMap<>();
+    private final Device[] devices;
+    private int count;
+    private final Map<BlockPos,Device> index;
+    private final Long2ObjectMap<Device> contacts;
+    private Map<StorageCore,Integer> matrices;
 
-    private static BlockPos owner(ConduitEntity wire,Direction side) {
-        var pos=wire.getBlockPos().relative(side);
-        var level=wire.getLevel();
-        if (VaporCloud.loaded(level,pos)) {
-            var entity=level.getBlockEntity(pos);
-            if (entity instanceof Factories.Anchor anchor) {
-                var port=FactoryPorts.port(anchor,side.getOpposite());
-                if (port!=null) return port.core().getBlockPos();
-            }
+    private Device device(BlockPos pos) {
+        if (index!=null) return index.get(pos);
+        for (int i=0;i<count;i++) if (devices[i].pos.equals(pos)) return devices[i];
+        return null;
+    }
+
+    private static BlockPos owner(BlockEntity entity,Direction side,BlockPos pos) {
+        if (entity instanceof Factories.Anchor anchor) {
+            var port=FactoryPorts.port(anchor,side.getOpposite());
+            if (port!=null) return port.core().getBlockPos();
         }
         return pos;
     }
 
-    private static IEnergyStorage power(ConduitEntity wire,Direction side) {
+    private static IEnergyStorage power(ConduitEntity wire,Direction side,BlockPos pos) {
         if (!wire.open(ENERGY,side)) return null;
         var level=wire.getLevel();
-        var pos=wire.getBlockPos().relative(side);
-        if (!VaporCloud.loaded(level,pos) || level.getBlockEntity(pos) instanceof ConduitEntity) return null;
-        return level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,side.getOpposite());
+        if (!VaporCloud.loaded(level,pos)) return null;
+        return query(level,pos,side,level.getBlockEntity(pos));
+    }
+
+    private static IEnergyStorage query(Level level,BlockPos pos,Direction side,BlockEntity entity) {
+        if (entity instanceof ConduitEntity) return null;
+        var state=level.getBlockState(pos);
+        return level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,state,state.hasBlockEntity()?entity:null,side.getOpposite());
     }
 
     static int roles(IEnergyStorage port,BlockEntity entity,Direction face) {
@@ -52,9 +65,10 @@ final class ConduitEnergy {
         final BlockEntity entity;
         final BlockEntity cell;
         End supply,load;
-        Device(BlockPos pos,ConduitEntity wire) {
+        BlockPos outlet,inlet;
+        Device(BlockPos pos,BlockEntity entity) {
             this.pos=pos;
-            entity=wire.getLevel().getBlockEntity(pos);
+            this.entity=entity;
             cell=StorageTransfer.cell(entity);
         }
         boolean storage() { return cell!=null || supply!=null && load!=null; }
@@ -62,10 +76,22 @@ final class ConduitEnergy {
         IEnergyStorage port(boolean giving) {
             var end=giving?supply:load;
             var node=end.step().node();
-            if (!pos.equals(owner(node,end.side())) || !VaporCloud.loaded(node.getLevel(),pos)
-                    || node.getLevel().getBlockEntity(pos)!=entity
-                    || entity instanceof StoragePort link && link.core()!=cell) return null;
-            var port=power(node,end.side());
+            var contact=giving?outlet:inlet;
+            var level=node.getLevel();
+            if (!VaporCloud.loaded(level,contact)) return null;
+            var current=level.getBlockEntity(contact);
+            IEnergyStorage port;
+            if (current instanceof Factories.Anchor || entity instanceof StoragePort) {
+                // 工厂端口和仓储核心在归属解析中会再次访问世界，交付前须复查实体和能力
+                if (!pos.equals(owner(current,end.side(),contact)) || !VaporCloud.loaded(level,pos)
+                        || level.getBlockEntity(pos)!=entity
+                        || entity instanceof StoragePort link && link.core()!=cell) return null;
+                port=power(node,end.side(),contact);
+            } else {
+                // 普通端口的归属和实体校验间没有回调，每次模拟和实付仍独立向外设查询
+                if (current!=entity || !pos.equals(contact) || !node.open(ENERGY,end.side())) return null;
+                port=query(level,contact,end.side(),current);
+            }
             if (port==null || !(giving?port.canExtract():port.canReceive())) return null;
             return port;
         }
@@ -84,29 +110,58 @@ final class ConduitEnergy {
 
     private ConduitEnergy(ConduitEntity root,boolean schedule) {
         var paths=routes(root);
-        var aliases=new IdentityHashMap<IEnergyStorage,Device>();
         long now=root.getLevel().getGameTime();
-        for (var end:paths.wires(root)) {
+        var ends=paths.wires(root);
+        // 按首次发现顺序供电，小网用短数组，大网另建索引，能力别名只在本轮探测时存活
+        int n=ends.size();
+        boolean small=n<=8;
+        devices=new Device[n];
+        index=small?null:HashMap.newHashMap(n);
+        contacts=small?new Long2ObjectArrayMap<>(n):new Long2ObjectOpenHashMap<>(n);
+        Map<IEnergyStorage,Device> aliases=small?new Reference2ObjectArrayMap<>(n):new IdentityHashMap<>(n);
+        for (int i=0;i<n;i++) {
+            var end=ends.get(i);
             var wire=end.step().node();
             if (schedule) wire.powerTick=now;
-            var port=power(wire,end.side());
+            var contact=end.position();
+            var port=power(wire,end.side(),contact);
             if (port==null) continue;
-            var pos=owner(wire,end.side());
+            // 能力提供者可能已替换端口，须在查询返回后重新取实体
+            var level=wire.getLevel();
+            boolean loaded=VaporCloud.loaded(level,contact);
+            var current=loaded?level.getBlockEntity(contact):null;
+            var pos=owner(current,end.side(),contact);
             var alias=aliases.get(port);
             if (alias!=null && !alias.pos.equals(pos)) {
-                contacts.put(end.position(),alias);
+                contacts.put(contact.asLong(),alias);
                 continue;
             }
-            var device=devices.computeIfAbsent(pos,key->new Device(key,wire));
+            var device=device(pos);
+            if (device==null) {
+                var entity=loaded && !(current instanceof Factories.Anchor)?current:level.getBlockEntity(pos);
+                device=new Device(pos,entity);
+                devices[count++]=device;
+                if (index!=null) index.put(pos,device);
+            }
             aliases.put(port,device);
-            contacts.put(end.position(),device);
+            contacts.put(contact.asLong(),device);
             int roles=roles(port,device.entity,end.side().getOpposite());
-            if (device.cell instanceof StorageCore core) matrices.merge(core,roles,(a,b)->a|b);
-            if ((roles&SUPPLY)!=0 && prefer(wire,device.supply)) device.supply=end;
-            if ((roles&RECEIVE)!=0 && prefer(wire,device.load)) device.load=end;
+            if (device.cell instanceof StorageCore core) {
+                if (matrices==null) matrices=new IdentityHashMap<>(2);
+                matrices.merge(core,roles,(a,b)->a|b);
+            }
+            if ((roles&SUPPLY)!=0 && prefer(wire,device.supply)) {
+                device.supply=end;
+                device.outlet=contact;
+            }
+            if ((roles&RECEIVE)!=0 && prefer(wire,device.load)) {
+                device.load=end;
+                device.inlet=contact;
+            }
         }
         if (!paths.valid()) {
-            devices.clear();
+            count=0;
+            if (index!=null) index.clear();
             contacts.clear();
         }
     }
@@ -117,9 +172,10 @@ final class ConduitEnergy {
 
     static void distribute(ConduitEntity root) {
         var network=new ConduitEnergy(root,true);
-        if (network.devices.size()<2) return;
+        if (network.count<2) return;
         boolean generator=false,load=false,charging=false,discharging=false,directed=false;
-        for (var device:network.devices.values()) {
+        for (int i=0;i<network.count;i++) {
+            var device=network.devices[i];
             if (device.storage()) {
                 charging|=device.load!=null;
                 discharging|=device.supply!=null;
@@ -135,7 +191,8 @@ final class ConduitEnergy {
     }
 
     private void supply(boolean fromStorage,boolean charge) {
-        for (var source:devices.values()) {
+        for (int i=0;i<count;i++) {
+            var source=devices[i];
             if (source.supply==null || source.storage()!=fromStorage) continue;
             var wire=source.supply.step().node();
             if (wire.pending==null && wire.remaining()>0)
@@ -146,11 +203,14 @@ final class ConduitEnergy {
     // 外部设备可直接推送或抽取。来源已丢失的储电余量只交付负载。
     static int external(ConduitEntity wire,Direction side,boolean outward,int amount,boolean simulate,boolean fromStorage) {
         var network=new ConduitEnergy(wire,false);
-        var origin=owner(wire,side);
-        var self=network.contacts.getOrDefault(wire.getBlockPos().relative(side),network.devices.get(origin));
+        var contact=wire.getBlockPos().relative(side);
+        var level=wire.getLevel();
+        var origin=VaporCloud.loaded(level,contact)?owner(level.getBlockEntity(contact),side,contact):contact;
+        var self=network.contacts.get(contact.asLong());
+        if (self==null) self=network.device(origin);
         if (self!=null) origin=self.pos;
         if (self!=null && self.cell!=null && wire.pending==null) {
-            var port=power(wire,side);
+            var port=power(wire,side,contact);
             if (port==null || !(outward?port.canExtract():port.canReceive())) return 0;
         }
         boolean unknown=fromStorage && (self==null || self.cell==null);
@@ -162,15 +222,15 @@ final class ConduitEnergy {
                      boolean simulate,int first,int passes) {
         var paths=routes(wire);
         var ends=paths.wires(wire);
-        var local=devices.get(origin);
+        var local=device(origin);
         int start=first==1?paths.chargeCursor:paths.cursor,total=0;
-        var reserved=simulate?new IdentityHashMap<BlockEntity,Integer>():null;
+        Reference2IntOpenHashMap<BlockEntity> reserved=null;
         for (int pass=first;pass<first+passes;pass++) {
             for (int i=0;i<ends.size();i++) {
                 if (!paths.valid() || total==amount || source!=null && wire.pending!=null) return total;
                 int index=(start+i)%ends.size();
                 var end=ends.get(index);
-                var remote=contacts.get(end.position());
+                var remote=contacts.get(BlockPos.offset(end.step().node().getBlockPos().asLong(),end.side()));
                 if (remote==null || origin.equals(remote.pos) || remote.storage()!=(pass==1)) continue;
                 if (local!=null && local.cell!=null && local.cell==remote.cell) continue;
                 var contact=outward?remote.load:remote.supply;
@@ -179,13 +239,11 @@ final class ConduitEnergy {
                 var receiver=outward?remote:local;
                 boolean pair=local!=null && local.storage() && remote.storage();
                 if (pair && !canCharge(sender,receiver)) continue;
-                int limit=end.step().limit(amount-total);
+                int limit=end.step().limit(amount-total,reserved);
                 if (simulate && remote.cell instanceof StorageCore core) {
                     long available=outward?core.capacity()-core.stock.energy():core.stock.energy();
-                    limit=(int)Math.min(limit,Math.max(0,available-reserved.getOrDefault(core,0)));
+                    limit=(int)Math.min(limit,Math.max(0,available-(reserved==null?0:reserved.getInt(core))));
                 }
-                if (simulate) for (var step=end.step();step!=null && limit>0;step=step.previous())
-                    limit=Math.min(limit,step.node().remaining()-reserved.getOrDefault(step.node(),0));
                 if (limit<=0) continue;
                 var from=outward?source:remote;
                 var to=outward?remote:null;
@@ -199,8 +257,11 @@ final class ConduitEnergy {
                 }
                 total+=n;
                 if (simulate) {
-                    if (remote.cell instanceof StorageCore core) reserved.merge(core,n,Integer::sum);
-                    for (var step=end.step();step!=null;step=step.previous()) reserved.merge(step.node(),n,Integer::sum);
+                    // 只有还要询问后续支路时才需要记录模拟预留，按实体身份区分复合管的各个通道
+                    if (total==amount) return total;
+                    if (reserved==null) reserved=new Reference2IntOpenHashMap<>(end.step().depth());
+                    if (remote.cell instanceof StorageCore core) reserved.addTo(core,n);
+                    for (var step=end.step();step!=null;step=step.previous()) reserved.addTo(step.node(),n);
                 } else {
                     end.step().debit(n);
                     int delivered=source!=null && wire.pending!=null?n-wire.pending.amount():n;

@@ -4,6 +4,6 @@
   "package": "cn.miststar.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["CocoonPlacement","DeckCollision","GrassFertilizer","StarPortal","ClosedGates","StarRespawn","CampGearDrop","MoonClimate","MoonPrecipitation","LunarSurveyProtection","PolarSeaIce","SkyRay","SkyReach","RiptideWeather","ChannelingScope","ChannelingWeather","WeatherLightningFire","HandleUpgrade","HandleRepair","HandleGrindstone"],
-  "client": ["BossBars","SkyOverlay","CocoonFaces","CocoonPanorama","MenuPanorama","MenuMusicOptions","OffhandFeather","FruitArms","FruitInHands"],
+  "client": ["BossBars","SkyOverlay","CocoonFaces","CocoonPanorama","MenuPanorama","MenuMusicOptions","OffhandFeather","FruitArms","FruitInHands","MultipartPredicates","MistModelRead","ItemFaces","AlbumUpload"],
   "injectors": {"defaultRequire": 1}
 }

@@ -98,9 +98,10 @@ final class ConduitFittings {
     static BlockState render(ConduitEntity e,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         var level=e.getLevel();
         int disconnected=e.disconnectedMask();
+        VertexConsumer batch=null;
         for (int i=disconnected;i!=0;i&=i-1) {
             var side=Conduits.SIDES[Integer.numberOfTrailingZeros(i)];
-            drawSide(side,stops[e.pipe().tier],pose,buffers,light,overlay);
+            batch=drawSide(side,stops[e.pipe().tier],pose,buffers,batch,light,overlay);
         }
         if (e.mounts==0) return e.getBlockState();
         int mask=0;
@@ -135,21 +136,24 @@ final class ConduitFittings {
                         default -> 3;
                     };
                 }
-                if ((styles&channels)!=0) drawSide(side,clamps[styles&channels],pose,buffers,light,overlay);
+                if ((styles&channels)!=0) batch=drawSide(side,clamps[styles&channels],pose,buffers,batch,light,overlay);
                 break;
             }
         }
         return drivers==0?e.getBlockState():DriverClamp.draw(e,mask,drivers,partial,pose,buffers,light,overlay);
     }
 
-    private static void drawSide(Direction side,BakedQuad[] faces,PoseStack pose,
-                                 MultiBufferSource buffers,int light,int overlay) {
+    private static VertexConsumer drawSide(Direction side,BakedQuad[] faces,PoseStack pose,
+                                           MultiBufferSource buffers,VertexConsumer batch,int light,int overlay) {
         pose.pushPose();
         pose.translate(.5,.5,.5);
         pose.mulPose(side.getRotation());
         pose.mulPose(Axis.XP.rotationDegrees(90));
         pose.translate(-.5,-.5,-.5);
-        draw(faces,pose,buffers.getBuffer(Sheets.solidBlockSheet()),light,overlay);
+        // 同一管段的导套和封盖共用实体图层，自定义消费者仍逐面向原缓冲源取用
+        if (!(batch instanceof ItemFaceBatch)) batch=ItemFaceBatch.forModel(buffers.getBuffer(Sheets.solidBlockSheet()));
+        draw(faces,pose,batch,light,overlay);
         pose.popPose();
+        return batch;
     }
 }

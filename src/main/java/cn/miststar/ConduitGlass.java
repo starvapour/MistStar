@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 
 import static cn.miststar.Conduits.LINKS;
 import static cn.miststar.Conduits.SIDES;
@@ -128,10 +129,12 @@ final class ConduitGlass {
             default -> mask;
         };
         var out=buffers.getBuffer(Sheets.cutoutBlockSheet());
+        var scratch=ItemFaceBatch.supported(out)?new Vector3f():null;
         for (;parts!=0;parts&=parts-1) {
             var strips=(flat?flatTracks:tracks)[Integer.numberOfTrailingZeros(parts)];
             for (int bits=channels;bits!=0;bits&=bits-1) {
-                for (var vertex:strips[Integer.numberOfTrailingZeros(bits)]) vertex.draw(pose,out,light,overlay);
+                var vertices=strips[Integer.numberOfTrailingZeros(bits)];
+                draw(vertices,vertices.length,pose,out,light,overlay,scratch);
             }
         }
     }
@@ -243,6 +246,25 @@ final class ConduitGlass {
         }
     }
 
+    // 同一图层各段共用临时向量，每个四边形先取完整精度的变换法线，再依次变换四个顶点
+    private static void draw(Vertex[] vertices,int count,PoseStack.Pose pose,VertexConsumer out,int light,int overlay,
+                             Vector3f scratch) {
+        if (scratch==null) {
+            for (int i=0;i<count;i++) vertices[i].draw(pose,out,light,overlay);
+            return;
+        }
+        for (int i=0;i<count;i+=4) {
+            var side=vertices[i].normal;
+            pose.transformNormal(side.getStepX(),side.getStepY(),side.getStepZ(),scratch);
+            float nx=scratch.x,ny=scratch.y,nz=scratch.z;
+            for (int j=i;j<i+4;j++) {
+                var v=vertices[j];
+                pose.pose().transformPosition(v.x,v.y,v.z,scratch);
+                out.addVertex(scratch.x,scratch.y,scratch.z,v.color,v.u,v.v,overlay,light,nx,ny,nz);
+            }
+        }
+    }
+
     static void render(BlockState state,PoseStack.Pose pose,MultiBufferSource buffers,int light,int overlay,boolean outerOnly) {
         if (shapes==null) return;
         int mask=0;
@@ -250,6 +272,6 @@ final class ConduitGlass {
         var out=buffers.getBuffer(Sheets.translucentCullBlockSheet());
         var vertices=shapes[mask];
         int count=outerOnly?outerCounts[mask]:vertices.length;
-        for (int i=0;i<count;i++) vertices[i].draw(pose,out,light,overlay);
+        draw(vertices,count,pose,out,light,overlay,ItemFaceBatch.supported(out)?new Vector3f():null);
     }
 }

@@ -3,7 +3,6 @@ package cn.miststar;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -16,9 +15,13 @@ import net.minecraft.util.Mth;
 final class DarkLanternRenderer extends EntityRenderer<DarkLantern> {
     private static final ResourceLocation SKIN=Cocoon.id("textures/entity/dark_lantern.png");
     private static final int CORE=2614, FACES=CORE+600+864;
-    private final Body body=new Body();
+    private final Body body;
 
-    DarkLanternRenderer(EntityRendererProvider.Context context) { super(context); }
+    DarkLanternRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        try { body=new Body(); }
+        catch (IOException e) { throw new UncheckedIOException("Cannot read dark lantern mesh",e); }
+    }
     @Override public ResourceLocation getTextureLocation(DarkLantern mob) { return SKIN; }
 
     @Override public void render(DarkLantern mob,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
@@ -49,26 +52,33 @@ final class DarkLanternRenderer extends EntityRenderer<DarkLantern> {
         private final float duration;
 
         // 手办首帧依次为胶核、内雾和外雾，余下的底座与支杆不参与实体绘制
-        Body() {
-            try (var in=new DataInputStream(new BufferedInputStream(DarkLanternRenderer.class
-                    .getResourceAsStream("/assets/miststar/figurines/dark_lantern.bin")))) {
-                int count=in.readInt(),moving=in.readInt();
-                duration=in.readFloat()*20;
-                in.skipNBytes(5L*in.readInt());
-                for (int v=0;v<FACES*4;v++) {
-                    for (int c=0;c<3;c++) frames[0][v*3+c]=in.readShort();
+        Body() throws IOException { this(FigurineMotion.open("dark_lantern.bin")); }
+
+        Body(DataInputStream in) throws IOException {
+            try (in) {
+                int count=in.readInt();
+                if (count<FACES) throw new IOException("Missing dark lantern faces");
+                int header=in.readInt();
+                int moving=FigurineMotion.check(count,header,true);
+                var clock=new FigurineRenderer.Clock(in,moving>0);
+                duration=moving==0?1:clock.seconds*20;
+                var base=new float[count*12];
+                for (int v=0;v<count*4;v++) {
+                    for (int c=0;c<3;c++) {
+                        short coord=in.readShort();
+                        base[v*3+c]=coord/65536f;
+                        if (v<FACES*4) frames[0][v*3+c]=coord;
+                    }
                     // 原手办图集右半仅供底座使用
-                    uv[2*v]=2f*in.readUnsignedShort()/65535f;
-                    uv[2*v+1]=in.readUnsignedShort()/65535f;
+                    if (v<FACES*4) {
+                        uv[2*v]=2f*in.readUnsignedShort()/65535f;
+                        uv[2*v+1]=in.readUnsignedShort()/65535f;
+                    } else in.skipNBytes(4);
                 }
-                in.skipNBytes(40L*(count-FACES));
-                for (int i=1;i<16;i++) System.arraycopy(frames[0],0,frames[i],0,frames[0].length);
-                for (int i=0;i<moving;i++) {
-                    int face=in.readInt();
-                    if (face>=FACES) { in.skipNBytes(360); continue; }
-                    for (int f=1;f<16;f++) for (int c=0;c<12;c++) frames[f][face*12+c]=in.readShort();
-                }
-            } catch (IOException e) { throw new UncheckedIOException(e); }
+                for (int i=1;i<16;i++) System.arraycopy(frames[0],0,frames[i],0,FACES*12);
+                FigurineMotion.read(in,header,base,true).copyTo(frames);
+                if (in.read()!=-1) throw new IOException("Unexpected dark lantern motion data");
+            }
             // 原手办是双面网格，按全周期的平均朝向统一受光面，避免褶沟翻转时忽明忽暗
             for (int i=0;i<CORE;i++) {
                 int p=i*12;
@@ -100,7 +110,13 @@ final class DarkLanternRenderer extends EntityRenderer<DarkLantern> {
                 float x=points[p+3]-points[p],y=points[p+4]-points[p+1],z=points[p+5]-points[p+2];
                 float u=points[p+6]-points[p],v=points[p+7]-points[p+1],w=points[p+8]-points[p+2];
                 float nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
-                float inv=side[i]*Mth.invSqrt(nx*nx+ny*ny+nz*nz);
+                float lengthSqr=nx*nx+ny*ny+nz*nz;
+                if (lengthSqr==0) {
+                    normals[3*i]=normals[3*i+2]=0;
+                    normals[3*i+1]=1;
+                    continue;
+                }
+                float inv=side[i]*Mth.invSqrt(lengthSqr);
                 normals[3*i]=nx*inv;
                 normals[3*i+1]=ny*inv;
                 normals[3*i+2]=nz*inv;

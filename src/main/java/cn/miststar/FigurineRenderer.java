@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import cn.miststar.mixin.AlbumUpload;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import java.io.*;
@@ -27,12 +28,17 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
     private static final Art[] ART=Figurines.KEYS.stream().map(Art::new).toArray(Art[]::new);
     private static final Map<ResourceLocation,CompletableFuture<Void>> sheets=new LinkedHashMap<>(96,.75f,true);
     private static final class AlbumClocks {
-        static final Clock[] all=new Clock[ART.length];
-        static {
-            try(var in=new DataInputStream(new BufferedInputStream(FigurineRenderer.class.getResourceAsStream(
-                    "/assets/miststar/figurines/clocks.dat")))) {
-                for(int i=0;i<all.length;i++)all[i]=new Clock(in);
-            } catch(IOException e) { throw new UncheckedIOException(e); }
+        static final Clock[] all=load();
+        private static Clock[] load() {
+            try(var in=FigurineMotion.open("clocks.dat")) {
+                var clocks=new Clock[ART.length];
+                for(int i=0;i<clocks.length;i++)clocks[i]=new Clock(in,false);
+                if(in.read()!=-1)throw new IOException("Unexpected album clock data");
+                return clocks;
+            } catch(IOException e) {
+                com.mojang.logging.LogUtils.getLogger().warn("Invalid figurine album clocks, using item icons",e);
+                return new Clock[ART.length];
+            }
         }
     }
     private static final Map<Integer,Mesh> cache=new LinkedHashMap<>(32,.75f,true);
@@ -46,27 +52,38 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
         var art=ART[index];
         var minecraft=Minecraft.getInstance();
         // 先显示原版物品图集已有的首帧，仅异步解码当前可见的动态格
-        if (!animated || !ready(art.sheet)) {
+        var clock=animated?AlbumClocks.all[index]:null;
+        if (clock==null || clock.frame.length==0 || !ready(art.sheet)) {
             var sprite=minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(art.sprite);
             g.blit(x-size/2,y-size/2,0,size,size,sprite);
             return;
         }
-        var clock=AlbumClocks.all[index];
         int f=clock.frame[clock.interval(Util.getMillis())];
         g.blit(art.sheet,x-size/2,y-size/2,size,size,(f%4)*64,(f/4)*64,64,64,256,256);
     }
     private static boolean ready(ResourceLocation sheet) {
-        var textures=Minecraft.getInstance().getTextureManager();
-        var task=sheets.computeIfAbsent(sheet,key->textures.preload(key,Util.backgroundExecutor()));
-        // 最多缓存两页已加载的动画，正在上传的纹理留到下一帧清理
-        if (sheets.size()>96) {
-            var it=sheets.entrySet().iterator();
-            while(sheets.size()>96 && it.hasNext()) {
-                var e=it.next();
-                if(!e.getValue().isDone() || e.getKey().equals(sheet))continue;
-                textures.release(e.getKey());
-                it.remove();
+        var task=sheets.get(sheet);
+        if (task==null) {
+            var textures=Minecraft.getInstance().getTextureManager();
+            // 连同上传中的纹理最多 96 张。全在上传时先画静态图，下一帧再试。
+            if (sheets.size()>=96) {
+                var it=sheets.entrySet().iterator();
+                while (it.hasNext()) {
+                    var e=it.next();
+                    if(!e.getValue().isDone())continue;
+                    // 资源包重载会另开任务。解码完成后仍有一次排队的登记，上传时才清空图像引用。
+                    if (textures.getTexture(e.getKey(),null) instanceof AlbumUpload upload) {
+                        var image=upload.miststar$pendingImage();
+                        if (image!=null && !image.isCompletedExceptionally()) continue;
+                    }
+                    textures.release(e.getKey());
+                    it.remove();
+                    break;
+                }
+                if (sheets.size()>=96) return false;
             }
+            task=textures.preload(sheet,Util.backgroundExecutor());
+            sheets.put(sheet,task);
         }
         return task.isDone() && !task.isCompletedExceptionally();
     }
@@ -119,25 +136,32 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
         pose.popPose();
     }
 
-    private static DataInputStream open(int id) {
-        return new DataInputStream(new BufferedInputStream(FigurineRenderer.class.getResourceAsStream(
-            "/assets/miststar/figurines/"+Figurines.KEYS.get(id)+".bin")));
-    }
-    private static final class Clock {
+    static final class Clock {
         final int[] frame;
         final float[] time;
         final int period;
-        Clock(DataInputStream in) throws IOException {
-            period=Math.round(in.readFloat()*1000);
+        final float seconds;
+        Clock(DataInputStream in,boolean needsInterval) throws IOException {
+            seconds=in.readFloat();
+            float millis=seconds*1000;
+            period=Math.round(millis);
             int n=in.readInt();
+            if (n<0 || n>4096 || needsInterval && n<2 || !Float.isFinite(millis)
+                    || seconds<0 || millis>=0x1.0p31f || n>=2 && period==0)
+                throw new IOException("Invalid figurine timeline");
             frame=new int[n];
             time=new float[n];
             for(int i=0;i<n;i++) {
                 time[i]=in.readFloat()*1000;
                 frame[i]=in.readUnsignedByte();
+                // 时间严格递增。允许停顿、倒放以及多次使用同一帧。
+                if(frame[i]>=16 || !Float.isFinite(time[i]) || (i==0?time[i]!=0:time[i]<=time[i-1]))
+                    throw new IOException("Invalid figurine keyframe");
             }
+            if(n>=2 && time[n-1]<period-1)throw new IOException("Incomplete figurine timeline");
         }
         int interval(long now) {
+            if (time.length<2) return 0;
             long t=now%period;
             int i=0;
             while(i<time.length-2 && t>=time[i+1])i++;
@@ -152,33 +176,37 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
         final float[] base,uv,xyz,normal;
         final int[] moving;
         final short[] poses;
+        final char[] refs;
+        final float[] points;
         long last=-1;
         int plinth=-1;
-        Mesh(int id,boolean animated) throws IOException {
-            try(var in=open(id)) {
-                count=in.readInt();
-                int n=in.readInt();
-                clock=new Clock(in);
-                base=new float[count*12];
-                uv=new float[count*8];
-                normal=new float[count*3];
-                for(int i=0;i<count*4;i++) {
-                    for(int j=0;j<3;j++)base[i*3+j]=in.readShort()/65536f;
-                    if(plinth<0 && base[i*3+1]==0)plinth=i/4*4;
-                    uv[2*i]=in.readUnsignedShort()/65535f;
-                    uv[2*i+1]=in.readUnsignedShort()/65535f;
-                }
-                xyz=animated?base.clone():base;
-                for(int f=0;f<count;f++)normal(f);
-                moving=new int[animated?n:0];
-                poses=new short[moving.length*180];
-                for(int i=0;i<moving.length;i++) {
-                    moving[i]=in.readInt();
-                    for(int s=i*180;s<(i+1)*180;s++)poses[s]=in.readShort();
-                }
+        Mesh(DataInputStream in,boolean animated) throws IOException {
+            count=in.readInt();
+            int header=in.readInt();
+            int n=FigurineMotion.check(count,header,animated);
+            clock=new Clock(in,n>0);
+            base=new float[count*12];
+            uv=new float[count*8];
+            normal=new float[count*3];
+            for(int i=0;i<count*4;i++) {
+                for(int j=0;j<3;j++)base[i*3+j]=in.readShort()/65536f;
+                if(plinth<0 && base[i*3+1]==0)plinth=i/4*4;
+                uv[2*i]=in.readUnsignedShort()/65535f;
+                uv[2*i+1]=in.readUnsignedShort()/65535f;
             }
+            xyz=animated?base.clone():base;
+            for(int f=0;f<count;f++)normal(f);
+            var motion=FigurineMotion.read(in,header,base,animated);
+            if(animated && in.read()!=-1)throw new IOException("Unexpected figurine motion data");
+            moving=motion.moving();
+            poses=motion.poses();
+            refs=motion.refs();
+            points=refs==null?null:new float[poses.length/16];
         }
-        int bytes() { return count*(xyz==base?92:140)+moving.length*364; }
+        int bytes() {
+            return count*(xyz==base?92:140)+moving.length*4+poses.length*2
+                    +(refs==null?0:refs.length*2+points.length*4);
+        }
 
         // 末角可重复，统一用前三个角计算平面法向
         private void normal(int f) {
@@ -193,11 +221,30 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
             normal[3*f+2]=z/len;
         }
         void update(long now) {
-            if(last==now)return;
+            if(moving.length==0 || last==now)return;
             last=now;
             int t=clock.interval(now);
             float a=(now%clock.period-clock.time[t])/(clock.time[t+1]-clock.time[t]);
             int l=clock.frame[t],r=clock.frame[t+1];
+            if (refs!=null) {
+                // 先插值共享角点，恢复各面原有顺序后再按面计算法线。
+                int left=points.length*l,right=points.length*r;
+                for (int i=0;i<points.length;i++) {
+                    float u=poses[left+i]/65536f,v=poses[right+i]/65536f;
+                    points[i]=u+(v-u)*a;
+                }
+                for (int m=0;m<moving.length;m++) {
+                    int f=moving[m],start=12*f;
+                    for (int j=0;j<4;j++) {
+                        int p=3*refs[m*4+j];
+                        xyz[start++]=points[p];
+                        xyz[start++]=points[p+1];
+                        xyz[start++]=points[p+2];
+                    }
+                    normal(f);
+                }
+                return;
+            }
             for(int m=0;m<moving.length;m++) {
                 int f=moving[m],start=12*f;
                 int left=180*m+12*(l-1),right=180*m+12*(r-1);
@@ -211,21 +258,66 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
         }
     }
 
+    // 超出容量的陈列可能每一帧都按相同顺序访问。只记录上次相邻的编号，不持有额外网格。
+    private static final int[] following=new int[ART.length];
+    private static final BitSet upcoming=new BitSet(ART.length);
+    private static int previous=-1;
+
+    private static Mesh cached(int id) {
+        if (cache.isEmpty()) {
+            Arrays.fill(following,0);
+        } else if (previous>=0 && previous!=id) {
+            following[previous]=id+1;
+        }
+        previous=id;
+        return cache.get(id);
+    }
+
+    // 已经超出预算时，优先保留上次排在当前模型后面的至多 48 件。遇到重复或未知编号就停止。
+    private static void trim(int current) {
+        upcoming.clear();
+        int id=current;
+        for (int i=0;i<48 && i<cache.size()-1;i++) {
+            id=following[id]-1;
+            if (id<0 || id==current || upcoming.get(id)) break;
+            upcoming.set(id);
+        }
+        var it=cache.entrySet().iterator();
+        while (cost>FigurineMotion.BUDGET && it.hasNext()) {
+            var e=it.next();
+            if (upcoming.get(e.getKey())) continue;
+            cost-=e.getValue().bytes();
+            it.remove();
+        }
+        // 预测中的条目也放不下时，继续按最近使用顺序淘汰。
+        var rest=cache.values().iterator();
+        while (cost>FigurineMotion.BUDGET && rest.hasNext()) {
+            cost-=rest.next().bytes();
+            rest.remove();
+        }
+    }
+
+    // 包括关闭输入流在内的读取都成功后，才替换旧条目并更新总量。
+    private static Mesh replace(int id,boolean animated,DataInputStream in) throws IOException {
+        Mesh mesh;
+        try(in) { mesh=new Mesh(in,animated); }
+        Mesh old=cache.remove(id);
+        if (old!=null) cost-=old.bytes();
+        cost+=mesh.bytes();
+        if (cost>FigurineMotion.BUDGET) trim(id);
+        if (cost<=FigurineMotion.BUDGET) cache.put(id,mesh);
+        else cost-=mesh.bytes();
+        return mesh;
+    }
+
     // 按字节限制最近用过的模型，同种手持和陈列按同一时刻复用姿势
     private static void renderMesh(int id,PoseStack pose,MultiBufferSource buffers,int light,int overlay,boolean placed) {
         boolean animated=ModelPreferences.animated();
-        Mesh mesh=cache.get(id);
+        Mesh mesh=cached(id);
         if(mesh==null || animated!=(mesh.xyz!=mesh.base)) {
-            if(mesh!=null)cost-=mesh.bytes();
-            try { mesh=new Mesh(id,animated); }
-            catch(IOException e) { throw new UncheckedIOException(e); }
-            cache.put(id,mesh);
-            cost+=mesh.bytes();
-            var iter=cache.values().iterator();
-            while(cost>64*1024*1024 && cache.size()>1) {
-                cost-=iter.next().bytes();
-                iter.remove();
-            }
+            var file=Figurines.KEYS.get(id)+".bin";
+            try { mesh=replace(id,animated,FigurineMotion.open(file)); }
+            catch(IOException e) { throw new UncheckedIOException("Cannot read figurine "+file,e); }
         }
         if(animated)mesh.update(Util.getMillis()/16*16);
         var draw=buffers.getBuffer(RenderType.entityTranslucent(ART[id].texture));
@@ -240,7 +332,7 @@ final class FigurineRenderer implements BlockEntityRenderer<Figurines.Display> {
         }
         for(int v=0;v<mesh.count*4;v++) {
             int n=(v/4)*3;
-            var part=placed && v>=mesh.plinth && v<mesh.plinth+155*4?stand:transform;
+            var part=placed && mesh.plinth>=0 && v>=mesh.plinth && v<mesh.plinth+155*4?stand:transform;
             draw.addVertex(part,mesh.xyz[3*v],mesh.xyz[3*v+1],mesh.xyz[3*v+2]).setColor(-1)
                 .setUv(mesh.uv[2*v],mesh.uv[2*v+1]).setOverlay(overlay).setLight(light)
                 .setNormal(part,mesh.normal[n],mesh.normal[n+1],mesh.normal[n+2]);

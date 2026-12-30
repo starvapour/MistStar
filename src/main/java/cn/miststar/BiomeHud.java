@@ -1,6 +1,11 @@
 package cn.miststar;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import static cn.miststar.weather.WeatherKind.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -90,11 +95,50 @@ public final class BiomeHud {
         FactoryProjection.drawHud(mc,g,y);
     }
 
+    private static Panel panel;
+
+    @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) resources->panel=null);
+    }
+
+    // 每帧仍取当前群系和天气。只有内容与字体均未变时，才复用上一帧排版。
+    private static final class Panel {
+        final long position;
+        final ResourceLocation id;
+        final String condition,coordinates;
+        final Font font;
+        final Language language;
+        final Component biome,water,title,weather;
+        final int depth,width,waterWidth,weatherWidth;
+
+        Panel(Font font,BlockPos pos,ResourceLocation id,int depth,String condition) {
+            this.position=pos.asLong();
+            this.id=id;
+            this.depth=depth;
+            this.condition=condition;
+            this.font=font;
+            language=Language.getInstance();
+            coordinates="X "+pos.getX()+"   Y "+pos.getY()+"   Z "+pos.getZ();
+            biome=Component.translatableWithFallback(id.toLanguageKey("biome"),id.toString());
+            water=Component.translatable("admin.miststar.depth",depth);
+            title=Component.translatable("pda.miststar.biome");
+            weather=Component.translatable(condition==null?"hud.miststar.cocoon_weather":"weather.miststar."+condition);
+            waterWidth=font.width(water);
+            weatherWidth=font.width(weather);
+            width=Math.max(font.width(coordinates)+18,Math.max(font.width(biome)+weatherWidth+30,
+                    waterWidth+font.width(title)+36));
+        }
+
+        boolean matches(Font font,BlockPos pos,ResourceLocation id,int depth,String condition) {
+            return this.font==font && language==Language.getInstance() && position==pos.asLong()
+                    && this.depth==depth && this.id.equals(id) && java.util.Objects.equals(this.condition,condition);
+        }
+    }
+
     // 将缩放后的实际底边交给装配提示，隐藏扫描栏时不留空位
     private static int environment(Minecraft mc,net.minecraft.client.gui.GuiGraphics g,int y) {
         var pos=mc.player.blockPosition();
         var id=mc.level.getBiome(pos).unwrapKey().orElseThrow().location();
-        var biome=Component.translatableWithFallback(id.toLanguageKey("biome"),id.toString());
         if (depthTick!=mc.player.tickCount/5 || lastColumn!=pos.asLong() || world.get()!=mc.level) {
             depthTick=mc.player.tickCount/5;
             lastColumn=pos.asLong();
@@ -102,13 +146,11 @@ public final class BiomeHud {
             depth=waterDepth(mc.level,pos);
         }
         var font=mc.font;
-        var coordinates="X "+pos.getX()+"   Y "+pos.getY()+"   Z "+pos.getZ();
-        var water=Component.translatable("admin.miststar.depth",depth);
-        var title=Component.translatable("pda.miststar.biome");
-        var weather=Component.translatable(mc.level.dimension()==Cocoon.KEY
-                ?"hud.miststar.cocoon_weather":"weather.miststar."+weather(mc.level,pos));
-        int w=Math.max(font.width(coordinates)+18,font.width(biome)+font.width(weather)+30);
-        w=Math.max(w,font.width(water)+font.width(title)+36);
+        String condition=mc.level.dimension()==Cocoon.KEY?null:weather(mc.level,pos);
+        var text=panel;
+        if (text==null || !text.matches(font,pos,id,depth,condition))
+            panel=text=new Panel(font,pos,id,depth,condition);
+        int w=text.width;
         int h=46;
         int cyan=0xff63ede2;
         g.pose().pushPose();
@@ -122,11 +164,11 @@ public final class BiomeHud {
         g.fill(w-12,h-1,w,h,cyan);
         g.fill(w-1,h-8,w,h-1,cyan);
         g.fill(8,16,w-8,17,0x6653b5c7);
-        g.drawString(font,title,9,5,cyan,false);
-        g.drawString(font,water,w-font.width(water)-8,5,0xffa9d7e5,false);
-        g.drawString(font,biome,9,21,0xfff1fcff,false);
-        g.drawString(font,weather,w-font.width(weather)-8,21,0xffa9d7e5,false);
-        g.drawString(font,coordinates,9,34,cyan,false);
+        g.drawString(font,text.title,9,5,cyan,false);
+        g.drawString(font,text.water,w-text.waterWidth-8,5,0xffa9d7e5,false);
+        g.drawString(font,text.biome,9,21,0xfff1fcff,false);
+        g.drawString(font,text.weather,w-text.weatherWidth-8,21,0xffa9d7e5,false);
+        g.drawString(font,text.coordinates,9,34,cyan,false);
         g.pose().popPose();
         return y+(int)Math.ceil(h*scale);
     }
@@ -135,6 +177,7 @@ public final class BiomeHud {
     public static final class Session {
         @SubscribeEvent
         public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+            panel=null;
             StarMail.resetClient();
         }
     }

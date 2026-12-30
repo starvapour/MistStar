@@ -49,7 +49,7 @@ public final class TwinSawSerpentGeometry {
     private static double unit(float f){return Float.isFinite(f)?Math.max(0,Math.min(1,f)):0;}
     private static double time(float age){return Float.isFinite(age)?age*2*Math.PI/CYCLE:0;}
     private static int sid(Section s){return s.side;}
-    private static int n(String id){return Integer.parseInt(id.substring(id.lastIndexOf('_')+1));}
+    private static int n(String id){return Integer.parseInt(id,id.lastIndexOf('_')+1,id.length(),10);}
     public static String root(int side){return side<0?"serpent_a":"serpent_b";}
     private static List<Section> build(){
         var a=new Builder();
@@ -78,7 +78,7 @@ public final class TwinSawSerpentGeometry {
     /** Treat both bodies as separate chains even when they follow a common braided axis. */
     public static List<Joint> skeleton(int side,float age,float weave){
         if(Math.abs(side)!=1)throw new IllegalArgumentException("expected an individual side");
-        var out=new ArrayList<Joint>();
+        var out=new ArrayList<Joint>(STATIONS.length);
         for(int j=0;j<STATIONS.length;j++)out.add(joint(side,j,age,weave));
         return List.copyOf(out);
     }
@@ -113,14 +113,27 @@ public final class TwinSawSerpentGeometry {
     }
     public static Pose pose(Section s,float age,float weave){
         if(s.parent.isEmpty())return new Pose(0,0,0,0,0,0,true);
-        var j=joint(sid(s),s.id.endsWith("_face")?3:n(s.id),age,weave);
+        return pose(joint(sid(s),s.id.endsWith("_face")?3:n(s.id),age,weave));
+    }
+    static Pose pose(Section s,List<Joint> chain){
+        if(s.parent.isEmpty())return new Pose(0,0,0,0,0,0,true);
+        return pose(chain.get(s.id.endsWith("_face")?3:n(s.id)));
+    }
+    private static Pose pose(Joint j){
         return new Pose((float)j.center.x,(float)j.center.y,(float)j.center.z,j.pitch,j.yaw,0,true);
     }
-    private static Vertex surface(Joint j,int i,float u,float v){
-        var xy=RING[i%RING.length];
-        double x=xy[0]*j.radiusX,y=xy[1]*j.radiusY,t=j.yaw,p=j.pitch;
-        return new Vertex(j.center.x+x*Math.cos(t)+y*Math.sin(t)*Math.sin(p),
-          j.center.y+y*Math.cos(p),j.center.z-x*Math.sin(t)+y*Math.cos(t)*Math.sin(p),u,v);
+    // 两相邻截面共用环上的点，贴图接缝和端盖仍使用各自的 UV
+    private static void ring(Joint j,Vertex[] out,Vertex cap){
+        double ct=Math.cos(j.yaw),st=Math.sin(j.yaw),cp=Math.cos(j.pitch),sp=Math.sin(j.pitch);
+        int start=j.serpent<0?TUBE_U_A:TUBE_U_B;
+        float v=(TUBE_V+.5f+(float)(j.s/LENGTH)*(TUBE_H-1))/ATLAS;
+        for(int i=0;i<out.length;i++){
+            var xy=RING[i%RING.length];
+            double x=xy[0]*j.radiusX,y=xy[1]*j.radiusY;
+            float u=cap==null?(start+.5f+i*(TUBE_W-1)/8f)/ATLAS:cap.u;
+            out[i]=new Vertex(j.center.x+x*ct+y*st*sp,j.center.y+y*cp,
+                    j.center.z-x*st+y*ct*sp,u,v);
+        }
     }
     private static Vertex capCenter(Joint j){
         return new Vertex(j.center.x,j.center.y,j.center.z,
@@ -129,26 +142,29 @@ public final class TwinSawSerpentGeometry {
     }
     /** Each loft connects successive joints of one individual only, continuously even when curled. */
     public static List<Quad> tube(int side,float age,float weave){
-        var chain=skeleton(side,age,weave);
         var out=new ArrayList<Quad>();
-        int start=side<0?TUBE_U_A:TUBE_U_B;
-        for(int i=0;i<chain.size()-1;i++){
-            var a=chain.get(i);var b=chain.get(i+1);
-            float va=(TUBE_V+.5f+(float)(a.s/LENGTH)*(TUBE_H-1))/ATLAS,
-                  vb=(TUBE_V+.5f+(float)(b.s/LENGTH)*(TUBE_H-1))/ATLAS;
-            for(int k=0;k<8;k++){
-                float u=(start+.5f+k*(TUBE_W-1)/8f)/ATLAS;
-                float w=(start+.5f+(k+1)*(TUBE_W-1)/8f)/ATLAS;
-                out.add(new Quad(side,surface(a,k,u,va),surface(a,k+1,w,va),surface(b,k+1,w,vb),surface(b,k,u,vb)));
-            }
-        }
-        // Close both ends without bridging bodies. Degenerate fourth vertex expresses the triangle.
-        for(int k=0;k<8;k++){
-            var f=chain.getFirst();var t=chain.getLast();
-            var a=capCenter(f);var b=capCenter(t);
-            out.add(new Quad(side,a,surface(f,k+1,a.u,a.v),surface(f,k,a.u,a.v),surface(f,k,a.u,a.v)));
-            out.add(new Quad(side,b,surface(t,k,b.u,b.v),surface(t,k+1,b.u,b.v),surface(t,k+1,b.u,b.v)));
-        }
+        tube(skeleton(side,age,weave),(a,b,c,d)->out.add(new Quad(side,a,b,c,d)));
         return List.copyOf(out);
+    }
+
+    interface Faces { void quad(Vertex a,Vertex b,Vertex c,Vertex d); }
+
+    static void tube(List<Joint> chain,Faces out){
+        var a=new Vertex[RING.length+1];
+        var b=new Vertex[RING.length+1];
+        ring(chain.getFirst(),a,null);
+        for(int i=1;i<chain.size();i++){
+            ring(chain.get(i),b,null);
+            for(int k=0;k<RING.length;k++) out.quad(a[k],a[k+1],b[k+1],b[k]);
+            var previous=a;a=b;b=previous;
+        }
+        var head=capCenter(chain.getFirst());
+        var tail=capCenter(chain.getLast());
+        ring(chain.getFirst(),a,head);
+        ring(chain.getLast(),b,tail);
+        for(int k=0;k<RING.length;k++){
+            out.quad(head,a[k+1],a[k],a[k]);
+            out.quad(tail,b[k],b[k+1],b[k+1]);
+        }
     }
 }

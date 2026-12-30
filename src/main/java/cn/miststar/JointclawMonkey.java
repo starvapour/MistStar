@@ -5,6 +5,7 @@ import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -75,6 +76,11 @@ final class JointclawMonkey extends PathfinderMob {
         return w.hasChunkAt(p) && w.getBlockState(p).is(Shore.block(ThawTree.ID));
     }
     private static BlockPos nearbyTree(LevelReader w,BlockPos p) {
+        if (w instanceof ServerLevel level) {
+            // 中心格已有树干时省去区段检查。
+            if (branch(w,p)) return p.immutable();
+            return AiSearch.nearest(level,p,5,1,Shore.block(ThawTree.ID));
+        }
         for (var q:BlockPos.withinManhattan(p,5,1,5)) if (branch(w,q)) return q.immutable();
         return null;
     }

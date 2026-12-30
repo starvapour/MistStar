@@ -11,18 +11,16 @@ public final class CryogenicBeastModel {
             "miststar","textures/entity/cryogenic_beast.png");
     private CryogenicBeastModel(){}
     public static void draw(PoseStack stack, VertexConsumer out, double ticks, int light, int overlay){
-        PoseStack.Pose pose=stack.last();
+        var batch=new EntityFaces(stack.last(),out,light,overlay,-1);
         for(Box box:pose(ticks)) for(Face f:box.part().faces()){
-            vertex(out,pose,box,f,f.a(),0,0,light,overlay);
-            vertex(out,pose,box,f,f.b(),0,1,light,overlay);
-            vertex(out,pose,box,f,f.c(),1,1,light,overlay);
-            vertex(out,pose,box,f,f.d(),1,0,light,overlay);
+            batch.normal(f.nx(),f.ny(),f.nz());
+            vertex(batch,box,f,f.a(),0,0);
+            vertex(batch,box,f,f.b(),0,1);
+            vertex(batch,box,f,f.c(),1,1);
+            vertex(batch,box,f,f.d(),1,0);
         }
     }
-    private static void vertex(VertexConsumer out,PoseStack.Pose pose,Box box,Face f,
-                               int k,int u,int v,int light,int overlay){
-        out.addVertex(pose,box.x(k),box.y(k),box.z(k)).setColor(-1)
-           .setUv((f.u()+u*f.w())/(float)WIDTH,(f.v()+v*f.h())/(float)HEIGHT)
-           .setOverlay(overlay).setLight(light).setNormal(pose,f.nx(),f.ny(),f.nz());
+    private static void vertex(EntityFaces batch,Box box,Face f,int k,int u,int v){
+        batch.vertex(box.x(k),box.y(k),box.z(k),(f.u()+u*f.w())/(float)WIDTH,(f.v()+v*f.h())/(float)HEIGHT);
     }
 }
