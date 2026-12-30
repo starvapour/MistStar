@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XX"
-  ],
-  "key": {
-    "X": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "miststar:cord_stems"
+    },
+    {
       "tag": "miststar:cord_stems"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:string",
     "count": 1

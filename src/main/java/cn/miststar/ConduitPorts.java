@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -168,6 +169,25 @@ final class ConduitPorts {
 
     static boolean connected(ConduitEntity e,Direction face) { return terminal(e,face)!=null; }
 
+    // 机头有自己的方块实体，底座只有方块状态。已知其他实体时无需反查机组
+    static FactoryPorts.Port factory(Level level,BlockPos pos,Direction face,BlockEntity entity) {
+        if (entity instanceof Factories.Anchor anchor) return FactoryPorts.port(anchor,face);
+        return entity==null?FactoryPorts.port(level,pos,face):null;
+    }
+
+    // 附加口按实际配置判定，不能借用核心同朝向的设置
+    static int material(FactoryPorts.Port port) {
+        int mode=port.mode();
+        if (port.core() instanceof GridPowerEntity grid && grid.generator) {
+            return switch (MachinePortState.gridBase(mode)) {
+                case 1 -> 1;
+                case 3 -> 2;
+                default -> 0;
+            };
+        }
+        return MachinePortState.material(mode);
+    }
+
     static boolean energyFace(Level level,BlockPos pos,BlockState state,Direction face) {
         return level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,state,null,face)!=null;
     }
@@ -190,9 +210,11 @@ final class ConduitPorts {
             }
             case GAS, LIQUID -> {
                 var h=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,dir);
-                if (h instanceof ComputeServer.Port port && port.inlet()!=(e.pipe().kind==Kind.LIQUID)) yield null;
-                if (h instanceof GridHydrogen && e.pipe().kind!=Kind.GAS) yield null;
-                if (h instanceof IndustrialFluids.Port port && !port.connects(e.pipe().kind==Kind.GAS)) yield null;
+                // 仅判断介质时查看内部类型，读写仍经机组包装器校验装配和端口版本
+                var inner=h instanceof FactoryPorts.Fluids proxy?proxy.inner():h;
+                if (inner instanceof ComputeServer.Port port && port.inlet()!=(e.pipe().kind==Kind.LIQUID)) yield null;
+                if (inner instanceof GridHydrogen && e.pipe().kind!=Kind.GAS) yield null;
+                if (inner instanceof IndustrialFluids.Port port && !port.connects(e.pipe().kind==Kind.GAS)) yield null;
                 Terminal fluid=h==null?null:new Vessel(h);
                 yield e.pipe().kind==Kind.GAS && MEK?ConduitGas.terminal(level,pos,dir,fluid):fluid;
             }

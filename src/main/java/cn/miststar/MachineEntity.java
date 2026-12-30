@@ -131,7 +131,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     private int portBits() {
         int bits=MachinePortState.encode(sides,pull,push)|(computePort?4096:0);
-        for (int mode:sides) if (mode==MachinePortState.REDSTONE) return signalPort()?bits|SIGNAL_PORT:bits;
+        for (int i=2;i<sides.length;i++) if (sides[i]==MachinePortState.REDSTONE) return signalPort()?bits|SIGNAL_PORT:bits;
         return bits;
     }
 
@@ -139,22 +139,24 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     int shownPort(int index) {
         int mode=sides[index];
         if (mode!=MachinePortState.REDSTONE) return mode;
+        if (index<2) return 0;
         boolean formed=level!=null && level.isClientSide?(shownPorts&SIGNAL_PORT)!=0:signalPort();
         return formed?mode:0;
     }
 
     private int storedPort(int index,int mode) {
-        if (mode==MachinePortState.REDSTONE && (tier<3 || index==2)) return 0;
+        if (mode==MachinePortState.REDSTONE && (tier<3 || index<2)) return 0;
         return portOptions.withCompute(tier>=3).current(mode);
+    }
+
+    private boolean hasComputePort() {
+        for (int mode:sides) if (MachinePortState.compute(mode)) return true;
+        return FactoryPorts.hasCompute(this);
     }
 
     private void refreshCompute() {
         if (tier<3) return;
-        boolean needed=false;
-        for (int mode:sides) if (MachinePortState.compute(mode)) {
-            needed=ComputeNetwork.requires(this);
-            break;
-        }
+        boolean needed=hasComputePort() && ComputeNetwork.requires(this);
         if (needed==computePort) return;
         computePort=needed;
         for (int i=0;i<sides.length;i++) if (MachinePortState.compute(sides[i])) MachinePortState.changed(this,i);
@@ -258,8 +260,11 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     }
 
     void setPort(int index,int mode) {
-        if (mode==MachinePortState.REDSTONE && (index==2 || !signalPort())) return;
-        sides[index]=storedPort(index,mode);
+        if (index<0 || index>=sides.length) return;
+        if (mode==MachinePortState.REDSTONE && (index<2 || !signalPort())) return;
+        int next=storedPort(index,mode);
+        if (!FactoryPorts.allowed(this,index,next)) return;
+        sides[index]=next;
         MachinePorts.invalidate(this);
         MachinePortState.changed(this,index);
         changed();
@@ -270,7 +275,11 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         if (key>=9 && key<=13) {
             int i=key-9;
             var options=portOptions.withCompute(ComputeNetwork.requires(this));
-            setPort(i,options.next(shownPort(i),false,i!=2 && signalPort()));
+            boolean signal=i>=2 && signalPort();
+            int next=shownPort(i);
+            do next=options.next(next,false,signal);
+            while (next!=0 && !FactoryPorts.allowed(this,i,next));
+            setPort(i,next);
             return true;
         } else if (tier>=3 && key==7 && portOptions.current(1)!=0) pull=!pull;
         else if (tier>=3 && key==8) push=!push;
@@ -633,7 +642,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         tag.putInt("Water",water);
         display.save(tag);
         tag.putInt("Mode",mode);
-        tag.putIntArray("Sides",sides);
+        tag.putIntArray("Sides",(standaloneSides==null?sides:standaloneSides).clone());
         tag.putBoolean("Pull",pull);
         tag.putBoolean("Push",push);
         if (recipeId!=null) tag.putString("Recipe",recipeId.toString());

@@ -4,11 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.joml.Quaternionf;
 
 // 共用像素明度图。胶垫、内衬、支架、轴承、盖板、管路、铆头和冷却带分开着色
 final class FactoryShell {
@@ -31,45 +34,46 @@ final class FactoryShell {
                 ?MATERIALS[tier][material-10]:0xffffff;
     }
 
-    // 核心上下接口留在原位。右面与背面的管路随整机引到专件，边框给工件和转轮留出观察窗
-    static void ports(Factories.Head head,BlockEntity core,Direction face,PoseStack pose,VertexConsumer out,
-                      int light,int overlay) {
-        for (int i=0;i<5;i++) {
-            if (i==2) continue;
-            int channels=MachinePortRenderer.mask(core,i);
+    private static final Quaternionf[] FLANGES={Axis.YP.rotationDegrees(0),Axis.YP.rotationDegrees(90),
+            Axis.YP.rotationDegrees(180),Axis.YP.rotationDegrees(270),Axis.XP.rotationDegrees(90),Axis.XP.rotationDegrees(-90)};
+
+    // 正面保留控制器与料道，外接口只画在装配图选定的实心面。空白面不提交任何顶点。
+    static void ports(Factories.Anchor anchor,Factories.Head head,Factories.Plan plan,BlockEntity core,Direction front,
+                      PoseStack pose,MultiBufferSource buffers,int light,int overlay,boolean compact) {
+        var binding=anchor.ports;
+        if (binding==null || binding.core()!=core || binding.plan()!=plan || binding.front()!=front)
+            binding=FactoryPorts.refresh(anchor);
+        if (binding==null) return;
+        var routes=binding.routes();
+        int dx=front.getStepX(),dz=front.getStepZ();
+        for (int i=0;i<routes.count();i++) {
+            int channels=MachinePortRenderer.channels(core,routes.mode(i));
             if (channels==0) continue;
-            var side=i<2?MachinePorts.side(face,i):FactoryPorts.outside(head,face,i);
+            var face=routes.face(i);
+            var side=face.direction(front);
             pose.pushPose();
-            pose.translate(.5,.5,.5);
-            if (i<2) pose.translate(face.getClockWise().getStepX(),0,face.getClockWise().getStepZ());
-            if (side==Direction.UP || side==Direction.DOWN)
-                pose.mulPose(Axis.XP.rotationDegrees(side==Direction.UP?-90:90));
-            else pose.mulPose(Axis.YP.rotationDegrees(-side.toYRot()));
-            pose.scale(1/32f,1/32f,1/32f);
-            var frame=pose.last();
-            var atlas=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-            var metal=atlas.apply(STEEL);
-            var dark=atlas.apply(LINING);
-            int color=MATERIALS[head.tier][3];
-            if (i==3 && side==face) {
-                // 专件正面保留投料口和叶轮。仅在窗沿设支撑，不让中段挡住工件
-                flange(pose,out,metal,color,light,overlay,-11,-10,15,11,-8,16.01f);
-                flange(pose,out,metal,color,light,overlay,-11,8,15,11,10,16.01f);
-                flange(pose,out,dark,0xffffff,light,overlay,-11,-8,15,-8,8,16.01f);
-                flange(pose,out,dark,0xffffff,light,overlay,8,-8,15,11,8,16.01f);
-                strip(frame,out,light,overlay,channels,0,0,16,2);
-                strip(frame,out,light,overlay,channels,0,14,16,16);
-                strip(frame,out,light,overlay,channels,0,2,2,14);
-                strip(frame,out,light,overlay,channels,14,2,16,14);
-            } else {
-                if (i==4 && side==Direction.UP && !head.plan.power()) {
-                    // 跨过上方开孔连接到右侧立柱。转子最高到 30.5，盖板底面为 31
-                    flange(pose,out,dark,0xffffff,light,overlay,12,-8,8,15,8,15);
-                    flange(pose,out,metal,color,light,overlay,-9,-9,15,15,9,16.01f);
-                } else {
-                    flange(pose,out,metal,color,light,overlay,-9,-9,i<2?14:10,9,9,16.01f);
+            // 渲染原点是专件，图纸原点是它左侧的核心。
+            int x=face.x()-1,z=face.z();
+            pose.translate(dz*x-dx*z,face.y(),-dx*x-dz*z);
+            if (compact) CompactDraw.port(pose,buffers,side,channels,light,overlay);
+            else {
+                pose.translate(.5,.5,.5);
+                if (side.getAxis().isVertical()) pose.mulPose(Axis.XP.rotationDegrees(side==Direction.UP?-90:90));
+                else pose.mulPose(Axis.YP.rotationDegrees(-side.toYRot()));
+                pose.scale(1/32f,1/32f,1/32f);
+                var out=buffers.getBuffer(Sheets.solidBlockSheet());
+                var atlas=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+                var metal=atlas.apply(STEEL);
+                int[] palette=MATERIALS[head.tier];
+                // 压入底盘的承座与外壳接触，金属边和密封环分层，彩环及插芯使用管道原图集。
+                // 电站后角饰板最深处退入 9 个模型单位，内衬覆盖整个接触面。
+                float depth=side==Direction.UP?1:!plan.power()?2:side==Direction.DOWN?4:9.25f;
+                if (depth>1) {
+                    flange(pose,out,atlas.apply(LINING),0xffffff,light,overlay,-11,-10,16-depth,11,10,15.65f);
+                    flange(pose,out,metal,palette[head.tier==5?6:2],light,overlay,-10,-10,15.65f,10,10,15.9f);
                 }
-                strip(frame,out,light,overlay,channels,0,0,16,16);
+                flange(pose,out,metal,palette[3],light,overlay,-9,-9,depth==1?15:15.9f,9,9,16.01f);
+                strip(pose.last(),out,light,overlay,channels);
             }
             pose.popPose();
         }
@@ -80,8 +84,7 @@ final class FactoryShell {
         for (int side=0;side<6;side++) {
             pose.pushPose();
             pose.translate((x+X)*.5f,(y+Y)*.5f,(z+Z)*.5f);
-            if (side<4) pose.mulPose(Axis.YP.rotationDegrees(90*side));
-            else pose.mulPose(Axis.XP.rotationDegrees(side==4?90:-90));
+            if (side!=0) pose.mulPose(FLANGES[side]);
             float a=(side==1 || side==3?Z-z:X-x)*.5f;
             float b=(side>=4?Z-z:Y-y)*.5f;
             float c=(side>=4?Y-y:side==1 || side==3?X-x:Z-z)*.5f;
@@ -95,12 +98,11 @@ final class FactoryShell {
         }
     }
 
-    private static void strip(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,int channels,
-                              int x,int y,int X,int Y) {
+    private static void strip(PoseStack.Pose pose,VertexConsumer out,int light,int overlay,int channels) {
         int count=Integer.bitCount(channels),part=0;
         for (int bits=channels;bits!=0;bits&=bits-1) {
-            int a=Math.max(x,16*part/count),b=Math.min(X,16*(++part)/count);
-            if (a<b) segment(pose,out,light,overlay,Integer.numberOfTrailingZeros(bits),a,y,b,Y);
+            int a=16*part/count,b=16*(++part)/count;
+            if (a<b) segment(pose,out,light,overlay,Integer.numberOfTrailingZeros(bits),a,0,b,16);
         }
     }
 

@@ -80,14 +80,16 @@ final class LogisticsNetwork {
             if (pipe.isRemoved() || !VaporCloud.loaded(level,pipe.getBlockPos()) || !VaporCloud.loaded(level,pos)) return null;
             var unit=level.getBlockEntity(pos);
             var face=side.getOpposite();
-            if (unit instanceof Factories.Anchor anchor) {
-                var part=FactoryPorts.port(anchor,face);
-                if (part==null) return null;
-                unit=part.core();
-                face=part.side();
-            }
+            var part=ConduitPorts.factory(level,pos,face,unit);
             Role role;
-            if (unit instanceof MachineEntity machine) {
+            if (part!=null) {
+                unit=part.core();
+                int access=ConduitPorts.material(part);
+                if (access==0 || unit instanceof MachineEntity machine
+                        && !machine.ports.portOpen(machine,part.side(),access,false,part)) return null;
+                role=access==1?Role.INPUT:Role.OUTPUT;
+            } else if (unit instanceof Factories.Anchor) return null;
+            else if (unit instanceof MachineEntity machine) {
                 role=machine.ports.portOpen(machine,face,2,false)?Role.OUTPUT:
                         machine.ports.portOpen(machine,face,1,false)?Role.INPUT:Role.CLOSED;
             } else if (unit instanceof PipeAssembler.Entity assembler) {

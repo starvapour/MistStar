@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import cn.miststar.GridPowerEntity.Access;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -79,7 +80,9 @@ final class GeothermalTank {
         return n;
     }
 
-    void pull(Direction face,IFluidHandler source) {
+    void pull(Direction face,IFluidHandler source) { pull(Access.at(face),source); }
+
+    void pull(Access face,IFluidHandler source) {
         int limit=remaining();
         if (limit<=0) return;
         var offer=fluid.isEmpty()?source.drain(limit,SIMULATE):source.drain(fluid.copyWithAmount(limit),SIMULATE);
@@ -91,13 +94,15 @@ final class GeothermalTank {
         if (stored<taken.getAmount()) source.fill(taken.copyWithAmount(taken.getAmount()-stored),EXECUTE);
     }
 
-    IFluidHandler port(Direction face) {
+    IFluidHandler port(Direction face) { return port(Access.at(face)); }
+
+    IFluidHandler port(Access face) {
         return machine.hotOpen(face,false)?new Inlet(face):null;
     }
 
     private final class Inlet implements IFluidHandler {
-        private final Direction face;
-        Inlet(Direction face) { this.face=face; }
+        private final Access face;
+        Inlet(Access face) { this.face=face; }
         private boolean open() { return machine.hotOpen(face,false); }
         @Override public int getTanks() { return 1; }
         @Override public FluidStack getFluidInTank(int tank) {
@@ -121,15 +126,13 @@ final class GeothermalTank {
         return stack.getItem() instanceof BucketItem || stack.getItem() instanceof PhaseTankItem;
     }
 
-    ItemInteractionResult interact(Player player,InteractionHand hand,Direction face) {
+    ItemInteractionResult interact(Player player,InteractionHand hand,Access face) {
         var stack=player.getItemInHand(hand);
         boolean bucket=stack.getItem() instanceof BucketItem;
         var level=player.level();
         var pos=machine.getBlockPos();
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        if (!machine.canHandleFluid() || !player.isAlive() || player.isSpectator() || !player.mayBuild() || !level.mayInteract(player,pos)
-                || !player.canInteractWithBlock(pos,0) || !player.mayUseItemAt(pos,face,stack)
-                || player.getCooldowns().isOnCooldown(stack.getItem())) return ItemInteractionResult.CONSUME;
+        if (!GridPower.canUseContainer(machine,player,stack,face)) return ItemInteractionResult.CONSUME;
         if (bucket && !stack.getComponentsPatch().isEmpty() || !bucket && (!PhaseTank.valid(stack) || PhaseTankItem.isGasTank(stack)))
             return ItemInteractionResult.CONSUME;
 

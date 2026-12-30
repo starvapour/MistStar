@@ -101,7 +101,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     private int storedPort(int index,int mode) {
-        if (mode==MachinePortState.REDSTONE && (!generator || tier<3 || crank!=null || index==2)) return 0;
+        if (mode==MachinePortState.REDSTONE && (!generator || tier<3 || crank!=null || index<2)) return 0;
         return MachinePortState.grid(generator,crank==null && (!kind.equals("solar_generator") || tank!=null),
                 nuclear!=null || steam!=null).withCompute(nuclear!=null && tier==5).current(mode);
     }
@@ -116,9 +116,9 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 .withCompute(ComputeLoad.demand(line.id(),tier)>0);
     }
 
-    // 左侧贴着辅机，拆站时保留已选的红石面，重新组装后恢复
+    // 红石只接横向外壳，拆站时保留已选的红石面，重新组装后恢复
     boolean signalFace(int index,Factories.Line line) {
-        return index!=2 && tier>=3 && !line.id().isEmpty();
+        return index>=2 && index<sides.length && tier>=3 && !line.id().isEmpty();
     }
 
     int portMode(int index,Factories.Line line) {
@@ -127,9 +127,15 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     int shownPort(int index) {
-        if (sides[index]==MachinePortState.REDSTONE && (!signalPorts || index==2)) return 0;
+        if (index<2 && sides[index]==MachinePortState.REDSTONE) return 0;
+        return shownMode(sides[index]);
+    }
+
+    // 额外外壳口也读已同步的通道位。客户端并不保存服务端的蒸汽量与制汽模式。
+    int shownMode(int mode) {
+        if (mode==MachinePortState.REDSTONE && !signalPorts) return 0;
         return MachinePortState.grid(generator,!ambient,reactorPorts!=0 && reactorPorts!=RESIDUE || (steamPorts&2)!=0)
-                .withCompute(computePort).current(sides[index]);
+                .withCompute(computePort).current(mode);
     }
 
     boolean reactorAccess() {
@@ -149,10 +155,13 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     void setPort(int index,int mode) {
+        if (index<0 || index>=sides.length) return;
         // 已成型但尚未迎来首刻时也先对齐结构，避免下一刻作废刚从机头取得的接口。
         if (generator && tier>=3 && level!=null && !level.isClientSide && !isRemoved()) refreshPorts(Factories.inspect(this));
-        if (mode==MachinePortState.REDSTONE && (!signalPorts || index==2)) return;
-        sides[index]=storedPort(index,mode);
+        if (mode==MachinePortState.REDSTONE && (!signalPorts || index<2)) return;
+        int next=storedPort(index,mode);
+        if (!FactoryPorts.allowed(this,index,next)) return;
+        sides[index]=next;
         invalidateCapabilities();
         MachinePortState.changed(this,index);
         setChanged();
@@ -164,7 +173,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (id>=9 && id<=13) {
             int side=id-9;
             var line=Factories.inspect(this);
-            setPort(side,portOptions(line).next(portMode(side,line),false,signalFace(side,line)));
+            var options=portOptions(line);
+            int mode=portMode(side,line);
+            do mode=options.next(mode,false,signalFace(side,line));
+            while (mode!=0 && !FactoryPorts.allowed(this,side,mode));
+            setPort(side,mode);
             return true;
         } else if (steam!=null && id==20 && !isRemoved() && level!=null && !level.isClientSide) {
             var line=Factories.inspect(this);
@@ -181,7 +194,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     private int sideIndex(Direction side) {
         if (level==null || side==null || isRemoved()) return -1;
         var front=getBlockState().getValue(Machines.FACING);
-        for (int i=0;i<sides.length;i++) if (MachinePorts.side(front,i)==side) return i;
+        for (int i=0;i<sides.length;i++) if (MachinePorts.side(front,i)==side)
+            return (i<2 || sides[i]!=0) && FactoryPorts.direct(this,side) && sides[i]!=0?i:-1;
         return -1;
     }
 
@@ -204,6 +218,25 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (index<0) return 0;
         if (!generator) return sides[index];
         return MachinePortState.gridPower(sides[index])?OUTPUT:0;
+    }
+
+    // 直接接触机身的面沿用单机设定，外壳口只读自身配置，不能用逻辑方向回查或改写机身
+    record Access(Direction side,FactoryPorts.Port port) {
+        private static final Access[] LOCAL=java.util.Arrays.stream(Direction.values())
+                .map(side->new Access(side,null)).toArray(Access[]::new);
+        private static final Access NONE=new Access(null,null);
+
+        static Access at(Direction side) { return side==null?NONE:LOCAL[side.ordinal()]; }
+        Access(FactoryPorts.Port port) { this(port.side(),port); }
+
+        private int relay(GridPowerEntity e) { return port.core()==e?port.mode():0; }
+        int configured(GridPowerEntity e) { return port==null?e.configured(side):MachinePortState.gridBase(relay(e)); }
+        int mode(GridPowerEntity e) { return port==null?e.mode(side):MachinePortState.gridBase(relay(e)); }
+        int electric(GridPowerEntity e) {
+            return port==null?e.electric(side):MachinePortState.gridPower(relay(e))?OUTPUT:0;
+        }
+        // 被动能力由外层复核，主动传输在邻居回调后、实际扣账前复核
+        boolean live() { return port==null || port.open(); }
     }
 
     // 主动与被动、进出及物品充电共用整机的电量预算，换面不会补充余量
@@ -238,16 +271,19 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         setChanged();
     }
 
-    IEnergyStorage power(Direction side) {
-        int access=electric(side);
+    IEnergyStorage power(Direction side) { return power(Access.at(side)); }
+    IEnergyStorage factoryPower(FactoryPorts.Port port) { return port==null?null:power(new Access(port)); }
+
+    private IEnergyStorage power(Access side) {
+        int access=side.electric(this);
         return access==OUTPUT || access==INPUT && !generator?new Port(side,access):null;
     }
 
     private final class Port implements IEnergyStorage {
-        private final Direction side;
+        private final Access side;
         private final int access;
-        Port(Direction side,int access) { this.side=side; this.access=access; }
-        private boolean open() { return !busy && electric(side)==access; }
+        Port(Access side,int access) { this.side=side; this.access=access; }
+        private boolean open() { return !busy && side.electric(GridPowerEntity.this)==access; }
         @Override public boolean canReceive() { return access==INPUT && open(); }
         @Override public boolean canExtract() { return access==OUTPUT && open(); }
         @Override public int getEnergyStored() { return open()?energy:0; }
@@ -274,13 +310,16 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         }
     }
 
-    IItemHandler fuelPort(Direction side) {
+    IItemHandler fuelPort(Direction side) { return fuelPort(Access.at(side)); }
+    IItemHandler factoryFuel(FactoryPorts.Port port) { return port==null?null:fuelPort(new Access(port)); }
+
+    private IItemHandler fuelPort(Access side) {
         if (!generator || tank!=null || crank!=null || geothermal!=null) return null;
-        int access=mode(side);
+        int access=side.mode(this);
         if (access==EXHAUST) return nuclear!=null && exhaustPort()?spentPort(side):null;
         if (access!=INPUT) return null;
         return new IItemHandler() {
-            private boolean open(int slot) { return slot==0 && !busy && mode(side)==INPUT; }
+            private boolean open(int slot) { return slot==0 && !busy && side.mode(GridPowerEntity.this)==INPUT; }
             @Override public int getSlots() { return 1; }
             @Override public ItemStack getStackInSlot(int slot) { return open(slot)?getItem(0).copy():ItemStack.EMPTY; }
             @Override public int getSlotLimit(int slot) { return open(slot)?inventory.getMaxStackSize():0; }
@@ -296,9 +335,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         };
     }
 
-    private IItemHandler spentPort(Direction side) {
+    private IItemHandler spentPort(Access side) {
         return new IItemHandler() {
-            private boolean open(int slot) { return slot==0 && !busy && mode(side)==EXHAUST && exhaustPort(); }
+            private boolean open(int slot) {
+                return slot==0 && !busy && side.mode(GridPowerEntity.this)==EXHAUST && exhaustPort();
+            }
             @Override public int getSlots() { return 1; }
             @Override public ItemStack getStackInSlot(int slot) { return open(slot)?getItem(2).copy():ItemStack.EMPTY; }
             @Override public int getSlotLimit(int slot) { return open(slot)?inventory.getMaxStackSize():0; }
@@ -328,12 +369,20 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     boolean waterOpen(Direction side,boolean internal) {
-        return steam!=null && (internal || !busy) && configured(side)==INPUT && steam.canFillWater(Factories.inspect(this));
+        return waterOpen(Access.at(side),internal);
     }
 
-    IFluidHandler gasPort(Direction face) {
-        if (kind.equals("generator") && configured(face)==INPUT && GridHydrogen.accepts(this,Factories.inspect(this)))
-            return new GridHydrogen(this,face);
+    boolean waterOpen(Access side,boolean internal) {
+        return steam!=null && (internal?side.live():!busy) && side.configured(this)==INPUT
+                && steam.canFillWater(Factories.inspect(this));
+    }
+
+    IFluidHandler gasPort(Direction face) { return gasPort(Access.at(face)); }
+    IFluidHandler factoryGas(FactoryPorts.Port port) { return port==null?null:gasPort(new Access(port)); }
+
+    private IFluidHandler gasPort(Access face) {
+        if (face.port()==null && kind.equals("generator") && face.configured(this)==INPUT
+                && GridHydrogen.accepts(this,Factories.inspect(this))) return new GridHydrogen(this,face.side());
         return SteamCycle.join(nuclear==null?null:nuclear.port(face),steam==null?null:steam.port(face));
     }
 
@@ -355,8 +404,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         return n;
     }
 
-    IFluidHandler fluidPort(Direction face) {
-        int access=configured(face);
+    IFluidHandler fluidPort(Direction face) { return fluidPort(Access.at(face)); }
+    IFluidHandler factoryFluid(FactoryPorts.Port port) { return port==null?null:fluidPort(new Access(port)); }
+
+    private IFluidHandler fluidPort(Access face) {
+        int access=face.configured(this);
         if (access!=INPUT && access!=EXHAUST) return null;
         if (access==INPUT) {
             if (tank!=null) return tank.port(face);
@@ -368,7 +420,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     }
 
     boolean hotOpen(Direction side,boolean internal) {
-        return (internal || !busy) && mode(side)==INPUT;
+        return hotOpen(Access.at(side),internal);
+    }
+
+    boolean hotOpen(Access side,boolean internal) {
+        return (internal?side.live():!busy) && side.mode(this)==INPUT;
     }
 
     boolean canHandleFluid() { return !busy && !isRemoved(); }
@@ -385,12 +441,13 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         return stack.copyWithCount(stack.getCount()-n);
     }
 
-    private void pullFuel(IItemHandler from,Factories.Line line) {
+    private void pullFuel(Access side,IItemHandler from,Factories.Line line) {
         for (int slot=0;slot<from.getSlots() && fuelLeft>0;slot++) {
             var offered=from.extractItem(slot,fuelLeft,true);
             if (!PowerStation.accepts(line,kind,offered)) continue;
             int count=offered.getCount()-insertFuel(offered,true).getCount();
             if (count<=0) continue;
+            if (!side.live() || side.mode(this)!=INPUT) return;
             var actual=from.extractItem(slot,count,false);
             if (actual.isEmpty()) continue;
             // 发生变化的槽位按实际物品重新判断，无法原路放回时在本机掉落
@@ -573,19 +630,22 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (offer>0) transfer(-Math.clamp(target.receiveEnergy(offer,false),0,offer));
     }
 
-    private void connect(FactoryPorts.Neighbor neighbor,int allowance,boolean sending) {
+    private void connect(Access side,FactoryPorts.Neighbor neighbor,int allowance,boolean sending) {
         var pos=neighbor.pos();
         var endpoint=level.getBlockEntity(pos);
+        var targetFace=neighbor.face().getOpposite();
         // 岚星电线统一按网络调度。两台岚星设备直连时由输出端送电，蓝口另可从外部被动电源抽取。
         if (endpoint instanceof ConduitEntity || !sending && (endpoint instanceof GridPowerEntity
-                || endpoint instanceof Factories.Anchor || endpoint instanceof StoragePort)) return;
-        var target=level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,neighbor.face().getOpposite());
+                || endpoint instanceof Factories.Anchor || endpoint instanceof StoragePort
+                || FactoryPorts.port(level,pos,targetFace)!=null)) return;
+        var target=level.getCapability(Capabilities.EnergyStorage.BLOCK,pos,targetFace);
         if (target==null) return;
         boolean accepts=target.canReceive(),supplies=target.canExtract();
         if (sending && !accepts || !sending && !supplies) return;
         var cell=StorageTransfer.cell(endpoint);
         boolean between=!generator && (cell!=null || accepts && supplies);
         if (between && (!cellAllowed(sending) || !StorageTransfer.cellAllowed(cell,!sending))) return;
+        if (!side.live() || side.electric(this)!=(sending?OUTPUT:INPUT)) return;
         int before=transferred;
         if (sending) send(target,allowance);
         else {
@@ -601,69 +661,64 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     // 依次轮换已加载邻居，只按对端实际接收或交付的数量扣账
     private void neighbors(Factories.Line line,int limit) {
         var front=getBlockState().getValue(Machines.FACING);
+        var routes=line.id().isEmpty()?null:FactoryPorts.routes(this,front);
+        int count=routes==null?sides.length:routes.count();
+        if (count==0) return;
         boolean waterIn=steam!=null && steam.canFillWater(line);
         boolean steamIn=steam!=null && SteamCycle.accepts(line.id());
+        cursor%=count;
         int first=cursor;
-        for (int i=0;i<sides.length;i++) {
-            int index=(first+i)%sides.length;
-            int raw=portMode(index,line);
-            if (raw==MachinePortState.REDSTONE) continue;
+        for (int i=0;i<count;i++) {
+            int index=(first+i)%count;
+            int raw=routes==null?portMode(index,line):routes.mode(index);
             int mode=generator?MachinePortState.gridBase(raw):raw;
+            if (mode==0) continue;
+            boolean sending=generator?MachinePortState.gridPower(raw):mode==OUTPUT;
+            boolean power=remaining(limit)>0 && (sending?energy>0:!generator && mode==INPUT && energy<capacity());
+            boolean material=mode==INPUT && generator && pull;
+            boolean exhaust=mode==EXHAUST;
+            boolean gasOut=exhaust && nuclear!=null && nuclear.hasGas();
+            boolean steamOut=exhaust && steam!=null && steam.exhaust(line) && steam.canSend();
+            boolean rod=exhaust && nuclear!=null && fuelLeft>0 && !getItem(2).isEmpty();
+            if (!power && !material && !gasOut && !steamOut && !rod) continue;
+            var neighbor=routes==null?FactoryPorts.neighbor(this,front,index):routes.neighbor(index);
+            if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
+            var port=routes==null?null:routes.port(index);
+            if (routes!=null && index>=2 && port==null) continue;
+            var face=port==null?Access.at(MachinePorts.side(front,index)):new Access(port);
+            var target=neighbor.face().getOpposite();
             // 同面送电独立于物料收发，关闭主动抽料或没有待排产物时也能送电
-            if (generator && MachinePortState.gridPower(raw) && mode!=OUTPUT && energy>0 && remaining(limit)>0) {
-                var neighbor=FactoryPorts.neighbor(this,front,index);
-                if (neighbor!=null && level.hasChunkAt(neighbor.pos())) {
-                    int before=transferred;
-                    connect(neighbor,remaining(limit),true);
-                    if (transferred!=before && cursor==first) cursor=(index+1)%sides.length;
-                }
+            if (power) {
+                int before=transferred;
+                connect(face,neighbor,remaining(limit),sending);
+                if (transferred!=before && cursor==first) cursor=(index+1)%count;
             }
-            if (mode==0 || mode==OUTPUT && energy==0) continue;
-            if (mode==EXHAUST) {
-                boolean gas=nuclear!=null && nuclear.hasGas();
-                boolean vapor=steam!=null && steam.exhaust(line) && steam.canSend();
-                boolean rod=nuclear!=null && fuelLeft>0 && !getItem(2).isEmpty();
-                if (!gas && !vapor && !rod) continue;
-                var neighbor=FactoryPorts.neighbor(this,front,index);
-                if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
-                var target=neighbor.face().getOpposite();
+            if (exhaust) {
                 boolean changed=false;
-                if (gas || vapor) {
+                if (gasOut || steamOut) {
                     var to=ReactorGases.neighbor(level,neighbor.pos(),target);
                     if (to!=null) {
-                        var side=MachinePorts.side(front,index);
-                        if (gas) changed=nuclear.send(side,to);
-                        if (vapor) changed|=steam.send(side,to);
+                        if (gasOut) changed=nuclear.send(face,to);
+                        if (steamOut) changed|=steam.send(face,to);
                     }
                 }
                 if (rod) {
                     var to=level.getCapability(Capabilities.ItemHandler.BLOCK,neighbor.pos(),target);
-                    if (to!=null) changed|=sendSpent(to);
+                    if (to!=null && face.live() && face.mode(this)==EXHAUST) changed|=sendSpent(to);
                 }
-                if (changed && cursor==first) cursor=(index+1)%sides.length;
+                if (changed && cursor==first) cursor=(index+1)%count;
                 continue;
             }
-            boolean material=mode==INPUT && generator;
-            if (material && !pull || !generator && mode==INPUT && energy>=capacity()) continue;
-            int transferLeft=remaining(limit);
-            boolean water=material && waterIn && steam.feed.needsWater();
-            boolean hot=material && geothermal!=null && geothermal.needsFluid();
-            boolean vapor=material && steamIn && steam.needsSteam();
-            boolean gas=material && nuclear!=null && NuclearFuel.type(line)==NuclearFuel.FUSION && nuclear.needsGas();
-            boolean hydrogen=material && heat==0 && getItem(0).isEmpty() && energy<capacity()
+            if (!material) continue;
+            boolean water=waterIn && steam.feed.needsWater();
+            boolean hot=geothermal!=null && geothermal.needsFluid();
+            boolean vapor=steamIn && steam.needsSteam();
+            boolean gas=nuclear!=null && NuclearFuel.type(line)==NuclearFuel.FUSION && nuclear.needsGas();
+            boolean hydrogen=port==null && heat==0 && getItem(0).isEmpty() && energy<capacity()
                     && GridHydrogen.accepts(this,line);
-            boolean items=false;
-            if (material) {
-                var stack=getItem(0);
-                items=fuelLeft>0 && geothermal==null && !PowerStation.renewable(line,kind)
-                        && (stack.isEmpty() || stack.getCount()<stack.getMaxStackSize());
-                if (!items && !gas && !vapor && !water && !hot && !hydrogen) continue;
-            } else if (transferLeft==0) continue;
-            var neighbor=FactoryPorts.neighbor(this,front,index);
-            if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
-            int before=material?fuelLeft:transferred;
-            var face=MachinePorts.side(front,index);
-            var target=neighbor.face().getOpposite();
+            var stack=getItem(0);
+            boolean items=fuelLeft>0 && geothermal==null && !PowerStation.renewable(line,kind)
+                    && (stack.isEmpty() || stack.getCount()<stack.getMaxStackSize());
             if (water || hot) {
                 var from=level.getCapability(Capabilities.FluidHandler.BLOCK,neighbor.pos(),target);
                 if (from!=null) {
@@ -671,20 +726,21 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                     if (water) steam.feed.pull(face,from);
                     if (hot) geothermal.pull(face,from);
                     if ((oldWater!=water() || hot && oldHot!=geothermal.amount()) && cursor==first)
-                        cursor=(index+1)%sides.length;
+                        cursor=(index+1)%count;
                 }
             }
             if (gas || vapor || hydrogen) {
                 var from=ReactorGases.neighbor(level,neighbor.pos(),target);
-                if (from!=null && (hydrogen?new GridHydrogen(this,face).pull(from)
+                if (from!=null && (hydrogen?new GridHydrogen(this,face.side()).pull(from)
                         :gas?nuclear.pull(face,from):steam.pull(face,from)) && cursor==first)
-                    cursor=(index+1)%sides.length;
+                    cursor=(index+1)%count;
             }
             if (items) {
-                var inventory=level.getCapability(Capabilities.ItemHandler.BLOCK,neighbor.pos(),neighbor.face().getOpposite());
-                if (inventory!=null) pullFuel(inventory,line);
-            } else if (!material) connect(neighbor,transferLeft,mode==OUTPUT);
-            if (before!=(material?fuelLeft:transferred) && cursor==first) cursor=(index+1)%sides.length;
+                int before=fuelLeft;
+                var inventory=level.getCapability(Capabilities.ItemHandler.BLOCK,neighbor.pos(),target);
+                if (inventory!=null) pullFuel(face,inventory,line);
+                if (before!=fuelLeft && cursor==first) cursor=(index+1)%count;
+            }
         }
     }
 
@@ -705,6 +761,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             invalidateCapabilities();
             for (int i=0;i<sides.length;i++)
                 if (sides[i]!=0 && sides[i]!=OUTPUT) MachinePortState.changed(this,i);
+            FactoryPorts.refreshModes(this);
         }
         return switched;
     }
@@ -792,7 +849,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         compute.save(tag);
         tag.putBoolean("Pull",pull);
         tag.putBoolean("Push",push);
-        tag.putIntArray("Sides",sides);
+        tag.putIntArray("Sides",(standaloneSides==null?sides:standaloneSides).clone());
     }
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup) {

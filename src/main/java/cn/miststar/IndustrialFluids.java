@@ -97,7 +97,11 @@ final class IndustrialFluids {
     }
 
     IFluidHandler port(Direction face,int access,boolean internal) {
-        return access==1 && inlet || access==2 && outlet?new Port(face,access,internal,oxygenFirst(face)):null;
+        return port(face,access,internal,null);
+    }
+
+    IFluidHandler port(Direction face,int access,boolean internal,FactoryPorts.Port factory) {
+        return access==1 && inlet || access==2 && outlet?new Port(face,access,internal,oxygenFirst(face),factory):null;
     }
 
     // 面对机身时左侧优先取氢气
@@ -111,18 +115,23 @@ final class IndustrialFluids {
         private final Direction face;
         private final int access,oxygenSlot;
         private final boolean internal;
-        private Port(Direction face,int access,boolean internal,boolean firstOxygen) {
+        private final FactoryPorts.Port factory;
+        private final MachinePorts.Intake intake;
+        private Port(Direction face,int access,boolean internal,boolean firstOxygen,FactoryPorts.Port factory) {
             this.face=face;
             this.access=access;
             this.internal=internal;
+            this.factory=factory;
+            intake=internal && face!=null && access==1?new MachinePorts.Intake():null;
             oxygenSlot=firstOxygen?0:1;
         }
 
         boolean connects(boolean gas) { return !electrolyzer || gas==(access==2); }
 
-        private boolean open() {
+        private boolean open() { return open(false); }
+        private boolean open(boolean confirmed) {
             return e.getLevel()!=null && !busy && !e.isRemoved()
-                    && (face==null || e.ports.portOpen(e,face,access,internal));
+                    && (confirmed || face==null || e.ports.portOpen(e,face,access,internal,factory));
         }
         private FluidStack contents(int tank) {
             if (access!=2) return input;
@@ -143,14 +152,16 @@ final class IndustrialFluids {
             return tank==0 && access==1 && open() && accepts(fluid);
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
-            if (!isFluidValid(0,fluid)) return 0;
+            boolean confirmed=intake!=null && intake.confirm(fluid,action);
+            if (access!=1 || !open(confirmed) || !accepts(fluid)) return 0;
+            var offered=fluid;
             fluid=feed(fluid);
             if (!input.isEmpty() && !FluidStack.isSameFluidSameComponents(fluid,input)) return 0;
             int n=limit(Math.min(e.fluidCapacity()-input.getAmount(),fluid.getAmount()),action);
             if (n>0 && action.execute()) {
                 input=fluid.copyWithAmount(input.getAmount()+n);
                 e.changed();
-            }
+            } else if (n>0 && intake!=null) intake.reserve(offered,n);
             return n;
         }
         @Override public FluidStack drain(FluidStack fluid,FluidAction action) {
@@ -180,16 +191,21 @@ final class IndustrialFluids {
     }
 
     ItemInteractionResult interact(ItemStack stack,Player player,InteractionHand hand,Direction face) {
-        if ((!inlet && !outlet) || face.getAxis()==Direction.Axis.Y || face==e.getBlockState().getValue(Machines.FACING)
-                || stack.isEmpty())
+        return interact(stack,player,hand,face,null);
+    }
+
+    ItemInteractionResult interact(ItemStack stack,Player player,InteractionHand hand,Direction face,FactoryPorts.Port port) {
+        if ((!inlet && !outlet) || port==null && (face.getAxis()==Direction.Axis.Y || face==e.getBlockState().getValue(Machines.FACING))
+                || stack.isEmpty() || Factories.auxiliary(e))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var container=stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
         if (container==null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var level=player.level();
         var pos=e.getBlockPos();
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        if (busy || player.isSpectator() || !player.mayBuild() || !level.mayInteract(player,pos)
-                || !player.mayUseItemAt(pos,face,stack) || !e.stillValid(player)) return ItemInteractionResult.CONSUME;
+        if (busy || level!=e.getLevel() || player.isSpectator() || !player.mayBuild() || !level.mayInteract(player,pos)
+                || !player.mayUseItemAt(pos,face,stack)) return ItemInteractionResult.CONSUME;
+        if (port==null?!e.stillValid(player):port.core()!=e || !port.open()) return ItemInteractionResult.CONSUME;
         var contained=FluidUtil.getFluidContained(stack);
         boolean pour=contained.isPresent() && (!electrolyzer || contained.get().is(Fluids.WATER));
         int access=pour?1:player.isSecondaryUseActive() && inlet || !outlet?3:2;
@@ -200,7 +216,7 @@ final class IndustrialFluids {
             if (first.isEmpty() || container.fill(first.copy(),IFluidHandler.FluidAction.SIMULATE)==0)
                 preferOxygen=!preferOxygen;
         }
-        var storage=new Port(null,access,true,preferOxygen);
+        var storage=new Port(null,access,true,preferOxygen,null);
         if (!pour && stack.getItem() instanceof PhaseTankItem tank && tank.burnFrom(player,stack,storage))
             return ItemInteractionResult.CONSUME;
         if (!pour && stack.is(Items.BUCKET)) {

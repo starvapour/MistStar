@@ -1,25 +1,29 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "UJU",
-    " F ",
-    "UGU"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:factory_mast"
+    },
+    {
+      "item": "miststar:factory_mast"
+    },
+    {
+      "item": "miststar:factory_mast"
+    },
+    {
+      "item": "miststar:factory_mast"
+    },
+    {
       "item": "miststar:steel_plate"
     },
-    "G": {
-      "item": "miststar:control_unit"
-    },
-    "J": {
+    {
       "item": "miststar:steel_rod"
     },
-    "U": {
-      "item": "miststar:factory_mast"
+    {
+      "item": "miststar:control_unit"
     }
-  },
+  ],
   "result": {
     "id": "miststar:cnc_factory_mast",
     "count": 4

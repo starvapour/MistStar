@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import cn.miststar.GridPowerEntity.Access;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -10,8 +11,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
 // 水随控制器保存。拆站后仍可手动取回，只有工作中的进水口接受新水。
 final class GridPowerWater {
@@ -35,18 +38,15 @@ final class GridPowerWater {
         }
     }
 
-    ItemInteractionResult interact(Player player,InteractionHand hand,Direction face) {
+    ItemInteractionResult interact(Player player,InteractionHand hand,Access face) {
         var stack=player.getItemInHand(hand);
         boolean pour=bucket(stack);
-        if (face.getAxis()==Direction.Axis.Y || face==machine.getBlockState().getValue(Machines.FACING)
+        if (face.port()==null && (face.side().getAxis()==Direction.Axis.Y || face.side()==machine.getBlockState().getValue(Machines.FACING))
                 || !pour && !stack.is(Items.BUCKET)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var level=player.level();
         var pos=machine.getBlockPos();
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        if (!machine.canHandleFluid() || !player.isAlive() || player.isSpectator() || !player.mayBuild()
-                || !level.mayInteract(player,pos) || !player.canInteractWithBlock(pos,0)
-                || !player.mayUseItemAt(pos,face,stack) || player.getCooldowns().isOnCooldown(stack.getItem()))
-            return ItemInteractionResult.CONSUME;
+        if (!GridPower.canUseContainer(machine,player,stack,face)) return ItemInteractionResult.CONSUME;
         if (pour?!room() || !machine.steam.canFillWater(Factories.inspect(machine)):amount<1000)
             return ItemInteractionResult.CONSUME;
         amount+=pour?1000:-1000;
@@ -68,23 +68,38 @@ final class GridPowerWater {
 
     boolean needsWater() { return remaining()>0; }
 
-    void pull(Direction face,IFluidHandler from) {
+    void pull(Direction face,IFluidHandler from) { pull(Access.at(face),from); }
+
+    void pull(Access face,IFluidHandler from) {
         int room=remaining();
-        if (room>0) FluidUtil.tryFluidTransfer(new Inlet(face,true),from,new FluidStack(Fluids.WATER,room),true);
+        if (room<=0) return;
+        var offer=from.drain(new FluidStack(Fluids.WATER,room),SIMULATE);
+        if (offer.isEmpty() || !offer.is(Fluids.WATER) || !offer.isComponentsPatchEmpty() || !machine.waterOpen(face,true)) return;
+        int ask=Math.min(room,offer.getAmount());
+        var moved=from.drain(offer.copyWithAmount(ask),EXECUTE);
+        if (moved.isEmpty()) return;
+        // 扣水前复核口，扣水后即使对端回调拆站，也按已经交付的水量入账
+        int n=!machine.isRemoved() && FluidStack.isSameFluidSameComponents(moved,offer)?Math.min(ask,moved.getAmount()):0;
+        if (n>0) receive(n);
+        if (n<moved.getAmount()) from.fill(moved.copyWithAmount(moved.getAmount()-n),EXECUTE);
     }
 
-    IFluidHandler port(Direction face) {
-        return machine.waterOpen(face,false)?new Inlet(face,false):null;
+    private void receive(int n) {
+        amount+=n;
+        received+=n;
+        machine.setChanged();
+    }
+
+    IFluidHandler port(Direction face) { return port(Access.at(face)); }
+
+    IFluidHandler port(Access face) {
+        return machine.waterOpen(face,false)?new Inlet(face):null;
     }
 
     private final class Inlet implements IFluidHandler {
-        private final Direction face;
-        private final boolean internal;
-        Inlet(Direction face,boolean internal) {
-            this.face=face;
-            this.internal=internal;
-        }
-        private boolean open() { return machine.waterOpen(face,internal); }
+        private final Access face;
+        Inlet(Access face) { this.face=face; }
+        private boolean open() { return machine.waterOpen(face,false); }
         @Override public int getTanks() { return 1; }
         @Override public FluidStack getFluidInTank(int tank) {
             return tank==0 && amount>0 && open()?new FluidStack(Fluids.WATER,amount):FluidStack.EMPTY;
@@ -98,11 +113,7 @@ final class GridPowerWater {
         @Override public int fill(FluidStack stack,FluidAction action) {
             if (!isFluidValid(0,stack) || action.execute() && machine.getLevel().isClientSide) return 0;
             int n=Math.min(remaining(),stack.getAmount());
-            if (n>0 && action.execute()) {
-                amount+=n;
-                received+=n;
-                machine.setChanged();
-            }
+            if (n>0 && action.execute()) receive(n);
             return n;
         }
         @Override public FluidStack drain(int max,FluidAction action) { return FluidStack.EMPTY; }

@@ -144,7 +144,11 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
             var options=portOptions.withCompute(ComputeNetwork.requires(machine));
             if (id>=25 && !options.hasCompute()) return false;
             int face=id%5;
-            machine.setPort(face,options.toggle(machine.shownPort(face),id>=25));
+            int mode=machine.shownPort(face);
+            if (mode==MachinePortState.REDSTONE) return false;
+            int next=options.toggle(mode,id>=25);
+            if (!FactoryPorts.allowed(machine,face,next)) return false;
+            machine.setPort(face,next);
             return true;
         }
         if (id>=CLEAR) {

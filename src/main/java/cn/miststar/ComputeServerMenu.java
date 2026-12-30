@@ -112,8 +112,7 @@ final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneM
         if (index<0 || index>=5) return false;
         int mode=value(index+9);
         if (mode<0) return false;
-        var options=machine.portOptions();
-        machine.setPort(index,id>=9 && id<=13?options.next(mode,false,machine.signalPort()):options.toggle(mode,id>=25));
+        machine.setPort(index,id>=9 && id<=13?machine.nextPort(index,false):machine.portOptions().toggle(mode,id>=25));
         return true;
     }
 

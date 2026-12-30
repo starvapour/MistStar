@@ -1,25 +1,29 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "UJU",
-    " F ",
-    "UGU"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_mast"
+    },
+    {
+      "item": "miststar:super_factory_mast"
+    },
+    {
+      "item": "miststar:super_factory_mast"
+    },
+    {
+      "item": "miststar:super_factory_mast"
+    },
+    {
       "item": "miststar:nickel_steel_plate"
     },
-    "G": {
-      "item": "miststar:vein_core"
-    },
-    "J": {
+    {
       "item": "miststar:aluminum_cerium_plate"
     },
-    "U": {
-      "item": "miststar:super_factory_mast"
+    {
+      "item": "miststar:vein_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:vein_factory_mast",
     "count": 4

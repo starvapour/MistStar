@@ -408,8 +408,10 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
                 var block=Factories.loaded(level,slot.locate(pos,origin,face));
                 if (block!=null && block.isAir()) socket(pose,view,face,slot,light,true);
             }
-            if (core!=null) CompactFactory.panel(head,core,face,pose,buffers,light,overlay,active,
-                    level.getGameTime()%3600+partial);
+            if (core!=null) {
+                FactoryShell.ports(anchor,head,plan,core,face,pose,buffers,light,overlay,true);
+                CompactDraw.activity(pose,buffers,face,light,overlay,active,level.getGameTime()%3600+partial);
+            }
             return;
         }
         var idle=new View(view.out,view.eye,overlay,false,false,.34f,head.tier,-1);
@@ -433,7 +435,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             if (plan.id().equals("fusion")) FusionGlass.draw(pose,buffers,face,true);
             return;
         }
-        if (core!=null) FactoryShell.ports(head,core,face,pose,solid,light,overlay);
+        if (core!=null) FactoryShell.ports(anchor,head,plan,core,face,pose,buffers,light,overlay,false);
         // 切换物品和液体渲染缓冲区之前，先完成所有共享方块纹理的提交
         if (core instanceof MachineEntity machine)
             FactoryTransfer.draw(anchor,plan,machine,face,partial,pose,buffers,light,overlay);

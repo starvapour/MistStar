@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import cn.miststar.GridPowerEntity.Access;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -116,6 +117,29 @@ final class GridPower {
         }
     }
 
+    static ItemInteractionResult interact(GridPowerEntity e,ItemStack stack,Player player,InteractionHand hand,Access face) {
+        if (e.steam!=null && !player.isSecondaryUseActive() && stack.getItem() instanceof PhaseTankItem) {
+            var result=e.steam.interact(player,hand,face);
+            if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
+        }
+        if (e.nuclear!=null && !player.isSecondaryUseActive() && PhaseTankItem.isGasTank(stack) && e.reactorAccess())
+            return e.nuclear.interact(player,hand,face);
+        if (e.steam!=null && (stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET)
+                && (e.tank!=null || e.water()>=1000 || e.geothermal==null)))
+            return e.steam.feed.interact(player,hand,face);
+        if (e.geothermal!=null && !player.isSecondaryUseActive() && GeothermalTank.container(stack))
+            return e.geothermal.interact(player,hand,face);
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    static boolean canUseContainer(GridPowerEntity machine,Player player,ItemStack stack,Access face) {
+        var pos=machine.getBlockPos();
+        if (!machine.canHandleFluid() || player.level()!=machine.getLevel() || !player.isAlive() || player.isSpectator()
+                || !player.mayBuild() || !player.level().mayInteract(player,pos) || !player.mayUseItemAt(pos,face.side(),stack)
+                || player.getCooldowns().isOnCooldown(stack.getItem())) return false;
+        return face.port()==null?player.canInteractWithBlock(pos,0):face.port().core()==machine && face.live();
+    }
+
     static final class Unit extends Machines.Housing implements EntityBlock {
         final boolean generator;
         final String kind;
@@ -139,17 +163,8 @@ final class GridPower {
                         && GridHydrogen.hydrogen(PhaseTank.contents(stack))
                         && e.gasPort(hit.getDirection()) instanceof GridHydrogen burner)
                     return burner.interact(player,hand);
-                if (e.steam!=null && !player.isSecondaryUseActive() && stack.getItem() instanceof PhaseTankItem) {
-                    var result=e.steam.interact(player,hand,hit.getDirection());
-                    if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
-                }
-                if (e.nuclear!=null && !player.isSecondaryUseActive() && PhaseTankItem.isGasTank(stack) && e.reactorAccess())
-                    return e.nuclear.interact(player,hand,hit.getDirection());
-                if (e.steam!=null && (stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET)
-                        && (e.tank!=null || e.water()>=1000 || e.geothermal==null)))
-                    return e.steam.feed.interact(player,hand,hit.getDirection());
-                if (e.geothermal!=null && !player.isSecondaryUseActive() && GeothermalTank.container(stack))
-                    return e.geothermal.interact(player,hand,hit.getDirection());
+                var result=GridPower.interact(e,stack,player,hand,Access.at(hit.getDirection()));
+                if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
             }
             return super.useItemOn(stack,state,level,pos,player,hand,hit);
         }

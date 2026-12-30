@@ -38,6 +38,12 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
     }
 
     @Override public void appendBody(ITooltip tooltip,IBlockAccessor access,IPluginConfig config) {
+        if (access.getBlock() instanceof Factories.Module module && !(module instanceof Factories.Head)) {
+            // 无方块实体的底座不会收到 WTHIT 服务端包，直接用已同步的端口外观。
+            if (access.getPlayer().canInteractWithBlock(access.getPosition(),0))
+                for (var line:Inspect.factory(access.getLevel(),access.getPosition(),access.getSide())) tooltip.addLine().with(line);
+            return;
+        }
         var data=access.getData();
         var tag=data.raw();
         if (access.getBlock() instanceof Storage.Unit unit && unit.part==Storage.Part.SHELL) {

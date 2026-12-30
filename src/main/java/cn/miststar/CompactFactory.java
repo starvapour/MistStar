@@ -12,10 +12,8 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -113,23 +111,5 @@ final class CompactFactory {
                 CompactDraw.face(frame,out,sprite,f.side,f.x,f.y,f.z,f.X,f.Y,f.Z,f.u0,f.v0,f.u1,f.v1,lit,overlay);
             }
         }
-    }
-
-    static void panel(Factories.Head head,BlockEntity core,Direction front,PoseStack pose,MultiBufferSource buffers,
-                      int light,int overlay,boolean active,float ticks) {
-        // 上下两口仍在核心，右口与背口按机头实际的外接面绘制
-        var left=front.getClockWise();
-        for (int i=0;i<5;i++) {
-            if (i==2) continue;
-            int channels=MachinePortRenderer.mask(core,i);
-            if (channels==0) continue;
-            if (i<2) {
-                pose.pushPose();
-                pose.translate(left.getStepX(),0,left.getStepZ());
-                CompactDraw.port(pose,buffers,MachinePorts.side(front,i),channels,light,overlay);
-                pose.popPose();
-            } else CompactDraw.port(pose,buffers,FactoryPorts.outside(head,front,i),channels,light,overlay);
-        }
-        CompactDraw.activity(pose,buffers,front,light,overlay,active,ticks);
     }
 }

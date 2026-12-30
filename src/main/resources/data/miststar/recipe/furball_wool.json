@@ -1,14 +1,19 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "FF",
-    "FF"
-  ],
-  "key": {
-    "F": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:furball_fur"
+    },
+    {
+      "item": "miststar:furball_fur"
+    },
+    {
+      "item": "miststar:furball_fur"
+    },
+    {
       "item": "miststar:furball_fur"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:white_wool",
     "count": 1

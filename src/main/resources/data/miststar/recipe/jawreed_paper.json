@@ -1,13 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XXX"
-  ],
-  "key": {
-    "X": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:jawreed"
+    },
+    {
+      "item": "miststar:jawreed"
+    },
+    {
       "item": "miststar:jawreed"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:paper",
     "count": 3

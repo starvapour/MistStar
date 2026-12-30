@@ -229,13 +229,18 @@ final class ConduitEntity extends BlockEntity {
         invalidateRoutes();
     }
 
-    private int socket(BlockEntity machine,Direction face) {
+    private int socket(BlockPos pos,BlockEntity machine,Direction face) {
         if (machine instanceof LogisticsDriver.Entity driver) return driver.mode(face);
-        if (machine instanceof Factories.Anchor anchor) {
-            var port=FactoryPorts.port(anchor,face);
+        if (machine==null || machine instanceof Factories.Anchor) {
+            var port=ConduitPorts.factory(level,pos,face,machine);
             if (port==null) return 0;
-            machine=port.core();
-            face=port.side();
+            if (part.kind==Kind.COMPUTE) return MachinePortState.compute(port.mode())?3:0;
+            if (part.kind==Kind.ENERGY) {
+                boolean power=port.core() instanceof GridPowerEntity grid && grid.generator
+                        ?MachinePortState.gridPower(port.mode()):MachinePortState.power(port.mode());
+                return power?3:0;
+            }
+            return ConduitPorts.material(port);
         }
         if (part.kind==Kind.COMPUTE) return 3;
         if (part.kind==Kind.ENERGY && (machine instanceof MachineEntity || machine instanceof ComputeServer.Entity
@@ -326,11 +331,11 @@ final class ConduitEntity extends BlockEntity {
             if (neighbors!=null) neighbors.known=0;
             if (kind.cargo() && adjacent instanceof LogisticsDriver.Entity driver && driver.accepts(face)) {
                 decoration|=bit;
-                if (usable) fittings|=socket(driver,face)<<(2*side.ordinal());
+                if (usable) fittings|=socket(pos,driver,face)<<(2*side.ordinal());
             } else if (kind==Kind.COMPUTE?ComputeNetwork.connects(level,pos,face):ConduitPorts.connected(this,side)) {
                 if (usable) {
                     ports|=bit;
-                    fittings|=socket(adjacent,face)<<(2*side.ordinal());
+                    fittings|=socket(pos,adjacent,face)<<(2*side.ordinal());
                 } else decoration|=bit;
             }
         }

@@ -1,22 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    " A ",
-    "RSR",
-    " A "
-  ],
-  "key": {
-    "A": {
+  "ingredients": [
+    {
       "item": "minecraft:redstone"
     },
-    "S": {
-      "item": "miststar:sulfur_dust"
+    {
+      "item": "minecraft:redstone"
     },
-    "R": {
+    {
       "item": "minecraft:iron_nugget"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    },
+    {
+      "item": "miststar:sulfur_dust"
     }
-  },
+  ],
   "result": {
     "id": "miststar:etchant",
     "count": 8

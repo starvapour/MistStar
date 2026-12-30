@@ -1,25 +1,29 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "UJU",
-    " F ",
-    "UGU"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:cnc_factory_mast"
+    },
+    {
+      "item": "miststar:cnc_factory_mast"
+    },
+    {
+      "item": "miststar:cnc_factory_mast"
+    },
+    {
+      "item": "miststar:cnc_factory_mast"
+    },
+    {
       "item": "miststar:magnalium_plate"
     },
-    "G": {
-      "item": "miststar:superconducting_core"
-    },
-    "J": {
+    {
       "item": "miststar:bitumen"
     },
-    "U": {
-      "item": "miststar:cnc_factory_mast"
+    {
+      "item": "miststar:superconducting_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:super_factory_mast",
     "count": 4

@@ -1,13 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XXX"
-  ],
-  "key": {
-    "X": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:furball_hide"
+    },
+    {
+      "item": "miststar:furball_hide"
+    },
+    {
       "item": "miststar:furball_hide"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:paper",
     "count": 3

@@ -10,6 +10,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -514,8 +517,35 @@ final class Factories {
             return MachineTuning.module(part,tier);
         }
 
+        @Override public boolean canConnectRedstone(BlockState state,net.minecraft.world.level.BlockGetter world,
+                                                    BlockPos pos,Direction direction) {
+            if (tier<3 || ice || direction==null || !(world instanceof Level level)) return false;
+            var port=FactoryPorts.port(level,pos,direction.getOpposite());
+            return port!=null && port.mode()==MachinePortState.REDSTONE;
+        }
+
+        // 只在可用的物料口将手持容器操作转交核心。
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
+            if (!stack.isEmpty() && (GeothermalTank.container(stack)
+                    || stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM)!=null)) {
+                var port=FactoryPorts.port(level,pos,hit.getDirection());
+                if (port!=null && (port.core() instanceof GridPowerEntity?MachinePortState.gridBase(port.mode())==1
+                        || MachinePortState.gridBase(port.mode())==3:MachinePortState.material(port.mode())!=0)
+                        && port.core().getBlockState().getBlock() instanceof Machines.Housing) {
+                    var held=player.getItemInHand(hand);
+                    var origin=port.core().getBlockPos();
+                    if (!level.isClientSide && (player.level()!=level || !player.isAlive() || player.isSpectator()
+                            || !player.mayBuild() || !player.canInteractWithBlock(pos,0) || !level.mayInteract(player,pos)
+                            || !level.mayInteract(player,origin) || !ItemStack.matches(held,stack)
+                            || !player.mayUseItemAt(pos,hit.getDirection(),held))) return ItemInteractionResult.CONSUME;
+                    // 距离按命中的外壳计算。核心仍检查自身权限和本次装配的端口版本。
+                    var result=port.core() instanceof MachineEntity machine
+                            ?machine.fluids.interact(held,player,hand,port.side(),port)
+                            :GridPower.interact((GridPowerEntity)port.core(),held,player,hand,new GridPowerEntity.Access(port));
+                    if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
+                }
+            }
             return stack.getItem() instanceof BlockItem?ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
                     :ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -533,7 +563,32 @@ final class Factories {
         static Consumer<Anchor> track=anchor->{};
         FactoryPorts.Binding ports;
         boolean portsChanged;
-        final int[] versions=new int[2];
+        FactoryPorts.Binding previousPorts;
+        int[] panelPorts=new int[0],customPorts=new int[0];
+
+        @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
+            super.saveAdditional(tag,lookup);
+            if (panelPorts.length==5) tag.putIntArray("PanelPorts",panelPorts.clone());
+            if (customPorts.length>0) tag.putIntArray("ShellPorts",customPorts);
+        }
+
+        @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
+            super.loadAdditional(tag,lookup);
+            panelPorts=tag.getIntArray("PanelPorts").clone();
+            customPorts=tag.getIntArray("ShellPorts");
+            FactoryPorts.readExtra(this);
+        }
+
+        @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
+            var tag=new CompoundTag();
+            tag.putIntArray("ShellPorts",customPorts);
+            return tag;
+        }
+
+        @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
         Anchor(BlockPos pos,BlockState state) { super(TYPE.get(),pos,state); }
         @Override public void onLoad() {
             super.onLoad();
@@ -542,20 +597,20 @@ final class Factories {
 
         @Override public void setBlockState(BlockState state) {
             if (ports!=null && state!=getBlockState()) {
-                ports=null;
-                portsChanged=true;
+                FactoryPorts.detach(this);
             }
             super.setBlockState(state);
         }
 
         @Override public void onChunkUnloaded() {
-            ports=null;
+            FactoryPorts.detach(this);
             super.onChunkUnloaded();
         }
 
         @Override public void setRemoved() {
-            ports=null;
+            FactoryPorts.detach(this);
             super.setRemoved();
+            FactoryPorts.flush(this);
         }
     }
 
@@ -584,29 +639,6 @@ final class Factories {
         @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type) {
             if (level.isClientSide || ice || tier<plan.tier || type!=TYPE.get()) return null;
             return (world,pos,block,entity)->FactoryPorts.tick((Anchor)entity);
-        }
-
-        // 原来的水平注液面被装配件占住时，从专件的外接口使用同一次手持容器操作。
-        @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
-                                                            Player player,InteractionHand hand,BlockHitResult hit) {
-            if (!stack.isEmpty() && (GeothermalTank.container(stack)
-                    || stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM)!=null)
-                    && level.getBlockEntity(pos) instanceof Anchor anchor) {
-                var port=FactoryPorts.port(anchor,hit.getDirection());
-                if (port!=null && port.core().getBlockState().getBlock() instanceof Machines.Housing machine) {
-                    var held=player.getItemInHand(hand);
-                    var origin=port.core().getBlockPos();
-                    if (!level.isClientSide && (player.level()!=level || !player.isAlive() || player.isSpectator()
-                            || !player.mayBuild() || !player.canInteractWithBlock(pos,0) || !level.mayInteract(player,pos)
-                            || !level.mayInteract(player,origin) || !ItemStack.matches(held,stack)
-                            || !player.mayUseItemAt(pos,hit.getDirection(),held))) return ItemInteractionResult.CONSUME;
-                    var side=port.side();
-                    var target=new BlockHitResult(origin.getCenter().relative(side,.5),side,origin,false);
-                    var result=machine.useItemOn(held,port.core().getBlockState(),level,origin,player,hand,target);
-                    if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
-                }
-            }
-            return super.useItemOn(stack,state,level,pos,player,hand,hit);
         }
 
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {

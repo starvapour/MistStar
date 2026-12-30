@@ -108,6 +108,11 @@ final class MachineWrench extends Item {
         if (Conduits.toolTier(state)>=0) return Conduits.pack(state,entity);
         if (PhaseTank.toolTier(state)>=0) return PhaseTank.pack(state,entity);
         var result=new ItemStack(state.getBlock());
+        if (entity instanceof Factories.Anchor anchor && anchor.panelPorts.length==5 && !anchor.isRemoved()) {
+            anchor.saveToItem(result,access);
+            result.set(DataComponents.MAX_STACK_SIZE,1);
+            return result;
+        }
         if (state.getBlock() instanceof Factories.Module || entity instanceof IdleCrank || !state.hasBlockEntity()) return result;
         if (entity==null || entity.isRemoved() || entity.getBlockState()!=state) return ItemStack.EMPTY;
         if (entity instanceof StorageCore unit) return unit.pack();
@@ -160,7 +165,7 @@ final class MachineWrench extends Item {
                 || entity instanceof PipeAssembler.Entity assembler && assembler.busy()
                 || entity instanceof ComputeServer.Entity server && server.busy()
                 || entity instanceof GridPowerEntity power && !power.canHandleFluid()) {
-            player.displayClientMessage(Component.translatable("machine.miststar.wrench_busy"),true);
+            player.displayClientMessage(Component.translatable(mode(stack)==1?"wrench.miststar.busy":"machine.miststar.wrench_busy"),true);
             return InteractionResult.FAIL;
         }
         if (mode(stack)==1) {
@@ -168,11 +173,11 @@ final class MachineWrench extends Item {
             if (!(player instanceof ServerPlayer sp) || !player.mayUseItemAt(pos,ctx.getClickedFace(),stack))
                 return InteractionResult.FAIL;
             boolean changed;
-            if (state.getBlock() instanceof Storage.Unit) changed=cycleStorage(sp,pos);
-            else if (state.getBlock() instanceof Conduits.Pipe) changed=WrenchPipes.configure(sp,ctx,tier,network(stack));
-            else changed=WrenchPorts.cycle(sp,pos,ctx.getClickedFace(),player.isShiftKeyDown());
+            if (state.getBlock() instanceof Storage.Unit || state.getBlock() instanceof Conduits.Pipe) {
+                changed=state.getBlock() instanceof Storage.Unit?cycleStorage(sp,pos):WrenchPipes.configure(sp,ctx,tier,network(stack));
+                if (!changed) sp.displayClientMessage(Component.translatable("wrench.miststar.unavailable"),true);
+            } else changed=WrenchPorts.cycle(sp,pos,ctx.getClickedFace(),player.isShiftKeyDown());
             if (changed) level.playSound(null,pos,SoundEvents.LEVER_CLICK,SoundSource.BLOCKS,.45f,1.25f);
-            else sp.displayClientMessage(Component.translatable("wrench.miststar.unavailable"),true);
             return InteractionResult.CONSUME;
         }
         boolean pickup=player.isShiftKeyDown();

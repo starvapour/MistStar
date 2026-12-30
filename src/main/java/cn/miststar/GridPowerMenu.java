@@ -282,7 +282,11 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             var options=machine.portOptions(line);
             if (id>=25 && !options.hasCompute()) return false;
             int face=id%5;
-            machine.setPort(face,options.toggle(machine.portMode(face,line),id>=25));
+            int mode=machine.portMode(face,line);
+            if (mode==MachinePortState.REDSTONE) return false;
+            int next=options.toggle(mode,id>=25);
+            if (!FactoryPorts.allowed(machine,face,next)) return false;
+            machine.setPort(face,next);
             return true;
         }
         if (id==20) return steamProducer() && machine.setting(id);

@@ -48,7 +48,6 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     @Override MachinePortState portOptions() {
         return menu.portOptions.withCompute(menu.value(MachineMenu.COMPUTE_DEMAND)>0);
     }
-    @Override boolean portAvailable(int index) { return index!=2 || menu.value(21)==0; }
     @Override int demand() { return menu.value(MachineMenu.COMPUTE_DEMAND); }
     @Override int received() { return menu.value(MachineMenu.COMPUTE_RECEIVED); }
 
@@ -687,7 +686,8 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
             if (visible && (id==7 || id==8))
                 setY(topPos+(id==8 && transferAvailable(7)?173:151)+(legendRows()==6?5:0));
             if (id>=9 && id<=13) value=available?portOptions().current(value):0;
-            if (id>=9 && id<=13 && value==MachinePortState.REDSTONE && menu.signalState()<3) value=0;
+            if (id>=9 && id<=13 && value==MachinePortState.REDSTONE
+                    && (menu.signalState()<3 || id<11 && (menu instanceof MachineMenu || menu instanceof GridPowerMenu))) value=0;
             // 改装机组后进料按钮、端口用途和悬停提示都随之刷新。
             int line=id>=7 && id<=13 && menu instanceof GridPowerMenu grid
                     ?grid.value(21)*8+grid.steamMode()*4+(grid.steamExhaust()?2:0)+(grid.nuclearExhaust()?1:0):0;

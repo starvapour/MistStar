@@ -1,24 +1,20 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    " F ",
-    "JUG"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:cnc_factory_wind"
+    },
+    {
       "item": "miststar:magnalium_plate"
     },
-    "G": {
-      "item": "miststar:superconducting_core"
-    },
-    "J": {
+    {
       "item": "miststar:laminated_stator"
     },
-    "U": {
-      "item": "miststar:cnc_factory_wind"
+    {
+      "item": "miststar:superconducting_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:super_factory_wind",
     "count": 1

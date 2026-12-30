@@ -21,14 +21,7 @@ final class MachinePortRenderer {
         int mode;
         if (machine instanceof GridPowerEntity grid) {
             mode=grid.shownPort(index);
-            if (!grid.generator) return mode;
-            if (mode==MachinePortState.REDSTONE) return SIGNAL;
-            int material=switch (MachinePortState.gridBase(mode)) {
-                case 1 -> 1;
-                case 3 -> 2;
-                default -> 0;
-            };
-            return material|(MachinePortState.gridPower(mode)?4:0)|(mode&MachinePortState.COMPUTE);
+            return channels(grid,mode);
         }
         if (machine instanceof MachineEntity e && e.tier>=2)
             mode=e.portOptions.withCompute(e.computePort).current(e.shownPort(index));
@@ -37,7 +30,20 @@ final class MachinePortRenderer {
         else if (machine instanceof ComputeServer.Entity e && ComputeServer.usable(e.tier)
                 && e.exterior(MachinePorts.side(e.getBlockState().getValue(Machines.FACING),index))) mode=e.side(index);
         else return 0;
+        return channels(machine,mode);
+    }
+
+    static int channels(BlockEntity machine,int mode) {
         if (mode==MachinePortState.REDSTONE) return SIGNAL;
+        if (machine instanceof GridPowerEntity grid) {
+            if (!grid.generator) return mode;
+            int material=switch (MachinePortState.gridBase(mode)) {
+                case 1 -> 1;
+                case 3 -> 2;
+                default -> 0;
+            };
+            return material|(MachinePortState.gridPower(mode)?4:0)|(mode&MachinePortState.COMPUTE);
+        }
         return MachinePortState.material(mode)|(MachinePortState.power(mode)?4:0)|(mode&MachinePortState.COMPUTE);
     }
 

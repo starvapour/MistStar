@@ -1,18 +1,22 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " I ",
-    "ICI",
-    " I "
-  ],
-  "key": {
-    "C": {
-      "item": "miststar:ice_burrower_secretion"
-    },
-    "I": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
       "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "miststar:ice_burrower_secretion"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:blue_ice",
     "count": 1

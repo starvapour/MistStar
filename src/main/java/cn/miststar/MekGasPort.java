@@ -99,12 +99,8 @@ final class MekGasPort implements IChemicalHandler {
         event.registerBlockEntity(BLOCK,Machines.TYPE.get(),MekGasPort::machineView);
         event.registerBlockEntity(BLOCK,GridPower.TYPE.get(),MekGasPort::machineView);
         event.registerBlockEntity(BLOCK,ComputeServer.TYPE.get(),MekGasPort::machineView);
-        event.registerBlockEntity(BLOCK,Factories.TYPE.get(),(anchor,side)->{
-            var port=FactoryPorts.port(anchor,side);
-            if (port==null) return null;
-            var inner=gasPort(port.core(),port.side());
-            return inner==null?null:new MekGasPort(new FactoryPorts.Fluids(port,inner),mappings,anchor);
-        });
+        event.registerBlockEntity(BLOCK,Factories.TYPE.get(),(anchor,side)->factoryView(FactoryPorts.port(anchor,side)));
+        event.registerBlock(BLOCK,(level,pos,state,entity,side)->factoryView(FactoryPorts.port(level,pos,side)),FactoryPorts.beds());
         for (int tier=0;tier<PhaseTank.TIERS;tier++) {
             var tank=(PhaseTankItem)Wildlife.get(PhaseTank.tank(true,tier));
             event.registerItem(item,(stack,ctx)->mappings.view(stack.getCapability(Capabilities.FluidHandler.ITEM)),tank);
@@ -136,6 +132,13 @@ final class MekGasPort implements IChemicalHandler {
     private static MekGasPort machineView(BlockEntity entity,Direction side) {
         var port=gasPort(entity,side);
         return port==null?null:new MekGasPort(port,mappings,entity);
+    }
+
+    private static MekGasPort factoryView(FactoryPorts.Port port) {
+        if (port==null || port.core() instanceof MachineEntity machine
+                && !supports(machine,MachinePortState.material(port.mode()))) return null;
+        var gas=port.gas();
+        return gas==null?null:new MekGasPort(gas,mappings,port.core());
     }
 
     static IFluidHandler neighbor(Level level,BlockPos pos,Direction side,IFluidHandler fluid) {
@@ -208,11 +211,16 @@ final class MekGasPort implements IChemicalHandler {
 
     private static boolean connected(MachineEntity machine,BlockPos neighbor,Direction side,int access) {
         var front=machine.getBlockState().getValue(Machines.FACING);
-        for (int i=0;i<machine.sides.length;i++) {
-            if (MachinePortState.material(machine.sides[i])!=access) continue;
-            var end=FactoryPorts.neighbor(machine,front,i);
-            if (end!=null && end.face()==side.getOpposite() && end.pos().equals(neighbor))
-                return machine.ports.portOpen(machine,MachinePorts.side(front,i),access,true);
+        var routes=FactoryPorts.routes(machine,front);
+        int count=routes==null?machine.sides.length:routes.count();
+        for (int i=0;i<count;i++) {
+            if (MachinePortState.material(routes==null?machine.sides[i]:routes.mode(i))!=access) continue;
+            var end=routes==null?FactoryPorts.neighbor(machine,front,i):routes.neighbor(i);
+            if (end==null || end.face()!=side.getOpposite() || !end.pos().equals(neighbor)) continue;
+            var port=routes==null?null:routes.port(i);
+            if (routes!=null && i>=2 && port==null) continue;
+            var face=port==null?MachinePorts.side(front,i):port.side();
+            return machine.ports.portOpen(machine,face,access,true,port);
         }
         return false;
     }

@@ -62,7 +62,6 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     @Override int demand() { return menu.demand(); }
     @Override int received() { return menu.received(); }
     @Override MachinePortState portOptions() { return menu.portOptions(); }
-    @Override boolean portAvailable(int index) { return index!=2 || menu.value(21)==0; }
     @Override int portColor(int state) {
         if (state==3) return OUT;
         if (menu.generator && state==2) return FE;

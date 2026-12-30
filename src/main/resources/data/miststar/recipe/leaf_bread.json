@@ -1,13 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "LLL"
-  ],
-  "key": {
-    "L": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:leaf_meal"
+    },
+    {
+      "item": "miststar:leaf_meal"
+    },
+    {
       "item": "miststar:leaf_meal"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:bread",
     "count": 1

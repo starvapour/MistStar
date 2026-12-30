@@ -33,12 +33,9 @@ final class ConduitEnergy {
         return null;
     }
 
-    private static BlockPos owner(BlockEntity entity,Direction side,BlockPos pos) {
-        if (entity instanceof Factories.Anchor anchor) {
-            var port=FactoryPorts.port(anchor,side.getOpposite());
-            if (port!=null) return port.core().getBlockPos();
-        }
-        return pos;
+    private static BlockPos owner(Level level,BlockEntity entity,Direction side,BlockPos pos) {
+        var port=ConduitPorts.factory(level,pos,side.getOpposite(),entity);
+        return port==null?pos:port.core().getBlockPos();
     }
 
     private static IEnergyStorage power(ConduitEntity wire,Direction side,BlockPos pos) {
@@ -81,15 +78,15 @@ final class ConduitEnergy {
             if (!VaporCloud.loaded(level,contact)) return null;
             var current=level.getBlockEntity(contact);
             IEnergyStorage port;
-            if (current instanceof Factories.Anchor || entity instanceof StoragePort) {
+            if (!pos.equals(owner(level,current,end.side(),contact))) return null;
+            if (!pos.equals(contact) || current instanceof Factories.Anchor || entity instanceof StoragePort) {
                 // 工厂端口和仓储核心在归属解析中会再次访问世界，交付前须复查实体和能力
-                if (!pos.equals(owner(current,end.side(),contact)) || !VaporCloud.loaded(level,pos)
-                        || level.getBlockEntity(pos)!=entity
+                if (!VaporCloud.loaded(level,pos) || level.getBlockEntity(pos)!=entity
                         || entity instanceof StoragePort link && link.core()!=cell) return null;
                 port=power(node,end.side(),contact);
             } else {
                 // 普通端口的归属和实体校验间没有回调，每次模拟和实付仍独立向外设查询
-                if (current!=entity || !pos.equals(contact) || !node.open(ENERGY,end.side())) return null;
+                if (current!=entity || !node.open(ENERGY,end.side())) return null;
                 port=query(level,contact,end.side(),current);
             }
             if (port==null || !(giving?port.canExtract():port.canReceive())) return null;
@@ -128,9 +125,9 @@ final class ConduitEnergy {
             if (port==null) continue;
             // 能力提供者可能已替换端口，须在查询返回后重新取实体
             var level=wire.getLevel();
-            boolean loaded=VaporCloud.loaded(level,contact);
-            var current=loaded?level.getBlockEntity(contact):null;
-            var pos=owner(current,end.side(),contact);
+            if (!VaporCloud.loaded(level,contact)) continue;
+            var current=level.getBlockEntity(contact);
+            var pos=owner(level,current,end.side(),contact);
             var alias=aliases.get(port);
             if (alias!=null && !alias.pos.equals(pos)) {
                 contacts.put(contact.asLong(),alias);
@@ -138,7 +135,7 @@ final class ConduitEnergy {
             }
             var device=device(pos);
             if (device==null) {
-                var entity=loaded && !(current instanceof Factories.Anchor)?current:level.getBlockEntity(pos);
+                var entity=pos.equals(contact)?current:level.getBlockEntity(pos);
                 device=new Device(pos,entity);
                 devices[count++]=device;
                 if (index!=null) index.put(pos,device);
@@ -205,7 +202,7 @@ final class ConduitEnergy {
         var network=new ConduitEnergy(wire,false);
         var contact=wire.getBlockPos().relative(side);
         var level=wire.getLevel();
-        var origin=VaporCloud.loaded(level,contact)?owner(level.getBlockEntity(contact),side,contact):contact;
+        var origin=VaporCloud.loaded(level,contact)?owner(level,level.getBlockEntity(contact),side,contact):contact;
         var self=network.contacts.get(contact.asLong());
         if (self==null) self=network.device(origin);
         if (self!=null) origin=self.pos;

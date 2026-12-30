@@ -1,18 +1,22 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " I ",
-    "ICI",
-    " I "
-  ],
-  "key": {
-    "C": {
-      "item": "miststar:frostblood_crystal"
-    },
-    "I": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
       "item": "minecraft:ice"
+    },
+    {
+      "item": "minecraft:ice"
+    },
+    {
+      "item": "minecraft:ice"
+    },
+    {
+      "item": "minecraft:ice"
+    },
+    {
+      "item": "miststar:frostblood_crystal"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:packed_ice",
     "count": 1

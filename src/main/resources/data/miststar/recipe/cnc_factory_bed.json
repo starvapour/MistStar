@@ -1,25 +1,29 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "UJU",
-    " F ",
-    "UGU"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:factory_bed"
+    },
+    {
+      "item": "miststar:factory_bed"
+    },
+    {
+      "item": "miststar:factory_bed"
+    },
+    {
+      "item": "miststar:factory_bed"
+    },
+    {
       "item": "miststar:steel_plate"
     },
-    "G": {
-      "item": "miststar:control_unit"
-    },
-    "J": {
+    {
       "item": "miststar:invar_plate"
     },
-    "U": {
-      "item": "miststar:factory_bed"
+    {
+      "item": "miststar:control_unit"
     }
-  },
+  ],
   "result": {
     "id": "miststar:cnc_factory_bed",
     "count": 4

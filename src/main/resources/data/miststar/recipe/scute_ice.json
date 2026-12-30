@@ -1,18 +1,22 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " S ",
-    "SCS",
-    " S "
-  ],
-  "key": {
-    "C": {
-      "item": "miststar:glacier_shadow_beast_scute"
-    },
-    "S": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
       "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "miststar:glacier_shadow_beast_scute"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:ice",
     "count": 1

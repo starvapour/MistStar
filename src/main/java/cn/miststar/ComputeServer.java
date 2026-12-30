@@ -84,6 +84,13 @@ final class ComputeServer {
         int size() { return width*width*height; }
         int servers() { return servers; }
         Component title() { return Component.translatable("menu.miststar."+id); }
+
+        boolean outside(BlockPos origin,BlockPos pos,Direction face) {
+            int x=pos.getX()+face.getStepX()-origin.getX();
+            int y=pos.getY()+face.getStepY()-origin.getY();
+            int z=pos.getZ()+face.getStepZ()-origin.getZ();
+            return x<0 || x>=width || z<0 || z>=width || y<0 || y>=height;
+        }
     }
 
     private record Settings(ModConfigSpec.IntValue work,ModConfigSpec.IntValue power,
@@ -169,6 +176,8 @@ final class ComputeServer {
         }
         if (!usable(unit.tier)) {
             tag.remove("Sides");
+            tag.remove("ClusterSides");
+            tag.remove("CenterSides");
             tag.remove("Pull");
             tag.remove("Push");
         }
@@ -358,6 +367,70 @@ final class ComputeServer {
             return true;
         }
 
+        // 只有从未组装过的整套机柜才补默认口，全关同样是一份有效的配置
+        void preparePorts() {
+            boolean fresh=true,signal=false,steam=false,power=false,water=false,network=false;
+            for (var part:members) {
+                var ports=part.profile(shape);
+                boolean changed=ports==null;
+                if (changed) {
+                    ports=part.singleSides.clone();
+                    if (shape==Shape.CLUSTER) part.clusterSides=ports;
+                    else part.centerSides=ports;
+                } else fresh=false;
+                var front=part.getBlockState().getValue(Machines.FACING);
+                for (int i=0;i<ports.length;i++) {
+                    var face=MachinePorts.side(front,i);
+                    int mode=MachinePortState.FULL_COMPUTE.current(ports[i]);
+                    if (!shape.outside(origin,part.getBlockPos(),face)) mode=0;
+                    // 搬入已配置的机柜时按装配顺序保留一个出口，复合面仍保留电力与网线
+                    if (mode==MachinePortState.REDSTONE) {
+                        if (signal || i<2 || part.getBlockPos().getY()!=origin.getY()) mode=0;
+                        else signal=true;
+                    } else if (MachinePortState.material(mode)==2) {
+                        if (steam) mode=MachinePortState.SERVER.current(mode);
+                        else steam=true;
+                    }
+                    changed|=mode!=ports[i];
+                    ports[i]=mode;
+                    power|=MachinePortState.power(mode);
+                    water|=MachinePortState.material(mode)==1;
+                    network|=MachinePortState.compute(mode);
+                }
+                if (changed) part.setChanged();
+            }
+            if (!fresh) return;
+            int n=shape.width-1;
+            if (!signal) preset(members[0],Direction.WEST,MachinePortState.REDSTONE);
+            if (!steam) preset(members[members.length-1],Direction.UP,2);
+            if (!power) preset(members[n],Direction.EAST,3);
+            if (!water) preset(members[n*shape.width],Direction.WEST,1);
+            if (!network) preset(members[shape.width*shape.width-1],Direction.EAST,MachinePortState.COMPUTE);
+        }
+
+        // 每柜朝向独立，优先选同一角的另一面，避开现有单机接线
+        private void preset(Entity preferred,Direction wanted,int mode) {
+            Entity best=null;
+            int index=-1,priority=-1;
+            for (var part:members) {
+                var ports=part.profile(shape);
+                var front=part.getBlockState().getValue(Machines.FACING);
+                for (int i=0;i<ports.length;i++) {
+                    if (ports[i]!=0) continue;
+                    var face=MachinePorts.side(front,i);
+                    if (mode==MachinePortState.REDSTONE && (i<2 || part.getBlockPos().getY()!=origin.getY())
+                            || wanted==Direction.UP && face!=Direction.UP || !shape.outside(origin,part.getBlockPos(),face)) continue;
+                    int score=(part==preferred?4:0)+(face==wanted?2:0)+(i>=2?1:0);
+                    if (score>priority) {
+                        priority=score;
+                        best=part;
+                        index=i;
+                    }
+                }
+            }
+            if (best!=null) best.profile(shape)[index]=mode;
+        }
+
         // 同一刻的各台机柜和模拟请求共享信号采样，邻居或端口改变时立即重查
         boolean powered(Level level) {
             long now=level.getGameTime();
@@ -464,7 +537,9 @@ final class ComputeServer {
     static final class Entity extends MachineLight implements MenuProvider {
         final int tier;
         final String kind;
-        final int[] sides=new int[5];
+        private final int[] singleSides=new int[5];
+        private int[] clusterSides,centerSides;
+        int[] sides=singleSides;
         int energy;
         int water,steam;
         boolean pull,push;
@@ -508,8 +583,16 @@ final class ComputeServer {
         int coolantCapacity() { return tank(tier)*count(); }
         int coolantRate() { return assembled()?ComputeServer.coolantRate(tier):0; }
         MachinePortState portOptions() { return cooling()?MachinePortState.FULL_COMPUTE:MachinePortState.SERVER; }
+        private int[] profile(Shape layout) {
+            return switch (layout) {
+                case SINGLE -> singleSides;
+                case CLUSTER -> clusterSides;
+                case CENTER -> centerSides;
+            };
+        }
         int side(int index) {
-            if (!assembled() || sides[index]==MachinePortState.REDSTONE && !signalPort()) return 0;
+            if (!assembled() || shape!=Shape.SINGLE && !exterior(MachinePorts.side(getBlockState().getValue(Machines.FACING),index))) return 0;
+            if (sides[index]==MachinePortState.REDSTONE && !signalFace(index)) return 0;
             return portOptions().current(sides[index]);
         }
         int flow() { return level!=null && bank.lastTick>=level.getGameTime()-1 && redstoneAllowed()?bank.used:0; }
@@ -530,10 +613,7 @@ final class ComputeServer {
             if (face==null || !assembled()) return false;
             if (shape==Shape.SINGLE) return true;
             if (level!=null && !level.isClientSide && bank.dirty) return false;
-            int x=worldPosition.getX()+face.getStepX()-origin.getX();
-            int y=worldPosition.getY()+face.getStepY()-origin.getY();
-            int z=worldPosition.getZ()+face.getStepZ()-origin.getZ();
-            return x<0 || x>=shape.width || z<0 || z>=shape.width || y<0 || y>=shape.height;
+            return face!=getBlockState().getValue(Machines.FACING) && shape.outside(origin,worldPosition,face);
         }
 
         int mode(Direction face) {
@@ -550,11 +630,34 @@ final class ComputeServer {
             return false;
         }
 
+        private boolean signalFace(int index) {
+            return index>=2 && worldPosition.getY()==origin.getY() && signalPort();
+        }
+
+        private boolean available(int index,int mode) {
+            boolean signal=mode==MachinePortState.REDSTONE;
+            if (signal && !signalFace(index)) return false;
+            if (!signal && MachinePortState.material(mode)!=2) return true;
+            for (var part:bank.members) for (int i=0;i<part.sides.length;i++) {
+                if (part==this && i==index) continue;
+                if (signal?part.sides[i]==MachinePortState.REDSTONE:MachinePortState.material(part.sides[i])==2) return false;
+            }
+            return true;
+        }
+
+        int nextPort(int index,boolean reverse) {
+            var options=portOptions();
+            int next=side(index);
+            do next=options.next(next,reverse,signalFace(index));
+            while (!available(index,next));
+            return next;
+        }
+
         void setPort(int index,int mode) {
             if (!usable(tier) || index<0 || index>=sides.length || level==null || level.isClientSide
                     || isRemoved() || !exterior(MachinePorts.side(getBlockState().getValue(Machines.FACING),index))) return;
             int next=portOptions().current(mode);
-            if (sides[index]==next || next==MachinePortState.REDSTONE && !signalPort()) return;
+            if (sides[index]==next || !available(index,next)) return;
             sides[index]=next;
             bank.signalTick=Long.MIN_VALUE;
             invalidateCapabilities();
@@ -576,8 +679,12 @@ final class ComputeServer {
             super.setBlockState(state);
             if (level==null || level.isClientSide || old.getValue(Machines.FACING)==state.getValue(Machines.FACING)) return;
             bank.signalTick=Long.MIN_VALUE;
+            if (shape!=Shape.SINGLE) bank.dirty=true;
             invalidateCapabilities();
-            for (var face:Direction.Plane.HORIZONTAL) MachinePortState.dirty(level,worldPosition.relative(face));
+            for (var face:Direction.Plane.HORIZONTAL) {
+                MachinePortState.dirty(level,worldPosition.relative(face));
+                MachineRedstone.refreshWire(this,face);
+            }
         }
 
         private IEnergyStorage power(Direction face) {
@@ -740,6 +847,7 @@ final class ComputeServer {
                     && java.util.Arrays.equals(bank.members,found.members) && bank.intact()) {
                 bank.dirty=false;
             } else {
+                if (usable(tier)) found.preparePorts();
                 for (var part:found.members) part.join(found);
             }
         }
@@ -749,11 +857,13 @@ final class ComputeServer {
             bank=next;
             shape=next.shape;
             origin=next.origin;
+            sides=usable(tier)?profile(shape):singleSides;
             var state=getBlockState();
             boolean formed=shape!=Shape.SINGLE;
             if (state.getValue(FORMED)!=formed) level.setBlock(worldPosition,state.setValue(FORMED,formed),Block.UPDATE_CLIENTS);
             invalidateCapabilities();
             for (var face:Direction.values()) MachinePortState.dirty(level,worldPosition.relative(face));
+            for (var face:Direction.Plane.HORIZONTAL) MachineRedstone.refreshWire(this,face);
             updateLight(true);
         }
 
@@ -773,7 +883,9 @@ final class ComputeServer {
                     if (steam>0) tag.putInt("Steam",steam);
                     if (heat>0) tag.putInt("CoolingHeat",heat);
                 }
-                tag.putIntArray("Sides",sides);
+                tag.putIntArray("Sides",singleSides.clone());
+                if (clusterSides!=null) tag.putIntArray("ClusterSides",clusterSides.clone());
+                if (centerSides!=null) tag.putIntArray("CenterSides",centerSides.clone());
                 if (pull) tag.putBoolean("Pull",true);
                 if (push) tag.putBoolean("Push",true);
             }
@@ -801,8 +913,14 @@ final class ComputeServer {
                 pull=valid && tag.getBoolean("Pull");
                 push=valid && tag.getBoolean("Push");
                 var saved=tag.getIntArray("Sides");
-                for (int i=0;i<sides.length;i++)
-                    sides[i]=valid && saved.length==sides.length?MachinePortState.FULL_COMPUTE.current(saved[i]):0;
+                for (int i=0;i<singleSides.length;i++)
+                    singleSides[i]=valid && saved.length==singleSides.length?MachinePortState.FULL_COMPUTE.current(saved[i]):0;
+                var small=tag.getIntArray("ClusterSides");
+                var large=tag.getIntArray("CenterSides");
+                clusterSides=valid && small.length==singleSides.length?small.clone():null;
+                centerSides=valid && large.length==singleSides.length?large.clone():null;
+                sides=singleSides;
+                if (shape!=Shape.SINGLE) bank.dirty=true;
             }
         }
 

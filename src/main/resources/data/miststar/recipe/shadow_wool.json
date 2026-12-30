@@ -1,14 +1,19 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "FF",
-    "FF"
-  ],
-  "key": {
-    "F": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "miststar:shadow_fox_fur"
+    },
+    {
+      "item": "miststar:shadow_fox_fur"
+    },
+    {
+      "item": "miststar:shadow_fox_fur"
+    },
+    {
       "item": "miststar:shadow_fox_fur"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:gray_wool",
     "count": 1

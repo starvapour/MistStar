@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import cn.miststar.GridPowerEntity.Access;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -136,18 +137,20 @@ final class NuclearFuel {
 
     private boolean inlet() { return type(Factories.inspect(machine))==FUSION; }
 
-    IFluidHandler port(Direction side) {
-        int mode=machine.mode(side);
+    IFluidHandler port(Direction side) { return port(Access.at(side)); }
+
+    IFluidHandler port(Access side) {
+        int mode=side.mode(machine);
         return mode==1 && inlet() || mode==3 && machine.exhaustPort()?new Port(side,mode==1):null;
     }
 
     private final class Port implements IFluidHandler {
-        private final Direction side;
+        private final Access side;
         private final boolean input;
-        Port(Direction side,boolean input) { this.side=side; this.input=input; }
+        Port(Access side,boolean input) { this.side=side; this.input=input; }
         private int index(int tank) { return input?tank:tank+2; }
         private boolean open() {
-            return machine.canHandleFluid() && machine.mode(side)==(input?1:3)
+            return machine.canHandleFluid() && side.mode(machine)==(input?1:3)
                     && (input?inlet():machine.exhaustPort());
         }
         private boolean usable(FluidAction action) {
@@ -192,7 +195,9 @@ final class NuclearFuel {
     boolean needsGas() { return (space(DEUTERIUM)>0 || space(TRITIUM)>0) && remaining()>0; }
     boolean hasGas() { return (stock[HELIUM]>0 || stock[PRODUCT_TRITIUM]>0) && remaining()>0; }
 
-    boolean pull(Direction side,IFluidHandler source) {
+    boolean pull(Direction side,IFluidHandler source) { return pull(Access.at(side),source); }
+
+    boolean pull(Access side,IFluidHandler source) {
         int before=remaining();
         int first=stock[DEUTERIUM]<=stock[TRITIUM]?DEUTERIUM:TRITIUM;
         for (int i=0;i<2;i++) {
@@ -200,7 +205,7 @@ final class NuclearFuel {
             int ask=Math.min(space(index),remaining());
             if (ask<=0) continue;
             var offer=source.drain(new FluidStack(fluid(index),ask),SIMULATE);
-            if (!matches(index,offer) || machine.mode(side)!=1 || !inlet()) continue;
+            if (!matches(index,offer) || !side.live() || side.mode(machine)!=1 || !inlet()) continue;
             var got=source.drain(offer.copyWithAmount(Math.min(ask,offer.getAmount())),EXECUTE);
             if (got.isEmpty()) continue;
             int n=!machine.isRemoved() && matches(index,got)?Math.min(ask,got.getAmount()):0;
@@ -210,11 +215,13 @@ final class NuclearFuel {
         return remaining()<before;
     }
 
-    boolean send(Direction side,IFluidHandler target) {
+    boolean send(Direction side,IFluidHandler target) { return send(Access.at(side),target); }
+
+    boolean send(Access side,IFluidHandler target) {
         int before=remaining();
         for (int index=HELIUM;index<=PRODUCT_TRITIUM;index++) {
             int offer=Math.min(stock[index],remaining());
-            if (offer<=0 || machine.mode(side)!=3) continue;
+            if (offer<=0 || !side.live() || side.mode(machine)!=3) continue;
             int n=Math.clamp(target.fill(new FluidStack(fluid(index),offer),EXECUTE),0,offer);
             if (n>0) move(index,-n);
         }
@@ -222,15 +229,13 @@ final class NuclearFuel {
     }
 
     // 手持空罐先收产物，再收未用原料。拆站后仍能逐罐取空，不经过管路限速。
-    ItemInteractionResult interact(Player player,InteractionHand hand,Direction face) {
+    ItemInteractionResult interact(Player player,InteractionHand hand,Access face) {
         var stack=player.getItemInHand(hand);
         var level=player.level();
         var pos=machine.getBlockPos();
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        if (!machine.canHandleFluid() || !player.isAlive() || player.isSpectator() || !player.mayBuild()
-                || !level.mayInteract(player,pos) || !player.canInteractWithBlock(pos,0)
-                || !player.mayUseItemAt(pos,face,stack) || player.getCooldowns().isOnCooldown(stack.getItem())
-                || !PhaseTankItem.isGasTank(stack) || !PhaseTank.valid(stack)) return ItemInteractionResult.CONSUME;
+        if (!GridPower.canUseContainer(machine,player,stack,face) || !PhaseTankItem.isGasTank(stack)
+                || !PhaseTank.valid(stack)) return ItemInteractionResult.CONSUME;
         var container=stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
         if (container==null || container.getTanks()!=1) return ItemInteractionResult.CONSUME;
         var held=container.getFluidInTank(0);

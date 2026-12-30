@@ -34,7 +34,7 @@ final class Inspect {
 
     static List<Target> targets() {
         return List.of(new Target(MachineEntity.class,Machines.Processor.class),
-                new Target(Factories.Anchor.class,Factories.Head.class),
+                new Target(Factories.Anchor.class,Factories.Module.class),
                 new Target(PhaseTank.Vessel.class,PhaseTank.class),
                 new Target(HyperParticles.Vessel.class,HyperParticles.BLOCK.get().getClass()),
                 new Target(MetalTable.Grid.class,MetalTable.class),
@@ -89,6 +89,30 @@ final class Inspect {
     static boolean writeStorage(CompoundTag data,Player player,BlockPos hit) {
         if (!(player instanceof ServerPlayer) || !player.canInteractWithBlock(hit,0)) return false;
         return encode(data,storage(player.level(),hit));
+    }
+
+    static boolean writeFactory(CompoundTag data,Player player,BlockPos hit,Direction side) {
+        if (!(player instanceof ServerPlayer) || !player.canInteractWithBlock(hit,0)) return false;
+        return encode(data,factory(player.level(),hit,side));
+    }
+
+    // 底座与机头只展示所指的实际接口，不读取远处核心的库存。
+    static Rows factory(Level level,BlockPos pos,Direction side) {
+        var rows=new Rows();
+        if (level==null || side==null || !level.hasChunkAt(pos)
+                || !(level.getBlockState(pos).getBlock() instanceof Factories.Module)) return rows;
+        var port=FactoryPorts.port(level,pos,side);
+        if (port==null) {
+            if (FactoryPorts.member(level,pos)) rows.add(fixed(side));
+            return rows;
+        }
+        int mode=port.mode();
+        Component role;
+        if (port.core() instanceof MachineEntity machine) role=MachinePortState.describe(mode,machine.pull,machine.push);
+        else if (port.core() instanceof GridPowerEntity grid) role=MachinePortState.describe(grid,Factories.inspect(grid),mode);
+        else return rows;
+        rows.add(label("port",Component.translatable("conduit.miststar."+side.getName()),label("adjustable",role)));
+        return rows;
     }
 
     static boolean encode(CompoundTag data,Rows lines) {
@@ -152,16 +176,8 @@ final class Inspect {
     static Rows lines(BlockEntity entity,Direction side) {
         if (entity instanceof StorageCore || entity instanceof StoragePort)
             return storage(entity.getLevel(),entity.getBlockPos());
+        if (entity instanceof Factories.Anchor) return factory(entity.getLevel(),entity.getBlockPos(),side);
         var lines=new Rows();
-        if (entity instanceof Factories.Anchor anchor) {
-            // 右口与背口接到机头的实际外侧，只读命中的信号面
-            var port=FactoryPorts.port(anchor,side);
-            if (port==null) return lines;
-            int mode=port.core() instanceof MachineEntity e?e.sides[port.index()]:((GridPowerEntity)port.core()).sides[port.index()];
-            if (mode==MachinePortState.REDSTONE)
-                lines.add(label("port",Component.translatable("conduit.miststar."+side.getName()),MachinePortState.describe(mode)));
-            return lines;
-        }
         if (entity instanceof MachineEntity machine) machine(lines,machine,side);
         else if (entity instanceof GridPowerEntity unit) power(lines,unit,side);
         else if (entity instanceof LogisticsDriver.Entity driver) driver(lines,driver,side);
@@ -434,12 +450,8 @@ final class Inspect {
         if (e.tier<2) return;
         stack(lines,"supply",e.getItem(3));
         int index=port(e,side);
-        if (index<0) lines.add(label("front"));
-        else {
-            int mode=e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.shownPort(index));
-            if (mode==MachinePortState.REDSTONE && index>=3) mode=0;
-            lines.add(face(index,MachinePortState.describe(mode,e.pull,e.push)));
-        }
+        int mode=index<0?0:e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.shownPort(index));
+        machineFace(lines,e,side,index,MachinePortState.describe(mode,e.pull,e.push));
     }
 
     private static void tank(Rows lines,PhaseTank.Vessel tank) {
@@ -533,12 +545,7 @@ final class Inspect {
         lines.add(label("energy",e.energy,e.capacity()));
         stack(lines,"charge",e.getItem(1));
         int index=port(e,side);
-        if (index<0) lines.add(label("front"));
-        else {
-            int mode=e.portMode(index,line);
-            if (mode==MachinePortState.REDSTONE && index>=3) mode=0;
-            lines.add(face(index,MachinePortState.describe(e,line,mode)));
-        }
+        machineFace(lines,e,side,index,MachinePortState.describe(e,line,index<0?0:e.portMode(index,line)));
     }
 
     static Component powerInput(GridPowerEntity e,Factories.Line line,boolean pull) {
@@ -568,5 +575,16 @@ final class Inspect {
 
     private static Component face(int index,Component role) {
         return label("port",Component.translatable("menu.miststar.machine.side."+(9+index)),role);
+    }
+
+    private static Component fixed(Direction side) {
+        return side==null?label("fixed"):label("port",Component.translatable("conduit.miststar."+side.getName()),label("fixed"));
+    }
+
+    private static void machineFace(Rows rows,BlockEntity entity,Direction side,int index,Component role) {
+        var access=WrenchPorts.access(entity,side);
+        if (index<0) rows.add(label("front"));
+        if (access==WrenchPorts.Access.FIXED) rows.add(fixed(side));
+        else if (index>=0) rows.add(face(index,access==WrenchPorts.Access.CORE?label("adjustable",role):role));
     }
 }

@@ -114,31 +114,31 @@ final class ConduitFittings {
             if (!level.hasChunkAt(pos)) continue;
             var machine=level.getBlockEntity(pos);
             var face=side.getOpposite();
-            if (machine instanceof Factories.Anchor anchor) {
-                var port=FactoryPorts.port(anchor,face);
-                if (port==null) continue;
+            int styles=0;
+            var port=ConduitPorts.factory(level,pos,face,machine);
+            if (port!=null) {
                 machine=port.core();
-                face=port.side();
-            }
-            if (machine==null || !machine.getBlockState().hasProperty(Machines.FACING)) continue;
-            var front=machine.getBlockState().getValue(Machines.FACING);
-            for (int i=0;i<5;i++) {
-                if (MachinePorts.side(front,i)!=face) continue;
-                int styles=MachinePortRenderer.mask(machine,i);
-                int channels=0;
-                // 只有实际接上这个端口的子管才占用贴片
-                for (var kind:BundleParts.KINDS) {
-                    var lane=e.lane(kind);
-                    if (lane==null || (lane.mounts>>(2*side.ordinal())&3)==0) continue;
-                    channels|=switch (kind) {
-                        case COMPUTE -> 8;
-                        case ENERGY -> machine instanceof GridPowerEntity grid && !grid.generator?3:4;
-                        default -> 3;
-                    };
+                styles=MachinePortRenderer.channels(machine,port.mode());
+            } else {
+                if (machine==null || machine instanceof Factories.Anchor || !machine.getBlockState().hasProperty(Machines.FACING)) continue;
+                var front=machine.getBlockState().getValue(Machines.FACING);
+                for (int i=0;i<5;i++) if (MachinePorts.side(front,i)==face) {
+                    styles=MachinePortRenderer.mask(machine,i);
+                    break;
                 }
-                if ((styles&channels)!=0) batch=drawSide(side,clamps[styles&channels],pose,buffers,batch,light,overlay);
-                break;
             }
+            int channels=0;
+            // 只有实际接上这个端口的子管才占用贴片
+            for (var kind:BundleParts.KINDS) {
+                var lane=e.lane(kind);
+                if (lane==null || (lane.mounts>>(2*side.ordinal())&3)==0) continue;
+                channels|=switch (kind) {
+                    case COMPUTE -> 8;
+                    case ENERGY -> machine instanceof GridPowerEntity grid && !grid.generator?3:4;
+                    default -> 3;
+                };
+            }
+            if ((styles&channels)!=0) batch=drawSide(side,clamps[styles&channels],pose,buffers,batch,light,overlay);
         }
         return drivers==0?e.getBlockState():DriverClamp.draw(e,mask,drivers,partial,pose,buffers,light,overlay);
     }

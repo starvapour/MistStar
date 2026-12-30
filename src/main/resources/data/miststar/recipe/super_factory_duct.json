@@ -1,25 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    " U ",
-    "UFU",
-    "JG "
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:factory_duct"
+    },
+    {
+      "item": "miststar:factory_duct"
+    },
+    {
+      "item": "miststar:factory_duct"
+    },
+    {
       "item": "miststar:magnalium_plate"
     },
-    "G": {
-      "item": "miststar:superconducting_core"
-    },
-    "J": {
+    {
       "item": "miststar:silver_braze_ingot"
     },
-    "U": {
-      "item": "miststar:factory_duct"
+    {
+      "item": "miststar:superconducting_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:super_factory_duct",
     "count": 3

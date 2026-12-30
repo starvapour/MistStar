@@ -32,21 +32,14 @@ final class ComputeNetwork {
 
     static boolean connects(Level level,BlockPos pos,Direction face) {
         var machine=loaded(level,pos);
-        if (machine instanceof Factories.Anchor anchor) {
-            var port=FactoryPorts.port(anchor,face);
+        if (machine==null || machine instanceof Factories.Anchor) {
+            var port=ConduitPorts.factory(level,pos,face,machine);
             // 本次查询接口时刚核验过整座结构，直接使用这次绑定的装配图和档位
-            return port!=null && MachinePorts.compute(port.core(),port.side())
+            return port!=null && MachinePortState.compute(port.mode())
                     && ComputeLoad.demand(port.binding().plan().id(),port.binding().head().tier)>0;
         }
         if (machine instanceof ComputeServer.Entity) return ComputeServer.output(machine,face);
-        if (!MachinePorts.compute(machine,face) || !requires(machine)) return false;
-        var front=machine.getBlockState().getValue(Machines.FACING);
-        for (int i=0;i<5;i++) {
-            if (MachinePorts.side(front,i)!=face) continue;
-            var port=FactoryPorts.neighbor(machine,front,i);
-            return port!=null && port.face()==face && port.pos().equals(pos.relative(face));
-        }
-        return false;
+        return MachinePorts.compute(machine,face) && requires(machine);
     }
 
     static int draw(BlockEntity machine,int requested) {
@@ -56,10 +49,14 @@ final class ComputeNetwork {
         var prior=SAMPLES.get(machine);
         if (prior!=null && prior.tick==now) return 0;
         var front=machine.getBlockState().getValue(Machines.FACING);
+        var routes=FactoryPorts.routes(machine,front);
+        int count=routes==null?5:routes.count();
         int supplied=0;
-        for (int i=0;i<5 && supplied<requested;i++) {
-            if (!MachinePorts.compute(machine,MachinePorts.side(front,i))) continue;
-            var port=FactoryPorts.neighbor(machine,front,i);
+        for (int i=0;i<count && supplied<requested;i++) {
+            boolean compute=routes==null?MachinePorts.compute(machine,MachinePorts.side(front,i))
+                    :MachinePortState.compute(routes.mode(i));
+            if (!compute) continue;
+            var port=routes==null?FactoryPorts.neighbor(machine,front,i):routes.neighbor(i);
             if (port==null) continue;
             var source=loaded(level,port.pos());
             var side=port.face().getOpposite();

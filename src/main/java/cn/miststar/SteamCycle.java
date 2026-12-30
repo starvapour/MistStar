@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import cn.miststar.GridPowerEntity.Access;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
@@ -108,21 +109,23 @@ final class SteamCycle {
         machine.setChanged();
     }
 
-    private boolean open(Direction side,boolean input) {
-        if (machine.configured(side)!=(input?1:3)) return false;
+    private boolean open(Access side,boolean input) {
+        if (side.configured(machine)!=(input?1:3)) return false;
         var line=Factories.inspect(machine);
         return input?accepts(line.id()):exhaust(line);
     }
 
-    IFluidHandler port(Direction side) {
-        boolean input=machine.configured(side)==1;
+    IFluidHandler port(Direction side) { return port(Access.at(side)); }
+
+    IFluidHandler port(Access side) {
+        boolean input=side.configured(machine)==1;
         return open(side,input)?new Port(side,input):null;
     }
 
     private final class Port implements IFluidHandler {
-        private final Direction side;
+        private final Access side;
         private final boolean input;
-        Port(Direction side,boolean input) { this.side=side; this.input=input; }
+        Port(Access side,boolean input) { this.side=side; this.input=input; }
         private boolean available() { return machine.canHandleFluid() && open(side,input); }
 
         @Override public int getTanks() { return 1; }
@@ -157,15 +160,19 @@ final class SteamCycle {
     boolean needsSteam() { return space()>0 && remaining()>0; }
     boolean canSend() { return amount>0 && remaining()>0; }
 
-    boolean send(Direction side,IFluidHandler target) {
+    boolean send(Direction side,IFluidHandler target) { return send(Access.at(side),target); }
+
+    boolean send(Access side,IFluidHandler target) {
         int offer=Math.min(amount,remaining());
-        if (offer<=0 || !open(side,false)) return false;
+        if (offer<=0 || !side.live() || !open(side,false)) return false;
         int sent=Math.clamp(target.fill(new FluidStack(ReactorGases.steam(),offer),EXECUTE),0,offer);
         if (sent>0) transfer(-sent);
         return sent>0;
     }
 
-    boolean pull(Direction side,IFluidHandler source) {
+    boolean pull(Direction side,IFluidHandler source) { return pull(Access.at(side),source); }
+
+    boolean pull(Access side,IFluidHandler source) {
         int ask=Math.min(space(),remaining());
         if (ask<=0) return false;
         var offer=source.drain(new FluidStack(ReactorGases.steam(),ask),SIMULATE);
@@ -177,7 +184,7 @@ final class SteamCycle {
                 if (!offer.isEmpty()) break;
             }
         }
-        if (!ReactorGases.isSteam(offer) || !open(side,true)) return false;
+        if (!ReactorGases.isSteam(offer) || !side.live() || !open(side,true)) return false;
         var got=source.drain(offer.copyWithAmount(Math.min(offer.getAmount(),ask)),EXECUTE);
         if (got.isEmpty()) return false;
         int n=!machine.isRemoved() && ReactorGases.isSteam(got)?Math.min(ask,got.getAmount()):0;
@@ -187,7 +194,7 @@ final class SteamCycle {
     }
 
     // 只处理蒸汽与给水，其他介质留给原核燃料或热液接口。手持罐能带走不足一桶的余水。
-    ItemInteractionResult interact(Player player,InteractionHand hand,Direction face) {
+    ItemInteractionResult interact(Player player,InteractionHand hand,Access face) {
         var stack=player.getItemInHand(hand);
         boolean gas=PhaseTankItem.isGasTank(stack);
         var held=PhaseTank.contents(stack);
@@ -200,10 +207,8 @@ final class SteamCycle {
         if (!(pour?(gas?accepts(line.id()):canFillWater(line)):(gas?amount:water())>0))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var pos=machine.getBlockPos();
-        if (!machine.canHandleFluid() || !player.isAlive() || player.isSpectator() || !player.mayBuild()
-                || !level.mayInteract(player,pos) || !player.canInteractWithBlock(pos,0)
-                || !player.mayUseItemAt(pos,face,stack) || player.getCooldowns().isOnCooldown(stack.getItem())
-                || !PhaseTank.valid(stack)) return ItemInteractionResult.CONSUME;
+        if (!GridPower.canUseContainer(machine,player,stack,face) || !PhaseTank.valid(stack))
+            return ItemInteractionResult.CONSUME;
         var container=stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
         if (container==null || container.getTanks()!=1) return ItemInteractionResult.CONSUME;
         int delta;

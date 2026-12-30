@@ -28,17 +28,36 @@ final class MachinePorts {
         bus.addListener((RegisterCapabilitiesEvent event)->{
             FactoryPorts.register(event);
             var type=Machines.TYPE.get();
-            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(e,side)->{
-                if (e.kind.equals("pump") || e.fluids.electrolyzer) return null;
-                int mode=mode(e,side);
-                return mode==INPUT || mode==OUTPUT ? new Cargo(e,side,mode,false) : null;
-            });
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(e,side)->items(e,side,null));
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,type,
-                    (e,side)->MachinePortState.power(configured(e,side)) ? new Power(e,side) : null);
-            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,type,
-                    (e,side)->e.kind.equals("freezer") && mode(e,side)==INPUT ? new Inlet(e,side,false)
-                            : e.fluids.port(side,mode(e,side),false));
+                    (e,side)->MachinePortState.power(configured(e,side)) ? new Power(e,side,null) : null);
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,type,(e,side)->fluid(e,side,null));
         });
+    }
+
+    static IEnergyStorage factoryPower(FactoryPorts.Port port) {
+        return port!=null && port.core() instanceof MachineEntity e && MachinePortState.power(port.mode())
+                ?new Power(e,port.side(),port):null;
+    }
+
+    static IItemHandler factoryItems(FactoryPorts.Port port) {
+        return port!=null && port.core() instanceof MachineEntity e?items(e,port.side(),port):null;
+    }
+
+    static IFluidHandler factoryFluid(FactoryPorts.Port port) {
+        return port!=null && port.core() instanceof MachineEntity e?fluid(e,port.side(),port):null;
+    }
+
+    private static IItemHandler items(MachineEntity e,Direction side,FactoryPorts.Port port) {
+        if (e.kind.equals("pump") || e.fluids.electrolyzer) return null;
+        int access=MachinePortState.material(port==null?configured(e,side):port.mode());
+        return access==INPUT || access==OUTPUT?new Cargo(e,side,access,false,port):null;
+    }
+
+    private static IFluidHandler fluid(MachineEntity e,Direction side,FactoryPorts.Port port) {
+        int access=MachinePortState.material(port==null?configured(e,side):port.mode());
+        return e.kind.equals("freezer") && access==INPUT?new Inlet(e,side,null,port)
+                :e.fluids.port(side,access,false,port);
     }
 
     static void invalidate(MachineEntity e) { e.invalidateCapabilities(); }
@@ -61,19 +80,16 @@ final class MachinePorts {
         if (e instanceof MachineEntity machine) return machine.tier>=3 && MachinePortState.compute(configured(machine,face));
         if (e instanceof GridPowerEntity grid && grid.generator && grid.tier>=3) {
             var front=grid.getBlockState().getValue(Machines.FACING);
-            for (int i=0;i<grid.sides.length;i++) if (side(front,i)==face) return MachinePortState.compute(grid.sides[i]);
+            for (int i=0;i<grid.sides.length;i++) if (side(front,i)==face) return FactoryPorts.direct(grid,face) && MachinePortState.compute(grid.sides[i]);
         }
         return false;
-    }
-
-    private static int mode(MachineEntity e,Direction face) {
-        return MachinePortState.material(configured(e,face));
     }
 
     private static int configured(MachineEntity e,Direction face) {
         if (face==null || e.tier<2 || e.isRemoved() || e.getLevel()==null) return 0;
         var front=e.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        for (int i=0;i<e.sides.length;i++) if (side(front,i)==face) return e.sides[i];
+        for (int i=0;i<e.sides.length;i++) if (side(front,i)==face)
+            return (i<2 || e.sides[i]!=0) && FactoryPorts.direct(e,face)?e.sides[i]:0;
         return 0;
     }
 
@@ -88,7 +104,14 @@ final class MachinePorts {
     }
 
     boolean portOpen(MachineEntity e,Direction side,int access,boolean internal) {
-        return (internal || !busy) && mode(e,side)==access;
+        return portOpen(e,side,access,internal,null);
+    }
+
+    boolean portOpen(MachineEntity e,Direction side,int access,boolean internal,FactoryPorts.Port port) {
+        if (!internal && busy) return false;
+        // 被动访问已由外层代理复核绑定，主动收发也要在邻机回调后复核原接口。
+        if (port!=null && (port.core()!=e || internal && !port.open())) return false;
+        return MachinePortState.material(port==null?configured(e,side):port.mode())==access;
     }
 
     int flow(MachineEntity e,int amount,boolean execute) {
@@ -130,8 +153,8 @@ final class MachinePorts {
         return false;
     }
 
-    private record Cargo(MachineEntity e,Direction face,int access,boolean local) implements IItemHandler {
-        private boolean open() { return mode(e,face)==access && (local || !e.ports.busy); }
+    private record Cargo(MachineEntity e,Direction face,int access,boolean local,FactoryPorts.Port port) implements IItemHandler {
+        private boolean open() { return e.ports.portOpen(e,face,access,local,port); }
         private int physical(int slot) {
             if (access==INPUT) return inputSlot(e,slot);
             if (slot==1 && e.kind.equals("freezer")) return 0;
@@ -190,8 +213,10 @@ final class MachinePorts {
         }
     }
 
-    private record Power(MachineEntity e,Direction face) implements IEnergyStorage {
-        @Override public boolean canReceive() { return MachinePortState.power(configured(e,face)) && !e.ports.busy; }
+    private record Power(MachineEntity e,Direction face,FactoryPorts.Port port) implements IEnergyStorage {
+        @Override public boolean canReceive() {
+            return !e.ports.busy && MachinePortState.power(port==null?configured(e,face):port.mode());
+        }
         @Override public boolean canExtract() { return false; }
         @Override public int getEnergyStored() { return canReceive()?e.energy:0; }
         @Override public int getMaxEnergyStored() { return canReceive()?Math.max(e.energyCapacity(),e.energy):0; }
@@ -210,8 +235,25 @@ final class MachinePorts {
         }
     }
 
-    private record Inlet(MachineEntity e,Direction face,boolean local) implements IFluidHandler {
-        private boolean open() { return mode(e,face)==INPUT && (local || !e.ports.busy); }
+    // 主动抽液时，FluidUtil 在模拟填入后先扣来源。邻机扣液回调即使关闭了面，也要收完
+    // 已核准的这一笔。每次收液独立持有，外部能力不发放，下一次模拟重新查面。
+    static final class Intake {
+        private FluidStack approved=FluidStack.EMPTY;
+
+        void reserve(FluidStack fluid,int amount) {
+            approved=fluid.copyWithAmount(amount);
+        }
+
+        boolean confirm(FluidStack fluid,IFluidHandler.FluidAction action) {
+            var offered=approved;
+            approved=FluidStack.EMPTY;
+            return action.execute() && !fluid.isEmpty() && fluid.getAmount()<=offered.getAmount()
+                    && FluidStack.isSameFluidSameComponents(fluid,offered);
+        }
+    }
+
+    private record Inlet(MachineEntity e,Direction face,Intake intake,FactoryPorts.Port port) implements IFluidHandler {
+        private boolean open() { return e.ports.portOpen(e,face,INPUT,intake!=null,port); }
         @Override public int getTanks() { return 1; }
         @Override public FluidStack getFluidInTank(int tank) {
             return tank==0 && open() && e.water>0?WATER.copyWithAmount(e.water):FluidStack.EMPTY;
@@ -221,7 +263,9 @@ final class MachinePorts {
             return tank==0 && open() && !fluid.isEmpty() && FluidStack.isSameFluidSameComponents(fluid,WATER);
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
-            if (!isFluidValid(0,fluid) || action.execute() && e.getLevel().isClientSide) return 0;
+            boolean confirmed=intake!=null && intake.confirm(fluid,action);
+            if (!confirmed && !isFluidValid(0,fluid)) return 0;
+            if (action.execute() && (e.isRemoved() || e.getLevel()==null || e.getLevel().isClientSide)) return 0;
             e.ports.refresh(e);
             int n=Math.min(fluid.getAmount(),Math.min(e.ports.water,e.fluidCapacity()-e.water));
             if (n<=0) return 0;
@@ -229,7 +273,7 @@ final class MachinePorts {
                 e.ports.water-=n;
                 e.water+=n;
                 e.ports.commit(e::changed);
-            }
+            } else if (intake!=null) intake.reserve(fluid,n);
             return n;
         }
         @Override public FluidStack drain(FluidStack fluid,FluidAction action) { return FluidStack.EMPTY; }
@@ -247,10 +291,14 @@ final class MachinePorts {
     private void transfer(MachineEntity e) {
         var level=e.getLevel();
         var front=e.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        var routes=FactoryPorts.routes(e,front);
+        int count=routes==null?e.sides.length:routes.count();
+        if (count==0) return;
+        cursor%=count;
         int first=cursor;
-        for (int i=0;i<e.sides.length;i++) {
-            int index=(first+i)%e.sides.length;
-            int access=MachinePortState.material(e.sides[index]);
+        for (int i=0;i<count;i++) {
+            int index=(first+i)%count;
+            int access=MachinePortState.material(routes==null?e.sides[index]:routes.mode(index));
             boolean pull=access==INPUT && e.pull;
             if (!pull && (access!=OUTPUT || !e.push)) continue;
             boolean fill=pull && e.kind.equals("freezer") && water>0 && e.water<e.fluidCapacity();
@@ -259,22 +307,24 @@ final class MachinePorts {
             boolean cargo=items>0 && (pull?hasRoom(e):!e.getItem(2).isEmpty() || !e.getItem(4).isEmpty()
                     || e.kind.equals("sawmill") && !e.getItem(5).isEmpty() || spentBucket(e) || e.assembler!=null);
             if (!cargo && !fill && !fluid) continue;
-            var face=side(front,index);
-            var neighbor=FactoryPorts.neighbor(e,front,index);
+            var neighbor=routes==null?FactoryPorts.neighbor(e,front,index):routes.neighbor(index);
             if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
+            var port=routes==null?null:routes.port(index);
+            if (routes!=null && index>=2 && port==null) continue;
+            var face=port==null?side(front,index):port.side();
             var pos=neighbor.pos();
             var opposite=neighbor.face().getOpposite();
             if (fill) {
                 var source=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,opposite);
                 if (source!=null) {
-                    var moved=FluidUtil.tryFluidTransfer(new Inlet(e,face,true),source,WATER.copyWithAmount(water),true);
-                    if (!moved.isEmpty() && cursor==first) cursor=(index+1)%e.sides.length;
+                    var moved=FluidUtil.tryFluidTransfer(new Inlet(e,face,new Intake(),port),source,WATER.copyWithAmount(water),true);
+                    if (!moved.isEmpty() && cursor==first) cursor=(index+1)%count;
                 }
             }
             if (fluid) {
                 var target=!pull && e.fluids.electrolyzer?ReactorGases.neighbor(level,pos,opposite)
                         :level.getCapability(Capabilities.FluidHandler.BLOCK,pos,opposite);
-                var tank=e.fluids.port(face,access,true);
+                var tank=e.fluids.port(face,access,true,port);
                 boolean sent=false;
                 if (target!=null) {
                     var filter=e.kind.equals("melter") || e.fluids.electrolyzer?WATER:e.fluids.input;
@@ -287,16 +337,16 @@ final class MachinePorts {
                 if (!sent && Conduits.MEK && (e.kind.equals("filler") || pull && e.kind.equals("squeezer")
                         || !pull && e.kind.equals("melter") && e.fluids.output.getFluidType().isLighterThanAir()))
                     sent=MekGasPort.transfer(e,tank,pos,opposite,pull,water)>0;
-                if (sent) cursor=(index+1)%e.sides.length;
+                if (sent) cursor=(index+1)%count;
             }
             if (!cargo) continue;
             var handler=level.getCapability(Capabilities.ItemHandler.BLOCK,pos,opposite);
             if (handler==null) continue;
-            var here=new Cargo(e,face,access,true);
+            var here=new Cargo(e,face,access,true,port);
             int before=items;
             if (pull) move(e,handler,here);
             else move(e,here,handler);
-            if (items<before) cursor=(index+1)%e.sides.length;
+            if (items<before) cursor=(index+1)%count;
         }
     }
 

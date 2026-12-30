@@ -163,7 +163,7 @@
 ## 安装
 
 1. 为 Minecraft Java 1.21.1 安装 [NeoForge](https://neoforged.net/)，使用 Java 21。推荐 `21.1.268`，最低支持 `21.1.181`（整合包内的其他模组可能要求更高版本）。
-2. 从 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/miststar) 下载岚星，将以 `miststar-` 开头的 `.jar` 文件放入该实例的 `mods` 目录。岚星无需额外的前置模组。
+2. 从 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/miststar) 或 [GitHub Releases](https://github.com/starvapour/MistStar/releases) 下载岚星，将以 `miststar-` 开头的 `.jar` 文件放入该实例的 `mods` 目录。岚星无需额外的前置模组。
 3. 多人游戏请在客户端和服务端安装相同版本。建议新建世界，打开已有世界前先备份存档。请勿混用不同加载器的模组或直接迁入旧版存档。
 
 ## 主菜单音乐

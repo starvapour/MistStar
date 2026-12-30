@@ -20,6 +20,8 @@ abstract class MachineLight extends BlockEntity {
         super(type,pos,state);
     }
 
+    // 成型时原单机配置单独落盘，机组配置由专件持久化。
+    int[] standaloneSides;
     int redstoneMode;
 
     MachineLight signalOwner() { return this; }

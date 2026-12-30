@@ -163,7 +163,7 @@ Mist Star runs standalone with no required dependencies, and offers optional nat
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) for **Minecraft Java 1.21.1** using **Java 21**. Recommended: `21.1.268` (minimum supported: `21.1.181`; other mods in a modpack may require a newer version).
-2. Download Mist Star from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/miststar) and place the `miststar-` JAR in your instance's `mods` folder. No additional mods are required.
+2. Download Mist Star from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/miststar) or [GitHub Releases](https://github.com/starvapour/MistStar/releases) and place the `miststar-` JAR in your instance's `mods` folder. No additional mods are required.
 3. For multiplayer, install the exact same version on both client and server. Creating a new world is recommended; always back up existing saves first. Do not mix mod loaders or migrate saves from older Forge builds.
 
 ## Main Menu Music

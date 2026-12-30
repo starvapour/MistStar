@@ -1,24 +1,20 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    " F ",
-    "JUG"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:factory_optics"
+    },
+    {
       "item": "miststar:magnalium_plate"
     },
-    "G": {
-      "item": "miststar:superconducting_core"
-    },
-    "J": {
+    {
       "item": "miststar:silver_clad_wire"
     },
-    "U": {
-      "item": "miststar:factory_optics"
+    {
+      "item": "miststar:superconducting_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:super_factory_optics",
     "count": 1

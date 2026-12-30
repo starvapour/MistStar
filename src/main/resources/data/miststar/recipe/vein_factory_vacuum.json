@@ -1,24 +1,20 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    " F ",
-    "JUG"
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_vacuum"
+    },
+    {
       "item": "miststar:nickel_steel_plate"
     },
-    "G": {
-      "item": "miststar:vein_core"
-    },
-    "J": {
+    {
       "item": "miststar:sapphire"
     },
-    "U": {
-      "item": "miststar:super_factory_vacuum"
+    {
+      "item": "miststar:vein_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:vein_factory_vacuum",
     "count": 1

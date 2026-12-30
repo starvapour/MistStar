@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "LHL"
-  ],
-  "key": {
-    "L": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
       "item": "miststar:leaf_meal"
     },
-    "H": {
+    {
+      "item": "miststar:leaf_meal"
+    },
+    {
       "item": "minecraft:honey_bottle"
     }
-  },
+  ],
   "result": {
     "id": "miststar:honey_crisp",
     "count": 8
