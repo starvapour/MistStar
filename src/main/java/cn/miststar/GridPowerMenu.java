@@ -37,6 +37,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     private final GridPowerEntity machine;
     private final ContainerData data;
     private final DataSlot signal;
+    final ModuleReadout modules=new ModuleReadout();
     private final int[] extra;
     private final int steamBase,computeBase;
     private Factories.Line inspected=Factories.NONE;
@@ -137,6 +138,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,left+18*col,199));
         addDataSlots(data);
         signal=addDataSlot(MachineRedstone.slot(machine));
+        addDataSlots(modules);
     }
 
     @Override public int signalState() { return signal.get(); }
@@ -150,7 +152,10 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     // 一次菜单同步只巡检一遍机组，编号和插件加成取自同一时刻
     private void inspect() {
         if (owner.level().isClientSide) return;
-        inspected=Factories.inspect(machine);
+        var plan=generator && tier>=2?Factories.workingPlan(machine):null;
+        modules.inspect(machine,plan,tier);
+        inspected=plan==null?Factories.NONE:plan.performance(machine.getLevel(),machine.getBlockPos(),
+                machine.getBlockState().getValue(Machines.FACING),tier);
         extra[computeBase]=ComputeLoad.demand(inspected.id(),tier);
         extra[computeBase+1]=ComputeNetwork.received(machine);
         if (geothermal) {

@@ -33,6 +33,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     private final MachineEntity machine;
     private final ContainerData data;
     private final DataSlot signal;
+    final ModuleReadout modules=new ModuleReadout();
     final String kind;
     final int tier,inputs,bodyWidth,height;
     final MachinePortState portOptions;
@@ -81,6 +82,22 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         machineSlot(sawmill?inventory:new SimpleContainer(1),sawmill?5:0,181,43,sawmill);
         addDataSlots(data);
         signal=addDataSlot(MachineRedstone.slot(machine));
+        addDataSlots(modules);
+        inspectModules();
+    }
+
+    private void inspectModules() {
+        if (lineHead && !owner.level().isClientSide) modules.inspect(machine,Factories.workingPlan(machine),tier);
+    }
+
+    @Override public void broadcastChanges() {
+        inspectModules();
+        super.broadcastChanges();
+    }
+
+    @Override public void broadcastFullState() {
+        inspectModules();
+        super.broadcastFullState();
     }
 
     @Override public int signalState() { return signal.get(); }

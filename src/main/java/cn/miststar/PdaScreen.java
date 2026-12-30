@@ -999,11 +999,11 @@ final class AtlasTree {
             new Node("machine_assembly", superPart("bed"), null,
                 factoryPart("bed"),factoryPart("mast"),factoryPart("duct"),factoryPart("coil"),factoryPart("prism")),
             new Node("machine_modules", superPart("drive"), null,
-                factoryPart("drive"),factoryPart("return"),factoryPart("catch")),
+                factoryPart("drive"),factoryPart("return"),factoryPart("catch"),factoryPart("enrich")),
             new Node("machine_iron_lines", superPart("etch"), null,
                 factoryPart("etch"),factoryPart("lathe")),
             new Node("machine_cnc_lines", superPart("vacuum"), null,
-                factoryPart("wash"),factoryPart("vacuum"),factoryPart("optics")),
+                factoryPart("wash"),factoryPart("sorting"),factoryPart("vacuum"),factoryPart("optics")),
             new Node("machine_advanced_lines", superPart("cryo"), null,
                 factoryPart("flotation"),factoryPart("fraction"),factoryPart("cryo"),factoryPart("resonance"))),
         new Node("tech1_power", MachineGuide.item("super_generator"), null,
@@ -1158,6 +1158,8 @@ final class AtlasTree {
         link("factory_fission","mineral_uranium","factory_fusion");
         link("factory_fusion","alloy_lanthanum_nickel","factory_fraction","factory_cryo","factory_resonance");
         link("factory_etch","factory_wash","factory_flotation","factory_optics","factory_turbine");
+        link("factory_sorting","machine_mill","ore_gems_crystals","ore_energy_industrial","mineral_quartz_sand");
+        link("factory_enrich","machine_mill","ore_gems_crystals");
         link("factory_vacuum","factory_optics","factory_coil","factory_resonance","factory_combined_cycle");
         link("machine_cell","machine_energy_pipe","mineral_lithium");
         link("machine_liquid_pipe",PhaseTank.LIQUID,"machine_pump");
@@ -1178,6 +1180,7 @@ final class AtlasTree {
         for (var plan:Factories.PLANS) {
             String head="factory_"+plan.id();
             link(head,"machine_"+plan.kind(),"machine_assembly");
+            if (plan.supportsFortune()) link(head,"factory_enrich","factory_catch");
             if (ComputeLoad.demand(plan.id(),5)>0) link(head,"machine_server","machine_compute_pipe");
             if (plan.power()) link("machine_power",head);
         }
@@ -2059,9 +2062,9 @@ final class PdaScreen extends Screen {
         private void layoutFactories(Node root,Point origin) {
             // 左侧安放结构构件与改装模块，中上与右侧依次展开三档多方块加工产线
             int[][] hubs={{-245,-85},{-210,105},{0,-130},{225,-80},{235,105}};
-            double[] dirs={-Math.PI*.82,Math.PI*.78,-Math.PI*.50,-Math.PI*.14,Math.PI*.22};
-            double[] spans={132.,92.,62.,94.,112.};
-            int[] rIns={86,86,88,86,86},rOuts={138,126,88,128,134};
+            double[] dirs={-Math.PI*.82,Math.PI*.75,-Math.PI*.50,-Math.PI*.19,Math.PI*.22};
+            double[] spans={132.,96.,62.,118.,112.};
+            int[] rIns={86,124,88,86,86},rOuts={138,158,88,135,134};
             placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
         }
 

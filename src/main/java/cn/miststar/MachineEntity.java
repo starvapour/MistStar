@@ -110,7 +110,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         return stack;
     }
     @Override public ItemStack removeItemNoUpdate(int index) { return ContainerHelper.takeItem(items,index); }
-    @Override public void clearContent() { items.clear(); changed(); }
+    @Override public void clearContent() { items.clear(); industry.clear(); changed(); }
     @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this,player); }
 
     // 原版漏斗回退路径也不能绕过单面配置和整机每刻限额
@@ -373,6 +373,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     }
 
     int inspectionState() {
+        if (industry.pending()) return -1;
         if (assembler!=null) return assembler.inspectionState();
         int extra=marked<0 || industrialLock?industry.inspection():0;
         if (extra!=0) return extra;
@@ -477,6 +478,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
             }
         } else {
             MachinePorts.tick(this);
+            industry.flush();
             charge();
             if (kind.equals("freezer") && mode<4 && getItem(0).is(Items.WATER_BUCKET) && water<=fluidCapacity()-1000) {
                 items.set(0,new ItemStack(Items.BUCKET));
@@ -518,6 +520,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     // 以配方为单位提交，缺电或出料受阻时保留同一批的进度
     boolean work(int speed) {
+        if (!industry.flush()) return false;
         if (marked<0 || industrialLock) {
             var job=industry.job();
             if (job!=null) {
@@ -630,7 +633,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         ContainerHelper.saveAllItems(tag,items,lookup);
         tag.putInt("Wear",wear);
         fluids.save(tag,lookup);
-        industry.save(tag);
+        industry.save(tag,lookup);
         if (assembler!=null) assembler.save(tag,lookup);
         tag.putInt("Progress",progress);
         tag.putInt("Duration",duration);
@@ -679,7 +682,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         cached=null;
         ContainerHelper.loadAllItems(tag,items,lookup);
         fluids.load(tag,lookup);
-        industry.load(tag);
+        industry.load(tag,lookup);
         if (assembler!=null) assembler.load(tag,lookup);
         wear=tag.getInt("Wear");
         progress=tag.getInt("Progress");

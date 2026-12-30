@@ -415,18 +415,19 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             return;
         }
         var idle=new View(view.out,view.eye,overlay,false,false,.34f,head.tier,-1);
+        var upgrades=head.ice?null:plan.evaluate(head.tier,plan.modules(level,origin,face));
         for (int i=0;i<plan.sockets().size();i++) {
             var slot=plan.sockets().get(i);
-            var part=plan.plugin(level,origin,face,head.ice,slot,pos);
-            var block=Factories.loaded(level,pos);
+            var block=Factories.loaded(level,slot.locate(pos,origin,face));
             if (block==null) continue;
-            if (part.isEmpty()) {
+            var module=upgrades==null?null:upgrades.parts()[i];
+            if (module==null) {
                 if (i<count && block.isAir()) socket(pose,view,face,slot,light,false);
-            } else if (!head.ice && block.getBlock() instanceof Factories.Module module && !CompactModels.active(block,pos)) {
+            } else if (!CompactModels.active(block,pos)) {
                 pose.pushPose();
                 pose.translate(pos.getX()-start.getX(),slot.y(),pos.getZ()-start.getZ());
-                boolean open=i<count && module.tier>=4;
-                draw(pose,open?view:idle,block.getValue(Machines.FACING),Factories.id(part,module.tier).replace("factory_",""),
+                boolean open=upgrades.state(i)==Factories.ModuleState.ACTIVE;
+                draw(pose,open?view:idle,block.getValue(Machines.FACING),Factories.id(module.part,module.tier).replace("factory_",""),
                         LevelRenderer.getLightColor(level,pos),open?time:0,"");
                 pose.popPose();
             }

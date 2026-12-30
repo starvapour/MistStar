@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:dusts/ruby"
+    },
+    {
+      "tag": "c:dusts/peridot"
+    },
+    {
+      "tag": "c:dusts/emerald"
+    },
+    {
+      "tag": "c:dusts/ender_pearl"
+    },
+    {
+      "tag": "c:dusts/diamond"
+    },
+    {
+      "tag": "c:dusts/sapphire"
+    },
+    {
+      "tag": "c:dusts/lapis"
+    },
+    {
+      "tag": "c:dusts/amethyst"
+    },
+    {
+      "tag": "c:dusts/quartz"
+    }
+  ],
+  "result": {
+    "id": "miststar:iridescent_gem_dust",
+    "count": 9
+  }
+}

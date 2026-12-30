@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 3,
+  "first": {
+    "tag": "c:ores/fluorite"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:fluorite",
+    "count": 9
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "sorting"
+}

@@ -41,6 +41,7 @@ final class MineralGuide {
         SOURCES.put(netherGold,"mineral_gold");
         SOURCES.put(ResourceLocation.withDefaultNamespace("gold_nugget"),"mineral_gold");
         SOURCES.put(ResourceLocation.withDefaultNamespace("iron_nugget"),"mineral_iron");
+        SOURCES.put(Cocoon.id("copper_nugget"),"mineral_copper");
         register(entries,"mineral_quartz","minecraft","nether_quartz_ore","quartz","quartz_block");
         register(entries,"mineral_amethyst","minecraft","amethyst_cluster","amethyst_shard","amethyst_block",
                 "budding_amethyst","small_amethyst_bud","medium_amethyst_bud","large_amethyst_bud");

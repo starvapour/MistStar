@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_sorting"
+    },
+    {
+      "tag": "c:plates/magnalium"
+    },
+    {
+      "tag": "c:dusts/ruby"
+    },
+    {
+      "tag": "c:dusts/fluorite"
+    },
+    {
+      "item": "miststar:superconducting_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:super_factory_sorting",
+    "count": 1
+  }
+}

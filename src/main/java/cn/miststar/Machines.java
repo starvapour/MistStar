@@ -63,10 +63,14 @@ final class Machines {
         return tier>=minimum(kind) && tier<6;
     }
 
+    static final List<String> MINERAL_GOODS=List.of("quartz_dust","diamond_dust","emerald_dust",
+            "lapis_dust","amethyst_dust","ender_pearl_dust","iridescent_gem_dust","iridescent_gem");
+
     static void register(IEventBus bus) {
         for (String id:List.of("stone_ingot","ice_ingot","glass_ingot","sand_ingot","red_sand_ingot","soul_ingot",
-                "snow_ingot","quartz_dust","silicon"))
+                "snow_ingot","silicon"))
             Wildlife.item(id,()->new Item(new Item.Properties()));
+        for (String id:MINERAL_GOODS) Wildlife.item(id,()->new Item(new Item.Properties()));
         for (String kind:MachineGuide.TYPES) {
             for (int i=0;i<MachineGuide.TIERS.size();i++) {
                 int tier=i;
@@ -225,6 +229,7 @@ final class Machines {
             if (!next.is(this) && !level.isClientSide && !level.restoringBlockSnapshots
                     && level.getBlockEntity(pos) instanceof MachineEntity e && !MachineWrench.packing(e)) {
                 e.fluids.releaseOil();
+                e.industry.dropPending();
                 Containers.dropContents(level,pos,e);
                 e.award(null);
             }

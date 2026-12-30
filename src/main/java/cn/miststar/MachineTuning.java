@@ -71,6 +71,7 @@ final class MachineTuning {
 
     static int bonus(String module,boolean drive,int tier) {
         if (tier<4 || tier>5) return 0;
+        if (module.equals("enrich")) return tier==5?2:1;
         int index=switch (module) {
             case "drive" -> 0;
             case "return" -> 1;

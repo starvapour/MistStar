@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/magnalium"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:iridescent_gem"
+    },
+    "Y": {
+      "tag": "c:wires/gold"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_enrich",
+    "count": 1
+  }
+}

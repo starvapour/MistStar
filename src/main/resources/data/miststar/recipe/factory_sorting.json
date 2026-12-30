@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XWX",
+    "YGB",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "tag": "c:rods/bronze"
+    },
+    "Y": {
+      "tag": "c:gears/brass"
+    },
+    "W": {
+      "tag": "c:wires/steel"
+    },
+    "B": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_sorting",
+    "count": 1
+  }
+}

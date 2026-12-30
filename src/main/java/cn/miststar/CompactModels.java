@@ -101,6 +101,10 @@ final class CompactModels {
                 case "duct" -> panels(square(base?4:3.5f,0,2),square(5,2,16));
                 case "drive" -> panels(box(base?1:0,0,1,base?15:16,10,15),box(5,10,1,11,13,15));
                 case "catch" -> panels(box(base?1:.5f,0,1,base?15:15.5f,12.5f,16));
+                case "enrich" -> panels(square(.5f,0,5.5f),
+                        box(.5f,5.5f,5,3,11,11),box(13,5.5f,5,15.5f,11,11),
+                        box(3.5f,5.5f,4,5.5f,15.5f,12),box(10.5f,5.5f,4,12.5f,15.5f,12),
+                        box(6.5f,8,6.5f,9.5f,13,9.5f));
                 case "mast" -> mast();
                 case "prism" -> panels(square(.5f,0,3),square(5.5f,3,16),
                         box(.5f,3,6.5f,3,12,9.5f),box(13,3,6.5f,15.5f,12,9.5f),

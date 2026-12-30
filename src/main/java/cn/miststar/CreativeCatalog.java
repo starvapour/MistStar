@@ -275,7 +275,7 @@ final class CreativeCatalog {
         ids.addAll(LunarMinerals.ids());
         var products = new ArrayList<>(Minerals.PRODUCTS);
         products.add(StasisTree.AMBER);
-        products.add("quartz_dust");
+        products.addAll(Machines.MINERAL_GOODS);
         products.add("silicon");
         products.sort(Comparator.comparingInt(CreativeCatalog::productGroup));
         ids.addAll(products);

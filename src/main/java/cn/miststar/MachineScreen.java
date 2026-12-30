@@ -339,6 +339,169 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     private SignalTab signal;
     private int controlButtons;
     private boolean expanded;
+    private ModuleReadout modules;
+    private UpgradeTab upgrade;
+    private boolean showingModules;
+
+    private static Component detail(String name,Object... args) {
+        return label("upgrade."+name,args);
+    }
+
+    private int firstTab() { return tier>=3 && menu.signalState()>=0?signalX():tabX(); }
+    final int moduleX() { return firstTab()-21; }
+    final boolean modulesOpen() { return showingModules; }
+
+    private void show(boolean ports,boolean details) {
+        expanded=ports;
+        showingModules=details;
+        imageWidth=body+(ports || details?84:0);
+        for (var control:controls) control.update();
+    }
+
+    private final class UpgradeTab extends HeaderTab {
+        UpgradeTab() {
+            super(moduleX(),detail("modules"),button->show(false,!showingModules));
+            setTooltip(Tooltip.create(getMessage()));
+            update();
+        }
+
+        void update() {
+            setX(leftPos+moduleX());
+            active=visible=modules.plan()!=null;
+            if (!visible && showingModules) show(false,false);
+        }
+
+        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+            background(g,showingModules);
+            int x=getX()+3,y=getY()+3;
+            for (int i=0;i<3;i++) {
+                int u=x+2+(i*5)%8,v=y+i*4;
+                g.fill(x,v,x+12,v+1,0xffe8e8e8);
+                g.fill(u-1,v-1,u+2,v+2,0xff8fecd8);
+            }
+        }
+    }
+
+    private String effect(String part) {
+        return switch (part) {
+            case "drive" -> "speed";
+            case "enrich" -> "fortune";
+            case "return" -> modules.plan().power()?"yield":"saving";
+            default -> modules.plan().power()?"yield":modules.plan().supportsFortune()?"chance":"recover_heat";
+        };
+    }
+
+    private Component status(int i) {
+        var state=modules.state(i);
+        return switch (state) {
+            case EMPTY -> detail(i>=modules.plan().unlocked(tier)?"locked":"empty");
+            case UNSUPPORTED -> detail("unsupported");
+            case LOCKED -> detail("locked");
+            case LOW_TIER -> detail("low_tier");
+            case LOCKED_LOW_TIER -> detail("locked_low_tier");
+            case OVERRIDDEN -> detail("overridden");
+            case EXCESS -> detail("excess");
+            case DISPLAY -> detail("display");
+            case ACTIVE -> {
+                String part=modules.module(i).part;
+                String sign=part.equals("catch") && !modules.plan().power()?" ":" +";
+                yield detail(effect(part)).copy().append(sign+modules.bonus(i)+(part.equals("enrich")?"":"%"));
+            }
+        };
+    }
+
+    // 英文全名较长时按词分成两行，保留时代和部件名
+    private void moduleName(GuiGraphics g,Component name,int y) {
+        int width=font.width(name);
+        if (width<=72) {
+            fit(g,name,33,y+3,44,DARK,false);
+            return;
+        }
+        int limit=Math.max(60,(width+1)/2);
+        var lines=font.split(name,limit);
+        while (lines.size()>2) lines=font.split(name,limit+=6);
+        float scale=Math.min(.8f,44f/lines.stream().mapToInt(font::width).max().orElse(limit));
+        g.pose().pushPose();
+        g.pose().translate(33,y+1,0);
+        g.pose().scale(scale,scale,1);
+        for (int i=0;i<lines.size();i++) g.drawString(font,lines.get(i),0,Math.round(i*8/scale),DARK,false);
+        g.pose().popPose();
+    }
+
+    private void stat(GuiGraphics g,int y,String key,String value) {
+        fit(g,detail(key),8,y,41,0xffdae4eb,false);
+        fit(g,Component.literal(value),63,y,25,0xffa1f6d9,true);
+    }
+
+    // 每格只读服务端送达的贡献，非选矿机组的回收率仍按原工序计入总值
+    private void upgrades(GuiGraphics g) {
+        var plan=modules.plan();
+        g.pose().pushPose();
+        g.pose().translate(body,0,0);
+        fit(g,detail("modules"),42,8,70,DARK,true);
+        for (int i=0;i<plan.sockets().size();i++) {
+            int y=21+i*30;
+            var module=modules.module(i);
+            boolean works=modules.state(i)==Factories.ModuleState.ACTIVE;
+            int color=module==null?0xff595959:works?0xff075840:0xff922e0d;
+            g.fill(5,y,79,y+28,0xffb1b1b1);
+            g.fill(5,y,7,y+28,color);
+            fit(g,Component.literal(Integer.toString(i+1)),12,y+3,8,DARK,true);
+            if (module!=null) {
+                g.renderItem(module.asItem().getDefaultInstance(),16,y);
+                moduleName(g,module.getName(),y);
+            } else fit(g,detail("empty"),19,y+3,57,DARK,false);
+            var state=module==null && i<plan.unlocked(tier)
+                    ?detail(plan.sockets().get(i).part().equals("+")?"drive_side":"return_side"):status(i);
+            fit(g,state,42,y+17,67,color,true);
+        }
+        g.fill(5,142,79,217,0xff283745);
+        fit(g,detail("summary"),42,146,68,0xffffdc7d,true);
+        stat(g,158,"speed","+"+modules.total("drive")+"%");
+        int saving=modules.total("return"),recovery=modules.total("catch");
+        if (plan.power()) {
+            var line=new Factories.Line(plan.id(),modules.total("drive"),saving,recovery);
+            stat(g,171,PowerStation.renewable(line,plan.kind())?"output":"fuel","+"+(saving+recovery)+"%");
+            fit(g,Component.translatable("factory.miststar.plan.power"),42,187,66,0xffdae4eb,true);
+            fit(g,Component.literal(PowerStation.production(line,plan.kind(),tier)+" FE/t"),42,201,66,0xffa1f6d9,true);
+        } else {
+            stat(g,169,"saving","+"+saving+"%");
+            if (plan.supportsFortune()) {
+                stat(g,180,"fortune","+"+modules.total("enrich"));
+                fit(g,detail("chance"),42,192,68,0xffdae4eb,true);
+                fit(g,Component.literal(modules.rates()),42,204,68,0xffa1f6d9,true);
+            } else stat(g,182,"recover_heat",recovery+"%");
+        }
+        g.pose().popPose();
+    }
+
+    private void upgradeTip(GuiGraphics g,int mx,int my) {
+        int y=my-topPos-21,slot=y/30;
+        var plan=modules.plan();
+        if (y>=0 && slot<plan.sockets().size()) {
+            var module=modules.module(slot);
+            var side=detail(plan.sockets().get(slot).part().equals("+")?"drive_side":"return_side");
+            var tip=detail("row",slot+1,side).copy();
+            if (module!=null) tip.append("\n").append(module.getName());
+            if (modules.state(slot)==Factories.ModuleState.ACTIVE) tip.append("\n").append(detail("active"));
+            tip.append(" ").append(status(slot));
+            if (module!=null) {
+                var warning=modules.state(slot).warning(module,slot);
+                if (warning!=null) tip.append("\n").append(warning);
+            }
+            if (module!=null && module.part.equals("enrich")) tip.append("\n").append(Component.translatable("factory.miststar.enrich"));
+            if (module!=null && module.part.equals("catch") && plan.supportsFortune()) tip.append("\n").append(detail("collector_tip"));
+            g.renderTooltip(font,font.split(tip,164),mx,my);
+        } else if (plan.supportsFortune() && y>=168)
+            g.renderTooltip(font,font.split(detail("collector_tip"),164),mx,my);
+    }
+
+    @Override public void render(GuiGraphics g,int mx,int my,float partial) {
+        super.render(g,mx,my,partial);
+        if (showingModules && isHovering(body,0,84,imageHeight,mx,my)) upgradeTip(g,mx,my);
+    }
+
+
     private List<Rect2i> portBounds=List.of();
 
     MachinePanel(T menu,Inventory inventory,Component title,int body,int height,int tier,IntUnaryOperator data) {
@@ -374,10 +537,10 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     Component transferLabel(int id) { return label(id==7?"pull":"push"); }
     int tabX() { return body-23; }
     final int signalX() { return tabX()-21; }
-    final int headerX() { return tier>=3 && menu.signalState()>=0?signalX():tabX(); }
+    final int headerX() { return upgrade!=null && upgrade.visible?moduleX():firstTab(); }
     private int legendRows() { return portCount()+(menu.signalState()>=3?1:0); }
     final boolean portsOpen() { return expanded; }
-    public final List<Rect2i> portAreas() { return expanded?portBounds:List.of(); }
+    public final List<Rect2i> portAreas() { return expanded || showingModules?portBounds:List.of(); }
     Component portLabel(int state) { return label("port."+state); }
     Component portHint() { return tier==2?label("passive"):null; }
 
@@ -391,6 +554,8 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         portBounds=List.of(new Rect2i(leftPos+body,topPos,84,imageHeight));
         addRenderableWidget(new PortTab());
         if (tier>=3) signal=addRenderableWidget(new SignalTab());
+        modules=menu instanceof MachineMenu processor?processor.modules:menu instanceof GridPowerMenu grid?grid.modules:null;
+        if (modules!=null) upgrade=addRenderableWidget(new UpgradeTab());
         // 从操作面正视机器，左下角折出背面
         control(9,body+41,32,22);
         control(10,body+41,78,22);
@@ -404,9 +569,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     }
 
     private void togglePorts() {
-        expanded=!expanded;
-        imageWidth=body+(expanded?84:0);
-        for (var control:controls) control.update();
+        show(!expanded,false);
     }
 
     private abstract class HeaderTab extends Button {
@@ -525,10 +688,15 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
 
     void panels(GuiGraphics g) {
         if (signal!=null) signal.update();
+        if (upgrade!=null) upgrade.update();
         for (var control:controls) control.update();
         panel(g,0,body);
-        if (!expanded) return;
+        if (!expanded && !showingModules) return;
         panel(g,body,84);
+        if (showingModules) {
+            upgrades(g);
+            return;
+        }
         g.pose().pushPose();
         g.pose().translate(body,0,0);
         fit(g,label("ports"),41,9,70,DARK,true);

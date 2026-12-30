@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 5,
+  "first": {
+    "tag": "c:ores/apatite"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:apatite",
+    "count": 12
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "sorting"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 5,
+  "first": {
+    "tag": "c:ores/salt"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rock_salt",
+    "count": 12
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "sorting"
+}

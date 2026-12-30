@@ -31,6 +31,7 @@ final class ComputeLoad {
 
     static {
         new Load("wash",8,32,128);
+        new Load("sorting",12,48,192);
         new Load("optics",16,64,256);
         new Load("flotation",48,192);
         new Load("fraction",64,256);

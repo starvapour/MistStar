@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "X X",
+    "FGF",
+    "FYF"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "minecraft:glass"
+    },
+    "Y": {
+      "tag": "c:gems/quartz"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_factory_enrich",
+    "count": 1
+  }
+}

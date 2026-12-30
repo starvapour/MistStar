@@ -3,11 +3,13 @@ package cn.miststar;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,7 +18,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
@@ -42,7 +43,7 @@ final class IndustrialWork {
             feeds=null;
             current=previous=null;
             lastA=lastB=ItemStack.EMPTY;
-            recipes=all.stream().filter(h->h.value().kind().equals(e.kind) && h.value().tier()<=e.tier)
+            recipes=all.stream().filter(h->h.value().kind().equals(e.kind) && h.value().acceptsTier(e.tier))
                     .sorted(java.util.Comparator.comparing(h->h.value().line().isEmpty())).toList();
             custom=recipes.stream().anyMatch(h->!ordinary(h.value().first()) || !ordinary(h.value().second()));
         }
@@ -178,29 +179,62 @@ final class IndustrialWork {
     record Job(ResourceLocation id,int ticks,int a,int b,ItemStack result,ItemStack byproduct,
                FluidStack consumed,FluidStack produced,Factories.Line line,ItemStack bark,IndustrialRecipe recipe) {}
 
-    // 负值表示只可回收余热。洗矿零基础概率，仍可由捕集器回收一份粉
-    static int dustChance(IndustrialRecipe r,int recovery) {
-        int base=switch (r.line()) {
-            case "wash" -> r.kind().equals("mill") && r.tier()>=3 && r.output().getCount()==3?0:-1;
-            case "flotation" -> r.kind().equals("mill") && r.tier()>=4 && r.output().getCount()==3?10:-1;
-            case "fraction" -> r.kind().equals("sifter") && r.tier()>=5 && r.output().getCount()==4?10:-1;
-            default -> -1;
-        };
-        if (base<0 || r.firstCount()!=1 || r.secondCount()!=0 || r.mold() || !r.inputFluid().is(Fluids.WATER)
-                || !r.byproduct().isEmpty() || !r.bark().isEmpty() || !r.outputFluid().isEmpty()
-                || !r.output().is(Tags.Items.DUSTS) || !r.output().getComponentsPatch().isEmpty()) return -1;
-        // 只认原矿或粗矿到同种金属粉，不能把可回炉的锭、粉和零件送回去反复增产
-        var id=BuiltInRegistries.ITEM.getKey(r.output().getItem());
-        if (!id.getNamespace().equals("miststar") || !id.getPath().endsWith("_dust") || r.first().isCustom()) return -1;
-        var metal=id.getPath().substring(0,id.getPath().length()-5);
-        if (!Minerals.METALS.contains(metal) && !metal.equals("iron") && !metal.equals("gold") && !metal.equals("copper")) return -1;
-        var ores=TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c","ores/"+metal));
-        var raw=TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c","raw_materials/"+metal));
-        var inputs=r.first().getItems();
-        if (inputs.length==0) return -1;
-        for (var input:inputs) if (!input.is(ores) && !input.is(raw)
-                && !(metal.equals("manganese") && input.is(Machines.item("manganese_nodule")))) return -1;
-        return Math.min(100,base+Math.clamp(recovery,0,100));
+    private IndustrialRecipe lastRecovery;
+    private OreRecovery.Profile recovery;
+
+    private OreRecovery.Profile profile(IndustrialRecipe recipe) {
+        if (recipe!=lastRecovery) {
+            lastRecovery=recipe;
+            recovery=OreRecovery.profile(recipe);
+        }
+        return recovery;
+    }
+
+    // 只保存已经结算但尚未装入输出槽的物品，待取完才允许下一批开工
+    private NonNullList<ItemStack> pending;
+
+    boolean pending() { return pending!=null; }
+    void clear() { pending=null; }
+
+    void dropPending() {
+        if (pending!=null) {
+            Containers.dropContents(e.getLevel(),e.getBlockPos(),pending);
+            clear();
+        }
+    }
+
+    private void deliver(int slot,ItemStack stack) {
+        var before=e.getItem(slot);
+        if (!before.isEmpty() && !ItemStack.isSameItemSameComponents(before,stack)) return;
+        int space=e.getMaxStackSize(stack)-before.getCount();
+        if (space>0) put(slot,stack.split(Math.min(space,stack.getCount())));
+    }
+
+    boolean flush() {
+        if (pending==null) return true;
+        boolean waiting=false;
+        for (int i=0;i<pending.size();i++) {
+            var item=pending.get(i);
+            if (item.isEmpty()) continue;
+            deliver(i<2?2:4,item);
+            if (!item.isEmpty()) waiting=true;
+        }
+        if (!waiting) clear();
+        return !waiting;
+    }
+
+    private void reward(Job job,OreRecovery.Profile profile) {
+        var roll=profile.roll(e.getLevel().random,job.line);
+        if (roll.extra()==0 && roll.companions().isEmpty()) return;
+        // 额外主产物按物品堆叠上限拆分，前两格留给主产物，后续格保存伴生矿
+        var extra=job.result.copyWithCount(roll.extra());
+        pending=NonNullList.withSize(2+roll.companions().size(),ItemStack.EMPTY);
+        if (!extra.isEmpty()) {
+            pending.set(0,extra.split(Math.min(extra.getMaxStackSize(),extra.getCount())));
+            if (!extra.isEmpty()) pending.set(1,extra);
+        }
+        for (int i=0;i<roll.companions().size();i++) pending.set(i+2,roll.companions().get(i));
+        flush();
     }
 
     private static ResourceLocation key(String action,FluidStack fluid) {
@@ -299,6 +333,10 @@ final class IndustrialWork {
     }
 
     private boolean ready(Job job) {
+        if (job.line!=null && !job.line.collectors().isEmpty()) {
+            var side=e.getItem(4);
+            if (!side.isEmpty() && side.getCount()>=e.getMaxStackSize(side) && profile(job.recipe)!=null) return false;
+        }
         return room(2,job.result) && room(4,job.byproduct) && room(5,job.bark)
                 && e.fluids.fits(job.produced)
                 && (job.produced.isEmpty() || PhaseTank.allowsTemperature(e.tier,job.produced.getFluidType().getTemperature(job.produced)));
@@ -320,10 +358,11 @@ final class IndustrialWork {
     }
 
     void inspect(List<Component> lines) {
+        if (pending!=null) for (var stack:pending) if (!stack.isEmpty())
+            lines.add(Component.translatable("machine.miststar.awaiting_output",stack.getHoverName(),stack.getCount()));
         var line=Factories.inspect(e);
         if (line.id().isEmpty()) return;
-        lines.add(Component.translatable("machine.miststar.assembled",Component.translatable("block.miststar.factory_"+line.id()),
-                line.speed(),line.saving(),line.recovery()));
+        lines.add(line.readout("machine.miststar.assembled",Component.translatable("block.miststar.factory_"+line.id())));
     }
 
     int lineIndex() {
@@ -412,31 +451,35 @@ final class IndustrialWork {
         put(2,job.result);
         put(4,job.byproduct);
         put(5,job.bark);
-        // 在整批提交后只抽取一次。没有空位时仍完成主产，不覆盖副产格也不折算成电量
         if (job.line!=null) {
-            int dust=dustChance(job.recipe,job.line.recovery());
-            int chance=dust<0?job.line.recovery():dust;
-            if (chance>0 && e.getLevel().random.nextInt(100)<chance) {
-                if (dust<0) {
-                    // 回收至多折算该批基础耗能的四分之一，降容后不得把余电截到新上限。
-                    int room=Math.max(0,e.energyCapacity()-e.energy);
-                    e.energy+=(int)Math.min(room,(long)job.ticks*cost/4);
-                } else {
-                    var bonus=job.result.copyWithCount(1);
-                    if (room(4,bonus)) put(4,bonus);
-                }
+            var ore=profile(job.recipe);
+            if (ore!=null) reward(job,ore);
+            else if (job.line.recovery()>0 && e.getLevel().random.nextInt(100)<job.line.recovery()) {
+                // 非选矿工序按原回收率回收至多四分之一的基础耗电
+                int room=Math.max(0,e.energyCapacity()-e.energy);
+                e.energy+=(int)Math.min(room,(long)job.ticks*cost/4);
             }
         }
         e.completed();
         return true;
     }
 
-    void save(CompoundTag tag) {
+    void save(CompoundTag tag,HolderLookup.Provider lookup) {
+        if (pending!=null) {
+            var outputs=new CompoundTag();
+            ContainerHelper.saveAllItems(outputs,pending,lookup);
+            tag.put("OreOutputs",outputs);
+        }
         compute.save(tag);
         if (extraStep!=0) tag.putInt("FractionalStep",extraStep);
         if (refund!=0) tag.putInt("HeatCredit",refund);
     }
-    void load(CompoundTag tag) {
+    void load(CompoundTag tag,HolderLookup.Provider lookup) {
+        clear();
+        if (tag.contains("OreOutputs")) {
+            pending=NonNullList.withSize(6,ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag.getCompound("OreOutputs"),pending,lookup);
+        }
         compute.load(tag);
         extraStep=Math.floorMod(tag.getInt("FractionalStep"),100);
         refund=Math.floorMod(tag.getInt("HeatCredit"),100);

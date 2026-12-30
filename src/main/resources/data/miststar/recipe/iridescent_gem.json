@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "DQD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "miststar:iridescent_gem_dust"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    }
+  },
+  "result": {
+    "id": "miststar:iridescent_gem",
+    "count": 1
+  }
+}

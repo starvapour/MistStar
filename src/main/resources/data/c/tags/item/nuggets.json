@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "miststar:copper_nugget",
     "miststar:tin_nugget",
     "miststar:zinc_nugget",
     "miststar:aluminum_nugget",

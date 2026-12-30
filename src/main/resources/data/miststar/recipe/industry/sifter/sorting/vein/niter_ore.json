@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 5,
+  "first": {
+    "tag": "c:ores/niter"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:niter",
+    "count": 8
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "sorting"
+}

@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -46,10 +47,27 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 final class Factories {
     private Factories() {}
 
-    record Line(String id,int speed,int saving,int recovery) {}
+    record Line(String id,int speed,int saving,int recovery,int fortune,List<Integer> collectors) {
+        Line(String id,int speed,int saving,int recovery) { this(id,speed,saving,recovery,0); }
+
+        Line(String id,int speed,int saving,int recovery,int fortune) {
+            this(id,speed,saving,recovery,fortune,
+                    recovery>0 && OreRecovery.supports(id)?List.of(recovery):List.of());
+        }
+
+        String recoveryText() {
+            return collectors.isEmpty()?recovery+"%":collectors.stream().map(n->n+"%").collect(Collectors.joining(" / "));
+        }
+
+        Component readout(String key,Component name) {
+            var text=Component.translatable(key,name,speed,saving,recoveryText());
+            if (fortune>0) text.append(Component.translatable("factory.miststar.fortune_level",fortune));
+            return text;
+        }
+    }
     static final Line NONE=new Line("",0,0,0);
     private static final List<String> COLUMN=List.of("bed","duct","coil","prism","mast");
-    private static final List<String> OPTIONS=List.of("drive","return","catch");
+    static final List<String> OPTIONS=List.of("drive","return","catch","enrich");
     private static final List<DeferredHolder<Block,Module>> HEADS=new ArrayList<>();
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"miststar");
     static final DeferredHolder<BlockEntityType<?>,BlockEntityType<Anchor>> TYPE=TYPES.register("factory_head",()->
@@ -59,6 +77,7 @@ final class Factories {
     static final List<Plan> PLANS=List.of(
             plan("wash","mill",3,"@sifter","AXH","+D*"),
             plan("wash","mill",3,"@sifter","+AXH*"),
+            plan("sorting","sifter",3,"@mill","AXH","+D*","+D*"),
             plan("etch","squeezer",2,"@press","AXH","+B*"),
             plan("lathe","roller",2,"@press","+AXH*"),
             plan("flotation","mill",4,"@sifter","AXH","+C*","+D*"),
@@ -158,6 +177,24 @@ final class Factories {
 
     record Link(int x,int y,int z,boolean cross,String kind,float rise) {}
 
+    enum ModuleState {
+        EMPTY, ACTIVE, LOCKED, DISPLAY, UNSUPPORTED, LOW_TIER, LOCKED_LOW_TIER, OVERRIDDEN, EXCESS;
+
+        Component warning(Module module,int index) {
+            String key=switch (this) {
+                case LOCKED -> "factory.miststar.module_locked";
+                case DISPLAY -> "factory.miststar.module_display";
+                case UNSUPPORTED -> "factory.miststar.module_unsupported";
+                case LOW_TIER -> "factory.miststar.module_low_tier";
+                case LOCKED_LOW_TIER -> "factory.miststar.module_locked_low_tier";
+                case OVERRIDDEN -> "factory.miststar.module_overridden";
+                case EXCESS -> "factory.miststar.module_excess";
+                case EMPTY, ACTIVE -> null;
+            };
+            return key==null?null:Component.translatable(key,module.getName(),index+1).withColor(0xffb458);
+        }
+    }
+
     // 只展开图纸中的格子、朝向和待查的相邻机组位置，不保存任何世界、区块或方块状态。
     private record Check(Cell cell,int x,int y,int z,String auxiliary) {}
     private record Shared(Cell cell,Direction face,int x,int z) {}
@@ -196,6 +233,7 @@ final class Factories {
     record Plan(String id,String kind,int tier,List<Cell> members,List<Cell> border,List<Cell> sockets,List<Link> links) {
         String core(boolean ice) { return core(ice?6:tier); }
         String core(int grade) { return Factories.id("@"+kind,grade); }
+        boolean supportsFortune() { return OreRecovery.supports(id); }
         boolean power() { return kind.equals("generator") || kind.endsWith("_generator"); }
         private boolean singleRow() { return sockets.getLast().z==0; }
 
@@ -270,9 +308,19 @@ final class Factories {
             return null;
         }
 
-        private Module installed(Level level,BlockPos origin,Direction face,boolean ice,Cell slot,BlockPos.MutableBlockPos pos) {
+        Module installed(Level level,BlockPos origin,Direction face,boolean ice,Cell slot,BlockPos.MutableBlockPos pos) {
             var state=loaded(level,slot.locate(pos,origin,face));
             return state!=null && state.getBlock() instanceof Module m && ice==m.ice && m.option()?m:null;
+        }
+
+        ModuleState moduleState(int coreTier,int slotIndex,Module module) {
+            if (module==null) return ModuleState.EMPTY;
+            if (module.ice || module.tier<4 || coreTier<tier || coreTier==6) return ModuleState.DISPLAY;
+            boolean locked=slotIndex>=unlocked(coreTier);
+            if (module.tier>coreTier) return locked?ModuleState.LOCKED_LOW_TIER:ModuleState.LOW_TIER;
+            if (locked) return ModuleState.LOCKED;
+            if (module.part.equals("enrich") && !supportsFortune()) return ModuleState.UNSUPPORTED;
+            return ModuleState.ACTIVE;
         }
 
         String plugin(Level level,BlockPos origin,Direction face,boolean ice,Cell slot,BlockPos.MutableBlockPos pos) {
@@ -280,24 +328,74 @@ final class Factories {
             return module==null?"":module.part;
         }
 
+        Module[] modules(Level level,BlockPos origin,Direction face) {
+            var parts=new Module[sockets.size()];
+            var pos=new BlockPos.MutableBlockPos();
+            for (int i=0;i<parts.length;i++) parts[i]=installed(level,origin,face,false,sockets.get(i),pos);
+            return parts;
+        }
+
+        // 只在能工作的同档谐振器中取前两件，后遇到高档件时清空低档候选
+        Upgrades evaluate(int coreTier,Module[] parts) {
+            int first=-1,second=-1;
+            for (int i=0;i<parts.length;i++) {
+                var m=parts[i];
+                if (m==null || !m.part.equals("enrich") || moduleState(coreTier,i,m)!=ModuleState.ACTIVE) continue;
+                if (first<0 || m.tier>parts[first].tier) {
+                    first=i;
+                    second=-1;
+                } else if (second<0 && m.tier==parts[first].tier) second=i;
+            }
+            return new Upgrades(this,coreTier,parts,first,second);
+        }
+
         Line performance(Level level,BlockPos origin,Direction face,int coreTier) {
             if (coreTier<tier || coreTier>5) return NONE;
-            int count=unlocked(coreTier);
-            if (count==0) return new Line(id,0,0,0);
-            var pos=new BlockPos.MutableBlockPos();
-            int speed=0,saving=0,recovery=0;
-            for (int i=0;i<count;i++) {
-                var slot=sockets.get(i);
-                var module=installed(level,origin,face,false,slot,pos);
-                if (module==null || module.tier<4) continue;
-                int bonus=slot.bonus(module.part,module.tier);
-                switch (module.part) {
+            if (unlocked(coreTier)==0) return new Line(id,0,0,0);
+            return evaluate(coreTier,modules(level,origin,face)).line();
+        }
+    }
+
+    // 实机结算、试装、安装提示和菜单共用一份插槽判定
+    record Upgrades(Plan plan,int tier,Module[] parts,int first,int second) {
+        ModuleState state(int i) {
+            var m=parts[i];
+            var status=plan.moduleState(tier,i,m);
+            if (status!=ModuleState.ACTIVE || !m.part.equals("enrich") || i==first || i==second) return status;
+            return m.tier<parts[first].tier?ModuleState.OVERRIDDEN:ModuleState.EXCESS;
+        }
+
+        int bonus(int i) {
+            return state(i)==ModuleState.ACTIVE?contribution(i):0;
+        }
+
+        private int contribution(int i) {
+            if (i==second) return 1;
+            return plan.sockets.get(i).bonus(parts[i].part,parts[i].tier);
+        }
+
+        Component warning(int i) { return state(i).warning(parts[i],i); }
+
+        Line line() {
+            int speed=0,saving=0,recovery=0,fortune=0;
+            List<Integer> collectors=null;
+            for (int i=0;i<parts.length;i++) {
+                if (state(i)!=ModuleState.ACTIVE) continue;
+                int bonus=contribution(i);
+                switch (parts[i].part) {
                     case "drive"->speed+=bonus;
                     case "return"->saving+=bonus;
-                    case "catch"->recovery+=bonus;
+                    case "enrich"->fortune+=bonus;
+                    case "catch"->{
+                        recovery+=bonus;
+                        if (plan.supportsFortune()) {
+                            if (collectors==null) collectors=new ArrayList<>();
+                            collectors.add(bonus);
+                        }
+                    }
                 }
             }
-            return new Line(id,speed,saving,recovery);
+            return new Line(plan.id,speed,saving,recovery,fortune,collectors==null?List.of():List.copyOf(collectors));
         }
     }
 
@@ -374,10 +472,29 @@ final class Factories {
         return null;
     }
 
-    // 只在模块与底座的冰制属性冲突时反查所属机组，不干涉未装配的独立摆件。
-    private static boolean incompatibleSlot(Level level,BlockPos pos,boolean ice) {
+    private record Socket(Plan plan,int tier,int index,BlockPos origin,Direction face) {
+        void notifyInstaller(Level level,ServerPlayer player) {
+            var parts=plan.modules(level,origin,face);
+            var current=plan.evaluate(tier,parts);
+            var warning=current.warning(index);
+            if (warning!=null) player.displayClientMessage(warning,true);
+            if (current.first!=index && current.second!=index) return;
+            // 新件可能让已经工作的谐振器停用，只提醒本次发生变化的槽
+            var previous=parts.clone();
+            previous[index]=null;
+            var before=plan.evaluate(tier,previous);
+            for (int i=0;i<parts.length;i++) {
+                if (before.state(i)!=ModuleState.ACTIVE) continue;
+                var displaced=current.warning(i);
+                if (displaced!=null) player.displayClientMessage(displaced,false);
+            }
+        }
+    }
+
+    // 按底座材质反查已成型机组，独立摆设不占用插槽
+    private static Socket socket(Level level,BlockPos pos,boolean ice) {
         var bed=loaded(level,pos.below());
-        if (bed==null || !(bed.getBlock() instanceof Module base) || base.ice==ice || !base.part.equals("bed")) return false;
+        if (bed==null || !(bed.getBlock() instanceof Module base) || base.ice!=ice || !base.part.equals("bed")) return null;
         var origin=new BlockPos.MutableBlockPos();
         for (var face:Direction.Plane.HORIZONTAL) for (var slot:SOCKETS) {
             origin.set(pos).move(Direction.DOWN,slot.y).move(face.getClockWise(),slot.x).move(face,slot.z);
@@ -387,9 +504,11 @@ final class Factories {
             var cap=loaded(level,origin.relative(face.getCounterClockWise()));
             if (cap==null || !(cap.getBlock() instanceof Head head) || head.tier!=base.tier) continue;
             var plan=formed(level,origin,face,head);
-            if (plan!=null && plan.sockets.contains(slot)) return true;
+            if (plan==null) continue;
+            int index=plan.sockets.indexOf(slot);
+            if (index>=0) return new Socket(plan,base.tier,index,origin.immutable(),face);
         }
-        return false;
+        return null;
     }
 
     // 另一套结构的完整性只查一层，避免两台机互相递归检查。未加载的区块不会被强载。
@@ -502,12 +621,19 @@ final class Factories {
         boolean option() { return OPTIONS.contains(part); }
 
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-            if (option() && incompatibleSlot(ctx.getLevel(),ctx.getClickedPos(),ice)) {
+            if (option() && socket(ctx.getLevel(),ctx.getClickedPos(),!ice)!=null) {
                 if (ctx.getPlayer() instanceof ServerPlayer player)
                     player.displayClientMessage(Component.translatable("factory.miststar.plan.module_match"),true);
                 return null;
             }
             return super.getStateForPlacement(ctx);
+        }
+
+        @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack) {
+            super.setPlacedBy(level,pos,state,placer,stack);
+            if (ice || !option() || !(placer instanceof ServerPlayer player)) return;
+            var installed=socket(level,pos,false);
+            if (installed!=null) installed.notifyInstaller(level,player);
         }
 
         private Component hint() {
@@ -679,11 +805,17 @@ final class Factories {
                 if (!player.isSpectator()) Wildlife.award(player,ice?"line_ice":"line_ready");
                 if (ice) player.displayClientMessage(Component.translatable("factory.miststar.sculpture",getName()),true);
                 else {
-                    var line=chosen.performance(level,origin,face,tier);
+                    var upgrades=chosen.evaluate(tier,chosen.modules(level,origin,face));
+                    var line=upgrades.line();
                     var message=chosen.power()?Component.translatable("factory.miststar.power_ready",getName(),
                             PowerStation.production(line,chosen.kind,tier),line.saving+line.recovery)
-                            :Component.translatable("factory.miststar.ready",getName(),line.speed,line.saving,line.recovery);
+                            :line.readout("factory.miststar.ready",getName());
                     player.displayClientMessage(message,true);
+                    // 插件可能先于主体安装，复查时保留快捷栏的整机读数
+                    for (int i=0;i<chosen.sockets.size();i++) {
+                        var warning=upgrades.warning(i);
+                        if (warning!=null) player.displayClientMessage(warning,false);
+                    }
                 }
                 return;
             }

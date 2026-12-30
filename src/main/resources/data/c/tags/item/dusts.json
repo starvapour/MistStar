@@ -69,6 +69,12 @@
     "miststar:phosphorus_dust",
     "miststar:iron_carbon_dust",
     "miststar:quartz_dust",
-    "miststar:sawdust"
+    "miststar:diamond_dust",
+    "miststar:emerald_dust",
+    "miststar:lapis_dust",
+    "miststar:amethyst_dust",
+    "miststar:ender_pearl_dust",
+    "miststar:sawdust",
+    "miststar:iridescent_gem_dust"
   ]
 }

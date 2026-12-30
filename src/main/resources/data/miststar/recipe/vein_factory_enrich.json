@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_enrich"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "tag": "c:rods/samarium_cobalt"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_enrich",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "sifter",
+  "tier": 3,
+  "first": {
+    "tag": "c:ores/lapis"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:lapis_lazuli",
+    "count": 21
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "sorting"
+}

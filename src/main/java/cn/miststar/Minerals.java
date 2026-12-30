@@ -81,6 +81,7 @@ final class Minerals {
 
     static void register() {
         for (String metal : List.of("iron", "copper", "gold")) product(metal + "_dust");
+        product("copper_nugget");
         for (String metal : METALS) {
             if (!metal.equals("manganese")) ore(metal);
             product("raw_" + metal);

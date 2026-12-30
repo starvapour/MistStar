@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -42,9 +43,9 @@ final class IndustrialJei {
 
     // 虚拟灌装记录另附成对的空容器与装料样品，标签配方仍沿用实际配方表
     private record Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after,
-                         int dust,FluidStack secondGas) {
+                         OreRecovery.Profile recovery,FluidStack secondGas) {
         Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after) {
-            this(id,recipe,before,after,IndustrialWork.dustChance(recipe,0),FluidStack.EMPTY);
+            this(id,recipe,before,after,OreRecovery.profile(recipe),FluidStack.EMPTY);
         }
         Entry(ResourceLocation id,IndustrialRecipe recipe) { this(id,recipe,List.of(),List.of()); }
 
@@ -53,18 +54,28 @@ final class IndustrialJei {
             var recipe=new IndustrialRecipe("electrolyzer",Machines.minimum("electrolyzer"),"",Ingredient.EMPTY,0,
                     Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,job.consumed().copy(),job.produced().copy(),
                     false,-1,job.ticks());
-            return new Entry(job.id(),recipe,List.of(),List.of(),-1,new FluidStack(ReactorGases.oxygen(),Electrolysis.OXYGEN));
+            return new Entry(job.id(),recipe,List.of(),List.of(),null,new FluidStack(ReactorGases.oxygen(),Electrolysis.OXYGEN));
         }
     }
 
-    private record Operation(String kind,String line,int minimum,RecipeType<Entry> type) {
+    private record Operation(String kind,String line,int minimum,int maximum,RecipeType<Entry> type) {
         Operation(String kind,String line,int minimum) {
-            this(kind,line,minimum,new RecipeType<>(Cocoon.id(!line.isEmpty()?"factory/"+line:
+            this(kind,line,minimum,MachineGuide.TIERS.size()-1,line);
+        }
+
+        Operation(String kind,String line,int minimum,int maximum,String category) {
+            this(kind,line,minimum,maximum,new RecipeType<>(Cocoon.id(!line.isEmpty()?"factory/"+category:
                     (MachineGuide.BASIC.contains(kind)?"machine/industrial_":"machine/")+kind),Entry.class));
         }
 
-        String controller() { return MachineGuide.TIERS.get(minimum)+"_"+kind; }
-        String icon() { return line.isEmpty()?controller():"factory_"+line; }
+        String controller(int tier) { return MachineGuide.TIERS.get(tier)+"_"+kind; }
+        String icon() { return line.isEmpty()?controller(minimum):Factories.id(line,minimum); }
+        Component machines(int tier) {
+            var first=Machines.item(controller(Math.max(tier,minimum))).getDescription();
+            if (maximum==MachineGuide.TIERS.size()-1) return text("machine",first);
+            return text("machine_range",first,Machines.item(controller(maximum)).getDescription());
+        }
+
         Component title() {
             if (line.equals("cryo")) return Component.translatable("atlas.miststar.factory_cryo");
             if (!line.isEmpty()) return Machines.item(icon()).getDescription();
@@ -82,8 +93,13 @@ final class IndustrialJei {
         for (String kind:MachineGuide.EXTRA) if (!kind.equals("assembler"))
             operations.put(kind,new Operation(kind,"",Machines.minimum(kind)));
         // 发电机按燃料或环境索引，由 GridPowerJei 创建对应工艺页
-        for (var plan:Factories.PLANS) if (!plan.power())
-            operations.putIfAbsent(plan.id(),new Operation(plan.kind(),plan.id(),plan.tier()));
+        for (var plan:Factories.PLANS) if (!plan.power()) {
+            // JEI 按工艺页关联机器，能脉分选替换低档产量，须分开检索
+            if (plan.id().equals("sorting")) {
+                operations.put("sorting",new Operation(plan.kind(),plan.id(),plan.tier(),4,"sorting"));
+                operations.put("sorting_vein",new Operation(plan.kind(),plan.id(),5,5,"sorting_vein"));
+            } else operations.putIfAbsent(plan.id(),new Operation(plan.kind(),plan.id(),plan.tier()));
+        }
         return operations;
     }
 
@@ -99,12 +115,13 @@ final class IndustrialJei {
             if (!operation.line.isEmpty()) {
                 for (int tier=0;tier<=6;tier++) {
                     var head=Machines.item(Factories.id(operation.line,tier));
-                    if (tier>=operation.minimum && tier<6) registration.addRecipeCatalysts(operation.type,head);
-                    registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
+                    if (tier>=operation.minimum && tier<=operation.maximum) registration.addRecipeCatalysts(operation.type,head);
+                    if (operation.minimum==Factories.minimum(operation.line))
+                        registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
                 }
             }
-            for (int tier=operation.minimum;tier<MachineGuide.TIERS.size();tier++)
-                registration.addRecipeCatalysts(operation.type,Machines.item(MachineGuide.TIERS.get(tier)+"_"+operation.kind));
+            for (int tier=operation.minimum;tier<=operation.maximum;tier++)
+                registration.addRecipeCatalysts(operation.type,Machines.item(operation.controller(tier)));
         }
     }
 
@@ -115,7 +132,9 @@ final class IndustrialJei {
         for (var holder:IndustrialRecipe.all(Minecraft.getInstance().level)) {
             var recipe=holder.value();
             if (recipe.isIncomplete()) continue;
-            var list=entries.get(recipe.line().isEmpty()?recipe.kind():recipe.line());
+            String key=recipe.line().isEmpty()?recipe.kind():recipe.line();
+            if (recipe.line().equals("sorting") && recipe.acceptsTier(5)) key="sorting_vein";
+            var list=entries.get(key);
             if (list!=null) list.add(new Entry(holder.id(),recipe));
         }
         entries.get("electrolyzer").add(Entry.electrolysis());
@@ -172,9 +191,11 @@ final class IndustrialJei {
     private static final class Category implements IRecipeCategory<Entry> {
         private final Operation operation;
         private final IDrawable icon,arrow;
+        private final boolean minerals;
 
         Category(IGuiHelper gui,Operation operation) {
             this.operation=operation;
+            minerals=OreRecovery.supports(operation.line);
             icon=gui.createDrawableItemStack(new ItemStack(Machines.item(operation.icon())));
             arrow=gui.getRecipeArrow();
         }
@@ -184,7 +205,7 @@ final class IndustrialJei {
         @Override public IDrawable getIcon() { return icon; }
         @Override public ResourceLocation getRegistryName(Entry entry) { return entry.id; }
         @Override public int getWidth() { return 168; }
-        @Override public int getHeight() { return 80; }
+        @Override public int getHeight() { return minerals?112:80; }
 
         @Override public void createRecipeExtras(IRecipeExtrasBuilder extras,Entry entry,IFocusGroup focuses) {
             if (!entry.recipe.line().isEmpty())
@@ -207,10 +228,35 @@ final class IndustrialJei {
             return Arrays.stream(ingredient.getItems()).map(stack->stack.copyWithCount(count)).toList();
         }
 
-        private static void chance(ITooltipBuilder tooltip,Entry entry) {
-            tooltip.add(text("extra_total",entry.dust));
-            tooltip.add(text("extra_roll"));
+        private static void companions(ITooltipBuilder tooltip,Entry entry) {
             if (entry.recipe.tier()<4) tooltip.add(text("plugin_core"));
+            tooltip.add(text("companion_help"));
+            for (var stack:entry.recovery.companions()) tooltip.add(stack.getHoverName());
+        }
+
+        private static void fortune(ITooltipBuilder tooltip,Entry entry) {
+            if (entry.recovery.dustChance()>0) tooltip.add(text("extra_roll",entry.recovery.dustChance()));
+            if (entry.recipe.tier()<4) tooltip.add(text("plugin_core"));
+            if (entry.recovery.ore()) tooltip.add(text("fortune"));
+            tooltip.add(text("fortune_help"));
+        }
+
+        // 捕集器只在能抽取伴生矿的配方里作为工具出现，逐格列出全部候选供反查
+        private static void recovery(IRecipeLayoutBuilder layout,Entry entry) {
+            var collector=layout.addSlot(RecipeIngredientRole.CATALYST,3,94).setStandardSlotBackground()
+                    .setSlotName("collector").addRichTooltipCallback((view,tip)->companions(tip,entry));
+            for (int tier=4;tier<=5;tier++) collector.addItemStack(new ItemStack(Machines.item(Factories.id("catch",tier))));
+            var choices=entry.recovery.companions();
+            int left=126-(choices.size()-1)*21/2;
+            for (int i=0;i<choices.size();i++) {
+                layout.addOutputSlot(left+i*21,94).setStandardSlotBackground().setSlotName("companion"+i)
+                        .addItemStack(choices.get(i).copy()).addRichTooltipCallback((view,tip)->companions(tip,entry));
+            }
+            if (entry.recovery.ore()) {
+                var index=layout.addInvisibleIngredients(RecipeIngredientRole.CATALYST);
+                for (int tier=4;tier<=5;tier++)
+                    index.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(Factories.id("enrich",tier))));
+            }
         }
 
         @Override public void setRecipe(IRecipeLayoutBuilder layout,Entry entry,IFocusGroup focuses) {
@@ -241,9 +287,10 @@ final class IndustrialJei {
                 else out.setStandardSlotBackground();
                 if (paired==null) out.addItemStack(recipe.output().copy());
                 else layout.createFocusLink(paired,out.addItemStacks(entry.after));
-                if (entry.dust>=0) out.addRichTooltipCallback((view,tip)->chance(tip,entry));
+                if (entry.recovery!=null) out.addRichTooltipCallback((view,tip)->fortune(tip,entry));
                 x+=gap;
             }
+            if (entry.recovery!=null) recovery(layout,entry);
             for (var secondary:List.of(recipe.byproduct(),recipe.bark())) if (!secondary.isEmpty()) {
                 layout.addOutputSlot(x,5).setStandardSlotBackground().addItemStack(secondary.copy())
                         .addRichTooltipCallback((view,tip)->tip.add(text("byproduct")));
@@ -270,11 +317,9 @@ final class IndustrialJei {
                 fit(g,Component.literal(entry.secondGas.getAmount()+" mB"),131,28,36,0x205453);
             } else if (!r.outputFluid().isEmpty()) fit(g,text("output",r.outputFluid().getAmount()),87,28,79,0x205453);
             else if (!r.byproduct().isEmpty() || !r.bark().isEmpty()) fit(g,text("byproduct"),116,28,50,0x205453);
-            else if (entry.dust>=0) fit(g,entry.dust==0?text("extra_catch"):text("extra_chance",entry.dust),87,28,79,0x205453);
             fit(g,text("duration",r.ticks()),2,41,79,0x303030);
             fit(g,text("cost",16*r.ticks()),87,41,79,0x303030);
-            String minimum=MachineGuide.TIERS.get(Math.max(r.tier(),operation.minimum))+"_"+r.kind();
-            fit(g,text("machine",Machines.item(minimum).getDescription()),2,54,164,0x205453);
+            fit(g,operation.machines(r.tier()),2,54,164,0x205453);
             Component detail=null;
             if (!r.line().isEmpty()) detail=text("line",Machines.item(operation.icon()).getDescription());
             else if (r.mold()) detail=retained(r);
@@ -282,14 +327,24 @@ final class IndustrialJei {
             else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");
             else if (r.kind().equals("electrolyzer")) detail=Component.translatable("machine.miststar.electrolyzer_ports");
             if (detail!=null) fit(g,detail,2,67,r.line().isEmpty()?164:111,0x214e83);
+            if (entry.recovery!=null) {
+                int chance=entry.recovery.dustChance();
+                fit(g,text(entry.recovery.ore()?"fortune":"raw"),2,81,chance>0?103:164,0x205453);
+                if (chance>0) fit(g,text("extra_chance",chance),108,81,58,0x214e83);
+                fit(g,text("companion"),24,98,77,0x205453);
+            }
         }
 
         @Override public void getTooltip(ITooltipBuilder tooltip,Entry entry,IRecipeSlotsView slots,double mx,double my) {
             var recipe=entry.recipe;
-            if (entry.dust>=0 && mx>=84 && my>=25 && my<39) chance(tooltip,entry);
+            if (entry.recovery!=null && my>=92) {
+                if (mx>=23 && mx<103) companions(tooltip,entry);
+            } else if (entry.recovery!=null && my>=79) fortune(tooltip,entry);
             else if (my>=39 && my<53) {
                 tooltip.add(text("base"));
                 if (recipe.tier()<2) tooltip.add(Component.translatable("jei.miststar.machine.manual"));
+            } else if (my>=53 && my<65 && operation.maximum<MachineGuide.TIERS.size()-1) {
+                tooltip.add(operation.machines(recipe.tier()));
             } else if (my>=65 && (recipe.line().isEmpty() || mx<116)) {
                 if (!recipe.line().isEmpty()) {
                     tooltip.add(text("line_help"));

@@ -5,12 +5,14 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
@@ -20,8 +22,8 @@ final class FactoryPlansScreen extends Screen {
     private static final int WIDTH=304,HEIGHT=220;
     private static final int INK=0xff343434,PAPER=0xffc6c6c6,BLUE=0xff114f66;
     private static final int AMBER=0xffffb23d,TEAL=0xff37d9c7;
-    private static final String[] OPTIONS={"","drive","return","catch"};
-    private static final String[] STATS={"","speed","saving","recovery"};
+    private static final String[] OPTIONS={"","drive","return","catch","enrich"};
+    private static final String[] STATS={"","speed","saving","recovery","fortune"};
     private final Screen previous;
     final PdaIcons ingredients=new PdaIcons();
     private final List<String> lines;
@@ -140,6 +142,7 @@ final class FactoryPlansScreen extends Screen {
     private String moduleId(int index) { return Factories.id(OPTIONS[options[index]],ice?6:moduleTiers[index]); }
     private ItemStack core(int tier) { return icon(plan.core(tier)); }
     private int unlocked() { return plan.unlocked(grade()); }
+    private int optionCount() { return plan.supportsFortune()?OPTIONS.length:OPTIONS.length-1; }
 
     private void changeCore(int step) {
         int next=step==0?(ice?coreTier:6):Math.floorMod(grade()+step,7);
@@ -204,8 +207,9 @@ final class FactoryPlansScreen extends Screen {
         var title=label("title").copy().append("  ·  ").append(label(plan.id()));
         if (lines.size()>1) title.append("   "+(line+1)+"/"+lines.size());
         text(g,title,30,12,182,0xffeffaff,true);
-        diagram(g);
-        materials(g);
+        var upgrades=previewUpgrades();
+        diagram(g,upgrades);
+        materials(g,upgrades.line());
         g.fill(7,195,297,196,0xff858585);
         text(g,hint(),8,202,203,INK,true);
         if (mx>=7 && mx<214 && my>=196 && my<216)
@@ -236,7 +240,14 @@ final class FactoryPlansScreen extends Screen {
         return plan.power()?upgradeHint(plan):label("sockets");
     }
 
-    private void diagram(GuiGraphics g) {
+    private Factories.Upgrades previewUpgrades() {
+        var parts=new Factories.Module[options.length];
+        for (int i=0;i<unlocked();i++) if (options[i]!=0)
+            parts[i]=(Factories.Module)((BlockItem)icon(moduleId(i)).getItem()).getBlock();
+        return plan.evaluate(grade(),parts);
+    }
+
+    private void diagram(GuiGraphics g,Factories.Upgrades upgrades) {
         if (layouts.size()>1)
             button(g,7,32,66,18,label("layout",layout+1,layouts.size()),false,()->select(line,layout+1));
         else if (model) button(g,7,32,66,18,label("reset"),false,this::resetView);
@@ -296,12 +307,19 @@ final class FactoryPlansScreen extends Screen {
             var area=new Area(u,v,side,side,()->{
                 if (index>=unlocked()) return;
                 if (ice || options[index]==0 || moduleTiers[index]==moduleTier)
-                    options[index]=(options[index]+1)%OPTIONS.length;
+                    options[index]=(options[index]+1)%optionCount();
                 moduleTiers[index]=moduleTier;
             },()->{ if (index<unlocked()) options[index]=0; });
             buttons.add(area);
-            if (area.hit(mx,my)) tooltip=label("tip",label(fast?"parallel":"series"),
-                    installed==0?label("empty"):stack.getHoverName());
+            var warning=ice?null:upgrades.warning(i);
+            if (warning!=null) g.fill(u+1,v+side-3,u+side-1,v+side-1,0xffae381c);
+            if (area.hit(mx,my)) {
+                var tip=label("tip",label(fast?"parallel":"series"),installed==0?label("empty"):stack.getHoverName()).copy();
+                if (warning!=null) tip.append("\n").append(warning);
+                else if (!ice && installed!=0 && OPTIONS[installed].equals("enrich"))
+                    tip.append("\n").append(label("fortune")).append(" +"+upgrades.bonus(i));
+                tooltip=tip;
+            }
         }
     }
 
@@ -429,7 +447,7 @@ final class FactoryPlansScreen extends Screen {
         if (hover) tooltip=stack.getHoverName();
     }
 
-    private void materials(GuiGraphics g) {
+    private void materials(GuiGraphics g,Factories.Line line) {
         g.fill(161,32,162,191,0xff909090);
         text(g,label("core"),167,37,78,BLUE,false);
         button(g,247,32,49,18,label(ice?"working":"ice"),ice,()->changeCore(0));
@@ -455,10 +473,11 @@ final class FactoryPlansScreen extends Screen {
         text(g,ice?label("options"):label("active",active,options.length),167,108,choose?71:129,BLUE,false);
         if (choose && button(g,239,105,57,13,Component.translatable("atlas.miststar."+MachineGuide.AGES.get(moduleTier)),
                 false,()->moduleTier=(moduleTier+1)%6)) tooltip=label("module_tier");
-        for (int i=0;i<OPTIONS.length;i++) {
+        boolean minerals=plan.supportsFortune();
+        for (int i=0;i<optionCount();i++) {
             int option=i;
-            x=166+(i==0?0:44+(i-1)*30);
-            int width=i==0?42:27;
+            x=i==0?166:minerals?202+(i-1)*24:210+(i-1)*30;
+            int width=i==0?(minerals?34:42):minerals?22:27;
             boolean hover;
             if (active==0) {
                 g.fill(x,119,x+width,141,0xff999999);
@@ -477,19 +496,18 @@ final class FactoryPlansScreen extends Screen {
             }
             if (i>0) {
                 var icon=icon(Factories.id(OPTIONS[i],ice?6:moduleTier));
-                ingredients.draw(g,icon,x+5,122);
-                if (hover && active>0) tooltip=label("fill",icon.getHoverName()).copy()
-                        .append("\n").append(label("module_match"));
+                ingredients.draw(g,icon,x+(width-16)/2,122);
+                if (hover && active>0) {
+                    var tip=label("fill",icon.getHoverName()).copy().append("\n").append(label("module_match"));
+                    if (OPTIONS[i].equals("enrich")) tip.append("\n").append(Component.translatable("jei.miststar.industry.fortune_help"));
+                    if (minerals && OPTIONS[i].equals("catch")) tip.append("\n").append(label("collector_help"));
+                    tooltip=tip;
+                }
             }
         }
-        int[] totals=new int[OPTIONS.length];
-        if (working()) for (int i=0;i<active;i++) {
-            int option=options[i];
-            totals[option]+=plan.sockets().get(i).bonus(OPTIONS[option],moduleTiers[i]);
-        }
+        int[] totals={0,line.speed(),line.saving(),line.recovery(),line.fortune()};
         g.fill(166,145,296,191,0xff354654);
         if (plan.power()) {
-            var line=new Factories.Line(plan.id(),totals[1],totals[2],totals[3]);
             int power=working()?PowerStation.production(line,plan.kind(),coreTier):0;
             text(g,label("power"),171,150,55,0xffedf6fc,false);
             text(g,Component.literal(power+" FE/t"),228,150,65,AMBER,true);
@@ -499,10 +517,24 @@ final class FactoryPlansScreen extends Screen {
             text(g,Component.literal("+"+(line.saving()+line.recovery())+"%"),257,178,36,TEAL,true);
             return;
         }
-        for (int i=1;i<OPTIONS.length;i++) {
-            int y=150+(i-1)*14,color=i==1?AMBER:TEAL;
-            text(g,label(STATS[i]),171,y,84,0xffedf6fc,false);
-            text(g,Component.literal("+"+totals[i]+"%"),257,y,36,color,true);
+        for (int i=1;i<optionCount();i++) {
+            int y=minerals?147+(i-1)*11:150+(i-1)*14,color=i==1?AMBER:TEAL;
+            boolean capture=minerals && OPTIONS[i].equals("catch");
+            boolean fortune=OPTIONS[i].equals("enrich");
+            String value="+"+totals[i]+(fortune?"":"%");
+            if (capture) {
+                var rates=new StringJoiner(" / ").setEmptyValue("+0%");
+                for (int rate:line.collectors()) rates.add("+"+rate+"%");
+                value=rates.toString();
+                if (mx>=166 && mx<296 && my>=y-1 && my<y+10) tooltip=label("collector_help");
+            }
+            // 单值共用加号列，多件捕集器按槽序向左扩展
+            int width=capture?Math.clamp(font.width(value),30,76):30;
+            text(g,label(capture?"collectors":STATS[i]),171,y,120-width,0xffedf6fc,false);
+            text(g,Component.literal(value),293-width,y,width,color,false);
+            if (fortune && mx>=166 && mx<296 && my>=y-1 && my<y+10)
+                tooltip=Component.translatable("jei.miststar.industry.fortune").append("\n")
+                        .append(Component.translatable("jei.miststar.industry.fortune_help"));
         }
     }
 

@@ -80,8 +80,14 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
                 && fluid.getAmount()>=inputFluid.getAmount());
     }
 
+    boolean acceptsTier(int machineTier) {
+        // 同种晶矿在能脉档改用四倍分选配方
+        if (machineTier<tier) return false;
+        return !line.equals("sorting") || machineTier<5 || (machineTier==5 && tier==5);
+    }
+
     @Override public boolean matches(RecipeInput in,Level level) {
-        return in instanceof Input machine && machine.kind().equals(kind) && machine.tier()>=tier
+        return in instanceof Input machine && machine.kind().equals(kind) && acceptsTier(machine.tier())
                 && (line.isEmpty() || line.equals(machine.line())) && (mode<0 || mode==machine.mode())
                 && complete(in.size()>0?in.getItem(0):ItemStack.EMPTY,in.size()>1?in.getItem(1):ItemStack.EMPTY,machine.fluid());
     }

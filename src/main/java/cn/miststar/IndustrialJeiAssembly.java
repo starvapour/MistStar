@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 
 final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
     static final RecipeType<Factories.Plan> TYPE=new RecipeType<>(Cocoon.id("machine/assembly"),Factories.Plan.class);
-    static final List<String> OPTIONS=List.of("drive","return","catch");
+    private static final List<String> OPTIONS=List.of("drive","return","catch","enrich");
     private final IDrawable icon;
 
     IndustrialJeiAssembly(IGuiHelper gui) { icon=gui.createDrawableItemStack(part("bed",4,1)); }
@@ -50,6 +50,10 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
     }
     private static List<Factories.Plan> layouts(Factories.Plan plan) {
         return Factories.PLANS.stream().filter(p->p.id().equals(plan.id())).toList();
+    }
+
+    private static int optionCount(Factories.Plan plan) {
+        return plan.supportsFortune()?OPTIONS.size():OPTIONS.size()-1;
     }
 
     @Override public ResourceLocation getRegistryName(Factories.Plan plan) {
@@ -129,10 +133,19 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
                 x+=23;
             }
         }
-        if (!plan.sockets().isEmpty()) for (int i=0;i<OPTIONS.size();i++) {
-            var option=layout.addSlot(RecipeIngredientRole.CATALYST,103+i*22,41).setStandardSlotBackground()
-                    .addItemStacks(variants(OPTIONS.get(i),focus<0?plan.tier():4,1,focus))
-                    .addRichTooltipCallback((slot,tip)->upgrades(tip,plan));
+        int count=optionCount(plan);
+        if (!plan.sockets().isEmpty()) for (int i=0;i<count;i++) {
+            String part=OPTIONS.get(i);
+            var option=layout.addSlot(RecipeIngredientRole.CATALYST,147-(count-1-i)*22,41).setStandardSlotBackground()
+                    .addItemStacks(variants(part,focus<0?plan.tier():4,1,focus))
+                    .addRichTooltipCallback((slot,tip)->{
+                        if (part.equals("enrich")) {
+                            tip.add(text("fortune"));
+                            tip.add(text("fortune_help"));
+                        } else if (part.equals("catch") && plan.supportsFortune())
+                            tip.add(Component.translatable("factory.miststar.plan.collector_help"));
+                        upgrades(tip,plan);
+                    });
             if (focus<0) required.add(option);
         }
         layout.createFocusLink(required);
@@ -145,7 +158,7 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
         var name=part(plan.id(),grade,1).getHoverName();
         var heading=alternatives.size()>1?text("layout",name,alternatives.indexOf(plan)+1,alternatives.size()):name;
         fit(g,heading,2,2,164,0x205453);
-        if (!plan.sockets().isEmpty()) fit(g,text("sockets",plan.sockets().size()),2,45,95,0x214e83);
+        if (!plan.sockets().isEmpty()) fit(g,text("sockets",plan.sockets().size()),2,45,161-optionCount(plan)*22,0x214e83);
         var minimum=Machines.item(plan.core(plan.tier())).getDescription();
         var note=grade==6?Component.translatable("factory.miststar.plan.frozen"):grade<plan.tier()
                 ?Component.translatable("factory.miststar.plan.display",minimum):text("machine",minimum);
