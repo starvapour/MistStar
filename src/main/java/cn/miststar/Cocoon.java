@@ -10,15 +10,20 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
@@ -36,11 +41,20 @@ public final class Cocoon {
     private static final DeferredRegister<FluidType> TYPES=DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES,"miststar");
     private static final DeferredRegister<Fluid> FLUIDS=DeferredRegister.create(Registries.FLUID,"miststar");
     static final DeferredHolder<FluidType, FluidType> TYPE=TYPES.register(ENZYME,()->new FluidType(FluidType.Properties.create()
-            .canSwim(true).canDrown(true).supportsBoating(true).canPushEntity(true).canConvertToSource(true)));
+            .canSwim(true).canDrown(true).supportsBoating(true).canPushEntity(true).canConvertToSource(true)) {
+        // 星海由维度生成器铺设，容器没有可放置的酶液状态
+        @Override public FluidState getStateForPlacement(BlockAndTintGetter level,BlockPos pos,FluidStack stack) {
+            return Fluids.EMPTY.defaultFluidState();
+        }
+    });
     static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SOURCE=FLUIDS.register(ENZYME,()->new BaseFlowingFluid.Source(properties()));
     static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOW=FLUIDS.register("flowing_"+ENZYME,()->new BaseFlowingFluid.Flowing(properties()));
     static final DeferredHolder<Block, LiquidBlock> LIQUID=Miststar.BLOCKS.register(ENZYME,()->
-            new LiquidBlock(SOURCE.get(),BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable()));
+            new LiquidBlock(SOURCE.get(),BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable()) {
+                @Override public ItemStack pickupBlock(Player player,LevelAccessor level,BlockPos pos,BlockState state) {
+                    return ItemStack.EMPTY;
+                }
+            });
 
     static final DeferredHolder<Block, Block> ROCK=Miststar.BLOCKS.register(LATTICE,()->new TransparentBlock(
             BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(-1,3600000).pushReaction(PushReaction.BLOCK)

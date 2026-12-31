@@ -16,20 +16,16 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidType;
 
-final class MaterialVapor extends SealedFluid {
+// 储运使用流体接口，世界中由气团负责升空与回收
+final class MaterialVapor extends Fluid {
+    private final Supplier<FluidType> type;
     final int sealedTint;
+
     MaterialVapor(Supplier<FluidType> type) { this(type,0); }
     MaterialVapor(Supplier<FluidType> type,int tint) {
-        super(type);
+        this.type=type;
         sealedTint=tint;
     }
-}
-
-// 密封低温液体与气体均不生成流动方块，物相仍按各自流体类型区分
-abstract class SealedFluid extends Fluid {
-    private final Supplier<FluidType> type;
-
-    SealedFluid(Supplier<FluidType> type) { this.type=type; }
 
     @Override public FluidType getFluidType() { return type.get(); }
     @Override public Item getBucket() { return Items.AIR; }

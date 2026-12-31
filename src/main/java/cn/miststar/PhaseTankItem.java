@@ -84,9 +84,7 @@ final class PhaseTankItem extends BlockItem {
             lines.add(Component.translatable(tier==2?"hint.miststar.tank_passive":"hint.miststar.tank_flow",
                     PhaseTank.rate(gas,tier)).withStyle(ChatFormatting.GRAY));
         }
-        String hint=medium.isEmpty()?"hint.miststar.tank_use":medium.getFluid() instanceof ProcessFluids.Cryogen?
-                "hint.miststar.cryogen_sealed":ReactorGases.sealed(medium.getFluid())?
-                "hint.miststar.tank_sealed":"hint.miststar.tank_filled";
+        String hint=medium.isEmpty()?"hint.miststar.tank_use":"hint.miststar.tank_filled";
         lines.add(Component.translatable(hint).withStyle(ChatFormatting.GRAY));
     }
 
@@ -115,7 +113,7 @@ final class PhaseTankItem extends BlockItem {
         if (hit==null || hit.getType()!=HitResult.Type.BLOCK) return InteractionResult.FAIL;
         var state=level.getBlockState(hit.getBlockPos());
         if (medium(state))
-            return canCollect(PhaseTank.contents(held),source(state))?InteractionResult.PASS:InteractionResult.FAIL;
+            return canCollect(held,PhaseTank.contents(held),source(state))?InteractionResult.PASS:InteractionResult.FAIL;
         // 含水方块的液面方向不一定是实际点击面，放罐按原版实体轮廓复核。
         var solid=state.getFluidState().isEmpty()?hit:
                 level.clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
@@ -153,8 +151,9 @@ final class PhaseTankItem extends BlockItem {
         return hit;
     }
 
-    private boolean canCollect(FluidStack current,FluidStack unit) {
-        return PhaseTank.accepts(gas,unit) && current.getAmount()<=PhaseTank.capacity(tier)-unit.getAmount()
+    private boolean canCollect(ItemStack held,FluidStack current,FluidStack unit) {
+        return PhaseTank.accepts(gas,unit) && ProcessFluids.accepts(unit.getFluid(),tier,PhaseTank.jacket(held))
+                && current.getAmount()<=PhaseTank.capacity(tier)-unit.getAmount()
                 && (current.isEmpty() || FluidStack.isSameFluidSameComponents(current,unit));
     }
 
@@ -169,7 +168,7 @@ final class PhaseTankItem extends BlockItem {
     boolean burnFrom(Player player,ItemStack held,IFluidHandler source) {
         if (tier!=0 || !canUse(player,held)) return false;
         var unit=source.drain(PhaseTank.capacity(tier),IFluidHandler.FluidAction.SIMULATE);
-        return canCollect(PhaseTank.contents(held),unit) && burnIfHot(player,held,unit);
+        return canCollect(held,PhaseTank.contents(held),unit) && burnIfHot(player,held,unit);
     }
 
     private record Target(BlockPos pos,Direction face) {}
@@ -205,7 +204,7 @@ final class PhaseTankItem extends BlockItem {
 
     private FluidStack source(BlockState state) {
         if (gas) return state.getBlock() instanceof VaporCloud cloud
-                ?new FluidStack(MaterialPhases.vapor(cloud.material),VOLUME):FluidStack.EMPTY;
+                ?new FluidStack(cloud.fluid(),VOLUME):FluidStack.EMPTY;
         var fluid=state.getFluidState();
         if (!(state.getBlock() instanceof LiquidBlock) || state.hasBlockEntity() || !fluid.isSource()) return FluidStack.EMPTY;
         return new FluidStack(fluid.getType(),VOLUME);
@@ -213,9 +212,8 @@ final class PhaseTankItem extends BlockItem {
 
     private BlockState emitted(Level level,BlockPos pos,FluidStack unit) {
         if (gas) {
-            for (String key:MaterialPhases.MATERIALS)
-                if (unit.is(MaterialPhases.vapor(key))) return MaterialPhases.cloud(key).connected(level,pos);
-            return null;
+            var cloud=VaporCloud.forFluid(unit.getFluid());
+            return cloud==null?null:cloud.connected(level,pos);
         }
         var type=unit.getFluidType();
         var fluid=type.getStateForPlacement(level,pos,unit);
@@ -255,7 +253,6 @@ final class PhaseTankItem extends BlockItem {
         var held=player.getItemInHand(hand);
         if (!canUse(player,held)) return InteractionResultHolder.pass(held);
         var current=PhaseTank.contents(held);
-        if (current.getFluid() instanceof ProcessFluids.Cryogen || ReactorGases.sealed(current.getFluid())) return InteractionResultHolder.pass(held);
         // 一格世界方块不携带流体组件。带组分的介质仍可在两个容器之间转移
         if (!current.isComponentsPatchEmpty()) return InteractionResultHolder.fail(held);
         boolean pour=!player.isSecondaryUseActive() && current.getAmount()>=VOLUME;
@@ -263,7 +260,7 @@ final class PhaseTankItem extends BlockItem {
         if (target==null) return pour?InteractionResultHolder.fail(held):InteractionResultHolder.pass(held);
         var state=level.getBlockState(target.pos);
         var unit=pour?current.copyWithAmount(VOLUME):source(state);
-        if (!pour && !canCollect(current,unit)) return InteractionResultHolder.pass(held);
+        if (!pour && !canCollect(held,current,unit)) return InteractionResultHolder.pass(held);
         if (level.isClientSide) return InteractionResultHolder.success(held);
 
         if (pour) {

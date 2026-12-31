@@ -106,7 +106,7 @@ public final class Miststar {
             () -> BlockEntityType.Builder.of(StarLamp.Projection::new,Shore.block(StarLamp.ID)).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VaporCloud.Flight>> VAPOR_LIFT =
             ANCHORS.register("vapor_lift",()->BlockEntityType.Builder.of(VaporCloud.Flight::new,
-                    MaterialPhases.MATERIALS.stream().map(MaterialPhases::cloud).toArray(Block[]::new)).build(null));
+                    VaporCloud.all()).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DishBloom.Anchor>> DISH_ROOT = ANCHORS.register("dish_bloom_root",
             () -> BlockEntityType.Builder.of(DishBloom.Anchor::new,Shore.block(DishBloom.ID)).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SilkAnchor>> SILK = ANCHORS.register("silk_anchor",

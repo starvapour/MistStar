@@ -52,6 +52,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -240,7 +241,11 @@ final class PhaseTank extends Block implements EntityBlock {
     }
 
     static boolean accepts(boolean gas,FluidStack fluid) {
-        return !fluid.isEmpty() && gas==fluid.getFluidType().isLighterThanAir();
+        return !fluid.isEmpty() && accepts(gas,fluid.getFluidType());
+    }
+
+    static boolean accepts(boolean gas,FluidType type) {
+        return type!=Cocoon.TYPE.get() && gas==type.isLighterThanAir();
     }
 
     static boolean allowsTemperature(int tier,int kelvin) {
@@ -259,7 +264,7 @@ final class PhaseTank extends Block implements EntityBlock {
     // 旧存量按原始容量校验。扩容后超过原值的存量随罐记录档位，调低配置仍可取出，复制到低档罐则无效。
     private static boolean valid(SimpleFluidContent sample,boolean gas,int tier,int expandedTier,boolean jacket) {
         int limit=expandedTier==tier?TankTuning.MAX_CAPACITY:TankTuning.defaultCapacity(tier);
-        return sample.isEmpty() || sample.getAmount()<=limit && sample.getFluidType().isLighterThanAir()==gas
+        return sample.isEmpty() || sample.getAmount()<=limit && accepts(gas,sample.getFluidType())
                 && ProcessFluids.accepts(sample.getFluid(),tier,jacket) && (tier!=0 || accepts(gas,tier,sample.copy()));
     }
 

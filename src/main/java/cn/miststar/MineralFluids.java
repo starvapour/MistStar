@@ -60,19 +60,23 @@ final class MineralFluids {
                     ThermalContact.apply(entity,celsius,false);
             }
 
-            // 交给原版流体执行环境动画，配对源头和流动状态，不引入原版岩浆的随机点火
             @Override public void animateTick(BlockState state,Level level,BlockPos pos,RandomSource random) {
-                var fluid=state.getFluidState();
-                var base=hot?Fluids.LAVA:Fluids.WATER;
-                var animation=fluid.isSource()?base.defaultFluidState():
-                        base.getFlowing(fluid.getAmount(),fluid.getValue(net.minecraft.world.level.material.FlowingFluid.FALLING));
-                animation.animateTick(level,pos,random);
+                animate(state,level,pos,random,hot);
             }
         });
         // 使用原版桶类以便 NeoForge 自动提供容器流体能力
         bucket=id+"_bucket";
         Wildlife.item(bucket,()->new BucketItem(source.get(),
                 new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    }
+
+    // 交给原版流体执行环境动画，配对源头和流动状态，不引入原版岩浆的随机点火
+    static void animate(BlockState state,Level level,BlockPos pos,RandomSource random,boolean hot) {
+        var fluid=state.getFluidState();
+        var base=hot?Fluids.LAVA:Fluids.WATER;
+        var animation=fluid.isSource()?base.defaultFluidState():
+                base.getFlowing(fluid.getAmount(),fluid.getValue(net.minecraft.world.level.material.FlowingFluid.FALLING));
+        animation.animateTick(level,pos,random);
     }
 
     private BaseFlowingFluid.Properties properties() {

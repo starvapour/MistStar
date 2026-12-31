@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "miststar:liquid_nitrogen"
+    "miststar:liquid_nitrogen",
+    "miststar:flowing_liquid_nitrogen"
   ]
 }

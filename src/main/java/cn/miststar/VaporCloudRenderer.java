@@ -154,7 +154,7 @@ final class VaporCloudRenderer implements BlockEntityRenderer<VaporCloud.Flight>
         var atlas=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         var side=atlas.apply(SIDE);
         var end=atlas.apply(END);
-        var shell=new Shell(stack.last(),out,light,overlay,MaterialPhases.color(gas.material),cloud.lift);
+        var shell=new Shell(stack.last(),out,light,overlay,gas.color,cloud.lift);
         if (below==null || bottom>below.lift+EPS) shell.cap(end,bottom+EPS,false);
         if (above==null || above.bottom()>cloud.lift+EPS) shell.cap(end,top-EPS,true);
         for (var dir:Direction.Plane.HORIZONTAL) shell.flank(side,dir,pos,gas,bottom,top);

@@ -5,6 +5,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 final class CreativeCatalog {
     enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, MACHINES, INDUSTRIAL_PARTS, FOOD, TOOLS, MODELS, RECORDS, EGGS }
@@ -434,23 +437,30 @@ final class CreativeCatalog {
             }
         }
         if (tab==Tab.MACHINES) {
-            // 五种粒子样本紧随空的聚集形储罐，蒸气样本单独排列
+            // 超宏族粒子使用独立的聚集形储罐，五种样本保留在机器页
             for (String particle:HyperParticles.ids())
                 output.accept(HyperParticles.filled(particle,HyperParticles.capacity()));
-            for (String material:MaterialPhases.MATERIALS)
-                output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
-                        MaterialPhases.vapor(material),PhaseTank.capacity(1))));
-            for (var key:ProcessFluids.COLD)
-                output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
-                        ProcessFluids.get(key),PhaseTank.capacity(5)),5));
-            for (var gas:ReactorGases.ALL)
-                output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(gas.fluid(),PhaseTank.capacity(1))));
         }
         // 新接入且尚未写入显式排序表的物品自动按类型归位，避免漏出创造栏
         byId.entrySet().stream()
                 .filter(e -> !emitted.contains(e.getKey()) && classify(e.getKey(), e.getValue()) == tab)
                 .sorted(Map.Entry.comparingByKey())
                 .forEach(e -> output.accept(e.getValue()));
+    }
+
+    private static ItemStack fullTank(Fluid fluid) {
+        return PhaseTank.filled(new FluidStack(fluid,PhaseTank.capacity(5)),5);
+    }
+
+    // 这里只列源流体的满罐，空罐按原物品顺序留在机器页
+    private static void fillFluids(CreativeModeTab.Output output) {
+        output.accept(fullTank(Fluids.WATER));
+        output.accept(fullTank(Fluids.LAVA));
+        for (var oil:ProcessFluids.OILS) output.accept(fullTank(ProcessFluids.get(oil)));
+        for (var cold:ProcessFluids.COLD) output.accept(fullTank(ProcessFluids.get(cold)));
+        for (var key:MaterialPhases.MATERIALS) output.accept(fullTank(MaterialPhases.liquid(key)));
+        for (var gas:ReactorGases.ALL) output.accept(fullTank(gas.fluid()));
+        for (var key:MaterialPhases.MATERIALS) output.accept(fullTank(MaterialPhases.vapor(key)));
     }
 
     static void register() {
@@ -479,6 +489,10 @@ final class CreativeCatalog {
                 .title(Component.translatable("itemGroup.miststar.machines"))
                 .icon(() -> new ItemStack(Wildlife.get(PhaseTank.tank(false,3))))
                 .displayItems((p, out) -> fill(Tab.MACHINES, out)).build());
+        Miststar.TABS.register("fluids", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.miststar.fluids"))
+                .icon(() -> fullTank(Fluids.WATER))
+                .displayItems((p, out) -> fillFluids(out)).build());
         Miststar.TABS.register("industrial_parts", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.miststar.industrial_parts"))
                 .icon(() -> MachineGuide.item("bronze_gear").getDefaultInstance())

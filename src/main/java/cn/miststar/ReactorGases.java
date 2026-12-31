@@ -18,7 +18,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-// 管道和罐内的工质，不参与矿物蒸气的凝结和气团生成
+// 工艺气体沿用各自的温度和颜色，放出气团时不走矿物蒸气的相变表
 final class ReactorGases {
     private ReactorGases() {}
 
@@ -27,15 +27,18 @@ final class ReactorGases {
     private static final boolean MEK=ModList.get().isLoaded("mekanism");
     private static final ResourceLocation MEK_STEAM=ResourceLocation.parse("mekanism:steam");
 
-    record Gas(String id,int tint,Supplier<? extends Fluid> source) {
+    record Gas(String id,int tint,Supplier<? extends Fluid> source,Supplier<VaporCloud> block) {
         Fluid fluid() { return source.get(); }
+        VaporCloud cloud() { return block.get(); }
     }
 
     private static Gas gas(String id,int tint,int kelvin) {
         var type=TYPES.register(id,()->new FluidType(FluidType.Properties.create()
                 .temperature(kelvin).density(-1).viscosity(100).lightLevel(0)
                 .canSwim(false).canDrown(false).canHydrate(false).canExtinguish(false).canConvertToSource(false)));
-        return new Gas(id,tint,FLUIDS.register(id,()->new MaterialVapor(type,tint)));
+        var source=FLUIDS.register(id,()->new MaterialVapor(type,tint));
+        var block=Miststar.BLOCKS.register(id,()->new VaporCloud(id,source,tint,kelvin-273,0));
+        return new Gas(id,tint,source,block);
     }
 
     private static final Gas DEUTERIUM=gas("deuterium",0xff51ccff,298);

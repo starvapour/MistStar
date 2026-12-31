@@ -24,9 +24,10 @@ public final class MineralFluidTextures {
             bind(event,oil.getFluidType(),texture.withSuffix("_still"),texture.withSuffix("_flow"),ProcessFluids.tint(oil));
         }
         var frost=Cocoon.id("block/phase_gem_still");
+        var frostFlow=Cocoon.id("block/phase_gem_flow");
         for (String id:ProcessFluids.COLD) {
             var fluid=(ProcessFluids.Cryogen)ProcessFluids.get(id);
-            bind(event,fluid.getFluidType(),frost,frost,fluid.tint);
+            bind(event,fluid.getFluidType(),frost,frostFlow,fluid.tint);
         }
         for (var medium:ReactorGases.ALL) {
             var texture=Cocoon.id("block/reactor_gas_"+medium.id());
@@ -53,6 +54,7 @@ public final class MineralFluidTextures {
     }
 
     @SubscribeEvent public static void colors(RegisterColorHandlersEvent.Block event) {
+        for (var gas:ReactorGases.ALL) event.register((state,level,pos,tint)->gas.tint(),gas.cloud());
         for (String material:MaterialPhases.MATERIALS) {
             int color=MaterialPhases.color(material);
             event.register((state,level,pos,tint)->color,MaterialPhases.cloud(material));

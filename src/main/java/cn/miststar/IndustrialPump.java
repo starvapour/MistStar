@@ -55,7 +55,7 @@ final class IndustrialPump {
 
     private static boolean liquid(BlockState state) {
         return state.getBlock() instanceof LiquidBlock && !state.hasBlockEntity()
-                && !state.getFluidState().getFluidType().isLighterThanAir();
+                && PhaseTank.accepts(false,state.getFluidState().getFluidType());
     }
 
     private static boolean source(ServerLevel level,BlockPos pos,Fluid fluid) {
@@ -87,6 +87,7 @@ final class IndustrialPump {
         var start=surface(level,held);
         if (start==null) return null;
         var fluid=level.getFluidState(start).getType();
+        if (!ProcessFluids.accepts(fluid,machine.tier,false)) return null;
         var queue=new ArrayDeque<Path>();
         boolean[] seen=new boolean[WIDTH*WIDTH];
         seen[RADIUS*WIDTH+RADIUS]=true;

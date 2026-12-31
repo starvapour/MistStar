@@ -70,7 +70,8 @@ final class IndustrialFluids {
     }
 
     boolean accepts(FluidStack stack) {
-        if (!inlet || stack.isEmpty() || !PhaseTank.allowsTemperature(e.tier,stack.getFluidType().getTemperature(stack))) return false;
+        if (!inlet || stack.isEmpty() || stack.getFluidType()==Cocoon.TYPE.get()
+                || !PhaseTank.allowsTemperature(e.tier,stack.getFluidType().getTemperature(stack))) return false;
         return switch (e.kind) {
             case "filler" -> true;
             case "caster" -> e.industry.casts(stack);

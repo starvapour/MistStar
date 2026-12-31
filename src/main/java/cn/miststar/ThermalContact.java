@@ -11,9 +11,13 @@ final class ThermalContact {
     private record Touch(long tick,int damage) {}
     private static final Map<Entity,Touch> CONTACTS=new WeakHashMap<>();
 
+    static int damage(int celsius,boolean gas) {
+        return celsius>=(gas?1000:700)?4:celsius>=(gas?500:300)?2:celsius>=(gas?150:100)?1:0;
+    }
+
     static void apply(Entity entity,int celsius,boolean gas) {
         if (entity.level().isClientSide || entity.fireImmune() || !entity.isAlive() || entity.isSpectator()) return;
-        int damage=celsius>=(gas?1000:700)?4:celsius>=(gas?500:300)?2:celsius>=(gas?150:100)?1:0;
+        int damage=damage(celsius,gas);
         if (damage==0) return;
         long tick=entity.level().getGameTime();
         var previous=CONTACTS.get(entity);

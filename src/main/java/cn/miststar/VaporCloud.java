@@ -1,9 +1,12 @@
 package cn.miststar;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +30,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -38,13 +42,40 @@ final class VaporCloud extends Block implements EntityBlock {
     static final int FLAGS=UPDATE_CLIENTS;
     private static final VoxelShape EXPOSED=Shapes.box(0,1d/9,0,1,1,1);
     final String material;
+    final int color,celsius;
+    private final Supplier<? extends Fluid> source;
+    private final boolean hot;
 
     VaporCloud(String material) {
-        super(Properties.of().noCollission().noOcclusion().dynamicShape().lightLevel(s->MaterialPhases.light(material,true)).replaceable().noLootTable().pushReaction(PushReaction.DESTROY));
+        this(material,()->MaterialPhases.vapor(material),MaterialPhases.color(material),
+                MaterialPhases.celsius(material,true),MaterialPhases.light(material,true));
+    }
+
+    VaporCloud(String material,Supplier<? extends Fluid> source,int color,int celsius,int light) {
+        super(Properties.of().noCollission().noOcclusion().dynamicShape().lightLevel(s->light).replaceable().noLootTable().pushReaction(PushReaction.DESTROY));
         this.material=material;
+        this.source=source;
+        this.color=color;
+        this.celsius=celsius;
+        this.hot=ThermalContact.damage(celsius,true)>0;
         var state=defaultBlockState().setValue(BOTTOM,true);
         for (var side:Direction.Plane.HORIZONTAL) state=state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side),false);
         registerDefaultState(state);
+    }
+
+    Fluid fluid() { return source.get(); }
+
+    static VaporCloud[] all() {
+        return Stream.concat(MaterialPhases.MATERIALS.stream().map(MaterialPhases::cloud),
+                ReactorGases.ALL.stream().map(ReactorGases.Gas::cloud)).toArray(VaporCloud[]::new);
+    }
+
+    // 气团和对应气体共用注册名，收放时再核对原生流体身份
+    static VaporCloud forFluid(Fluid fluid) {
+        fluid=ReactorGases.canonical(fluid);
+        if (!(fluid instanceof MaterialVapor)) return null;
+        var block=BuiltInRegistries.BLOCK.get(BuiltInRegistries.FLUID.getKey(fluid));
+        return block instanceof VaporCloud cloud && cloud.fluid()==fluid?cloud:null;
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
@@ -104,7 +135,7 @@ final class VaporCloud extends Block implements EntityBlock {
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.ENTITYBLOCK_ANIMATED; }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type) {
-        if (level.isClientSide || type!=Miststar.VAPOR_LIFT.get()) return null;
+        if (!hot || level.isClientSide || type!=Miststar.VAPOR_LIFT.get()) return null;
         return (world,pos,block,be)->{
             // 仍在原格的身体交给 entityInside，补算已经上浮到上一格的部分
             if (!(be instanceof Flight flight) || flight.start<0) return;
@@ -113,7 +144,7 @@ final class VaporCloud extends Block implements EntityBlock {
             double x=pos.getX(),y=pos.getY()+1,z=pos.getZ();
             var edge=new net.minecraft.world.phys.AABB(x,y,z,x+1,y+h,z+1);
             for (var target:world.getEntities((Entity)null,edge))
-                ThermalContact.apply(target,MaterialPhases.celsius(material,true),true);
+                ThermalContact.apply(target,celsius,true);
         };
     }
 
@@ -142,8 +173,8 @@ final class VaporCloud extends Block implements EntityBlock {
     }
 
     @Override protected void entityInside(BlockState state,Level level,BlockPos pos,Entity entity) {
-        if (entity.getBoundingBox().maxY>pos.getY()+lift(level,pos,0)+(state.getValue(BOTTOM)?1d/9:0))
-            ThermalContact.apply(entity,MaterialPhases.celsius(material,true),true);
+        if (hot && entity.getBoundingBox().maxY>pos.getY()+lift(level,pos,0)+(state.getValue(BOTTOM)?1d/9:0))
+            ThermalContact.apply(entity,celsius,true);
     }
 
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {

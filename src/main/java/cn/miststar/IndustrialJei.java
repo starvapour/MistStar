@@ -161,15 +161,16 @@ final class IndustrialJei {
         for (var gas:ReactorGases.fluids())
             fluids(entries,BuiltInRegistries.FLUID.getKey(gas).getPath(),gas,false);
         for (String key:ProcessFluids.OILS) fluids(entries,key,ProcessFluids.get(key),true);
-        for (String key:ProcessFluids.COLD) fluids(entries,key,ProcessFluids.get(key),false);
+        for (String key:ProcessFluids.COLD) fluids(entries,key,ProcessFluids.get(key),true);
         OPERATIONS.forEach((key,operation)->registration.addRecipes(operation.type,entries.get(key)));
     }
 
-    // 泵只抽取世界中的液体源块，气体与密封冷媒使用容器转移
+    // 抽液示例按无夹层泵体的绝热等级显示最低档位
     private static void fluids(Map<String,List<Entry>> entries,String name,Fluid fluid,boolean sourceBlock) {
         var batch=new FluidStack(fluid,1000);
         if (sourceBlock) {
-            var pump=new IndustrialRecipe("pump",2,"",Ingredient.EMPTY,0,Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,
+            int tier=ProcessFluids.accepts(fluid,2,false)?2:ProcessFluids.accepts(fluid,4,false)?4:5;
+            var pump=new IndustrialRecipe("pump",tier,"",Ingredient.EMPTY,0,Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,
                     batch,batch,false,0,60);
             entries.get("pump").add(new Entry(Cocoon.id("jei/pump/"+name),pump));
         }
