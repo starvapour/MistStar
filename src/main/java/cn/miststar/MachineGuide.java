@@ -40,7 +40,7 @@ final class MachineGuide {
             "power_renewable_stations","power_thermal_stations","power_nuclear_stations",
             "compute_core","compute_array",
             "machine_assembly","machine_modules",
-            "factory_ore_lines","factory_forming_lines","factory_microfab_lines","factory_thermal_lines",
+            "factory_ore_lines","factory_forming_lines","factory_microfab_lines","factory_thermal_lines","factory_process_lines",
             "machine_storage","storage_units","storage_parts");
     static final List<String> TIERS=List.of("wood","stone","iron","cnc","super","vein");
     static final List<String> AGES=TIERS.stream().map(t->"machine_age_"+t).toList();

@@ -29,7 +29,7 @@ final class StorageCore extends BlockEntity {
     final StoragePool stock;
     final StorageTransfer transfer=new StorageTransfer();
     int width,depth,height,cells;
-    boolean formed,dirty=true;
+    boolean formed,dirty=true,jacket;
     StorageCore leader;
     StorageStructure layout;
     private boolean pending,shapeChanged;
@@ -63,6 +63,13 @@ final class StorageCore extends BlockEntity {
     int typeLimit() { return StorageConfig.types(tier)*cells; }
     int rate() { return StorageConfig.rate(kind,tier); }
     long capacity() { return (long)StorageConfig.unit(kind,tier)*cells; }
+    boolean insulate() {
+        if (jacket || kind!=Storage.Kind.LIQUID || tier!=4 || isRemoved()) return false;
+        jacket=true;
+        changed();
+        if (leader!=null) leader.stock.jackets++;
+        return true;
+    }
 
     void changed() {
         setChanged();
@@ -136,7 +143,7 @@ final class StorageCore extends BlockEntity {
 
     ItemStack pack() {
         var stack=new ItemStack(getBlockState().getBlock());
-        if (local.amount()>0) {
+        if (local.amount()>0 || jacket) {
             saveToItem(stack,level.registryAccess());
             stack.set(DataComponents.MAX_STACK_SIZE,1);
         }
@@ -146,6 +153,12 @@ final class StorageCore extends BlockEntity {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.saveAdditional(tag,provider);
         local.save(tag,provider);
+        if (jacket) {
+            tag.putBoolean("VacuumJacket",true);
+            var contents=tag.getCompound(StorageStock.KEY);
+            contents.putString("Kind",kind.name());
+            tag.put(StorageStock.KEY,contents);
+        }
     }
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
@@ -162,6 +175,7 @@ final class StorageCore extends BlockEntity {
             medium=tag.getString("Medium");
             tint=tag.getInt("Tint");
         } else {
+            jacket=kind==Storage.Kind.LIQUID && tier==4 && tag.getBoolean("VacuumJacket");
             local.load(tag,provider);
             dirty=true;
         }

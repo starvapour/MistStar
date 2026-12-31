@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "miststar:blocks/depleted_sandstone",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:depleted_sandstone"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

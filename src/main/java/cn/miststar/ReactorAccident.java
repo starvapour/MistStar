@@ -32,7 +32,8 @@ final class ReactorAccident {
             cell.locate(pos,origin,face);
             var state=Factories.loaded(level,pos);
             if (state==null || FactoryLookup.binding(level,pos)!=binding) return false;
-            boolean molten=cell.y()==0 && (cell.z()==1 && Math.abs(cell.x())==1 || cell.z()==2 && cell.x()==0);
+            // 从机头向堆底弯折流出，四格逐面衔接，保留其余方块的原有处理。
+            boolean molten=cell.y()==0 && (cell.z()==1 && (cell.x()==0 || cell.x()==1) || cell.z()==2 && cell.x()==1);
             pieces.add(new Piece(pos.immutable(),state,molten));
         }
         for (var slot:plan.sockets()) {

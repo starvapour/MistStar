@@ -13,7 +13,8 @@
   },
   "rewards": {
     "recipes": [
-      "miststar:copper_boiler_coil"
+      "miststar:copper_boiler_coil",
+      "miststar:laminated_board"
     ]
   }
 }

@@ -336,6 +336,46 @@
     {
       "id": "miststar:helium",
       "required": false
+    },
+    {
+      "id": "miststar:natural_gas",
+      "required": false
+    },
+    {
+      "id": "miststar:methane",
+      "required": false
+    },
+    {
+      "id": "miststar:mixed_hydrocarbons",
+      "required": false
+    },
+    {
+      "id": "miststar:helium_tail_gas",
+      "required": false
+    },
+    {
+      "id": "miststar:nitrogen",
+      "required": false
+    },
+    {
+      "id": "miststar:olefin",
+      "required": false
+    },
+    {
+      "id": "miststar:compressed_helium",
+      "required": false
+    },
+    {
+      "id": "miststar:compressed_nitrogen",
+      "required": false
+    },
+    {
+      "id": "miststar:compressed_hydrogen",
+      "required": false
+    },
+    {
+      "id": "miststar:compressed_oxygen",
+      "required": false
     }
   ]
 }

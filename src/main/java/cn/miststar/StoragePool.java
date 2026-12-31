@@ -26,6 +26,7 @@ final class StoragePool {
     private int nextId;
 
     StoragePool(StorageCore owner) { this.owner=owner; }
+    int jackets;
 
     // 正常容量的总和可用 long 表示。异常超大存量只钳制显示，不截断后续出库的余额。
     private static final class Total {
@@ -106,6 +107,7 @@ final class StoragePool {
     }
 
     void bind(List<StorageCore> members) {
+        jackets=0;
         readers.clear();
         nextId=0;
         units=List.of();
@@ -124,6 +126,7 @@ final class StoragePool {
         var fluid=FluidStack.EMPTY;
         for (var member:members) {
             var stock=member.local;
+            if (member.jacket) jackets++;
             if (member.kind!=owner.kind || member.tier!=owner.tier || !unique.add(stock)) return;
             if (owner.kind==Storage.Kind.LIQUID || owner.kind==Storage.Kind.GAS) {
                 var sample=stock.fluid();
@@ -186,8 +189,14 @@ final class StoragePool {
         return owner.kind==Storage.Kind.POWER?remove(n,simulate):0;
     }
 
+    boolean accepts(FluidStack value) {
+        // 仓储容量来自全部单元，未全部绝热时只允许取出已有的深冷工质
+        return StorageMedia.allowed(owner.kind,value)
+                && ProcessFluids.accepts(value.getFluid(),owner.tier,!units.isEmpty() && jackets==units.size());
+    }
+
     int fill(FluidStack value,boolean simulate) {
-        if (!StorageMedia.allowed(owner.kind,value) || !medium.isEmpty()
+        if (!accepts(value) || !medium.isEmpty()
                 && !FluidStack.isSameFluidSameComponents(medium,value)) return 0;
         return store(value.getAmount(),value,simulate);
     }

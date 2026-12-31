@@ -1,0 +1,28 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "ticks": 400,
+  "line": "cryo",
+  "mode": 4,
+  "first": {
+    "item": "miststar:field_winding"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:flux_crystal"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:cryogenic_magnet",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:liquid_helium",
+    "amount": 250
+  },
+  "output_fluid": {
+    "id": "miststar:helium",
+    "amount": 250
+  }
+}

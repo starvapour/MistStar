@@ -27,7 +27,7 @@ final class PowerTuning {
 
     private static final Values STATIONS=new Values("station_fe_per_tick",
             "wind",256,"hydro",384,"turbine",8192,"geothermal",12288,"biomass",6144,
-            "solar",4096,"combined_cycle",65536,"fission",98304,"fusion",262144);
+            "solar",4096,"combined_cycle",65536,"fission",98304,"fusion",262144,"gas_turbine",32768);
     private static final Values FUELS=new Values("fuel_fe",
             "coal",25600,"lignite",12800,"log",4800,"planks",600,"biomass",600,"cake",1200,
             "lava",320000,"uranium_nugget",256000,"uranium_ingot",24576000,"hydrogen",65536000,

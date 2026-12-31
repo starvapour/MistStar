@@ -20,7 +20,8 @@ final class SteamCycle {
     static final int HEAT=4,YIELD=1;
     private final GridPowerEntity machine;
     final GridPowerWater feed;
-    private int amount,mode,credit,output;
+    static final int RECOVERY=8;
+    private int amount,mode,credit,output,recoveryCredit;
     private int moved;
     private long tick=Long.MIN_VALUE;
 
@@ -46,10 +47,10 @@ final class SteamCycle {
     int mode() { return mode; }
     int output() { return output; }
     boolean boiling(Factories.Line line) { return mode==1 && produces(line.id()); }
-    boolean canFillWater(Factories.Line line) { return line.id().equals("solar") || boiling(line); }
+    boolean canFillWater(Factories.Line line) { return line.id().equals("solar") || line.id().equals(GridHydrogen.STATION) || boiling(line); }
 
     // 不把汽轮机的进汽仓当成另一个泵。拆站和换站后，余汽随时可以从橙口或手持气罐取回。
-    boolean exhaust(Factories.Line line) { return boiling(line) || amount>0 && !accepts(line.id()); }
+    boolean exhaust(Factories.Line line) { return boiling(line) || line.id().equals(GridHydrogen.STATION) || amount>0 && !accepts(line.id()); }
     int ports(Factories.Line line) {
         return (accepts(line.id())?1:0)|(exhaust(line)?2:0)|(canFillWater(line)?4:0);
     }
@@ -60,6 +61,7 @@ final class SteamCycle {
         if (amount>0) tag.putInt("Steam",amount);
         if (mode!=0) tag.putInt("SteamMode",mode);
         if (credit!=0) tag.putInt("SteamCredit",credit);
+        if (recoveryCredit!=0) tag.putInt("ExhaustCredit",recoveryCredit);
         if (water()>0) tag.putInt("Water",water());
     }
 
@@ -67,6 +69,7 @@ final class SteamCycle {
         amount=Math.max(0,tag.getInt("Steam"));
         mode=tag.getInt("SteamMode")==1?1:0;
         credit=Math.clamp(tag.getInt("SteamCredit"),0,HEAT-1);
+        recoveryCredit=Math.clamp(tag.getInt("ExhaustCredit"),0,RECOVERY-1);
         feed.amount=Math.max(0,tag.getInt("Water"));
     }
 
@@ -92,6 +95,18 @@ final class SteamCycle {
         int n=Math.min(limit/YIELD,amount);
         amount-=n;
         return n*YIELD;
+    }
+
+    // 仅以燃气机组本次实际发电量计尾气余热，停水或汽仓已满就散热，不补记过去的电量。
+    void recover(int generated) {
+        int room=Math.min(water(),space());
+        if (generated<=0 || room<=0) return;
+        long available=(long)generated+recoveryCredit;
+        output=(int)Math.min(room,available/RECOVERY);
+        recoveryCredit=output==room?0:(int)(available%RECOVERY);
+        feed.amount-=output;
+        amount+=output;
+        machine.setChanged();
     }
 
     private int remaining() {

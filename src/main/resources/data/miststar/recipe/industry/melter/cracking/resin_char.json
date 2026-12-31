@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "ticks": 180,
+  "line": "cracking",
+  "first": {
+    "item": "miststar:stasis_tree_amber"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:resin_char",
+    "count": 1
+  },
+  "output_fluid": {
+    "id": "miststar:amber_vapor",
+    "amount": 200
+  }
+}

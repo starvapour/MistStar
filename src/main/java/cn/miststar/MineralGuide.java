@@ -65,6 +65,7 @@ final class MineralGuide {
         register(entries,"mineral_banded_ore","miststar","banded_ore");
         register(entries,"mineral_oil_sand","miststar","oil_sand","bitumen");
         register(entries,"mineral_crude_oil","miststar","crude_oil_bucket","crude_oil");
+        register(entries,"mineral_natural_gas","miststar","gas_sandstone","depleted_sandstone","natural_gas");
         register(entries,"mineral_molten_sulfur","miststar","molten_sulfur_bucket","molten_sulfur");
         register(entries,AMBER,"miststar",StasisTree.AMBER);
         for (String material:MaterialPhases.MATERIALS) {

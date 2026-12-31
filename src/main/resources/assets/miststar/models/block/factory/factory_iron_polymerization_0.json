@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","render_type":"minecraft:solid","ambientocclusion":false,"textures":{"particle":"miststar:block/iron_factory_polymerization","skin":"miststar:block/iron_factory_polymerization"},"elements":[{"from":[7.0,6.5,15.0],"to":[9.0,7.0,15.5],"faces":{"south":{"texture":"#skin","uv":[2.7619048,8.5238095,2.952381,8.5714286],"tintindex":3}},"shade":false}]}

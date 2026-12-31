@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NSN",
+    "ICG",
+    "NWN"
+  ],
+  "key": {
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "N": {
+      "tag": "c:plates/nickel_steel"
+    },
+    "I": {
+      "tag": "c:plates/invar"
+    },
+    "C": {
+      "item": "miststar:heat_exchanger"
+    },
+    "S": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "W": {
+      "tag": "c:wires/silver"
+    }
+  },
+  "result": {
+    "id": "miststar:vacuum_jacket",
+    "count": 4
+  }
+}

@@ -65,8 +65,17 @@
       "miststar:ice_factory_fission",
       "miststar:factory_enrich",
       "miststar:ice_factory_enrich",
+      "miststar:factory_gas_turbine",
+      "miststar:ice_factory_gas_turbine",
+      "miststar:factory_liquefaction",
+      "miststar:ice_factory_liquefaction",
       "miststar:factory_annealing",
       "miststar:ice_factory_annealing",
+      "miststar:super_factory_distillation",
+      "miststar:super_factory_cracking",
+      "miststar:super_factory_polymerization",
+      "miststar:super_factory_compression",
+      "miststar:super_factory_drilling",
       "miststar:super_factory_evaporation",
       "miststar:super_factory_micronizer",
       "miststar:super_factory_coating",
@@ -90,7 +99,9 @@
       "miststar:super_factory_biomass",
       "miststar:super_factory_solar",
       "miststar:super_factory_mast",
-      "miststar:vein_core"
+      "miststar:vein_core",
+      "miststar:vacuum_jacket",
+      "miststar:composite_jacket"
     ]
   }
 }

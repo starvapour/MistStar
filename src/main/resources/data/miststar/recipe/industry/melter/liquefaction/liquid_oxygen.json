@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 4,
+  "ticks": 140,
+  "line": "liquefaction",
+  "input_fluid": {
+    "id": "miststar:compressed_oxygen",
+    "amount": 100
+  },
+  "output_fluid": {
+    "id": "miststar:liquid_oxygen",
+    "amount": 100
+  }
+}

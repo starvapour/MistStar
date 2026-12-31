@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "miststar:block/gas_sandstone",
+    "top": "miststar:block/gas_sandstone_top",
+    "bottom": "miststar:block/gas_sandstone_top"
+  }
+}

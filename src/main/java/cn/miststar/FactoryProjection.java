@@ -83,7 +83,6 @@ final class FactoryProjection {
     private AABB extent;
     private BlockPos origin;
     private Direction facing;
-    private int hintTicks=100;
     private boolean locked,manual;
     private Mark focus;
 
@@ -219,7 +218,6 @@ final class FactoryProjection {
         }
         boolean end=pressed(stop),move=pressed(pin),turn=pressed(rotate),next=pressed(cycle);
         if (mc.screen!=null || mc.getCameraEntity()!=mc.player) return;
-        if (p.hintTicks>0 && !mc.options.hideGui && !mc.isPaused()) p.hintTicks--;
         if (end) {
             cancel();
             return;
@@ -367,7 +365,21 @@ final class FactoryProjection {
 
     static void drawHud(Minecraft mc,GuiGraphics g,int y) {
         if (active() && current.shown(mc)) current.hud(mc,g,y);
-        else if (StoragePlanProjection.active()) StoragePlanProjection.drawHud(mc,g,y,pin,rotate,cycle,stop);
+        else if (StoragePlanProjection.active()) StoragePlanProjection.drawHud(mc,g,y);
+    }
+
+    // 投影存续期间始终显示当前绑定，按西北角定位的机房没有旋转操作
+    static Component controls(boolean locked,boolean server) {
+        String mode=locked?"locked":"move";
+        return server?Component.translatable("server.miststar.plan."+mode,
+                pin.getTranslatedKeyMessage(),cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage())
+                :text(mode,pin.getTranslatedKeyMessage(),rotate.getTranslatedKeyMessage(),
+                cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage());
+    }
+
+    static float fitScale(GuiGraphics g,int y,int height,float scale) {
+        // y 已包含扫描栏与环境面板的实际高度，底部给快捷栏和状态条留出空位
+        return Math.min(scale,(g.guiHeight()-y-48f)/height);
     }
 
     private boolean shown(Minecraft mc) {
@@ -392,7 +404,7 @@ final class FactoryProjection {
         // 尽量让字形落在整数像素上，行宽不随准星指向的部件变化
         int gui=(int)mc.getWindow().getGuiScale();
         float scale=gui>=3?Math.round(gui*.8f)/(float)gui:1f;
-        int width=Math.min(186,(int)(g.guiWidth()*.36f/scale));
+        int width=Math.clamp((int)(g.guiWidth()*.36f/scale),138,186);
         int inner=width-16;
         String count=matches+" / "+parts.size();
         var names=font.split(title,inner-font.width(count)-6);
@@ -413,15 +425,10 @@ final class FactoryProjection {
             detail.append("\n"+focus.pos.toShortString());
         }
         var target=font.split(detail,inner);
-        List<net.minecraft.util.FormattedCharSequence> keys=List.of();
-        if (hintTicks>0) {
-            var hint=servers!=null?Component.translatable("server.miststar.plan."+(locked?"locked":"move"),
-                    pin.getTranslatedKeyMessage(),cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage())
-                    :text(locked?"locked":"move",pin.getTranslatedKeyMessage(),rotate.getTranslatedKeyMessage(),
-                    cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage());
-            keys=font.split(hint,inner);
-        }
-        int h=13+(names.size()+state.size()+status.size()+target.size()+keys.size())*11+(keys.isEmpty()?0:5);
+        var keys=font.split(controls(locked,servers!=null),inner);
+        int h=18+(names.size()+state.size()+status.size()+target.size()+keys.size())*11;
+        scale=fitScale(g,y,h,scale);
+        if (scale<=0) return;
         g.pose().pushPose();
         g.pose().translate(6,y,0);
         g.pose().scale(scale,scale,1);
@@ -449,13 +456,11 @@ final class FactoryProjection {
             g.drawString(font,line,8,row,0xffedfaff,false);
             row+=11;
         }
-        if (!keys.isEmpty()) {
-            g.fill(8,row+1,width-8,row+2,0x6653b5c7);
-            row+=5;
-            for (var line:keys) {
-                g.drawString(font,line,8,row,0xffb2cedb,false);
-                row+=11;
-            }
+        g.fill(8,row+1,width-8,row+2,0x6653b5c7);
+        row+=5;
+        for (var line:keys) {
+            g.drawString(font,line,8,row,0xffb2cedb,false);
+            row+=11;
         }
         g.pose().popPose();
     }

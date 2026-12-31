@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:drive_shaft"
+    },
+    "Y": {
+      "tag": "c:plates/invar"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_polymerization",
+    "count": 1
+  }
+}

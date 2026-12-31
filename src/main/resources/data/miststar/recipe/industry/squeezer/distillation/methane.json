@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 160,
+  "line": "distillation",
+  "input_fluid": {
+    "id": "miststar:mixed_hydrocarbons",
+    "amount": 950
+  },
+  "output_fluid": {
+    "id": "miststar:methane",
+    "amount": 850
+  },
+  "secondary_fluid": {
+    "id": "miststar:olefin",
+    "amount": 100
+  }
+}

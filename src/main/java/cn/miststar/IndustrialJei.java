@@ -43,9 +43,9 @@ final class IndustrialJei {
 
     // 虚拟灌装记录另附成对的空容器与装料样品，标签配方仍沿用实际配方表
     private record Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after,
-                         OreRecovery.Profile recovery,FluidStack secondGas) {
+                         OreRecovery.Profile recovery,FluidStack secondary) {
         Entry(ResourceLocation id,IndustrialRecipe recipe,List<ItemStack> before,List<ItemStack> after) {
-            this(id,recipe,before,after,OreRecovery.profile(recipe),FluidStack.EMPTY);
+            this(id,recipe,before,after,OreRecovery.profile(recipe),recipe.secondaryFluid());
         }
         Entry(ResourceLocation id,IndustrialRecipe recipe) { this(id,recipe,List.of(),List.of()); }
 
@@ -55,6 +55,13 @@ final class IndustrialJei {
                     Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,job.consumed().copy(),job.produced().copy(),
                     false,-1,job.ticks());
             return new Entry(job.id(),recipe,List.of(),List.of(),null,new FluidStack(ReactorGases.oxygen(),Electrolysis.OXYGEN));
+        }
+
+        static Entry drilling(boolean gas) {
+            var batch=new FluidStack(gas?ProcessFluids.get("natural_gas"):MineralFluids.OIL.source.get(),1000);
+            var recipe=new IndustrialRecipe("pump",3,"drilling",gas?Ingredient.of(Wildlife.get("gas_sandstone")):Ingredient.EMPTY,
+                    gas?1:0,Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,gas?FluidStack.EMPTY:batch,batch,false,-1,20);
+            return new Entry(Cocoon.id(gas?"jei/drilling/natural_gas":"jei/drilling/crude_oil"),recipe);
         }
     }
 
@@ -78,7 +85,8 @@ final class IndustrialJei {
 
         Component title() {
             switch (line) {
-                case "cryo","evaporation","micronizer","coating","lithography","annealing","deposition" -> {
+                case "cryo","evaporation","micronizer","coating","lithography","annealing","deposition",
+                        "distillation","cracking","compression","liquefaction","polymerization","drilling" -> {
                     return Component.translatable("atlas.miststar.factory_"+line);
                 }
             }
@@ -142,6 +150,8 @@ final class IndustrialJei {
             if (list!=null) list.add(new Entry(holder.id(),recipe));
         }
         entries.get("electrolyzer").add(Entry.electrolysis());
+        entries.get("drilling").add(Entry.drilling(false));
+        entries.get("drilling").add(Entry.drilling(true));
         fluids(entries,"water",Fluids.WATER,true);
         fluids(entries,"lava",Fluids.LAVA,true);
         for (String key:MaterialPhases.MATERIALS) {
@@ -150,10 +160,12 @@ final class IndustrialJei {
         }
         for (var gas:ReactorGases.fluids())
             fluids(entries,BuiltInRegistries.FLUID.getKey(gas).getPath(),gas,false);
+        for (String key:ProcessFluids.OILS) fluids(entries,key,ProcessFluids.get(key),true);
+        for (String key:ProcessFluids.COLD) fluids(entries,key,ProcessFluids.get(key),false);
         OPERATIONS.forEach((key,operation)->registration.addRecipes(operation.type,entries.get(key)));
     }
 
-    // 泵示例取水、熔岩、原油和熔融硫源块，气体只参与容器转移
+    // 泵只抽取世界中的液体源块，气体与密封冷媒使用容器转移
     private static void fluids(Map<String,List<Entry>> entries,String name,Fluid fluid,boolean sourceBlock) {
         var batch=new FluidStack(fluid,1000);
         if (sourceBlock) {
@@ -164,11 +176,14 @@ final class IndustrialJei {
         // 通过容器的流体接口核对热介质、气罐和桶的双向转移
         var empty=new ArrayList<ItemStack>();
         var filled=new ArrayList<ItemStack>();
-        if (!fluid.getFluidType().isLighterThanAir()) container(new ItemStack(Items.BUCKET),batch,empty,filled);
+        if (!fluid.getFluidType().isLighterThanAir() && fluid.getBucket()!=Items.AIR)
+            container(new ItemStack(Items.BUCKET),batch,empty,filled);
         if (fluid==ReactorGases.oxygen())
             container(new ItemStack(Machines.item("diving_chestplate")),batch,empty,filled);
         for (int tier=0;tier<PhaseTank.TIERS;tier++)
             container(new ItemStack(Machines.item(PhaseTank.tank(fluid.getFluidType().isLighterThanAir(),tier))),batch,empty,filled);
+        if (fluid instanceof ProcessFluids.Cryogen && !ProcessFluids.accepts(fluid,4,false))
+            container(PhaseTank.jacketedTank(),batch,empty,filled);
         for (int mode=0;mode<2;mode++) {
             boolean fill=mode==0;
             var before=fill?empty:filled;
@@ -268,7 +283,7 @@ final class IndustrialJei {
             var recipe=entry.recipe;
             int inputs=recipe.getIngredients().size()+(recipe.inputFluid().isEmpty()?0:1);
             int outputs=(recipe.output().isEmpty()?0:1)+(recipe.byproduct().isEmpty()?0:1)
-                    +(recipe.bark().isEmpty()?0:1)+(recipe.outputFluid().isEmpty()?0:1);
+                    +(recipe.bark().isEmpty()?0:1)+(recipe.outputFluid().isEmpty()?0:1)+(entry.secondary.isEmpty()?0:1);
             int x=26-(inputs-1)*11;
             IRecipeSlotBuilder paired=null;
             if (recipe.firstCount()>0) {
@@ -277,6 +292,7 @@ final class IndustrialJei {
                 if (entry.before.isEmpty()) slot.addItemStacks(samples(recipe.first(),recipe.firstCount()));
                 else paired=slot.addItemStacks(entry.before);
                 if (recipe.mold()) slot.addRichTooltipCallback((view,tip)->tip.add(retained(recipe)));
+                if (recipe.line().equals("drilling")) slot.addRichTooltipCallback((view,tip)->tip.add(text("gas_well")));
                 x+=22;
             }
             if (recipe.secondCount()>0) {
@@ -301,11 +317,17 @@ final class IndustrialJei {
                         .addRichTooltipCallback((view,tip)->tip.add(text("byproduct")));
                 x+=gap;
             }
-            if (!entry.secondGas.isEmpty()) {
-                fluid(layout.addOutputSlot(99,5),recipe.outputFluid());
-                fluid(layout.addOutputSlot(141,5),entry.secondGas);
-                IndustrialJeiGas.alias(layout,RecipeIngredientRole.OUTPUT,entry.secondGas);
-            } else if (!recipe.outputFluid().isEmpty()) fluid(layout.addOutputSlot(x,5),recipe.outputFluid());
+            if (!recipe.outputFluid().isEmpty()) {
+                if (outputs==2 && !entry.secondary.isEmpty()) {
+                    x=99;
+                    gap=42;
+                }
+                fluid(layout.addOutputSlot(x,5),recipe.outputFluid());
+                if (!entry.secondary.isEmpty()) {
+                    fluid(layout.addOutputSlot(x+gap,5),entry.secondary);
+                    IndustrialJeiGas.alias(layout,RecipeIngredientRole.OUTPUT,entry.secondary);
+                }
+            }
             IndustrialJeiGas.alias(layout,RecipeIngredientRole.INPUT,recipe.inputFluid());
             IndustrialJeiGas.alias(layout,RecipeIngredientRole.OUTPUT,recipe.outputFluid());
         }
@@ -313,20 +335,22 @@ final class IndustrialJei {
         @Override public void draw(Entry entry,IRecipeSlotsView slots,GuiGraphics g,double mx,double my) {
             var r=entry.recipe;
             arrow.draw(g,84-arrow.getWidth()/2,13-arrow.getHeight()/2);
-            if (r.kind().equals("pump")) fit(g,text("source"),2,28,79,0x214e83);
+            if (r.kind().equals("pump")) fit(g,text(r.firstCount()>0?"gas_layer":"source"),2,28,79,0x214e83);
             else if (!r.inputFluid().isEmpty()) fit(g,text("input",r.inputFluid().getAmount()),2,28,79,0x214e83);
             else if (r.kind().equals("freezer") && r.mode()>=0)
                 fit(g,Component.translatable("machine.miststar.mode."+r.mode()),2,28,164,0x214e83);
-            if (!entry.secondGas.isEmpty()) {
+            if (!entry.secondary.isEmpty()) {
                 fit(g,Component.literal(r.outputFluid().getAmount()+" mB"),89,28,36,0x205453);
-                fit(g,Component.literal(entry.secondGas.getAmount()+" mB"),131,28,36,0x205453);
+                fit(g,Component.literal(entry.secondary.getAmount()+" mB"),131,28,36,0x205453);
             } else if (!r.outputFluid().isEmpty()) fit(g,text("output",r.outputFluid().getAmount()),87,28,79,0x205453);
             else if (!r.byproduct().isEmpty() || !r.bark().isEmpty()) fit(g,text("byproduct"),116,28,50,0x205453);
             fit(g,text("duration",r.ticks()),2,41,79,0x303030);
             fit(g,text("cost",16*r.ticks()),87,41,79,0x303030);
             fit(g,operation.machines(r.tier()),2,54,164,0x205453);
             Component detail=null;
-            if (!r.line().isEmpty()) detail=text("line",Machines.item(Factories.id(r.line(),r.tier())).getDescription());
+            if (r.line().equals("cryo") && !r.inputFluid().isEmpty())
+                detail=Component.translatable("machine.miststar.mode."+r.mode());
+            else if (!r.line().isEmpty()) detail=text("line",Machines.item(Factories.id(r.line(),r.tier())).getDescription());
             else if (r.mold()) detail=retained(r);
             else if (r.kind().equals("rock_former")) detail=text("bucket");
             else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");
@@ -346,7 +370,7 @@ final class IndustrialJei {
                 if (mx>=23 && mx<103) companions(tooltip,entry);
             } else if (entry.recovery!=null && my>=79) fortune(tooltip,entry);
             else if (my>=39 && my<53) {
-                tooltip.add(text("base"));
+                tooltip.add(text(recipe.line().equals("drilling")?"drill_steps":"base"));
                 if (recipe.tier()<2) tooltip.add(Component.translatable("jei.miststar.machine.manual"));
             } else if (my>=53 && my<65 && operation.maximum<MachineGuide.TIERS.size()-1) {
                 tooltip.add(operation.machines(recipe.tier()));

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "ticks": 160,
+  "line": "cracking",
+  "input_fluid": {
+    "id": "miststar:naphtha",
+    "amount": 250
+  },
+  "output_fluid": {
+    "id": "miststar:olefin",
+    "amount": 200
+  },
+  "secondary_fluid": {
+    "id": "miststar:fuel_oil",
+    "amount": 50
+  }
+}

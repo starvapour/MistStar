@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 100,
+  "line": "compression",
+  "input_fluid": {
+    "id": "miststar:nitrogen",
+    "amount": 100
+  },
+  "output_fluid": {
+    "id": "miststar:compressed_nitrogen",
+    "amount": 100
+  }
+}

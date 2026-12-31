@@ -49,7 +49,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     final int tier;
     private final int machineSlots;
     final RunningParts parts;
-    final int rotorSlot;
+    final int rotorSlot,magnetSlot;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
@@ -70,11 +70,11 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         int fields=geothermal?RATE+1:nuclear?PENDING+1:0;
         steamBase=SteamCycle.supports(kind,tier)?fields:-1;
         computeBase=fields+(steamBase<0?0:STEAM_OUTPUT+1);
-        extra=new int[computeBase+2];
+        extra=new int[computeBase+(nuclear && tier==5?4:2)];
         int size=BASE_SIZE+extra.length*2;
         this.tier=tier;
         inspect();
-        var inventory=owner.level().isClientSide?new SimpleContainer(nuclear?3:2):e.inventory;
+        var inventory=owner.level().isClientSide?new SimpleContainer(nuclear?tier==5?4:3:2):e.inventory;
         // 客户端只保留本次菜单的副本，电量与余热分高低位同步
         data=owner.level().isClientSide?new SimpleContainerData(size):new ContainerData() {
             @Override public int getCount() { return size; }
@@ -111,7 +111,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         };
         if (!geothermal) addSlot(new Slot(inventory,0,11,SLOT_Y) {
             @Override public boolean isActive() {
-                return generator && (hasItem() || tower() || !PowerStation.renewable(line(),kind));
+                return generator && (hasItem() || tower() || !gasTurbine() && !PowerStation.renewable(line(),kind));
             }
             @Override public boolean mayPickup(Player player) { return generator; }
             @Override public boolean mayPlace(ItemStack stack) {
@@ -146,6 +146,20 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             @Override public boolean mayPlace(ItemStack stack) {
                 var current=owner.level().isClientSide?line():Factories.inspect(machine);
                 return parts.accepts(current.id(),0,stack);
+            }
+        });
+        // 只追加能脉核心的磁体槽。乏料和磁体分开存放，改装后仍能取回原有部件。
+        magnetSlot=nuclear && tier==5?slots.size():-1;
+        if (magnetSlot>=0) addSlot(new Slot(inventory,3,108,SLOT_Y) {
+            @Override public int getMaxStackSize() { return 1; }
+            @Override public boolean isActive() { return hasItem() || fusion(); }
+            @Override public boolean mayPlace(ItemStack stack) {
+                return stack.is(Machines.item("cryogenic_magnet")) && (owner.level().isClientSide?fusion()
+                        :Factories.inspect(machine).id().equals("fusion"));
+            }
+            @Override public boolean mayPickup(Player player) {
+                return owner.level().isClientSide?pending()!=NuclearFuel.FUSION || cooling()<2
+                        :machine.nuclear.pending()!=NuclearFuel.FUSION || machine.nuclear.cooling()<2;
             }
         });
         addDataSlots(data);
@@ -183,6 +197,10 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             for (int i=0;i<4;i++) extra[i]=machine.nuclear.gas(i);
             extra[GAS_CAPACITY]=PowerTuning.gasCapacity();
             extra[PENDING]=machine.nuclear.pending();
+            if (tier==5) {
+                extra[computeBase+2]=machine.nuclear.coolant();
+                extra[computeBase+3]=machine.nuclear.cooling();
+            }
         }
         if (steamBase>=0) {
             extra[steamBase+STEAM]=machine.steam.amount();
@@ -229,8 +247,13 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     int batterySlot() { return geothermal?0:1; }
     int production() {
         var line=line();
-        return PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+        int rated=PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+        return fusion()?NuclearFuel.power(rated,cooling()):rated;
     }
+    boolean fusion() { return line().id().equals("fusion"); }
+    boolean gasTurbine() { return line().id().equals(GridHydrogen.STATION); }
+    int liquidHelium() { return magnetSlot>=0?extraValue(computeBase+2):0; }
+    int cooling() { return magnetSlot>=0?extraValue(computeBase+3):0; }
 
     private int extraValue(int field) {
         int offset=BASE_SIZE+field*2;
@@ -320,10 +343,11 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         var stack=slot.getItem();
         var before=stack.copy();
-        if (index<machineSlots || index==rotorSlot) {
+        if (index<machineSlots || index==rotorSlot || index==magnetSlot) {
             if (!moveItemStackTo(stack,machineSlots,machineSlots+36,true)) return ItemStack.EMPTY;
         } else {
             int target=rotorSlot>=0 && getSlot(rotorSlot).mayPlace(stack)?rotorSlot:
+                    magnetSlot>=0 && getSlot(magnetSlot).mayPlace(stack)?magnetSlot:
                     !geothermal && getSlot(0).mayPlace(stack)?0:batterySlot();
             if (!getSlot(target).mayPlace(stack) || !moveItemStackTo(stack,target,target+1,false)) return ItemStack.EMPTY;
         }

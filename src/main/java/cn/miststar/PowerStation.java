@@ -57,7 +57,7 @@ final class PowerStation {
     }
 
     static String fuelGroup(Factories.Line line,String kind,ItemStack stack) {
-        if (stack.isEmpty() || renewable(line,kind) || kind.equals("geothermal_generator")
+        if (stack.isEmpty() || renewable(line,kind) || kind.equals("geothermal_generator") || line.id().equals(GridHydrogen.STATION)
                 || line.id().equals("geothermal")) return "";
         if (line.id().equals("fission")) return kind.equals("generator") && stack.is(fissionFuel())?"sealed_uranium_rod":"";
         if (line.id().equals("fusion")) return kind.equals("generator") && stack.is(fusionFuel())?"hydrogen":"";

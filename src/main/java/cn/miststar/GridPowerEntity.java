@@ -48,7 +48,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     final boolean push=true;
     private boolean active,busy,flow,towerRunning;
     private long fusionStart=-1;
-    private int fuelLeft,hydrogenUsed,transferred,cellFlow,cursor,output;
+    private int fuelLeft,fluidFuelUsed,transferred,cellFlow,cursor,output;
     private PowerStation.Condition condition=PowerStation.Condition.READY;
     private long weatherAfter,weatherPosition=Long.MIN_VALUE;
     private WeatherControl.Area weatherOverride;
@@ -68,7 +68,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         geothermal=kind.equals("geothermal_generator")?new GeothermalTank(this):null;
         nuclear=NuclearFuel.supports(kind,tier)?new NuclearFuel(this):null;
         steam=SteamCycle.supports(kind,tier)?new SteamCycle(this):null;
-        inventory=new SimpleContainer(nuclear==null?2:3);
+        inventory=new SimpleContainer(nuclear==null?2:tier==5?4:3);
         inventory.addListener(c->setChanged());
     }
 
@@ -82,7 +82,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     int rate() { return PowerStation.rate(Factories.inspect(this),tier); }
     int production() { return production(Factories.inspect(this)); }
     int production(Factories.Line line) {
-        return PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+        int rated=PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+        return line.id().equals("fusion")?NuclearFuel.power(rated,nuclear.cooling()):rated;
     }
     int output() { return output; }
     long initialHeat() { return heat>0?Math.max(initialHeat,heat):0; }
@@ -250,7 +251,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (lastTick==now) return;
         lastTick=now;
         transferred=0;
-        hydrogenUsed=0;
+        fluidFuelUsed=0;
         cellFlow=0;
         fuelLeft=PowerTuning.ITEMS.get(tier);
     }
@@ -386,24 +387,28 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     IFluidHandler factoryGas(FactoryPorts.Port port) { return port==null?null:gasPort(new Access(port)); }
 
     private IFluidHandler gasPort(Access face) {
-        if (face.port()==null && kind.equals("generator") && face.configured(this)==INPUT
-                && GridHydrogen.accepts(this,Factories.inspect(this))) return new GridHydrogen(this,face.side());
+        if (kind.equals("generator") && face.configured(this)==INPUT) {
+            var line=Factories.inspect(this);
+            if (GridHydrogen.accepts(this,line)) return new GridHydrogen(this,face,true,line.id().equals(GridHydrogen.STATION));
+        }
         return SteamCycle.join(nuclear==null?null:nuclear.port(face),steam==null?null:steam.port(face));
     }
 
-    // 氢气进入空炉后直接点火，沿用单机余热的限速、存档和拆装规则
-    int burnHydrogen(int amount,boolean execute) {
-        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity() || !redstoneAllowed() || parts.percent("")==0) return 0;
+    // 预热和工作不能混用站型收益，燃气与燃油共用整机本刻输送预算。
+    int burnFluid(Factories.Line line,GridHydrogen.Fuel fuel,int amount,boolean execute) {
+        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity() || !redstoneAllowed(line,sides)
+                || parts.percent(line.id())==0) return 0;
         refresh();
-        int n=Math.min(amount,PowerTuning.gasRate(tier)-hydrogenUsed);
-        n=Math.min(n,Math.ceilDiv(capacity()-energy,GridHydrogen.YIELD));
+        int perUnit=fuel.energy(line);
+        int n=Math.min(amount,TankTuning.rate(fuel.gas(),tier)-fluidFuelUsed);
+        n=Math.min(n,Math.min(Integer.MAX_VALUE/perUnit,Math.ceilDiv(capacity()-energy,perUnit)));
         if (n<=0) return 0;
         if (execute) {
-            hydrogenUsed+=n;
-            heat=n*GridHydrogen.YIELD;
+            fluidFuelUsed+=n;
+            heat=n*perUnit;
             initialHeat=heat;
-            fuelVisual=-net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(ReactorGases.hydrogen());
-            station="";
+            fuelVisual=-net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(fuel.fluid());
+            station=line.id();
             setChanged();
         }
         return n;
@@ -417,6 +422,15 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (access!=INPUT && access!=EXHAUST) return null;
         if (access==INPUT) {
             if (tank!=null) return tank.port(face);
+            if (kind.equals("generator")) {
+                var line=Factories.inspect(this);
+                if (GridHydrogen.accepts(this,line)) {
+                    boolean turbine=line.id().equals(GridHydrogen.STATION);
+                    var burners=SteamCycle.join(new GridHydrogen(this,face,true,turbine),new GridHydrogen(this,face,false,turbine));
+                    return turbine?SteamCycle.join(burners,steam.feed.port(face)):burners;
+                }
+                if (line.id().equals("fusion")) return SteamCycle.join(gasPort(face),nuclear.coolantPort(face));
+            }
             var water=steam==null || steam.mode()==0?null:steam.feed.port(face);
             if (geothermal!=null) return SteamCycle.join(geothermal.port(face),water);
             if (water!=null) return water;
@@ -541,6 +555,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         condition=environment(line);
         if (!condition.available() || paused(line)) return 0;
         int rated=PowerTuning.scale(PowerStation.production(line,kind,tier),percent);
+        if (line.id().equals("fusion")) rated=NuclearFuel.power(rated,nuclear.cooling());
         if (condition==PowerStation.Condition.DIM) rated/=2;
         // 热量只能走一条路径。外送时不要求电池有空位，也不额外收取直接发电的塔用水。
         if (boiler) {
@@ -593,6 +608,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         } else produced=burn(line,limit);
         if (produced>0) {
             energy+=produced;
+            if (line.id().equals(GridHydrogen.STATION)) steam.recover(produced);
             setChanged();
         }
         return produced;
@@ -622,7 +638,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             produced+=n;
             if (heat==0) {
                 station="";
-                if (reactor!=0) nuclear.complete();
+                if (reactor!=0) {
+                    int previous=reactor==NuclearFuel.FUSION?nuclear.cooling():0;
+                    nuclear.complete();
+                    if (reactor==NuclearFuel.FUSION && previous!=nuclear.cooling()) break;
+                }
             }
         } while (produced<limit && !line.id().isEmpty());
         return produced;
@@ -725,24 +745,29 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             boolean hot=geothermal!=null && geothermal.needsFluid();
             boolean vapor=steamIn && steam.needsSteam();
             boolean gas=nuclear!=null && NuclearFuel.type(line)==NuclearFuel.FUSION && nuclear.needsGas();
-            boolean hydrogen=port==null && heat==0 && getItem(0).isEmpty() && energy<capacity()
+            boolean combustion=heat==0 && getItem(0).isEmpty() && energy<capacity() && parts.percent(line.id())>0
                     && GridHydrogen.accepts(this,line);
+            boolean coolant=nuclear!=null && line.id().equals("fusion") && nuclear.coolant()<PowerTuning.gasCapacity();
+            boolean turbine=line.id().equals(GridHydrogen.STATION);
             var stack=getItem(0);
-            boolean items=fuelLeft>0 && geothermal==null && !PowerStation.renewable(line,kind)
+            boolean items=fuelLeft>0 && geothermal==null && !turbine && !PowerStation.renewable(line,kind)
                     && (stack.isEmpty() || stack.getCount()<stack.getMaxStackSize());
-            if (water || hot) {
+            if (water || hot || coolant || combustion) {
                 var from=level.getCapability(Capabilities.FluidHandler.BLOCK,neighbor.pos(),target);
                 if (from!=null) {
                     int oldWater=water(),oldHot=hot?geothermal.amount():0;
                     if (water) steam.feed.pull(face,from);
                     if (hot) geothermal.pull(face,from);
+                    if (coolant && nuclear.pullCoolant(face,from) && cursor==first) cursor=(index+1)%count;
+                    if (combustion && new GridHydrogen(this,face,false,turbine).pull(from,line) && cursor==first)
+                        cursor=(index+1)%count;
                     if ((oldWater!=water() || hot && oldHot!=geothermal.amount()) && cursor==first)
                         cursor=(index+1)%count;
                 }
             }
-            if (gas || vapor || hydrogen) {
+            if (gas || vapor || combustion && heat==0) {
                 var from=ReactorGases.neighbor(level,neighbor.pos(),target);
-                if (from!=null && (hydrogen?new GridHydrogen(this,face.side()).pull(from)
+                if (from!=null && (combustion?new GridHydrogen(this,face,true,turbine).pull(from,line)
                         :gas?nuclear.pull(face,from):steam.pull(face,from)) && cursor==first)
                     cursor=(index+1)%count;
             }

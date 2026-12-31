@@ -1,4 +1,4 @@
-{"variants":{"":[{"model":"miststar:block/molten_core","y":0},
+{"variants":{"links=0":[{"model":"miststar:block/molten_core","y":0},
 {"model":"miststar:block/molten_core","y":90},
 {"model":"miststar:block/molten_core","y":180},
-{"model":"miststar:block/molten_core","y":270}]}}
+{"model":"miststar:block/molten_core","y":270}],"links=1":{"model":"miststar:block/molten_core_1"},"links=2":{"model":"miststar:block/molten_core_2"},"links=3":{"model":"miststar:block/molten_core_3"},"links=4":{"model":"miststar:block/molten_core_4"},"links=5":{"model":"miststar:block/molten_core_5"},"links=6":{"model":"miststar:block/molten_core_6"},"links=7":{"model":"miststar:block/molten_core_7"},"links=8":{"model":"miststar:block/molten_core_8"},"links=9":{"model":"miststar:block/molten_core_9"},"links=10":{"model":"miststar:block/molten_core_10"},"links=11":{"model":"miststar:block/molten_core_11"},"links=12":{"model":"miststar:block/molten_core_12"},"links=13":{"model":"miststar:block/molten_core_13"},"links=14":{"model":"miststar:block/molten_core_14"},"links=15":{"model":"miststar:block/molten_core_15"}}}

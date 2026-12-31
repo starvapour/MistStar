@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "BGB",
+    " S "
+  ],
+  "key": {
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "R": {
+      "tag": "c:rods/spring_steel"
+    },
+    "S": {
+      "item": "miststar:high_pressure_seal"
+    }
+  },
+  "result": {
+    "id": "miststar:relief_valve",
+    "count": 4
+  }
+}

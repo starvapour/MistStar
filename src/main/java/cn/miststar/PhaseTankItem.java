@@ -75,6 +75,8 @@ final class PhaseTankItem extends BlockItem {
         super.appendHoverText(stack,context,lines,flag);
         var medium=PhaseTank.contents(stack);
         lines.add(PhaseTank.reading(medium,tier).copy().withStyle(ChatFormatting.AQUA));
+        if (gas && PhaseTank.valve(stack)) lines.add(Component.translatable("hint.miststar.valve_installed").withColor(0xefca87));
+        if (!gas && tier>=4) lines.add(ProcessFluids.insulation(tier,PhaseTank.jacket(stack)));
         if (tier==0) lines.add(Component.translatable("hint.miststar.tank_cold").withStyle(ChatFormatting.GOLD));
         if (tier==1) lines.add(Component.translatable("hint.miststar.tank_manual").withStyle(ChatFormatting.GRAY));
         if (tier>=2) {
@@ -82,7 +84,8 @@ final class PhaseTankItem extends BlockItem {
             lines.add(Component.translatable(tier==2?"hint.miststar.tank_passive":"hint.miststar.tank_flow",
                     PhaseTank.rate(gas,tier)).withStyle(ChatFormatting.GRAY));
         }
-        String hint=medium.isEmpty()?"hint.miststar.tank_use":ReactorGases.sealed(medium.getFluid())?
+        String hint=medium.isEmpty()?"hint.miststar.tank_use":medium.getFluid() instanceof ProcessFluids.Cryogen?
+                "hint.miststar.cryogen_sealed":ReactorGases.sealed(medium.getFluid())?
                 "hint.miststar.tank_sealed":"hint.miststar.tank_filled";
         lines.add(Component.translatable(hint).withStyle(ChatFormatting.GRAY));
     }
@@ -252,7 +255,7 @@ final class PhaseTankItem extends BlockItem {
         var held=player.getItemInHand(hand);
         if (!canUse(player,held)) return InteractionResultHolder.pass(held);
         var current=PhaseTank.contents(held);
-        if (ReactorGases.sealed(current.getFluid())) return InteractionResultHolder.pass(held);
+        if (current.getFluid() instanceof ProcessFluids.Cryogen || ReactorGases.sealed(current.getFluid())) return InteractionResultHolder.pass(held);
         // 一格世界方块不携带流体组件。带组分的介质仍可在两个容器之间转移
         if (!current.isComponentsPatchEmpty()) return InteractionResultHolder.fail(held);
         boolean pour=!player.isSecondaryUseActive() && current.getAmount()>=VOLUME;

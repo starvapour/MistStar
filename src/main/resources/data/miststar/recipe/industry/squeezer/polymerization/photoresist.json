@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 200,
+  "line": "polymerization",
+  "first": {
+    "item": "miststar:polymer_resin"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:amethyst_micropowder"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:photoresist",
+    "count": 4
+  },
+  "input_fluid": {
+    "id": "miststar:naphtha",
+    "amount": 250
+  }
+}

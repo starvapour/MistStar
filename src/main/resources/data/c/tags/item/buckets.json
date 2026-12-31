@@ -81,6 +81,8 @@
     "#c:buckets/molten_bitumen",
     "#c:buckets/molten_amber",
     "#c:buckets/molten_flowing_crystal",
-    "#c:buckets/molten_mercury"
+    "#c:buckets/molten_mercury",
+    "#c:buckets/naphtha",
+    "#c:buckets/fuel_oil"
   ]
 }

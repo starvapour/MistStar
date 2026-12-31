@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 2,
+  "ticks": 100,
+  "first": {
+    "item": "miststar:semi_coke"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:carbon_dust",
+    "count": 1
+  }
+}

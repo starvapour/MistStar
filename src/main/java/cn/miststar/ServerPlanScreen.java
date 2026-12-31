@@ -20,6 +20,8 @@ final class ServerPlanScreen extends Screen {
     private static final int WIDTH=304,HEIGHT=220;
     private final Screen previous;
     final PdaIcons ingredients=new PdaIcons();
+    private final PlanPick pick=new PlanPick();
+    private Component modelTip;
     private record Material(ItemStack stack,Component name,int count) {}
     private final List<Material> materials=new ArrayList<>();
     private ComputeServer.Shape shape=ComputeServer.Shape.CLUSTER;
@@ -127,7 +129,7 @@ final class ServerPlanScreen extends Screen {
         g.fill(78,32,146,51,0xff354654);
         center(g,layer<0?common("whole"):common("layer",layer+1,shape.height),112,37,66,0xfff1ffff);
         g.fillGradient(7,53,163,191,0xff223241,0xff122633);
-        preview(g,delta);
+        preview(g,delta,x-left,y-top);
         center(g,common("gesture"),85,179,152,0xffc7efe7);
         g.fill(166,32,167,191,0xff909090);
         var selected=PdaMachinePreview.sample("machine_server",tier);
@@ -178,7 +180,8 @@ final class ServerPlanScreen extends Screen {
     @Override public void render(GuiGraphics g,int x,int y,float delta) {
         super.render(g,x,y,delta);
         int hover=tierAt(x,y);
-        if (hover>=0) g.renderTooltip(font,PdaMachinePreview.sample("machine_server",hover),x,y);
+        if (modelTip!=null) g.renderTooltip(font,font.split(modelTip,171),x,y);
+        else if (hover>=0) g.renderTooltip(font,PdaMachinePreview.sample("machine_server",hover),x,y);
         else if (x-left>=170 && x-left<297 && y-top>=59 && y-top<79)
             g.renderTooltip(font,PdaMachinePreview.sample("machine_server",tier),x,y);
         else if (x-left>=170 && x-left<297 && y-top>=114) {
@@ -188,14 +191,15 @@ final class ServerPlanScreen extends Screen {
         }
     }
 
-    private void preview(GuiGraphics g,float delta) {
+    private void preview(GuiGraphics g,float delta,int mx,int my) {
         var pose=g.pose();
         g.flush();
         g.enableScissor(left+8,top+54,left+162,top+176);
         PlanPreview.rotate(pose,85,shape.width,layer<0?shape.height:1,shape.width,zoom,pitch,yaw);
         pose.translate(-shape.width*.5,layer<0?-shape.height*.5:-.5,-shape.width*.5);
+        var buffers=pick.begin(g.bufferSource(),left,top,162,mx,my,dragging);
         if (layer<0) {
-            ComputeServerRenderer.preview(tier,shape,minecraft.player.tickCount+delta,pose,g.bufferSource(),
+            ComputeServerRenderer.preview(tier,shape,minecraft.player.tickCount+delta,pose,buffers,
                     LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
         } else {
             for (int x=0;x<shape.width;x++) for (int z=0;z<shape.width;z++) {
@@ -204,10 +208,18 @@ final class ServerPlanScreen extends Screen {
                 pose.pushPose();
                 pose.translate(x+.025,.025,z+.025);
                 pose.scale(.95f,.95f,.95f);
-                minecraft.getBlockRenderer().renderSingleBlock(state,pose,g.bufferSource(),
+                minecraft.getBlockRenderer().renderSingleBlock(state,pose,buffers,
                         LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
                 pose.popPose();
             }
+        }
+        var point=pick.finish(pose);
+        modelTip=null;
+        if (point!=null) {
+            int x=Math.clamp((int)Math.floor(point.x),0,shape.width-1);
+            int y=layer<0?Math.clamp((int)Math.floor(point.y),0,shape.height-1):layer;
+            int z=Math.clamp((int)Math.floor(point.z),0,shape.width-1);
+            modelTip=MachineGuide.item(shape.id(tier,x,y,z)).getDefaultInstance().getHoverName();
         }
         pose.popPose();
         g.flush();

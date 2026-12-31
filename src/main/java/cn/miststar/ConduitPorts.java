@@ -35,10 +35,14 @@ final class ConduitPorts {
         ItemStack item() { return ((ItemStack)sample).copyWithCount(amount); }
         FluidStack fluid() { return ((FluidStack)sample).copyWithAmount(amount); }
 
-        boolean cold() {
-            if (sample instanceof FluidStack stack) return PhaseTank.accepts(stack.getFluidType().isLighterThanAir(),0,stack);
-            return sample instanceof ItemStack || sample==Kind.ENERGY;
+        int grade() {
+            if (sample instanceof FluidStack stack) {
+                if (stack.getFluid() instanceof ProcessFluids.Cryogen liquid) return liquid.grade;
+                return PhaseTank.allowsTemperature(0,stack.getFluidType().getTemperature(stack))?0:1;
+            }
+            return sample instanceof ItemStack || sample==Kind.ENERGY?0:1;
         }
+        boolean cold() { return grade()==0; }
 
         boolean matches(Kind kind,Object filter) {
             if (kind==Kind.ITEM) return sample instanceof ItemStack;
@@ -144,7 +148,9 @@ final class ConduitPorts {
         }
         @Override public boolean isFluidValid(int tank,FluidStack stack) {
             return tank==0 && !e.isRemoved() && e.mode(side).input()
-                    && PhaseTank.accepts(e.pipe().kind==Kind.GAS,e.pipe().tier,stack);
+                    && PhaseTank.accepts(e.pipe().kind==Kind.GAS,stack)
+                    && PhaseTank.allowsTemperature(e.pipe().tier,stack.getFluidType().getTemperature(stack))
+                    && ProcessFluids.accepts(stack.getFluid(),e.pipe().tier,e.jacket);
         }
         @Override public int fill(FluidStack stack,FluidAction action) {
             return isFluidValid(0,stack)?ConduitRoutes.put(e,side,new Parcel(stack,stack.getAmount()),action.simulate()):0;

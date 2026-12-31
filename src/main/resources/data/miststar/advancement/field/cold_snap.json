@@ -1,0 +1,35 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "cryo_coupler": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:cryo_coupler"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cryo_coupler"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.cold_snap"
+    },
+    "description": {
+      "translate": "advancement.miststar.cold_snap.desc"
+    },
+    "icon": {
+      "id": "miststar:cryo_coupler"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

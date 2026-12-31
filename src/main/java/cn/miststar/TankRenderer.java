@@ -67,7 +67,7 @@ final class TankRenderer {
         var fluid=stack.getItem() instanceof BucketItem bucket?bucket.content:
                 stack.getItem() instanceof PhaseTankItem?PhaseTank.contents(stack).getFluid():null;
         if (fluid==null) return;
-        if (ReactorGases.sealed(fluid)) {
+        if (ReactorGases.sealed(fluid) || ProcessFluids.tint(fluid)!=0) {
             var type=fluid.getFluidType();
             event.getToolTip().add(Component.translatable("hint.miststar.phase_heat",
                     type.getTemperature()-273,type.getLightLevel()).withStyle(ChatFormatting.GRAY));

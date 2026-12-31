@@ -11,14 +11,18 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -161,6 +165,11 @@ final class Conduits {
                     if (tier==0 && (BundleParts.mask(stack)&6)!=0)
                         lines.add(Component.translatable("conduit.miststar.cold"));
                     if (ConduitEntity.carrying(stack)) lines.add(Component.translatable("conduit.miststar.pending"));
+                    if ((tier==4 || tier==5) && (BundleParts.mask(stack)&(1<<Kind.LIQUID.ordinal()))!=0) {
+                        var data=stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA,CustomData.EMPTY).getUnsafe();
+                        if (kind==Kind.BUNDLE) data=data.getCompound("Lane"+Kind.LIQUID.ordinal());
+                        lines.add(ProcessFluids.insulation(tier,data.getBoolean("VacuumJacket")));
+                    }
                 }
             });
         }
@@ -343,8 +352,67 @@ final class Conduits {
         }
     }
 
+    private static ConduitEntity liquidLane(Level level,BlockPos pos) {
+        if (!VaporCloud.loaded(level,pos) || !(level.getBlockEntity(pos) instanceof ConduitEntity shell)
+                || shell.pipe().tier!=4 || shell.isRemoved()) return null;
+        return shell.lane(Kind.LIQUID);
+    }
+
+    // 只沿所点液路的直线段加装，转角和分支留给玩家单独处理
+    static InteractionResult insulateRun(UseOnContext context) {
+        var player=context.getPlayer();
+        var stack=context.getItemInHand();
+        var level=context.getLevel();
+        var pos=context.getClickedPos();
+        var first=liquidLane(level,pos);
+        if (first==null || player==null) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        var face=context.getClickedFace();
+        if (stack.isEmpty() || !player.mayBuild() || player.isSpectator() || !level.mayInteract(player,pos)
+                || !player.mayUseItemAt(pos,face,stack)) return InteractionResult.FAIL;
+        int limit=player.hasInfiniteMaterials()?16:Math.min(16,stack.getCount());
+        if (first.needsRefresh()) first.refresh();
+        int paths=first.links&~first.ends;
+        int used=first.insulate()?1:0,visited=1;
+        for (var side:SIDES) {
+            int ahead=1<<side.ordinal(),back=1<<side.getOpposite().ordinal();
+            if ((paths&ahead)==0 || (paths&~(ahead|back))!=0) continue;
+            var at=pos;
+            while (used<limit && visited<16) {
+                at=at.relative(side);
+                var next=liquidLane(level,at);
+                if (next==null || !level.mayInteract(player,at) || !player.mayUseItemAt(at,face,stack)) break;
+                if (next.needsRefresh()) next.refresh();
+                int connected=next.links&~next.ends;
+                if ((connected&back)==0 || (connected&~(ahead|back))!=0) break;
+                visited++;
+                if (next.insulate()) used++;
+                if ((connected&ahead)==0) break;
+            }
+        }
+        if (used>0) stack.consume(used,player);
+        player.displayClientMessage(Component.translatable("hint.miststar.jacket_run",used),true);
+        return InteractionResult.CONSUME;
+    }
+
     private static final class Line extends Pipe implements EntityBlock {
         Line(Kind kind,int tier) { super(kind,tier); }
+
+        @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
+                                                            Player player,InteractionHand hand,BlockHitResult hit) {
+            if (tier!=4 || !stack.is(Machines.item("vacuum_jacket")) || player.isSecondaryUseActive()
+                    || !(level.getBlockEntity(pos) instanceof ConduitEntity e))
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            var liquid=e.lane(Kind.LIQUID);
+            if (liquid==null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (player.mayBuild() && !player.isSpectator() && level.mayInteract(player,pos)
+                    && player.mayUseItemAt(pos,hit.getDirection(),stack) && liquid.insulate()) {
+                stack.consume(1,player);
+                player.displayClientMessage(ProcessFluids.insulation(tier,true),true);
+            }
+            return ItemInteractionResult.CONSUME;
+        }
 
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new ConduitEntity(pos,state); }
 

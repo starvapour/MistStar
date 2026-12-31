@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 3,
+  "ticks": 160,
+  "line": "lithography",
+  "first": {
+    "item": "miststar:exposure_mask"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:primed_wafer"
+  },
+  "second_count": 8,
+  "mold": true,
+  "result": {
+    "id": "miststar:patterned_wafer",
+    "count": 8
+  }
+}

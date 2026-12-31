@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "ticks": 80,
+  "first": {
+    "item": "miststar:industrial_plastic"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:plastic_sheet",
+    "count": 2
+  }
+}

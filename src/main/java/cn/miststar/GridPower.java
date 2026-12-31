@@ -118,6 +118,16 @@ final class GridPower {
     }
 
     static ItemInteractionResult interact(GridPowerEntity e,ItemStack stack,Player player,InteractionHand hand,Access face) {
+        if (!player.isSecondaryUseActive() && stack.getItem() instanceof PhaseTankItem) {
+            var sample=PhaseTank.contents(stack);
+            var fuel=GridHydrogen.fuel(sample);
+            var line=Factories.inspect(e);
+            if (fuel!=null && GridHydrogen.accepts(e,line) && face.configured(e)==1)
+                return new GridHydrogen(e,face,fuel.gas(),line.id().equals(GridHydrogen.STATION)).interact(player,hand);
+            if (e.nuclear!=null && !PhaseTankItem.isGasTank(stack) && (sample.isEmpty()?e.nuclear.coolant()>0:
+                    line.id().equals("fusion") && NuclearFuel.cryogen(sample)))
+                return e.nuclear.coolantInteraction(player,hand,face);
+        }
         if (e.steam!=null && !player.isSecondaryUseActive() && stack.getItem() instanceof PhaseTankItem) {
             var result=e.steam.interact(player,hand,face);
             if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
@@ -163,10 +173,6 @@ final class GridPower {
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                           Player player,InteractionHand hand,BlockHitResult hit) {
             if (level.getBlockEntity(pos) instanceof GridPowerEntity e) {
-                if (!player.isSecondaryUseActive() && PhaseTankItem.isGasTank(stack)
-                        && GridHydrogen.hydrogen(PhaseTank.contents(stack))
-                        && e.gasPort(hit.getDirection()) instanceof GridHydrogen burner)
-                    return burner.interact(player,hand);
                 var result=GridPower.interact(e,stack,player,hand,Access.at(hit.getDirection()));
                 if (result!=ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
             }

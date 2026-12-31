@@ -1,0 +1,28 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "ticks": 480,
+  "line": "cryo",
+  "mode": 4,
+  "first": {
+    "item": "miststar:annealed_blank"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:flux_crystal"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:cryo_blank",
+    "count": 4
+  },
+  "input_fluid": {
+    "id": "miststar:liquid_helium",
+    "amount": 100
+  },
+  "output_fluid": {
+    "id": "miststar:helium",
+    "amount": 100
+  }
+}

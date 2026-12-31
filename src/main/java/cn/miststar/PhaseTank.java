@@ -14,6 +14,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -79,6 +81,13 @@ final class PhaseTank extends Block implements EntityBlock {
             "tank_ports",b->b.persistent(Codec.intRange(0,63)).networkSynchronized(ByteBufCodecs.VAR_INT));
     private static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> EXPANDED_TIER=DATA.registerComponentType(
             "tank_expanded_tier",b->b.persistent(Codec.intRange(0,TIERS-1)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    private static final DeferredHolder<DataComponentType<?>,DataComponentType<Boolean>> VALVE=DATA.registerComponentType(
+            "tank_relief_valve",b->b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    private static final DeferredHolder<DataComponentType<?>,DataComponentType<Boolean>> JACKET=DATA.registerComponentType(
+            "tank_vacuum_jacket",b->b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    static boolean jacket(ItemStack stack) { return stack.getOrDefault(JACKET.get(),false); }
+    static boolean valve(ItemStack stack) { return stack.getOrDefault(VALVE.get(),false); }
 
     enum Mode {
         BOTH, INPUT, OUTPUT, OFF, PULL, PUSH;
@@ -197,6 +206,8 @@ final class PhaseTank extends Block implements EntityBlock {
         int ports=mode(source,Direction.DOWN).ordinal() | mode(source,Direction.UP).ordinal()<<3;
         if (ports==CLOSED_PORTS) result.remove(PORTS.get());
         else result.set(PORTS.get(),ports);
+        if (valve(source)) result.set(VALVE.get(),true);
+        if (jacket(source)) result.set(JACKET.get(),true);
         setContents(result,fluid);
         return true;
     }
@@ -237,20 +248,25 @@ final class PhaseTank extends Block implements EntityBlock {
     }
 
     static boolean accepts(boolean gas,int tier,FluidStack fluid) {
-        return accepts(gas,fluid) && allowsTemperature(tier,fluid.getFluidType().getTemperature(fluid));
+        return accepts(gas,tier,fluid,false);
+    }
+
+    private static boolean accepts(boolean gas,int tier,FluidStack fluid,boolean jacket) {
+        return accepts(gas,fluid) && allowsTemperature(tier,fluid.getFluidType().getTemperature(fluid))
+                && ProcessFluids.accepts(fluid.getFluid(),tier,jacket);
     }
 
     // 旧存量按原始容量校验。扩容后超过原值的存量随罐记录档位，调低配置仍可取出，复制到低档罐则无效。
-    private static boolean valid(SimpleFluidContent sample,boolean gas,int tier,int expandedTier) {
+    private static boolean valid(SimpleFluidContent sample,boolean gas,int tier,int expandedTier,boolean jacket) {
         int limit=expandedTier==tier?TankTuning.MAX_CAPACITY:TankTuning.defaultCapacity(tier);
         return sample.isEmpty() || sample.getAmount()<=limit && sample.getFluidType().isLighterThanAir()==gas
-                && (tier!=0 || accepts(gas,tier,sample.copy()));
+                && ProcessFluids.accepts(sample.getFluid(),tier,jacket) && (tier!=0 || accepts(gas,tier,sample.copy()));
     }
 
     static boolean valid(ItemStack stack) {
         return stack.getCount()==1 && stack.getItem() instanceof PhaseTankItem item
                 && valid(stack.getOrDefault(CONTENT.get(),SimpleFluidContent.EMPTY),item.gas,item.tier,
-                        stack.getOrDefault(EXPANDED_TIER.get(),-1));
+                        stack.getOrDefault(EXPANDED_TIER.get(),-1),jacket(stack));
     }
 
     static FluidStack contents(ItemStack stack) {
@@ -259,6 +275,12 @@ final class PhaseTank extends Block implements EntityBlock {
 
     static ItemStack filled(FluidStack fluid) {
         return filled(fluid,1);
+    }
+
+    static ItemStack jacketedTank() {
+        var tank=new ItemStack(Wildlife.get(tank(false,4)));
+        tank.set(JACKET.get(),true);
+        return tank;
     }
 
     static ItemStack filled(FluidStack fluid,int tier) {
@@ -270,16 +292,16 @@ final class PhaseTank extends Block implements EntityBlock {
         return stack;
     }
 
-    private static boolean canStore(FluidStack fluid,boolean gas,int tier,SimpleFluidContent old) {
+    private static boolean canStore(FluidStack fluid,boolean gas,int tier,SimpleFluidContent old,boolean jacket) {
         if (fluid.isEmpty()) return true;
-        if (!accepts(gas,tier,fluid)) return false;
+        if (!accepts(gas,tier,fluid,jacket)) return false;
         return fluid.getAmount()<=capacity(tier) || fluid.getAmount()<old.getAmount()
                 && FluidStack.isSameFluidSameComponents(fluid,old.copy());
     }
 
     static void setContents(ItemStack stack,FluidStack fluid) {
         if (stack.getCount()!=1 || !(stack.getItem() instanceof PhaseTankItem item)) return;
-        if (!valid(stack) || !canStore(fluid,item.gas,item.tier,stack.getOrDefault(CONTENT.get(),SimpleFluidContent.EMPTY))) return;
+        if (!valid(stack) || !canStore(fluid,item.gas,item.tier,stack.getOrDefault(CONTENT.get(),SimpleFluidContent.EMPTY),jacket(stack))) return;
         if (fluid.isEmpty()) stack.remove(CONTENT.get());
         else stack.set(CONTENT.get(),SimpleFluidContent.copyOf(fluid));
         if (fluid.getAmount()>TankTuning.defaultCapacity(item.tier)) stack.set(EXPANDED_TIER.get(),item.tier);
@@ -291,6 +313,7 @@ final class PhaseTank extends Block implements EntityBlock {
         boolean gas();
         int tier();
         boolean active();
+        default boolean jacketed() { return false; }
         default boolean canInput() { return true; }
         default boolean canOutput() { return true; }
         default int allowance(int amount,FluidAction action) { return amount; }
@@ -304,7 +327,7 @@ final class PhaseTank extends Block implements EntityBlock {
             return tank==0 && active()?contents():FluidStack.EMPTY;
         }
         @Override default boolean isFluidValid(int tank,FluidStack fluid) {
-            return tank==0 && canInput() && accepts(gas(),tier(),fluid);
+            return tank==0 && canInput() && accepts(gas(),tier(),fluid,jacketed());
         }
         @Override default int fill(FluidStack fluid,FluidAction action) {
             if (!active() || !isFluidValid(0,fluid) || action.execute() && !serverSide()) return 0;
@@ -332,6 +355,7 @@ final class PhaseTank extends Block implements EntityBlock {
     }
 
     private record Portable(ItemStack stack,boolean gas,int tier) implements Port,IFluidHandlerItem {
+        @Override public boolean jacketed() { return jacket(stack); }
         @Override public ItemStack getContainer() { return stack; }
         @Override public boolean active() { return valid(stack); }
         @Override public FluidStack contents() { return PhaseTank.contents(stack); }
@@ -340,6 +364,7 @@ final class PhaseTank extends Block implements EntityBlock {
 
     // 缓存端口每次访问都复核当前模式，关闭后旧引用也不能继续输送
     private record Face(Vessel vessel,Direction side) implements Port {
+        @Override public boolean jacketed() { return vessel.jacketed(); }
         @Override public boolean gas() { return vessel.gas(); }
         @Override public int tier() { return vessel.tier(); }
         @Override public boolean active() { return vessel.active() && vessel.mode(side)!=Mode.OFF; }
@@ -364,9 +389,11 @@ final class PhaseTank extends Block implements EntityBlock {
 
         @Override public boolean gas() { return ((PhaseTank)getBlockState().getBlock()).gas; }
         @Override public int tier() { return PhaseTank.tier(getBlockState()); }
+        @Override public boolean jacketed() { return components().getOrDefault(JACKET.get(),false); }
+        boolean vented() { return components().getOrDefault(VALVE.get(),false); }
         private SimpleFluidContent sample() { return components().getOrDefault(CONTENT.get(),SimpleFluidContent.EMPTY); }
         @Override public boolean active() {
-            return !isRemoved() && valid(sample(),gas(),tier(),components().getOrDefault(EXPANDED_TIER.get(),-1));
+            return !isRemoved() && valid(sample(),gas(),tier(),components().getOrDefault(EXPANDED_TIER.get(),-1),jacketed());
         }
         @Override public boolean canInput() { return !sending; }
         @Override public boolean canOutput() { return !sending; }
@@ -465,7 +492,7 @@ final class PhaseTank extends Block implements EntityBlock {
 
         // 方块与手持物品共用内容和端口组件
         @Override public void store(FluidStack fluid) {
-            if (sending || !active() || !canStore(fluid,gas(),tier(),sample())) return;
+            if (sending || !active() || !canStore(fluid,gas(),tier(),sample(),jacketed())) return;
             write(fluid);
         }
 
@@ -482,6 +509,32 @@ final class PhaseTank extends Block implements EntityBlock {
         private void changed() {
             setChanged();
             updateLight(true);
+            checkValve();
+        }
+
+        // 只在越过阈值或邻接信号改变时安排一次检查，未装阀的手动气罐不增加常驻逻辑
+        private boolean overPressure() {
+            return vented() && gas() && 10L*sample().getAmount()>9L*capacity(tier());
+        }
+
+        void checkValve() {
+            if (level instanceof ServerLevel world && overPressure() && !world.hasNeighborSignal(worldPosition))
+                world.scheduleTick(worldPosition,getBlockState().getBlock(),1);
+        }
+
+        void relieve() {
+            if (level instanceof ServerLevel world && overPressure() && active() && !sending
+                    && !world.hasNeighborSignal(worldPosition))
+                write(contents().copyWithAmount((int)(8L*capacity(tier())/10)));
+        }
+
+        boolean fit(boolean install) {
+            if (!active() || sending || (gas()?vented():jacketed())==install
+                    || !gas() && (tier()!=4 || !install)) return false;
+            setComponents(DataComponentMap.builder().addAll(components())
+                    .set(gas()?VALVE.get():JACKET.get(),install?Boolean.TRUE:null).build());
+            changed();
+            return true;
         }
 
         @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
@@ -508,6 +561,12 @@ final class PhaseTank extends Block implements EntityBlock {
     }
 
     @Override public Vessel newBlockEntity(BlockPos pos,BlockState state) { return new Vessel(pos,state); }
+    @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
+        if (gas && level.getBlockEntity(pos) instanceof Vessel vessel) vessel.relieve();
+    }
+    @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block block,BlockPos from,boolean moving) {
+        if (gas && !level.isClientSide && level.getBlockEntity(pos) instanceof Vessel vessel) vessel.checkValve();
+    }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
     @Override protected int getAnalogOutputSignal(BlockState state,Level level,BlockPos pos) {
@@ -550,6 +609,13 @@ final class PhaseTank extends Block implements EntityBlock {
         if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) return InteractionResult.PASS;
         if (!level.isClientSide) {
             var face=hit.getDirection();
+            if (gas && !end(face) && player.isSecondaryUseActive() && player.mayBuild() && !player.isSpectator()
+                    && level.mayInteract(player,pos) && player.mayUseItemAt(pos,face,ItemStack.EMPTY) && vessel.fit(false)) {
+                if (!player.hasInfiniteMaterials()) player.getInventory().placeItemBackInInventory(new ItemStack(Machines.item("relief_valve")));
+                player.displayClientMessage(Component.translatable("hint.miststar.valve_removed"),true);
+                level.gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
+                return InteractionResult.CONSUME;
+            }
             if (tier>=2 && end(face) && player.isSecondaryUseActive() && player.mayBuild() && !player.isSpectator()
                     && level.mayInteract(player,pos) && player.mayUseItemAt(pos,face,ItemStack.EMPTY)) {
                 vessel.setMode(face,vessel.mode(face).next(tier));
@@ -566,6 +632,17 @@ final class PhaseTank extends Block implements EntityBlock {
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                         Player player,InteractionHand hand,BlockHitResult hit) {
         if (stack.isEmpty() || player.isSecondaryUseActive()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if ((gas || tier==4) && stack.is(Machines.item(gas?"relief_valve":"vacuum_jacket"))) {
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (player.mayBuild() && !player.isSpectator() && level.mayInteract(player,pos)
+                    && player.mayUseItemAt(pos,hit.getDirection(),stack)
+                    && level.getBlockEntity(pos) instanceof Vessel vessel && vessel.fit(true)) {
+                stack.consume(1,player);
+                level.gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
+                player.displayClientMessage(Component.translatable(gas?"hint.miststar.valve_installed":"hint.miststar.jacket_installed"),true);
+            }
+            return ItemInteractionResult.CONSUME;
+        }
         var container=stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
         if (container==null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         // 拒绝转移也要吞掉本次右键，以免满桶向相邻格倾倒或手持罐意外落地

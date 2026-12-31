@@ -26,7 +26,7 @@ final class RunningParts extends SimpleContainer {
 
     private static List<String> ids() {
         for (String family:List.of("grinding_head","screen_mesh","press_die","saw_blade","rolling_die","drawing_die",
-                "impeller","drill_bit","tool_head","wind_wheel","water_wheel","steam_rotor","compute_chip")) {
+                "impeller","drill_bit","tool_head","wind_wheel","water_wheel","steam_rotor","compute_chip","agitator")) {
             for (int tier=minimum(family);tier<=5;tier++)
                 PARTS.put(GRADES.get(tier-2)+"_"+family,new Spec(family,tier));
         }
@@ -42,7 +42,7 @@ final class RunningParts extends SimpleContainer {
         return List.copyOf(ids);
     }
 
-    private static int minimum(String family) { return family.equals("steam_rotor") || family.equals("compute_chip")?3:2; }
+    private static int minimum(String family) { return family.equals("steam_rotor") || family.equals("compute_chip") || family.equals("agitator")?3:2; }
 
     private static Spec spec(ItemStack stack) {
         if (stack.isEmpty()) return null;
@@ -108,8 +108,8 @@ final class RunningParts extends SimpleContainer {
     private final BlockEntity owner;
     private final int tier;
     private final String first;
-    private final boolean station;
-    private String installed="";
+    private final boolean station,pump,squeezer;
+    private String installed="",second="";
     private int speed,saving;
     private short appearance;
     private static final String APPEARANCE="Fittings";
@@ -122,6 +122,8 @@ final class RunningParts extends SimpleContainer {
             if (part==null || !canPlaceItem(i,getItem(i))) continue;
             bits|=part.tier<<(3*i);
             if (station) bits|=rotorCode(part.family)<<12;
+            if (first.equals("press_die")) bits|=(part.family.equals("agitator")?2:part.family.equals("rotor")?1:0)<<12;
+            if (i==1 && part.family.equals("drill_bit")) bits|=1<<12;
         }
         return (short)bits;
     }
@@ -138,6 +140,8 @@ final class RunningParts extends SimpleContainer {
     int visual(String line,int slot) {
         if (appearance==0 || slot<0 || slot>=getContainerSize()) return 0;
         if (station && (appearance>>>12)!=rotorCode(family(line,slot))) return 0;
+        if (first.equals("press_die") && (appearance>>>12)!=(line.equals("polymerization")?2:line.equals("compression")?1:0)) return 0;
+        if (slot==1 && first.equals("rotor") && ((appearance>>>12)!=0)!=line.equals("drilling")) return 0;
         return appearance>>>(3*slot)&7;
     }
 
@@ -150,11 +154,15 @@ final class RunningParts extends SimpleContainer {
         this.tier=tier;
         first=family(kind);
         station=kind.equals("generator");
+        pump=kind.equals("pump");
+        squeezer=kind.equals("squeezer");
         refresh();
     }
 
     private String family(String line,int slot) {
-        if (slot==1 && !first.equals("compute_chip")) return "impeller";
+        if (slot==1 && !first.equals("compute_chip")) return line.equals("drilling")?"drill_bit":"impeller";
+        if (first.equals("press_die") && line.equals("polymerization")) return "agitator";
+        if (first.equals("press_die") && line.equals("compression")) return "rotor";
         if (!station) return first;
         return switch (line) {
             case "wind" -> "wind_wheel";
@@ -180,6 +188,11 @@ final class RunningParts extends SimpleContainer {
                 default -> false;
             };
         }
+        // 拆下专件后仍要能读出原零件，作业和菜单再按当前机组核对
+        if (tier>=3 && tier<=5) {
+            if (squeezer && (accepts("polymerization",slot,stack) || accepts("compression",slot,stack))) return true;
+            if (pump && slot==1 && accepts("drilling",slot,stack)) return true;
+        }
         return accepts("",slot,stack);
     }
 
@@ -191,7 +204,7 @@ final class RunningParts extends SimpleContainer {
         int slots=getContainerSize();
         speed=100;
         saving=0;
-        installed="";
+        installed=second="";
         if (slots==0 || first.equals("compute_chip")) return;
         int steps=0;
         for (int i=0;i<slots;i++) {
@@ -201,13 +214,18 @@ final class RunningParts extends SimpleContainer {
                 return;
             }
             if (i==0) installed=part.family;
+            else second=part.family;
             steps+=Math.max(0,Math.min(tier,part.tier)-minimum(part.family));
         }
         speed+=steps*20/slots;
         saving=steps*5/slots;
     }
 
-    int percent(String line) { return station && !installed.equals(family(line,0)) && getContainerSize()>0?0:speed; }
+    int percent(String line) {
+        if (getContainerSize()==0 || first.equals("compute_chip")) return speed;
+        if (!installed.equals(family(line,0))) return 0;
+        return getContainerSize()>1 && !second.equals(family(line,1))?0:speed;
+    }
     int saving() { return saving; }
 
     @Override public void setChanged() {

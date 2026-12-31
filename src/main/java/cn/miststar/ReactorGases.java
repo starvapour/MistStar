@@ -35,7 +35,7 @@ final class ReactorGases {
         var type=TYPES.register(id,()->new FluidType(FluidType.Properties.create()
                 .temperature(kelvin).density(-1).viscosity(100).lightLevel(0)
                 .canSwim(false).canDrown(false).canHydrate(false).canExtinguish(false).canConvertToSource(false)));
-        return new Gas(id,tint,FLUIDS.register(id,()->new MaterialVapor(type)));
+        return new Gas(id,tint,FLUIDS.register(id,()->new MaterialVapor(type,tint)));
     }
 
     private static final Gas DEUTERIUM=gas("deuterium",0xff51ccff,298);
@@ -44,7 +44,12 @@ final class ReactorGases {
     private static final Gas STEAM=gas("steam",0xffe2f2f7,473);
     private static final Gas HYDROGEN=gas("hydrogen",0xfff6b4dc,298);
     private static final Gas OXYGEN=gas("oxygen",0xff779eff,298);
-    static final List<Gas> ALL=List.of(DEUTERIUM,TRITIUM,HELIUM,STEAM,HYDROGEN,OXYGEN);
+    static final List<Gas> ALL=List.of(DEUTERIUM,TRITIUM,HELIUM,STEAM,HYDROGEN,OXYGEN,
+            gas("natural_gas",0xffead497,298),gas("methane",0xff81e8df,298),
+            gas("mixed_hydrocarbons",0xffd28e54,298),gas("helium_tail_gas",0xffceb39d,298),
+            gas("nitrogen",0xffb8b6ff,298),gas("olefin",0xffbada71,298),
+            gas("compressed_helium",0xffed8d25,298),gas("compressed_nitrogen",0xff827be7,298),
+            gas("compressed_hydrogen",0xffdf72ae,298),gas("compressed_oxygen",0xff387acf,298));
 
     static void register(IEventBus bus) {
         TYPES.register(bus);
@@ -70,10 +75,7 @@ final class ReactorGases {
     }
 
     static boolean sealed(Fluid fluid) {
-        fluid=canonical(fluid);
-        if (!(fluid instanceof MaterialVapor)) return false;
-        for (var gas:ALL) if (fluid==gas.fluid()) return true;
-        return false;
+        return canonical(fluid) instanceof MaterialVapor vapor && vapor.sealedTint!=0;
     }
 
     static IFluidHandler neighbor(Level level,BlockPos pos,Direction side) {
@@ -84,8 +86,6 @@ final class ReactorGases {
 
     static int tint(Fluid fluid) {
         fluid=canonical(fluid);
-        if (!(fluid instanceof MaterialVapor)) return 0;
-        for (var gas:ALL) if (fluid==gas.fluid()) return gas.tint;
-        return 0;
+        return fluid instanceof MaterialVapor vapor?vapor.sealedTint:ProcessFluids.tint(fluid);
     }
 }

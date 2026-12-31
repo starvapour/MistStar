@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JJJ",
+    "FGF",
+    "JFJ"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_factory_gas_turbine",
+    "count": 1
+  }
+}

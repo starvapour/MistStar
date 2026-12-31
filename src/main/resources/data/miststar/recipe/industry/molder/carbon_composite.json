@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "molder",
+  "tier": 3,
+  "ticks": 140,
+  "first": {
+    "item": "miststar:carbon_fiber"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:polymer_resin"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:carbon_composite",
+    "count": 1
+  }
+}

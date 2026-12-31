@@ -114,7 +114,7 @@ final class AtlasTree {
     }
 
     private static final java.util.Set<String> NON_ORE_GUIDES=java.util.Set.of(
-            MineralGuide.AMBER,"mineral_quartz_sand","mineral_oil_sand","mineral_crude_oil","mineral_molten_sulfur");
+            MineralGuide.AMBER,"mineral_quartz_sand","mineral_oil_sand","mineral_crude_oil","mineral_natural_gas","mineral_molten_sulfur");
 
     private static Node[] specimens(java.util.List<String> entries) {
         return entries.stream().map(key->new Node(key,Wildlife.get(AlloyGuide.specimens(key).getFirst().getPath()),null))
@@ -945,6 +945,7 @@ final class AtlasTree {
                 new Node("mineral_oil_sand", Minerals.item("oil_sand"), null)),
             new Node("natural_fluids", Wildlife.get("crude_oil_bucket"), null,
                 new Node("mineral_crude_oil", Wildlife.get("crude_oil_bucket"), null),
+                new Node("mineral_natural_gas", Wildlife.get("gas_sandstone"), null),
                 new Node("mineral_molten_sulfur", Wildlife.get("molten_sulfur_bucket"), null)),
             new Node("local_materials", Items.ENDER_EYE, null,
                 new Node("braided_stems", Items.STRING, "braided_stems"),
@@ -1007,7 +1008,10 @@ final class AtlasTree {
             new Node("factory_microfab_lines", superPart("lithography"), null,
                 factoryPart("etch"),factoryPart("lithography"),factoryPart("coating"),factoryPart("deposition")),
             new Node("factory_thermal_lines", superPart("cryo"), null,
-                factoryPart("annealing"),factoryPart("cryo"),factoryPart("resonance"))),
+                factoryPart("annealing"),factoryPart("cryo"),factoryPart("resonance")),
+            new Node("factory_process_lines", superPart("distillation"), null,
+                factoryPart("drilling"),factoryPart("distillation"),factoryPart("cracking"),
+                factoryPart("polymerization"),factoryPart("compression"),factoryPart("liquefaction"))),
         new Node("tech1_power", MachineGuide.item("super_generator"), null,
             new Node("machine_power", MachineGuide.item("super_generator"), null,
                 new Node("machine_generator", MachineGuide.item("super_generator"), "iron_generator"),
@@ -1022,7 +1026,7 @@ final class AtlasTree {
             new Node("power_renewable_stations", superPart("wind"), null,
                 factoryPart("wind"),factoryPart("hydro"),factoryPart("geothermal"),factoryPart("solar")),
             new Node("power_thermal_stations", superPart("turbine"), null,
-                factoryPart("biomass"),factoryPart("turbine"),factoryPart("combined_cycle")),
+                factoryPart("biomass"),factoryPart("turbine"),factoryPart("gas_turbine"),factoryPart("combined_cycle")),
             new Node("power_nuclear_stations", superPart("fusion"), null,
                 factoryPart("fission",new Node("nuclear_accident",Wildlife.get("spent_fuel_rod"),null)),
                 factoryPart("fusion"))),
@@ -1170,6 +1174,14 @@ final class AtlasTree {
         link("factory_coating","factory_lathe","factory_annealing","factory_lithography");
         link("factory_lithography","factory_etch","factory_evaporation","factory_deposition","machine_server");
         link("factory_annealing","factory_cryo");
+        link("mineral_natural_gas","mineral_crude_oil","factory_drilling","factory_distillation");
+        link("factory_drilling","mineral_crude_oil","factory_distillation","machine_pump");
+        link("factory_distillation","factory_evaporation","factory_cracking","factory_gas_turbine","factory_compression");
+        link("factory_cracking","mineral_oil_sand","factory_polymerization","factory_gas_turbine");
+        link("factory_polymerization","factory_coating","factory_lithography","factory_liquefaction","machine_gas_pipe");
+        link("factory_compression","factory_liquefaction","factory_fraction","factory_fusion");
+        link("factory_liquefaction","factory_cryo","factory_fusion","machine_cooling_unit","storage_power","storage_liquid","machine_liquid_pipe",PhaseTank.LIQUID);
+        link("factory_gas_turbine","factory_turbine","machine_gas_pipe");
         link("factory_deposition","factory_annealing","factory_cryo","factory_resonance");
         link("machine_cell","machine_energy_pipe","mineral_lithium");
         link("machine_liquid_pipe",PhaseTank.LIQUID,"machine_pump");
@@ -1983,9 +1995,9 @@ final class PdaScreen extends Screen {
                 byGroup.put(alloys.key,aCl);
             }
 
-            placeSmallMaterial(byBranch.get("ironbark_blank"),origin,-110,-105,-Math.PI*.62,66,.82);
-            placeSmallMaterial(byBranch.get("mineral_sands"),origin,0,-118,-Math.PI*.50,74,.82);
-            placeSmallMaterial(byBranch.get("natural_fluids"),origin,110,-105,-Math.PI*.38,74,.82);
+            placeSmallMaterial(byBranch.get("ironbark_blank"),origin,-118,-105,-Math.PI*.66,68,.82);
+            placeSmallMaterial(byBranch.get("mineral_sands"),origin,-10,-122,-Math.PI*.53,76,.78);
+            placeSmallMaterial(byBranch.get("natural_fluids"),origin,118,-105,-Math.PI*.32,78,.76);
             placeSmallMaterial(byBranch.get("set_glue"),origin,-140,88,Math.PI*.72,74,.76);
             placeSmallMaterial(byBranch.get(AlloyGuide.RARE_ROOT),origin,140,88,Math.PI*.28,76,.66);
 
@@ -2070,20 +2082,20 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutFactories(Node root,Point origin) {
-            // 左侧安放结构构件与改装模块，上右下依工艺功能展开四类多方块加工产线
-            int[][] hubs={{-275,-105},{-245,120},{0,-165},{275,-110},{275,115},{0,165}};
-            double[] dirs={-Math.PI*.84,Math.PI*.78,-Math.PI*.50,-Math.PI*.16,Math.PI*.18,Math.PI*.50};
-            double[] spans={130.,106.,128.,106.,106.,86.};
-            int[] rIns={86,86,86,86,86,86},rOuts={138,130,138,130,130,126};
+            // 左侧安放结构构件与改装模块，上右下依工艺功能环布五类多方块加工产线
+            int[][] hubs={{-315,-120},{-295,125},{-20,-215},{275,-155},{330,45},{185,220},{-55,215}};
+            double[] dirs={-Math.PI*.85,Math.PI*.82,-Math.PI*.50,-Math.PI*.24,Math.PI*.04,Math.PI*.34,Math.PI*.62};
+            double[] spans={130.,106.,130.,106.,106.,86.,136.};
+            int[] rIns={86,86,86,86,86,86,92},rOuts={138,130,138,130,130,126,150};
             placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
         }
 
         private void layoutPower(Node root,Point origin) {
             // 左侧上下分置单机发电与储电，右侧按自然能、热机与核能展开三类大型发电站
-            int[][] hubs={{-250,-75},{-195,135},{210,-150},{265,15},{185,170}};
-            double[] dirs={-Math.PI*.92,Math.PI*.76,-Math.PI*.28,0.,Math.PI*.38};
-            double[] spans={136.,64.,108.,88.,66.};
-            int[] rIns={90,90,86,86,90},rOuts={146,90,134,128,90};
+            int[][] hubs={{-250,-75},{-195,135},{210,-165},{275,15},{195,190}};
+            double[] dirs={-Math.PI*.92,Math.PI*.76,-Math.PI*.30,0.,Math.PI*.38};
+            double[] spans={136.,64.,108.,108.,66.};
+            int[] rIns={90,90,86,86,90},rOuts={146,90,134,134,90};
             placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
         }
 
@@ -3742,8 +3754,8 @@ final class PdaScreen extends Screen {
             return sheet==0 && !locked(selected);
         if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
         if (directoryPage() || selected!=null && LunarJournal.site(selected.key)) return false;
-        if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key)
-                || AccidentGuide.PAGE.equals(selected.key))) return false;
+        if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key))) return false;
+        if (selected!=null && AccidentGuide.PAGE.equals(selected.key)) return sheet==0 && !locked(selected);
         if (selected!=null && sheet==0 && Specimen.hasNpcPreview(selected.key)) return true;
         return selected!=null && sheet==0 && !Survey.COCOON.contains(selected.key) && !StellarSpot.ID.equals(selected.key) && !Flyby.ID.equals(selected.key)
                 && (Survey.SCANNABLE.contains(selected.key) || selected.key.equals("planet"));

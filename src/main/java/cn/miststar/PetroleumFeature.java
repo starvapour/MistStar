@@ -72,6 +72,8 @@ final class PetroleumFeature extends Feature<NoneFeatureConfiguration> {
         double a=Math.cos(angle), b=Math.sin(angle);
         int major=13+random.nextInt(5)+(rich?3:0), minor=8+random.nextInt(4)+(rich?2:0);
         double thickness=2+random.nextDouble()+(rich?.5:0);
+        // 整片油藏共用同一次伴生判定，不改变油藏的走向、轮廓和厚度
+        boolean gas=random.nextFloat()<(rich?.7f:.4f);
         var oil=MineralFluids.OIL.block.get();
         boolean placed=false;
         for (int x=chunk.getMinBlockX();x<=chunk.getMaxBlockX();x++)
@@ -81,13 +83,28 @@ final class PetroleumFeature extends Feature<NoneFeatureConfiguration> {
                 double h=1-u*u/(major*major)-v*v/(minor*minor)+.085*Math.sin(.72*v+.37*u);
                 if (h<=0) continue;
                 double half=thickness*Math.sqrt(h), y0=center.getY()+.11*u+.6*Math.sin(.36*v);
-                int top=Math.min((int)Math.floor(y0+half),w.getHeight(floor(w),x,z)-8);
+                int ceiling=w.getHeight(floor(w),x,z)-8;
+                int top=Math.min((int)Math.floor(y0+half),ceiling);
+                boolean capped=false;
                 for (int y=(int)Math.ceil(y0-half);y<=top;y++) {
                     var p=new BlockPos(x,y,z);
                     var host=w.getBlockState(p);
                     if (host.is(BlockTags.BASE_STONE_OVERWORLD) && !host.is(Tags.Blocks.ORES)
-                            && !host.hasBlockEntity() && host.getFluidState().isEmpty() && sealed(w,p,oil,true))
-                        placed|=w.setBlock(p,oil.defaultBlockState(),2);
+                            && !host.hasBlockEntity() && host.getFluidState().isEmpty() && sealed(w,p,oil,true)
+                            && w.setBlock(p,oil.defaultBlockState(),2)) {
+                        placed=true;
+                        capped=y==top;
+                    }
+                }
+                if (!gas || h<.2 || !capped) continue;
+                // 含气孔隙只生成于已有油柱顶上，遇到洞室、矿脉或浅层封盖便提前收束
+                int roof=Math.min(Math.min(ceiling,center.getY()+7),top+Math.min(3,1+(int)(h*2.5)));
+                for (int y=top+1;y<=roof;y++) {
+                    var p=new BlockPos(x,y,z);
+                    var host=w.getBlockState(p);
+                    if (!host.is(BlockTags.BASE_STONE_OVERWORLD) || host.is(Tags.Blocks.ORES)
+                            || host.hasBlockEntity() || !host.getFluidState().isEmpty() || !sealed(w,p,oil,true)) break;
+                    w.setBlock(p,Oilfield.GAS.get().defaultBlockState(),2);
                 }
             }
         return placed;

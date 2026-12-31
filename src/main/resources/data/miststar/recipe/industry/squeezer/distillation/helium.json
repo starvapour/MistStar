@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 320,
+  "line": "distillation",
+  "input_fluid": {
+    "id": "miststar:helium_tail_gas",
+    "amount": 1000
+  },
+  "output_fluid": {
+    "id": "miststar:helium",
+    "amount": 100
+  },
+  "secondary_fluid": {
+    "id": "miststar:nitrogen",
+    "amount": 900
+  }
+}

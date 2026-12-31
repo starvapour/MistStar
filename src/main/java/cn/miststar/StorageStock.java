@@ -57,7 +57,7 @@ final class StorageStock {
     FluidStack fluid() { return medium.copy(); }
 
     int fill(FluidStack value,boolean simulate) {
-        if (!StorageMedia.allowed(core.kind,value) || !medium.isEmpty()
+        if (!StorageMedia.allowed(core.kind,value) || !ProcessFluids.accepts(value.getFluid(),core.tier,core.jacket) || !medium.isEmpty()
                 && !FluidStack.isSameFluidSameComponents(medium,value)) return 0;
         int accepted=room(value.getAmount());
         if (!simulate && accepted>0) {

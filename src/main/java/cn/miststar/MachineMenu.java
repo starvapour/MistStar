@@ -28,7 +28,8 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
     static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, PART=42;
     static final int WATER_HIGH=22, INPUT_HIGH=23, OUTPUT_HIGH=24, ENERGY_CAP=25, FLUID_CAP=27, RATE_HIGH=29, STEP_COST=30;
-    static final int BURN_TIME=31, BURN_DURATION=33, COMPUTE_DEMAND=35, COMPUTE_RECEIVED=37, OXYGEN=39, DATA_SIZE=41;
+    static final int BURN_TIME=31, BURN_DURATION=33, COMPUTE_DEMAND=35, COMPUTE_RECEIVED=37, OXYGEN=39;
+    static final int OXYGEN_ID=41,WELL_DEPTH=42,WELL_STATUS=43,DATA_SIZE=44;
     private final Player owner;
     private final MachineEntity machine;
     private final ContainerData data;
@@ -67,7 +68,8 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         fluidIn=e!=null && e.fluids.inlet;
         fluidOut=e!=null && e.fluids.outlet;
         lineHead=tier>=2 && Factories.PLANS.stream().anyMatch(plan->plan.kind().equals(kind));
-        bodyWidth=secondary || fluidIn || fluidOut?212:176;
+        boolean doublePort=e!=null && e.fluids.pairedOutlets;
+        bodyWidth=doublePort?234:secondary || fluidIn || fluidOut?212:176;
         height=bodyWidth>176 || lineHead?222:198;
         int x=bodyWidth>176?47:43;
         machineSlot(inventory,0,inputs>1?x:x+12,43,inputs>0);
@@ -91,7 +93,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
                 @Override public boolean isActive() { return active; }
                 @Override public boolean mayPickup(Player player) { return active; }
                 @Override public boolean mayPlace(ItemStack stack) {
-                    return active && parts.canPlaceItem(getContainerSlot(),stack);
+                    return active && parts.accepts(line(),getContainerSlot(),stack);
                 }
                 @Override public int getMaxStackSize() { return 1; }
             });
@@ -145,6 +147,18 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         };
     }
     int energy() { return join(value(2),value(3)); }
+    String line() {
+        int index=value(21);
+        return index>0 && index<=Factories.PLANS.size()?Factories.PLANS.get(index-1).id():"";
+    }
+    boolean paired() { return !electrolyzer && (value(OXYGEN)>0 || IndustrialFluids.paired(line())); }
+    boolean cooling() { return freezer && fluidIn && value(5)==4 && (line().equals("cryo") || value(18)>0); }
+    boolean recovery() { return freezer && fluidOut && (cooling() || value(20)>0); }
+    FluidStack secondaryFluid() {
+        int id=value(OXYGEN_ID),amount=value(OXYGEN);
+        if (id==0 || amount==0) return FluidStack.EMPTY;
+        return new FluidStack(BuiltInRegistries.FLUID.byId(id),amount);
+    }
     int energyCapacity() { return join(value(ENERGY_CAP),value(ENERGY_CAP+1)); }
     int fluidCapacity() { return join(value(FLUID_CAP),value(FLUID_CAP+1)); }
     FluidStack fluid(boolean input) {

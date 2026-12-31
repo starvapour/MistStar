@@ -1,0 +1,24 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "ticks": 320,
+  "line": "cryo",
+  "mode": 4,
+  "first": {
+    "item": "miststar:flux_coupler"
+  },
+  "first_count": 4,
+  "second": {
+    "tag": "c:plates/nickel_steel"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:cryo_coupler",
+    "count": 4
+  },
+  "input_fluid": {
+    "id": "miststar:liquid_helium",
+    "amount": 100
+  }
+}

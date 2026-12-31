@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "ticks": 240,
+  "line": "evaporation",
+  "result": {
+    "id": "miststar:bitumen",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:crude_oil",
+    "amount": 1000
+  },
+  "output_fluid": {
+    "id": "miststar:crude_oil_vapor",
+    "amount": 750
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "wiremill",
+  "tier": 3,
+  "ticks": 160,
+  "first": {
+    "tag": "c:dusts/carbon"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:polymer_resin"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:carbon_fiber",
+    "count": 2
+  }
+}

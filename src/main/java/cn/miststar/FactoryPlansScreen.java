@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -26,6 +27,7 @@ final class FactoryPlansScreen extends Screen {
     private static final String[] STATS={"","speed","saving","recovery","fortune"};
     private final Screen previous;
     final PdaIcons ingredients=new PdaIcons();
+    private final PlanPick pick=new PlanPick();
     private final List<String> lines;
     private final String ownerPlan;
     private final int ownerTier;
@@ -183,11 +185,14 @@ final class FactoryPlansScreen extends Screen {
         return hover;
     }
 
+    @Override protected void init() {
+        left=(width-WIDTH)/2;
+        top=(height-HEIGHT)/2;
+    }
+
     @Override public void render(GuiGraphics g,int x,int y,float delta) {
         ingredients.begin();
         int sw=minecraft.getWindow().getGuiScaledWidth(),sh=minecraft.getWindow().getGuiScaledHeight();
-        left=(sw-WIDTH)/2;
-        top=(sh-HEIGHT)/2;
         mx=x-left;
         my=y-top;
         buttons.clear();
@@ -366,21 +371,24 @@ final class FactoryPlansScreen extends Screen {
         g.enableScissor(left+8,top+54,left+157,top+176);
         PlanPreview.rotate(pose,82,width+rim,height,deep+front+rim,zoom,pitch,yaw);
         pose.translate(-width*.5-minX,-height*.5,(deep-front)*.5-1);
+        var buffers=pick.begin(g.bufferSource(),left,top,157,mx,my,dragging);
         // 完整机组以专件为原点，逐层装配时以单机为原点显示各个独立方块
         if (assembled || rotor && layer>=5) {
             pose.pushPose();
             pose.translate(1,0,0);
-            FactoryRenderer.preview(pose,g.bufferSource(),plan,ice,grade(),options);
+            FactoryRenderer.preview(pose,buffers,plan,ice,grade(),options);
             pose.popPose();
         } else {
-            piece(g,core(grade()),0,0,0);
+            piece(g,buffers,core(grade()),0,0,0);
             for (var cell:plan.members()) if (cell.y()<=layer)
-                piece(g,part(cell.part()),cell.x(),cell.y(),cell.z());
+                piece(g,buffers,part(cell.part()),cell.x(),cell.y(),cell.z());
         }
         if (assembled || layer>=1) for (int i=0;i<unlocked();i++) if (options[i]>0) {
             var cell=plan.sockets().get(i);
-            piece(g,icon(moduleId(i)),cell.x(),cell.y(),cell.z());
+            piece(g,buffers,icon(moduleId(i)),cell.x(),cell.y(),cell.z());
         }
+        var point=pick.finish(pose);
+        if (point!=null) tooltip=(pick.piece()!=null?pick.piece():cover(point)).getHoverName();
         pose.popPose();
         g.flush();
         g.disableScissor();
@@ -388,12 +396,30 @@ final class FactoryPlansScreen extends Screen {
         if (!dragging && mx>=8 && mx<158 && my>=176 && my<191) tooltip=label("model_help");
     }
 
-    private void piece(GuiGraphics g,ItemStack stack,int x,int y,int z) {
+    private ItemStack cover(org.joml.Vector3f point) {
+        // 风叶和水轮伸出机架的部分均属于对应机头
+        if (plan.id().equals("wind") && (point.y>=5 || point.z>1)
+                || plan.id().equals("hydro") && point.x>=maxX+1) return part(plan.id());
+        float best=PlanPick.distance(point,0,0,0);
+        Factories.Cell nearest=null;
+        for (var cell:plan.members()) {
+            float d=PlanPick.distance(point,cell.x(),cell.y(),cell.z());
+            if (d<best) {
+                nearest=cell;
+                best=d;
+                if (d==0) break;
+            }
+        }
+        return nearest==null?core(grade()):part(nearest.part());
+    }
+
+    private void piece(GuiGraphics g,MultiBufferSource buffers,ItemStack stack,int x,int y,int z) {
         var pose=g.pose();
+        pick.piece(stack);
         pose.pushPose();
         pose.translate(x+.5,y+.5,.5-z);
         minecraft.getItemRenderer().renderStatic(stack,ItemDisplayContext.NONE,LightTexture.FULL_BRIGHT,
-                OverlayTexture.NO_OVERLAY,pose,g.bufferSource(),minecraft.level,0);
+                OverlayTexture.NO_OVERLAY,pose,buffers,minecraft.level,0);
         pose.popPose();
     }
 

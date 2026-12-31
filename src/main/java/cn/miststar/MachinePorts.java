@@ -252,18 +252,28 @@ final class MachinePorts {
         }
     }
 
-    private record Inlet(MachineEntity e,Direction face,Intake intake,FactoryPorts.Port port) implements IFluidHandler {
+    private record Inlet(MachineEntity e,Direction face,Intake intake,FactoryPorts.Port port,IFluidHandler coolant) implements IFluidHandler {
+        private Inlet(MachineEntity e,Direction face,Intake intake,FactoryPorts.Port port) {
+            this(e,face,intake,port,e.fluids.port(face,INPUT,intake!=null,port));
+        }
+        private boolean cryogenic() { return coolant!=null && e.mode==4 && e.standaloneSides!=null; }
         private boolean open() { return e.ports.portOpen(e,face,INPUT,intake!=null,port); }
         @Override public int getTanks() { return 1; }
         @Override public FluidStack getFluidInTank(int tank) {
+            if (cryogenic()) return coolant.getFluidInTank(tank);
             return tank==0 && open() && e.water>0?WATER.copyWithAmount(e.water):FluidStack.EMPTY;
         }
-        @Override public int getTankCapacity(int tank) { return tank==0 && open()?Math.max(e.fluidCapacity(),e.water):0; }
+        @Override public int getTankCapacity(int tank) {
+            if (cryogenic()) return coolant.getTankCapacity(tank);
+            return tank==0 && open()?Math.max(e.fluidCapacity(),e.water):0;
+        }
         @Override public boolean isFluidValid(int tank,FluidStack fluid) {
+            if (cryogenic()) return coolant.isFluidValid(tank,fluid);
             return tank==0 && open() && !fluid.isEmpty() && FluidStack.isSameFluidSameComponents(fluid,WATER);
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
             boolean confirmed=intake!=null && intake.confirm(fluid,action);
+            if (!confirmed && cryogenic()) return coolant.fill(fluid,action);
             if (!confirmed && !isFluidValid(0,fluid)) return 0;
             if (action.execute() && (e.isRemoved() || e.getLevel()==null || e.getLevel().isClientSide)) return 0;
             e.ports.refresh(e);
@@ -301,8 +311,10 @@ final class MachinePorts {
             int access=MachinePortState.material(routes==null?e.sides[index]:routes.mode(index));
             boolean pull=access==INPUT && e.pull;
             if (!pull && (access!=OUTPUT || !e.push)) continue;
-            boolean fill=pull && e.kind.equals("freezer") && water>0 && e.water<e.fluidCapacity();
-            boolean fluid=water>0 && (pull?e.fluids.inlet && e.fluids.input.getAmount()<e.fluidCapacity():
+            boolean freezer=e.kind.equals("freezer");
+            boolean cold=freezer && routes!=null && e.mode==4;
+            boolean fill=pull && freezer && !cold && water>0 && e.water<e.fluidCapacity();
+            boolean fluid=water>0 && (pull?(!freezer || cold) && e.fluids.inlet && e.fluids.input.getAmount()<e.fluidCapacity():
                     e.fluids.outlet && (!e.fluids.output.isEmpty() || !e.fluids.oxygen.isEmpty()));
             boolean cargo=items>0 && (pull?hasRoom(e):!e.getItem(2).isEmpty() || !e.getItem(4).isEmpty()
                     || e.kind.equals("sawmill") && !e.getItem(5).isEmpty() || spentBucket(e) || e.assembler!=null);
@@ -327,15 +339,16 @@ final class MachinePorts {
                 var tank=e.fluids.port(face,access,true,port);
                 boolean sent=false;
                 if (target!=null) {
-                    var filter=e.kind.equals("melter") || e.fluids.electrolyzer?WATER:e.fluids.input;
                     var moved=!pull?pushFluid(tank,target)
+                            :routes!=null && (e.kind.equals("squeezer") || e.kind.equals("melter") || cold)?pullFeed(e,tank,target)
                             :e.kind.equals("squeezer")?pullSteam(tank,target)
-                            :filter.isEmpty()?FluidUtil.tryFluidTransfer(tank,target,water,true)
-                            :FluidUtil.tryFluidTransfer(tank,target,filter.copyWithAmount(water),true);
+                            :e.kind.equals("melter") || e.fluids.electrolyzer?FluidUtil.tryFluidTransfer(tank,target,WATER.copyWithAmount(water),true)
+                            :e.fluids.input.isEmpty()?FluidUtil.tryFluidTransfer(tank,target,water,true)
+                            :FluidUtil.tryFluidTransfer(tank,target,e.fluids.input.copyWithAmount(water),true);
                     sent=!moved.isEmpty();
                 }
-                if (!sent && Conduits.MEK && (e.kind.equals("filler") || pull && e.kind.equals("squeezer")
-                        || !pull && e.kind.equals("melter") && e.fluids.output.getFluidType().isLighterThanAir()))
+                if (!sent && Conduits.MEK && (e.kind.equals("filler") || e.kind.equals("squeezer")
+                        || e.kind.equals("melter") || !pull && (freezer || e.kind.equals("pump"))))
                     sent=MekGasPort.transfer(e,tank,pos,opposite,pull,water)>0;
                 if (sent) cursor=(index+1)%count;
             }
@@ -350,7 +363,23 @@ final class MachinePorts {
         }
     }
 
-    // 气仓独立试送以便过滤管和已装气的罐子只收匹配的气体
+    // 多仓上游按介质试取，避免第一仓的液体挡住相邻的气体
+    private FluidStack pullFeed(MachineEntity machine,IFluidHandler tank,IFluidHandler source) {
+        var held=machine.fluids.input;
+        if (!held.isEmpty()) {
+            if (machine.kind.equals("squeezer") && ReactorGases.isSteam(held)) return pullSteam(tank,source);
+            return FluidUtil.tryFluidTransfer(tank,source,held.copyWithAmount(water),true);
+        }
+        for (int i=0;i<source.getTanks();i++) {
+            var feed=source.getFluidInTank(i);
+            if (feed.isEmpty() || !tank.isFluidValid(0,feed)) continue;
+            var moved=FluidUtil.tryFluidTransfer(tank,source,feed.copyWithAmount(water),true);
+            if (!moved.isEmpty()) return moved;
+        }
+        return FluidStack.EMPTY;
+    }
+
+    // 各出料仓独立试送，过滤管与已有存料的罐子只收匹配的介质
     private FluidStack pushFluid(IFluidHandler tank,IFluidHandler target) {
         if (tank.getTanks()==1) return FluidUtil.tryFluidTransfer(target,tank,water,true);
         for (int i=0;i<tank.getTanks();i++) {

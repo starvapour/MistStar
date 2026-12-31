@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 5,
+  "ticks": 300,
+  "line": "deposition",
+  "first": {
+    "item": "miststar:super_agitator"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:cryogenic_magnet"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:vein_agitator",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:osmiridium_vapor",
+    "amount": 30
+  }
+}

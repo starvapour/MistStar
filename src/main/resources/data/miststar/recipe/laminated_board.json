@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "CEC",
+    " P "
+  ],
+  "key": {
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "P": {
+      "item": "miststar:plastic_sheet"
+    },
+    "E": {
+      "item": "miststar:etchant"
+    }
+  },
+  "result": {
+    "id": "miststar:etched_board",
+    "count": 6
+  }
+}

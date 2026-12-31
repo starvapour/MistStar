@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_liquefaction"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "item": "miststar:cryo_coupler"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_liquefaction",
+    "count": 1
+  }
+}

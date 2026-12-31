@@ -25,7 +25,7 @@ final class NuclearFuel {
     private static final int DEUTERIUM=0,TRITIUM=1,HELIUM=2,PRODUCT_TRITIUM=3;
     private final GridPowerEntity machine;
     private final int[] stock=new int[4];
-    private int pending,used;
+    private int pending,used,coolant,coolantUsed,cooling;
     private long tick=Long.MIN_VALUE;
 
     NuclearFuel(GridPowerEntity machine) { this.machine=machine; }
@@ -55,6 +55,19 @@ final class NuclearFuel {
 
     int gas(int index) { return stock[index]; }
     int pending() { return pending; }
+    int coolant() { return coolant; }
+    // 单批点火时锁定功率、总热量和氦回收量，不能中途装拆磁体或补液重算。
+    int cooling() {
+        if (pending==FUSION) return cooling;
+        if (machine.tier!=5 || coolant<BATCH || space(HELIUM)<2*BATCH) return 0;
+        return machine.getItem(3).is(Machines.item("cryogenic_magnet"))?2:1;
+    }
+    static int power(int rated,int mode) { return PowerTuning.scale(rated,100+50*mode); }
+    static int batchEnergy(int base,int mode) { return PowerTuning.scale(base,100+20*mode); }
+    static Fluid liquid() { return ProcessFluids.get("liquid_helium"); }
+    static boolean cryogen(FluidStack stack) {
+        return !stack.isEmpty() && stack.is(liquid()) && stack.isComponentsPatchEmpty();
+    }
 
     boolean residue() {
         for (int n:stock) if (n>0) return true;
@@ -64,6 +77,8 @@ final class NuclearFuel {
     void save(CompoundTag tag) {
         if (residue()) tag.putIntArray("ReactorGas",stock.clone());
         if (pending!=0) tag.putInt("ReactorPending",pending);
+        if (coolant>0) tag.putInt("LiquidHelium",coolant);
+        if (cooling>0) tag.putInt("FusionCooling",cooling);
     }
 
     void load(CompoundTag tag) {
@@ -71,6 +86,8 @@ final class NuclearFuel {
         for (int i=0;i<stock.length;i++) stock[i]=i<amounts.length?Math.max(0,amounts[i]):0;
         int reactor=type(machine.station());
         pending=machine.heat>0 && reactor==tag.getInt("ReactorPending")?reactor:0;
+        coolant=machine.tier==5?Math.max(0,tag.getInt("LiquidHelium")):0;
+        cooling=pending==FUSION?Math.clamp(tag.getInt("FusionCooling"),0,2):0;
     }
 
     private int space(int index) { return Math.max(0,PowerTuning.gasCapacity()-stock[index]); }
@@ -78,7 +95,7 @@ final class NuclearFuel {
     // 开始前和继续释放余热前都留足整批空间。运行中下调容量时暂停，旧存量仍可取出。
     boolean ready(int reactor) {
         if (pending!=0 && pending!=reactor) return false;
-        if (reactor==FUSION) return space(HELIUM)>=BATCH;
+        if (reactor==FUSION) return space(HELIUM)>=(cooling()>0?2:1)*BATCH;
         var rod=machine.getItem(2);
         return reactor==FISSION && space(PRODUCT_TRITIUM)>=BATCH && (rod.isEmpty()
                 || rod.is(Machines.item("spent_fuel_rod")) && rod.getComponentsPatch().isEmpty()
@@ -102,6 +119,13 @@ final class NuclearFuel {
             machine.fuelVisual=Item.getId(solid.getItem());
             machine.inventory.removeItem(0,1);
         }
+        if (reactor==FUSION) {
+            cooling=cooling();
+            if (cooling>0) {
+                coolant-=BATCH;
+                batch=batchEnergy(batch,cooling);
+            }
+        }
         pending=reactor;
         return batch;
     }
@@ -112,7 +136,10 @@ final class NuclearFuel {
         if (reactor==FISSION) {
             stock[PRODUCT_TRITIUM]+=BATCH;
             machine.inventory.setItem(2,new ItemStack(Machines.item("spent_fuel_rod"),machine.getItem(2).getCount()+1));
-        } else if (reactor==FUSION) stock[HELIUM]+=BATCH;
+        } else if (reactor==FUSION) {
+            stock[HELIUM]+=cooling>0?2*BATCH:BATCH;
+            cooling=0;
+        }
     }
 
     // 蓝口进氘氚，橙口出氦和副产氚。输入口与输出口共用当刻气体输送额度。
@@ -120,7 +147,7 @@ final class NuclearFuel {
         long now=machine.getLevel().getGameTime();
         if (tick!=now) {
             tick=now;
-            used=0;
+            used=coolantUsed=0;
         }
         return Math.max(0,PowerTuning.gasRate(machine.tier)-used);
     }
@@ -136,6 +163,79 @@ final class NuclearFuel {
     }
 
     private boolean inlet() { return type(Factories.inspect(machine))==FUSION; }
+
+    private int coolantRoom() { return Math.max(0,PowerTuning.gasCapacity()-coolant); }
+    private int coolantLimit() {
+        remaining();
+        return Math.min(coolantRoom(),Math.max(0,TankTuning.rate(false,machine.tier)-coolantUsed));
+    }
+    private void putCoolant(int amount) {
+        coolant+=amount;
+        coolantUsed+=amount;
+        machine.setChanged();
+    }
+
+    // 液氦只经液体能力进料，化学品接口仍只公开氘氚两路。
+    IFluidHandler coolantPort(Access side) {
+        return new IFluidHandler() {
+            private boolean open(int tank) {
+                return tank==0 && machine.canHandleFluid() && side.live() && side.configured(machine)==1 && inlet();
+            }
+            @Override public int getTanks() { return 1; }
+            @Override public int getTankCapacity(int tank) { return open(tank)?Math.max(coolant,PowerTuning.gasCapacity()):0; }
+            @Override public FluidStack getFluidInTank(int tank) {
+                return open(tank) && coolant>0?new FluidStack(liquid(),coolant):FluidStack.EMPTY;
+            }
+            @Override public boolean isFluidValid(int tank,FluidStack stack) { return open(tank) && cryogen(stack); }
+            @Override public int fill(FluidStack stack,FluidAction action) {
+                if (!isFluidValid(0,stack) || action.execute() && machine.getLevel().isClientSide) return 0;
+                int n=Math.min(stack.getAmount(),coolantLimit());
+                if (n>0 && action.execute()) putCoolant(n);
+                return n;
+            }
+            @Override public FluidStack drain(int n,FluidAction action) { return FluidStack.EMPTY; }
+            @Override public FluidStack drain(FluidStack stack,FluidAction action) { return FluidStack.EMPTY; }
+        };
+    }
+
+    boolean pullCoolant(Access side,IFluidHandler source) {
+        int room=coolantLimit();
+        if (room<=0) return false;
+        var offer=source.drain(new FluidStack(liquid(),room),SIMULATE);
+        if (!cryogen(offer) || !side.live() || side.configured(machine)!=1 || !inlet()) return false;
+        var moved=source.drain(offer.copyWithAmount(Math.min(room,offer.getAmount())),EXECUTE);
+        if (moved.isEmpty()) return false;
+        int n=cryogen(moved) && side.live() && side.configured(machine)==1 && inlet()?Math.min(room,moved.getAmount()):0;
+        if (n>0) putCoolant(n);
+        if (moved.getAmount()>n) source.fill(moved.copyWithAmount(moved.getAmount()-n),EXECUTE);
+        return n>0;
+    }
+
+    ItemInteractionResult coolantInteraction(Player player,InteractionHand hand,Access face) {
+        var stack=player.getItemInHand(hand);
+        var level=player.level();
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!GridPower.canUseContainer(machine,player,stack,face) || !PhaseTank.valid(stack)) return ItemInteractionResult.CONSUME;
+        var tank=stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        if (tank==null || tank.getTanks()!=1) return ItemInteractionResult.CONSUME;
+        var held=tank.getFluidInTank(0);
+        boolean pour=!held.isEmpty();
+        if (pour) {
+            if (!cryogen(held) || !inlet()) return ItemInteractionResult.CONSUME;
+            int n=Math.min(held.getAmount(),coolantRoom());
+            if (n<=0 || !FluidStack.matches(tank.drain(held.copyWithAmount(n),EXECUTE),held.copyWithAmount(n)))
+                return ItemInteractionResult.CONSUME;
+            coolant+=n;
+        } else {
+            int n=tank.fill(new FluidStack(liquid(),coolant),EXECUTE);
+            if (n<=0 || n>coolant || tank.getFluidInTank(0).getAmount()!=n) return ItemInteractionResult.CONSUME;
+            coolant-=n;
+        }
+        machine.setChanged();
+        if (!pour || !player.hasInfiniteMaterials()) player.setItemInHand(hand,tank.getContainer());
+        level.gameEvent(player,pour?GameEvent.FLUID_PLACE:GameEvent.FLUID_PICKUP,machine.getBlockPos());
+        return ItemInteractionResult.CONSUME;
+    }
 
     IFluidHandler port(Direction side) { return port(Access.at(side)); }
 

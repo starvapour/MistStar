@@ -951,6 +951,7 @@ final class Survey {
         if (stack.getItem() instanceof PhaseTankItem) {
             var contents=PhaseTank.contents(stack);
             if (contents.isEmpty()) return "";
+            if (contents.getFluid()==ProcessFluids.get("natural_gas")) return "mineral_natural_gas";
             var key=MaterialPhases.key(contents.getFluid());
             return key.isEmpty()?"":source(Cocoon.id(MaterialPhases.liquidId(key)+"_bucket"));
         }

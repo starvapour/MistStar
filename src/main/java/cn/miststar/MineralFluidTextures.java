@@ -18,6 +18,16 @@ public final class MineralFluidTextures {
             bind(event,fluid.type.get(),still,flow,0xffffffff);
         }
         var gas=Cocoon.id("block/vapor_side");
+        for (String id:ProcessFluids.OILS) {
+            var texture=Cocoon.id("block/phase_organic");
+            var oil=ProcessFluids.get(id);
+            bind(event,oil.getFluidType(),texture.withSuffix("_still"),texture.withSuffix("_flow"),ProcessFluids.tint(oil));
+        }
+        var frost=Cocoon.id("block/phase_gem_still");
+        for (String id:ProcessFluids.COLD) {
+            var fluid=(ProcessFluids.Cryogen)ProcessFluids.get(id);
+            bind(event,fluid.getFluidType(),frost,frost,fluid.tint);
+        }
         for (var medium:ReactorGases.ALL) {
             var texture=Cocoon.id("block/reactor_gas_"+medium.id());
             bind(event,medium.fluid().getFluidType(),texture,texture,medium.tint());

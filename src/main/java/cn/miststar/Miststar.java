@@ -276,6 +276,8 @@ public final class Miststar {
         MineralTools.register();
         MineralFluids.register(bus);
         ReactorGases.register(bus);
+        ProcessFluids.register(bus);
+        Oilfield.register(bus);
         IndustryGoods.register();
         Machines.register(bus);
         MachineAssembler.register(bus);

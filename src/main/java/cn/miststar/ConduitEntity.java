@@ -24,6 +24,7 @@ final class ConduitEntity extends BlockEntity {
     private long last=Long.MIN_VALUE;
     private int used;
     boolean dirty=true;
+    boolean jacket;
     int links,ends;
     volatile int mounts;
     ConduitRoutes routes;
@@ -64,6 +65,16 @@ final class ConduitEntity extends BlockEntity {
     }
 
     Pipe pipe() { return part; }
+    int rating() { return ProcessFluids.rating(part.tier,jacket); }
+
+    boolean insulate() {
+        if (part.kind!=Kind.LIQUID || part.tier!=4 || jacket || isRemoved()) return false;
+        jacket=true;
+        invalidateRoutes();
+        owner.setChanged();
+        owner.invalidateCapabilities();
+        return true;
+    }
     ConduitEntity physical() { return owner; }
     boolean needsRefresh() { return dirty || owner.dirty; }
     int mask() { return channels; }
@@ -392,12 +403,12 @@ final class ConduitEntity extends BlockEntity {
     }
 
     void pack(ItemStack stack) {
-        if (lanes!=null || pending!=null) saveToItem(stack,level.registryAccess());
+        if (lanes!=null || pending!=null || jacket) saveToItem(stack,level.registryAccess());
     }
 
     // 扳手保留空管配置，未改过的空管仍和新管叠放
     void recover(ItemStack stack) {
-        if (lanes!=null || pending!=null || speed!=0 || ports()!=0 || disconnected!=0) saveToItem(stack,level.registryAccess());
+        if (lanes!=null || pending!=null || jacket || speed!=0 || ports()!=0 || disconnected!=0) saveToItem(stack,level.registryAccess());
         else stack.applyComponents(collectComponents());
     }
 
@@ -423,6 +434,7 @@ final class ConduitEntity extends BlockEntity {
         var tag=new CompoundTag();
         tag.putInt("Ports",pipe.kind.signal()?0:ports);
         tag.putInt("Speed",speed);
+        boolean jacket=pipe.kind==Kind.LIQUID && pipe.tier==4 && saved.getBoolean("VacuumJacket");
         if ((closed&~63)!=0) return false;
         if (closed!=0) tag.putByte("Disconnected",(byte)closed);
         if (saved.contains("Side")) {
@@ -432,7 +444,7 @@ final class ConduitEntity extends BlockEntity {
             var parcel=ConduitPorts.Parcel.load(pipe.kind,saved,lookup);
             if (parcel==null || parcel.amount()<1 || parcel.amount()>pipe.kind.maximumRate()
                     || !parcel.matches(pipe.kind,saved.contains("Gas")?Kind.GAS:null)
-                    || pipe.tier==0 && !parcel.cold()) return false;
+                    || parcel.grade()>ProcessFluids.rating(pipe.tier,jacket)) return false;
             tag.putInt("Side",side);
             tag.putBoolean("Pulled",saved.getBoolean("Pulled"));
             if (pipe.kind==Kind.ENERGY && saved.getBoolean("FromStorage")) tag.putBoolean("FromStorage",true);
@@ -473,7 +485,7 @@ final class ConduitEntity extends BlockEntity {
             tag.putInt("Channels",channels);
             if (covers!=0) tag.putInt("Covers",covers);
             if (disconnected!=0) tag.putByte("Disconnected",(byte)disconnected);
-            for (var lane:lanes) if (lane!=null && (lane.pending!=null || lane.ports()!=0
+            for (var lane:lanes) if (lane!=null && (lane.pending!=null || lane.jacket || lane.ports()!=0
                     || lane.speed!=0 || lane.disconnected!=0)) {
                 var data=new CompoundTag();
                 lane.saveAdditional(data,lookup);
@@ -483,6 +495,7 @@ final class ConduitEntity extends BlockEntity {
         }
         tag.putInt("Ports",ports());
         tag.putInt("Speed",speed);
+        if (jacket) tag.putBoolean("VacuumJacket",true);
         if (disconnected!=0) tag.putByte("Disconnected",(byte)disconnected);
         if (pending!=null) {
             tag.putInt("Side",origin.ordinal());
@@ -525,6 +538,7 @@ final class ConduitEntity extends BlockEntity {
             mounts=tag.getInt("Mounts");
             return;
         }
+        jacket=part.kind==Kind.LIQUID && part.tier==4 && tag.getBoolean("VacuumJacket");
         int bits=tag.getInt("Ports");
         for (int i=0;i<6;i++) {
             int index=(bits>>(3*i))&7;

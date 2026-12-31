@@ -42,10 +42,13 @@ final class IndustryGoods {
         }
         ids.addAll(PARTS);
         ids.addAll(RunningParts.IDS);
+        ids.addAll(List.of("petroleum_coke","coke","semi_coke","resin_char","industrial_plastic","synthetic_rubber",
+                "polymer_resin","photoresist","primed_wafer","plastic_sheet","high_pressure_seal","carbon_fiber",
+                "carbon_composite","vacuum_jacket","relief_valve","cryo_coupler","cryogenic_magnet"));
         return List.copyOf(ids);
     }
 
     static void register() {
-        for (String id:IDS) Wildlife.item(id,()->RunningParts.item(id));
+        for (String id:IDS) Wildlife.item(id,()->id.equals("vacuum_jacket")?ProcessFluids.jacketItem():RunningParts.item(id));
     }
 }

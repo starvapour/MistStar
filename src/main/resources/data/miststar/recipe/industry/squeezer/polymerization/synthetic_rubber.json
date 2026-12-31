@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 140,
+  "line": "polymerization",
+  "first": {
+    "tag": "c:dusts/sulfur"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:synthetic_rubber",
+    "count": 2
+  },
+  "input_fluid": {
+    "id": "miststar:olefin",
+    "amount": 100
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "tag": "c:plates/invar"
+    },
+    "Y": {
+      "item": "miststar:ceramic_filter"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_distillation",
+    "count": 1
+  }
+}

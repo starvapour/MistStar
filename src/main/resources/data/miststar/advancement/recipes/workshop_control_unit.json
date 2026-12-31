@@ -64,6 +64,16 @@
       "miststar:ice_factory_solar",
       "miststar:factory_sorting",
       "miststar:ice_factory_sorting",
+      "miststar:factory_distillation",
+      "miststar:ice_factory_distillation",
+      "miststar:factory_cracking",
+      "miststar:ice_factory_cracking",
+      "miststar:factory_polymerization",
+      "miststar:ice_factory_polymerization",
+      "miststar:factory_compression",
+      "miststar:ice_factory_compression",
+      "miststar:factory_drilling",
+      "miststar:ice_factory_drilling",
       "miststar:factory_evaporation",
       "miststar:ice_factory_evaporation",
       "miststar:factory_micronizer",
@@ -72,6 +82,8 @@
       "miststar:ice_factory_coating",
       "miststar:factory_lithography",
       "miststar:ice_factory_lithography",
+      "miststar:cnc_factory_gas_turbine",
+      "miststar:cnc_factory_liquefaction",
       "miststar:cnc_factory_annealing",
       "miststar:cnc_factory_deposition",
       "miststar:cnc_factory_bed",
@@ -93,7 +105,9 @@
       "miststar:cnc_factory_hydro",
       "miststar:cnc_factory_fission",
       "miststar:cnc_factory_mast",
-      "miststar:superconducting_core"
+      "miststar:superconducting_core",
+      "miststar:relief_valve",
+      "miststar:geological_scanner"
     ]
   }
 }

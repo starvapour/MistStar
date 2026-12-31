@@ -40,9 +40,10 @@ final class MineralFluids {
     private final boolean hot;
 
     MineralFluids(String key,MapColor color,int density,int viscosity) {
-        String id=MaterialPhases.liquidId(key);
-        int celsius=MaterialPhases.celsius(key,false);
-        int light=MaterialPhases.light(key,false);
+        this(MaterialPhases.liquidId(key),color,density,viscosity,MaterialPhases.celsius(key,false),MaterialPhases.light(key,false));
+    }
+
+    MineralFluids(String id,MapColor color,int density,int viscosity,int celsius,int light) {
         hot=celsius>=700;
         type=TYPES.register(id,()->new FluidType(FluidType.Properties.create()
                 .density(density).temperature(celsius+273).lightLevel(light).viscosity(viscosity)

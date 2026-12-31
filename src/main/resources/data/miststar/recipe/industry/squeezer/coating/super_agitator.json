@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 4,
+  "ticks": 220,
+  "line": "coating",
+  "first": {
+    "item": "miststar:cnc_agitator"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:insulating_ceramic"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:super_agitator",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:aluminum_vapor",
+    "amount": 20
+  }
+}

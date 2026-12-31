@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -57,6 +58,7 @@ final class VaporCloud extends Block implements EntityBlock {
 
     // 坐标仍由方块持有，客户端和空罐射线共享同一段上升的起始刻
     static final class Flight extends BlockEntity {
+        static Consumer<Flight> clientView;
         private long start=-1;
 
         Flight(BlockPos pos,BlockState state) { super(Miststar.VAPOR_LIFT.get(),pos,state); }
@@ -65,6 +67,14 @@ final class VaporCloud extends Block implements EntityBlock {
             super.setLevel(level);
             if (start<0 && (level.isOutsideBuildHeight(worldPosition.above()) || open(level,worldPosition.above())))
                 start=level.getGameTime();
+            if (level.isClientSide && clientView!=null) clientView.accept(this);
+        }
+
+        float lift(float partial) {
+            if (start<0) return 0;
+            var above=worldPosition.above();
+            if (!level.isOutsideBuildHeight(above) && !open(level,above)) return 0;
+            return net.minecraft.util.Mth.clamp((level.getGameTime()-start+partial)/INTERVAL,0,1);
         }
 
         void reset(boolean clear) {
@@ -108,9 +118,7 @@ final class VaporCloud extends Block implements EntityBlock {
     }
 
     static float lift(Level level,BlockPos pos,float partial) {
-        if (!(level.getBlockEntity(pos) instanceof Flight flight) || flight.start<0) return 0;
-        if (!level.isOutsideBuildHeight(pos.above()) && !open(level,pos.above())) return 0;
-        return net.minecraft.util.Mth.clamp((level.getGameTime()-flight.start+partial)/INTERVAL,0,1);
+        return level.getBlockEntity(pos) instanceof Flight flight?flight.lift(partial):0;
     }
 
     // 射线经过上方空格时也检查下方正在移入的气体，命中坐标指回唯一的储存格

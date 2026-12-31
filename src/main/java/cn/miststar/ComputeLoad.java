@@ -44,6 +44,11 @@ final class ComputeLoad {
         new Load("lithography",16,64,256);
         new Load("annealing",64,256);
         new Load("deposition",384);
+        new Load("distillation",8,32,128);
+        new Load("cracking",8,32,128);
+        new Load("polymerization",12,48,192);
+        new Load("compression",8,32,128);
+        new Load("liquefaction",64,256);
     }
 
     static void define(ModConfigSpec.Builder builder) {

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_cracking"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "item": "miststar:iridium_contact_plate"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_cracking",
+    "count": 1
+  }
+}

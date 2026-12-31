@@ -109,10 +109,25 @@ final class MekGasPort implements IChemicalHandler {
         }
     }
 
+    // 保留单机原有蒸汽端口，新增化工气路随有效多方块绑定打开
+    private static boolean line(MachineEntity machine) {
+        var level=machine.getLevel();
+        var binding=level==null?null:FactoryLookup.binding(level,machine.getBlockPos());
+        if (binding==null || binding.core()!=machine) return false;
+        var id=binding.plan().id();
+        return IndustrialFluids.process(id) || id.equals("cryo");
+    }
+
     private static boolean supports(MachineEntity machine,int access) {
-        return machine.kind.equals("filler") || machine.kind.equals("melter") && machine.tier>=2 && access==2
-                || machine.fluids.electrolyzer && machine.tier>=2 && access==2
-                || machine.kind.equals("squeezer") && machine.tier>=3 && access==1;
+        return switch (machine.kind) {
+            case "filler" -> true;
+            case "melter" -> machine.tier>=2 && access==2 || machine.tier>=3 && access==1 && line(machine);
+            case "squeezer" -> machine.tier>=3 && (access==1 || access==2 && line(machine));
+            case "electrolyzer" -> machine.tier>=2 && access==2;
+            case "pump" -> machine.tier>=3 && access==2 && line(machine);
+            case "freezer" -> machine.tier>=4 && access==2 && line(machine);
+            default -> false;
+        };
     }
 
     // 沿用原生端口的额度和失效检查，冷却水口不暴露化学品
@@ -239,8 +254,6 @@ final class MekGasPort implements IChemicalHandler {
         for (int tank=0;tank<source.getChemicalTanks();tank++) {
             var offer=source.extractChemical(tank,limit,Action.SIMULATE);
             if (offer.isEmpty() || !mappings.fluids.containsKey(offer.getChemicalHolder())) continue;
-            if (machine.kind.equals("squeezer") && mappings.fluids.get(offer.getChemicalHolder())!=ReactorGases.steam())
-                continue;
             long n=offer.getAmount()-target.insertChemical(offer,Action.SIMULATE).getAmount();
             if (n<=0 || !own.active(0)) continue;
             var request=offer.copyWithAmount(n);
@@ -265,7 +278,7 @@ final class MekGasPort implements IChemicalHandler {
                 port=machine.fluids.port(null,access,true);
                 amount=machine.ports.flow(machine,amount,true);
             }
-            var fluid=new FluidStack(medium(port,0,mappings.fluids.get(request.getChemicalHolder())),amount);
+            var fluid=new FluidStack(medium(port,pull?0:tank,mappings.fluids.get(request.getChemicalHolder())),amount);
             var execute=IFluidHandler.FluidAction.EXECUTE;
             return pull?port.fill(fluid,execute):port.drain(fluid,execute).getAmount();
         }

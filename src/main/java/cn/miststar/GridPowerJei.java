@@ -36,15 +36,20 @@ import static cn.miststar.IndustrialJeiAssembly.text;
 public final class GridPowerJei implements IModPlugin {
     private static final String MIX="deuterium_tritium";
     private static final int VOLUME=1000;
-    private record Fuel(String group,List<ItemStack> items,FluidStack heat) {
-        Fuel(String group,List<ItemStack> items) { this(group,items,FluidStack.EMPTY); }
-        boolean mix() { return group.equals(MIX); }
+    private record Fuel(String group,List<ItemStack> items,FluidStack heat,GridHydrogen.Fuel burner,int cooling,boolean wet) {
+        Fuel(String group,List<ItemStack> items) { this(group,items,FluidStack.EMPTY,null,0,false); }
+        Fuel(GridHydrogen.Fuel fluid,boolean wet) {
+            this(fluid.id+"_gas"+(wet?"_recovery":""),List.of(),new FluidStack(fluid.fluid(),VOLUME),fluid,0,wet);
+        }
+        Fuel cooled(int mode) {
+            return new Fuel(group+"_cooling_"+mode,items,heat,null,mode,false);
+        }
+        boolean mix() { return group.startsWith(MIX); }
         boolean steam() { return group.equals("steam"); }
-        boolean hydrogen() { return group.equals("hydrogen_gas"); }
 
         static Fuel hot(Fluid fluid) {
             var id=BuiltInRegistries.FLUID.getKey(fluid);
-            return new Fuel("heat/"+id.getNamespace()+"/"+id.getPath(),List.of(),new FluidStack(fluid,1000));
+            return new Fuel("heat/"+id.getNamespace()+"/"+id.getPath(),List.of(),new FluidStack(fluid,1000),null,0,false);
         }
 
         Component temperature() {
@@ -67,6 +72,7 @@ public final class GridPowerJei implements IModPlugin {
         boolean tower() { return line.id().equals("solar"); }
         boolean fission() { return line.id().equals("fission"); }
         boolean fusion() { return line.id().equals("fusion"); }
+        boolean turbine() { return line.id().equals(GridHydrogen.STATION); }
         boolean nuclear() { return fission() || fusion(); }
         boolean boiler() { return SteamCycle.produces(line.id()); }
         boolean cycle() { return boiler() || SteamCycle.accepts(line.id()); }
@@ -94,8 +100,17 @@ public final class GridPowerJei implements IModPlugin {
             var fuels=new ArrayList<Fuel>();
             groups.forEach((name,items)->fuels.add(new Fuel(name,items)));
             // 双气体同时消耗，不能与固态燃料放在同一轮换槽。
-            if (fusion()) fuels.add(new Fuel(MIX,List.of()));
-            if (!station() && kind.equals("generator")) fuels.add(new Fuel("hydrogen_gas",List.of()));
+            if (fusion()) {
+                fuels.add(new Fuel(MIX,List.of()));
+                for (var fuel:List.copyOf(fuels)) {
+                    fuels.add(fuel.cooled(1));
+                    fuels.add(fuel.cooled(2));
+                }
+            }
+            if (turbine() || !station() && kind.equals("generator")) for (var fluid:GridHydrogen.Fuel.values()) {
+                fuels.add(new Fuel(fluid,false));
+                if (turbine()) fuels.add(new Fuel(fluid,true));
+            }
             return fuels;
         }
     }
@@ -141,17 +156,27 @@ public final class GridPowerJei implements IModPlugin {
         @Override public IDrawable getIcon() { return icon; }
         @Override public int getWidth() { return 168; }
         @Override public int getHeight() { return footer()+(source.station()?25:12); }
-        private int header() { return source.nuclear()?51:source.cycle()?40:27; }
+        private int header() { return source.nuclear()?51:source.cycle() || source.turbine()?40:27; }
         private int row(int tier) { return header()+14+19*(tier-source.minimum); }
         private int footer() { return row(MachineGuide.TIERS.size())+1; }
         private int power(int tier) { return PowerStation.production(source.line,source.kind,tier); }
         private int energy(Fuel fuel,int tier) {
             if (source.geothermal()) return HeatFluids.yieldFE(source.line,tier,fuel.heat);
-            if (fuel.mix()) return PowerStation.gasYield(source.line);
-            if (fuel.hydrogen()) return VOLUME*GridHydrogen.YIELD;
-            return PowerStation.yieldFE(source.line,source.kind,tier,fuel.items.getFirst());
+            if (fuel.burner!=null) return VOLUME*fuel.burner.energy(source.line);
+            int base=fuel.mix()?PowerStation.gasYield(source.line):PowerStation.yieldFE(source.line,source.kind,tier,fuel.items.getFirst());
+            return NuclearFuel.batchEnergy(base,fuel.cooling);
         }
         private Component detail() { return FactoryPlansScreen.powerDetail(source.id()); }
+        private Component note(Fuel fuel) {
+            if (fuel.cooling>0) return grid("cooling_rate",100+50*fuel.cooling,100+20*fuel.cooling);
+            if (fuel.wet) return grid("recovery",SteamCycle.RECOVERY);
+            if (fuel.burner==GridHydrogen.Fuel.HYDROGEN) return text("hydrogen_burn");
+            if (fuel.burner!=null) return grid("burner_hint");
+            return FactoryPlansScreen.powerHint(source.id());
+        }
+        private static Component grid(String key,Object... args) {
+            return Component.translatable("menu.miststar.grid."+key,args);
+        }
 
         private Component cycleHint() {
             return source.boiler()?text("steam_heat_"+source.id()):text("steam_priority");
@@ -198,6 +223,21 @@ public final class GridPowerJei implements IModPlugin {
         }
 
         private void reactor(IRecipeLayoutBuilder layout,Fuel fuel) {
+            if (fuel.cooling>0) {
+                if (fuel.mix()) {
+                    gas(layout.addInputSlot(3,16),ReactorGases.deuterium());
+                    gas(layout.addInputSlot(26,16),ReactorGases.tritium());
+                } else layout.addInputSlot(26,16).setStandardSlotBackground().addItemStacks(fuel.items);
+                layout.addInputSlot(49,16).setStandardSlotBackground().setFluidRenderer(100,false,16,16)
+                        .addFluidStack(NuclearFuel.liquid(),100).addRichTooltipCallback((view,tip)->tip.add(grid("cooling_hint")));
+                if (fuel.cooling==2) layout.addSlot(RecipeIngredientRole.CATALYST,102,16).setStandardSlotBackground()
+                        .addItemStack(new ItemStack(Machines.item("cryogenic_magnet")))
+                        .addRichTooltipCallback((view,tip)->tip.add(grid("magnet_hint")));
+                var result=layout.addOutputSlot(139,16).setStandardSlotBackground();
+                IndustrialJeiGas.add(result,new FluidStack(ReactorGases.helium(),2*NuclearFuel.BATCH));
+                result.addRichTooltipCallback((slot,tip)->tip.add(grid("cooling_hint")));
+                return;
+            }
             if (fuel.mix()) {
                 gas(layout.addInputSlot(10,16),ReactorGases.deuterium());
                 gas(layout.addInputSlot(46,16),ReactorGases.tritium());
@@ -219,12 +259,21 @@ public final class GridPowerJei implements IModPlugin {
                     .setFluidRenderer(1000,false,16,16).addFluidStack(Fluids.WATER,1000)
                     .addRichTooltipCallback((slot,tip)->tip.add(detail()));
             if (source.nuclear()) reactor(layout,fuel);
-            else if (fuel.hydrogen()) {
-                var sample=new FluidStack(ReactorGases.hydrogen(),VOLUME);
+            else if (fuel.burner!=null) {
                 var slot=layout.addInputSlot(3,5).setStandardSlotBackground();
-                IndustrialJeiGas.add(slot,sample);
-                IndustrialJeiGas.alias(layout,RecipeIngredientRole.INPUT,sample);
-                slot.addRichTooltipCallback((view,tip)->tip.add(text("hydrogen_burn")));
+                if (fuel.burner.gas()) {
+                    IndustrialJeiGas.add(slot,fuel.heat);
+                    IndustrialJeiGas.alias(layout,RecipeIngredientRole.INPUT,fuel.heat);
+                } else slot.setFluidRenderer(VOLUME,false,16,16).addFluidStack(fuel.heat.getFluid(),VOLUME);
+                slot.addRichTooltipCallback((view,tip)->tip.add(note(fuel)));
+                if (fuel.wet) {
+                    int amount=energy(fuel,source.minimum)/SteamCycle.RECOVERY;
+                    layout.addInputSlot(74,5).setStandardSlotBackground().setFluidRenderer(amount,false,16,16)
+                            .addFluidStack(Fluids.WATER,amount).addRichTooltipCallback((view,tip)->tip.add(note(fuel)));
+                    var vapor=new FluidStack(ReactorGases.steam(),amount);
+                    IndustrialJeiGas.add(layout.addOutputSlot(146,5).setStandardSlotBackground(),vapor);
+                    IndustrialJeiGas.alias(layout,RecipeIngredientRole.OUTPUT,vapor);
+                }
             }
             else if (!fuel.items.isEmpty()) layout.addInputSlot(3,5).setStandardSlotBackground().addItemStacks(fuel.items)
                     .addRichTooltipCallback((slot,tip)->tip.add(detail()));
@@ -245,10 +294,10 @@ public final class GridPowerJei implements IModPlugin {
                                 tip.add(text("heat_tank",PowerTuning.heatCapacity(core),PowerTuning.heatRate(core)));
                             } else if (!source.renewable()) tip.add(text(source.nuclear()?"power_batch":"power_fuel")
                                     .copy().append(" · "+energy(fuel,core)+" FE"));
-                            tip.add(text("power_rate").copy().append(" · "+power(core)+" FE/t"));
+                            tip.add(text("power_rate").copy().append(" · "+NuclearFuel.power(power(core),fuel.cooling)+" FE/t"));
                             tip.add(text("power_limit").copy().append(" · "+PowerStation.rate(source.line,core)+" FE/t"));
                             if (source.tower()) tip.add(Component.translatable("factory.miststar.plan.intake",PowerTuning.waterRate(core)));
-                            tip.add(fuel.hydrogen()?text("hydrogen_burn"):detail());
+                            tip.add(fuel.burner!=null || fuel.cooling>0?note(fuel):detail());
                         });
             }
         }
@@ -265,30 +314,37 @@ public final class GridPowerJei implements IModPlugin {
             }
             boolean free=source.renewable();
             int start=source.nuclear() || free && !source.tower()?2:23;
-            fit(g,text("machine",source.core(source.minimum).getHoverName()),start,source.geothermal() || source.nuclear()?2:9,166-start,0x205453);
+            if (fuel.wet) {
+                cell(g,Component.literal(VOLUME+" mB"),22,9,46,0x214e83);
+                arrow.draw(g,116-arrow.getWidth()/2,13-arrow.getHeight()/2);
+                fit(g,text("machine",source.core(source.minimum).getHoverName()),2,27,164,0x205453);
+            } else fit(g,text("machine",source.core(source.minimum).getHoverName()),start,source.geothermal() || source.nuclear()?2:9,166-start,0x205453);
             if (source.geothermal()) fit(g,fuel.temperature(),start,14,166-start,0x823318);
             if (source.nuclear()) {
                 arrow.draw(g,84-arrow.getWidth()/2,24-arrow.getHeight()/2);
                 var volume=Component.literal(NuclearFuel.BATCH+" mB");
-                if (fuel.mix()) {
+                if (fuel.cooling>0) {
+                    cell(g,volume,36,36,36,0x214e83);
+                    cell(g,Component.literal("200 mB"),128,36,38,0x205453);
+                } else if (fuel.mix()) {
                     cell(g,volume,2,36,32,0x214e83);
                     cell(g,volume,38,36,32,0x214e83);
                 }
-                cell(g,volume,source.fission()?134:116,36,32,0x205453);
+                if (fuel.cooling==0) cell(g,volume,source.fission()?134:116,36,32,0x205453);
             }
             int top=header();
             g.fill(2,top,166,top+12,0xffb1b1b1);
             int x=free?24:74,w=free?70:46;
-            if (!free) cell(g,text(source.nuclear()?"per_batch":source.geothermal() || fuel.hydrogen()?"per_fluid":"per_item"),22,top+2,51,0x303030);
+            if (!free) cell(g,text(source.nuclear()?"per_batch":source.geothermal() || fuel.burner!=null?"per_fluid":"per_item"),22,top+2,51,0x303030);
             cell(g,text("rated"),x,top+2,w,0x303030);
             cell(g,text("transfer"),x+w,top+2,w,0x303030);
             for (int tier=source.minimum;tier<MachineGuide.TIERS.size();tier++) {
                 int y=row(tier)+4;
                 if (!free) cell(g,Component.literal(Integer.toString(energy(fuel,tier))),22,y,51,0x205453);
-                cell(g,Component.literal(Integer.toString(power(tier))),x,y,w,0x823318);
+                cell(g,Component.literal(Integer.toString(NuclearFuel.power(power(tier),fuel.cooling))),x,y,w,0x823318);
                 cell(g,Component.literal(Integer.toString(PowerStation.rate(source.line,tier))),x+w,y,w,0x205453);
             }
-            fit(g,fuel.hydrogen()?text("hydrogen_burn"):FactoryPlansScreen.powerHint(source.id()),2,footer(),164,0x205453);
+            fit(g,note(fuel),2,footer(),164,0x205453);
             if (source.station()) fit(g,text("line",source.icon().getHoverName()),2,footer()+13,111,0x214e83);
         }
 

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/magnalium"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:heat_exchanger"
+    },
+    "Y": {
+      "tag": "c:plates/nickel_steel"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_liquefaction",
+    "count": 1
+  }
+}

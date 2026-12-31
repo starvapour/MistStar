@@ -116,6 +116,10 @@ final class Storage {
             int rate=StorageConfig.rate(kind,tier);
             lines.add((kind==Kind.ITEM?text("items_rate",rate):text("rate",rate,units(kind))).withColor(0x91cddf));
             if (StorageCore.hasContents(stack)) lines.add(text("packed").withColor(0xe8b27a));
+            if (kind==Kind.LIQUID && tier>=4) {
+                var data=stack.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
+                lines.add(ProcessFluids.insulation(tier,data!=null && data.contains("VacuumJacket")));
+            }
         }
 
         @Override public boolean canFitInsideContainerItems(ItemStack stack) {
@@ -160,6 +164,24 @@ final class Storage {
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
             if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof Unit)
                 return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            if (tier==4 && stack.is(Machines.item("vacuum_jacket"))) {
+                if (world.isClientSide) return ItemInteractionResult.SUCCESS;
+                if (player.mayBuild() && !player.isSpectator() && world.mayInteract(player,pos)
+                        && player.mayUseItemAt(pos,hit.getDirection(),stack)) {
+                    var core=StorageStructure.find(world,pos);
+                    if (core!=null && core.kind==Kind.LIQUID && core.operational()) {
+                        for (var cell:core.layout.units) if (cell.insulate()) {
+                            stack.consume(1,player);
+                            break;
+                        }
+                        player.displayClientMessage(Component.translatable("hint.miststar.jacket_array",core.stock.jackets,core.cells),true);
+                    } else if (world.getBlockEntity(pos) instanceof StorageCore cell && cell.insulate()) {
+                        stack.consume(1,player);
+                        player.displayClientMessage(ProcessFluids.insulation(tier,true),true);
+                    }
+                }
+                return ItemInteractionResult.CONSUME;
+            }
             if (!stack.isEmpty() && state.getValue(FORMED) && part!=Part.PORT) {
                 if (world.isClientSide && StorageMedia.container(stack)) return ItemInteractionResult.SUCCESS;
                 var core=StorageStructure.find(world,pos);
@@ -208,7 +230,7 @@ final class Storage {
         @Override protected List<ItemStack> getDrops(BlockState state,net.minecraft.world.level.storage.loot.LootParams.Builder params) {
             var drops=super.getDrops(state,params);
             if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
-                    instanceof StorageCore unit && unit.local.amount()>0)
+                    instanceof StorageCore unit && (unit.local.amount()>0 || unit.jacket))
                 return drops.stream().map(stack->stack.is(asItem())?unit.pack():stack).toList();
             return drops;
         }

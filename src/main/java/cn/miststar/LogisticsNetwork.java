@@ -128,13 +128,13 @@ final class LogisticsNetwork {
         ConduitPorts.Terminal endpoint() { return ConduitPorts.terminal(tap.pipe,tap.side); }
     }
 
-    private record Root(ConduitEntity pipe,boolean forward,boolean hot) {}
+    private record Root(ConduitEntity pipe,boolean forward,int grade) {}
     private static final class Tree {
         final ConduitRoutes paths;
         final Map<Tap,ConduitRoutes.End> ends=new HashMap<>();
         Tree(Root root,ConduitRoutes signal) {
             paths=new ConduitRoutes(signal);
-            for (var end:paths.find(root.pipe,root.forward,root.hot))
+            for (var end:paths.find(root.pipe,root.forward,root.grade))
                 ends.put(new Tap(end.step().node(),end.side()),end);
         }
     }
@@ -289,7 +289,7 @@ final class LogisticsNetwork {
                 boolean forward=phase==2 || phase==0 && outputs.size()<=inputs.size();
                 var local=forward?from.tap:to.tap;
                 var remote=forward?to.tap:from.tap;
-                var tree=tree(new Root(local.pipe,forward,!offer.cold()));
+                var tree=tree(new Root(local.pipe,forward,offer.grade()));
                 if (tree==null) return -1;
                 var end=tree.ends.get(remote);
                 if (end==null) return 0;

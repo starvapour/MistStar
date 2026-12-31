@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -46,7 +49,9 @@ final class MoltenCore extends Block {
     static final DeferredHolder<Block,MoltenCore> BLOCK=BLOCKS.register("molten_core",MoltenCore::new);
     static final ResourceKey<DamageType> RADIATION=ResourceKey.create(Registries.DAMAGE_TYPE,Cocoon.id("core_radiation"));
     static final ResourceKey<DamageType> BLAST=ResourceKey.create(Registries.DAMAGE_TYPE,Cocoon.id("reactor_blast"));
-    private static final VoxelShape SHAPE=Shapes.or(box(0,0,0,16,8,16),box(2,8,2,14,13,14),box(4,13,4,12,15,12));
+    static final IntegerProperty LINKS=IntegerProperty.create("links",0,15);
+    private static final Direction[] SIDES={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
+    private static final VoxelShape[] SHAPES=shapes();
     private static final int LETHAL=50,WAVE=64,NEAR=5;
     private record Dig(Level level,BlockPos pos,ItemStack tool) {
         boolean matches(Level world,BlockPos at) { return level==world && pos.equals(at); }
@@ -57,6 +62,26 @@ final class MoltenCore extends Block {
     private MoltenCore() {
         super(Properties.of().mapColor(MapColor.DEEPSLATE).sound(SoundType.NETHERITE_BLOCK).strength(-1,3600000).requiresCorrectToolForDrops()
                 .pushReaction(PushReaction.BLOCK).noLootTable().noOcclusion().lightLevel(state->9));
+        registerDefaultState(defaultBlockState().setValue(LINKS,0));
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
+        builder.add(LINKS);
+    }
+
+    // 北、东、南、西依次用低四位表示，图鉴预览与现场共用这组状态。
+    static BlockState connected(int mask) { return BLOCK.get().defaultBlockState().setValue(LINKS,mask); }
+
+    private static VoxelShape[] shapes() {
+        var shapes=new VoxelShape[16];
+        shapes[0]=Shapes.or(box(0,0,0,16,8,16),box(2,8,2,14,13,14),box(4,13,4,12,15,12));
+        var ridges=new VoxelShape[]{
+                Shapes.or(box(2,8,0,14,12,2),box(5,12,0,11,14,4)),
+                Shapes.or(box(14,8,2,16,12,14),box(12,12,5,16,14,11)),
+                Shapes.or(box(2,8,14,14,12,16),box(5,12,12,11,14,16)),
+                Shapes.or(box(0,8,2,2,12,14),box(0,12,5,4,14,11))};
+        for (int i=1;i<shapes.length;i++) shapes[i]=Shapes.or(shapes[i&(i-1)],ridges[Integer.numberOfTrailingZeros(i)]);
+        return shapes;
     }
 
     static void register(IEventBus bus) {
@@ -78,16 +103,40 @@ final class MoltenCore extends Block {
     }
 
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
-        return SHAPE;
+        return SHAPES[state.getValue(LINKS)];
     }
 
     @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving) {
-        if (!level.isClientSide && !old.is(this)) level.scheduleTick(pos,this,1);
+        if (!(level instanceof ServerLevel server) || old.is(this)) return;
+        level.scheduleTick(pos,this,1);
+        connect(server,pos,state,true);
+    }
+
+    // 事故不会触发邻格形状更新，只改动已加载的同种残骸。改轮廓始终保留方块本身。
+    private void connect(ServerLevel level,BlockPos pos,BlockState state,boolean notify) {
+        int mask=state.getValue(LINKS);
+        for (int i=0;i<SIDES.length;i++) {
+            var at=pos.relative(SIDES[i]);
+            var neighbor=Factories.loaded(level,at);
+            if (neighbor==null) continue;
+            if (neighbor.is(this)) {
+                mask|=1<<i;
+                if (notify) refresh(level,at,neighbor,neighbor.getValue(LINKS)|1<<(i^2));
+            } else mask&=~(1<<i);
+        }
+        refresh(level,pos,state,mask);
+    }
+
+    private static void refresh(ServerLevel level,BlockPos pos,BlockState old,int mask) {
+        if (old.getValue(LINKS)!=mask)
+            level.setBlock(pos,connected(mask),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
     }
 
     // 多块残骸共用短效标记和同一结算时刻，原有银羽或事故辐射优先
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
         long now=level.getGameTime();
+        // 相邻区块卸载期间可能发生拆除，借原有方块刻错峰补齐边界，不强载邻块。
+        if (((now/10+pos.getX()+pos.getZ())&7)==0) connect(level,pos,state,false);
         var center=pos.getCenter();
         for (var p:level.players()) {
             if (!p.isAlive() || p.isSpectator() || p.isCreative() || p.distanceToSqr(center)>NEAR*NEAR || SiphonArmor.complete(p)) continue;
@@ -149,6 +198,12 @@ final class MoltenCore extends Block {
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState replacement,boolean moving) {
         super.onRemove(state,level,pos,replacement,moving);
         if (!(level instanceof ServerLevel server) || replacement.is(this)) return;
+        for (int i=0;i<SIDES.length;i++) {
+            var at=pos.relative(SIDES[i]);
+            var neighbor=Factories.loaded(level,at);
+            if (neighbor!=null && neighbor.is(this))
+                refresh(server,at,neighbor,neighbor.getValue(LINKS)&~(1<<(i^2)));
+        }
         // 只豁免正在铲除的同一维度、同一位置，邻格连带破坏仍会触发
         var clearing=CLEARING.get();
         if (clearing!=null && clearing.matches(level,pos)) return;

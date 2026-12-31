@@ -30,7 +30,13 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int firstCount,Ingredient second,int secondCount,
                         ItemStack output,ItemStack byproduct,FluidStack inputFluid,FluidStack outputFluid,
-                        boolean mold,int mode,int ticks,ItemStack bark) implements Recipe<RecipeInput> {
+                        boolean mold,int mode,int ticks,ItemStack bark,FluidStack secondaryFluid) implements Recipe<RecipeInput> {
+    IndustrialRecipe(String kind,int tier,String line,Ingredient first,int firstCount,Ingredient second,int secondCount,
+                     ItemStack output,ItemStack byproduct,FluidStack inputFluid,FluidStack outputFluid,
+                     boolean mold,int mode,int ticks,ItemStack bark) {
+        this(kind,tier,line,first,firstCount,second,secondCount,output,byproduct,inputFluid,outputFluid,mold,mode,ticks,bark,FluidStack.EMPTY);
+    }
+
     IndustrialRecipe(String kind,int tier,String line,Ingredient first,int firstCount,Ingredient second,int secondCount,
                      ItemStack output,ItemStack byproduct,FluidStack inputFluid,FluidStack outputFluid,boolean mold,int mode,int ticks) {
         this(kind,tier,line,first,firstCount,second,secondCount,output,byproduct,inputFluid,outputFluid,mold,mode,ticks,ItemStack.EMPTY);
@@ -123,9 +129,14 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
             return DataResult.error(()->"No secondary output for "+kind);
         if (!inputFluid.isEmpty() && !IndustrialFluids.inlet(kind,tier) || !outputFluid.isEmpty() && !IndustrialFluids.outlet(kind))
             return DataResult.error(()->"Missing fluid port on "+kind);
+        if (!secondaryFluid.isEmpty() && (outputFluid.isEmpty() || !IndustrialFluids.paired(line)))
+            return DataResult.error(()->"Missing paired fluid outlets on "+line);
+        if (kind.equals("freezer") && (!inputFluid.isEmpty() || !outputFluid.isEmpty()) && (!line.equals("cryo") || mode!=4))
+            return DataResult.error(()->"Cryogenic assembly requires solid mode");
         if (output.isEmpty() && outputFluid.isEmpty())
             return DataResult.error(()->"Missing primary product");
-        if (inputFluid.getAmount()>MachineEntity.WATER || outputFluid.getAmount()>MachineEntity.WATER)
+        if (inputFluid.getAmount()>MachineEntity.WATER || outputFluid.getAmount()>MachineEntity.WATER
+                || secondaryFluid.getAmount()>MachineEntity.WATER)
             return DataResult.error(()->"Fluid exceeds machine capacity");
         if (!MachineGuide.TYPES.contains(kind) || !line.isEmpty() && Factories.PLANS.stream().noneMatch(
                 plan->plan.id().equals(line) && plan.kind().equals(kind) && plan.tier()<=tier))
@@ -149,7 +160,8 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
                 Codec.BOOL.optionalFieldOf("mold",false).forGetter(IndustrialRecipe::mold),
                 Codec.intRange(-1,4).optionalFieldOf("mode",-1).forGetter(IndustrialRecipe::mode),
                 Codec.intRange(1,32000).fieldOf("ticks").forGetter(IndustrialRecipe::ticks),
-                ItemStack.STRICT_CODEC.optionalFieldOf("bark",ItemStack.EMPTY).forGetter(IndustrialRecipe::bark)
+                ItemStack.STRICT_CODEC.optionalFieldOf("bark",ItemStack.EMPTY).forGetter(IndustrialRecipe::bark),
+                FluidStack.CODEC.optionalFieldOf("secondary_fluid",FluidStack.EMPTY).forGetter(IndustrialRecipe::secondaryFluid)
         ).apply(i,IndustrialRecipe::new)).validate(IndustrialRecipe::validate);
 
         @Override public MapCodec<IndustrialRecipe> codec() { return CODEC; }
@@ -174,6 +186,7 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
         buf.writeVarInt(mode);
         buf.writeVarInt(ticks);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf,bark);
+        FluidStack.OPTIONAL_STREAM_CODEC.encode(buf,secondaryFluid);
     }
 
     private static IndustrialRecipe read(RegistryFriendlyByteBuf buf) {
@@ -182,6 +195,7 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
                 Ingredient.CONTENTS_STREAM_CODEC.decode(buf),buf.readVarInt(),
                 ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
                 FluidStack.OPTIONAL_STREAM_CODEC.decode(buf),FluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
-                buf.readBoolean(),buf.readVarInt(),buf.readVarInt(),ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+                buf.readBoolean(),buf.readVarInt(),buf.readVarInt(),ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
+                FluidStack.OPTIONAL_STREAM_CODEC.decode(buf));
     }
 }

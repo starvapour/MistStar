@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 240,
+  "line": "distillation",
+  "input_fluid": {
+    "id": "miststar:crude_oil_vapor",
+    "amount": 750
+  },
+  "output_fluid": {
+    "id": "miststar:naphtha",
+    "amount": 500
+  },
+  "secondary_fluid": {
+    "id": "miststar:fuel_oil",
+    "amount": 250
+  }
+}

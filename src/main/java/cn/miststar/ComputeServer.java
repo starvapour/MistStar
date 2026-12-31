@@ -11,10 +11,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
@@ -41,10 +44,40 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-// 阵列只共享瞬时调度，电量、水、蒸汽和端口设置分别随各自的机柜保存
+// 阵列只共享瞬时调度，电量、冷却工质和端口设置分别随各自的机柜保存
 final class ComputeServer {
     static final String KIND="server",RACK="server_rack",TRAY="cable_tray",HEAT="cooling_unit";
     static final int COOLING=32;
+
+    enum Coolant {
+        WATER(3,COOLING,100),NITROGEN(4,12800,125),HELIUM(5,25600,150);
+        final int minimum,heat,percent;
+
+        Coolant(int minimum,int heat,int percent) {
+            this.minimum=minimum;
+            this.heat=heat;
+            this.percent=percent;
+        }
+
+        int bonus(boolean magnet) { return this==HELIUM && magnet?200:percent; }
+
+        Fluid fluid(boolean inlet) {
+            return switch (this) {
+                case WATER -> inlet?Fluids.WATER:ReactorGases.steam();
+                case NITROGEN -> ProcessFluids.get(inlet?"liquid_nitrogen":"nitrogen");
+                case HELIUM -> inlet?ProcessFluids.get("liquid_helium"):ReactorGases.helium();
+            };
+        }
+
+        boolean matches(FluidStack stack,boolean inlet) {
+            return !stack.isEmpty() && stack.isComponentsPatchEmpty()
+                    && (inlet?stack.getFluid():ReactorGases.canonical(stack.getFluid()))==fluid(inlet);
+        }
+
+        static Coolant byId(int id) { return id==1?NITROGEN:id==2?HELIUM:WATER; }
+    }
+
+    private static final Coolant[] PRIORITY={Coolant.HELIUM,Coolant.NITROGEN,Coolant.WATER};
     static final BooleanProperty FORMED=BooleanProperty.create("formed");
     private static final List<String> IDS=variants(KIND),RACKS=variants(RACK),TRAYS=variants(TRAY),COOLERS=variants(HEAT);
     private static final List<DeferredHolder<Block,Unit>> UNITS=new ArrayList<>();
@@ -127,9 +160,9 @@ final class ComputeServer {
                     builder.defineInRange("energyPerTick",tier==3?64:tier==4?192:512,1,1_000_000),
                     builder.defineInRange("energyCapacity",100_000,1,100_000_000),
                     builder.defineInRange("energyRate",4000<<(2*(tier-3)),1,100_000_000),
-                    builder.comment("Separate water and steam storage per rack in a formed array, in mB.")
+                    builder.comment("Separate coolant and recovered gas storage per rack in a formed array, in mB.")
                             .defineInRange("coolantCapacity",4000,1,100_000_000),
-                    builder.comment("Max mB/t for water intake and steam exhaust per rack, independently.")
+                    builder.comment("Max mB/t for coolant intake and gas exhaust per rack, independently.")
                             .defineInRange("coolantRate",250<<(2*(tier-3)),1,100_000_000));
             builder.pop();
         }
@@ -189,7 +222,11 @@ final class ComputeServer {
             tag.remove("Water");
             tag.remove("Steam");
             tag.remove("CoolingHeat");
+            tag.remove("Coolant");
+            tag.remove("NitrogenHeat");
+            tag.remove("HeliumHeat");
         }
+        if (unit.tier!=5 || !KIND.equals(unit.kind)) tag.remove("CryogenicMagnet");
         if (!usable(unit.tier)) {
             tag.remove("Sides");
             tag.remove("ClusterSides");
@@ -247,7 +284,8 @@ final class ComputeServer {
             lines.add(label("single",work(tier,Shape.SINGLE),cost(tier)).withColor(0xd0a4ff));
             lines.add(label("arrays",work(tier,Shape.CLUSTER),work(tier,Shape.CENTER)).withColor(0xabb9db));
             lines.add(label("energy",capacity(tier),input(tier)).withColor(0x95da99));
-            lines.add(label("cooling",tank(tier),coolantRate(tier)).withColor(0x8acbe8));
+            lines.add(label(tier>=4?"cooling_deep":"cooling",tank(tier),coolantRate(tier)).withColor(0x8acbe8));
+            if (tier>=4) lines.add(label(tier==5?"cryogenic_vein":"cryogenic_super").withColor(0x8ef0dc));
         }
     }
 
@@ -289,7 +327,11 @@ final class ComputeServer {
 
         @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
             if (!next.is(this)) {
-                if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity part && part.parts!=null) part.parts.drop();
+                if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity part && part.parts!=null) {
+                    part.parts.drop();
+                    if (part.magnet!=null && !part.magnet.isEmpty() && !MachineWrench.packing(part))
+                        Containers.dropContents(level,pos,part.magnet);
+                }
                 invalidateNeighbors(level,pos);
             }
             super.onRemove(state,level,pos,next,moving);
@@ -346,6 +388,7 @@ final class ComputeServer {
         private long signalTick=Long.MIN_VALUE;
         private boolean signalHigh;
         private int used;
+        private Coolant billed;
         private int[] chips;
 
         Bank(Shape shape,BlockPos origin,Entity... members) {
@@ -377,7 +420,9 @@ final class ComputeServer {
             }
             int total=0;
             for (int tier=3;tier<=5;tier++) if (chips[tier]>0) total+=chipBudget(tier,chips[tier],power);
-            return power?total:arrayWork(total,shape);
+            if (power) return total;
+            int base=arrayWork(total,shape);
+            return shape==Shape.SINGLE?base:(int)((long)base*medium(true).bonus(magnet())/100);
         }
 
         int stored() {
@@ -386,19 +431,50 @@ final class ComputeServer {
             return (int)Math.min(Integer.MAX_VALUE,sum);
         }
 
-        int fluid(boolean water) {
+        boolean magnet() {
+            if (shape!=Shape.CENTER || servers[0].magnet==null || servers[0].magnet.isEmpty()) return false;
+            var stack=servers[0].magnet.getItem(0);
+            return stack.getCount()==1 && stack.is(MachineGuide.item("cryogenic_magnet"));
+        }
+
+        // 普通阵列由两仓共同锁定一种介质。拆下的机柜带着存量重新组合时，各仓只暴露首种存量。
+        Coolant medium(boolean inlet) {
+            Coolant selected=Coolant.WATER;
+            for (var part:servers) {
+                if ((inlet?part.water:part.steam)>0) return part.coolant;
+                if (part.water>0 || part.steam>0) selected=part.coolant;
+            }
+            return selected;
+        }
+
+        boolean compatible(Coolant medium) {
+            if (servers.length==0 || servers[0].tier<medium.minimum) return false;
+            for (var part:servers) if ((part.water>0 || part.steam>0) && part.coolant!=medium) return false;
+            return true;
+        }
+
+        Coolant accepts(FluidStack stack) {
+            for (var medium:PRIORITY)
+                if (medium.matches(stack,true) && compatible(medium)) return medium;
+            return null;
+        }
+
+        int fluid(boolean inlet) {
+            var medium=medium(inlet);
             long sum=0;
-            for (var part:servers) sum+=water?part.water:part.steam;
+            for (var part:servers) if (part.coolant==medium) sum+=inlet?part.water:part.steam;
             return (int)Math.min(Integer.MAX_VALUE,sum);
         }
 
-        // 仓容由每个机柜提供，收发和制汽均只修改实际参与的机柜
-        void adjust(boolean water,int delta) {
+        // 仓容由每个机柜提供，收发和汽化均只修改实际参与的机柜
+        void adjust(Coolant medium,boolean water,int delta) {
             for (var part:servers) {
                 if (delta==0) return;
+                if (part.coolant!=medium && (delta<0 || part.water>0 || part.steam>0)) continue;
                 int before=water?part.water:part.steam;
                 int change=delta>0?Math.min(delta,Math.max(0,tank(part.tier)-before)):Math.max(delta,-before);
                 if (change==0) continue;
+                part.coolant=medium;
                 if (water) part.water+=change;
                 else part.steam+=change;
                 part.setChanged();
@@ -514,7 +590,7 @@ final class ComputeServer {
             return accepted;
         }
 
-        // 构件只借出端口，每刻的进水和排汽额度仍分别记在各台服务器上
+        // 构件只借出端口，每刻的进液和排气额度仍分别记在各台服务器上
         int coolant(long now,boolean inlet,int requested,boolean execute) {
             int available=0;
             for (var part:servers) {
@@ -543,6 +619,8 @@ final class ComputeServer {
                 // 同刻改组不能让已参与运算的机柜再领一次预算
                 for (var part:servers) if (part.workTick==now) return 0;
             }
+            var medium=medium(true);
+            if (shape!=Shape.SINGLE && (!compatible(medium) || start>0 && billed!=medium)) return 0;
             int max=budget(false);
             if (start>=max) return 0;
             int power=budget(true);
@@ -551,21 +629,22 @@ final class ComputeServer {
             long available=stored();
             if (shape!=Shape.SINGLE) {
                 int coolant=Math.min(first.water(),first.coolantCapacity()-first.steam());
-                available=Math.min(available,Math.max(0,(long)coolant*COOLING-first.heat));
+                available=Math.min(available,Math.max(0,(long)coolant*medium.heat-first.heat[medium.ordinal()]));
             }
             int end=(int)Math.min(max,(available+paid)*max/power);
             int amount=Math.min(requested,end-start);
             if (amount<=0 || simulate) return Math.max(0,amount);
             used=start+amount;
+            billed=medium;
             lastTick=now;
             int bill=(int)Math.ceilDiv((long)used*power,max)-paid;
             if (shape!=Shape.SINGLE && bill>0) {
-                // 按实际电费计热，零头留在原点机柜，分批调用不能少耗水或多产汽
-                int heat=first.heat+bill;
-                first.heat=heat%COOLING;
+                // 不同冷媒的热量零头独立记账，换液、分批请求均不能免单或跨介质制气
+                int heat=first.heat[medium.ordinal()]+bill;
+                first.heat[medium.ordinal()]=heat%medium.heat;
                 first.setChanged();
-                adjust(true,-(heat/COOLING));
-                adjust(false,heat/COOLING);
+                adjust(medium,true,-(heat/medium.heat));
+                adjust(medium,false,heat/medium.heat);
             }
             for (var part:members) part.workTick=now;
             for (var part:servers) {
@@ -584,13 +663,16 @@ final class ComputeServer {
         final int tier;
         final String kind;
         final RunningParts parts;
+        final SimpleContainer magnet;
         private final int[] singleSides=new int[5];
         private int[] clusterSides,centerSides;
         int[] sides=singleSides;
         int energy;
         int water,steam;
         boolean pull,push;
-        private int heat,waterIn,steamOut,cursor;
+        private Coolant coolant=Coolant.WATER;
+        private final int[] heat=new int[3];
+        private int waterIn,steamOut,cursor;
         private int filled,vented;
         private long fluidTick=Long.MIN_VALUE,coolantTick=Long.MIN_VALUE;
         private long inputTick=Long.MIN_VALUE,workTick=Long.MIN_VALUE,turnUntil=Long.MIN_VALUE;
@@ -609,6 +691,11 @@ final class ComputeServer {
             origin=pos;
             bank=new Bank(Shape.SINGLE,pos,this);
             if (parts!=null) parts.addListener(container->bank.chipsChanged());
+            magnet=server() && tier==5?new SimpleContainer(1):null;
+            if (magnet!=null) magnet.addListener(container->{
+                bank.chipsChanged();
+                setChanged();
+            });
             bank.dirty=true;
         }
 
@@ -627,6 +714,10 @@ final class ComputeServer {
         int totalInput() { return input(tier)*count(); }
         int totalCost() { return bank.budget(true); }
         boolean cooling() { return usable(tier) && shape!=Shape.SINGLE; }
+        Coolant medium(boolean inlet) { return bank.medium(inlet); }
+        boolean mixed() { return cooling() && !bank.compatible(medium(true)); }
+        boolean magnetBay() { return magnet!=null && shape==Shape.CENTER && signalOwner()==this; }
+        boolean enhanced() { return bank.magnet(); }
         int water() { return bank.fluid(true); }
         int steam() { return bank.fluid(false); }
         int coolantCapacity() { return tank(tier)*count(); }
@@ -757,20 +848,53 @@ final class ComputeServer {
         }
 
         private int remaining(boolean inlet) {
+            return remaining(inlet,inlet?coolantCapacity()-water():steam());
+        }
+
+        private int remaining(boolean inlet,int amount) {
             long now=level.getGameTime();
             if (fluidTick!=now) {
                 fluidTick=now;
                 waterIn=steamOut=0;
             }
             int limit=coolantRate()-(inlet?waterIn:steamOut);
-            return bank.coolant(now,inlet,Math.min(limit,inlet?coolantCapacity()-water():steam()),false);
+            return bank.coolant(now,inlet,Math.min(limit,amount),false);
         }
 
-        private void transfer(boolean inlet,int amount) {
+        private void transfer(Coolant medium,boolean inlet,int amount) {
             bank.coolant(level.getGameTime(),inlet,amount,true);
             if (inlet) waterIn+=amount;
             else steamOut+=amount;
-            bank.adjust(inlet,inlet?amount:-amount);
+            bank.adjust(medium,inlet,inlet?amount:-amount);
+        }
+
+        // 便携罐用同一套端口限额。仅在面板上允许取回余液，不让自动化从进液口反抽。
+        boolean decant(ItemStack tank,boolean inlet,boolean deposit) {
+            if (!cooling() || busy() || !intact() || level==null || level.isClientSide || !PhaseTank.valid(tank)) return false;
+            var port=tank.getCapability(Capabilities.FluidHandler.ITEM);
+            if (port==null) return false;
+            if (deposit) {
+                if (!inlet) return false;
+                var contents=PhaseTank.contents(tank);
+                var type=bank.accepts(contents);
+                if (type==null) return false;
+                int amount=Math.min(remaining(true),contents.getAmount());
+                if (amount<=0 || port.drain(contents.copyWithAmount(amount),IFluidHandler.FluidAction.EXECUTE).getAmount()!=amount)
+                    return false;
+                transfer(type,true,amount);
+            } else {
+                var type=medium(inlet);
+                int available=inlet?water():steam();
+                // 液体及气体回收均占用排出额度
+                int amount=remaining(false,available);
+                if (amount<=0) return false;
+                int moved=port.fill(new FluidStack(type.fluid(inlet),amount),IFluidHandler.FluidAction.EXECUTE);
+                if (moved<=0) return false;
+                bank.coolant(level.getGameTime(),false,moved,true);
+                steamOut+=moved;
+                bank.adjust(type,inlet,-moved);
+            }
+            return true;
         }
 
         IFluidHandler fluid(Direction face) {
@@ -800,19 +924,25 @@ final class ComputeServer {
                 var owner=bank;
                 owner.transferring=true;
                 try {
-                    int moved;
+                    int moved=0;
+                    var type=medium(inlet);
                     if (inlet) {
-                        var water=other.drain(new FluidStack(Fluids.WATER,limit),IFluidHandler.FluidAction.EXECUTE);
-                        if (water.isEmpty()) continue;
-                        moved=Port.clean(water)?Math.min(limit,water.getAmount()):0;
-                        if (water.getAmount()>moved)
-                            other.fill(water.copyWithAmount(water.getAmount()-moved),IFluidHandler.FluidAction.EXECUTE);
+                        for (var candidate:PRIORITY) {
+                            if (!owner.compatible(candidate)) continue;
+                            var liquid=other.drain(new FluidStack(candidate.fluid(true),limit),IFluidHandler.FluidAction.EXECUTE);
+                            if (liquid.isEmpty()) continue;
+                            type=candidate;
+                            if (type.matches(liquid,true)) moved=Math.min(limit,liquid.getAmount());
+                            if (liquid.getAmount()>moved)
+                                other.fill(liquid.copyWithAmount(liquid.getAmount()-moved),IFluidHandler.FluidAction.EXECUTE);
+                            break;
+                        }
                     } else {
-                        moved=Math.clamp(other.fill(new FluidStack(ReactorGases.steam(),limit),
+                        moved=Math.clamp(other.fill(new FluidStack(type.fluid(false),limit),
                                 IFluidHandler.FluidAction.EXECUTE),0,limit);
                     }
                     if (moved>0) {
-                        transfer(inlet,moved);
+                        transfer(type,inlet,moved);
                         if (cursor==first) cursor=(index+1)%sides.length;
                     }
                 } finally {
@@ -931,7 +1061,11 @@ final class ComputeServer {
                     tag.putInt("Energy",energy);
                     if (water>0) tag.putInt("Water",water);
                     if (steam>0) tag.putInt("Steam",steam);
-                    if (heat>0) tag.putInt("CoolingHeat",heat);
+                    if (water>0 || steam>0) tag.putByte("Coolant",(byte)coolant.ordinal());
+                    if (heat[0]>0) tag.putInt("CoolingHeat",heat[0]);
+                    if (heat[1]>0) tag.putInt("NitrogenHeat",heat[1]);
+                    if (heat[2]>0) tag.putInt("HeliumHeat",heat[2]);
+                    if (magnet!=null && !magnet.isEmpty()) tag.put("CryogenicMagnet",magnet.getItem(0).save(lookup));
                 }
                 tag.putIntArray("Sides",singleSides.clone());
                 if (clusterSides!=null) tag.putIntArray("ClusterSides",clusterSides.clone());
@@ -964,7 +1098,14 @@ final class ComputeServer {
                 energy=stores?Math.max(0,tag.getInt("Energy")):0;
                 water=stores?Math.max(0,tag.getInt("Water")):0;
                 steam=stores?Math.max(0,tag.getInt("Steam")):0;
-                heat=stores?Math.clamp(tag.getInt("CoolingHeat"),0,COOLING-1):0;
+                coolant=Coolant.byId(tag.getByte("Coolant"));
+                heat[0]=stores?Math.clamp(tag.getInt("CoolingHeat"),0,COOLING-1):0;
+                heat[1]=stores?Math.clamp(tag.getInt("NitrogenHeat"),0,Coolant.NITROGEN.heat-1):0;
+                heat[2]=stores?Math.clamp(tag.getInt("HeliumHeat"),0,Coolant.HELIUM.heat-1):0;
+                if (magnet!=null) {
+                    var item=ItemStack.parseOptional(lookup,tag.getCompound("CryogenicMagnet"));
+                    magnet.setItem(0,stores && item.is(MachineGuide.item("cryogenic_magnet"))?item.copyWithCount(1):ItemStack.EMPTY);
+                }
                 pull=valid && tag.getBoolean("Pull");
                 push=valid && tag.getBoolean("Push");
                 var saved=tag.getIntArray("Sides");
@@ -997,9 +1138,6 @@ final class ComputeServer {
     // 端口只记录面向和方向，使用时重新检查机组，防止拆机或换面后旧能力继续生效
     record Port(Entity machine,Direction face,boolean inlet) implements IFluidHandler {
         private boolean open() { return !machine.bank.transferring && machine.open(face,inlet); }
-        static boolean clean(FluidStack stack) {
-            return !stack.isEmpty() && stack.is(Fluids.WATER) && stack.isComponentsPatchEmpty();
-        }
         @Override public int getTanks() { return 1; }
         @Override public int getTankCapacity(int tank) {
             return tank==0 && open()?Math.max(machine.coolantCapacity(),inlet?machine.water():machine.steam()):0;
@@ -1007,26 +1145,29 @@ final class ComputeServer {
         @Override public FluidStack getFluidInTank(int tank) {
             if (tank!=0 || !open()) return FluidStack.EMPTY;
             int amount=inlet?machine.water():machine.steam();
-            return amount==0?FluidStack.EMPTY:new FluidStack(inlet?Fluids.WATER:ReactorGases.steam(),amount);
+            return amount==0?FluidStack.EMPTY:new FluidStack(machine.medium(inlet).fluid(inlet),amount);
         }
         @Override public boolean isFluidValid(int tank,FluidStack stack) {
-            return inlet && tank==0 && open() && clean(stack);
+            return inlet && tank==0 && open() && machine.bank.accepts(stack)!=null;
         }
         @Override public int fill(FluidStack stack,FluidAction action) {
-            if (!isFluidValid(0,stack) || action.execute() && machine.getLevel().isClientSide) return 0;
+            if (!inlet || !open() || action.execute() && machine.getLevel().isClientSide) return 0;
+            var medium=machine.bank.accepts(stack);
+            if (medium==null) return 0;
             int accepted=Math.min(stack.getAmount(),machine.remaining(true));
-            if (action.execute() && accepted>0) machine.transfer(true,accepted);
+            if (action.execute() && accepted>0) machine.transfer(medium,true,accepted);
             return accepted;
         }
         @Override public FluidStack drain(FluidStack stack,FluidAction action) {
-            return ReactorGases.isSteam(stack)?drain(stack.getAmount(),action):FluidStack.EMPTY;
+            return !inlet && open() && machine.medium(false).matches(stack,false)?drain(stack.getAmount(),action):FluidStack.EMPTY;
         }
         @Override public FluidStack drain(int max,FluidAction action) {
             if (inlet || !open() || action.execute() && machine.getLevel().isClientSide) return FluidStack.EMPTY;
             int amount=Math.min(max,machine.remaining(false));
             if (amount<=0) return FluidStack.EMPTY;
-            if (action.execute()) machine.transfer(false,amount);
-            return new FluidStack(ReactorGases.steam(),amount);
+            var type=machine.medium(false);
+            if (action.execute()) machine.transfer(type,false,amount);
+            return new FluidStack(type.fluid(false),amount);
         }
     }
 }

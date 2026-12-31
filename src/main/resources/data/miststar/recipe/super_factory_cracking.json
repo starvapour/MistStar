@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_cracking"
+    },
+    {
+      "tag": "c:plates/magnalium"
+    },
+    {
+      "tag": "c:plates/tungsten_steel"
+    },
+    {
+      "item": "miststar:superconducting_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:super_factory_cracking",
+    "count": 1
+  }
+}

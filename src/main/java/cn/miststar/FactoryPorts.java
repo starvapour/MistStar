@@ -89,10 +89,13 @@ final class FactoryPorts {
         private final int[] active;
         private int count;
         private boolean compute;
+        private final boolean split;
+        private int primary=-1,secondary=-1;
 
         private Routes(Factories.Anchor anchor,MachineLight core,Factories.Head head,Direction front,Factories.Plan plan) {
             binding=new Binding(anchor,core,head,front,plan,this);
             line=new Factories.Line(plan.id(),0,0,0);
+            split=IndustrialFluids.paired(plan.id());
             faces=FactoryFaces.of(plan);
             versions=new int[faces.size()];
             extra=new int[faces.size()];
@@ -156,6 +159,19 @@ final class FactoryPorts {
                 active[count++]=i;
                 if (i>=5 && MachinePortState.compute(extra[i])) compute=true;
             }
+            outlets();
+        }
+
+        // 核心顶面在图纸中序号最小。只开一口时允许通过指定介质从同一出口抽取两仓
+        private void outlets() {
+            if (!split) return;
+            primary=secondary=-1;
+            for (int i=0;i<count;i++) {
+                int slot=active[i];
+                if (MachinePortState.material(raw(slot))!=2) continue;
+                if (primary<0) primary=slot;
+                else secondary=slot;
+            }
         }
 
         private void saveExtra() {
@@ -176,6 +192,7 @@ final class FactoryPorts {
             if (mode==MachinePortState.REDSTONE && (binding.head.tier<3 || faces.get(slot).side().getAxis().isVertical()))
                 return false;
             int kind=exclusive(mode);
+            if (kind==2 && split) return secondary<0 || slot==primary || slot==secondary;
             if (kind!=0) for (int i=0;i<count;i++) {
                 int j=active[i];
                 if (j!=slot && (exclusive(raw(j))&kind)!=0) return false;
@@ -191,18 +208,28 @@ final class FactoryPorts {
             var options=options();
             if (anchor.panelPorts.length!=5) {
                 // 上排气或出料，下接算力，左进料，右低位红石，后接电网。
-                int outlet=SteamCycle.produces(line.id())?3:options.current(binding.plan.power()?3:2);
+                int outlet=SteamCycle.produces(line.id()) || line.id().equals("gas_turbine")?3:options.current(binding.plan.power()?3:2);
                 anchor.panelPorts=new int[]{outlet,
                         options.current(MachinePortState.COMPUTE),options.current(1),
                         binding.head.tier>=3?MachinePortState.REDSTONE:0,binding.plan.power()?2:3};
+                // 机壳后排另设副产仓出口，不占用五个面板口或正面操作窗
+                if (split) for (int slot=5;slot<faces.size();slot++) {
+                    var face=faces.get(slot);
+                    if (face.side()!=Direction.NORTH || face.x()<=0) continue;
+                    extra[slot]=2;
+                    rebuild();
+                    break;
+                }
             }
-            int used=0;
+            int used=0,outlets=0;
             for (int i=0;i<count;i++) {
                 int slot=active[i];
                 int mode=slot<5?anchor.panelPorts[slot]:extra[slot];
                 int kind=exclusive(mode);
-                if ((used&kind)!=0 || kind==1 && (binding.head.tier<3 || faces.get(slot).side().getAxis().isVertical())
+                boolean duplicate=split && kind==2?outlets>=2:(used&kind)!=0;
+                if (duplicate || kind==1 && (binding.head.tier<3 || faces.get(slot).side().getAxis().isVertical())
                         || mode<0 || mode>13 || (mode&7)>5 && kind!=1) mode=0;
+                if (mode!=0 && kind==2) outlets++;
                 if (slot<5) local[slot]=anchor.panelPorts[slot]=mode;
                 else extra[slot]=mode;
                 used|=exclusive(mode);
@@ -347,6 +374,11 @@ final class FactoryPorts {
         anchor.previousPorts=null;
         notifyAllFaces(previous);
         notifyAllFaces(anchor.ports);
+        // 新装配的后排出口和用扳手设置的外壳口共用机头同步包
+        if (anchor.ports!=null && anchor.ports.routes.split && !anchor.isRemoved()) {
+            var state=anchor.getBlockState();
+            anchor.getLevel().sendBlockUpdated(anchor.getBlockPos(),state,state,Block.UPDATE_CLIENTS);
+        }
         refreshWires(anchor.getLevel(),anchor.getBlockPos(),anchor.getBlockState().getValue(Machines.FACING));
     }
 
@@ -373,6 +405,30 @@ final class FactoryPorts {
         return binding!=null && binding.core==machine?binding.routes:null;
     }
 
+    static boolean paired(MachineEntity core) {
+        if (core.getLevel()==null || core.standaloneSides==null && !core.getLevel().isClientSide) return false;
+        var anchor=head(core,core.getBlockState().getValue(Machines.FACING));
+        return anchor!=null && anchor.ports!=null && anchor.ports.core==core && anchor.ports.routes.split;
+    }
+
+    // 两个独立橙口只导出各自的介质，换面后原有管道也须按新映射访问
+    static int fluidLane(MachineEntity core,Direction side,Port port) {
+        if (core.standaloneSides==null || side==null) return -1;
+        int slot;
+        Routes routes;
+        if (port!=null) {
+            slot=port.slot;
+            routes=port.binding.routes;
+        } else {
+            var anchor=head(core,core.getBlockState().getValue(Machines.FACING));
+            if (anchor==null || anchor.ports==null) return -1;
+            routes=anchor.ports.routes;
+            slot=side==Direction.UP?0:1;
+        }
+        if (routes.secondary<0) return -1;
+        return slot==routes.secondary?1:slot==routes.primary?0:-1;
+    }
+
     static boolean hasCompute(MachineLight machine) {
         if (machine.getLevel()==null || machine.standaloneSides==null) return false;
         var anchor=head(machine,machine.getBlockState().getValue(Machines.FACING));
@@ -394,6 +450,7 @@ final class FactoryPorts {
         if (r==null) return;
         var anchor=r.binding.anchor;
         anchor.panelPorts[index]=sides(machine)[index];
+        r.outlets();
         anchor.setChanged();
         if (index>=2) {
             r.versions[index]++;

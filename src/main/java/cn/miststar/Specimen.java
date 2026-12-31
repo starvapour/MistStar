@@ -329,10 +329,29 @@ final class Specimen {
         var samples=LunarJournal.ROCKS.contains(key) ? java.util.List.of(Cocoon.id(key)) : MineralGuide.specimens(key,Minecraft.getInstance().level);
         if (samples.isEmpty()) samples=AlloyGuide.specimens(key);
         if (samples.isEmpty()) samples=farmSamples(key);
-        if (samples.isEmpty()) g.hLine(186,288,153,0xff194456);
+        if (samples.isEmpty() && !AccidentGuide.PAGE.equals(key)) g.hLine(186,288,153,0xff194456);
         g.enableScissor(left+178,top+59,left+297,top+167);
         var role=NPC_PREVIEW.get(key);
-        if (!samples.isEmpty()) {
+        if (AccidentGuide.PAGE.equals(key)) {
+            if (!manual) {
+                pitch=28;
+                yaw=-35+time*.4f;
+            }
+            var pose=g.pose();
+            pose.pushPose();
+            pose.translate(237,113,70);
+            float scale=30*zoom;
+            pose.scale(scale,-scale,scale);
+            pose.mulPose(Axis.XP.rotationDegrees(pitch));
+            pose.mulPose(Axis.YP.rotationDegrees(yaw));
+            pose.translate(-1,-.42,-1.5);
+            block(g,MoltenCore.connected(4),1,0,0);
+            block(g,MoltenCore.connected(9),1,0,1);
+            block(g,MoltenCore.connected(6),0,0,1);
+            block(g,MoltenCore.connected(1),0,0,2);
+            pose.popPose();
+            g.flush();
+        } else if (!samples.isEmpty()) {
             drawSamples(g,key,samples,time,left,top,areas);
         } else if (role!=null) {
             drawNpc(g,key,role,time);

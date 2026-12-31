@@ -281,6 +281,7 @@ final class CreativeCatalog {
         products.sort(Comparator.comparingInt(CreativeCatalog::productGroup));
         ids.addAll(products);
         ids.addAll(Minerals.STORAGE);
+        ids.addAll(List.of("gas_sandstone","depleted_sandstone","naphtha_bucket","fuel_oil_bucket"));
         ids.addAll(Alloys.PRODUCTS);
         for (String material:MaterialPhases.MATERIALS) ids.add(MaterialPhases.liquidId(material)+"_bucket");
         return List.copyOf(ids);
@@ -337,6 +338,7 @@ final class CreativeCatalog {
         LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
         LunarSurvey.TOOLS.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         EXPLICIT.put("metal_file", Tab.TOOLS);
+        EXPLICIT.put("geological_scanner", Tab.TOOLS);
         MachineGuide.WRENCHES.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         MineralTools.ids().forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         EGG_ORDER.forEach(id -> EXPLICIT.put(id + "_spawn_egg", Tab.EGGS));
@@ -398,6 +400,7 @@ final class CreativeCatalog {
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
                 tools.add("metal_file");
+                tools.add("geological_scanner");
                 tools.addAll(MachineGuide.WRENCHES);
                 tools.addAll(LunarSurvey.TOOLS);
                 tools.addAll(MineralTools.ids());
@@ -437,6 +440,9 @@ final class CreativeCatalog {
             for (String material:MaterialPhases.MATERIALS)
                 output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
                         MaterialPhases.vapor(material),PhaseTank.capacity(1))));
+            for (var key:ProcessFluids.COLD)
+                output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(
+                        ProcessFluids.get(key),PhaseTank.capacity(5)),5));
             for (var gas:ReactorGases.ALL)
                 output.accept(PhaseTank.filled(new net.neoforged.neoforge.fluids.FluidStack(gas.fluid(),PhaseTank.capacity(1))));
         }

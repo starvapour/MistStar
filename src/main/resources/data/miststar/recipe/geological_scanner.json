@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W W",
+    "GCG",
+    " P "
+  ],
+  "key": {
+    "W": {
+      "item": "miststar:tinned_copper_wire"
+    },
+    "G": {
+      "tag": "c:plates/steel"
+    },
+    "C": {
+      "item": "miststar:control_unit"
+    },
+    "P": {
+      "item": "miststar:capacitor"
+    }
+  },
+  "result": {
+    "id": "miststar:geological_scanner",
+    "count": 1
+  }
+}

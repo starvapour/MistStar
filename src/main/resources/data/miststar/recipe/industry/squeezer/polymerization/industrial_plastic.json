@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 140,
+  "line": "polymerization",
+  "first": {
+    "item": "miststar:ceramic_filter"
+  },
+  "first_count": 1,
+  "mold": true,
+  "result": {
+    "id": "miststar:industrial_plastic",
+    "count": 2
+  },
+  "input_fluid": {
+    "id": "miststar:olefin",
+    "amount": 100
+  }
+}

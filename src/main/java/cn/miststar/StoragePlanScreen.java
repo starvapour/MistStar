@@ -19,6 +19,7 @@ final class StoragePlanScreen extends Screen {
     private static final int WIDTH=304,HEIGHT=220,INK=0xff343434,BLUE=0xff114f66;
     private final Screen previous;
     final PdaIcons ingredients=new PdaIcons();
+    private final PlanPick pick=new PlanPick();
     private final List<Area> controls=new ArrayList<>();
     private final EnumMap<Part,ItemStack> samples=new EnumMap<>(Part.class);
     private StoragePlan plan;
@@ -111,10 +112,13 @@ final class StoragePlanScreen extends Screen {
         button(g,x,y,w,h,Component.literal(symbol),false,action);
     }
 
+    @Override protected void init() {
+        left=(width-WIDTH)/2;
+        top=(height-HEIGHT)/2;
+    }
+
     @Override public void render(GuiGraphics g,int x,int y,float delta) {
         ingredients.begin();
-        left=(g.guiWidth()-WIDTH)/2;
-        top=(g.guiHeight()-HEIGHT)/2;
         mx=x-left;
         my=y-top;
         controls.clear();
@@ -162,20 +166,33 @@ final class StoragePlanScreen extends Screen {
         g.enableScissor(left+8,top+54,left+162,top+176);
         PlanPreview.rotate(pose,85,plan.width,layer<0?plan.height:1,plan.depth,zoom,pitch,yaw);
         pose.translate(-plan.width*.5,layer<0?-plan.height*.5:-layer-.5,plan.depth*.5-1);
+        var buffers=pick.begin(g.bufferSource(),left,top,162,mx,my,dragging);
         if (layer<0) {
             pose.pushPose();
             pose.translate(plan.width/2,1,0);
-            StorageRenderer.preview(plan,pose,g.bufferSource(),LightTexture.FULL_BRIGHT);
+            StorageRenderer.preview(plan,pose,buffers,LightTexture.FULL_BRIGHT);
             pose.popPose();
         }
         if (layer>=0) for (var slot:plan.slots) {
             var pos=slot.local();
             if (slot.part()==null || pos.getY()!=layer) continue;
+            if (buffers==pick) pick.piece(icon(slot.part()));
             pose.pushPose();
             pose.translate(pos.getX(),pos.getY(),-pos.getZ());
-            minecraft.getBlockRenderer().renderSingleBlock(plan.state(slot),pose,g.bufferSource(),
+            minecraft.getBlockRenderer().renderSingleBlock(plan.state(slot),pose,buffers,
                     LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
             pose.popPose();
+        }
+        var point=pick.finish(pose);
+        if (point!=null) {
+            if (pick.piece()!=null) tip=pick.piece().getHoverName();
+            else {
+                int x=Math.clamp((int)Math.floor(point.x),0,plan.width-1);
+                int y=Math.clamp((int)Math.floor(point.y),0,plan.height-1);
+                int z=Math.clamp((int)Math.floor(1-point.z),0,plan.depth-1);
+                var slot=plan.slots.get((y*plan.depth+z)*plan.width+x);
+                if (slot.part()!=null) tip=icon(slot.part()).getHoverName();
+            }
         }
         pose.popPose();
         g.flush();

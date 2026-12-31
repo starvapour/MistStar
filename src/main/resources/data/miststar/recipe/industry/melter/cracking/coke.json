@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "ticks": 180,
+  "line": "cracking",
+  "first": {
+    "item": "minecraft:coal"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:coke",
+    "count": 1
+  },
+  "output_fluid": {
+    "id": "miststar:coal_vapor",
+    "amount": 250
+  }
+}

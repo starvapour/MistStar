@@ -96,6 +96,8 @@
     "miststar:module_hull",
     "miststar:vent_collar",
     "miststar:service_paver",
-    "miststar:spire_cladding"
+    "miststar:spire_cladding",
+    "miststar:gas_sandstone",
+    "miststar:depleted_sandstone"
   ]
 }

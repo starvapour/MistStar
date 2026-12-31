@@ -21,7 +21,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 final class IndustrialFluids {
     private final MachineEntity e;
-    final boolean inlet,outlet,electrolyzer;
+    final boolean inlet,outlet,electrolyzer,pairedOutlets;
     FluidStack input=FluidStack.EMPTY,output=FluidStack.EMPTY,oxygen=FluidStack.EMPTY;
     boolean busy;
 
@@ -29,13 +29,15 @@ final class IndustrialFluids {
         this.e=e;
         electrolyzer=e.kind.equals("electrolyzer");
         inlet=inlet(e.kind,e.tier);
-        outlet=outlet(e.kind);
+        outlet=outlet(e.kind) && (!e.kind.equals("freezer") || e.tier>=4);
+        pairedOutlets=e.tier>=3 && (e.kind.equals("squeezer") || e.kind.equals("melter") || e.kind.equals("pump"));
     }
 
     static boolean inlet(String kind,int tier) {
         return switch (kind) {
             case "mill","sifter","melter" -> tier>=2;
             case "squeezer" -> tier>=3;
+            case "freezer" -> tier>=4;
             case "rock_former","caster","filler","electrolyzer" -> true;
             default -> false;
         };
@@ -43,9 +45,28 @@ final class IndustrialFluids {
 
     static boolean outlet(String kind) {
         return switch (kind) {
-            case "squeezer","pump","melter","filler","electrolyzer" -> true;
+            case "squeezer","pump","melter","filler","electrolyzer","freezer" -> true;
             default -> false;
         };
+    }
+
+    static boolean paired(String line) {
+        return line.equals("distillation") || line.equals("cracking") || line.equals("drilling");
+    }
+
+    static boolean process(String line) {
+        return paired(line) || line.equals("polymerization") || line.equals("compression") || line.equals("liquefaction");
+    }
+
+    private boolean processOnly() {
+        if (e.tier<3 || e.getLevel()==null) return false;
+        var plan=Factories.workingPlan(e);
+        return plan!=null && process(plan.id());
+    }
+
+    private boolean dual() {
+        if (electrolyzer || !oxygen.isEmpty()) return true;
+        return pairedOutlets && FactoryPorts.paired(e);
     }
 
     boolean accepts(FluidStack stack) {
@@ -53,8 +74,9 @@ final class IndustrialFluids {
         return switch (e.kind) {
             case "filler" -> true;
             case "caster" -> e.industry.casts(stack);
-            case "squeezer" -> ReactorGases.isSteam(stack) || e.industry.lineFluid(stack);
-            case "melter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER) || e.tier>=3 && e.industry.lineFluid(stack));
+            case "freezer" -> e.mode==4 && e.industry.lineFluid(stack);
+            case "squeezer" -> ReactorGases.isSteam(stack) && !processOnly() || e.industry.lineFluid(stack);
+            case "melter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER) && !processOnly() || e.tier>=3 && e.industry.lineFluid(stack));
             case "sifter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER)
                     || e.tier>=4 && stack.is(MineralFluids.OIL.source.get()) && e.industry.casts(stack));
             default -> stack.is(Fluids.WATER) && stack.isComponentsPatchEmpty();
@@ -68,9 +90,17 @@ final class IndustrialFluids {
     }
 
     boolean fits(FluidStack added) {
-        if (electrolyzer && Electrolysis.OXYGEN>e.fluidCapacity()-oxygen.getAmount()) return false;
-        return added.isEmpty() || (output.isEmpty() || FluidStack.isSameFluidSameComponents(output,added))
-                && added.getAmount()<=e.fluidCapacity()-output.getAmount();
+        return fits(added,FluidStack.EMPTY);
+    }
+
+    boolean fits(FluidStack primary,FluidStack secondary) {
+        return room(output,primary) && (electrolyzer?Electrolysis.OXYGEN<=e.fluidCapacity()-oxygen.getAmount()
+                :room(oxygen,secondary));
+    }
+
+    private boolean room(FluidStack held,FluidStack added) {
+        return added.isEmpty() || (held.isEmpty() || FluidStack.isSameFluidSameComponents(held,added))
+                && added.getAmount()<=e.fluidCapacity()-held.getAmount();
     }
 
     // 木榨机没有管口。按四份沥青一桶的既有换算保留整份，以便机身损坏时带走余油
@@ -92,9 +122,14 @@ final class IndustrialFluids {
     }
 
     void finish(FluidStack consumed,FluidStack produced) {
+        finish(consumed,produced,FluidStack.EMPTY);
+    }
+
+    void finish(FluidStack consumed,FluidStack produced,FluidStack secondary) {
         if (!consumed.isEmpty()) input=input.copyWithAmount(input.getAmount()-consumed.getAmount());
         if (!produced.isEmpty()) output=produced.copyWithAmount(output.getAmount()+produced.getAmount());
         if (electrolyzer) oxygen=new FluidStack(ReactorGases.oxygen(),oxygen.getAmount()+Electrolysis.OXYGEN);
+        else if (!secondary.isEmpty()) oxygen=secondary.copyWithAmount(oxygen.getAmount()+secondary.getAmount());
     }
 
     IFluidHandler port(Direction face,int access,boolean internal) {
@@ -134,15 +169,21 @@ final class IndustrialFluids {
             return e.getLevel()!=null && !busy && !e.isRemoved()
                     && (confirmed || face==null || e.ports.portOpen(e,face,access,internal,factory));
         }
+        private int lane() {
+            return access==2 && pairedOutlets?FactoryPorts.fluidLane(e,face,factory):-1;
+        }
+        private boolean secondary(int tank) {
+            int lane=lane();
+            return lane<0?tank==oxygenSlot:lane==1;
+        }
         private FluidStack contents(int tank) {
-            if (access!=2) return input;
-            return tank==oxygenSlot?oxygen:output;
+            return access!=2?input:secondary(tank)?oxygen:output;
         }
         private int limit(int amount,FluidAction action) {
             if (amount<=0 || action.execute() && e.getLevel().isClientSide) return 0;
             return face==null?amount:e.ports.flow(e,amount,action.execute());
         }
-        @Override public int getTanks() { return access==2 && electrolyzer?2:1; }
+        @Override public int getTanks() { return access==2 && lane()<0 && dual()?2:1; }
         @Override public FluidStack getFluidInTank(int tank) {
             return tank>=0 && tank<getTanks() && open()?contents(tank).copy():FluidStack.EMPTY;
         }
@@ -154,7 +195,7 @@ final class IndustrialFluids {
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
             boolean confirmed=intake!=null && intake.confirm(fluid,action);
-            if (access!=1 || !open(confirmed) || !accepts(fluid)) return 0;
+            if (access!=1 || !open(confirmed) || !confirmed && !accepts(fluid)) return 0;
             var offered=fluid;
             fluid=feed(fluid);
             if (!input.isEmpty() && !FluidStack.isSameFluidSameComponents(fluid,input)) return 0;
@@ -183,7 +224,7 @@ final class IndustrialFluids {
             if (action.execute()) {
                 var rest=held.copyWithAmount(held.getAmount()-n);
                 if (access!=2) input=rest;
-                else if (tank==oxygenSlot) oxygen=rest;
+                else if (secondary(tank)) oxygen=rest;
                 else output=rest;
                 e.changed();
             }
@@ -196,7 +237,11 @@ final class IndustrialFluids {
     }
 
     ItemInteractionResult interact(ItemStack stack,Player player,InteractionHand hand,Direction face,FactoryPorts.Port port) {
-        if ((!inlet && !outlet) || port==null && (face.getAxis()==Direction.Axis.Y || face==e.getBlockState().getValue(Machines.FACING))
+        boolean vertical=port==null && face.getAxis().isVertical();
+        if ((!inlet && !outlet) || port==null && face==e.getBlockState().getValue(Machines.FACING)
+                || vertical && (!pairedOutlets || MachinePortState.material(e.sides[face==Direction.UP?0:1])!=2
+                        || !FactoryPorts.paired(e))
+                || e.kind.equals("freezer") && input.isEmpty() && output.isEmpty() && (e.mode!=4 || e.standaloneSides==null)
                 || stack.isEmpty() || Factories.auxiliary(e))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var container=stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
@@ -208,21 +253,27 @@ final class IndustrialFluids {
                 || !player.mayUseItemAt(pos,face,stack)) return ItemInteractionResult.CONSUME;
         if (port==null?!e.stillValid(player):port.core()!=e || !port.open()) return ItemInteractionResult.CONSUME;
         var contained=FluidUtil.getFluidContained(stack);
-        boolean pour=contained.isPresent() && (!electrolyzer || contained.get().is(Fluids.WATER));
-        int access=pour?1:player.isSecondaryUseActive() && inlet || !outlet?3:2;
+        boolean both=dual();
+        // 双出机组的物料口旁有底座和辅机，允许直接从顶部橙口收集主产物
+        boolean product=both && (vertical || port!=null && MachinePortState.material(port.mode())==2);
+        boolean pour=!product && contained.isPresent() && (!both || accepts(contained.get()));
+        int access=pour?1:!product && player.isSecondaryUseActive() && inlet || !outlet?3:2;
         if (pour && !inlet) return ItemInteractionResult.CONSUME;
         boolean preferOxygen=oxygenFirst(face);
-        if (electrolyzer && access==2) {
+        int lane=product?FactoryPorts.fluidLane(e,face,port):-1;
+        if (lane>=0) preferOxygen=lane==1;
+        else if (both && access==2) {
             var first=preferOxygen?oxygen:output;
             if (first.isEmpty() || container.fill(first.copy(),IFluidHandler.FluidAction.SIMULATE)==0)
                 preferOxygen=!preferOxygen;
         }
         var storage=new Port(null,access,true,preferOxygen,null);
+        if (!pour && storage.contents(0).isEmpty()) return ItemInteractionResult.CONSUME;
         if (!pour && stack.getItem() instanceof PhaseTankItem tank && tank.burnFrom(player,stack,storage))
             return ItemInteractionResult.CONSUME;
         if (!pour && stack.is(Items.BUCKET)) {
             var held=storage.contents(0);
-            if (held.isEmpty() || held.getFluidType().isLighterThanAir() || !held.isComponentsPatchEmpty())
+            if (held.getFluidType().isLighterThanAir() || !held.isComponentsPatchEmpty())
                 return ItemInteractionResult.CONSUME;
         }
         var result=pour?FluidUtil.tryEmptyContainer(stack,storage,e.fluidCapacity(),player,true)
@@ -236,9 +287,12 @@ final class IndustrialFluids {
     }
 
     void inspect(Inspect.Rows lines) {
-        if (inlet) reading(lines,"in",input,electrolyzer?Fluids.WATER:null);
-        if (outlet) reading(lines,"out",output,electrolyzer?ReactorGases.hydrogen():null);
-        if (electrolyzer) reading(lines,"out",oxygen,ReactorGases.oxygen());
+        boolean cryo=e.kind.equals("freezer");
+        if (inlet && (!cryo || !input.isEmpty() || e.mode==4 && e.standaloneSides!=null))
+            reading(lines,"in",input,electrolyzer?Fluids.WATER:null);
+        if (outlet && (!cryo || !output.isEmpty() || e.mode==4 && e.standaloneSides!=null))
+            reading(lines,"out",output,electrolyzer?ReactorGases.hydrogen():null);
+        if (dual()) reading(lines,"out",oxygen,electrolyzer?ReactorGases.oxygen():null);
     }
     private void reading(Inspect.Rows lines,String key,FluidStack stack,Fluid expected) {
         lines.fluid(stack);
@@ -271,12 +325,16 @@ final class IndustrialFluids {
     void save(CompoundTag tag,HolderLookup.Provider lookup) {
         if (!input.isEmpty()) tag.put("Feed",input.save(lookup));
         if (!output.isEmpty()) tag.put("Product",output.save(lookup));
-        if (!oxygen.isEmpty()) tag.putInt("Oxygen",oxygen.getAmount());
+        if (!oxygen.isEmpty()) {
+            if (electrolyzer) tag.putInt("Oxygen",oxygen.getAmount());
+            else tag.put("SecondaryProduct",oxygen.save(lookup));
+        }
     }
     void load(CompoundTag tag,HolderLookup.Provider lookup) {
         input=feed(read(tag,"Feed",lookup));
         output=read(tag,"Product",lookup);
-        oxygen=electrolyzer && tag.getInt("Oxygen")>0?new FluidStack(ReactorGases.oxygen(),tag.getInt("Oxygen")):FluidStack.EMPTY;
+        oxygen=electrolyzer && tag.getInt("Oxygen")>0?new FluidStack(ReactorGases.oxygen(),tag.getInt("Oxygen"))
+                :read(tag,"SecondaryProduct",lookup);
     }
     private static FluidStack read(CompoundTag tag,String key,HolderLookup.Provider lookup) {
         return tag.contains(key)?FluidStack.parse(lookup,tag.get(key)).orElse(FluidStack.EMPTY):FluidStack.EMPTY;

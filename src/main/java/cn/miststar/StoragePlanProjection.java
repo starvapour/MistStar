@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,6 +18,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.LevelAccessor;
@@ -196,11 +196,11 @@ final class StoragePlanProjection {
             default -> Component.empty();
         };
     }
-    static void drawHud(Minecraft mc,GuiGraphics g,int y,KeyMapping pin,KeyMapping rotate,KeyMapping cycle,KeyMapping stop) {
-        if (current.shown(mc)) current.hud(mc,g,y,pin,rotate,cycle,stop);
+    static void drawHud(Minecraft mc,GuiGraphics g,int y) {
+        if (current.shown(mc)) current.hud(mc,g,y);
     }
 
-    private void hud(Minecraft mc,GuiGraphics g,int y,KeyMapping pin,KeyMapping rotate,KeyMapping cycle,KeyMapping stop) {
+    private void hud(Minecraft mc,GuiGraphics g,int y) {
         var font=mc.font;
         var direction=Component.translatable("direction.miststar."+front.getName());
         var floor=layer<0?text("all"):Component.translatable("factory.miststar.plan.layer",layer+1,plan.height);
@@ -208,17 +208,18 @@ final class StoragePlanProjection {
         var info=origin==null?label("aim"):unknown>0?text("unloaded"):!complete()?text("count",missing,wrong):
                 !formed?label("pending"):plan.display()?label("display"):text("done");
         int accent=complete() && formed?0xff71efab:wrong>0?0xffff9070:0xff77e1fa;
-        var keys=text(locked?"locked":"move",pin.getTranslatedKeyMessage(),rotate.getTranslatedKeyMessage(),
-                cycle.getTranslatedKeyMessage(),stop.getTranslatedKeyMessage());
         var title=StoragePlanScreen.name(plan.kind).copy().append("  "+placed+" / "+total);
-        var lines=List.of(title,header,info,detail(),
-                focus==null?Component.empty():Component.literal(focus.pos.toShortString()),keys);
-        int[] colors={0xffedfaff,0xffbcdfea,accent,0xffedfaff,0xffaacae0,0xffb2cedb};
         int width=Math.min(190,Math.max(138,g.guiWidth()*2/5)),row=6;
+        List<FormattedCharSequence> empty=List.of();
+        var lines=List.of(font.split(title,width-15),font.split(header,width-15),font.split(info,width-15),
+                focus==null?empty:font.split(detail(),width-15),
+                focus==null?empty:font.split(Component.literal(focus.pos.toShortString()),width-15),
+                font.split(FactoryProjection.controls(locked,false),width-15));
+        int[] colors={0xffedfaff,0xffbcdfea,accent,0xffedfaff,0xffaacae0,0xffb2cedb};
         int count=0;
-        for (var c:lines) if (!c.getString().isEmpty()) count+=font.split(c,width-15).size();
-        int h=16+count*11;
-        float scale=Math.min(1f,(g.guiHeight()-y-6f)/h);
+        for (var part:lines) count+=part.size();
+        int h=21+count*11;
+        float scale=FactoryProjection.fitScale(g,y,h,1f);
         if (scale<=0) return;
         g.pose().pushPose();
         g.pose().translate(6,y,0);
@@ -226,9 +227,11 @@ final class StoragePlanProjection {
         g.fillGradient(0,0,width,h,0xd00a2334,0xae051322);
         g.fill(0,0,2,h,accent);
         for (int i=0;i<lines.size();i++) {
-            var value=lines.get(i);
-            if (value.getString().isEmpty()) continue;
-            for (var line:font.split(value,width-15)) {
+            if (i==lines.size()-1) {
+                g.fill(8,row+1,width-7,row+2,0x6653b5c7);
+                row+=5;
+            }
+            for (var line:lines.get(i)) {
                 g.drawString(font,line,8,row,colors[i],false);
                 row+=11;
             }

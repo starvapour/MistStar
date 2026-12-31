@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_compression"
+    },
+    {
+      "tag": "c:plates/magnalium"
+    },
+    {
+      "tag": "c:plates/invar"
+    },
+    {
+      "item": "miststar:superconducting_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:super_factory_compression",
+    "count": 1
+  }
+}

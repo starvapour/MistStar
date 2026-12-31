@@ -141,7 +141,7 @@ final class StorageTransfer {
             return e.core.stock.fluid().copyWithAmount(visible(e.core.stock.amount()));
         }
         @Override public boolean isFluidValid(int tank,FluidStack sample) {
-            return tank==0 && e.mode==IN && e.open() && StorageMedia.allowed(e.core.kind,sample);
+            return tank==0 && e.mode==IN && e.open() && e.core.stock.accepts(sample);
         }
         @Override public int fill(FluidStack sample,FluidAction action) {
             int n=e.begin(sample.getAmount(),IN);

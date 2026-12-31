@@ -126,10 +126,16 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     }
 
     private int speed() { return ProcessorTuning.speed(kind,tier); }
+    String partLine() {
+        if (tier<3 || !(kind.equals("pump") || kind.equals("squeezer"))) return "";
+        var plan=Factories.workingPlan(this);
+        return plan==null?"":plan.id();
+    }
+
     int energyPerStep() { return ProcessorTuning.energyPerStep(kind,tier); }
     private int ratedPower() {
         long base=(long)speed()*energyPerStep();
-        return (int)((base*parts.percent("")*(100-parts.saving())+9999)/10000);
+        return (int)((base*parts.percent(partLine())*(100-parts.saving())+9999)/10000);
     }
     int energyCapacity() { return ProcessorTuning.energyCapacity(kind,tier); }
     int fluidCapacity() { return ProcessorTuning.fluidCapacity(kind,tier); }
@@ -170,7 +176,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     @Override int emission() {
         int working=turning()?MachineLight.working(kind,tier):0;
-        return Math.max(working,Math.max(fluid(fluids.input),fluid(fluids.output)));
+        return Math.max(Math.max(working,fluid(fluids.oxygen)),Math.max(fluid(fluids.input),fluid(fluids.output)));
     }
 
     private List<RecipeHolder<MachineRecipe>> recipes() {
@@ -491,7 +497,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 water+=1000;
                 changed();
             }
-            running=parts.percent("")>0 && sufficientPower();
+            running=parts.percent(partLine())>0 && sufficientPower();
         }
         // 断电或松开曲柄时保留同一批的进度，取走必要原料后应能立刻换方。
         if (assembler==null && !running && progress>0 && !industry.paused()) {
@@ -526,7 +532,8 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     // 以配方为单位提交，缺电或出料受阻时保留同一批的进度
     boolean work(int speed) {
-        if (parts.percent("")==0 || !industry.flush()) return false;
+        if (parts.percent(partLine())==0 || !industry.flush()) return false;
+        if (industry.well!=null && partLine().equals("drilling") && industry.well.advance()) return true;
         if (marked<0 || industrialLock) {
             var job=industry.job();
             if (job!=null) {
@@ -775,6 +782,9 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case MachineMenu.COMPUTE_RECEIVED+1 -> ComputeNetwork.received(MachineEntity.this)>>>16;
                 case MachineMenu.OXYGEN -> fluids.oxygen.getAmount()&65535;
                 case MachineMenu.OXYGEN+1 -> fluids.oxygen.getAmount()>>>16;
+                case MachineMenu.OXYGEN_ID -> net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(fluids.oxygen.getFluid());
+                case MachineMenu.WELL_DEPTH -> industry.well==null?0:industry.well.depth();
+                case MachineMenu.WELL_STATUS -> industry.well==null?0:industry.well.status();
                 default -> 0;
             };
         }

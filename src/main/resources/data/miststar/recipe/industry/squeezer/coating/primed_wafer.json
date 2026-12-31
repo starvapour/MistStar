@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 100,
+  "line": "coating",
+  "first": {
+    "item": "miststar:polished_wafer"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:photoresist"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:primed_wafer",
+    "count": 4
+  }
+}

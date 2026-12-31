@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 4,
+  "ticks": 40,
+  "line": "evaporation",
+  "input_fluid": {
+    "id": "miststar:liquid_helium",
+    "amount": 100
+  },
+  "output_fluid": {
+    "id": "miststar:helium",
+    "amount": 100
+  }
+}

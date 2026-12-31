@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/magnalium"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "X": {
+      "item": "miststar:laminated_stator"
+    },
+    "Y": {
+      "item": "miststar:heat_exchanger"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_gas_turbine",
+    "count": 1
+  }
+}

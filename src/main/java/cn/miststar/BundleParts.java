@@ -81,7 +81,8 @@ final class BundleParts {
     }
 
     private static boolean valid(CompoundTag data,Pipe part) {
-        for (var key:data.getAllKeys()) if (!key.equals("Speed") && !key.equals("Ports") && !key.equals("Disconnected"))
+        for (var key:data.getAllKeys()) if (!key.equals("Speed") && !key.equals("Ports") && !key.equals("Disconnected")
+                && !(key.equals("VacuumJacket") && part.kind==Kind.LIQUID && part.tier==4 && data.getBoolean(key)))
             return false;
         int speed=data.getInt("Speed"),ports=data.getInt("Ports");
         if (speed<0 || speed>(part.tier<3?0:4) || (data.getInt("Disconnected")&~63)!=0 || (ports>>>18)!=0)

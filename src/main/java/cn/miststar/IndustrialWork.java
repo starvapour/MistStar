@@ -24,6 +24,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 final class IndustrialWork {
     private final MachineEntity e;
     private final IndustrialPump pump;
+    final OilWell well;
+    private boolean gasFirst;
     private List<RecipeHolder<IndustrialRecipe>> source,recipes=List.of();
     private int extraStep,refund;
     private final ComputeLoad compute=new ComputeLoad();
@@ -34,6 +36,7 @@ final class IndustrialWork {
     IndustrialWork(MachineEntity machine) {
         e=machine;
         pump=e.kind.equals("pump")?new IndustrialPump(e):null;
+        well=pump!=null && e.tier>=3 && e.tier<=5?new OilWell(e):null;
     }
 
     private List<RecipeHolder<IndustrialRecipe>> recipes() {
@@ -200,12 +203,17 @@ final class IndustrialWork {
     }
 
     record Job(ResourceLocation id,int ticks,int a,int b,ItemStack result,ItemStack byproduct,
-               FluidStack consumed,FluidStack produced,Factories.Line line,ItemStack bark,IndustrialRecipe recipe) {}
+               FluidStack consumed,FluidStack produced,Factories.Line line,ItemStack bark,IndustrialRecipe recipe) {
+        FluidStack secondary() {
+            return recipe==null?FluidStack.EMPTY:recipe.secondaryFluid();
+        }
+    }
 
     private IndustrialRecipe lastRecovery;
     private OreRecovery.Profile recovery;
 
     private OreRecovery.Profile profile(IndustrialRecipe recipe) {
+        if (recipe==null) return null;
         if (recipe!=lastRecovery) {
             lastRecovery=recipe;
             recovery=OreRecovery.profile(recipe);
@@ -300,8 +308,29 @@ final class IndustrialWork {
                 r.byproduct(),r.inputFluid(),r.outputFluid(),r.line().isEmpty()?null:line,r.bark(),r);
     }
 
+    // 一次只取一个真实源块。整批提交后才换仓，堵住一路时另一条仍可工作。
+    private Job extraction() {
+        for (int i=0;i<2;i++) {
+            boolean gas=gasFirst==(i==0);
+            var held=gas?e.fluids.oxygen:e.fluids.output;
+            if (held.getAmount()>e.fluidCapacity()-1000) continue;
+            var bucket=well.preview(held,gas);
+            if (bucket.isEmpty()) continue;
+            int ticks=e.tier==3?20:e.tier==4?10:5;
+            return new Job(key("drilling",bucket),ticks,0,0,ItemStack.EMPTY,ItemStack.EMPTY,FluidStack.EMPTY,
+                    bucket,Factories.inspect(e),ItemStack.EMPTY,null);
+        }
+        return null;
+    }
+
+    private boolean gasWell(Job job) {
+        return well!=null && job.line!=null && job.line.id().equals("drilling")
+                && job.produced.is(ProcessFluids.get("natural_gas"));
+    }
+
     Job job() {
-        if (committing || e.parts.percent("")==0) return null;
+        if (committing || e.parts.percent(e.partLine())==0) return null;
+        if (well!=null && e.partLine().equals("drilling")) return extraction();
         if (pump!=null) {
             var bucket=pump.preview(e.fluids.output);
             if (bucket.isEmpty()) return null;
@@ -328,6 +357,7 @@ final class IndustrialWork {
             } else if (reserved) break;
             var feed=r.inputFluid();
             if (!feed.isEmpty() && !e.fluids.input.isEmpty() && !FluidStack.isSameFluidSameComponents(feed,e.fluids.input)) continue;
+            if (r.line().equals("cryo") && feed.isEmpty() && !e.fluids.input.isEmpty()) continue;
             boolean reverse=!pair(r,a,b);
             if (!custom && reverse && (r.secondCount()==0 || !pair(r,b,a))) continue;
             boolean fixed=i==0 && selection.head!=null && selection.reverse==reverse;
@@ -361,7 +391,7 @@ final class IndustrialWork {
             if (!side.isEmpty() && side.getCount()>=e.getMaxStackSize(side) && profile(job.recipe)!=null) return false;
         }
         return room(2,job.result) && room(4,job.byproduct) && room(5,job.bark)
-                && e.fluids.fits(job.produced)
+                && (gasWell(job)?e.fluids.fits(FluidStack.EMPTY,job.produced):e.fluids.fits(job.produced,job.secondary()))
                 && (job.produced.isEmpty() || PhaseTank.allowsTemperature(e.tier,job.produced.getFluidType().getTemperature(job.produced)));
     }
 
@@ -372,6 +402,7 @@ final class IndustrialWork {
     }
 
     int inspection() {
+        if (well!=null && e.partLine().equals("drilling")) return e.progress>0 || e.active?e.duration:0;
         if (pump!=null) return e.progress>0 || e.active?60:e.fluids.output.getAmount()>e.fluidCapacity()-1000?-1:0;
         var job=job();
         if (job==null) return 0;
@@ -419,9 +450,10 @@ final class IndustrialWork {
 
     // 单机与成型机共用百分之一工步和不足一 FE 的余量，槽位只改变速率与耗电
     int advance(int speed,int bonus,int discount,int demand) {
-        if (e.parts.percent("")==0) return 0;
+        int percent=e.parts.percent(e.partLine());
+        if (percent==0) return 0;
         int saving=saving(discount),cost=e.energyPerStep();
-        int rate=(int)((long)speed*(100+bonus)*e.parts.percent("")/100);
+        int rate=(int)((long)speed*(100+bonus)*percent/100);
         if (demand>0) {
             if (e.energy<cost-(refund+cost*saving)/100) return 0;
             rate=compute.advance(e,demand,rate);
@@ -478,12 +510,16 @@ final class IndustrialWork {
         if (pump!=null) {
             committing=e.fluids.busy=true;
             try {
-                if (!pump.collect(job.produced) || e.isRemoved()) return false;
+                if (well!=null && job.line!=null) {
+                    if (!well.collect(job.produced) || e.isRemoved()) return false;
+                    gasFirst=!gasWell(job);
+                } else if (!pump.collect(job.produced) || e.isRemoved()) return false;
             } finally { committing=e.fluids.busy=false; }
         }
         e.getItem(0).shrink(job.a);
         e.getItem(1).shrink(job.b);
-        e.fluids.finish(job.consumed,job.produced);
+        if (gasWell(job)) e.fluids.finish(FluidStack.EMPTY,FluidStack.EMPTY,job.produced);
+        else e.fluids.finish(job.consumed,job.produced,job.secondary());
         put(2,job.result);
         put(4,job.byproduct);
         put(5,job.bark);
@@ -506,6 +542,7 @@ final class IndustrialWork {
             ContainerHelper.saveAllItems(outputs,pending,lookup);
             tag.put("OreOutputs",outputs);
         }
+        if (well!=null) well.save(tag);
         compute.save(tag);
         if (extraStep!=0) tag.putInt("FractionalStep",extraStep);
         if (refund!=0) tag.putInt("HeatCredit",refund);
@@ -516,6 +553,7 @@ final class IndustrialWork {
             pending=NonNullList.withSize(6,ItemStack.EMPTY);
             ContainerHelper.loadAllItems(tag.getCompound("OreOutputs"),pending,lookup);
         }
+        if (well!=null) well.load(tag);
         compute.load(tag);
         extraStep=Math.floorMod(tag.getInt("FractionalStep"),100);
         refund=Math.floorMod(tag.getInt("HeatCredit"),100);

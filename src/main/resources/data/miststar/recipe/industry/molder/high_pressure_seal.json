@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "molder",
+  "tier": 3,
+  "ticks": 100,
+  "first": {
+    "item": "miststar:synthetic_rubber"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:plastic_sheet"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:high_pressure_seal",
+    "count": 4
+  }
+}

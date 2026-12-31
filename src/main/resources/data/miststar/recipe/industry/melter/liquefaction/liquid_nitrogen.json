@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 4,
+  "ticks": 160,
+  "line": "liquefaction",
+  "input_fluid": {
+    "id": "miststar:compressed_nitrogen",
+    "amount": 100
+  },
+  "output_fluid": {
+    "id": "miststar:liquid_nitrogen",
+    "amount": 100
+  }
+}

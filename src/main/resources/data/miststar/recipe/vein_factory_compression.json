@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_compression"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "item": "miststar:flux_coupler"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_compression",
+    "count": 1
+  }
+}

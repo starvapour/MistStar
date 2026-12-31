@@ -18,7 +18,7 @@ import static cn.miststar.Conduits.*;
 final class ConduitRoutes {
     private static boolean busy;
     private boolean current=true;
-    private final List<List<End>> paths=new ArrayList<>(java.util.Collections.nCopies(4,null));
+    private List<List<End>> paths;
     private List<Gap> gaps;
     int cursor,chargeCursor;
     private End firstDisplay;
@@ -69,7 +69,7 @@ final class ConduitRoutes {
         };
     }
 
-    record Step(ConduitEntity node,Step previous,Direction via,boolean wood,int depth) {
+    record Step(ConduitEntity node,Step previous,Direction via,int rating,int depth) {
         int limit(int requested) { return limit(requested,null); }
 
         int limit(int requested,Reference2IntMap<BlockEntity> reserved) {
@@ -117,27 +117,27 @@ final class ConduitRoutes {
         ConduitTrace.send(root,side,end,outward,sample,moved);
     }
 
-    // 每个入口按两个方向分别建最短路树，热介质另行绕开木段，环路在入队时去重
-    List<End> wires(ConduitEntity root) { return find(root,true,false); }
+    // 同一入口按方向和介质温区缓存最短路，只有实际输送深冷液体时才建立低温路径
+    List<End> wires(ConduitEntity root) { return find(root,true,0); }
 
     // 动力信号沿已连通的管段传递。货物仍单独按阀门方向和耐热等级选路。
     List<End> survey(ConduitEntity root,LogisticsNetwork.Grid network) {
         grid=network;
-        return find(root,true,false);
+        return find(root,true,0);
     }
 
-    List<End> find(ConduitEntity root,boolean outward,boolean hot) {
+    List<End> find(ConduitEntity root,boolean outward,int grade) {
         boolean signal=grid!=null;
-        int index=(outward?2:0)+(hot?1:0);
-        var known=paths.get(index);
+        int index=(grade<<1)+(outward?1:0);
+        var known=paths!=null && index<paths.size()?paths.get(index):null;
         if (known!=null && valid()) return known;
         var result=new ArrayList<End>();
         var seen=new HashSet<BlockPos>();
         var queue=new ArrayDeque<Step>();
         var level=root.getLevel();
-        boolean wood=root.pipe().tier==0;
+        int rating=root.rating();
         seen.add(root.getBlockPos());
-        if (!wood || !hot) queue.add(new Step(root,null,null,wood,1));
+        if (rating>=grade) queue.add(new Step(root,null,null,rating,1));
         while (!queue.isEmpty()) {
             Step step=queue.remove();
             var e=step.node;
@@ -167,18 +167,22 @@ final class ConduitRoutes {
                 var next=shell.lane(root.pipe().kind);
                 if (next==null || next.isRemoved() || next.rate()==0) continue;
                 var mode=next.mode(side.getOpposite());
-                if (signal?mode==PhaseTank.Mode.OFF:hot && next.pipe().tier==0 || !(outward?mode.input():mode.output())) {
+                if (signal?mode==PhaseTank.Mode.OFF:next.rating()<grade || !(outward?mode.input():mode.output())) {
                     // 单向阀可能从环路另一面再次到达，先刷新脏节点以免新树监听到自己的形状更新
                     if (next.needsRefresh()) next.refresh();
-                    // 热路径也需记录被排除的木段，换成耐热管后立即重算
-                    if (survey==null) next.watch(this);
+                    // 升级管段或加装绝热夹层后，经过这里的寻路缓存一并失效
+                    if (survey==null && next.rating()<grade) next.watch(this);
                     continue;
                 }
                 seen.add(pos);
-                queue.add(new Step(next,step,side,step.wood || next.pipe().tier==0,step.depth+1));
+                queue.add(new Step(next,step,side,Math.min(step.rating,next.rating()),step.depth+1));
             }
         }
-        if (!signal && survey==null) paths.set(index,result);
+        if (!signal && survey==null) {
+            if (paths==null) paths=new ArrayList<>(Math.max(2,index+1));
+            while (paths.size()<=index) paths.add(null);
+            paths.set(index,result);
+        }
         return result;
     }
 
@@ -273,11 +277,10 @@ final class ConduitRoutes {
                          boolean simulate,Terminal local) {
         var origin=root.getBlockPos().relative(side);
         var storage=StorageTransfer.owner(root.getLevel(),origin);
-        boolean hot=input!=null && !input.cold();
-        boolean bypass;
+        int grade=input==null?0:input.grade(),next;
         do {
-            bypass=false;
-            var ends=find(root,outward,hot);
+            next=4;
+            var ends=find(root,outward,grade);
             int count=ends.size();
             for (int i=0;i<count;i++) {
                 int index=(cursor+i)%count;
@@ -295,8 +298,9 @@ final class ConduitRoutes {
                 for (int slot=0;slot<slots;slot++) {
                     var p=source==null?input.with(max):source.preview(slot,max);
                     if (p==null || !p.matches(root.pipe().kind,filter)) continue;
-                    if (end.step.wood && !p.cold()) {
-                        bypass=true;
+                    int needed=p.grade();
+                    if (needed>end.step.rating) {
+                        next=Math.min(next,needed);
                         continue;
                     }
                     // 同一端口本次试投中连续出现的等量同组件货物，只试一次拒收
@@ -318,9 +322,8 @@ final class ConduitRoutes {
                     return sent;
                 }
             }
-            if (hot || root.pipe().tier==0) break;
-            hot=true;
-        } while (bypass);
+            grade=next;
+        } while (grade<=root.rating());
         return null;
     }
 
@@ -335,7 +338,7 @@ final class ConduitRoutes {
         }
         int moved;
         if (!target) moved=actual.amount();
-        else if (!valid() || !actual.matches(root.pipe().kind,filter) || end.step.wood && !actual.cold()) moved=0;
+        else if (!valid() || !actual.matches(root.pipe().kind,filter) || actual.grade()>end.step.rating) moved=0;
         else {
             var to=outward?end.endpoint():terminal(root,side);
             moved=to==null || !valid()?0:to.put(actual,false);

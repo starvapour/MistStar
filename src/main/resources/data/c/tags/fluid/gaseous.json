@@ -6,6 +6,16 @@
     "miststar:helium",
     "miststar:steam",
     "miststar:hydrogen",
-    "miststar:oxygen"
+    "miststar:oxygen",
+    "miststar:natural_gas",
+    "miststar:methane",
+    "miststar:mixed_hydrocarbons",
+    "miststar:helium_tail_gas",
+    "miststar:nitrogen",
+    "miststar:olefin",
+    "miststar:compressed_helium",
+    "miststar:compressed_nitrogen",
+    "miststar:compressed_hydrogen",
+    "miststar:compressed_oxygen"
   ]
 }

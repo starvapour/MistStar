@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "ticks": 180,
+  "line": "coating",
+  "first": {
+    "item": "miststar:drive_shaft"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:plates/steel"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:cnc_agitator",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:nickel_vapor",
+    "amount": 20
+  }
+}
