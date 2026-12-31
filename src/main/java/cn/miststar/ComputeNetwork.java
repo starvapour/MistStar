@@ -53,7 +53,7 @@ final class ComputeNetwork {
         int count=routes==null?5:routes.count();
         int supplied=0;
         for (int i=0;i<count && supplied<requested;i++) {
-            boolean compute=routes==null?MachinePorts.compute(machine,MachinePorts.side(front,i))
+            boolean compute=routes==null?MachinePorts.compute(machine,MachinePorts.side(machine,front,i))
                     :MachinePortState.compute(routes.mode(i));
             if (!compute) continue;
             var port=routes==null?FactoryPorts.neighbor(machine,front,i):routes.neighbor(i);

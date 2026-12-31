@@ -30,7 +30,7 @@ final class FactoryPlansScreen extends Screen {
     private final PlanPick pick=new PlanPick();
     private final List<String> lines;
     private final String ownerPlan;
-    private final int ownerTier;
+    private final int ownerTier,recipeMaximum;
     private final Map<String,ItemStack> icons=new LinkedHashMap<>();
     private final Map<String,Integer> counts=new LinkedHashMap<>();
     private final List<Area> buttons=new ArrayList<>();
@@ -51,10 +51,18 @@ final class FactoryPlansScreen extends Screen {
     }
 
     static void open(Screen previous,String id,int tier,boolean ice) {
+        open(previous,id,tier,ice,-1);
+    }
+
+    static void openRecipe(Screen previous,String line,int minimum,int maximum) {
+        open(previous,line,minimum,false,maximum);
+    }
+
+    private static void open(Screen previous,String id,int tier,boolean ice,int maximum) {
         var choices=Factories.PLANS.stream().filter(p->p.id().equals(id) || p.kind().equals(id)).toList();
         if (choices.isEmpty()) return;
         var plan=choices.stream().filter(p->p.tier()<=tier).findFirst().orElse(choices.getFirst());
-        Minecraft.getInstance().setScreen(new FactoryPlansScreen(previous,plan,plan.kind().equals(id),tier,ice));
+        Minecraft.getInstance().setScreen(new FactoryPlansScreen(previous,plan,plan.kind().equals(id),tier,ice,maximum));
     }
 
     static void open(Screen previous,Factories.Plan plan) {
@@ -62,14 +70,15 @@ final class FactoryPlansScreen extends Screen {
     }
 
     static void open(Screen previous,Factories.Plan plan,int tier) {
-        Minecraft.getInstance().setScreen(new FactoryPlansScreen(previous,plan,false,tier,tier==6));
+        Minecraft.getInstance().setScreen(new FactoryPlansScreen(previous,plan,false,tier,tier==6,-1));
     }
 
-    private FactoryPlansScreen(Screen previous,Factories.Plan first,boolean filter,int tier,boolean ice) {
+    private FactoryPlansScreen(Screen previous,Factories.Plan first,boolean filter,int tier,boolean ice,int maximum) {
         super(label("title"));
         this.previous=previous;
         this.ice=ice || tier==6;
         ownerPlan=first.id();
+        recipeMaximum=maximum;
         ownerTier=ice || tier<0 || tier==6?first.tier():filter?Math.max(first.tier(),tier):tier;
         lines=Factories.PLANS.stream().filter(p->!filter || p.kind().equals(first.kind()))
                 .map(Factories.Plan::id).distinct().toList();
@@ -237,8 +246,18 @@ final class FactoryPlansScreen extends Screen {
         FactoryProjection.start(plan,grade(),ice,plugins);
     }
 
+    // 配方限制只跟随原产线，手册和其他产线仍按结构的通用门槛试装
+    private boolean recipePlan() { return recipeMaximum>=0 && plan.id().equals(ownerPlan); }
+
+    private Component requirement() {
+        if (!recipePlan()) return label("structure_minimum",core(plan.tier()).getHoverName());
+        var first=core(ownerTier).getHoverName();
+        return recipeMaximum==5?label("recipe_minimum",first):label("recipe_range",first,core(recipeMaximum).getHoverName());
+    }
+
     private Component hint() {
         if (ice) return label("frozen");
+        if (recipePlan() && (coreTier<ownerTier || coreTier>recipeMaximum)) return label("recipe_mismatch",requirement());
         if (!working()) return label("display",core(plan.tier()).getHoverName());
         if (layer!=1 || model && assembled) return plan.power()?powerHint(plan.id()):label("hint");
         if (unlocked()==0) return label("unlock");
@@ -482,7 +501,7 @@ final class FactoryPlansScreen extends Screen {
         buttons.add(area);
         panel(g,166,51,130,19,area.hit(mx,my)?0xffb9ecff:0xffa4a4a4);
         text(g,Component.literal(">"),283,56,10,INK,true);
-        if (area.hit(mx,my)) tooltip=label("change_core",core(plan.tier()).getHoverName());
+        if (area.hit(mx,my)) tooltip=label("change_core",requirement());
         ingredients.draw(g,core,168,52);
         text(g,core.getHoverName(),187,56,94,INK,false);
         text(g,label("required"),167,71,129,BLUE,false);

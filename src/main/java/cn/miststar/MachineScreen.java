@@ -215,7 +215,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         g.drawString(font,playerInventoryTitle,inventoryX,imageHeight-95,DARK,false);
         if (menu.lineHead && menu.value(21)>0 && menu.value(21)<=Factories.PLANS.size()) {
             var plan=Factories.PLANS.get(menu.value(21)-1);
-            var factory=Component.translatable("block.miststar.factory_"+plan.id());
+            var factory=Machines.item(Factories.id(plan.id(),menu.tier)).getDescription();
             fit(g,label("connected",factory),inventoryX+108,imageHeight-95,104,0xff22562c,true);
         }
         g.pose().popPose();
@@ -374,7 +374,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         if (menu.hasMarker()) {
             if (menu.value(14)<0) fit(g,label("mark"),103,81,128,DARK,true);
             else if (menu.value(15)==2)
-                fit(g,Component.translatable("block.miststar.factory_vacuum"),103,81,128,DARK,true);
+                fit(g,Machines.item(Factories.id("vacuum",menu.tier)).getDescription(),103,81,128,DARK,true);
         } else if (menu.partCount==0) fit(g,label("supply_short"),101,81,132,DARK,true);
     }
 
@@ -646,6 +646,8 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         };
     }
     boolean portAvailable(int index) { return true; }
+    boolean solarPanel() { return false; }
+    int fixedFaceY() { return solarPanel()?22:45; }
     int demand() { return 0; }
     int received() { return 0; }
     Component computeTip(Component text) {
@@ -884,8 +886,9 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         g.pose().pushPose();
         g.pose().translate(body,0,0);
         fit(g,label("ports"),41,9,70,DARK,true);
-        g.fill(30,45,52,65,0xffa8a8a8);
-        fit(g,label("front"),41,51,20,DARK,true);
+        int fixed=fixedFaceY();
+        g.fill(30,fixed,52,fixed+20,0xffa8a8a8);
+        fit(g,label(solarPanel()?"side.9":"front"),41,fixed+6,20,DARK,true);
         var ports=portOptions();
         int rows=legendRows(),rateY=rows==6?146:139;
         for (int row=0;row<rows;row++) {
@@ -1057,7 +1060,8 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
                 message=transferLabel(id);
                 tip=label(state==0?"off":"on",message);
             } else {
-                message=label("side."+id);
+                if (id==9) setY(topPos+(solarPanel()?45:22));
+                message=label(id==9 && solarPanel()?"front":"side."+id);
                 var options=portOptions();
                 tip=label("change",message,options.labels(state,MachinePanel.this::portLabel));
                 if (!available) tip=label("internal");

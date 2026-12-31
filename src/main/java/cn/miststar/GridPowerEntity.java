@@ -200,6 +200,9 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     private int sideIndex(Direction side) {
         if (level==null || side==null || isRemoved()) return -1;
         var front=getBlockState().getValue(Machines.FACING);
+        // direct 会刷新机头绑定，成塔和拆塔当刻也要用刷新后的第一口朝向
+        if (kind.equals("solar_generator") && (side==Direction.UP || side==front))
+            return FactoryPorts.direct(this,side) && sides[0]!=0 && MachinePorts.side(this,front,0)==side?0:-1;
         for (int i=0;i<sides.length;i++) if (MachinePorts.side(front,i)==side)
             return (i<2 || sides[i]!=0) && FactoryPorts.direct(this,side) && sides[i]!=0?i:-1;
         return -1;
@@ -732,7 +735,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
             var port=routes==null?null:routes.port(index);
             if (routes!=null && index>=2 && port==null) continue;
-            var face=port==null?Access.at(MachinePorts.side(front,index)):new Access(port);
+            var face=port==null?Access.at(neighbor.face()):new Access(port);
             var target=neighbor.face().getOpposite();
             // 同面送电独立于物料收发，关闭主动抽料或没有待排产物时也能送电
             if (power) {

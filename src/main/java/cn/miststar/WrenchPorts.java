@@ -41,11 +41,9 @@ final class WrenchPorts {
                 index=port.index();
                 side=Component.translatable("conduit.miststar."+face.getName());
             } else {
-                var front=entity.getBlockState().getValue(Machines.FACING);
-                if (face==front) return refuse(player,"unavailable");
-                index=0;
-                while (MachinePorts.side(front,index)!=face) index++;
-                side=Component.translatable("menu.miststar.machine.side."+(9+index));
+                index=MachinePorts.index(entity,face);
+                if (index<0) return refuse(player,"unavailable");
+                side=MachinePorts.sideName(entity,index);
             }
             boolean signal=port!=null && housing.tier>=3 && housing.tier<=5 && face.getAxis().isHorizontal();
             if (entity instanceof MachineEntity machine) {

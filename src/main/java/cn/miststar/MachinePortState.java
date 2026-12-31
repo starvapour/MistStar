@@ -174,9 +174,9 @@ enum MachinePortState {
         var level=machine.getLevel();
         if (level==null || level.isClientSide || machine.isRemoved()) return;
         var front=machine.getBlockState().getValue(Machines.FACING);
-        var pos=machine.getBlockPos().relative(MachinePorts.side(front,index));
-        dirty(level,pos);
-        MachineRedstone.refreshWire(machine,MachinePorts.side(front,index));
+        var side=MachinePorts.side(machine,front,index);
+        dirty(level,machine.getBlockPos().relative(side));
+        MachineRedstone.refreshWire(machine,side);
         FactoryPorts.changed(machine,index,front);
     }
 

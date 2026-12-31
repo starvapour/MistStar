@@ -427,7 +427,7 @@ final class IndustrialWork {
             lines.add(Component.translatable("machine.miststar.awaiting_output",stack.getHoverName(),stack.getCount()));
         var line=Factories.inspect(e);
         if (line.id().isEmpty()) return;
-        lines.add(line.readout("machine.miststar.assembled",Component.translatable("block.miststar.factory_"+line.id())));
+        lines.add(line.readout("machine.miststar.assembled",Machines.item(Factories.id(line.id(),e.tier)).getDescription()));
     }
 
     int lineIndex() {

@@ -214,7 +214,7 @@ public final class GridPowerJei implements IModPlugin {
         }
 
         @Override public void createRecipeExtras(IRecipeExtrasBuilder extras,Fuel fuel,IFocusGroup focuses) {
-            if (source.station()) IndustrialJeiAssembly.openButton(extras,source.id(),source.minimum,footer()+11);
+            if (source.station()) IndustrialJeiAssembly.openButton(extras,source.id(),source.minimum,5,footer()+11);
         }
 
         private void gas(IRecipeSlotBuilder slot,Fluid fluid) {

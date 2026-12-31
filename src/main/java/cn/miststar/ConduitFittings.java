@@ -121,11 +121,8 @@ final class ConduitFittings {
                 styles=MachinePortRenderer.channels(machine,port.mode());
             } else {
                 if (machine==null || machine instanceof Factories.Anchor || !machine.getBlockState().hasProperty(Machines.FACING)) continue;
-                var front=machine.getBlockState().getValue(Machines.FACING);
-                for (int i=0;i<5;i++) if (MachinePorts.side(front,i)==face) {
-                    styles=MachinePortRenderer.mask(machine,i);
-                    break;
-                }
+                int index=MachinePorts.index(machine,face);
+                if (index>=0) styles=MachinePortRenderer.mask(machine,index);
             }
             int channels=0;
             // 只有实际接上这个端口的子管才占用贴片

@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -74,13 +75,33 @@ final class MachinePorts {
         };
     }
 
+    // 单机太阳能板把第一口留在正面，成塔后由机头接管五面配置，第一口仍在塔基顶部
+    static boolean solarPanel(BlockEntity machine) {
+        return machine instanceof GridPowerEntity grid && grid.kind.equals("solar_generator")
+                && (grid.getLevel()!=null && grid.getLevel().isClientSide?grid.ambient:grid.standaloneSides==null);
+    }
+
+    static Direction side(BlockEntity machine,Direction front,int index) {
+        return index==0 && solarPanel(machine)?front:side(front,index);
+    }
+
+    static int index(BlockEntity machine,Direction face) {
+        var front=machine.getBlockState().getValue(Machines.FACING);
+        for (int i=0;i<5;i++) if (side(machine,front,i)==face) return i;
+        return -1;
+    }
+
+    static Component sideName(BlockEntity machine,int index) {
+        return Component.translatable("menu.miststar.machine."+(index==0 && solarPanel(machine)?"front":"side."+(9+index)));
+    }
+
     static boolean compute(BlockEntity e,Direction face) {
         if (face==null || e==null || e.isRemoved() || e.getLevel()==null) return false;
         if (e instanceof ComputeServer.Entity server) return MachinePortState.compute(server.mode(face));
         if (e instanceof MachineEntity machine) return machine.tier>=3 && MachinePortState.compute(configured(machine,face));
         if (e instanceof GridPowerEntity grid && grid.generator && grid.tier>=3) {
-            var front=grid.getBlockState().getValue(Machines.FACING);
-            for (int i=0;i<grid.sides.length;i++) if (side(front,i)==face) return FactoryPorts.direct(grid,face) && MachinePortState.compute(grid.sides[i]);
+            int index=index(grid,face);
+            return index>=0 && FactoryPorts.direct(grid,face) && MachinePortState.compute(grid.sides[index]);
         }
         return false;
     }

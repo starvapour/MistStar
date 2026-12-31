@@ -83,8 +83,8 @@ final class IndustrialJeiAssembly implements IRecipeCategory<Factories.Plan> {
         g.pose().popPose();
     }
 
-    static void openButton(IRecipeExtrasBuilder extras,String line,int tier,int y) {
-        extras.addButton(50,14,()->FactoryPlansScreen.open(Minecraft.getInstance().screen,line,tier,false))
+    static void openButton(IRecipeExtrasBuilder extras,String line,int tier,int maximum,int y) {
+        extras.addButton(50,14,()->FactoryPlansScreen.openRecipe(Minecraft.getInstance().screen,line,tier,maximum))
                 .setPosition(116,y).setMessage(text("open_plan")).setTooltip(text("guide"));
     }
 

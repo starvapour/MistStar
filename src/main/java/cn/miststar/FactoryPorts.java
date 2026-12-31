@@ -496,7 +496,7 @@ final class FactoryPorts {
             if (routes!=null) return routes.neighbor(index);
             if (Factories.displayOnly(machine)) return null;
         }
-        var side=MachinePorts.side(front,index);
+        var side=MachinePorts.side(machine,front,index);
         return new Neighbor(machine.getBlockPos().relative(side),side);
     }
 

@@ -94,7 +94,7 @@ final class CompactDraw {
             for (int i=0;i<5;i++) {
                 int channels=MachinePortRenderer.mask(machine,i);
                 if (channels==0) continue;
-                var side=MachinePorts.side(Direction.SOUTH,i);
+                var side=MachinePorts.side(machine,Direction.SOUTH,i);
                 var sprite=CompactModels.sprite("ports");
                 if (sprite==null) continue;
                 if (!pushed) {

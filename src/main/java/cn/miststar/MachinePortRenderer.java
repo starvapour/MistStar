@@ -52,8 +52,7 @@ final class MachinePortRenderer {
         return channels==0?-1:Integer.numberOfTrailingZeros(channels);
     }
 
-    private static Quaternionf rotation(int index) {
-        var side=MachinePorts.side(Direction.SOUTH,index);
+    private static Quaternionf rotation(Direction side) {
         if (side==Direction.UP) return Axis.XP.rotationDegrees(-90);
         if (side==Direction.DOWN) return Axis.XP.rotationDegrees(90);
         return Axis.YP.rotationDegrees(-side.toYRot());
@@ -61,7 +60,10 @@ final class MachinePortRenderer {
 
     private static final class Turns {
         // 仅供本类的矩阵乘法读取，外部姿态栈使用独立的四元数
-        static final Quaternionfc[] SIDES={rotation(0),rotation(1),rotation(2),rotation(3),rotation(4)};
+        static final Quaternionfc[] SIDES=new Quaternionfc[6];
+        static {
+            for (var side:Direction.values()) SIDES[side.ordinal()]=rotation(side);
+        }
     }
 
     // 机器渲染器已转向实际操作面，这里只处理原稿朝南时的相对方向
@@ -89,15 +91,16 @@ final class MachinePortRenderer {
                 }
             }
             if (sockets!=null) ConduitFittings.draw(sockets[i],pose,socketBatch,light,overlay);
+            var side=MachinePorts.side(machine,Direction.SOUTH,i);
             if (caps==null) {
                 pose.pushPose();
                 pose.translate(.5,.5,.5);
-                pose.mulPose(rotation(i));
+                pose.mulPose(rotation(side));
                 frame=pose.last();
             } else {
                 // 各面都从父姿态开始。平移与旋转不改变复制时保留的法线归一化标记。
                 var parent=pose.last();
-                var turn=Turns.SIDES[i];
+                var turn=Turns.SIDES[side.ordinal()];
                 frame.pose().set(parent.pose()).translate(.5f,.5f,.5f).rotate(turn);
                 frame.normal().set(parent.normal()).rotate(turn);
                 caps.normal(0,0,1);

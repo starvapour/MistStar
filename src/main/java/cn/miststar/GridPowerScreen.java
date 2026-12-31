@@ -80,6 +80,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     @Override int demand() { return menu.demand(); }
     @Override int received() { return menu.received(); }
     @Override MachinePortState portOptions() { return menu.portOptions(); }
+    @Override boolean solarPanel() { return menu.kind.equals("solar_generator") && !menu.tower(); }
     @Override int portColor(int state) {
         if (state==3) return OUT;
         if (menu.generator && state==2) return FE;
@@ -232,7 +233,8 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         boolean outputLabel=y>=TOP+HEIGHT && y<TOP+HEIGHT+12 && x>=layout.right();
         Component tip=gaugeHint(layout,x,inputLabel || outputLabel?TOP:y);
         if (cycle.visible && cycle.isHovered()) tip=grid(boiling()?"switch_power":"switch_steam");
-        else if (portsOpen() && isHovering(BODY+30,45,22,20,mx,my)) tip=label("front_help");
+        else if (portsOpen() && isHovering(BODY+30,fixedFaceY(),22,20,mx,my))
+            tip=label(solarPanel()?"solar_top_help":"front_help");
         else if (tip==null) {
             if (y>=21 && y<TOP && x>=8 && x<BODY-8 ||
                     y>=TOP && y<TOP+HEIGHT && x>=layout.left() && x<layout.right()) tip=statusHint(menu.line());

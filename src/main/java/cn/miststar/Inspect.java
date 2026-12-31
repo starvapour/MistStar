@@ -213,8 +213,8 @@ final class Inspect {
                     if (steam>0) lines.fluid(gas);
                     lines.add(Component.translatable("machine.miststar.reservoir_out",gas.getHoverName(),steam,capacity));
                 }
-                int index=port(server,side);
-                lines.add(index<0?label("front"):face(index,server.portOptions().labels(server.mode(side),channel->switch (channel) {
+                int index=MachinePorts.index(server,side);
+                lines.add(index<0?label("front"):face(server,index,server.portOptions().labels(server.mode(side),channel->switch (channel) {
                     case 1 -> server.tier>=4?ComputeServer.label(server.pull?"pull_coolant":"coolant_in")
                             :Component.translatable(server.pull?"menu.miststar.grid.pull_water":"menu.miststar.grid.water");
                     case 2 -> server.tier>=4?ComputeServer.label(server.push?"push_gas":"gas_out")
@@ -230,8 +230,8 @@ final class Inspect {
             if (assembler.tier==1) fuel(lines,assembler.inventory.getItem(10),true,assembler.burnTime,assembler.burnDuration);
             if (assembler.tier>=2) {
                 lines.add(label("energy",assembler.energy,assembler.capacity()));
-                int index=port(assembler,side);
-                lines.add(index<0?label("front"):face(index,MachinePortState.describe(assembler.sides[index],assembler.pull,assembler.push)));
+                int index=MachinePorts.index(assembler,side);
+                lines.add(index<0?label("front"):face(assembler,index,MachinePortState.describe(assembler.sides[index],assembler.pull,assembler.push)));
             }
             for (int i=0;i<10;i++) stack(lines,i<5?"input":"output",assembler.inventory.getItem(i));
         } else if (entity instanceof PhaseTank.Vessel tank) tank(lines,tank);
@@ -285,11 +285,11 @@ final class Inspect {
             lines.add(LogisticsDriver.label("cost",cost));
             stack(lines,"supply",e.inventory.getItem(0));
         }
-        int index=port(e,side);
+        int index=MachinePorts.index(e,side);
         if (index<0) lines.add(label("front"));
         else {
             int mode=e.mode(side);
-            lines.add(face(index,mode==1?LogisticsDriver.label("pipe"):
+            lines.add(face(e,index,mode==1?LogisticsDriver.label("pipe"):
                     Component.translatable("menu.miststar.machine.port."+mode)));
         }
     }
@@ -452,7 +452,7 @@ final class Inspect {
         if (locked!=null) lines.add(label("locked",Component.translatable(locked.output().getDescriptionId()),
                 Component.translatable(switch (e.data.get(15)) {
                     case 1 -> "menu.miststar.machine.premix";
-                    case 2 -> "block.miststar.factory_vacuum";
+                    case 2 -> Machines.item(Factories.id("vacuum",e.tier)).getDescriptionId();
                     default -> "menu.miststar.machine.ratio";
                 })));
         e.inspect(lines);
@@ -464,9 +464,10 @@ final class Inspect {
         stack(lines,"output",e.getItem(2));
         if (e.tier<2) return;
         stack(lines,"supply",e.getItem(3));
-        int index=port(e,side);
+        var access=WrenchPorts.access(e,side);
+        int index=MachinePorts.index(e,side);
         int mode=index<0?0:e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.shownPort(index));
-        machineFace(lines,e,side,index,MachinePortState.describe(mode,e.pull,e.push));
+        machineFace(lines,e,side,access,index,MachinePortState.describe(mode,e.pull,e.push));
     }
 
     private static void tank(Rows lines,PhaseTank.Vessel tank) {
@@ -496,7 +497,7 @@ final class Inspect {
             if (e.paused(line)) {
                 lines.add(Component.translatable("menu.miststar.grid.paused").withStyle(ChatFormatting.YELLOW));
                 lines.add(Component.translatable("menu.miststar.grid.rebuild",
-                        Component.translatable("block.miststar.factory_"+e.station())));
+                        Machines.item(Factories.id(e.station(),e.tier)).getDescription()));
             } else if (e.condition()==PowerStation.Condition.ROTOR)
                 lines.add(Component.translatable("menu.miststar.grid.rotor_needed",e.parts.required(line.id(),0)).withStyle(ChatFormatting.YELLOW));
             else if (!e.condition().available()) lines.add(e.condition().label().copy().withStyle(ChatFormatting.YELLOW));
@@ -516,7 +517,7 @@ final class Inspect {
                 if (line.id().equals("fusion")) lines.add(Component.translatable("menu.miststar.grid.fusion_fuel"));
             } else lines.add(label("ready"));
             if (station) {
-                var name=Component.translatable("block.miststar.factory_"+line.id());
+                var name=Machines.item(Factories.id(line.id(),e.tier)).getDescription();
                 int rated=e.production(line);
                 if (steaming) {
                     lines.add(name);
@@ -573,8 +574,9 @@ final class Inspect {
         } else lines.add(label(e.active()?"transferring":"standby",e.rate()));
         lines.add(label("energy",e.energy,e.capacity()));
         stack(lines,"charge",e.getItem(1));
-        int index=port(e,side);
-        machineFace(lines,e,side,index,MachinePortState.describe(e,line,index<0?0:e.portMode(index,line)));
+        var access=WrenchPorts.access(e,side);
+        int index=MachinePorts.index(e,side);
+        machineFace(lines,e,side,access,index,MachinePortState.describe(e,line,index<0?0:e.portMode(index,line)));
     }
 
     static Component powerInput(GridPowerEntity e,Factories.Line line,boolean pull) {
@@ -598,24 +600,17 @@ final class Inspect {
         return Component.translatable(products?"menu.miststar.grid.steam_products":"menu.miststar.grid.steam_out");
     }
 
-    private static int port(BlockEntity e,Direction side) {
-        var front=e.getBlockState().getValue(Machines.FACING);
-        for (int i=0;i<5;i++) if (MachinePorts.side(front,i)==side) return i;
-        return -1;
-    }
-
-    private static Component face(int index,Component role) {
-        return label("port",Component.translatable("menu.miststar.machine.side."+(9+index)),role);
+    private static Component face(BlockEntity machine,int index,Component role) {
+        return label("port",MachinePorts.sideName(machine,index),role);
     }
 
     private static Component fixed(Direction side) {
         return side==null?label("fixed"):label("port",Component.translatable("conduit.miststar."+side.getName()),label("fixed"));
     }
 
-    private static void machineFace(Rows rows,BlockEntity entity,Direction side,int index,Component role) {
-        var access=WrenchPorts.access(entity,side);
-        if (index<0) rows.add(label("front"));
+    private static void machineFace(Rows rows,BlockEntity entity,Direction side,WrenchPorts.Access access,int index,Component role) {
+        if (index<0) rows.add(label(MachinePorts.solarPanel(entity)?"solar_top":"front"));
         if (access==WrenchPorts.Access.FIXED) rows.add(fixed(side));
-        else if (index>=0) rows.add(face(index,access==WrenchPorts.Access.CORE?label("adjustable",role):role));
+        else if (index>=0) rows.add(face(entity,index,access==WrenchPorts.Access.CORE?label("adjustable",role):role));
     }
 }

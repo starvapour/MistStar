@@ -85,7 +85,7 @@ final class IndustrialJei {
 
         Component title() {
             switch (line) {
-                case "cryo","evaporation","micronizer","coating","lithography","annealing","deposition",
+                case "fraction","lathe","vacuum","cryo","evaporation","micronizer","coating","lithography","annealing","deposition",
                         "distillation","cracking","compression","liquefaction","polymerization","drilling" -> {
                     return Component.translatable("atlas.miststar.factory_"+line);
                 }
@@ -115,26 +115,47 @@ final class IndustrialJei {
         return operations;
     }
 
+    private static String key(IndustrialRecipe recipe) {
+        if (recipe.line().equals("sorting") && recipe.acceptsTier(5)) return "sorting_vein";
+        return recipe.line().isEmpty()?recipe.kind():recipe.line();
+    }
+
+    // JEI 会把分类工具关联到所有配方，只有整页都能用的机型才放进侧栏
+    private static Map<String,Integer> commonTiers() {
+        var tiers=new LinkedHashMap<String,Integer>();
+        OPERATIONS.forEach((key,op)->tiers.put(key,op.minimum));
+        for (var holder:IndustrialRecipe.all(Minecraft.getInstance().level)) {
+            var recipe=holder.value();
+            if (!recipe.isIncomplete()) tiers.merge(key(recipe),recipe.tier(),Math::max);
+        }
+        for (String cold:ProcessFluids.COLD)
+            tiers.merge("pump",pumpTier(ProcessFluids.get(cold)),Math::max);
+        return tiers;
+    }
+
     static void categories(IRecipeCategoryRegistration registration,IGuiHelper gui) {
         registration.addRecipeCategories(new IndustrialJeiAssembly(gui));
-        for (var operation:OPERATIONS.values()) registration.addRecipeCategories(new Category(gui,operation));
+        var common=commonTiers();
+        OPERATIONS.forEach((key,op)->registration.addRecipeCategories(new Category(gui,op,common.get(key))));
     }
 
     static void catalysts(IRecipeCatalystRegistration registration) {
         for (int tier=2;tier<MachineGuide.TIERS.size();tier++)
             registration.addRecipeCatalysts(RecipeTypes.CRAFTING,Machines.item(MachineGuide.TIERS.get(tier)+"_assembler"));
-        for (var operation:OPERATIONS.values()) {
+        var common=commonTiers();
+        OPERATIONS.forEach((key,operation)->{
+            int first=common.get(key);
             if (!operation.line.isEmpty()) {
                 for (int tier=0;tier<=6;tier++) {
                     var head=Machines.item(Factories.id(operation.line,tier));
-                    if (tier>=operation.minimum && tier<=operation.maximum) registration.addRecipeCatalysts(operation.type,head);
+                    if (tier>=first && tier<=operation.maximum) registration.addRecipeCatalysts(operation.type,head);
                     if (operation.minimum==Factories.minimum(operation.line))
                         registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
                 }
             }
-            for (int tier=operation.minimum;tier<=operation.maximum;tier++)
+            for (int tier=first;tier<=operation.maximum;tier++)
                 registration.addRecipeCatalysts(operation.type,Machines.item(operation.controller(tier)));
-        }
+        });
     }
 
     static void recipes(IRecipeRegistration registration) {
@@ -144,9 +165,7 @@ final class IndustrialJei {
         for (var holder:IndustrialRecipe.all(Minecraft.getInstance().level)) {
             var recipe=holder.value();
             if (recipe.isIncomplete()) continue;
-            String key=recipe.line().isEmpty()?recipe.kind():recipe.line();
-            if (recipe.line().equals("sorting") && recipe.acceptsTier(5)) key="sorting_vein";
-            var list=entries.get(key);
+            var list=entries.get(key(recipe));
             if (list!=null) list.add(new Entry(holder.id(),recipe));
         }
         entries.get("electrolyzer").add(Entry.electrolysis());
@@ -166,10 +185,14 @@ final class IndustrialJei {
     }
 
     // 抽液示例按无夹层泵体的绝热等级显示最低档位
+    private static int pumpTier(Fluid fluid) {
+        return ProcessFluids.accepts(fluid,2,false)?2:ProcessFluids.accepts(fluid,4,false)?4:5;
+    }
+
     private static void fluids(Map<String,List<Entry>> entries,String name,Fluid fluid,boolean sourceBlock) {
         var batch=new FluidStack(fluid,1000);
         if (sourceBlock) {
-            int tier=ProcessFluids.accepts(fluid,2,false)?2:ProcessFluids.accepts(fluid,4,false)?4:5;
+            int tier=pumpTier(fluid);
             var pump=new IndustrialRecipe("pump",tier,"",Ingredient.EMPTY,0,Ingredient.EMPTY,0,ItemStack.EMPTY,ItemStack.EMPTY,
                     batch,batch,false,0,60);
             entries.get("pump").add(new Entry(Cocoon.id("jei/pump/"+name),pump));
@@ -210,11 +233,13 @@ final class IndustrialJei {
 
     private static final class Category implements IRecipeCategory<Entry> {
         private final Operation operation;
+        private final int commonTier;
         private final IDrawable icon,arrow;
         private final boolean minerals;
 
-        Category(IGuiHelper gui,Operation operation) {
+        Category(IGuiHelper gui,Operation operation,int commonTier) {
             this.operation=operation;
+            this.commonTier=commonTier;
             minerals=OreRecovery.supports(operation.line);
             icon=gui.createDrawableItemStack(new ItemStack(Machines.item(operation.icon())));
             arrow=gui.getRecipeArrow();
@@ -229,7 +254,7 @@ final class IndustrialJei {
 
         @Override public void createRecipeExtras(IRecipeExtrasBuilder extras,Entry entry,IFocusGroup focuses) {
             if (!entry.recipe.line().isEmpty())
-                IndustrialJeiAssembly.openButton(extras,entry.recipe.line(),entry.recipe.tier(),65);
+                IndustrialJeiAssembly.openButton(extras,entry.recipe.line(),entry.recipe.tier(),operation.maximum,65);
         }
 
         private static Component retained(IndustrialRecipe recipe) {
@@ -255,18 +280,22 @@ final class IndustrialJei {
             for (var stack:entry.recovery.companions()) tooltip.add(stack.getHoverName());
         }
 
-        private static void fortune(ITooltipBuilder tooltip,Entry entry) {
+        private Component fortuneLabel(boolean help) {
+            return text("fortune"+(operation.maximum==4?"_super":"")+(help?"_help":""));
+        }
+
+        private void fortune(ITooltipBuilder tooltip,Entry entry) {
             if (entry.recovery.dustChance()>0) tooltip.add(text("extra_roll",entry.recovery.dustChance()));
             if (entry.recipe.tier()<4) tooltip.add(text("plugin_core"));
-            if (entry.recovery.ore()) tooltip.add(text("fortune"));
-            tooltip.add(text("fortune_help"));
+            if (entry.recovery.ore()) tooltip.add(fortuneLabel(false));
+            tooltip.add(fortuneLabel(true));
         }
 
         // 捕集器只在能抽取伴生矿的配方里作为工具出现，逐格列出全部候选供反查
-        private static void recovery(IRecipeLayoutBuilder layout,Entry entry) {
+        private void recovery(IRecipeLayoutBuilder layout,Entry entry) {
             var collector=layout.addSlot(RecipeIngredientRole.CATALYST,3,94).setStandardSlotBackground()
                     .setSlotName("collector").addRichTooltipCallback((view,tip)->companions(tip,entry));
-            for (int tier=4;tier<=5;tier++) collector.addItemStack(new ItemStack(Machines.item(Factories.id("catch",tier))));
+            for (int tier=4;tier<=operation.maximum;tier++) collector.addItemStack(new ItemStack(Machines.item(Factories.id("catch",tier))));
             var choices=entry.recovery.companions();
             int left=126-(choices.size()-1)*21/2;
             for (int i=0;i<choices.size();i++) {
@@ -275,13 +304,23 @@ final class IndustrialJei {
             }
             if (entry.recovery.ore()) {
                 var index=layout.addInvisibleIngredients(RecipeIngredientRole.CATALYST);
-                for (int tier=4;tier<=5;tier++)
+                for (int tier=4;tier<=operation.maximum;tier++)
                     index.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(Factories.id("enrich",tier))));
             }
         }
 
         @Override public void setRecipe(IRecipeLayoutBuilder layout,Entry entry,IFocusGroup focuses) {
             var recipe=entry.recipe;
+            // 低档核心和专件只索引能够实际执行的工艺
+            int first=Math.max(recipe.tier(),operation.minimum);
+            if (first<commonTier) {
+                var tools=layout.addInvisibleIngredients(RecipeIngredientRole.CATALYST);
+                for (int tier=first;tier<commonTier;tier++) {
+                    tools.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(operation.controller(tier))));
+                    if (!operation.line.isEmpty())
+                        tools.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(Factories.id(operation.line,tier))));
+                }
+            }
             int inputs=recipe.getIngredients().size()+(recipe.inputFluid().isEmpty()?0:1);
             int outputs=(recipe.output().isEmpty()?0:1)+(recipe.byproduct().isEmpty()?0:1)
                     +(recipe.bark().isEmpty()?0:1)+(recipe.outputFluid().isEmpty()?0:1)+(entry.secondary.isEmpty()?0:1);
@@ -359,7 +398,7 @@ final class IndustrialJei {
             if (detail!=null) fit(g,detail,2,67,r.line().isEmpty()?164:111,0x214e83);
             if (entry.recovery!=null) {
                 int chance=entry.recovery.dustChance();
-                fit(g,text(entry.recovery.ore()?"fortune":"raw"),2,81,chance>0?103:164,0x205453);
+                fit(g,entry.recovery.ore()?fortuneLabel(false):text("raw"),2,81,chance>0?103:164,0x205453);
                 if (chance>0) fit(g,text("extra_chance",chance),108,81,58,0x214e83);
                 fit(g,text("companion"),24,98,77,0x205453);
             }

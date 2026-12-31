@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
@@ -11,6 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -28,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 public final class PipeAssemblerJei implements IModPlugin {
     private record Job(int tier,int mask,boolean split,List<ItemStack> singles,ItemStack bundle) {
         String name() { return split?"split":"assemble"; }
+        int minimum() { return tier==6?2:tier; }
     }
     private static final RecipeType<Job> TYPE=new RecipeType<>(Cocoon.id("machine/pipe_assembler"),Job.class);
 
@@ -52,7 +55,7 @@ public final class PipeAssemblerJei implements IModPlugin {
     }
 
     @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        for (var tier:MachineGuide.TIERS) registration.addRecipeCatalysts(TYPE,Machines.item(tier+"_pipe_assembler"));
+        registration.addRecipeCatalysts(TYPE,Machines.item("vein_pipe_assembler"));
     }
 
     @Override public void registerRecipes(IRecipeRegistration registration) {
@@ -87,6 +90,11 @@ public final class PipeAssemblerJei implements IModPlugin {
         }
 
         @Override public void setRecipe(IRecipeLayoutBuilder layout,Job job,IFocusGroup focuses) {
+            if (job.minimum()<5) {
+                var tools=layout.addInvisibleIngredients(RecipeIngredientRole.CATALYST);
+                for (int tier=job.minimum();tier<5;tier++)
+                    tools.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(MachineGuide.TIERS.get(tier)+"_pipe_assembler")));
+            }
             var single=job.split?layout.addInputSlot(3,14):layout.addOutputSlot(141,14);
             single.setStandardSlotBackground().addItemStack(job.bundle);
             for (int i=0;i<job.singles.size();i++) {
@@ -99,7 +107,7 @@ public final class PipeAssemblerJei implements IModPlugin {
         @Override public void draw(Job job,IRecipeSlotsView slots,GuiGraphics g,double mx,double my) {
             arrow.draw(g,job.split?27:109,14);
             IndustrialJeiAssembly.fit(g,PipeAssembler.label(job.name()),3,1,154,0xff374f5e);
-            var minimum=Machines.item(PipeAssembler.ids().get(job.tier==6?2:job.tier));
+            var minimum=Machines.item(PipeAssembler.ids().get(job.minimum()));
             IndustrialJeiAssembly.fit(g,PipeAssembler.label("minimum",minimum.getDescription()),3,35,154,0xff374f5e);
         }
     }
