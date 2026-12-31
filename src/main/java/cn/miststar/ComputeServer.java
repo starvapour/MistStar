@@ -868,6 +868,17 @@ final class ComputeServer {
             bank.adjust(medium,inlet,inlet?amount:-amount);
         }
 
+        // 机柜重组后可能依次显示多种余液，旧面板的点击不能清掉下一种
+        boolean discardCoolant(ServerPlayer player,Coolant expected) {
+            if (!cooling() || busy() || !intact() || level!=player.serverLevel() || medium(true)!=expected) return false;
+            int amount=water();
+            if (amount<=0) return false;
+            for (var part:bank.servers)
+                if (part.coolant==expected && part.water>0 && !level.mayInteract(player,part.getBlockPos())) return false;
+            bank.adjust(expected,true,-amount);
+            return true;
+        }
+
         // 便携罐用同一套端口限额。仅在面板上允许取回余液，不让自动化从进液口反抽。
         boolean decant(ItemStack tank,boolean inlet,boolean deposit) {
             if (!cooling() || busy() || !intact() || level==null || level.isClientSide || !PhaseTank.valid(tank)) return false;

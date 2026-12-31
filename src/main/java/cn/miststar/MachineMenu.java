@@ -26,6 +26,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
+    static final int DISCARD=16, DISCARD_WATER=17;
     static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, PART=42;
     static final int WATER_HIGH=22, INPUT_HIGH=23, OUTPUT_HIGH=24, ENERGY_CAP=25, FLUID_CAP=27, RATE_HIGH=29, STEP_COST=30;
     static final int BURN_TIME=31, BURN_DURATION=33, COMPUTE_DEMAND=35, COMPUTE_RECEIVED=37, OXYGEN=39;
@@ -89,7 +90,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         partCount=parts==null?0:parts.getContainerSize();
         for (int i=0;i<2;i++) {
             boolean active=i<partCount;
-            addSlot(new Slot(active?parts:spare,active?i:i+1,39+25*i,78) {
+            addSlot(new Slot(active?parts:spare,active?i:i+1,(fluidIn?48:39)+25*i,78) {
                 @Override public boolean isActive() { return active; }
                 @Override public boolean mayPickup(Player player) { return active; }
                 @Override public boolean mayPlace(ItemStack stack) {
@@ -186,6 +187,13 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     @Override public boolean clickMenuButton(Player player,int id) {
         if (player.containerMenu!=this || !stillValid(player) || player.isSpectator()
                 || !player.mayBuild() || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        if (id==DISCARD || id==DISCARD_WATER) {
+            boolean water=id==DISCARD_WATER;
+            if (water?(!freezer || cooling()):(!fluidIn || freezer && !cooling())) return false;
+            if (!machine.discardInput(water)) return false;
+            broadcastChanges();
+            return true;
+        }
         if (id==MachineRedstone.BUTTON) return MachineRedstone.cycle(machine);
         if (tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {
             var options=portOptions.withCompute(ComputeNetwork.requires(machine));

@@ -448,6 +448,22 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
 
     boolean canHandleFluid() { return !busy && !isRemoved(); }
 
+    // 只清未用的进料，保留已经计入的热量和本批核反应已投入的燃料
+    boolean discardFeed(GridPowerMenu.Feed feed,FluidStack displayedHot) {
+        if (!generator || level==null || level.isClientSide || !canHandleFluid()) return false;
+        var line=Factories.inspect(this);
+        boolean discarded=switch (feed) {
+            case DEUTERIUM,TRITIUM,LIQUID_HELIUM -> nuclear!=null && nuclear.discardFeed(feed);
+            case STEAM -> steam!=null && steam.discardSteam(line);
+            case WATER -> steam!=null && steam.discardWater();
+            case HOT -> geothermal!=null && geothermal.discard(displayedHot);
+        };
+        if (!discarded) return false;
+        if (refreshPorts(line)) updateLight(true);
+        setChanged();
+        return true;
+    }
+
     private ItemStack insertFuel(ItemStack stack,boolean simulate) {
         var current=getItem(0);
         if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(stack,current)) return stack;

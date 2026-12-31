@@ -30,6 +30,12 @@ final class GeothermalTank {
     net.minecraft.world.level.material.Fluid fluidType() { return fluid.getFluid(); }
     FluidStack contents() { return fluid.copy(); }
     int amount() { return fluid.getAmount(); }
+    boolean discard(FluidStack displayed) {
+        if (fluid.isEmpty() || !FluidStack.isSameFluidSameComponents(fluid,displayed)) return false;
+        fluid=FluidStack.EMPTY;
+        return true;
+    }
+
     private int capacity() { return PowerTuning.heatCapacity(machine.tier); }
     private int space() { return Math.max(0,capacity()-amount()); }
 

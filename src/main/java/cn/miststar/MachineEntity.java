@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 final class MachineEntity extends MachineLight implements WorldlyContainer, MenuProvider {
     static final int CAPACITY=100000,WATER=16000;
@@ -280,6 +281,28 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         MachinePorts.invalidate(this);
         MachinePortState.changed(this,index);
         changed();
+    }
+
+    // 进料仓按当前界面分开清空，取消尚未结算的工序，保留物品、其他仓和已扣电量
+    boolean discardInput(boolean waterTank) {
+        if (tier<2 || fluids.busy || level==null || level.isClientSide) return false;
+        if (waterTank) {
+            if (!kind.equals("freezer") || water<=0) return false;
+            water=0;
+        } else {
+            if (!fluids.inlet || fluids.input.isEmpty()) return false;
+            fluids.input=FluidStack.EMPTY;
+        }
+        progress=duration=coast=0;
+        recipeId=null;
+        cached=null;
+        industry.resetCycle();
+        active=false;
+        display.begin(0);
+        display.finish(false);
+        changed();
+        updateLight(true);
+        return true;
     }
 
     boolean setting(int key) {

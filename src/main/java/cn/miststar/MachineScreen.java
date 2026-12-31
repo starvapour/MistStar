@@ -2,7 +2,10 @@ package cn.miststar;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
 import java.util.function.IntUnaryOperator;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -56,8 +59,13 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         sampleSlot=null;
         sample=ItemStack.EMPTY;
         if (menu.hasMarker()) control(15,103,85,126);
-        if (menu.freezer) for (int i=0;i<ICE.length;i++)
-            mode(i,51+25*i,85,ICE[i],Component.translatable("machine.miststar.mode."+i));
+        if (menu.freezer) {
+            for (int i=0;i<ICE.length;i++) mode(i,56+25*i,85,ICE[i],Component.translatable("machine.miststar.mode."+i));
+            discard(MachineMenu.DISCARD_WATER,()->30,()->78,()->!menu.cooling(),()->menu.value(4),
+                    ()->new FluidStack(Fluids.WATER,1).getHoverName());
+        }
+        if (menu.fluidIn) discard(MachineMenu.DISCARD,()->menu.electrolyzer?51:30,()->menu.electrolyzer?89:78,
+                ()->menu.electrolyzer || fluidVisible(true),()->menu.value(18),()->menu.fluid(true).getHoverName());
         if (menu.kind.equals("rock_former") || menu.kind.equals("filler")) {
             var icons=menu.kind.equals("filler")?FILL:ROCK;
             for (int i=0;i<icons.length;i++) mode(i,130+25*i,107,icons[i],label(menu.kind+"."+i));
@@ -150,7 +158,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,8,11,menu.tier>=2?headerX()-12:menu.bodyWidth-16,DARK,false);
+        fit(g,getTitle(),8,11,menu.tier>=2?headerX()-12:menu.bodyWidth-16,DARK,false);
         var recipe=menu.locked();
         if (menu.hasMarker()) {
             int color=markArea().contains(mx,my) || sampleSlot!=null?0xfffff2b9:0xffffcc57;
@@ -212,6 +220,8 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         }
         g.pose().popPose();
     }
+
+    @Override public Component getTitle() { return lineTitle(menu.value(21)); }
 
     private int partLabelX() {
         return menu.getSlot(MachineMenu.PART+menu.partCount-1).x+24;
@@ -420,6 +430,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     static final int DARK=0xff373737, FACE=0xffc6c6c6, IN=0xff36a8ed, OUT=0xffff9739, FE=0xff4fc66e, PART_EDGE=0xff9688d9;
     private static final int[] PORT={0xff777777,IN,OUT,FE};
     private final List<Control> controls=new ArrayList<>();
+    private final List<Discard> discards=new ArrayList<>();
     private final IntUnaryOperator data;
     private final int body,tier;
     private SignalTab signal;
@@ -428,6 +439,28 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     private ModuleReadout modules;
     private UpgradeTab upgrade;
     private boolean showingModules;
+
+    private int titleIndex;
+    private Component lineName;
+
+    Component formedTitle(Component name) {
+        return label("formed."+MachineGuide.TIERS.get(tier),name);
+    }
+
+    Component lineTitle(int index) {
+        if (index<=0 || index>Factories.PLANS.size()) return title;
+        if (index!=titleIndex) {
+            var id=Factories.PLANS.get(index-1).id();
+            var name=switch (id) {
+                case "wash","sorting","etch","lathe","flotation","vacuum","optics","fraction","cryo","resonance" ->
+                        label("assembly."+id);
+                default -> Component.translatable("factory.miststar.plan."+id);
+            };
+            lineName=formedTitle(name);
+            titleIndex=index;
+        }
+        return lineName;
+    }
 
     private static Component detail(String name,Object... args) {
         return label("upgrade."+name,args);
@@ -633,6 +666,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     @Override protected void init() {
         super.init();
         controls.clear();
+        discards.clear();
         controlButtons=0;
         if (tier<2) return;
         // 保持按钮、机身与槽位在同一位置，小窗口预留展开所需的右侧空间。
@@ -736,6 +770,69 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         }
     }
 
+    void discard(int id,IntSupplier x,IntSupplier y,BooleanSupplier visible,IntSupplier amount,Supplier<Component> name) {
+        discards.add(addRenderableWidget(new Discard(id,x,y,visible,amount,name)));
+    }
+
+    private final class Discard extends Button {
+        private final IntSupplier xPos,yPos,amount;
+        private final BooleanSupplier shown;
+        private final Supplier<Component> name;
+        private int last=-1;
+        private Component lastName;
+
+        Discard(int id,IntSupplier x,IntSupplier y,BooleanSupplier visible,IntSupplier amount,Supplier<Component> name) {
+            super(0,0,14,14,Component.empty(),b->send(id),DEFAULT_NARRATION);
+            xPos=x;
+            yPos=y;
+            shown=visible;
+            this.amount=amount;
+            this.name=name;
+            update();
+        }
+
+        void update() {
+            visible=shown.getAsBoolean();
+            if (!visible) {
+                active=false;
+                return;
+            }
+            setPosition(leftPos+xPos.getAsInt(),topPos+yPos.getAsInt());
+            int n=amount.getAsInt();
+            active=n>0;
+            if (n==last && !isHoveredOrFocused()) return;
+            var medium=active?name.get():Component.empty();
+            if (n==last && medium.equals(lastName)) return;
+            last=n;
+            lastName=medium;
+            var text=active?label("discard",medium,n):label("discard_empty");
+            setMessage(text);
+            setTooltip(Tooltip.create(text));
+        }
+
+        @Override public boolean mouseClicked(double x,double y,int button) {
+            if (!super.mouseClicked(x,y,button)) return false;
+            captureControl(button);
+            return true;
+        }
+
+        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+            int x=getX(),y=getY();
+            boolean hot=active && isHoveredOrFocused();
+            int face=!active?0xff949494:hot?0xffbf4942:0xffadadad;
+            int ink=!active?0xff686868:hot?0xffffffff:0xff393939;
+            g.fill(x,y,x+14,y+14,hot?0xffffffff:DARK);
+            g.fill(x+1,y+1,x+13,y+13,hot?0xffffaca2:active?0xffeeeeee:0xffb8b8b8);
+            g.fill(x+2,y+2,x+13,y+13,hot?0xff782b27:0xff626262);
+            g.fill(x+2,y+2,x+12,y+12,face);
+            g.fill(x+5,y+3,x+9,y+4,ink);
+            g.fill(x+3,y+4,x+11,y+5,ink);
+            g.fill(x+4,y+6,x+10,y+11,ink);
+            g.fill(x+5,y+6,x+6,y+10,face);
+            g.fill(x+8,y+6,x+9,y+10,face);
+        }
+    }
+
     void control(int id,int x,int y,int width) {
         controls.add(addRenderableWidget(new Control(id,leftPos+x-width/2,topPos+y-10,width,ItemStack.EMPTY)));
     }
@@ -776,6 +873,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         if (signal!=null) signal.update();
         if (upgrade!=null) upgrade.update();
         for (var control:controls) control.update();
+        for (var button:discards) button.update();
         panel(g,0,body);
         if (!expanded && !showingModules) return;
         panel(g,body,84);

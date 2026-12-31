@@ -56,6 +56,20 @@ final class NuclearFuel {
     int gas(int index) { return stock[index]; }
     int pending() { return pending; }
     int coolant() { return coolant; }
+
+    boolean discardFeed(GridPowerMenu.Feed feed) {
+        if (machine.tier!=5) return false;
+        if (feed==GridPowerMenu.Feed.LIQUID_HELIUM) {
+            if (coolant<=0) return false;
+            coolant=0;
+            return true;
+        }
+        int index=feed.tank;
+        if ((index!=DEUTERIUM && index!=TRITIUM) || stock[index]<=0) return false;
+        stock[index]=0;
+        return true;
+    }
+
     // 单批点火时锁定功率、总热量和氦回收量，不能中途装拆磁体或补液重算。
     int cooling() {
         if (pending==FUSION) return cooling;

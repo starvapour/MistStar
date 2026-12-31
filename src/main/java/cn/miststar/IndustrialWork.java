@@ -357,7 +357,9 @@ final class IndustrialWork {
             } else if (reserved) break;
             var feed=r.inputFluid();
             if (!feed.isEmpty() && !e.fluids.input.isEmpty() && !FluidStack.isSameFluidSameComponents(feed,e.fluids.input)) continue;
-            if (r.line().equals("cryo") && feed.isEmpty() && !e.fluids.input.isEmpty()) continue;
+            // 只有相同投料可做液氦批次时才保留物料，其他固体工序允许仓内留有冷媒
+            if (r.line().equals("cryo") && feed.isEmpty() && !e.fluids.input.isEmpty()
+                    && hasCoolantBatch(choices)) continue;
             boolean reverse=!pair(r,a,b);
             if (!custom && reverse && (r.secondCount()==0 || !pair(r,b,a))) continue;
             boolean fixed=i==0 && selection.head!=null && selection.reverse==reverse;
@@ -371,6 +373,15 @@ final class IndustrialWork {
             return fixed?selection.head:plan(holder,reverse,line);
         }
         return reserved?WAITING:null;
+    }
+
+    private boolean hasCoolantBatch(List<RecipeHolder<IndustrialRecipe>> choices) {
+        for (var holder:choices) {
+            var r=holder.value();
+            if (r.line().equals("cryo") && (r.mode()<0 || r.mode()==e.mode) && e.permits(holder)
+                    && FluidStack.isSameFluidSameComponents(r.inputFluid(),e.fluids.input)) return true;
+        }
+        return false;
     }
 
     private boolean supplied(Job job) {

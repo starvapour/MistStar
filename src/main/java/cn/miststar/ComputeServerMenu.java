@@ -2,6 +2,7 @@ package cn.miststar;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,7 +24,7 @@ final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneM
     static final DeferredHolder<MenuType<?>,MenuType<ComputeServerMenu>> TYPE=MENUS.register(ComputeServer.KIND,
             ()->IMenuTypeExtension.create((id,inv,buf)->new ComputeServerMenu(id,inv,null,buf.readUnsignedByte(),buf.readBoolean())));
     static final int FIRST_CHIP=36;
-    static final int FILL=30,RECOVER=31,GAS=32;
+    static final int FILL=30,RECOVER=31,GAS=32,DISCARD=33;
     private static final int SIZE=33;
     private final Player owner;
     private final ComputeServer.Entity machine;
@@ -142,6 +143,11 @@ final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneM
                 || !player.mayBuild() || !player.level().mayInteract(player,machine.getBlockPos())) return false;
         if (id==MachineRedstone.BUTTON) return player.level().mayInteract(player,machine.signalOwner().getBlockPos())
                 && MachineRedstone.cycle(machine);
+        if (id==DISCARD+medium(true).ordinal()) {
+            if (!(player instanceof ServerPlayer server) || !machine.discardCoolant(server,medium(true))) return false;
+            broadcastChanges();
+            return true;
+        }
         if (id==FILL || id==RECOVER || id==GAS) {
             var copy=getCarried().copy();
             if (!machine.decant(copy,id!=GAS,id==FILL)) return false;

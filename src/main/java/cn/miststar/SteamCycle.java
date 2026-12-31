@@ -57,6 +57,19 @@ final class SteamCycle {
 
     void toggle() { mode^=1; }
 
+    // 给水与反应堆外部冷却水源互不相关，拆站后的余汽按产物处理
+    boolean discardWater() {
+        if (feed.amount<=0) return false;
+        feed.amount=0;
+        return true;
+    }
+
+    boolean discardSteam(Factories.Line line) {
+        if (amount<=0 || !accepts(line.id())) return false;
+        amount=0;
+        return true;
+    }
+
     void save(CompoundTag tag) {
         if (amount>0) tag.putInt("Steam",amount);
         if (mode!=0) tag.putInt("SteamMode",mode);

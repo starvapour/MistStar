@@ -257,9 +257,8 @@ final class IndustrialFluids {
         boolean both=dual();
         // 双出机组的物料口旁有底座和辅机，允许直接从顶部橙口收集主产物
         boolean product=both && (vertical || port!=null && MachinePortState.material(port.mode())==2);
-        boolean pour=!product && contained.isPresent() && (!both || accepts(contained.get()));
+        boolean pour=!product && inlet && contained.isPresent() && accepts(contained.get());
         int access=pour?1:!product && player.isSecondaryUseActive() && inlet || !outlet?3:2;
-        if (pour && !inlet) return ItemInteractionResult.CONSUME;
         boolean preferOxygen=oxygenFirst(face);
         int lane=product?FactoryPorts.fluidLane(e,face,port):-1;
         if (lane>=0) preferOxygen=lane==1;

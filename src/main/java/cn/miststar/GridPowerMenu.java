@@ -51,6 +51,14 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     final RunningParts parts;
     final int rotorSlot,magnetSlot;
 
+    // 固定仓号与排列顺序无关，2 和 3 号产物仓没有清空操作
+    enum Feed {
+        DEUTERIUM(0),TRITIUM(1),STEAM(4),HOT(5),WATER(6),LIQUID_HELIUM(7);
+        final int tank;
+        Feed(int tank) { this.tank=tank; }
+        int button() { return 40+tank; }
+    }
+
     static void register(IEventBus bus) { MENUS.register(bus); }
 
     GridPowerMenu(int window,Inventory inv,GridPowerEntity e,boolean generator,int tier) {
@@ -299,6 +307,16 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     int heatYield() { return hotValue(YIELD); }
     int heatRate() { return hotValue(RATE); }
 
+    int available(Feed feed) {
+        return switch (feed) {
+            case DEUTERIUM,TRITIUM -> gas(feed.tank);
+            case STEAM -> steamInput()?steam():0;
+            case HOT -> hotValue(AMOUNT);
+            case WATER -> water();
+            case LIQUID_HELIUM -> liquidHelium();
+        };
+    }
+
     static Component reservoir(FluidStack fluid,int capacity) {
         var name=fluid.isEmpty()?Component.translatable("hint.miststar.tank_empty"):fluid.getHoverName();
         return Component.translatable("machine.miststar.reservoir_in",name,fluid.getAmount(),capacity);
@@ -319,6 +337,11 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     @Override public boolean clickMenuButton(Player player,int id) {
         if (player.containerMenu!=this || !stillValid(player) || player.isSpectator() || !player.mayBuild()
                 || !player.level().mayInteract(player,machine.getBlockPos())) return false;
+        for (var feed:Feed.values()) if (id==feed.button()) {
+            if (player.level().isClientSide || available(feed)<=0 || !machine.discardFeed(feed,hotFluid())) return false;
+            broadcastChanges();
+            return true;
+        }
         if (id==MachineRedstone.BUTTON) return MachineRedstone.cycle(machine);
         // 面板打开后机组仍可能解体，提交时由机器按当前结构复核
         if (generator && tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {

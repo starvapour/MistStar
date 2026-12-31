@@ -22,6 +22,16 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
         super(menu,inv,title,176,209,menu.tier,menu::panelValue);
     }
 
+    @Override protected void init() {
+        super.init();
+        discard(ComputeServerMenu.DISCARD,()->WATER_X+(TANK_W-14)/2,()->TOP+HEIGHT+3,menu::cooling,menu::water,
+                ()->new FluidStack(menu.medium(true).fluid(true),1).getHoverName());
+    }
+
+    @Override void send(int id) {
+        super.send(id==ComputeServerMenu.DISCARD?id+menu.medium(true).ordinal():id);
+    }
+
     @Override MachinePortState portOptions() {
         return menu.cooling()?MachinePortState.FULL_COMPUTE:MachinePortState.SERVER;
     }
@@ -88,7 +98,7 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
             tip=ComputeServer.label("magnet_hint");
         else if (menu.cooling() && menu.tier>=4 && isHovering(8,94,160,18,mx,my))
             tip=cryogenicHint();
-        else if (isHovering(8,81,160,12,mx,my))
+        else if (menu.cooling()?isHovering(42,81,126,12,mx,my):isHovering(8,81,160,12,mx,my))
             tip=ComputeServer.label("instant");
         else if (portsOpen() && isHovering(206,45,22,20,mx,my)) tip=label("front_help");
         if (tip!=null) g.renderTooltip(font,font.split(tip,180),mx,my);
@@ -97,17 +107,21 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
 
     private int displayX() { return menu.cooling()?46:21; }
 
-    private void channel(GuiGraphics g,int x,String key,int color) {
+    private void channel(GuiGraphics g,int x,int width,String key,int color) {
         g.fill(x,83,x+7,90,DARK);
         g.fill(x+1,84,x+6,89,color);
-        fit(g,ComputeServer.label(key),x+9,82,29,DARK,false);
+        fit(g,ComputeServer.label(key),x+9,82,width-11,DARK,false);
+    }
+
+    @Override public Component getTitle() {
+        return menu.cooling()?formedTitle(menu.shape().title()):title;
     }
 
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
         panels(g);
-        fit(g,title,headerX()/2,8,headerX()-16,DARK,true);
+        fit(g,getTitle(),headerX()/2,8,headerX()-16,DARK,true);
         for (var slot:menu.slots) if (slot.index<ComputeServerMenu.FIRST_CHIP) well(g,slot.x,slot.y,0);
         meter(g,8,TOP,menu.energy(),menu.capacity(),CHARGE,FE);
         meter(g,160,TOP,menu.flow(),menu.limit(),0xff865ac0,PURPLE);
@@ -117,16 +131,15 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
             tank(g,WATER_X,TOP,new FluidStack(fluid,1),menu.water(),menu.coolantCapacity(),tint,IN);
             var steam=menu.medium(false).fluid(false);
             tank(g,STEAM_X,TOP,new FluidStack(steam,1),menu.steam(),menu.coolantCapacity(),ReactorGases.tint(steam),OUT);
-            channel(g,8,"power",FE);
-            channel(g,48,menu.tier>=4?"liquid":"water",IN);
-            channel(g,88,menu.tier>=4?"gas":"steam",OUT);
-            channel(g,128,"network",PURPLE);
+            channel(g,42,30,"power",FE);
+            channel(g,72,30,menu.tier>=4?"liquid":"water",IN);
+            channel(g,102,30,menu.tier>=4?"gas":"steam",OUT);
+            channel(g,132,38,"network",PURPLE);
         } else fit(g,ComputeServer.label("ports"),88,82,160,0xff483277,true);
         int left=displayX(),width=176-2*left;
         g.fill(left,TOP,left+width,TOP+HEIGHT,0xffededed);
         g.fill(left,TOP,left+width-1,TOP+HEIGHT-1,0xff202533);
-        var shape=menu.shape();
-        fit(g,shape.title(),88,28,width-8,0xffc4d9e9,true);
+        fit(g,menu.cooling()?Component.translatable("part.miststar.compute_chip"):menu.shape().title(),88,28,width-8,0xffc4d9e9,true);
         boolean empty=menu.chipSlots>0;
         if (menu.chipSlots==0)
             g.renderFakeItem(MachineGuide.item(ComputeServer.ids().get(menu.tier)).getDefaultInstance(),80,42);

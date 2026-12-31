@@ -34,9 +34,25 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         cycle=addRenderableWidget(Button.builder(grid("electric_mode"),btn->send(20))
                 .bounds(leftPos+headerX()-50,topPos+5,47,15).build());
         cycle.visible=menu.steamProducer();
+        for (var feed:GridPowerMenu.Feed.values()) {
+            discard(feed.button(),()->banks().x(feed.tank)+(TANK_W-14)/2,()->TOP+HEIGHT+2,
+                    ()->banks().input(feed.tank),()->menu.available(feed),()->feedName(feed));
+        }
+    }
+
+    private Component feedName(GridPowerMenu.Feed feed) {
+        return switch (feed) {
+            case DEUTERIUM,TRITIUM -> new FluidStack(NuclearFuel.fluid(feed.tank),1).getHoverName();
+            case STEAM -> new FluidStack(ReactorGases.steam(),1).getHoverName();
+            case WATER -> new FluidStack(Fluids.WATER,1).getHoverName();
+            case LIQUID_HELIUM -> new FluidStack(NuclearFuel.liquid(),1).getHoverName();
+            case HOT -> menu.hotFluid().isEmpty()?grid("hot_fluid"):menu.hotFluid().getHoverName();
+        };
     }
 
     private boolean boiling() { return menu.steamProducer() && menu.steamMode()==1; }
+
+    @Override public Component getTitle() { return lineTitle(menu.value(21)); }
 
     private Component station(int key) {
         return Component.translatable("factory.miststar.plan."+Factories.PLANS.get(menu.value(key)-1).id());
@@ -97,7 +113,8 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     private boolean spentSlot() { return menu.nuclear && menu.getSlot(2).isActive(); }
     private boolean magnetSlot() { return menu.magnetSlot>=0 && menu.getSlot(menu.magnetSlot).isActive(); }
 
-    private static final int STEAM=4, HOT=5, COOLANT=6, HELIUM=7;
+    private static final int STEAM=GridPowerMenu.Feed.STEAM.tank, HOT=GridPowerMenu.Feed.HOT.tank,
+            COOLANT=GridPowerMenu.Feed.WATER.tank, HELIUM=GridPowerMenu.Feed.LIQUID_HELIUM.tank;
     private boolean heatBar() {
         return menu.generator && (menu.heat()>0 || !PowerStation.renewable(menu.line(),menu.kind));
     }
@@ -211,7 +228,9 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         super.render(g,mx,my,partial);
         var layout=banks();
         int x=mx-leftPos,y=my-topPos;
-        Component tip=gaugeHint(layout,x,y>=TOP+HEIGHT && y<TOP+HEIGHT+12?TOP:y);
+        boolean inputLabel=y>=21 && y<TOP && x<layout.left();
+        boolean outputLabel=y>=TOP+HEIGHT && y<TOP+HEIGHT+12 && x>=layout.right();
+        Component tip=gaugeHint(layout,x,inputLabel || outputLabel?TOP:y);
         if (cycle.visible && cycle.isHovered()) tip=grid(boiling()?"switch_power":"switch_steam");
         else if (portsOpen() && isHovering(BODY+30,45,22,20,mx,my)) tip=label("front_help");
         else if (tip==null) {
@@ -280,7 +299,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
                     label=Component.literal(index==0?"D":index==2?"He":"T");
             }
             tank(g,x,TOP,sample,amount,capacity,color,in?IN:OUT);
-            center(g,label,x+10,89,layout.pitch()-1,in?0xff00567a:0xff8a3d00);
+            center(g,label,x+10,in?23:89,layout.pitch()-1,in?0xff00567a:0xff8a3d00);
         }
         if (heatBar()) {
             meter(g,HEAT_X,TOP,menu.heat(),menu.initialHeat(),0xffe78328,OUT);
@@ -301,10 +320,12 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         else if (menu.condition()==PowerStation.Condition.ROTOR)
             heading=grid("rotor_needed",menu.parts.required(menu.line().id(),0));
         else if (alert) heading=menu.condition().label();
-        else if (menu.value(21)>0) heading=station(21);
         else if (menu.kind.equals(MachineGuide.HAND)) heading=grid("hand");
         else if (!menu.generator) heading=grid("portable");
-        if (heading!=null) center(g,heading,BODY/2,23,BODY-16,alert?0xff9e381a:0xff00594e);
+        if (heading!=null) {
+            int start=layout.inputs()==0?8:layout.left();
+            center(g,heading,(BODY-8+start)/2,23,BODY-8-start,alert?0xff9e381a:0xff00594e);
+        }
 
         int left=layout.left(),right=layout.right(),middle=(left+right)/2;
         int width=right-left-6;
@@ -340,7 +361,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         panels(g);
         cycle.setX(leftPos+headerX()-50);
         int end=headerX()-(cycle.visible?54:4);
-        center(g,title,(8+end)/2,9,end-8,DARK);
+        center(g,getTitle(),(8+end)/2,9,end-8,DARK);
         var layout=banks();
         reservoirs(g,layout);
         readout(g,layout);
