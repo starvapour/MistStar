@@ -17,12 +17,11 @@ final class CanopyFanbackGiantRenderer extends EntityRenderer<CanopyFanbackGiant
     @Override public ResourceLocation getTextureLocation(CanopyFanbackGiant mob){return SKIN;}
     private static void cube(Box b,PoseStack.Pose f,VertexConsumer out,int overlay,int light){
         for(int[] face:FACE){
-            float u=b.tile()%4*.25f,v=b.tile()/4*.25f;
-            float du=Math.min(.245f,(face[4]==0?b.w():b.d())/38f),dv=Math.min(.245f,(face[5]==0?b.h():b.d())/38f);
+            float u=b.u(),v=b.v(),du=b.du(face),dv=b.dv(face);
             for(int j=0;j<4;j++){
                 int n=face[j];
                 float x=b.x()+((n&1)!=0?b.w():0),y=b.y()+((n&2)!=0?b.h():0),z=b.z()+((n&4)!=0?b.d():0);
-                out.addVertex(f,x,y,z).setColor(-1).setUv(u+(j>=2?du:0),v+(j==1||j==2?dv:0))
+                out.addVertex(f,x,y,z).setColor(-1).setUv(u+((j>=2)!=b.mirror()?du:0),v+(j==1||j==2?dv:0))
                         .setOverlay(overlay).setLight(light).setNormal(f,face[4],face[5],face[6]);
             }
         }
@@ -55,9 +54,9 @@ final class CanopyFanbackGiantRenderer extends EntityRenderer<CanopyFanbackGiant
                 pose.pushPose();
                 float a=angle(i,g,age,flight,feed,walk);
                 if(g.kind()==4){
-                    pose.translate(0,4.15*S,0);
-                    pose.mulPose(Axis.XP.rotation(-.075f*feed));
-                    pose.translate(0,-4.15*S,0);
+                    pose.translate(0,NAPE*S,0);
+                    pose.mulPose(Axis.XP.rotation(pitch(feed)));
+                    pose.translate(0,-NAPE*S,0);
                 }
                 if(g.kind()==2)pose.translate(-g.side()*flight*.94f*S,(Math.abs(a)*1.24f+flight*.33f)*S,0);
                 if(g.kind()!=0){

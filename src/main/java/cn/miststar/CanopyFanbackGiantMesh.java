@@ -5,12 +5,20 @@ import net.minecraft.world.phys.Vec3;
 
 // Metres, positive Y up, north-facing. Proportionally compacted to ~59 blocks (30 body modules * 1.8m).
 final class CanopyFanbackGiantMesh {
-    static final float S=.60f;
+    static final float S=.60f, NAPE=4.15f;
     static final int COUNT=30;
     static final float STEP=3f*S, HEAD_Z=-26f, TAIL_Z=28.4f;
     static final int HIDE=0,SHOULDER=1,RIDGE=2,BELLY=3,LEG=4,CLAW=5,RIB=6,WEB=7,
-            MANE=8,NOSE=9,CHEEK=10,EAR=11,IRIS=12,PUPIL=13,GLINT=14,MOUTH=15;
-    record Box(int tile,float x,float y,float z,float w,float h,float d) {}
+            MANE=8,NOSE=9,CHEEK=10,EAR=11,IRIS=12,INK=13,TOOTH=14,MOUTH=15,
+            BROW=16,SPOT=17,LINING=18,THROAT=19,TONGUE=20,MUZZLE=21,BRIDGE=22,CHIN=23;
+    record Box(int tile,float x,float y,float z,float w,float h,float d) {
+        // 头部细节共用原图集下半区，双眼的内眼角朝向鼻梁
+        float u(){return tile%4*.25f;}
+        float v(){return tile<16?tile/4*.25f:(tile-8)/4*.25f+.125f;}
+        float du(int[] face){return tile==IRIS?16/512f:Math.min(.245f,(face[4]==0?w:d)/38f);}
+        float dv(int[] face){return tile==IRIS?10/512f:Math.min(.245f,(face[5]==0?h:d)/38f);}
+        boolean mirror(){return tile==IRIS && x>0;}
+    }
     record Group(int kind,int side,float px,float py,float pz,List<Box> blocks) {}
     record Segment(float z,List<Group> full,List<Group> far) {}
     static final List<Segment> SEGMENTS=build();
@@ -30,7 +38,8 @@ final class CanopyFanbackGiantMesh {
     }
     private static List<Segment> build(){
         var all=new ArrayList<Segment>();
-        all.add(new Segment(HEAD_Z,head(),head()));
+        var skull=head();
+        all.add(new Segment(HEAD_Z,skull,skull));
         for(int i=0;i<COUNT;i++)all.add(new Segment(-25.1f+STEP*i,body(i,false),body(i,true)));
         var tail=new Plan();
         tail.b(HIDE,-.91f,3.16f,-.73f,1.82f,1.6f,1.83f);
@@ -41,33 +50,87 @@ final class CanopyFanbackGiantMesh {
     }
     static List<Group> head(){
         var a=new Plan();
-        a.b(HIDE,-2.14f,2.53f,-2.38f,4.28f,3.99f,3.45f);
-        a.b(MANE,-2.78f,3.08f,-4.49f,5.56f,4.04f,4.13f);
-        a.b(SHOULDER,-2.20f,6.68f,-4.16f,4.4f,.84f,3.48f);
-        a.b(CHEEK,-1.83f,3.51f,-5.57f,3.66f,1.64f,2.14f);
-        a.b(MANE,-1.07f,4.94f,-5.11f,2.14f,1.13f,1.3f);
-        a.b(NOSE,-.92f,4.53f,-5.88f,1.84f,.72f,.88f);
-        a.b(NOSE,-.30f,4.19f,-5.73f,.6f,.54f,.61f);
+        // 后枕接入第一节背甲，额顶向前收窄
+        a.b(HIDE,-2.12f,2.66f,-2.32f,4.24f,3.83f,3.42f);
+        a.b(MANE,-2.46f,3.26f,-4.14f,4.92f,3.32f,3.68f);
+        a.b(SHOULDER,-2.13f,6.10f,-3.48f,4.26f,1.06f,3.23f);
+        a.b(HIDE,-1.65f,6.64f,-2.55f,3.30f,.84f,2.75f);
+        a.b(RIDGE,-.48f,7.23f,-2.28f,.96f,.37f,2.73f);
+        a.b(MANE,-1.43f,5.72f,-4.45f,2.86f,1.11f,2.55f);
+        a.b(BRIDGE,-.79f,5.21f,-4.80f,1.58f,1.19f,1.26f);
+        a.b(BRIDGE,-.68f,4.40f,-5.23f,1.36f,1.18f,1.38f);
+        a.b(MANE,-.89f,4.16f,-5.48f,1.78f,.92f,1.44f);
+        a.b(THROAT,-1.60f,3.30f,-5.22f,3.20f,.61f,2.77f);
+        a.b(MOUTH,-1.39f,3.26f,-5.41f,2.78f,.43f,2.64f);
         for(int s:new int[]{-1,1}){
-            a.s(s,EAR,1.37f,6.44f,-1.64f,1.55f,1.92f,1.24f);
-            a.s(s,MANE,1.66f,8.13f,-1.46f,1.08f,.52f,1f);
-            a.s(s,CHEEK,1.58f,6.84f,-1.72f,1.08f,1.12f,.33f);
-            a.s(s,EAR,1.16f,4.71f,-4.70f,1.61f,1.96f,1.57f);
-            a.s(s,IRIS,1.31f,4.98f,-4.81f,1.5f,1.375f,1.49f);
-            a.s(s,PUPIL,2.18f,5.03f,-4.875f,.69f,1.11f,.63f);
-            a.s(s,GLINT,2.08f,5.79f,-4.94f,.40f,.39f,.18f);
-            a.s(s,SHOULDER,1.08f,6.28f,-4.93f,1.71f,.45f,1.54f);
-            a.s(s,EAR,1.48f,4.28f,-4.91f,.35f,.80f,.88f);
-            a.s(s,CHEEK,1.72f,3.33f,-4.63f,1.17f,1.25f,2.49f);
-            a.s(s,EAR,1.76f,3.87f,-4.82f,.49f,.81f,.79f);
-            a.s(s,MANE,2.20f,2.89f,-2.98f,.74f,1.52f,1.54f);
+            // 耳根外张，深色卷边围住内耳，耳尖向后退
+            a.s(s,EAR,1.50f,6.22f,-2.29f,1.39f,1.23f,1.52f);
+            a.s(s,INK,1.99f,6.68f,-1.97f,1.38f,1.48f,1.04f);
+            a.s(s,EAR,2.37f,7.79f,-1.70f,1.22f,.69f,.92f);
+            a.s(s,MANE,2.72f,8.19f,-1.47f,.75f,.53f,.74f);
+            a.s(s,LINING,2.14f,6.94f,-2.11f,.97f,.94f,.43f);
+            a.s(s,LINING,2.43f,7.63f,-1.99f,.73f,.51f,.32f);
+            a.s(s,INK,3.17f,7.39f,-1.76f,.46f,.79f,.83f);
+            a.s(s,CHEEK,1.95f,6.82f,-2.38f,.57f,.48f,.46f);
+            a.s(s,SPOT,2.34f,5.07f,-3.39f,.49f,1.75f,2.46f);
+            a.s(s,HIDE,2.15f,4.44f,-1.81f,.86f,1.97f,1.79f);
+            // 眉弓向外上扬，虹膜藏入眼眶，眼尾从侧面收束
+            a.s(s,INK,.78f,4.83f,-4.57f,1.83f,1.38f,.98f);
+            a.s(s,IRIS,.87f,4.84f,-4.66f,1.64f,1.16f,.14f);
+            a.s(s,EAR,2.50f,5.23f,-4.45f,.21f,.96f,1.38f);
+            a.s(s,INK,.69f,5.30f,-4.89f,.59f,.37f,.58f);
+            a.s(s,INK,1.17f,5.46f,-4.80f,.61f,.38f,.61f);
+            a.s(s,INK,1.77f,5.66f,-4.75f,.55f,.41f,.61f);
+            a.s(s,INK,2.26f,5.85f,-4.72f,.41f,.30f,.53f);
+            a.s(s,BROW,.56f,5.46f,-4.98f,.72f,.69f,.98f);
+            a.s(s,BROW,1.18f,5.62f,-4.89f,.62f,.76f,1.14f);
+            a.s(s,BROW,1.76f,5.85f,-4.81f,.55f,.71f,1.36f);
+            a.s(s,BROW,2.27f,6.02f,-4.77f,.47f,.62f,1.52f);
+            a.s(s,SPOT,2.36f,6.21f,-4.24f,.51f,.54f,1.83f);
+            a.s(s,CHEEK,1.18f,4.54f,-4.67f,.81f,.37f,.65f);
+            a.s(s,CHEEK,1.94f,4.72f,-4.68f,.62f,.35f,.97f);
+            a.s(s,BROW,2.44f,4.86f,-4.52f,.31f,.51f,1.44f);
+            // 颧骨向后展开，泪纹从内眦斜向嘴角
+            a.s(s,MANE,1.35f,3.65f,-4.54f,1.32f,1.14f,1.85f);
+            a.s(s,MANE,2.77f,5.56f,-3.29f,.34f,.74f,1.97f);
+            a.s(s,BROW,2.68f,4.73f,-3.79f,.39f,.48f,1.61f);
+            a.s(s,CHIN,2.83f,4.17f,-3.35f,.29f,.62f,1.27f);
+            a.s(s,SPOT,2.34f,4.03f,-4.03f,.60f,.96f,1.95f);
+            a.s(s,EAR,2.56f,3.66f,-3.41f,.47f,.62f,1.48f);
+            a.s(s,CHEEK,1.71f,3.24f,-4.18f,.94f,.84f,1.88f);
+            a.s(s,CHIN,2.08f,2.99f,-3.30f,.68f,.63f,1.93f);
+            a.s(s,MANE,2.27f,2.89f,-2.51f,.51f,.88f,1.71f);
+            a.s(s,INK,.74f,4.52f,-4.85f,.45f,.55f,.75f);
+            a.s(s,INK,1.08f,4.16f,-4.81f,.46f,.45f,.80f);
+            a.s(s,INK,1.46f,3.84f,-4.72f,.43f,.49f,.75f);
+            a.s(s,EAR,1.83f,3.58f,-4.60f,.39f,.51f,1.28f);
+            // 成对的吻垫压在宽齿列上，鼻翼内收
+            a.s(s,CHIN,1.06f,3.42f,-5.05f,.75f,.79f,1.54f);
+            a.s(s,MUZZLE,.05f,3.58f,-5.55f,1.32f,.88f,1.29f);
+            a.s(s,CHEEK,.21f,4.22f,-5.38f,.87f,.42f,.82f);
+            a.s(s,INK,.50f,4.41f,-5.80f,.33f,.26f,.38f);
+            a.s(s,NOSE,.78f,4.50f,-5.64f,.19f,.32f,.41f);
+            a.s(s,TOOTH,.88f,3.23f,-5.15f,.31f,.29f,.58f);
+            a.s(s,TOOTH,1.24f,3.19f,-4.55f,.24f,.27f,.80f);
         }
-        a.done(3,0,0,4.15f,0);
-        a.b(MOUTH,-1.71f,3.25f,-5.53f,3.42f,.34f,3f);
-        a.b(BELLY,-1.78f,2.53f,-5.28f,3.56f,.81f,3.22f);
-        a.b(CHEEK,-1.41f,2.78f,-5.49f,2.82f,.49f,.48f);
-        a.done(4,0,0,3.45f,-2.08f);
-        return a.groups;
+        a.b(NOSE,-.81f,4.35f,-5.73f,1.62f,.57f,.51f);
+        a.b(NOSE,-.44f,4.14f,-5.77f,.88f,.38f,.37f);
+        a.b(INK,-.09f,3.55f,-5.58f,.18f,.65f,.46f);
+        a.b(INK,-1.36f,3.43f,-5.49f,2.72f,.18f,.44f);
+        a.b(TOOTH,-.83f,3.27f,-5.30f,1.66f,.25f,.46f);
+        a.done(3,0,0,NAPE,0);
+        // 下颌、舌面和下唇随同一个颌关节转动
+        a.b(CHIN,-1.57f,2.54f,-5.04f,3.14f,.59f,3.19f);
+        a.b(CHEEK,-1.11f,2.64f,-5.32f,2.22f,.52f,.69f);
+        a.b(INK,-1.41f,3.09f,-5.36f,2.82f,.21f,2.83f);
+        a.b(MOUTH,-1.29f,3.17f,-5.20f,2.58f,.17f,2.82f);
+        a.b(TONGUE,-.95f,3.28f,-5.04f,1.90f,.13f,2.55f);
+        for(int s:new int[]{-1,1}){
+            a.s(s,BELLY,1.38f,2.69f,-4.43f,.45f,.64f,2.27f);
+            a.s(s,EAR,1.39f,3.18f,-4.87f,.34f,.19f,1.83f);
+        }
+        a.done(4,0,0,3.35f,-2.30f);
+        return List.copyOf(a.groups);
     }
     static float segmentTaper(int i){return Math.min(1,(COUNT-i+3)/9f);}
     static float segmentWidth(int i){
@@ -131,12 +194,14 @@ final class CanopyFanbackGiantMesh {
         }
         return List.copyOf(a.groups);
     }
+    // 先低头贴近树冠，下颌在咬合两端减速
+    static float pitch(float feed){return -.09f*feed;}
     static float angle(int i,Group g,float age,float flying,float feed,float walking){
         return switch(g.kind){
             case 1 -> wingAngle(i,g.side,age,flying);
             case 2 -> -.21f*walking*(float)Math.sin(age*.29-i*.73+g.side*1.57);
-            case 3 -> -.075f*feed;
-            case 4 -> -.31f*feed;
+            case 3 -> pitch(feed);
+            case 4 -> -.37f*feed*feed*(3-2*feed);
             default -> 0;
         };
     }
@@ -173,7 +238,7 @@ final class CanopyFanbackGiantMesh {
                         vy=dy*c+dz*s;vz=-dy*s+dz*c;
                     }
                     case 4 -> {
-                        double hy=4.15*S,ah=-.075*feed,ch=Math.cos(ah),sh=Math.sin(ah);
+                        double hy=NAPE*S,ah=pitch(feed),ch=Math.cos(ah),sh=Math.sin(ah);
                         double ry1=oy-hy,ly1=hy+ry1*ch+sz*sh,lz1=-ry1*sh+sz*ch;
                         double vy1=dy*ch+dz*sh,vz1=-dy*sh+dz*ch;
                         double c=Math.cos(a),s=Math.sin(a),ry2=ly1-g.py(),rz2=lz1-g.pz();
@@ -221,7 +286,7 @@ final class CanopyFanbackGiantMesh {
                         py=g.py()+ry*c+rz*s;pz=g.pz()-ry*s+rz*c;
                     }
                     case 4 -> {
-                        double hy=4.15*S,ah=-.075*feed,ch=Math.cos(ah),sh=Math.sin(ah);
+                        double hy=NAPE*S,ah=pitch(feed),ch=Math.cos(ah),sh=Math.sin(ah);
                         double ry1=ey-hy,ly1=hy+ry1*ch+sz*sh,lz1=-ry1*sh+sz*ch;
                         double c=Math.cos(a),s=Math.sin(a),ry2=ly1-g.py(),rz2=lz1-g.pz();
                         py=g.py()+ry2*c+rz2*s;pz=g.pz()-ry2*s+rz2*c;
