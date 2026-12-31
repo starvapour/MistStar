@@ -1,0 +1,35 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "collect": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:super_compute_chip"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "collect"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.wafer_fab"
+    },
+    "description": {
+      "translate": "advancement.miststar.wafer_fab.desc"
+    },
+    "icon": {
+      "id": "miststar:super_compute_chip"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

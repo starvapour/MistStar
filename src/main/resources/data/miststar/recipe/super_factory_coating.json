@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_coating"
+    },
+    {
+      "tag": "c:plates/magnalium"
+    },
+    {
+      "item": "miststar:vacuum_substrate"
+    },
+    {
+      "item": "miststar:superconducting_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:super_factory_coating",
+    "count": 1
+  }
+}

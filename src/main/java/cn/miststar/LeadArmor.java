@@ -30,12 +30,17 @@ final class LeadArmor extends ArmorItem {
         super(material,type,new Item.Properties().durability(DURABILITY));
     }
 
-    static boolean shield(ServerPlayer player) {
+    static boolean complete(ServerPlayer player) {
         for (var type:SiphonArmor.PIECES) {
             var stack=player.getItemBySlot(type.getSlot());
             if (!(stack.getItem() instanceof LeadArmor piece) || piece.getType()!=type
                     || stack.getDamageValue()>=stack.getMaxDamage()) return false;
         }
+        return true;
+    }
+
+    static boolean shield(ServerPlayer player) {
+        if (!complete(player)) return false;
         Radiation.clear(player);
         if (player.isCreative() || player.isSpectator()) return true;
         Wildlife.award(player,"lead_suit_entry");

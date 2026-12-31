@@ -188,6 +188,7 @@ final class Inspect {
             else {
                 int flow=server.flow(),energy=server.totalStored();
                 lines.add(ComputeServer.label("load",flow,server.limit()));
+                if (server.limit()==0) lines.add(ComputeServer.label("no_chip"));
                 lines.add(label("energy",energy,server.totalCapacity()));
                 boolean enabled=server.redstoneAllowed();
                 if (!enabled) lines.add(redstoneStop());
@@ -406,7 +407,8 @@ final class Inspect {
         boolean marked=alloy && e.data.get(14)>=0;
         var locked=marked?e.locked():null;
         String state;
-        if (marked && locked==null) state="missing_lock";
+        if (e.parts.percent("")==0) state="need_part";
+        else if (marked && locked==null) state="missing_lock";
         else if (work==-1) state="blocked";
         else if (work==-2 || work==0 && freezer && e.mode<4 && e.water<1000) state="need_water";
         else if (work<=0) state="need_input";
@@ -481,7 +483,9 @@ final class Inspect {
                 lines.add(Component.translatable("menu.miststar.grid.paused").withStyle(ChatFormatting.YELLOW));
                 lines.add(Component.translatable("menu.miststar.grid.rebuild",
                         Component.translatable("block.miststar.factory_"+e.station())));
-            } else if (!e.condition().available()) lines.add(e.condition().label().copy().withStyle(ChatFormatting.YELLOW));
+            } else if (e.condition()==PowerStation.Condition.ROTOR)
+                lines.add(Component.translatable("menu.miststar.grid.rotor_needed",e.parts.required(line.id(),0)).withStyle(ChatFormatting.YELLOW));
+            else if (!e.condition().available()) lines.add(e.condition().label().copy().withStyle(ChatFormatting.YELLOW));
             else if (e.active()) {
                 // 新机组可能正以单机功率释放先前的余热
                 if (steaming && e.output()>0) lines.add(label("generating",e.output()));
@@ -499,7 +503,7 @@ final class Inspect {
             } else lines.add(label("ready"));
             if (station) {
                 var name=Component.translatable("block.miststar.factory_"+line.id());
-                int rated=PowerStation.production(line,e.kind,e.tier);
+                int rated=e.production(line);
                 if (steaming) {
                     lines.add(name);
                     lines.add(label("steam_rate",e.steam.output(),rated/SteamCycle.HEAT));

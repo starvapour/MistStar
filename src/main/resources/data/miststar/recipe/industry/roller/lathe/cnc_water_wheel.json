@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_water_wheel"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:gears/bronze"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_water_wheel",
+    "count": 1
+  }
+}

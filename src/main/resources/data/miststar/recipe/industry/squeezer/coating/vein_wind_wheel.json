@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 4,
+  "line": "coating",
+  "ticks": 280,
+  "first": {
+    "item": "miststar:super_wind_wheel"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:amethyst_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:vein_wind_wheel",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:silver_vapor",
+    "amount": 30
+  }
+}

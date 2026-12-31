@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_drill_bit"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:rods/steel"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_drill_bit",
+    "count": 1
+  }
+}

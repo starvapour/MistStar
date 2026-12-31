@@ -77,7 +77,11 @@ final class IndustrialJei {
         }
 
         Component title() {
-            if (line.equals("cryo")) return Component.translatable("atlas.miststar.factory_cryo");
+            switch (line) {
+                case "cryo","evaporation","micronizer","coating","lithography","annealing","deposition" -> {
+                    return Component.translatable("atlas.miststar.factory_"+line);
+                }
+            }
             if (!line.isEmpty()) return Machines.item(icon()).getDescription();
             return MachineGuide.BASIC.contains(kind)?text(kind):Component.translatable("atlas.miststar.machine_"+kind);
         }
@@ -213,6 +217,7 @@ final class IndustrialJei {
         }
 
         private static Component retained(IndustrialRecipe recipe) {
+            if (recipe.line().equals("lithography")) return text("photomask");
             if (recipe.kind().equals("melter") && ReactorGases.isSteam(recipe.outputFluid())) return text("steam_coil");
             return text(recipe.kind().equals("rock_former")?"lava":"kept");
         }
@@ -321,7 +326,7 @@ final class IndustrialJei {
             fit(g,text("cost",16*r.ticks()),87,41,79,0x303030);
             fit(g,operation.machines(r.tier()),2,54,164,0x205453);
             Component detail=null;
-            if (!r.line().isEmpty()) detail=text("line",Machines.item(operation.icon()).getDescription());
+            if (!r.line().isEmpty()) detail=text("line",Machines.item(Factories.id(r.line(),r.tier())).getDescription());
             else if (r.mold()) detail=retained(r);
             else if (r.kind().equals("rock_former")) detail=text("bucket");
             else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");

@@ -37,7 +37,7 @@ final class NpcLedger {
             return;
         }
         bankStock = false;
-        value.removeIf(NpcTrades::exchange);
+        value.removeIf(NpcTrades::retired);
         offers = value;
         if (offers.isEmpty()) unlocked = 0;
     }

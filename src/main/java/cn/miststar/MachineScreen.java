@@ -126,9 +126,12 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         else if (!menu.electrolyzer && menu.fluidOut && fluidHover(false,mx,my)) tip=fluidTip(false);
         else if (isHovering(arrow(),42,31,19,mx,my)) tip=label("progress",menu.value(0),menu.value(1));
         else if (portsOpen() && isHovering(menu.bodyWidth+30,45,22,20,mx,my)) tip=label("front_help");
+        else if (menu.partCount>0 && isHovering(partLabelX(),78,menu.bodyWidth-partLabelX()-8,16,mx,my))
+            tip=partsTip();
         else if (hoveredSlot!=null && !hoveredSlot.hasItem()) {
             int slot=hoveredSlot.index;
             if (slot==3) tip=label(menu.stoneFuel?"fuel_help":"supply");
+            else if (slot>=MachineMenu.PART) tip=label("part_slot",menu.parts.required("",slot-MachineMenu.PART));
             else if (slot>=MachineMenu.SECONDARY) tip=label("extra");
             else if (slot==0 && menu.freezer && menu.value(5)<4) tip=label("bucket");
             else if (slot<3 && menu.hasMarker()) {
@@ -166,6 +169,14 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         for (var slot:menu.slots) {
             if (!slot.isActive()) continue;
             int i=slot.index;
+            if (i>=MachineMenu.PART) {
+                well(g,slot.x,slot.y,PART_EDGE);
+                if (!slot.hasItem()) {
+                    g.fill(slot.x+7,slot.y+3,slot.x+9,slot.y+13,0xff585858);
+                    g.fill(slot.x+3,slot.y+7,slot.x+13,slot.y+9,0xff585858);
+                }
+                continue;
+            }
             well(g,slot.x,slot.y,i<2?IN:i==2 || i>=MachineMenu.SECONDARY?OUT:i==3?supply:0);
             if (slot.hasItem()) continue;
             if (i==3 && !menu.stoneFuel) bolt(g,slot.x,slot.y);
@@ -195,6 +206,31 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
             fit(g,label("connected",factory),inventoryX+108,imageHeight-95,104,0xff22562c,true);
         }
         g.pose().popPose();
+    }
+
+    private int partLabelX() {
+        return menu.getSlot(MachineMenu.PART+menu.partCount-1).x+24;
+    }
+
+    private Component partsTip() {
+        var tip=label("part_help").copy();
+        for (int i=0;i<menu.partCount;i++) {
+            var stack=menu.parts.getItem(i);
+            tip.append("\n").append(label("part_state",menu.parts.required("",i),
+                    stack.isEmpty()?label("part_empty"):stack.getHoverName()));
+        }
+        return tip;
+    }
+
+    private void parts(GuiGraphics g) {
+        int speed=menu.parts.percent("");
+        Component status;
+        if (speed>0) status=label("part_performance",speed,menu.parts.saving());
+        else if (menu.partCount==2 && menu.parts.isEmpty())
+            status=label("part_pair",menu.parts.required("",0),menu.parts.required("",1));
+        else status=label("part_missing",menu.parts.required("",menu.partCount==2 && !menu.parts.getItem(0).isEmpty()?1:0));
+        int x=partLabelX();
+        fit(g,status,x,82,menu.bodyWidth-x-8,speed>0?0xff3f3974:0xff812e12,false);
     }
 
     private ItemStack preview(MachineRecipe recipe,int slot) {
@@ -230,7 +266,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         for (int i=0;i<CELL_X.length;i++) {
             int x=CELL_X[i];
             if (isHovering(x,23,TANK_W,HEIGHT,mx,my) || isHovering(x-10,78,40,10,mx,my))
-                return label(i==0?"fluid_in":"fluid_out",cellMedium(i).getHoverName(),cellAmount(i),menu.fluidCapacity());
+                return mediumTip(i==0,cellMedium(i),cellAmount(i));
         }
         return null;
     }
@@ -252,8 +288,22 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
 
     private Component fluidTip(boolean input) {
         var fluid=menu.fluid(input);
+        return mediumTip(input,fluid,fluid.getAmount());
+    }
+
+    private Component mediumTip(boolean input,FluidStack fluid,int amount) {
         var name=fluid.isEmpty()?Component.translatable("hint.miststar.tank_empty"):fluid.getHoverName();
-        return label(input?"fluid_in":"fluid_out",name,fluid.getAmount(),menu.fluidCapacity());
+        return label("medium",tankLabel(input,fluid),name,amount,menu.fluidCapacity());
+    }
+
+    private Component tankLabel(boolean input,FluidStack fluid) {
+        if (fluid.isEmpty()) {
+            int index=menu.value(21);
+            if (index>0 && index<=Factories.PLANS.size() && Factories.PLANS.get(index-1).id().equals("evaporation"))
+                return label(input?"medium_in":"medium_out");
+            if (input && menu.kind.equals("squeezer")) return label("gas_in");
+        } else if (fluid.getFluidType().isLighterThanAir()) return label(input?"gas_in":"gas_out");
+        return label(input?"liquid_in":"liquid_out");
     }
 
     private void fluid(GuiGraphics g,boolean input) {
@@ -262,15 +312,18 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         int color=input?IN:OUT;
         if (!fluid.isEmpty()) color=0xff000000 | IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
         tank(g,x,23,fluid,fluid.getAmount(),menu.fluidCapacity(),color,input?IN:OUT);
-        var name=fluid.isEmpty()?label(input?"liquid_in":"liquid_out"):fluid.getHoverName();
+        var name=fluid.isEmpty()?tankLabel(input,fluid):fluid.getHoverName();
         fit(g,name,center,66,54,input?0xff00567a:0xff803600,true);
     }
 
     private void electric(GuiGraphics g) {
         meter(g,10,23,menu.energy(),menu.energyCapacity(),CHARGE,FE);
+        if (menu.partCount>0) parts(g);
         if (wide()) {
-            if (!menu.electrolyzer && !menu.kind.equals("rock_former") && !menu.kind.equals("filler") && (menu.fluidIn || menu.fluidOut))
-                fit(g,label("transfer"),menu.bodyWidth/2,104,menu.bodyWidth-24,DARK,true);
+            if (!menu.electrolyzer && !menu.kind.equals("rock_former") && !menu.kind.equals("filler") && (menu.fluidIn || menu.fluidOut)) {
+                boolean gas=menu.kind.equals("melter") || menu.kind.equals("squeezer") && menu.fluidIn;
+                fit(g,label(gas?"transfer_media":"transfer"),menu.bodyWidth/2,104,menu.bodyWidth-24,DARK,true);
+            }
             return;
         }
         if (menu.freezer) {
@@ -279,7 +332,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
             if (menu.value(14)<0) fit(g,label("mark"),103,81,128,DARK,true);
             else if (menu.value(15)==2)
                 fit(g,Component.translatable("block.miststar.factory_vacuum"),103,81,128,DARK,true);
-        } else fit(g,label("supply_short"),101,81,132,DARK,true);
+        } else if (menu.partCount==0) fit(g,label("supply_short"),101,81,132,DARK,true);
     }
 
     private void fuel(GuiGraphics g) {
@@ -331,7 +384,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
 
 abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> extends AbstractContainerScreen<T> {
     static final ResourceLocation INDICATORS=Cocoon.id("textures/gui/machine_indicators.png");
-    static final int DARK=0xff373737, FACE=0xffc6c6c6, IN=0xff36a8ed, OUT=0xffff9739, FE=0xff4fc66e;
+    static final int DARK=0xff373737, FACE=0xffc6c6c6, IN=0xff36a8ed, OUT=0xffff9739, FE=0xff4fc66e, PART_EDGE=0xff9688d9;
     private static final int[] PORT={0xff777777,IN,OUT,FE};
     private final List<Control> controls=new ArrayList<>();
     private final IntUnaryOperator data;

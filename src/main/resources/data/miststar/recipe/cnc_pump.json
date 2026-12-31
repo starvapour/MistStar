@@ -17,7 +17,7 @@
       "tag": "c:wires/copper"
     },
     "X": {
-      "item": "miststar:galvanized_rotor"
+      "tag": "c:plates/bronze"
     },
     "Y": {
       "item": "miststar:drive_shaft"

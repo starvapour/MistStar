@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 160,
+  "first": {
+    "item": "minecraft:glass"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:wires/copper"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:mercury_lamp",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:mercury_vapor",
+    "amount": 30
+  }
+}

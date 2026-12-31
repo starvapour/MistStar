@@ -1172,5 +1172,18 @@
       "light": 11,
       "duration": 29
     }
+  },
+  "mercury": {
+    "rgb": "d8e6f0",
+    "family": "metal",
+    "surface": "gem",
+    "liquid": {
+      "celsius": 20,
+      "light": 0
+    },
+    "gas": {
+      "celsius": 357,
+      "light": 0
+    }
   }
 }

@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 5,
+  "line": "deposition",
+  "ticks": 280,
+  "first": {
+    "item": "miststar:super_tool_head"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:ender_pearl_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:vein_tool_head",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:osmium_vapor",
+    "amount": 30
+  }
+}

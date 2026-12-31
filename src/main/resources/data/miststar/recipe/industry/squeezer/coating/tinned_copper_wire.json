@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "tag": "c:wires/copper"
+  },
+  "first_count": 6,
+  "result": {
+    "id": "miststar:tinned_copper_wire",
+    "count": 6
+  },
+  "input_fluid": {
+    "id": "miststar:tin_vapor",
+    "amount": 10
+  }
+}

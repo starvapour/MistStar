@@ -68,7 +68,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
                 var joint=rig.joints[i];
                 var model=event.getModels().get(rig.location(joint));
                 var faces=model.getQuads(null,null,random,ModelData.EMPTY,null);
-                parts[i]=Part.bake(joint,faces.toArray(BakedQuad[]::new));
+                parts[i]=Part.bake(joint,faces.toArray(BakedQuad[]::new),Tool.of(rig.id,joint.name));
             }
             next.put(rig.id,parts);
         }
@@ -149,10 +149,50 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         return x*x+y*y+z*z<1?new Vec3(x,y,z):null;
     }
 
-    private record View(VertexConsumer out,Vec3 eye,int overlay,boolean active,boolean ice,float brightness,int grade,int sample) {}
+    // 烘焙时只标出真正装在核心上的机构。空槽不画工作件，固定轴座、套筒和机壳仍在。
+    private enum Tool {
+        WIND(0xf9f2e3,0xc398ff), WATER(0xa7de60,0x4af497), STEAM(0x658dff,0x61eee4),
+        GENERATOR(0x658dff,0xc898ff), GRINDER(0xf45773,0x61eee4), SIEVE(0x658dff,0xc398ff),
+        DIE(0xf45773,0x61eee4), ROLLER(0x658dff,0x61eee4), DRAW(0x658dff,0x61eee4), CHUCK(0xc398ff,0x51c79b);
 
-    private record Part(Joint joint,BakedQuad[] faces,float[] planes,Quaternionf mirror) {
-        static Part bake(Joint joint,BakedQuad[] faces) {
+        final int coat,film;
+        Tool(int coat,int film) { this.coat=coat; this.film=film; }
+
+        static Tool of(String id,String name) {
+            return switch (id) {
+                case "line_wind" -> name.equals("windwheel") || name.startsWith("power_face")?WIND:null;
+                case "line_hydro" -> name.equals("waterwheel") || name.startsWith("power_face")?WATER:null;
+                case "line_turbine","line_combined_cycle","line_biomass" ->
+                        name.startsWith("power_face") || name.startsWith("rotor") || name.startsWith("return")
+                                ?(id.equals("line_biomass")?GENERATOR:STEAM):null;
+                case "line_fission","line_fusion" -> name.startsWith("pump_") || name.startsWith("return_")?GENERATOR:null;
+                case "line_wash","line_wash_alt","line_flotation","line_flotation_alt","line_micronizer" ->
+                        name.startsWith("rotor") || name.startsWith("mill") || name.startsWith("roller")?GRINDER:null;
+                case "line_sorting","line_fraction" -> name.startsWith("sieve")?SIEVE:null;
+                case "line_etch","line_coating","line_deposition" -> name.equals("plunge")?DIE:null;
+                case "line_lathe" -> name.equals("spindle")?ROLLER:null;
+                case "line_optics" -> name.equals("draw")?DRAW:null;
+                case "line_lithography" -> name.equals("objective")?CHUCK:null;
+                default -> null;
+            };
+        }
+
+        int tint(int grade,int style,int sample) {
+            // 迎风边和水斗的包边与腹板分色，保留铆钉、轴承及凹部明暗。
+            if (style==13 && this==WIND && grade>=4) return grade==4?0xbadff6:0xbca6ef;
+            if (style==13 && this==GENERATOR) {
+                if (grade==3) return 0x99d6bc;
+                if (grade>=4) return grade==4?0x91b8fa:0xb6a2eb;
+            }
+            if (grade>=4 && (style==16 || style==17 || style==15 && this!=WATER)) return grade==4?coat:film;
+            return FactoryShell.tint(grade,style,sample);
+        }
+    }
+
+    private record View(VertexConsumer out,Vec3 eye,int overlay,boolean active,boolean ice,float brightness,int grade,int sample,int installed) {}
+
+    private record Part(Joint joint,BakedQuad[] faces,float[] planes,Quaternionf mirror,Tool tool) {
+        static Part bake(Joint joint,BakedQuad[] faces,Tool tool) {
             var planes=new float[faces.length];
             for (int i=0;i<faces.length;i++) {
                 var face=faces[i];
@@ -171,7 +211,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
                 var normal=ray.receiver().subtract(ray.mirror()).normalize().add(0,1,0).normalize();
                 tilt=new Quaternionf().rotationTo(0,1,0,(float)normal.x,(float)normal.y,(float)-normal.z);
             }
-            return new Part(joint,faces,planes,tilt);
+            return new Part(joint,faces,planes,tilt,tool);
         }
 
         void draw(PoseStack pose,View view,int light,double time,String slot) {
@@ -187,6 +227,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
                 pose.translate(-joint.x,-joint.y,-joint.z);
             } else if (!view.ice) joint.move(pose,time);
             var frame=pose.last();
+            boolean fitted=tool!=null && view.installed>=2;
             float x=0,y=0,z=0;
             if (view.eye!=null) {
                 // 单件仅有刚体变换，转置旋转矩阵即可将观察点还原到当前关节的局部坐标
@@ -195,6 +236,17 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
                 x=m.m00()*dx+m.m01()*dy+m.m02()*dz;
                 y=m.m10()*dx+m.m11()*dy+m.m12()*dz;
                 z=m.m20()*dx+m.m21()*dy+m.m22()*dz;
+            }
+            if (fitted && view.installed<5 && joint.mode.equals("spin")) {
+                // 各分片共用同一个世界轴心。只改变叶径，轴端与机座贴合，轴对齐面的法线方向不变。
+                float radius=1-(5-view.installed)*.04f;
+                float sx=joint.axis.equals("x")?1:radius,sy=joint.axis.equals("y")?1:radius,sz=joint.axis.equals("z")?1:radius;
+                frame.pose().translate(joint.x,joint.y,joint.z).scale(sx,sy,sz).translate(-joint.x,-joint.y,-joint.z);
+                if (view.eye!=null) {
+                    x=joint.x+(x-joint.x)/sx;
+                    y=joint.y+(y-joint.y)/sy;
+                    z=joint.z+(z-joint.z)/sz;
+                }
             }
             for (int i=0;i<faces.length;i++) {
                 var face=faces[i];
@@ -208,7 +260,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
                 boolean lamp=!view.ice && style>0 && style<4;
                 boolean sample=style==6 && view.active && view.sample>=0 && !view.ice;
                 float shade=lamp && !sign?view.brightness:1;
-                int rgb=view.ice?0xffffff:FactoryShell.tint(view.grade,style,view.sample);
+                int rgb=view.ice?0xffffff:fitted?tool.tint(view.installed,style,view.sample):FactoryShell.tint(view.grade,style,view.sample);
                 // 吸热管、观察窗和反应腔中相邻各段依次亮起，光色来自这一批真正使用的材料
                 if (sample) {
                     int[] data=face.getVertices();
@@ -237,7 +289,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
     static void preview(PoseStack pose,MultiBufferSource buffers,Factories.Plan plan,boolean ice,int tier,int[] options) {
         var solid=buffers.getBuffer(Sheets.solidBlockSheet());
         boolean compact=ModelPreferences.simpleMachines();
-        var view=new View(compact?solid:ItemFaceBatch.forModel(solid),null,OverlayTexture.NO_OVERLAY,false,ice,.34f,ice?6:tier,-1);
+        var view=new View(compact?solid:ItemFaceBatch.forModel(solid),null,OverlayTexture.NO_OVERLAY,false,ice,.34f,ice?6:tier,-1,-1);
         connect(pose,view,Direction.SOUTH,plan,LightTexture.FULL_BRIGHT,0,true,null,compact);
         for (int i=0;i<plan.unlocked(tier);i++) {
             if (options!=null && i<options.length && options[i]>0) continue;
@@ -305,13 +357,14 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         pose.translate(-.5,0,-.5);
         var line=assemblies.get(plan);
         if (compact) {
-            line.compact.draw(pose.last(),view.out,view.eye,anchor,face,view.grade,light,view.overlay,clear);
+            line.compact.draw(pose.last(),view.out,view.eye,anchor,face,view.grade,light,view.overlay,clear,view.installed);
             pose.popPose();
             return;
         }
         var cursor=new BlockPos.MutableBlockPos();
         int prev=-1,lit=light;
         for (var piece:view.ice?line.sculpture:line.machine) {
+            if (piece.tool!=null && view.installed==0) continue;
             // 轮叶和机头外支架只提交到真实空出的方格，受阻时保留机座与各实物
             var p=piece.joint;
             if (!clear && (plan.id().equals("wind")?p.dz>0 || p.dy>=5:p.dx>=1)) continue;
@@ -369,7 +422,11 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
         if (plan==null && CompactModels.active(state,start)) return;
         int range=plan==null?0:assemblies.get(plan).compact.range(start,face);
         boolean compact=plan!=null && (ModelPreferences.simpleMachines() || range>0);
-        var core=range<2 && !head.ice && plan!=null && head.tier>=plan.tier()?level.getBlockEntity(origin):null;
+        boolean wheel=plan!=null && (plan.id().equals("wind") || plan.id().equals("hydro"));
+        // 远景仅风轮、水轮仍会改变整机剪影。-1 表示无此槽，沿用原模型（含冰雕、摆件和预览）。
+        var core=(range<2 || wheel) && !head.ice && plan!=null && head.tier>=plan.tier()?level.getBlockEntity(origin):null;
+        var parts=core instanceof GridPowerEntity e?e.parts:core instanceof MachineEntity m?m.parts:null;
+        int installed=parts==null || parts.getContainerSize()==0?-1:parts.visual(plan.id(),0);
         boolean active=false;
         double time=0;
         if (plan!=null && plan.power()) {
@@ -383,15 +440,14 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             active=instant || machine.active && working;
             if (!compact) time=instant?1-display.flash(partial):working?display.progress(partial):0;
         }
-        boolean clear=plan==null || !(plan.id().equals("wind") || plan.id().equals("hydro"))
-                || PowerStation.clearance(level,origin,face,plan.id());
-        active&=clear;
+        boolean clear=!wheel || PowerStation.clearance(level,origin,face,plan.id());
+        active&=clear && installed!=0;
         if (compact) clocks.remove(anchor);
         else if (core instanceof GridPowerEntity)
             time=clocks.computeIfAbsent(anchor,a->new Clock()).advance(active,level.getGameTime()+(double)partial);
         var solid=buffers.getBuffer(Sheets.solidBlockSheet());
         var view=new View(compact?solid:ItemFaceBatch.forModel(solid),viewpoint(anchor,pose),overlay,active,head.ice,
-                active && !compact?.94f+.06f*(float)Math.sin(3*TURN*time):.34f,head.tier,core==null || compact?-1:FactoryTint.color(core));
+                active && !compact?.94f+.06f*(float)Math.sin(3*TURN*time):.34f,head.tier,core==null || compact?-1:FactoryTint.color(core),installed);
         if (plan==null) {
             if (!head.ice) draw(pose,view,face,Factories.id(head.part,head.tier).replace("factory_",""),light,0,"");
             if (head.tier==5) VeinEmission.factory(anchor,pose,buffers,partial,null,false);
@@ -414,7 +470,7 @@ final class FactoryRenderer implements BlockEntityRenderer<Factories.Anchor> {
             }
             return;
         }
-        var idle=new View(view.out,view.eye,overlay,false,false,.34f,head.tier,-1);
+        var idle=new View(view.out,view.eye,overlay,false,false,.34f,head.tier,-1,-1);
         var upgrades=head.ice?null:plan.evaluate(head.tier,plan.modules(level,origin,face));
         for (int i=0;i<plan.sockets().size();i++) {
             var slot=plan.sockets().get(i);

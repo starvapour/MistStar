@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FJF",
+    " G ",
+    "JJJ"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:stone_ingot"
+    },
+    "G": {
+      "item": "miststar:stone_ingot"
+    },
+    "J": {
+      "item": "minecraft:cobblestone"
+    }
+  },
+  "result": {
+    "id": "miststar:stone_factory_lithography",
+    "count": 1
+  }
+}

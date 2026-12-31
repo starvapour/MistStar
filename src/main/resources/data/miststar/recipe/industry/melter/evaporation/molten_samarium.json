@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "evaporation",
+  "ticks": 20,
+  "input_fluid": {
+    "id": "miststar:samarium_vapor",
+    "amount": 10
+  },
+  "output_fluid": {
+    "id": "miststar:molten_samarium",
+    "amount": 10
+  }
+}

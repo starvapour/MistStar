@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 4,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:sapphire_wafer"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:iridescent_gem_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:iridescent_wafer",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:platinum_vapor",
+    "amount": 20
+  }
+}

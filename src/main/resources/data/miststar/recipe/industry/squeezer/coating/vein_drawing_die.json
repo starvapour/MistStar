@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 4,
+  "line": "coating",
+  "ticks": 280,
+  "first": {
+    "item": "miststar:super_drawing_die"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:diamond_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:vein_drawing_die",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:iridium_vapor",
+    "amount": 30
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "evaporation",
+  "ticks": 240,
+  "first": {
+    "tag": "c:dusts/cinnabar"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:sulfur_dust",
+    "count": 1
+  },
+  "output_fluid": {
+    "id": "miststar:molten_mercury",
+    "amount": 180
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_micronizer"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "tag": "c:gears/tungsten_steel"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_micronizer",
+    "count": 1
+  }
+}

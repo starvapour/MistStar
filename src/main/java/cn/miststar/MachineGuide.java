@@ -36,9 +36,11 @@ final class MachineGuide {
             "solar_generator",ISOTOPE,HAND,"cell");
     static final List<String> PIPES=List.of("item_pipe","liquid_pipe","gas_pipe","energy_pipe","compute_pipe","bundle_pipe");
     static final List<String> GROUPS=List.of("machine_workshop","machine_processing","machine_shaping","machine_fluids",
-            "machine_pipes","logistics_devices","machine_power","power_storage","power_iron_stations","power_cnc_stations","power_advanced_stations",
+            "machine_pipes","logistics_devices","machine_power","power_storage",
+            "power_renewable_stations","power_thermal_stations","power_nuclear_stations",
             "compute_core","compute_array",
-            "machine_assembly","machine_modules","machine_iron_lines","machine_cnc_lines","machine_advanced_lines",
+            "machine_assembly","machine_modules",
+            "factory_ore_lines","factory_forming_lines","factory_microfab_lines","factory_thermal_lines",
             "machine_storage","storage_units","storage_parts");
     static final List<String> TIERS=List.of("wood","stone","iron","cnc","super","vein");
     static final List<String> AGES=TIERS.stream().map(t->"machine_age_"+t).toList();

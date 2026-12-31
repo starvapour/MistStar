@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_lithography"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "tag": "c:plates/iron_platinum"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_lithography",
+    "count": 1
+  }
+}

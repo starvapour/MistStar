@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 4,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "tag": "c:plates/samarium_cobalt"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:nickel_sealed_magnet",
+    "count": 3
+  },
+  "input_fluid": {
+    "id": "miststar:nickel_vapor",
+    "amount": 10
+  }
+}

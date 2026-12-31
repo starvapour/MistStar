@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_drawing_die"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:plates/bronze"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_drawing_die",
+    "count": 1
+  }
+}

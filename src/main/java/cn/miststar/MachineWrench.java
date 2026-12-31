@@ -286,6 +286,8 @@ final class MachineWrench extends Item {
                 for (String key:List.of("Wear","BurnTime","BurnDuration","Sides","Energy")) tag.remove(key);
         } else if (block instanceof GridPower.Unit unit) {
             if (!"miststar:grid_power".equals(tag.getString("id"))) return false;
+            if (tag.contains(RunningParts.KEY) && Block.byItem(result.getItem()) instanceof GridPower.Unit target
+                    && !unit.kind.equals(target.kind)) return false;
             if (!unit.generator) tag.remove("Energy");
             // 铁制机没有独立的推送开关，只有开过输出面的机身才继承自动送电
             if (unit.tier==2 && java.util.Arrays.stream(tag.getIntArray("Sides")).noneMatch(side->side==2))

@@ -3,7 +3,6 @@ package cn.miststar;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.world.item.Item;
 
 final class IndustryGoods {
     private IndustryGoods() {}
@@ -42,10 +41,11 @@ final class IndustryGoods {
             ids.add(metal+"_"+form);
         }
         ids.addAll(PARTS);
+        ids.addAll(RunningParts.IDS);
         return List.copyOf(ids);
     }
 
     static void register() {
-        for (String id:IDS) Wildlife.item(id,()->new Item(new Item.Properties()));
+        for (String id:IDS) Wildlife.item(id,()->RunningParts.item(id));
     }
 }

@@ -87,6 +87,7 @@ final class CreativeCatalog {
             "leaf_bale", "dried_jawreed_block", "dried_ribbonweed_block", "dried_anchorgrass_block");
 
     private static final List<String> MATERIALS_ORDER = List.of(
+            "core_relic",
             "wood_ingot", "stone_ingot", "ice_ingot", "glass_ingot", "sand_ingot", "red_sand_ingot", "soul_ingot", "snow_ingot",
             "tianming_crystal_frost_shard", "tianming_crystal_amber_shard", "tianming_crystal_magenta_shard",
             "tianming_crystal_light_blue_shard", "tianming_crystal_yellow_shard", "tianming_crystal_lime_shard",
@@ -297,7 +298,6 @@ final class CreativeCatalog {
             ids.add(PhaseTank.tank(true,tier));
         }
         ids.add(HyperParticles.TANK);
-        ids.addAll(MachineGuide.WRENCHES);
         for (String kind:MachineGuide.TYPES)
             for (String tier:MachineGuide.TIERS) ids.add(tier+"_"+kind);
         for (String kind:MachineGuide.TYPES) ids.add("ice_"+kind);
@@ -337,6 +337,7 @@ final class CreativeCatalog {
         LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
         LunarSurvey.TOOLS.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         EXPLICIT.put("metal_file", Tab.TOOLS);
+        MachineGuide.WRENCHES.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         MineralTools.ids().forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         EGG_ORDER.forEach(id -> EXPLICIT.put(id + "_spawn_egg", Tab.EGGS));
     }
@@ -397,6 +398,7 @@ final class CreativeCatalog {
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
                 tools.add("metal_file");
+                tools.addAll(MachineGuide.WRENCHES);
                 tools.addAll(LunarSurvey.TOOLS);
                 tools.addAll(MineralTools.ids());
                 for (var hide:HideArmor.Hide.values())

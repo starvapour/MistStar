@@ -40,6 +40,12 @@ final class CompactDraw {
     static void face(PoseStack.Pose p,VertexConsumer out,TextureAtlasSprite sprite,Direction side,
                      float x,float y,float z,float X,float Y,float Z,float u0,float v0,float u1,float v1,
                      int light,int overlay) {
+        face(p,out,sprite,side,x,y,z,X,Y,Z,u0,v0,u1,v1,light,overlay,-1);
+    }
+
+    static void face(PoseStack.Pose p,VertexConsumer out,TextureAtlasSprite sprite,Direction side,
+                     float x,float y,float z,float X,float Y,float Z,float u0,float v0,float u1,float v1,
+                     int light,int overlay,int argb) {
         float du=.05f/sprite.contents().width(),dv=.05f/sprite.contents().height();
         float left=sprite.getU(u0+du),right=sprite.getU(u1-du);
         float top=sprite.getV(v0+dv),bottom=sprite.getV(v1-dv);
@@ -71,11 +77,11 @@ final class CompactDraw {
             };
             float u=l?left:right,v=b?bottom:top;
             if (point==null) {
-                out.addVertex(p,vx,vy,vz).setColor(-1).setUv(u,v)
+                out.addVertex(p,vx,vy,vz).setColor(argb).setUv(u,v)
                         .setOverlay(overlay).setLight(light).setNormal(p,side.getStepX(),side.getStepY(),side.getStepZ());
             } else {
                 p.pose().transformPosition(vx,vy,vz,point);
-                out.addVertex(point.x,point.y,point.z,-1,u,v,overlay,light,nx,ny,nz);
+                out.addVertex(point.x,point.y,point.z,argb,u,v,overlay,light,nx,ny,nz);
             }
         }
     }

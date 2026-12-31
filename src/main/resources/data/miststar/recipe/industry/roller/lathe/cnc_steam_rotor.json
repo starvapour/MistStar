@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:galvanized_rotor"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:turbine_blade"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:cnc_steam_rotor",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:vacuum_substrate"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:gold_contact_substrate",
+    "count": 3
+  },
+  "input_fluid": {
+    "id": "miststar:gold_vapor",
+    "amount": 10
+  }
+}

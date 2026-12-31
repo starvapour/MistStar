@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/iron"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:rotor_basic",
+      "miststar:iron_grinding_head",
+      "miststar:iron_screen_mesh",
+      "miststar:iron_press_die",
+      "miststar:iron_saw_blade",
+      "miststar:iron_rolling_die",
+      "miststar:iron_drawing_die",
+      "miststar:iron_impeller",
+      "miststar:iron_drill_bit",
+      "miststar:iron_tool_head",
+      "miststar:iron_wind_wheel",
+      "miststar:iron_water_wheel"
+    ]
+  }
+}

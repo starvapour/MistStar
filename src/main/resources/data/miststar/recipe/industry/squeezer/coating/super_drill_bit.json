@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 200,
+  "first": {
+    "item": "miststar:cnc_drill_bit"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:diamond_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:super_drill_bit",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:nickel_vapor",
+    "amount": 20
+  }
+}

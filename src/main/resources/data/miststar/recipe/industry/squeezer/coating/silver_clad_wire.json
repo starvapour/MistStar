@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "tag": "c:wires/electrum"
+  },
+  "first_count": 6,
+  "result": {
+    "id": "miststar:silver_clad_wire",
+    "count": 6
+  },
+  "input_fluid": {
+    "id": "miststar:silver_vapor",
+    "amount": 10
+  }
+}

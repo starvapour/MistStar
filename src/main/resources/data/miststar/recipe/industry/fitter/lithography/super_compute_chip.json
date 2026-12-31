@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 3,
+  "line": "lithography",
+  "ticks": 240,
+  "first": {
+    "item": "miststar:sapphire_wafer"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:gold_contact_substrate"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:super_compute_chip",
+    "count": 1
+  }
+}

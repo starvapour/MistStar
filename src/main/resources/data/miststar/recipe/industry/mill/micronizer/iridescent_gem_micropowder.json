@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 3,
+  "line": "micronizer",
+  "ticks": 100,
+  "first": {
+    "item": "miststar:iridescent_gem_dust"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:iridescent_gem_micropowder",
+    "count": 4
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:coated_lens"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:lapis_micropowder"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:exposure_mask",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:gold_vapor",
+    "amount": 10
+  }
+}

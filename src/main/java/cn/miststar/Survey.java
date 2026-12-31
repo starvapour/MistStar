@@ -346,6 +346,7 @@ final class Survey {
         keys.addAll(LunarSurface.MAIN.values());
         keys.addAll(LunarSurface.REMOTE.values());
         keys.addAll(Underdeep.IDS);
+        keys.add(AccidentGuide.PAGE);
         SCANNABLE=Set.copyOf(keys);
         var places=new HashSet<String>();
         for (var biome:BiomeCompass.BIOMES) places.add(place(biome));
@@ -1520,7 +1521,8 @@ final class Survey {
         else if (hit!=null) key=source(BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType()));
         else if (block.getType()==HitResult.Type.BLOCK) {
             var state=world.getBlockState(block.getBlockPos());
-            key=state.is(Shore.block(DishBasin.ID)) && DishBasin.planted(state)?DishBloom.ID:
+            key=state.is(MoltenCore.BLOCK.get())?AccidentGuide.PAGE:
+                    state.is(Shore.block(DishBasin.ID)) && DishBasin.planted(state)?DishBloom.ID:
                     source(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
             if (key.equals(GIANT_FRUIT)) key="";
             // 成形后的外壳对应整座设备，独立机壳和端口仍可查自己的构件页。

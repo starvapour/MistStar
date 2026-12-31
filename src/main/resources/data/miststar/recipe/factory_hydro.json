@@ -14,7 +14,7 @@
       "item": "miststar:insulating_ceramic"
     },
     "X": {
-      "item": "miststar:rotor"
+      "tag": "c:rods/iron"
     },
     "Y": {
       "tag": "c:plates/bronze"

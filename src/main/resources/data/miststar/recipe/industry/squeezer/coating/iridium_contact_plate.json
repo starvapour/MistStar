@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 4,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "tag": "c:plates/iron_platinum"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:iridium_contact_plate",
+    "count": 2
+  },
+  "input_fluid": {
+    "id": "miststar:iridium_vapor",
+    "amount": 10
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.nuclear_accident"
+    },
+    "description": {
+      "translate": "advancement.miststar.nuclear_accident.desc"
+    },
+    "icon": {
+      "id": "miststar:spent_fuel_rod"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

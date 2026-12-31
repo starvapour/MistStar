@@ -187,6 +187,7 @@ public final class Miststar {
         HookedVine.register(bus);
         LocalWeather.register(context);
         Radiation.register(bus);
+        MoltenCore.register(bus);
         Conditions.register(bus);
         StarEnchanting.register(bus);
         Survey.register();

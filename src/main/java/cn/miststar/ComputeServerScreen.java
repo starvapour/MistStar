@@ -54,9 +54,12 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
                     sample.getHoverName(),inlet?menu.water():menu.steam(),menu.coolantCapacity())
                     .append("\n").append(Component.translatable("stats.miststar.fluid",menu.coolantRate()))
                     .append("\n").append(ComputeServer.label("cooling_hint"));
+        } else if (hoveredSlot!=null && hoveredSlot.index>=ComputeServerMenu.FIRST_CHIP) {
+            if (!hoveredSlot.hasItem()) tip=ComputeServer.label("chip_hint",ComputeServer.chipName(menu.tier));
         } else if (overGauge(160,TOP,mx,my) || isHovering(displayX(),TOP,176-2*displayX(),HEIGHT,mx,my)) {
             tip=ComputeServer.label("load",menu.flow(),menu.limit()).append("\n")
-                    .append(ComputeServer.label("maximum",menu.cost()));
+                    .append(ComputeServer.label("maximum",menu.cost())).append("\n")
+                    .append(ComputeServer.label(menu.chipSlots==0?"cabinet_help":"local_chips"));
         } else if (isHovering(8,81,160,22,mx,my))
             tip=ComputeServer.label("instant");
         else if (portsOpen() && isHovering(206,45,22,20,mx,my)) tip=label("front_help");
@@ -77,7 +80,7 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
         g.pose().translate(leftPos,topPos,0);
         panels(g);
         fit(g,title,headerX()/2,8,headerX()-16,DARK,true);
-        for (var slot:menu.slots) well(g,slot.x,slot.y,0);
+        for (var slot:menu.slots) if (slot.index<ComputeServerMenu.FIRST_CHIP) well(g,slot.x,slot.y,0);
         meter(g,8,TOP,menu.energy(),menu.capacity(),CHARGE,FE);
         meter(g,160,TOP,menu.flow(),menu.limit(),0xff865ac0,PURPLE);
         if (menu.cooling()) {
@@ -93,12 +96,21 @@ public final class ComputeServerScreen extends MachinePanel<ComputeServerMenu> {
         g.fill(left,TOP,left+width,TOP+HEIGHT,0xffededed);
         g.fill(left,TOP,left+width-1,TOP+HEIGHT-1,0xff202533);
         var shape=menu.shape();
-        fit(g,shape.title(),88,30,width-8,0xffc4d9e9,true);
-        g.renderFakeItem(MachineGuide.item(ComputeServer.ids().get(menu.tier)).getDefaultInstance(),80,41);
+        fit(g,shape.title(),88,28,width-8,0xffc4d9e9,true);
+        boolean empty=menu.chipSlots>0;
+        if (menu.chipSlots==0)
+            g.renderFakeItem(MachineGuide.item(ComputeServer.ids().get(menu.tier)).getDefaultInstance(),80,42);
+        for (int i=0;i<menu.chipSlots;i++) {
+            var slot=menu.getSlot(ComputeServerMenu.FIRST_CHIP+i);
+            g.fill(slot.x-2,slot.y-2,slot.x+18,slot.y+18,PURPLE);
+            well(g,slot.x,slot.y,0);
+            if (slot.hasItem()) empty=false;
+        }
         boolean active=menu.flow()>0;
-        var blocker=Inspect.serverBlocker(menu.energy(),menu.water(),menu.steam(),menu.cooling()?menu.coolantCapacity():0);
-        fit(g,active?ComputeServer.label("running"):blocker!=null?blocker:ComputeServer.label("idle"),
-                88,60,width-8,active?0xff92f6d2:blocker!=null?0xffff957a:0xffc6cccb,true);
+        var blocker=menu.limit()==0?ComputeServer.label("no_chip"):empty?ComputeServer.label("empty_rack")
+                :active?null:Inspect.serverBlocker(menu.energy(),menu.water(),menu.steam(),menu.cooling()?menu.coolantCapacity():0);
+        fit(g,blocker!=null?blocker:ComputeServer.label(active?"running":"idle"),
+                88,62,width-8,blocker!=null?0xffff957a:active?0xff92f6d2:0xffc6cccb,true);
         g.fill(8,102,168,103,0xff999999);
         g.drawString(font,playerInventoryTitle,8,113,DARK,false);
         g.pose().popPose();

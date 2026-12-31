@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JJJ",
+    "FGF",
+    "JJJ"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/magnalium"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    },
+    "J": {
+      "tag": "c:wires/silver"
+    }
+  },
+  "result": {
+    "id": "miststar:super_factory_deposition",
+    "count": 1
+  }
+}

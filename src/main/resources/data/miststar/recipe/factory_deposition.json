@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/nickel_steel"
+    },
+    "G": {
+      "item": "miststar:vein_core"
+    },
+    "X": {
+      "item": "miststar:flux_coupler"
+    },
+    "Y": {
+      "tag": "c:plates/osmiridium"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_deposition",
+    "count": 1
+  }
+}

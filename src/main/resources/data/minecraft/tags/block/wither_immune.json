@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "miststar:space_lattice"
+    "miststar:space_lattice",
+    "miststar:molten_core"
   ]
 }

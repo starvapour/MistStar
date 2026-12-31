@@ -1,0 +1,20 @@
+{
+  "type": "miststar:industry",
+  "kind": "freezer",
+  "tier": 4,
+  "line": "cryo",
+  "ticks": 280,
+  "first": {
+    "item": "miststar:annealed_blank"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:flux_crystal"
+  },
+  "second_count": 1,
+  "mode": 4,
+  "result": {
+    "id": "miststar:cryo_blank",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_tool_head"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:precision_bearing"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_tool_head",
+    "count": 1
+  }
+}

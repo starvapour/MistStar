@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JJJ",
+    "FGF",
+    "JJJ"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "J": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "miststar:iron_factory_deposition",
+    "count": 1
+  }
+}

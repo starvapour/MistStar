@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JJJ",
+    "FGF",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:ice_ingot"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "miststar:ice_factory_coating",
+    "count": 1
+  }
+}

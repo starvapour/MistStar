@@ -53,7 +53,8 @@ final class IndustrialFluids {
         return switch (e.kind) {
             case "filler" -> true;
             case "caster" -> e.industry.casts(stack);
-            case "squeezer" -> ReactorGases.isSteam(stack);
+            case "squeezer" -> ReactorGases.isSteam(stack) || e.industry.lineFluid(stack);
+            case "melter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER) || e.tier>=3 && e.industry.lineFluid(stack));
             case "sifter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER)
                     || e.tier>=4 && stack.is(MineralFluids.OIL.source.get()) && e.industry.casts(stack));
             default -> stack.is(Fluids.WATER) && stack.isComponentsPatchEmpty();

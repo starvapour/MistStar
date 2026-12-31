@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.core_cleanup"
+    },
+    "description": {
+      "translate": "advancement.miststar.core_cleanup.desc"
+    },
+    "icon": {
+      "id": "minecraft:iron_shovel"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

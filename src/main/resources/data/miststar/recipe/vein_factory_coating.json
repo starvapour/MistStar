@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_coating"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "tag": "c:rods/osmiridium"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_coating",
+    "count": 1
+  }
+}

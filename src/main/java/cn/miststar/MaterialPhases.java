@@ -92,6 +92,7 @@ final class MaterialPhases {
             case "organic" -> new MineralFluids(key,color,1100,9000);
             case "gem","powder" -> new MineralFluids(key,color,2800,7000);
             case "alloy","metal" -> switch (key) {
+                case "mercury" -> new MineralFluids(key,color,13534,1500);
                 case "tungsten","iridium","osmium","osmiridium" ->
                         new MineralFluids(key,color,17500,5800);
                 default -> new MineralFluids(key,color,7100,4200);

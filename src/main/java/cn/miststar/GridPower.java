@@ -149,6 +149,10 @@ final class GridPower {
             generator=!kind.equals("cell");
         }
 
+        @Override public void appendHoverText(ItemStack stack,Item.TooltipContext context,List<Component> lines,TooltipFlag flag) {
+            RunningParts.hint(lines,kind,tier);
+        }
+
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new GridPowerEntity(pos,state); }
 
         @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type) {
@@ -204,6 +208,7 @@ final class GridPower {
                     && level.getBlockEntity(pos) instanceof GridPowerEntity e && !MachineWrench.packing(e)) {
                 Containers.dropContents(level,pos,e.inventory);
                 e.inventory.clearContent();
+                e.parts.drop();
             }
             super.onRemove(state,level,pos,next,moving);
         }

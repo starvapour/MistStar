@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 4,
+  "line": "evaporation",
+  "ticks": 30,
+  "input_fluid": {
+    "id": "miststar:molten_cerium",
+    "amount": 10
+  },
+  "output_fluid": {
+    "id": "miststar:cerium_vapor",
+    "amount": 10
+  }
+}

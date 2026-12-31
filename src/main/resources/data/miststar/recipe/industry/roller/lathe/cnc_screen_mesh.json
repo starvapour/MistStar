@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_screen_mesh"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:plates/brass"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_screen_mesh",
+    "count": 1
+  }
+}

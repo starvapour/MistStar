@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:super_factory_evaporation"
+    },
+    {
+      "tag": "c:plates/nickel_steel"
+    },
+    {
+      "tag": "c:plates/tungsten_steel"
+    },
+    {
+      "item": "miststar:vein_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:vein_factory_evaporation",
+    "count": 1
+  }
+}

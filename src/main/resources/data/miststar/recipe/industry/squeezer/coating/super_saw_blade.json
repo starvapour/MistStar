@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 200,
+  "first": {
+    "item": "miststar:cnc_saw_blade"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:ruby_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:super_saw_blade",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:nickel_vapor",
+    "amount": 20
+  }
+}

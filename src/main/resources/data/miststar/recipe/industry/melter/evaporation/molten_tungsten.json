@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 5,
+  "line": "evaporation",
+  "ticks": 40,
+  "input_fluid": {
+    "id": "miststar:tungsten_vapor",
+    "amount": 10
+  },
+  "output_fluid": {
+    "id": "miststar:molten_tungsten",
+    "amount": 10
+  }
+}

@@ -138,8 +138,24 @@ final class ComputeServer {
 
     private static int work(int tier,Shape shape) {
         if (!usable(tier)) return 0;
+        return arrayWork(MachineTuning.get(TIERS[tier].work)*shape.servers(),shape);
+    }
+
+    private static int arrayWork(int base,Shape shape) {
         int percent=shape==Shape.SINGLE?100:MachineTuning.get(shape==Shape.CLUSTER?cluster:center);
-        return (int)((long)MachineTuning.get(TIERS[tier].work)*shape.servers()*percent/100);
+        return (int)((long)base*percent/100);
+    }
+
+    static int chipSlots(int tier) { return usable(tier)?1<<(tier-3):0; }
+    static Component chipName(int tier) { return Component.translatable("item.miststar."+MachineGuide.TIERS.get(tier)+"_compute_chip"); }
+
+    private static int chipBudget(int tier,int count,boolean power) {
+        int rated=power?cost(tier):work(tier,Shape.SINGLE);
+        return Math.ceilDiv(count*rated,chipSlots(tier));
+    }
+
+    static Component chipStats(int tier) {
+        return label("chip_stats",chipBudget(tier,1,false),chipBudget(tier,1,true));
     }
 
     private static int cost(int tier) { return usable(tier)?MachineTuning.get(TIERS[tier].power):0; }
@@ -227,6 +243,7 @@ final class ComputeServer {
                 lines.add(label(tier==6?"ice":"dummy").withColor(0x9fa9b4));
                 return;
             }
+            lines.add(label("sockets",chipSlots(tier),chipName(tier)).withColor(0xd0a4ff));
             lines.add(label("single",work(tier,Shape.SINGLE),cost(tier)).withColor(0xd0a4ff));
             lines.add(label("arrays",work(tier,Shape.CLUSTER),work(tier,Shape.CENTER)).withColor(0xabb9db));
             lines.add(label("energy",capacity(tier),input(tier)).withColor(0x95da99));
@@ -271,7 +288,10 @@ final class ComputeServer {
         }
 
         @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
-            if (!next.is(this)) invalidateNeighbors(level,pos);
+            if (!next.is(this)) {
+                if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity part && part.parts!=null) part.parts.drop();
+                invalidateNeighbors(level,pos);
+            }
             super.onRemove(state,level,pos,next,moving);
         }
 
@@ -301,7 +321,7 @@ final class ComputeServer {
                 if (!level.isClientSide) player.displayClientMessage(label("dummy"),true);
             } else if (player instanceof ServerPlayer server && !server.isSpectator()
                     && level.getBlockEntity(pos) instanceof Entity e && e.assembled() && e.bank.intact()) {
-                server.openMenu(e,buf->buf.writeByte(tier));
+                server.openMenu(e,buf->buf.writeByte(tier).writeBoolean(e.server()));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -326,6 +346,7 @@ final class ComputeServer {
         private long signalTick=Long.MIN_VALUE;
         private boolean signalHigh;
         private int used;
+        private int[] chips;
 
         Bank(Shape shape,BlockPos origin,Entity... members) {
             this.members=members;
@@ -333,6 +354,30 @@ final class ComputeServer {
                     :java.util.Arrays.stream(members).filter(Entity::server).toArray(Entity[]::new);
             this.shape=shape;
             this.origin=origin;
+        }
+
+        void chipsChanged() {
+            chips=null;
+            // 已出算力的机柜保留 workTick，换芯后本刻不再用新费率结算
+            lastTick=Long.MIN_VALUE;
+            used=0;
+        }
+
+        // 缓存各档实装枚数，配置仍按当前世界读取，阵列加成仅作用于算力
+        int budget(boolean power) {
+            if (chips==null) {
+                chips=new int[TIERS.length];
+                for (var server:servers) {
+                    if (server.parts==null) continue;
+                    for (int slot=0;slot<server.parts.getContainerSize();slot++) {
+                        var chip=server.parts.getItem(slot);
+                        if (server.parts.canPlaceItem(slot,chip)) chips[RunningParts.grade(chip)]++;
+                    }
+                }
+            }
+            int total=0;
+            for (int tier=3;tier<=5;tier++) if (chips[tier]>0) total+=chipBudget(tier,chips[tier],power);
+            return power?total:arrayWork(total,shape);
         }
 
         int stored() {
@@ -498,8 +543,9 @@ final class ComputeServer {
                 // 同刻改组不能让已参与运算的机柜再领一次预算
                 for (var part:servers) if (part.workTick==now) return 0;
             }
-            int tier=servers[0].tier,max=work(tier,shape),power=cost(tier)*servers.length;
+            int max=budget(false);
             if (start>=max) return 0;
+            int power=budget(true);
             int paid=(int)Math.ceilDiv((long)start*power,max);
             var first=servers[0];
             long available=stored();
@@ -537,6 +583,7 @@ final class ComputeServer {
     static final class Entity extends MachineLight implements MenuProvider {
         final int tier;
         final String kind;
+        final RunningParts parts;
         private final int[] singleSides=new int[5];
         private int[] clusterSides,centerSides;
         int[] sides=singleSides;
@@ -558,8 +605,10 @@ final class ComputeServer {
             var unit=(Unit)state.getBlock();
             tier=unit.tier;
             kind=unit.kind;
+            parts=server() && usable(tier)?new RunningParts(this,KIND,tier):null;
             origin=pos;
             bank=new Bank(Shape.SINGLE,pos,this);
+            if (parts!=null) parts.addListener(container->bank.chipsChanged());
             bank.dirty=true;
         }
 
@@ -570,13 +619,13 @@ final class ComputeServer {
         boolean busy() { return bank.transferring; }
         int capacity() { return server()?ComputeServer.capacity(tier):0; }
         int rate() { return server()?work(tier,Shape.SINGLE):0; }
-        int limit() { return assembled()?work(tier,shape):0; }
+        int limit() { return bank.budget(false); }
         int size() { return shape.size(); }
         private int count() { return assembled()?shape.servers():0; }
         int totalStored() { return bank.stored(); }
         int totalCapacity() { return Math.max(totalStored(),ComputeServer.capacity(tier)*count()); }
         int totalInput() { return input(tier)*count(); }
-        int totalCost() { return cost(tier)*count(); }
+        int totalCost() { return bank.budget(true); }
         boolean cooling() { return usable(tier) && shape!=Shape.SINGLE; }
         int water() { return bank.fluid(true); }
         int steam() { return bank.fluid(false); }
@@ -878,6 +927,7 @@ final class ComputeServer {
             if (!server()) tag.putString("ServerPart",kind);
             if (usable(tier)) {
                 if (server()) {
+                    parts.save(tag,lookup);
                     tag.putInt("Energy",energy);
                     if (water>0) tag.putInt("Water",water);
                     if (steam>0) tag.putInt("Steam",steam);
@@ -900,12 +950,17 @@ final class ComputeServer {
                 pull=(ports&1024)!=0;
                 push=(ports&2048)!=0;
                 lit=tag.getBoolean("Running");
+                if (parts!=null) parts.receive(tag);
                 int volume=tag.getByte("ArraySize");
                 shape=volume==Shape.CLUSTER.size()?Shape.CLUSTER:volume==Shape.CENTER.size()?Shape.CENTER:Shape.SINGLE;
                 origin=BlockPos.of(tag.getLong("ArrayOrigin"));
             } else {
                 boolean valid=usable(tier) && kind.equals(savedKind(tag));
                 boolean stores=valid && server();
+                if (stores) {
+                    parts.load(tag,lookup);
+                    bank.chipsChanged();
+                }
                 energy=stores?Math.max(0,tag.getInt("Energy")):0;
                 water=stores?Math.max(0,tag.getInt("Water")):0;
                 steam=stores?Math.max(0,tag.getInt("Steam")):0;
@@ -928,6 +983,7 @@ final class ComputeServer {
             var tag=new CompoundTag();
             tag.putInt("Ports",MachinePortState.encode(sides,pull,push));
             tag.putBoolean("Running",lit);
+            if (parts!=null) parts.send(tag);
             tag.putByte("ArraySize",(byte)size());
             tag.putLong("ArrayOrigin",origin.asLong());
             return withLight(tag);

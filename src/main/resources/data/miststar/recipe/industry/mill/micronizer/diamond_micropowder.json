@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 3,
+  "line": "micronizer",
+  "ticks": 100,
+  "first": {
+    "tag": "c:dusts/diamond"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:diamond_micropowder",
+    "count": 4
+  }
+}

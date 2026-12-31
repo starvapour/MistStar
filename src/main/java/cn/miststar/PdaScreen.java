@@ -65,8 +65,8 @@ final class AtlasTree {
         return MachineGuide.item(Factories.id(part,4));
     }
 
-    private static Node factoryPart(String part) {
-        return new Node("factory_"+part,superPart(part),Factories.id(part,Factories.minimum(part)));
+    private static Node factoryPart(String part,Node... children) {
+        return new Node("factory_"+part,superPart(part),Factories.id(part,Factories.minimum(part)),children);
     }
 
     private static Node lunar(String moon) {
@@ -1000,12 +1000,14 @@ final class AtlasTree {
                 factoryPart("bed"),factoryPart("mast"),factoryPart("duct"),factoryPart("coil"),factoryPart("prism")),
             new Node("machine_modules", superPart("drive"), null,
                 factoryPart("drive"),factoryPart("return"),factoryPart("catch"),factoryPart("enrich")),
-            new Node("machine_iron_lines", superPart("etch"), null,
-                factoryPart("etch"),factoryPart("lathe")),
-            new Node("machine_cnc_lines", superPart("vacuum"), null,
-                factoryPart("wash"),factoryPart("sorting"),factoryPart("vacuum"),factoryPart("optics")),
-            new Node("machine_advanced_lines", superPart("cryo"), null,
-                factoryPart("flotation"),factoryPart("fraction"),factoryPart("cryo"),factoryPart("resonance"))),
+            new Node("factory_ore_lines", superPart("wash"), null,
+                factoryPart("wash"),factoryPart("flotation"),factoryPart("sorting"),factoryPart("fraction"),factoryPart("micronizer")),
+            new Node("factory_forming_lines", superPart("vacuum"), null,
+                factoryPart("lathe"),factoryPart("optics"),factoryPart("vacuum"),factoryPart("evaporation")),
+            new Node("factory_microfab_lines", superPart("lithography"), null,
+                factoryPart("etch"),factoryPart("lithography"),factoryPart("coating"),factoryPart("deposition")),
+            new Node("factory_thermal_lines", superPart("cryo"), null,
+                factoryPart("annealing"),factoryPart("cryo"),factoryPart("resonance"))),
         new Node("tech1_power", MachineGuide.item("super_generator"), null,
             new Node("machine_power", MachineGuide.item("super_generator"), null,
                 new Node("machine_generator", MachineGuide.item("super_generator"), "iron_generator"),
@@ -1017,12 +1019,13 @@ final class AtlasTree {
             new Node("power_storage", MachineGuide.item("super_cell"), null,
                 new Node("machine_cell", MachineGuide.item("super_cell"), "iron_cell"),
                 new Node("machine_battery", MachineGuide.item("super_battery"), "iron_battery")),
-            new Node("power_iron_stations", superPart("wind"), null,
-                factoryPart("wind"),factoryPart("hydro")),
-            new Node("power_cnc_stations", superPart("turbine"), null,
-                factoryPart("turbine"),factoryPart("geothermal"),factoryPart("biomass"),factoryPart("solar")),
-            new Node("power_advanced_stations", superPart("fusion"), null,
-                factoryPart("combined_cycle"),factoryPart("fission"),factoryPart("fusion"))),
+            new Node("power_renewable_stations", superPart("wind"), null,
+                factoryPart("wind"),factoryPart("hydro"),factoryPart("geothermal"),factoryPart("solar")),
+            new Node("power_thermal_stations", superPart("turbine"), null,
+                factoryPart("biomass"),factoryPart("turbine"),factoryPart("combined_cycle")),
+            new Node("power_nuclear_stations", superPart("fusion"), null,
+                factoryPart("fission",new Node("nuclear_accident",Wildlife.get("spent_fuel_rod"),null)),
+                factoryPart("fusion"))),
         new Node("tech1_compute", MachineGuide.item("super_server"), null,
             new Node("compute_core", MachineGuide.item("super_server"), null,
                 new Node("machine_server", MachineGuide.item("super_server"), "cnc_server")),
@@ -1156,11 +1159,18 @@ final class AtlasTree {
         link("factory_wind","factory_hydro");
         link("factory_hydro","xun_riverwheel");
         link("factory_fission","mineral_uranium","factory_fusion");
+        link(AccidentGuide.PAGE,"factory_fission","radiation_protection","siphon_algae_chestplate","lead_chestplate");
         link("factory_fusion","alloy_lanthanum_nickel","factory_fraction","factory_cryo","factory_resonance");
         link("factory_etch","factory_wash","factory_flotation","factory_optics","factory_turbine");
         link("factory_sorting","machine_mill","ore_gems_crystals","ore_energy_industrial","mineral_quartz_sand");
         link("factory_enrich","machine_mill","ore_gems_crystals");
         link("factory_vacuum","factory_optics","factory_coil","factory_resonance","factory_combined_cycle");
+        link("factory_evaporation","machine_gas_pipe",PhaseTank.GAS,"mineral_cinnabar","factory_coating","factory_deposition");
+        link("factory_micronizer","machine_mill","ore_gems_crystals","factory_sorting","factory_coating");
+        link("factory_coating","factory_lathe","factory_annealing","factory_lithography");
+        link("factory_lithography","factory_etch","factory_evaporation","factory_deposition","machine_server");
+        link("factory_annealing","factory_cryo");
+        link("factory_deposition","factory_annealing","factory_cryo","factory_resonance");
         link("machine_cell","machine_energy_pipe","mineral_lithium");
         link("machine_liquid_pipe",PhaseTank.LIQUID,"machine_pump");
         link("machine_gas_pipe",PhaseTank.GAS);
@@ -2060,20 +2070,20 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutFactories(Node root,Point origin) {
-            // 左侧安放结构构件与改装模块，中上与右侧依次展开三档多方块加工产线
-            int[][] hubs={{-245,-85},{-210,105},{0,-130},{225,-80},{235,105}};
-            double[] dirs={-Math.PI*.82,Math.PI*.75,-Math.PI*.50,-Math.PI*.19,Math.PI*.22};
-            double[] spans={132.,96.,62.,118.,112.};
-            int[] rIns={86,124,88,86,86},rOuts={138,158,88,135,134};
+            // 左侧安放结构构件与改装模块，上右下依工艺功能展开四类多方块加工产线
+            int[][] hubs={{-275,-105},{-245,120},{0,-165},{275,-110},{275,115},{0,165}};
+            double[] dirs={-Math.PI*.84,Math.PI*.78,-Math.PI*.50,-Math.PI*.16,Math.PI*.18,Math.PI*.50};
+            double[] spans={130.,106.,128.,106.,106.,86.};
+            int[] rIns={86,86,86,86,86,86},rOuts={138,130,138,130,130,126};
             placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
         }
 
         private void layoutPower(Node root,Point origin) {
-            // 左侧上下分置单机发电与储电，右侧按基础、数控与高阶三排展开大型发电站
-            int[][] hubs={{-240,-75},{-185,125},{185,-125},{245,5},{185,130}};
-            double[] dirs={-Math.PI*.92,Math.PI*.76,-Math.PI*.32,0.,Math.PI*.32};
-            double[] spans={136.,64.,62.,108.,92.};
-            int[] rIns={90,90,88,86,86},rOuts={146,90,88,134,126};
+            // 左侧上下分置单机发电与储电，右侧按自然能、热机与核能展开三类大型发电站
+            int[][] hubs={{-250,-75},{-195,135},{210,-150},{265,15},{185,170}};
+            double[] dirs={-Math.PI*.92,Math.PI*.76,-Math.PI*.28,0.,Math.PI*.38};
+            double[] spans={136.,64.,108.,88.,66.};
+            int[] rIns={90,90,86,86,90},rOuts={146,90,134,128,90};
             placeMachineGroups(root,origin,0,hubs,dirs,spans,rIns,rOuts);
         }
 
@@ -2848,6 +2858,7 @@ final class PdaScreen extends Screen {
     }
 
     private static Component unlockHint(Node node) {
+        if (node.key.equals(AccidentGuide.PAGE)) return Component.translatable("pda.miststar.scan_accident");
         if (node.key.equals(Survey.INDIGO_FARMING)) return Component.translatable("pda.miststar.scan_indigo");
         if (node.key.equals(Survey.GIANT_FRUIT)) return Component.translatable("pda.miststar.find_giant_fruit");
         for (var field:Survey.CULTIVARS) if (node.key.equals(field.entry()))
@@ -3731,7 +3742,8 @@ final class PdaScreen extends Screen {
             return sheet==0 && !locked(selected);
         if (xiPage() || barkPage() || sentinelEchoPage() || characterPage()) return true;
         if (directoryPage() || selected!=null && LunarJournal.site(selected.key)) return false;
-        if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key))) return false;
+        if (selected!=null && (Bank.ENTRY.equals(selected.key) || Bank.OUTPOST.equals(selected.key)
+                || AccidentGuide.PAGE.equals(selected.key))) return false;
         if (selected!=null && sheet==0 && Specimen.hasNpcPreview(selected.key)) return true;
         return selected!=null && sheet==0 && !Survey.COCOON.contains(selected.key) && !StellarSpot.ID.equals(selected.key) && !Flyby.ID.equals(selected.key)
                 && (Survey.SCANNABLE.contains(selected.key) || selected.key.equals("planet"));

@@ -80,6 +80,7 @@
     "#c:buckets/molten_iron_carbon",
     "#c:buckets/molten_bitumen",
     "#c:buckets/molten_amber",
-    "#c:buckets/molten_flowing_crystal"
+    "#c:buckets/molten_flowing_crystal",
+    "#c:buckets/molten_mercury"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_saw_blade"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:plates/steel"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_saw_blade",
+    "count": 1
+  }
+}

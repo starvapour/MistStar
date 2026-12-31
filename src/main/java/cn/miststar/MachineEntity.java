@@ -59,6 +59,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     final MachineAssembler assembler;
     final IndustrialFluids fluids;
     final IndustrialWork industry;
+    final RunningParts parts;
     private final Map<ResourceLocation,Integer> smelted=new HashMap<>();
     int progress,duration,wear,energy,water,mode;
     int burnTime,burnDuration;
@@ -85,6 +86,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         kind=machine.kind;
         tier=machine.tier;
         id=machine.id;
+        parts=new RunningParts(this,kind,tier);
         items=NonNullList.withSize(kind.equals("assembler")?14:kind.equals("sawmill")?6:5,ItemStack.EMPTY);
         fluids=new IndustrialFluids(this);
         industry=new IndustrialWork(this);
@@ -125,6 +127,10 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     private int speed() { return ProcessorTuning.speed(kind,tier); }
     int energyPerStep() { return ProcessorTuning.energyPerStep(kind,tier); }
+    private int ratedPower() {
+        long base=(long)speed()*energyPerStep();
+        return (int)((base*parts.percent("")*(100-parts.saving())+9999)/10000);
+    }
     int energyCapacity() { return ProcessorTuning.energyCapacity(kind,tier); }
     int fluidCapacity() { return ProcessorTuning.fluidCapacity(kind,tier); }
     void changed() { setChanged(); }
@@ -485,7 +491,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 water+=1000;
                 changed();
             }
-            running=sufficientPower();
+            running=parts.percent("")>0 && sufficientPower();
         }
         // 断电或松开曲柄时保留同一批的进度，取走必要原料后应能立刻换方。
         if (assembler==null && !running && progress>0 && !industry.paused()) {
@@ -520,7 +526,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     // 以配方为单位提交，缺电或出料受阻时保留同一批的进度
     boolean work(int speed) {
-        if (!industry.flush()) return false;
+        if (parts.percent("")==0 || !industry.flush()) return false;
         if (marked<0 || industrialLock) {
             var job=industry.job();
             if (job!=null) {
@@ -537,14 +543,12 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
             if (job==null) return false;
             recipeId=job.recipe;
             duration=job.ticks;
+            industry.resetCycle();
         }
         if (job.output.isEmpty() || !fitsOutput(job.output,true)) return false;
         if (job.water>0) display.water();
-        int step=Math.min(speed,duration-progress);
-        int cost=energyPerStep();
-        if (tier>=2) step=Math.min(step,energy/cost);
+        int step=industry.advance(speed,0,0,0);
         if (step<=0) return false;
-        energy-=cost*step;
         progress+=step;
         changed();
         if (progress<duration) return true;
@@ -631,6 +635,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
         super.saveAdditional(tag,lookup);
         ContainerHelper.saveAllItems(tag,items,lookup);
+        parts.save(tag,lookup);
         tag.putInt("Wear",wear);
         fluids.save(tag,lookup);
         industry.save(tag,lookup);
@@ -667,6 +672,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
             coast=tag.getBoolean("Turning")?1:0;
             wear=tag.getInt("Wear");
             display.receive(tag);
+            parts.receive(tag);
             if (tag.contains("Ports")) {
                 int bits=tag.getInt("Ports");
                 shownPorts=bits;
@@ -681,6 +687,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         items.clear();
         cached=null;
         ContainerHelper.loadAllItems(tag,items,lookup);
+        parts.load(tag,lookup);
         fluids.load(tag,lookup);
         industry.load(tag,lookup);
         if (assembler!=null) assembler.load(tag,lookup);
@@ -717,6 +724,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         tag.putInt("Wear",wear);
         if (tier>=2) tag.putInt("Ports",portBits());
         display.send(tag);
+        parts.send(tag);
         return withLight(tag);
     }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
@@ -747,7 +755,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case 9,10,11,12,13 -> level!=null && level.isClientSide?sides[key-9]:shownPort(key-9);
                 case 14 -> marked;
                 case 15 -> industrialLock?2:premixed?1:0;
-                case 16 -> (speed()*energyPerStep())&65535;
+                case 16 -> ratedPower()&65535;
                 case 17,18,19,20,MachineMenu.INPUT_HIGH,MachineMenu.OUTPUT_HIGH -> fluids.data(key);
                 case 21 -> industry.lineIndex();
                 case MachineMenu.WATER_HIGH -> water>>>16;
@@ -755,7 +763,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
                 case MachineMenu.ENERGY_CAP+1 -> energyCapacity()>>>16;
                 case MachineMenu.FLUID_CAP -> fluidCapacity()&65535;
                 case MachineMenu.FLUID_CAP+1 -> fluidCapacity()>>>16;
-                case MachineMenu.RATE_HIGH -> (speed()*energyPerStep())>>>16;
+                case MachineMenu.RATE_HIGH -> ratedPower()>>>16;
                 case MachineMenu.STEP_COST -> energyPerStep();
                 case MachineMenu.BURN_TIME -> burnTime&65535;
                 case MachineMenu.BURN_TIME+1 -> burnTime>>>16;

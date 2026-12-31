@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 200,
+  "first": {
+    "item": "miststar:cnc_wind_wheel"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:quartz_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:super_wind_wheel",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:aluminum_vapor",
+    "amount": 20
+  }
+}

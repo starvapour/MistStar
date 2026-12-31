@@ -110,8 +110,8 @@ final class RemoteTrade {
         if (!shop.contains("Offers")) return new MerchantOffers();
         var offers = MerchantOffers.CODEC.parse(player.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                 shop.get("Offers")).getOrThrow();
-        if (offers.stream().anyMatch(NpcTrades::exchange)) {
-            // 旧信按货单下标分段，删除兑换时同步压缩下标和已读数。
+        if (offers.stream().anyMatch(NpcTrades::retired)) {
+            // 旧信按货单下标分段，撤下旧交易时同步压缩下标和已读数
             var letters = shop.getList("Letters", Tag.TAG_COMPOUND);
             var kept = new ListTag();
             var goods = new MerchantOffers();
@@ -121,7 +121,7 @@ final class RemoteTrade {
                 int end = i + 1 < letters.size() ? letters.getCompound(i + 1).getInt("Start") : offers.size();
                 int start = goods.size();
                 for (var row : offers.subList(letter.getInt("Start"), end))
-                    if (!NpcTrades.exchange(row)) goods.add(row);
+                    if (!NpcTrades.retired(row)) goods.add(row);
                 if (start == goods.size()) continue;
                 letter.putInt("Start", start);
                 kept.add(letter);

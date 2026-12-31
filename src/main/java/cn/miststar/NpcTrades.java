@@ -192,6 +192,13 @@ final class NpcTrades {
                 && (money(item) || item instanceof HeartwoodCoin);
     }
 
+    // 旧商人和远程货单都要撤下虹吸藻制品，星岚的活株由独立的交易表管理
+    static boolean retired(MerchantOffer offer) {
+        var result = offer.getResult();
+        return exchange(offer) || result.is(Wildlife.get(SiphonAlgae.FILM))
+                || result.is(Wildlife.get(SiphonAlgae.LAMINATE));
+    }
+
     private static boolean money(Item item) {
         return item == WHITE || item == BLUE || item == PURPLE || item == RED || item == Items.EMERALD;
     }
@@ -310,10 +317,7 @@ final class NpcTrades {
                         sell(10, local("sea_boat"), 1);
                         sell(12, local("resin_grass_book_mould"), 1);
                     }
-                    case 4 -> {
-                        sell(22, local("living_timewheel"), 1);
-                        sell(18, local("siphon_algae_laminate"), 2);
-                    }
+                    case 4 -> sell(22, local("living_timewheel"), 1);
                     case 5 -> {
                         book(BLUE, 36, Enchantments.AQUA_AFFINITY, 1, Enchantments.DEPTH_STRIDER, 2);
                         special(PURPLE, 1, 16, "xihai_gill_rebreather");
@@ -337,14 +341,8 @@ final class NpcTrades {
                         sell(8, local("glow_post"), 3);
                         sell(10, Items.GLOW_INK_SAC, 4);
                     }
-                    case 4 -> {
-                        sell(16, PotionContents.createItemStack(Items.POTION, Potions.NIGHT_VISION));
-                        sell(16, local("siphon_algae_film"), 3);
-                    }
-                    case 5 -> {
-                        sell(28, local("sea_carved_lamp"), 4);
-                        sell(32, local("siphon_algae_laminate"), 3);
-                    }
+                    case 4 -> sell(16, PotionContents.createItemStack(Items.POTION, Potions.NIGHT_VISION));
+                    case 5 -> sell(28, local("sea_carved_lamp"), 4);
                 }
             }
             case XIHAI_ATTENDANT -> {

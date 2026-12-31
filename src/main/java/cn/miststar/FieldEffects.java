@@ -35,7 +35,7 @@ final class FieldEffects {
     public static void defend(LivingIncomingDamageEvent event) {
         var target=event.getEntity();
         var source=event.getSource();
-        if (target.level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (target.level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(MoltenCore.RADIATION)) return;
         float amount=event.getAmount();
         if (amount>6 && target.hasEffect(Conditions.ward())) amount*=.55f;
         if (source.is(DamageTypeTags.IS_FALL) && target.hasEffect(Conditions.gale())) amount*=.5f;

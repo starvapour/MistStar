@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "miststar:factory_evaporation"
+    },
+    {
+      "tag": "c:plates/magnalium"
+    },
+    {
+      "tag": "c:plates/nickel_aluminide"
+    },
+    {
+      "item": "miststar:superconducting_core"
+    }
+  ],
+  "result": {
+    "id": "miststar:super_factory_evaporation",
+    "count": 1
+  }
+}

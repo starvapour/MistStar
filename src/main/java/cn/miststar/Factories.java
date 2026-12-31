@@ -96,7 +96,13 @@ final class Factories {
             plan("biomass","biomass_generator",3,"@squeezer","+AXH*","DDDDD","+DDD*"),
             plan("solar","solar_generator",3,"@pump","BB+AXH*BB","MBMDMDMBM","BBDDDDDBB","MBMDMDMBM","+BBDDDBB*",
                     "MBMDTDMBM","BBBBBBBBB","MBMBMBMBM","BBBBBBBBB","MBMBMBMBM"),
-            plan("fission","generator",4,"@pump","+AXH*","DCCCD","DCCCD","DCCCD","+DDD*"));
+            plan("fission","generator",4,"@pump","+AXH*","DCCCD","DCCCD","DCCCD","+DDD*"),
+            plan("evaporation","melter",3,"@pump","AXH","+D*","+D*"),
+            plan("micronizer","mill",3,"@sifter","+AXH*","+DDD*"),
+            plan("coating","squeezer",3,"@pump","AXH","+D*","+D*"),
+            plan("lithography","fitter",3,"@wiremill","+AXH*","+DDD*"),
+            plan("annealing","melter",4,"@freezer","+AXH*","DCCCD","+DDD*"),
+            plan("deposition","squeezer",5,"@alloy","+AXH*","DCPCD","+DDD*"));
 
     // 保留原有可工作档的注册名，前代摆件和更高档另加材质前缀。
     private static final Map<String,Integer> MINIMUM=minimums();

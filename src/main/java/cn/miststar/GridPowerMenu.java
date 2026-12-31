@@ -48,6 +48,8 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     final boolean nuclear;
     final int tier;
     private final int machineSlots;
+    final RunningParts parts;
+    final int rotorSlot;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
@@ -136,6 +138,16 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         for (int row=0;row<3;row++) for (int col=0;col<9;col++)
             addSlot(new Slot(inv,9+9*row+col,left+18*col,141+18*row));
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,left+18*col,199));
+        // 装配变化只改变所需轮组，槽位保持在背包之后，旧件随时可以取出
+        parts=owner.level().isClientSide?new RunningParts(null,kind,tier):e.parts;
+        rotorSlot=parts.getContainerSize()>0?slots.size():-1;
+        if (rotorSlot>=0) addSlot(new Slot(parts,0,61,SLOT_Y) {
+            @Override public int getMaxStackSize() { return 1; }
+            @Override public boolean mayPlace(ItemStack stack) {
+                var current=owner.level().isClientSide?line():Factories.inspect(machine);
+                return parts.accepts(current.id(),0,stack);
+            }
+        });
         addDataSlots(data);
         signal=addDataSlot(MachineRedstone.slot(machine));
         addDataSlots(modules);
@@ -215,6 +227,10 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     int output() { return (value(6)&65535)|(value(18)<<16); }
     int water() { return (value(19)&65535)|(value(20)<<16); }
     int batterySlot() { return geothermal?0:1; }
+    int production() {
+        var line=line();
+        return PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+    }
 
     private int extraValue(int field) {
         int offset=BASE_SIZE+field*2;
@@ -304,10 +320,11 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         var stack=slot.getItem();
         var before=stack.copy();
-        if (index<machineSlots) {
-            if (!moveItemStackTo(stack,machineSlots,slots.size(),true)) return ItemStack.EMPTY;
+        if (index<machineSlots || index==rotorSlot) {
+            if (!moveItemStackTo(stack,machineSlots,machineSlots+36,true)) return ItemStack.EMPTY;
         } else {
-            int target=!geothermal && getSlot(0).mayPlace(stack)?0:batterySlot();
+            int target=rotorSlot>=0 && getSlot(rotorSlot).mayPlace(stack)?rotorSlot:
+                    !geothermal && getSlot(0).mayPlace(stack)?0:batterySlot();
             if (!getSlot(target).mayPlace(stack) || !moveItemStackTo(stack,target,target+1,false)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);

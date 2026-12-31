@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 5,
+  "line": "resonance",
+  "ticks": 400,
+  "first": {
+    "item": "miststar:iridescent_multilayer_chip"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:resonant_matrix"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:vein_compute_chip",
+    "count": 1
+  }
+}

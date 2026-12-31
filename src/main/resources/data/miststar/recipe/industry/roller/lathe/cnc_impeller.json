@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 2,
+  "line": "lathe",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:iron_impeller"
+  },
+  "first_count": 1,
+  "second": {
+    "tag": "c:plates/aluminum_bronze"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cnc_impeller",
+    "count": 1
+  }
+}

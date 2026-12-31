@@ -30,7 +30,7 @@ final class PowerStation {
     }
 
     enum Condition {
-        READY,NIGHT,SHADE,DIM,WIND,HYDRO,COOLING,HOT_FLUID,UNLOADED,WATER,DISPLAY_ONLY,REACTOR_FULL,STEAM_FULL,COMPUTE,REDSTONE;
+        READY,NIGHT,SHADE,DIM,WIND,HYDRO,COOLING,HOT_FLUID,UNLOADED,WATER,DISPLAY_ONLY,REACTOR_FULL,STEAM_FULL,COMPUTE,REDSTONE,ROTOR;
 
         Component label() {
             return Component.translatable("menu.miststar.grid.condition."+name().toLowerCase(Locale.ROOT));

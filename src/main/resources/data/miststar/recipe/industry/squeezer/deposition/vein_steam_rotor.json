@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 5,
+  "line": "deposition",
+  "ticks": 280,
+  "first": {
+    "item": "miststar:super_steam_rotor"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:diamond_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:vein_steam_rotor",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:tungsten_vapor",
+    "amount": 30
+  }
+}

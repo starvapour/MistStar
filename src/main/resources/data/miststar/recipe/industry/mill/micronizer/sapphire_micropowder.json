@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 3,
+  "line": "micronizer",
+  "ticks": 100,
+  "first": {
+    "tag": "c:dusts/sapphire"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:sapphire_micropowder",
+    "count": 4
+  }
+}

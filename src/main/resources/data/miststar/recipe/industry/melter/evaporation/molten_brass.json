@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "evaporation",
+  "ticks": 20,
+  "input_fluid": {
+    "id": "miststar:brass_vapor",
+    "amount": 10
+  },
+  "output_fluid": {
+    "id": "miststar:molten_brass",
+    "amount": 10
+  }
+}

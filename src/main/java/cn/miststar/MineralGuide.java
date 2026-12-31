@@ -72,6 +72,7 @@ final class MineralGuide {
                 case "netherite" -> "mineral_ancient_debris";
                 case "manganese" -> "mineral_manganese_nodule";
                 case "bauxite" -> "mineral_aluminum";
+                case "mercury" -> "mineral_cinnabar";
                 case "bitumen" -> "mineral_oil_sand";
                 case "amber" -> AMBER;
                 default -> "mineral_"+material;

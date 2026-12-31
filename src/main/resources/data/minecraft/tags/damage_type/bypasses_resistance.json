@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "miststar:space_dissociation"
+    "miststar:space_dissociation",
+    "miststar:reactor_blast",
+    "miststar:core_radiation"
   ]
 }

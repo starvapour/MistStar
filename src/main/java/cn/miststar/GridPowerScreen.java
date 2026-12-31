@@ -141,7 +141,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         if (!steam) return tip.append("\n").append(grid("reactor_hint"));
         if (menu.steamInput()) return tip.append("\n").append(grid("steam_first"));
         if (boiling()) tip.append("\n").append(Component.translatable("inspect.miststar.steam_rate",
-                menu.steamOutput(),PowerStation.production(menu.line(),menu.kind,menu.tier)/SteamCycle.HEAT));
+                menu.steamOutput(),menu.production()/SteamCycle.HEAT));
         return tip;
     }
 
@@ -160,14 +160,23 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
 
     Component gaugeHint(int x,int y) { return gaugeHint(banks(),x,y); }
 
+    private Component rotorHint() {
+        var line=menu.line().id();
+        int percent=menu.parts.percent(line);
+        var required=menu.parts.required(line,0);
+        return percent==0?grid("rotor_needed",required):grid("rotor_power",required,percent,menu.production());
+    }
+
     private Component statusHint(Factories.Line line) {
         if (menu.paused()) return grid("rebuild",station(17));
+        if (menu.rotorSlot>=0 && menu.parts.percent(line.id())==0) return rotorHint();
         if (boiling()) return Component.translatable("inspect.miststar.steam_rate",menu.steamOutput(),
-                PowerStation.production(line,menu.kind,menu.tier)/SteamCycle.HEAT);
+                menu.production()/SteamCycle.HEAT);
         if (!line.id().isEmpty()) return grid("actual",menu.output()).copy().append("\n")
-                .append(grid("station_help",station(21),PowerStation.production(line,menu.kind,menu.tier),
+                .append(grid("station_help",station(21),menu.production(),
                         PowerStation.rate(line,menu.tier),line.saving()+line.recovery()));
         if (menu.kind.equals(MachineGuide.HAND)) return grid("hand_hint");
+        if (menu.rotorSlot>=0) return grid("actual",menu.output()).copy().append("\n").append(rotorHint());
         return menu.generator?grid("actual",menu.output()):grid("portable");
     }
 
@@ -187,11 +196,13 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
                 if (!hoveredSlot.hasItem()) {
                     if (hoveredSlot.index==menu.batterySlot()) tip=grid("charge_help");
                     else if (hoveredSlot.index==0) tip=fuelHint(menu.line());
+                    else if (hoveredSlot.index==menu.rotorSlot) tip=rotorHint();
                     else if (spentSlot() && hoveredSlot.index==2) tip=Machines.item("spent_fuel_rod").getDescription();
                 }
             } else if (y>=102 && y<124) {
                 if (x>=156 && x<200) tip=grid("charge_help");
-                else if (spentSlot() && x>=90 && x<130) tip=Machines.item("spent_fuel_rod").getDescription();
+                else if (spentSlot() && x>=105 && x<130) tip=Machines.item("spent_fuel_rod").getDescription();
+                else if (menu.rotorSlot>=0 && x>=58 && x<154) tip=rotorHint();
                 else if (x>=8 && x<90 && menu.geothermal) tip=hotHint();
                 else if (x>=8 && x<90 && menu.getSlot(0).isActive()) tip=fuelHint(menu.line());
             }
@@ -253,6 +264,8 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         int value=steam?menu.steamOutput():menu.output();
         Component heading=null;
         if (menu.paused()) heading=grid("rebuild",station(17));
+        else if (menu.condition()==PowerStation.Condition.ROTOR)
+            heading=grid("rotor_needed",menu.parts.required(menu.line().id(),0));
         else if (alert) heading=menu.condition().label();
         else if (menu.value(21)>0) heading=station(21);
         else if (menu.kind.equals(MachineGuide.HAND)) heading=grid("hand");
@@ -302,13 +315,19 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
             Component name=fluid.isEmpty()?grid("hot_fluid"):fluid.getHoverName().copy().append(" · "+menu.heatTemperature()+" °C");
             fit(g,name,8,109,144,0xff00567a,false);
         } else if (menu.getSlot(0).isActive()) {
-            fit(g,grid(menu.tower()?"water":"fuel"),34,109,55,0xff00567a,false);
+            fit(g,grid(menu.tower()?"water":"fuel"),33,109,menu.rotorSlot>=0?23:55,0xff00567a,false);
         }
-        if (spentSlot()) center(g,grid("spent"),109,109,37,0xff8a3d00);
+        if (menu.rotorSlot>=0) {
+            int percent=menu.parts.percent(menu.line().id());
+            var value=percent>0?Component.literal(percent+"%"):grid("rotor_slot");
+            fit(g,value,82,109,spentSlot()?22:66,percent>0?0xff3f3974:0xff9e381a,false);
+        }
+        if (spentSlot()) center(g,grid("spent"),117,109,22,0xff8a3d00);
         center(g,grid("charge"),178,109,41,0xff155929);
         for (var slot:menu.slots) if (slot.isActive()) {
             boolean battery=slot.index==menu.batterySlot();
-            well(g,slot.x,slot.y,battery?FE:slot.index==0?IN:menu.nuclear && slot.index==2?OUT:0);
+            well(g,slot.x,slot.y,battery?FE:slot.index==menu.rotorSlot?PART_EDGE:
+                    slot.index==0?IN:menu.nuclear && slot.index==2?OUT:0);
             if (battery && !slot.hasItem()) bolt(g,slot.x,slot.y);
         }
         g.fill(8,126,BODY-8,127,0xff999999);

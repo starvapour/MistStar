@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FXF",
+    "YGY",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "X": {
+      "item": "miststar:mercury_lamp"
+    },
+    "Y": {
+      "tag": "c:gems/quartz"
+    }
+  },
+  "result": {
+    "id": "miststar:factory_lithography",
+    "count": 1
+  }
+}

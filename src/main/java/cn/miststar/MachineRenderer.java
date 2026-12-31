@@ -11,20 +11,25 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -37,6 +42,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
     private static final double TURN=2*Math.PI;
     private static final int[] FIRE_X={12,13,13,19,16,16};
     private static volatile Rig[] pending;
+    private static volatile Map<String,Part[][]> prepared;
     private static Map<String,Part[][]> models=Map.of();
     private final Map<BlockEntity,Clock> clocks=new WeakHashMap<>();
 
@@ -72,9 +78,12 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
             event.register(joint.location(skin));
     }
 
-    @SubscribeEvent public static void baked(ModelEvent.BakingCompleted event) {
+    // 先装入实际工作座，再由 CompactModels 和 InventoryPose 接管简化模型与物品栏位移
+    @SubscribeEvent(priority=EventPriority.HIGH)
+    public static void prepare(ModelEvent.ModifyBakingResult event) {
         var result=new HashMap<String,Part[][]>();
         var random=RandomSource.create(42L);
+        var fittings=new WorkingPartRenderer(event.getModels());
         for (var rig:pending) {
             var stages=new Part[rig.stages.length][rig.joints.length];
             for (int i=0;i<stages.length;i++) for (int j=0;j<rig.joints.length;j++) {
@@ -82,11 +91,42 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
                 var model=event.getModels().get(joint.location(rig.stages[i]));
                 var faces=model.getQuads(null,null,random,ModelData.EMPTY,null);
                 // 5 是背包原稿里的示范坯。工作中的实体另以真实库存绘制工件。
-                stages[i][j]=new Part(joint,faces.stream().filter(q->q.getTintIndex()!=5).toArray(BakedQuad[]::new));
+                var body=faces.stream().filter(q->q.getTintIndex()!=5).toArray(BakedQuad[]::new);
+                stages[i][j]=new Part(joint,body,fittings.mount(rig.id,joint.index,body));
+            }
+            for (var part:stages[0]) if (part.mount!=null) {
+                emptyMachine(event.getModels(),rig.id,stages[0],random);
+                break;
             }
             result.put(rig.id,stages);
         }
-        models=result;
+        prepared=result;
+    }
+
+    @SubscribeEvent public static void baked(ModelEvent.BakingCompleted event) {
+        models=prepared;
+        prepared=null;
+    }
+
+    // 机器拆下时零件独立退回，图标沿用朝南机壳、静止关节和空夹座
+    private static void emptyMachine(Map<ModelResourceLocation,BakedModel> baked,String id,Part[] parts,RandomSource random) {
+        var name=Cocoon.id(id);
+        var state=BuiltInRegistries.BLOCK.get(name).defaultBlockState().setValue(Machines.FACING,Direction.SOUTH);
+        var shell=baked.get(BlockModelShaper.stateToModelLocation(state));
+        if (shell==null) return;
+        baked.computeIfPresent(new ModelResourceLocation(name,"inventory"),(key,item)->{
+            var builder=new SimpleBakedModel.Builder(false,true,true,item.getTransforms(),item.getOverrides())
+                    .particle(item.getParticleIcon());
+            for (var face:shell.getQuads(state,null,random,ModelData.EMPTY,null)) builder.addUnculledFace(face);
+            // 世界里的状态标记仅供动画用，物品着色器按材质原色显示
+            Consumer<BakedQuad> add=q->builder.addUnculledFace(q.isTinted()
+                    ?new BakedQuad(q.getVertices(),-1,q.getDirection(),q.getSprite(),q.isShade(),q.hasAmbientOcclusion()):q);
+            for (var part:parts) {
+                if (part.mount!=null) part.mount.empty(add);
+                else for (var face:part.faces) add.accept(face);
+            }
+            return builder.build();
+        });
     }
 
     private record Rig(String id,String[] stages,Joint[] joints) {}
@@ -158,6 +198,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
                               int light,int overlay) {
         if (!machine.getBlockState().getValue(ComputeServer.FORMED)) {
             draw(machine,machine.id(),machine.turning() || machine.running(),partial,pose,buffers,light,overlay);
+            ComputeServerRenderer.indicators(machine,pose,buffers,light,overlay);
             return;
         }
         // 拼合后的柜体和端口由阵列统一选择细节等级
@@ -176,7 +217,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         draw(crank,crank.id,crank.turning(),partial,pose,buffers,light,overlay);
     }
 
-    // 六面外壳已在区块网格中，近中景只补表面的工作灯和端口
+    // 六面外壳已在区块网格中，近中景只补表面的指示灯和端口
     private static void compact(BlockEntity machine,float partial,PoseStack pose,MultiBufferSource buffers,
                                 int light,int overlay) {
         if (machine instanceof MachineEntity e) e.impactPending=false;
@@ -196,6 +237,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         if (((Machines.Housing)machine.getBlockState().getBlock()).tier>=2)
             CompactDraw.ports(machine,pose,buffers,light,overlay);
         float time=machine.getLevel().getGameTime()%3600+partial;
+        CompactFittings.draw(machine,pose,buffers,light,overlay);
         CompactDraw.activity(pose,buffers,Direction.SOUTH,light,overlay,active,time);
         pose.popPose();
     }
@@ -228,19 +270,26 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         };
         double rotation=manual || work==null?clocks.computeIfAbsent(machine,key->new Clock()).advance(machine,turning,partial):0;
         double time=machine instanceof PipeAssembler.Entity press?press.phase(partial):work!=null?work.phase():rotation;
+        RunningParts fittings=switch (machine) {
+            case MachineEntity e -> e.parts;
+            case GridPowerEntity e -> e.parts;
+            default -> null;
+        };
+        if (fittings!=null && (fittings.getContainerSize()==0 || MachineDetail.range(machine.getBlockPos())!=0))
+            fittings=null;
         pose.pushPose();
         orient(machine,pose);
         var solid=ItemFaceBatch.forModel(buffers.getBuffer(Sheets.solidBlockSheet()));
         boolean ice=false;
         for (var part:parts) {
             part.draw(pose,solid,light,overlay,manual && part.joint.axis.equals("y") && !part.joint.mode.equals("slide")
-                    ?rotation:time,active,false,work);
+                    ?rotation:time,active,false,work,fittings);
             ice|=part.joint.glass;
         }
         if (ice) {
             var glass=ItemFaceBatch.forModel(buffers.getBuffer(Sheets.translucentCullBlockSheet()));
             for (var part:parts) if (part.joint.glass)
-                part.draw(pose,glass,light,overlay,time,active,true,work);
+                part.draw(pose,glass,light,overlay,time,active,true,work,null);
         }
         if (machine instanceof MachineEntity e) {
             MachineWorkpiece.render(work,pose,buffers,light,overlay,partial);
@@ -257,14 +306,15 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
         pose.popPose();
     }
 
-    private record Part(Joint joint,BakedQuad[] faces) {
+    private record Part(Joint joint,BakedQuad[] faces,WorkingPartRenderer.Mount mount) {
         private void draw(PoseStack pose,VertexConsumer out,int light,int overlay,double time,
-                          boolean active,boolean glass,MachineWorkpiece.Frame work) {
-            if (faces.length==0) return;
+                          boolean active,boolean glass,MachineWorkpiece.Frame work,RunningParts fittings) {
+            boolean fitted=mount!=null && fittings!=null;
+            if (!fitted && faces.length==0) return;
             pose.pushPose();
             joint.apply(pose,time,work);
             var frame=pose.last();
-            for (var face:faces) {
+            for (var face:fitted?mount.base():faces) {
                 int effect=face.getTintIndex();
                 if (glass!=(effect==4)) continue;
                 boolean lamp=effect>0 && effect<4;
@@ -280,6 +330,7 @@ final class MachineRenderer implements BlockEntityRenderer<MachineEntity> {
                 out.putBulkData(frame,face,brightness,brightness,brightness,1,
                         active && lamp?LightTexture.FULL_BRIGHT:light,overlay);
             }
+            if (fitted) mount.draw(pose,out,light,overlay,time,fittings);
             pose.popPose();
         }
     }

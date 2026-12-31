@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "item": "minecraft:glass"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:quartz_micropowder"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:coated_lens",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:silver_vapor",
+    "amount": 10
+  }
+}

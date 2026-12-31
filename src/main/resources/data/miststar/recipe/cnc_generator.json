@@ -17,7 +17,7 @@
       "tag": "c:wires/copper"
     },
     "X": {
-      "item": "miststar:rotor"
+      "item": "miststar:precision_bearing"
     },
     "Y": {
       "item": "miststar:tinned_copper_wire"

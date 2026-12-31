@@ -20,7 +20,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<ComputeServerMenu>> TYPE=MENUS.register(ComputeServer.KIND,
-            ()->IMenuTypeExtension.create((id,inv,buf)->new ComputeServerMenu(id,inv,null,buf.readUnsignedByte())));
+            ()->IMenuTypeExtension.create((id,inv,buf)->new ComputeServerMenu(id,inv,null,buf.readUnsignedByte(),buf.readBoolean())));
+    static final int FIRST_CHIP=36;
     private static final int SIZE=28;
     private final Player owner;
     private final ComputeServer.Entity machine;
@@ -28,17 +29,22 @@ final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneM
     private final BlockPos openedOrigin;
     private final ContainerData data;
     private final DataSlot signal;
-    final int tier;
+    final int tier,chipSlots;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
     ComputeServerMenu(int id,Inventory inv,ComputeServer.Entity e,int tier) {
+        this(id,inv,e,tier,e!=null && e.server());
+    }
+
+    private ComputeServerMenu(int id,Inventory inv,ComputeServer.Entity e,int tier,boolean server) {
         super(TYPE.get(),id);
         owner=inv.player;
         machine=e;
         openedShape=e==null?ComputeServer.Shape.SINGLE:e.shape;
         openedOrigin=e==null?BlockPos.ZERO:e.origin.immutable();
         this.tier=tier;
+        chipSlots=server?ComputeServer.chipSlots(tier):0;
         data=e==null?new SimpleContainerData(SIZE):new ContainerData() {
             @Override public int getCount() { return SIZE; }
             @Override public void set(int index,int value) {}
@@ -67,6 +73,17 @@ final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneM
         for (int row=0;row<3;row++) for (int col=0;col<9;col++)
             addSlot(new Slot(inv,9+9*row+col,8+18*col,127+18*row));
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,8+18*col,185));
+        // 点击机柜只操作该柜的芯片，配线、走线与水冷构件仍共用机房读数
+        if (chipSlots>0) {
+            var parts=e==null?new RunningParts(null,ComputeServer.KIND,tier):e.parts;
+            for (int i=0;i<chipSlots;i++) {
+                int x=80-10*(chipSlots-1)+20*i;
+                addSlot(new Slot(parts,i,x,42) {
+                    @Override public int getMaxStackSize() { return 1; }
+                    @Override public boolean mayPlace(ItemStack stack) { return container.canPlaceItem(getContainerSlot(),stack); }
+                });
+            }
+        }
         addDataSlots(data);
         signal=addDataSlot(MachineRedstone.slot(machine));
     }
@@ -122,7 +139,11 @@ final class ComputeServerMenu extends AbstractContainerMenu implements RedstoneM
         if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         var stack=slot.getItem();
         var before=stack.copy();
-        if (!moveItemStackTo(stack,index<27?27:0,index<27?36:27,false)) return ItemStack.EMPTY;
+        if (index>=FIRST_CHIP) {
+            if (!moveItemStackTo(stack,0,FIRST_CHIP,true)) return ItemStack.EMPTY;
+        } else if (chipSlots>0 && getSlot(FIRST_CHIP).mayPlace(stack)) {
+            if (!moveItemStackTo(stack,FIRST_CHIP,slots.size(),false)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack,index<27?27:0,index<27?FIRST_CHIP:27,false)) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         slot.onTake(player,stack);

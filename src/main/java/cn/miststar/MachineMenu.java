@@ -26,7 +26,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
-    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41;
+    static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, PART=42;
     static final int WATER_HIGH=22, INPUT_HIGH=23, OUTPUT_HIGH=24, ENERGY_CAP=25, FLUID_CAP=27, RATE_HIGH=29, STEP_COST=30;
     static final int BURN_TIME=31, BURN_DURATION=33, COMPUTE_DEMAND=35, COMPUTE_RECEIVED=37, OXYGEN=39, DATA_SIZE=41;
     private final Player owner;
@@ -34,6 +34,8 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     private final ContainerData data;
     private final DataSlot signal;
     final ModuleReadout modules=new ModuleReadout();
+    final RunningParts parts;
+    final int partCount;
     final String kind;
     final int tier,inputs,bodyWidth,height;
     final MachinePortState portOptions;
@@ -78,8 +80,22 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         for (int col=0;col<9;col++) addSlot(new Slot(inv,col,inventoryX+18*col,height-24));
         // 副产物追加在快捷栏后面，保留原有机器和背包的槽位编号
         machineSlot(inventory,4,sawmill?157:166,43,secondary);
-        // 只有锯木机有树皮槽，其他机型和客户端缺失机身时保留独立的同步占位
-        machineSlot(sawmill?inventory:new SimpleContainer(1),sawmill?5:0,181,43,sawmill);
+        // 树皮槽和两格内置零件各保留固定编号，缺失的槽位只接收同步数据
+        var spare=new SimpleContainer(3);
+        machineSlot(sawmill?inventory:spare,sawmill?5:0,181,43,sawmill);
+        parts=e==null?null:owner.level().isClientSide?new RunningParts(null,kind,tier):e.parts;
+        partCount=parts==null?0:parts.getContainerSize();
+        for (int i=0;i<2;i++) {
+            boolean active=i<partCount;
+            addSlot(new Slot(active?parts:spare,active?i:i+1,39+25*i,78) {
+                @Override public boolean isActive() { return active; }
+                @Override public boolean mayPickup(Player player) { return active; }
+                @Override public boolean mayPlace(ItemStack stack) {
+                    return active && parts.canPlaceItem(getContainerSlot(),stack);
+                }
+                @Override public int getMaxStackSize() { return 1; }
+            });
+        }
         addDataSlots(data);
         signal=addDataSlot(MachineRedstone.slot(machine));
         addDataSlots(modules);
@@ -193,6 +209,10 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     }
 
     private boolean insert(ItemStack stack) {
+        for (int i=PART;i<PART+partCount;i++) {
+            var slot=getSlot(i);
+            if (!slot.hasItem() && slot.mayPlace(stack) && moveItemStackTo(stack,i,i+1,false)) return true;
+        }
         // 原木等两用材料先填可用的空原料格，再补空燃料格，避免把整批原料都烧掉。
         if (stoneFuel && !getSlot(3).hasItem() && getSlot(3).mayPlace(stack)) {
             for (int i=0;i<inputs;i++)

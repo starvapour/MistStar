@@ -41,6 +41,7 @@ final class IndustrialWork {
         if (source!=all) {
             source=all;
             feeds=null;
+            media=null;
             current=previous=null;
             lastA=lastB=ItemStack.EMPTY;
             recipes=all.stream().filter(h->h.value().kind().equals(e.kind) && h.value().acceptsTier(e.tier))
@@ -48,6 +49,27 @@ final class IndustrialWork {
             custom=recipes.stream().anyMatch(h->!ordinary(h.value().first()) || !ordinary(h.value().second()));
         }
         return recipes;
+    }
+
+    // 按配方快照惰性建立本机流体索引，管道每次试送只查对应介质和已成型的工艺
+    private java.util.Map<Fluid,List<IndustrialRecipe>> media;
+
+    boolean lineFluid(FluidStack feed) {
+        var available=recipes();
+        if (media==null) {
+            media=new java.util.IdentityHashMap<>();
+            for (var holder:available) {
+                var r=holder.value();
+                if (!r.line().isEmpty() && !r.inputFluid().isEmpty())
+                    media.computeIfAbsent(r.inputFluid().getFluid(),key->new ArrayList<>()).add(r);
+            }
+        }
+        var options=media.get(feed.getFluid());
+        if (options==null) return false;
+        var plan=Factories.workingPlan(e);
+        if (plan==null) return false;
+        for (var r:options) if (r.line().equals(plan.id()) && FluidStack.isSameFluidSameComponents(r.inputFluid(),feed)) return true;
+        return false;
     }
 
     boolean casts(FluidStack feed) {
@@ -118,7 +140,7 @@ final class IndustrialWork {
         }
         Item first=a.getItem(),second=b.getItem();
         // 铸造模具通用于多种熔液，工作时才按介质缩小范围，实际流体组件仍在下方核对
-        Fluid medium=e.kind.equals("caster") && !e.fluids.input.isEmpty()?e.fluids.input.getFluid():null;
+        Fluid medium=e.fluids.input.isEmpty()?null:e.fluids.input.getFluid();
         if (current!=null && current.same(first,second,medium)) return current;
         if (previous!=null && previous.same(first,second,medium)) {
             var hit=previous;
@@ -128,7 +150,8 @@ final class IndustrialWork {
         var rows=new ArrayList<RecipeHolder<IndustrialRecipe>>();
         for (var holder:available) {
             var r=holder.value();
-            if (medium!=null && r.line().isEmpty() && !r.inputFluid().isEmpty() && !r.inputFluid().is(medium)) continue;
+            if (medium!=null && !r.inputFluid().isEmpty() && !r.inputFluid().is(medium)) continue;
+            if (a.isEmpty() && b.isEmpty() && r.firstCount()!=0) continue;
             if (matches(r,a,b)) rows.add(holder);
         }
         var head=rows.isEmpty()?null:rows.getFirst();
@@ -278,7 +301,7 @@ final class IndustrialWork {
     }
 
     Job job() {
-        if (committing) return null;
+        if (committing || e.parts.percent("")==0) return null;
         if (pump!=null) {
             var bucket=pump.preview(e.fluids.output);
             if (bucket.isEmpty()) return null;
@@ -376,16 +399,57 @@ final class IndustrialWork {
         e.setItem(slot,stack.copyWithCount(before.getCount()+stack.getCount()));
     }
 
-    private static int saving(Job job) {
-        return job.line==null?0:Math.clamp(job.line.saving(),0,99);
+    private int saving(int module) {
+        // 节能部件和原有回热模块分开折算，合计节省不能超过满额耗电
+        return module+(100-module)*e.parts.saving()/100;
     }
 
     boolean discountedStep() {
         if (e.tier<2 || e.energy<=0) return false;
         var job=job();
-        if (job==null || job.line==null) return false;
+        int saved=saving(job!=null && job.line!=null?Math.clamp(job.line.saving(),0,99):0);
         int cost=e.energyPerStep();
-        return e.energy>=cost-(refund+cost*saving(job))/100;
+        return e.energy>=cost-(refund+cost*saved)/100;
+    }
+
+    void resetCycle() {
+        extraStep=refund=0;
+        compute.reset();
+    }
+
+    // 单机与成型机共用百分之一工步和不足一 FE 的余量，槽位只改变速率与耗电
+    int advance(int speed,int bonus,int discount,int demand) {
+        if (e.parts.percent("")==0) return 0;
+        int saving=saving(discount),cost=e.energyPerStep();
+        int rate=(int)((long)speed*(100+bonus)*e.parts.percent("")/100);
+        if (demand>0) {
+            if (e.energy<cost-(refund+cost*saving)/100) return 0;
+            rate=compute.advance(e,demand,rate);
+            if (rate<0) return 0;
+        }
+        e.display.rate(rate);
+        long scaled=(long)rate+extraStep;
+        int step=(int)Math.min(scaled/100,e.duration-e.progress);
+        if (e.tier>=2) {
+            // 允许恰好够支付节能后最后一步的余电，含上一步不足 1 FE 的结转
+            long max=(e.energy*100L+refund)/(cost*(100-saving));
+            step=(int)Math.min(step,max);
+        }
+        // 很低的算力可能要多刻才折合一个工步，工步完成时才扣电
+        if (step<=0) {
+            if (demand==0) return 0;
+            extraStep=(int)scaled;
+            e.changed();
+            return -1;
+        }
+        if (e.tier>=2) {
+            extraStep=(int)(scaled%100);
+            long gross=(long)step*cost;
+            long credit=refund+gross*saving;
+            e.energy-=(int)(gross-credit/100);
+            refund=(int)(credit%100);
+        }
+        return step;
     }
 
     boolean work(Job job,int speed) {
@@ -400,41 +464,13 @@ final class IndustrialWork {
             e.recipeId=job.id;
             e.duration=job.ticks;
             e.progress=0;
-            extraStep=refund=0;
-            compute.reset();
+            resetCycle();
             e.changed();
         }
         if (!supplied(job) || !ready(job)) return false;
-        int saving=saving(job),cost=e.energyPerStep();
-        int rate=speed*(100+(job.line==null?0:job.line.speed()));
-        int demand=job.line==null?0:ComputeLoad.demand(job.line.id(),e.tier);
-        if (demand>0) {
-            if (e.energy<cost-(refund+cost*saving)/100) return false;
-            rate=compute.advance(e,demand,rate);
-            if (rate<0) return false;
-            e.display.rate(rate);
-        }
-        long scaled=(long)rate+extraStep;
-        int step=(int)Math.min(scaled/100,e.duration-e.progress);
-        if (e.tier>=2) {
-            // 允许恰好够支付节能后最后一步的余电，含上一步不足 1 FE 的结转
-            long max=(e.energy*100L+refund)/(cost*(100-saving));
-            step=(int)Math.min(step,max);
-        }
-        // 很低的算力可能要多刻才折合一个工步，工步完成时才扣电
-        if (step<=0) {
-            if (demand==0) return false;
-            extraStep=(int)scaled;
-            e.changed();
-            return true;
-        }
-        if (e.tier>=2) {
-            extraStep=(int)(scaled%100);
-            long gross=(long)step*cost;
-            long credit=refund+gross*saving;
-            e.energy-=(int)(gross-credit/100);
-            refund=(int)(credit%100);
-        }
+        int step=job.line==null?advance(speed,0,0,0):advance(speed,job.line.speed(),
+                Math.clamp(job.line.saving(),0,99),ComputeLoad.demand(job.line.id(),e.tier));
+        if (step<=0) return step<0;
         e.progress+=step;
         e.changed();
         if (e.progress<e.duration) return true;
@@ -457,7 +493,7 @@ final class IndustrialWork {
             else if (job.line.recovery()>0 && e.getLevel().random.nextInt(100)<job.line.recovery()) {
                 // 非选矿工序按原回收率回收至多四分之一的基础耗电
                 int room=Math.max(0,e.energyCapacity()-e.energy);
-                e.energy+=(int)Math.min(room,(long)job.ticks*cost/4);
+                e.energy+=(int)Math.min(room,(long)job.ticks*e.energyPerStep()/4);
             }
         }
         e.completed();

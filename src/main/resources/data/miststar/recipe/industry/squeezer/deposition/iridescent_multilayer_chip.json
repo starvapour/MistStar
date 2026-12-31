@@ -1,0 +1,23 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 5,
+  "line": "deposition",
+  "ticks": 360,
+  "first": {
+    "item": "miststar:cryo_blank"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:iridium_contact_plate"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:iridescent_multilayer_chip",
+    "count": 1
+  },
+  "input_fluid": {
+    "id": "miststar:osmiridium_vapor",
+    "amount": 30
+  }
+}

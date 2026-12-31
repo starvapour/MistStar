@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 4,
+  "line": "annealing",
+  "ticks": 320,
+  "first": {
+    "item": "miststar:iridescent_wafer"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:annealed_blank",
+    "count": 1
+  }
+}

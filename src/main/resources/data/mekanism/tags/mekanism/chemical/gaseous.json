@@ -322,6 +322,10 @@
       "required": false
     },
     {
+      "id": "miststar:mercury_vapor",
+      "required": false
+    },
+    {
       "id": "miststar:deuterium",
       "required": false
     },

@@ -38,15 +38,17 @@ final class Radiation extends MobEffect {
         target.addEffect(new MobEffectInstance(effect,100,0,false,true,true),attacker);
     }
 
-    // 天气只提供环境标记，银羽命中的非环境辐射在第二、第四秒结算
+    // 天气只提供环境标记，银羽在第二、第四秒结算，事故辐射从第三秒起每三秒结算
     @Override public boolean shouldApplyEffectTickThisTick(int duration,int amplifier) {
-        return duration==60 || duration==20;
+        return amplifier==1?duration%60==1:duration==60 || duration==20;
     }
     @Override public boolean applyEffectTick(LivingEntity target,int amplifier) {
         if (SiphonArmor.complete(target)) return false;
         var active=target.getEffect(EFFECT);
-        if (!target.level().isClientSide && active!=null && !active.isAmbient())
-            target.hurt(MistDamage.FEATHER_RADIATION.source(target.level()),1);
+        if (!target.level().isClientSide && active!=null && !active.isAmbient()) {
+            if (amplifier==1 && target instanceof ServerPlayer player) MoltenCore.irradiate(player,1,0);
+            else target.hurt(MistDamage.FEATHER_RADIATION.source(target.level()),1);
+        }
         return true;
     }
     static void update(ServerPlayer p) {

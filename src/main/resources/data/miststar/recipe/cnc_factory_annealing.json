@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "JGJ",
+    "FJF"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "miststar:control_unit"
+    },
+    "J": {
+      "tag": "c:wires/copper"
+    }
+  },
+  "result": {
+    "id": "miststar:cnc_factory_annealing",
+    "count": 1
+  }
+}

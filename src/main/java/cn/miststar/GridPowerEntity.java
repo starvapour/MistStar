@@ -29,6 +29,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     final boolean generator;
     final int[] sides=new int[5];
     final SimpleContainer inventory;
+    final RunningParts parts;
     final GridPowerCrank crank;
     final GridPowerWater tank;
     final GeothermalTank geothermal;
@@ -60,6 +61,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         tier=unit.tier;
         kind=unit.kind;
         generator=unit.generator;
+        parts=new RunningParts(this,kind,tier);
         crank=kind.equals(MachineGuide.HAND)?new GridPowerCrank():null;
         tank=kind.equals("solar_generator") && tier>=3?new GridPowerWater(this):null;
         ambient=kind.equals("solar_generator") || crank!=null;
@@ -78,7 +80,10 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     ItemStack getItem(int slot) { return inventory.getItem(slot); }
     int capacity() { return GridPower.capacity(tier,generator); }
     int rate() { return PowerStation.rate(Factories.inspect(this),tier); }
-    int production() { return PowerStation.production(Factories.inspect(this),kind,tier); }
+    int production() { return production(Factories.inspect(this)); }
+    int production(Factories.Line line) {
+        return PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+    }
     int output() { return output; }
     long initialHeat() { return heat>0?Math.max(initialHeat,heat):0; }
     int water() { return steam==null?0:steam.water(); }
@@ -388,7 +393,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
 
     // 氢气进入空炉后直接点火，沿用单机余热的限速、存档和拆装规则
     int burnHydrogen(int amount,boolean execute) {
-        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity() || !redstoneAllowed()) return 0;
+        if (amount<=0 || heat!=0 || !getItem(0).isEmpty() || energy>=capacity() || !redstoneAllowed() || parts.percent("")==0) return 0;
         refresh();
         int n=Math.min(amount,PowerTuning.gasRate(tier)-hydrogenUsed);
         n=Math.min(n,Math.ceilDiv(capacity()-energy,GridHydrogen.YIELD));
@@ -520,6 +525,12 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             condition=PowerStation.Condition.DISPLAY_ONLY;
             return 0;
         }
+        // 按成型后的机组校验轮组，换件只改变释放速率，已点燃的燃料总热量保持不变
+        int percent=parts.percent(line.id());
+        if (percent==0) {
+            condition=PowerStation.Condition.ROTOR;
+            return 0;
+        }
         boolean tower=tank!=null && line.id().equals("solar");
         if (tower) tank.emptyBucket();
         boolean boiler=steam!=null && steam.boiling(line);
@@ -529,7 +540,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         if (oldSingle && !boiler && !useSteam) line=Factories.NONE;
         condition=environment(line);
         if (!condition.available() || paused(line)) return 0;
-        int rated=PowerStation.production(line,kind,tier);
+        int rated=PowerTuning.scale(PowerStation.production(line,kind,tier),percent);
         if (condition==PowerStation.Condition.DIM) rated/=2;
         // 热量只能走一条路径。外送时不要求电池有空位，也不额外收取直接发电的塔用水。
         if (boiler) {
@@ -778,6 +789,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         refresh();
         int visual=fuelVisual;
         var line=crank!=null?Factories.NONE:Factories.inspect(this);
+        if (line.id().equals("fission") && ReactorAccident.check(this)) return;
         boolean switched=refreshPorts(line);
         if (steam!=null) steam.begin();
         // 红石停机保留当前燃料、余热及算力余数，暂停发电、制汽、充电与主动收发
@@ -831,6 +843,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
         super.saveAdditional(tag,lookup);
         ContainerHelper.saveAllItems(tag,inventory.getItems(),lookup);
+        parts.save(tag,lookup);
         tag.putInt("Energy",energy);
         if (steam!=null) steam.save(tag);
         if (geothermal!=null) {
@@ -856,6 +869,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         super.loadAdditional(tag,lookup);
         if (tag.contains("Active")) {
             active=tag.getBoolean("Active");
+            parts.receive(tag);
             fusionStart=tag.contains("FusionStart")?tag.getLong("FusionStart"):-1;
             coast=tag.getBoolean("Turning")?1:0;
             fuelVisual=tag.getInt("FuelVisual");
@@ -874,6 +888,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         }
         inventory.getItems().clear();
         ContainerHelper.loadAllItems(tag,inventory.getItems(),lookup);
+        parts.load(tag,lookup);
         energy=Math.max(0,tag.getInt("Energy"));
         if (steam!=null) steam.load(tag);
         if (geothermal!=null) {
@@ -904,6 +919,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
         var tag=new CompoundTag();
         tag.putBoolean("Active",active);
+        parts.send(tag);
         if (fusionStart>=0) tag.putLong("FusionStart",fusionStart);
         if (coast>0) tag.putBoolean("Turning",true);
         if (fuelVisual!=0) tag.putInt("FuelVisual",fuelVisual);

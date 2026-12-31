@@ -125,6 +125,7 @@ final class Machines {
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
             super.appendHoverText(stack,context,lines,flag);
             if (tier<2) lines.add(Component.translatable("machine.miststar.crank_hint"));
+            if (getBlock() instanceof Processor block) RunningParts.hint(lines,block.kind,tier);
             if (tier==0) lines.add(Component.translatable("machine.miststar.uses_left",8-wear(stack)));
         }
     }
@@ -230,6 +231,7 @@ final class Machines {
                     && level.getBlockEntity(pos) instanceof MachineEntity e && !MachineWrench.packing(e)) {
                 e.fluids.releaseOil();
                 e.industry.dropPending();
+                e.parts.drop();
                 Containers.dropContents(level,pos,e);
                 e.award(null);
             }

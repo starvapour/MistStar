@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "evaporation",
+  "ticks": 20,
+  "input_fluid": {
+    "id": "miststar:molten_silumin",
+    "amount": 10
+  },
+  "output_fluid": {
+    "id": "miststar:silumin_vapor",
+    "amount": 10
+  }
+}

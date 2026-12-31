@@ -38,6 +38,12 @@ final class ComputeLoad {
         new Load("cryo",96,384);
         new Load("resonance",512);
         new Load("fusion",1024);
+        new Load("evaporation",8,32,128);
+        new Load("micronizer",8,32,128);
+        new Load("coating",16,64,256);
+        new Load("lithography",16,64,256);
+        new Load("annealing",64,256);
+        new Load("deposition",384);
     }
 
     static void define(ModConfigSpec.Builder builder) {

@@ -41,9 +41,9 @@ final class FactoryTransfer {
     private static float clearance(String kind,float phase) {
         // 与加工头余弦行程同步。留出工装底盘、料面和压头接触间隙。
         int stroke=switch (kind) {
-            case "etch","cryo" -> 4;
-            case "flotation","vacuum","resonance" -> 3;
-            case "wash","fraction" -> 2;
+            case "etch","cryo","deposition" -> 4;
+            case "flotation","vacuum","resonance","coating" -> 3;
+            case "wash","fraction","micronizer","annealing" -> 2;
             default -> 0;
         };
         if (kind.equals("lathe")) return 8.9f;

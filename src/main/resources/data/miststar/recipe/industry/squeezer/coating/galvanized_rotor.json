@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:rotor"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:galvanized_rotor",
+    "count": 2
+  },
+  "input_fluid": {
+    "id": "miststar:zinc_vapor",
+    "amount": 10
+  }
+}

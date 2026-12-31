@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "tier": 3,
+  "line": "coating",
+  "ticks": 140,
+  "first": {
+    "item": "miststar:etched_board"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:nickel_contact_board",
+    "count": 3
+  },
+  "input_fluid": {
+    "id": "miststar:nickel_vapor",
+    "amount": 10
+  }
+}
