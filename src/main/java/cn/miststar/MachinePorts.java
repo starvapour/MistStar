@@ -92,12 +92,16 @@ final class MachinePorts {
     }
 
     static Component sideName(BlockEntity machine,int index) {
+        if (machine instanceof RocketCore && index<2) return Rocket.text(index==0?"front_left":"front_right");
         return Component.translatable("menu.miststar.machine."+(index==0 && solarPanel(machine)?"front":"side."+(9+index)));
     }
 
     static boolean compute(BlockEntity e,Direction face) {
         if (face==null || e==null || e.isRemoved() || e.getLevel()==null) return false;
-        if (e instanceof RocketCore) return face==Direction.DOWN;
+        if (e instanceof RocketCore core) {
+            var link=RocketPorts.port(core.getLevel(),core.getBlockPos(),face);
+            return link!=null && MachinePortState.compute(link.mode());
+        }
         if (e instanceof ComputeServer.Entity server) return MachinePortState.compute(server.mode(face));
         if (e instanceof MachineEntity machine) return machine.tier>=3 && MachinePortState.compute(configured(machine,face));
         if (e instanceof GridPowerEntity grid && grid.generator && grid.tier>=3) {
@@ -315,6 +319,8 @@ final class MachinePorts {
     static void tick(MachineEntity e) {
         var level=e.getLevel();
         if (level==null || level.isClientSide || e.isRemoved() || e.tier<3 || !e.pull && !e.push || e.ports.busy) return;
+        // 机组还有机壳上的附加面，不能只看主控五面
+        if (e.standaloneSides==null && !MachinePortState.transfers(e.sides,e.pull,e.push)) return;
         e.ports.refresh(e);
         // 邻机回调只能看到被占用的外部端口，内部操作仍走同样的槽位判定和限额
         e.ports.commit(()->e.ports.transfer(e));

@@ -198,7 +198,7 @@ public final class Transit {
             } else if (server.getTickCount()>=flight.end) {
                 iterator.remove();
                 boolean arrived=flight.towel!=null ? receiveRoute(p,flight) : ring ? ringArrival(p,flight.ringTarget) :
-                        flight.route==null ? travel(p,flight.truck) : visit(p,flight.route,flight.departure);
+                        flight.route==null ? travel(p,flight.truck,!flight.admin) : visit(p,flight.route,flight.departure);
                 if (!arrived) {
                     restore(p,flight);
                     message(p,"lost");
@@ -223,6 +223,15 @@ public final class Transit {
 
     private static ServerLevel destination(ServerPlayer p) {
         var server = p.serverLevel().getServer();
+        if (lunar(p.level())) {
+            var origin=lunarOrigin(p);
+            // 首航从卫星出发的玩家先回该卫星。已自行飞回时直接沿用终端的岚星目的地。
+            if (origin.getBoolean("FromPad")) for (var moon:MOONS.values()) {
+                if (moon==p.level().dimension() || !moon.location().toString().equals(origin.getString("world"))) continue;
+                var level=server.getLevel(moon);
+                if (level!=null) return level;
+            }
+        }
         if (onStar(p) || home(server.overworld())) return server.overworld();
         return server.getLevel(STAR);
     }
@@ -305,14 +314,20 @@ public final class Transit {
         return true;
     }
 
-    static boolean travel(ServerPlayer p,boolean truck) {
+    static void clearLunarOrigin(ServerPlayer p) { data(p).remove(LUNAR_ORIGIN); }
+
+    static CompoundTag lunarOrigin(ServerPlayer p) { return data(p).getCompound(LUNAR_ORIGIN); }
+
+    static boolean travel(ServerPlayer p,boolean truck) { return travel(p,truck,true); }
+
+    private static boolean travel(ServerPlayer p,boolean truck,boolean terminal) {
         var target=destination(p);
         if (target==null) return false;
         boolean returning=onStar(p);
         Vec3 point=null;
-        if (lunar(p.level())) {
-            var origin=data(p).getCompound(LUNAR_ORIGIN);
-            // 只有从岚星出发的火箭会留下返航航标。普通世界与羽毛旅行仍沿用终端原有目的地
+        var origin=lunar(p.level())?lunarOrigin(p):null;
+        if (origin!=null) {
+            // 首程的起飞点只在返抵同一维度时生效。普通世界与羽毛旅行沿用终端原有目的地。
             if (origin.getBoolean("FromPad") && origin.getString("world").equals(target.dimension().location().toString()))
                 point=returnPoint(origin,target);
         }
@@ -348,6 +363,12 @@ public final class Transit {
     static final java.util.Map<String,ResourceKey<Level>> MOONS=java.util.Map.of(
             "to_ice",moonKey("shuanglin"),"to_fire",moonKey("gangli"),"to_storm",moonKey("qingshang"));
 
+    static boolean rocketRoute(Level source,String route) {
+        var target=MOONS.get(route);
+        return target!=null && target!=source.dimension()
+                && (source.dimension()==STAR || source.dimension()==Level.OVERWORLD || lunar(source));
+    }
+
     private static ResourceKey<Level> moonKey(String name) {
         return ResourceKey.create(Registries.DIMENSION,ResourceLocation.fromNamespaceAndPath("miststar",name));
     }
@@ -365,6 +386,23 @@ public final class Transit {
 
     static boolean visit(ServerPlayer p,String action) {
         return visit(p,action,new CompoundTag());
+    }
+
+    // 返航位置属于整段旅程，驾驶员身份和登月舱则只属于当前航次。
+    // 不拷贝旧舱凭证，旧舱与库存留在原地。箭段回收始终使用本次出发台的独立凭证。
+    private static CompoundTag beacon(CompoundTag departure,CompoundTag flight,String route) {
+        var tag=new CompoundTag();
+        tag.putString("world",departure.getString("world"));
+        tag.putDouble("x",departure.getDouble("x"));
+        tag.putDouble("y",departure.getDouble("y"));
+        tag.putDouble("z",departure.getDouble("z"));
+        tag.putFloat("yaw",departure.getFloat("yaw"));
+        tag.putFloat("pitch",departure.getFloat("pitch"));
+        tag.putBoolean("FromPad",true);
+        if (departure.contains("Center")) tag.putLong("Center",departure.getLong("Center"));
+        tag.putBoolean("Pilot",flight.getBoolean("Pilot"));
+        tag.putString("Route",route);
+        return tag;
     }
 
     // 月间跳转保留第一次出发的位置，独立于终端的返程航标
@@ -386,14 +424,18 @@ public final class Transit {
             yaw=origin.getFloat("yaw");
             pitch=origin.getFloat("pitch");
         } else {
-            point=landing(target);
+            point=beforeImpact.contains("Descent") && beforeImpact.getBoolean("FromPad")
+                    ?Spaceflight.entry(target,beforeImpact):landing(target);
             if (!back && lunar(target)) {
                 yaw=-90;
                 pitch=0;
             }
         }
         if (point==null) return false;
-        if (!visiting) {
+        if (beforeImpact.getBoolean("FromPad")) {
+            var first=visiting && origin.getBoolean("FromPad")?origin:beforeImpact;
+            origin=beacon(first,beforeImpact,action);
+        } else if (!visiting) {
             if (beforeImpact.isEmpty()) capture(p,origin);
             else origin=beforeImpact.copy();
         }

@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -32,10 +33,19 @@ final class RocketVisualSkin extends BakedModelWrapper<BakedModel> {
         return ModelResourceLocation.standalone(Cocoon.id("block/orbit/"+id+"_"+side));
     }
 
+    private static ModelResourceLocation simple(String folder,String id) {
+        return ModelResourceLocation.standalone(Cocoon.id(folder+"/"+id+"_simple"));
+    }
+
     static void register(IEventBus bus) {
+        var creative=Stream.concat(CreativeSources.IDS.stream(),CreativeReservoir.IDS.stream()).toList();
         var ids=Stream.concat(RocketPlan.IDS.stream(),RocketRecipes.BLOCKS.stream())
                 .filter(id->!id.equals("rocket_foundation")).toList();
         bus.addListener((ModelEvent.RegisterAdditional e)->{
+            for (var id:creative) {
+                e.register(simple("item",id));
+                e.register(simple("block",id));
+            }
             for (var id:ids) {
                 int sides=Rocket.block(id) instanceof Rocket.Control?4:1;
                 for (int i=0;i<sides;i++) e.register(location(id,i));
@@ -43,6 +53,15 @@ final class RocketVisualSkin extends BakedModelWrapper<BakedModel> {
         });
         bus.addListener((ModelEvent.ModifyBakingResult e)->{
             var models=e.getModels();
+            for (var id:creative) {
+                var item=models.get(simple("item",id));
+                var frame=models.get(simple("block",id));
+                var state=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(Cocoon.id(id)).defaultBlockState();
+                models.computeIfPresent(new ModelResourceLocation(Cocoon.id(id),"inventory"),
+                        (key,base)->new RocketVisualSkin(base,item));
+                models.computeIfPresent(BlockModelShaper.stateToModelLocation(state),
+                        (key,base)->new RocketVisualSkin(base,frame));
+            }
             for (var id:ids) {
                 var item=models.get(location(id,0));
                 models.computeIfPresent(new ModelResourceLocation(Cocoon.id(id),"inventory"),
@@ -66,7 +85,7 @@ final class RocketVisualSkin extends BakedModelWrapper<BakedModel> {
             int[] points=face.getVertices().clone();
             for (int i=0;i<points.length;i+=points.length/4) for (int j=0;j<3;j++) {
                 float v=Float.intBitsToFloat(points[i+j]);
-                points[i+j]=Float.floatToRawIntBits(.5f+4*(v-.5f));
+                points[i+j]=Float.floatToRawIntBits((j==1?2f:.5f)+5*(v-.5f));
             }
             // 单格环境遮蔽在展开范围之外会外推至负亮度，保留朝向光照
             return new BakedQuad(points,face.getTintIndex(),face.getDirection(),face.getSprite(),face.isShade(),false);
@@ -98,7 +117,12 @@ final class RocketVisualSkin extends BakedModelWrapper<BakedModel> {
     @Override public ItemOverrides getOverrides() { return selection; }
 
     @Override public ModelData getModelData(BlockAndTintGetter world,BlockPos pos,BlockState state,ModelData data) {
+        if (data.has(RocketCore.ASSEMBLED)) return data;
         return MachineDetail.distant(pos)?FAR:data;
+    }
+
+    @Override public ChunkRenderTypeSet getRenderTypes(BlockState state,RandomSource random,ModelData data) {
+        return data.has(RocketCore.ASSEMBLED)?ChunkRenderTypeSet.none():select(data).getRenderTypes(state,random,data);
     }
 
     @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
@@ -106,6 +130,6 @@ final class RocketVisualSkin extends BakedModelWrapper<BakedModel> {
     }
 
     @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType type) {
-        return select(data).getQuads(state,side,random,data,type);
+        return data.has(RocketCore.ASSEMBLED)?List.of():select(data).getQuads(state,side,random,data,type);
     }
 }

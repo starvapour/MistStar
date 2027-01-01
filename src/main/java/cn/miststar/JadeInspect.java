@@ -1,14 +1,18 @@
 package cn.miststar;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec2;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.BoxStyle;
+import snownee.jade.api.ui.Element;
 import snownee.jade.api.ui.IElementHelper;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -29,14 +33,16 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
 
     @Override public void register(IWailaCommonRegistration registry) {
         for (var target:Inspect.targets()) registry.registerBlockDataProvider(this,
-                target.block()==Factories.Module.class?target.block():target.entity());
+                target.block()==Factories.Module.class || target.block()==Rocket.Part.class?target.block():target.entity());
+        registry.registerBlockDataProvider(this,ResearchNode.class);
+        registry.registerBlockDataProvider(this,ColliderShell.class);
         registry.registerBlockDataProvider(this,Storage.Unit.class);
     }
 
     @Override public void appendServerData(CompoundTag data,BlockAccessor access) {
         if (access.getBlock() instanceof Storage.Unit)
             Inspect.writeStorage(data,access.getPlayer(),access.getPosition());
-        else if (access.getBlock() instanceof Factories.Module)
+        else if (access.getBlock() instanceof Factories.Head || Inspect.shell(access.getBlock()))
             Inspect.writeFactory(data,access.getPlayer(),access.getPosition(),access.getSide());
         else Inspect.write(data,access.getPlayer(),access.getBlockEntity(),access.getSide());
     }
@@ -45,6 +51,7 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
         var client=new Client();
         for (var target:Inspect.targets()) registry.registerBlockComponent(client,target.block());
         registry.registerBlockComponent(client,Storage.Unit.class);
+        registry.registerBlockComponent(client,ColliderShell.class);
         registry.registerBlockComponent(new Plant(),Block.class);
         registry.registerEntityComponent(new Animal(),Entity.class);
     }
@@ -68,6 +75,16 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
         }
     }
 
+    private static final class Material extends Element {
+        private final InspectMaterial icon;
+
+        Material(Inspect.Visual visual) { icon=new InspectMaterial(visual); }
+        @Override public Vec2 getSize() { return new Vec2(icon.getWidth(),icon.getHeight()); }
+        @Override public void render(GuiGraphics g,float x,float y,float width,float height) {
+            icon.draw(g,Math.round(x),Math.round(y));
+        }
+    }
+
     private static final class Client implements IBlockComponentProvider {
         private final Inspect.Reader reader=new Inspect.Reader();
 
@@ -75,7 +92,7 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
         @Override public int getDefaultPriority() { return 1100; }
 
         @Override public void appendTooltip(ITooltip tooltip,BlockAccessor access,IPluginConfig config) {
-            var lines=reader.read(access.getServerData());
+            var lines=reader.read(access.getServerData(),Minecraft.getInstance().options.keyShift.isDown());
             if (lines.isEmpty()) return;
             tooltip.remove(JadeIds.UNIVERSAL_PROGRESS);
             tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE);
@@ -83,6 +100,12 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
             tooltip.remove(JadeIds.UNIVERSAL_FLUID_STORAGE);
             var ui=IElementHelper.get();
             for (int i=0;i<lines.size();i++) {
+                if (i==reader.materialsRow()) {
+                    tooltip.add(lines.get(i));
+                    tooltip.append(ui.spacer(3,0));
+                    for (var v:reader.visuals()) if (v.input()) tooltip.append(new Material(v));
+                    continue;
+                }
                 boolean icons=false;
                 float progress=-1;
                 for (var visual:reader.visuals()) {

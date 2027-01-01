@@ -34,6 +34,10 @@ final class ConduitEnergy {
     }
 
     private static BlockPos owner(Level level,BlockEntity entity,Direction side,BlockPos pos) {
+        if (entity==null && level.getBlockState(pos).is(Rocket.block("rocket_foundation"))) {
+            var link=RocketPorts.port(level,pos,side.getOpposite());
+            if (link!=null) return link.core().getBlockPos();
+        }
         var port=ConduitPorts.factory(level,pos,side.getOpposite(),entity);
         return port==null?pos:port.core().getBlockPos();
     }

@@ -301,10 +301,7 @@ final class StorageMenu extends AbstractContainerMenu {
         if (target instanceof StoragePort p) {
             if (p.core()!=core || p.mode()!=values[MODE] || p.outward()!=face() || p.active!=(values[AUTO]!=0)) return;
             if (action==TOGGLE && p.tier>=3 && (p.mode()==INPUT || p.mode()==OUTPUT)) p.configure(p.mode(),!p.active);
-            else if (action>=OFF && action<=BOTH) {
-                boolean iron=p.tier==2 && core.kind==Storage.Kind.POWER && action==OUTPUT;
-                p.configure(action,iron || p.tier>=3 && (action==INPUT || action==OUTPUT) && p.active);
-            }
+            else if (action>=OFF && action<=BOTH) p.select(action);
             return;
         }
         if (core!=target) return;

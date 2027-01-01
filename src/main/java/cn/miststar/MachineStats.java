@@ -32,6 +32,8 @@ final class MachineStats {
             String kind=unit.kind;
             stats.row("speed",t->ProcessorTuning.speed(kind,t));
             stats.row("draw",t->ProcessorTuning.speed(kind,t)*ProcessorTuning.energyPerStep(kind,t));
+            if (kind.equals("melter")) stats.row("lava_draw",t->ProcessorTuning.speed(kind,t)
+                    *IndustrialWork.peakStepCost(kind,ProcessorTuning.energyPerStep(kind,t)));
             stats.row("energy",t->ProcessorTuning.energyCapacity(kind,t));
             stats.row("reservoir",t->ProcessorTuning.fluidCapacity(kind,t));
             stats.row("supply",t->ProcessorTuning.energyRate(kind,t));

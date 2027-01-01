@@ -11,11 +11,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IClientRegistrar;
@@ -40,6 +38,7 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
     @Override public void register(IClientRegistrar registry) {
         for (var target:Inspect.targets()) registry.body(this,target.block(),0);
         registry.body(this,Storage.Unit.class,0);
+        registry.body(this,ColliderShell.class,0);
         if (!ModList.get().isLoaded("jade")) {
             registry.body(new Plant(),Block.class,0);
             registry.body(new Animal(),Entity.class,0);
@@ -61,7 +60,7 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
     }
 
     @Override public void appendBody(ITooltip tooltip,IBlockAccessor access,IPluginConfig config) {
-        if (access.getBlock() instanceof Factories.Module module && !(module instanceof Factories.Head)) {
+        if (Inspect.shell(access.getBlock())) {
             // 无方块实体的底座不会收到 WTHIT 服务端包，直接用已同步的端口外观。
             if (access.getPlayer().canInteractWithBlock(access.getPosition(),0))
                 for (var line:Inspect.factory(access.getLevel(),access.getPosition(),access.getSide())) tooltip.addLine().with(line);
@@ -77,7 +76,7 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
             }
             tag=shell(access.getLevel(),access.getPosition(),unit.tier);
         }
-        var lines=reader.read(tag);
+        var lines=reader.read(tag,Minecraft.getInstance().options.keyShift.isDown());
         if (lines.isEmpty()) return;
         // 仅在收到专用读数时先于内置提供器去掉同一设备的通用读数
         data.invalidate(ProgressData.TYPE);
@@ -86,6 +85,11 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
         data.invalidate(FluidData.TYPE);
         for (int i=0;i<lines.size();i++) {
             var row=tooltip.addLine();
+            if (i==reader.materialsRow()) {
+                row.with(lines.get(i));
+                for (var v:reader.visuals()) if (v.input()) row.with(new Material(v));
+                continue;
+            }
             float progress=-1;
             for (var visual:reader.visuals()) {
                 if (visual.row()!=i) continue;
@@ -131,19 +135,16 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
                 && Inspect.onStorageWall(core,hit);
     }
 
+    private static final class Material extends InspectMaterial implements ITooltipComponent {
+        Material(Inspect.Visual visual) { super(visual); }
+        @Override public void render(GuiGraphics g,int x,int y,DeltaTracker delta) { draw(g,x,y); }
+    }
+
     private record FluidIcon(FluidStack stack) implements ITooltipComponent {
         @Override public int getWidth() { return 16; }
         @Override public int getHeight() { return 14; }
         @Override public void render(GuiGraphics g,int x,int y,DeltaTracker delta) {
-            var style=IClientFluidTypeExtensions.of(stack.getFluid());
-            var texture=style.getStillTexture(stack);
-            int rgb=style.getTintColor(stack);
-            if (texture==null) {
-                g.fill(x+1,y+1,x+13,y+13,rgb|0xff000000);
-                return;
-            }
-            var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
-            g.blit(x+1,y+1,0,12,12,sprite,(rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f,1);
+            InspectMaterial.fluid(g,stack,x,y);
         }
     }
 }

@@ -648,6 +648,8 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     boolean portAvailable(int index) { return true; }
     boolean solarPanel() { return false; }
     int fixedFaceY() { return solarPanel()?22:45; }
+    Component fixedFaceLabel() { return label(solarPanel()?"side.9":"front"); }
+    Component faceLabel(int id) { return label(id==9 && solarPanel()?"front":"side."+id); }
     int demand() { return 0; }
     int received() { return 0; }
     Component computeTip(Component text) {
@@ -678,16 +680,20 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         if (tier>=3) signal=addRenderableWidget(new SignalTab());
         modules=menu instanceof MachineMenu processor?processor.modules:menu instanceof GridPowerMenu grid?grid.modules:null;
         if (modules!=null) upgrade=addRenderableWidget(new UpgradeTab());
-        // 从操作面正视机器，左下角折出背面
-        control(9,body+41,32,22);
-        control(10,body+41,78,22);
-        control(11,body+17,55,22);
-        control(12,body+65,55,22);
-        control(13,body+17,78,22);
+        faceControls(body);
         if (tier>=3) {
             control(7,body+41,161,72);
             control(8,body+41,183,72);
         }
+    }
+
+    void faceControls(int x) {
+        // 从操作面正视机器，左下角折出背面
+        control(9,x+41,32,22);
+        control(10,x+41,78,22);
+        control(11,x+17,55,22);
+        control(12,x+65,55,22);
+        control(13,x+17,78,22);
     }
 
     private void togglePorts() {
@@ -888,7 +894,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
         fit(g,label("ports"),41,9,70,DARK,true);
         int fixed=fixedFaceY();
         g.fill(30,fixed,52,fixed+20,0xffa8a8a8);
-        fit(g,label(solarPanel()?"side.9":"front"),41,fixed+6,20,DARK,true);
+        fit(g,fixedFaceLabel(),41,fixed+6,20,DARK,true);
         var ports=portOptions();
         int rows=legendRows(),rateY=rows==6?146:139;
         for (int row=0;row<rows;row++) {
@@ -1060,8 +1066,8 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
                 message=transferLabel(id);
                 tip=label(state==0?"off":"on",message);
             } else {
-                if (id==9) setY(topPos+(solarPanel()?45:22));
-                message=label(id==9 && solarPanel()?"front":"side."+id);
+                if (id==9 && solarPanel()) setY(topPos+45);
+                message=faceLabel(id);
                 var options=portOptions();
                 tip=label("change",message,options.labels(state,MachinePanel.this::portLabel));
                 if (!available) tip=label("internal");

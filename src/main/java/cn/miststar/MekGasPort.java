@@ -3,6 +3,7 @@ package cn.miststar;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import mekanism.api.Action;
 import mekanism.api.MekanismAPI;
 import mekanism.api.MekanismAPITags;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -99,6 +101,7 @@ final class MekGasPort implements IChemicalHandler {
         event.registerBlockEntity(BLOCK,Machines.TYPE.get(),MekGasPort::machineView);
         event.registerBlockEntity(BLOCK,GridPower.TYPE.get(),MekGasPort::machineView);
         event.registerBlockEntity(BLOCK,ComputeServer.TYPE.get(),MekGasPort::machineView);
+        event.registerBlockEntity(BLOCK,CreativeReservoir.TYPE.get(),(unit,side)->unit.gas?new MekGasPort(unit,mappings,unit):null);
         event.registerBlockEntity(BLOCK,Factories.TYPE.get(),(anchor,side)->factoryView(FactoryPorts.port(anchor,side)));
         event.registerBlock(BLOCK,(level,pos,state,entity,side)->factoryView(FactoryPorts.port(level,pos,side)),FactoryPorts.beds());
         for (int tier=0;tier<PhaseTank.TIERS;tier++) {
@@ -107,6 +110,22 @@ final class MekGasPort implements IChemicalHandler {
             event.registerBlock(BLOCK,(level,pos,state,entity,side)->mappings.view(
                     Capabilities.FluidHandler.BLOCK.getCapability(level,pos,state,entity,side)),tank.getBlock());
         }
+    }
+
+    // 只向未通过流体通道收料的外部化学品端口供气，含额外组分的样品保留在流体通道
+    static BooleanSupplier outlet(CreativeReservoir.Unit unit,ServerLevel world,BlockPos pos,Direction side,Runnable changed) {
+        var cache=BlockCapabilityCache.create(BLOCK,world,pos,side,()->!unit.isRemoved(),changed);
+        var source=new MekGasPort(unit,mappings,unit);
+        return ()->{
+            var other=cache.getCapability();
+            if (other==null || other instanceof MekGasPort || other instanceof ConduitGas) return false;
+            var gas=source.getChemicalInTank(0);
+            if (!gas.isEmpty()) {
+                long offered=gas.getAmount();
+                if (other.insertChemical(gas,Action.EXECUTE).getAmount()<offered) unit.delivered();
+            }
+            return true;
+        };
     }
 
     // 保留单机原有蒸汽端口，新增化工气路随有效多方块绑定打开

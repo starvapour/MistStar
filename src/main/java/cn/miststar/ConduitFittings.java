@@ -116,7 +116,12 @@ final class ConduitFittings {
             var face=side.getOpposite();
             int styles=0;
             var port=ConduitPorts.factory(level,pos,face,machine);
-            if (port!=null) {
+            if (machine instanceof RocketCore || machine==null && level.getBlockState(pos).is(Rocket.block("rocket_foundation"))) {
+                var link=RocketPorts.port(level,pos,face);
+                if (link==null) continue;
+                machine=link.core();
+                styles=MachinePortRenderer.channels(machine,link.mode());
+            } else if (port!=null) {
                 machine=port.core();
                 styles=MachinePortRenderer.channels(machine,port.mode());
             } else {

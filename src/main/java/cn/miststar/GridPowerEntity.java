@@ -63,6 +63,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         generator=unit.generator;
         parts=new RunningParts(this,kind,tier);
         crank=kind.equals(MachineGuide.HAND)?new GridPowerCrank():null;
+        pull=canPull();
         tank=kind.equals("solar_generator") && tier>=3?new GridPowerWater(this):null;
         ambient=kind.equals("solar_generator") || crank!=null;
         geothermal=kind.equals("geothermal_generator")?new GeothermalTank(this):null;
@@ -76,6 +77,9 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     @Override public GridPowerMenu createMenu(int window,Inventory inv,Player player) {
         return new GridPowerMenu(window,inv,this,kind,tier);
     }
+
+    // 太阳能板成塔后才有进水口，保留塔的收料开关，不在单板上开放水口
+    private boolean canPull() { return generator && tier>=3 && crank==null; }
 
     ItemStack getItem(int slot) { return inventory.getItem(slot); }
     int capacity() { return GridPower.capacity(tier,generator); }
@@ -190,7 +194,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             if (!SteamCycle.produces(line.id())) return false;
             steam.toggle();
             refreshPorts(line);
-        } else if (generator && tier>=3 && id==7 && GridPowerMenu.hasMaterialInput(kind,Factories.inspect(this))) pull=!pull;
+        } else if (id==7 && canPull() && GridPowerMenu.hasMaterialInput(kind,Factories.inspect(this))) pull=!pull;
         else return false;
         setChanged();
         updateLight(true);
@@ -865,7 +869,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         busy=true;
         try {
             charge(limit);
-            if (pull || !generator || energy>0 || nuclear!=null && (nuclear.hasGas() || !getItem(2).isEmpty())
+            boolean intake=pull && !ambient && (!line.id().isEmpty() || MachinePortState.transfers(sides,true,false));
+            if (intake || !generator || energy>0 || nuclear!=null && (nuclear.hasGas() || !getItem(2).isEmpty())
                     || steam!=null && steam.exhaust(line) && steam.canSend()) neighbors(line,limit);
         } finally {
             busy=false;
@@ -925,7 +930,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 int bits=tag.getInt("Ports");
                 MachinePortState.decode(bits,sides);
                 normalizePorts();
-                pull=generator && tier>=3 && (bits&1024)!=0;
+                pull=canPull() && (bits&1024)!=0;
                 ambient=(bits&4096)!=0;
                 signalPorts=(bits&32768)!=0;
                 reactorPorts=(bits&16384)!=0?RESIDUE:(bits&8192)!=0?1:0;
@@ -956,7 +961,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         station=heat==0?"":tag.getString("Station");
         if (nuclear!=null) nuclear.load(tag);
         compute.load(tag);
-        pull=generator && tier>=3 && tag.getBoolean("Pull");
+        pull=canPull() && MachinePortState.automatic(tag,"Pull");
         var saved=tag.getIntArray("Sides");
         if (saved.length==sides.length) {
             System.arraycopy(saved,0,sides,0,sides.length);

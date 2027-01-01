@@ -242,6 +242,11 @@ final class ConduitEntity extends BlockEntity {
 
     private int socket(BlockPos pos,BlockEntity machine,Direction face) {
         if (machine instanceof LogisticsDriver.Entity driver) return driver.mode(face);
+        if (machine instanceof RocketCore || machine==null && level.getBlockState(pos).is(Rocket.block("rocket_foundation"))) {
+            var link=RocketPorts.port(level,pos,face);
+            if (link==null) return 0;
+            return part.kind==Kind.ENERGY || part.kind==Kind.COMPUTE?3:MachinePortState.material(link.mode());
+        }
         if (machine==null || machine instanceof Factories.Anchor) {
             var port=ConduitPorts.factory(level,pos,face,machine);
             if (port==null) return 0;
@@ -255,7 +260,7 @@ final class ConduitEntity extends BlockEntity {
         }
         if (part.kind==Kind.COMPUTE) return 3;
         if (machine instanceof ResearchNode) return part.kind==Kind.ENERGY?3:part.kind==Kind.GAS?1:0;
-        if (machine instanceof RocketCore && part.kind==Kind.ENERGY) return 3;
+        if (machine instanceof ResearchCore core) return part.kind==Kind.ITEM && core.items(face)!=null?2:0;
         if (part.kind==Kind.ENERGY && (machine instanceof MachineEntity || machine instanceof ComputeServer.Entity
                 || machine instanceof PipeAssembler.Entity || machine instanceof GridPowerEntity grid && grid.generator)) return 3;
         if (machine instanceof PipeAssembler.Entity assembler) return MachinePortState.material(assembler.mode(face));

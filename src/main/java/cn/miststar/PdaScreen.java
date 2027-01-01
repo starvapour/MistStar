@@ -1133,7 +1133,11 @@ final class AtlasTree {
                     new Node("past_cocoon_anchor", Wildlife.get("past_cocoon_anchor"), null)))),
         new Node("tech_tier4", null, null,
             new Node("omniscient_feather", null, null),
-            new Node("myriad_of_beyond", Miststar.COMPASS.get(), null))
+            new Node("myriad_of_beyond", Miststar.COMPASS.get(), null),
+            new Node("creative_singularity_generator", MachineGuide.item(CreativeSources.POWER), null),
+            new Node("creative_hypermachine", MachineGuide.item(CreativeSources.COMPUTE), null),
+            new Node("creative_fluid_tank", MachineGuide.item("creative_fluid_tank"), null),
+            new Node("creative_gas_tank", MachineGuide.item("creative_gas_tank"), null))
     );
     static final java.util.Map<String,Integer> REALMS=new java.util.HashMap<>();
     static final java.util.Map<String,java.util.Set<String>> LINKS=new java.util.LinkedHashMap<>();
@@ -1316,15 +1320,19 @@ final class AtlasTree {
         link("flowing_crystal_pickaxe","flowing_crystal_chestplate");
         link("lunar_voyage","lunar_shuanglin","lunar_gangli","lunar_qingshang","lunar_sites","rare_furball","terminal");
         link("rocket_industry","machine_age_super","lunar_voyage","rocket_launchpad","suit_systems","rocket_propellant");
-        link("rocket_launchpad","lunar_voyage");
+        link("rocket_launchpad","lunar_voyage","rocket_lander");
+        link("rocket_lander","lunar_voyage");
         link("rocket_propellant","machine_electrolyzer","factory_compression","factory_liquefaction","storage_liquid","machine_liquid_pipe");
         link("suit_systems","machine_electrolyzer","machine_filler","rocket_launchpad","tech_armor","diving_chestplate");
         link("suit_systems","status_lunar_vacuum","status_hypoxia","status_lunar_heat","lunar_voyage");
         link("status_lunar_vacuum","lunar_shuanglin");
         link("status_lunar_heat","lunar_gangli");
         link("status_hypoxia","eva_oxygen_tank");
-        link(MachineGuide.RESEARCH,"machine_age_vein",Research.COLLIDER,Research.TRAP);
-        link(Research.COLLIDER,Research.MAGNETIC,Research.TRAP,"machine_server","machine_electrolyzer","research_structure","research_pipes","research_modules");
+        link(MachineGuide.RESEARCH,"machine_age_vein",Research.COLLIDER);
+        link(Research.COLLIDER,ExpeditionGuide.ANTIMATTER,Research.DATA,Research.MAGNETIC,"machine_server",
+                "machine_electrolyzer","research_structure","research_pipes","research_modules");
+        link(ExpeditionGuide.ANTIMATTER,Research.TRAP,Research.MAGNETIC);
+        link(Research.DATA,"beam_detector");
         link(Research.TRAP,Research.MAGNETIC,"storage_power","research_structure","research_pipes");
         link("tech1_cuisine","food_craft","kitchen_skillet","kitchen_steamer","kitchen_stockpot");
         link("food_craft","kitchen_skillet","kitchen_steamer","kitchen_stockpot");
@@ -1353,6 +1361,10 @@ final class AtlasTree {
         link("sliding_glass_trapdoor","flowing_crystal_trapdoor");
         link("flowing_crystal_door","flowing_crystal_trapdoor",FlowingCrystal.ID);
         link("flowing_crystal_trapdoor",FlowingCrystal.ID);
+        link(CreativeSources.POWER,"machine_energy_pipe","machine_cell");
+        link(CreativeSources.COMPUTE,"machine_compute_pipe","machine_server");
+        link("creative_fluid_tank","machine_liquid_pipe",PhaseTank.LIQUID);
+        link("creative_gas_tank","machine_gas_pipe",PhaseTank.GAS);
         if (CompatGuide.ae2()) {
             link("compat_ae2","storage_port","storage_gas","gas_tank");
             link("gas_storage_cell","gas_tank","storage_gas","gas_storage_bus");
@@ -1413,7 +1425,7 @@ final class PdaScreen extends Screen {
     private static final int[] TOP_COLORS = {0xFFB9E578, 0xFFFF8897, 0xFF7BE8D0, 0xFFD5B3FF, 0xFFFFBC71, 0xFF7CE8B8};
     private static final java.util.Set<String> TECH_GUI_ICONS = java.util.Set.of(
         "tech_tier1", "tech_tier2", "hyperkineton", "negaton", "cohesionon", "baseffecton", "polaron",
-        "tech_tier3", "tech_tier4"
+        ExpeditionGuide.ANTIMATTER, "tech_tier3", "tech_tier4"
     );
     private record Point(Node node,Point parent,int x,int y,int depth,String group) {}
     private record Cluster(Node branch,int minX,int maxX,int minY,int maxY) {}
@@ -1548,7 +1560,9 @@ final class PdaScreen extends Screen {
             return fan.nodes.size()==1 ? 66 : Math.max(76,fan.maxX-fan.minX+56);
         }
 
-        private static int fanGap(Fan a,Fan b) {
+        private static int fanGap(Point origin,Fan a,Fan b) {
+            // 第四类科技的六件器物分两排，英文长名按 128 像素的列距排版
+            if (origin.node.key.equals("tech_tier4")) return 62;
             return a.nodes.size()==1 && b.nodes.size()==1 ? 14 : 34;
         }
 
@@ -1754,7 +1768,7 @@ final class PdaScreen extends Screen {
         private void placeSide(java.util.List<Fan> fans,Point origin,int sign) {
             int totalW=0;
             for (int i=0;i<fans.size();i++) {
-                if (i>0) totalW+=fanGap(fans.get(i-1),fans.get(i));
+                if (i>0) totalW+=fanGap(origin,fans.get(i-1),fans.get(i));
                 totalW+=fanWidth(fans.get(i));
             }
             int cursor=-totalW/2;
@@ -1763,7 +1777,7 @@ final class PdaScreen extends Screen {
             int domeMax=fans.size()>=3 ? (int)Math.min(220.,Math.max(0.,(totalW-600)*0.08)) : 0;
             for (int f=0;f<fans.size();f++) {
                 var fan=fans.get(f);
-                if (f>0) cursor+=fanGap(fans.get(f-1),fan);
+                if (f>0) cursor+=fanGap(origin,fans.get(f-1),fan);
                 int w=fanWidth(fan);
                 int hubX=fan.nodes.size()==1 ? cursor+w/2 : cursor+28-fan.minX;
                 int dip=sign<0 ? Math.max(0,fan.maxY) : Math.max(0,-fan.minY);
@@ -2236,14 +2250,13 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutResearch(Node root,Point origin) {
-            // 左侧上下分置对撞机与磁约束储罐，中轴上下安放改装与管道，右翼双环扇展科研构件
+            // 对撞机向左分为数据和反物质两路，储罐只接反物质一路；管道微向右下错开，避免与对撞机分组框重叠
             for (var branch:root.children) {
                 int x,y;
                 switch (branch.key) {
-                    case Research.COLLIDER -> { x=-205; y=-82; }
-                    case Research.TRAP -> { x=-205; y=82; }
+                    case Research.COLLIDER -> { x=-145; y=0; }
                     case "research_modules" -> { x=-45; y=-135; }
-                    case "research_pipes" -> { x=-45; y=118; }
+                    case "research_pipes" -> { x=-25; y=132; }
                     case "research_structure" -> { x=165; y=0; }
                     default -> { x=0; y=180; }
                 }
@@ -2251,7 +2264,18 @@ final class PdaScreen extends Screen {
                 addPoint(hub);
                 int[] box={x,x,y,y};
                 int n=branch.children.length;
-                if (branch.key.equals("research_structure") && n>0) {
+                if (branch.key.equals(Research.COLLIDER)) {
+                    for (var product:branch.children) {
+                        int cy=product.key.equals(Research.DATA)?-67:67;
+                        var point=new Point(product,hub,x-114,cy,2,branch.key);
+                        addPoint(point);
+                        expand(box,point.x,point.y);
+                        for (var storage:product.children) {
+                            addPoint(new Point(storage,point,point.x-114,cy,3,branch.key));
+                            expand(box,point.x-114,cy);
+                        }
+                    }
+                } else if (branch.key.equals("research_structure") && n>0) {
                     double span=2.66;
                     for (int j=0;j<n;j++) {
                         double ang=n<=1?0.:-span/2.+span*j/(n-1.);
@@ -2619,8 +2643,8 @@ final class PdaScreen extends Screen {
         var list=new java.util.ArrayList<SearchEntry>();
         for (int p=0;p<maps.length;p++) {
             for (var pt:charts[p].points) {
-                if (pt.depth==0 && p>=8 && p!=COMPAT_PAGE) continue;
                 var n=pt.node;
+                if (pt.depth==0 && p>=8 && p!=COMPAT_PAGE && !n.key.equals("tech_tier4")) continue;
                 var titleIdx=AtlasSearch.title(n.key,searchTitle(n));
                 var descIdx=AtlasSearch.bilingual(n.key+".desc",text(n.key+".desc").getString());
                 list.add(new SearchEntry(p,pt.group,n,0,n.key,titleIdx,null,descIdx));
@@ -4236,7 +4260,8 @@ final class PdaScreen extends Screen {
         }
     }
 
-    private record BadgeLabel(net.minecraft.util.FormattedCharSequence visual,int width,int halfVisual) {}
+    private record BadgeRow(net.minecraft.util.FormattedCharSequence visual,int halfWidth) {}
+    private record BadgeLabel(net.minecraft.util.FormattedCharSequence visual,int width,int halfVisual,BadgeRow[] rows) {}
     private final java.util.IdentityHashMap<Node,BadgeLabel> badgeLabels=new java.util.IdentityHashMap<>();
     private Language labelLanguage;
     private net.minecraft.client.gui.Font labelFont;
@@ -4266,7 +4291,17 @@ final class PdaScreen extends Screen {
             var title=text(node.key);
             var visual=title.getVisualOrderText();
             // 背景按组件宽度，居中按排版后的宽度，保留从右到左的文字处理。
-            label=new BadgeLabel(visual,font.width(title),font.width(visual)/2);
+            if (maps[page].key.equals("tech_tier4")) {
+                var lines=font.split(title,104);
+                var rows=new BadgeRow[lines.size()];
+                int width=0;
+                for (int i=0;i<lines.size();i++) {
+                    int w=font.width(lines.get(i));
+                    rows[i]=new BadgeRow(lines.get(i),w/2);
+                    width=Math.max(width,w);
+                }
+                label=new BadgeLabel(visual,width,font.width(visual)/2,rows);
+            } else label=new BadgeLabel(visual,font.width(title),font.width(visual)/2,null);
             badgeLabels.put(node,label);
         }
         return label;
@@ -4293,15 +4328,27 @@ final class PdaScreen extends Screen {
         float maxW=major ? 82f : 62f;
         float base=Math.min(1f,maxW/Math.max(1,label.width));
         float scale=major ? Math.max(base,.82f/Math.max(.35f,nodeScale)) : base;
+        int h=9;
+        // 按图谱坐标限制标题范围，缩小全图时也不盖住中心节点或相邻器物
+        if (label.rows!=null) {
+            h=10*label.rows.length-1;
+            float room=(float)chart().zoom/nodeScale;
+            scale=Math.min(1f,room*Math.min(104f/(label.width+6),22f/(h+1)));
+        }
         g.pose().pushPose();
         g.pose().translate(0,r+1,0);
         g.pose().scale(scale,scale,1);
         int w=label.width/2+3;
         if (major && node.key.equals(activeGroup)) {
-            underlay(g,-w,-1,w,9,0xF00B2233);
-            g.fill(-w,8,w,9,accent);
-        } else g.fill(-w,-1,w,9,major ? 0xF00B2233 : 0xE6091724);
-        g.drawString(font,label.visual,-label.halfVisual,0,locked(node) ? 0xff88939d : (hot || target || major) ? accent : WHITE);
+            underlay(g,-w,-1,w,h,0xF00B2233);
+            g.fill(-w,h-1,w,h,accent);
+        } else g.fill(-w,-1,w,h,major ? 0xF00B2233 : 0xE6091724);
+        int color=locked(node) ? 0xff88939d : (hot || target || major) ? accent : WHITE;
+        if (label.rows==null) g.drawString(font,label.visual,-label.halfVisual,0,color);
+        else for (int i=0;i<label.rows.length;i++) {
+            var row=label.rows[i];
+            g.drawString(font,row.visual,-row.halfWidth,10*i,color);
+        }
         g.pose().popPose();
     }
 

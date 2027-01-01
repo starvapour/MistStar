@@ -58,6 +58,7 @@ final class StarMail {
     private static final String KEY_XIAOJI_SPACE = "xiaojiSpace";
     private static final String KEY_XIAOJI_COCOON = "xiaojiCocoon";
     private static final String KEY_XIAOJI_RIVAL = "xiaojiRival";
+    private static final String ROCKET = "rocket", ROCKET_OVERFLOW = "rocket_overflow";
     private static final String KEY_FENGYU_TIME = "fengyuTime";
     private static final String KEY_FENGYU_SHOWN = "fengyuLinesRead";
     private static final List<String> ARTIST_TIMES = List.of(
@@ -239,7 +240,9 @@ final class StarMail {
             java.util.Map.entry("cocoon_first", xiaojiFirst("cocoon_first")),
             java.util.Map.entry("cocoon_after_space", xiaojiFollow("cocoon_after_space", 3)),
             java.util.Map.entry("cocoon_after_cloud", xiaojiFollow("cocoon_after_cloud", 3)),
-            java.util.Map.entry("rival", xiaojiFollow("rival", 2))
+            java.util.Map.entry("rival", xiaojiFollow("rival", 2)),
+            java.util.Map.entry(ROCKET, rocketLetter(ROCKET, 3)),
+            java.util.Map.entry(ROCKET_OVERFLOW, rocketLetter(ROCKET_OVERFLOW, 4))
     );
 
     private static List<Message> xiaojiFirst(String batch) {
@@ -262,6 +265,15 @@ final class StarMail {
             list.add(new Message(prefix + i, tag, SENDER_XIAOJI, i == 1, false, false));
         }
         return List.copyOf(list);
+    }
+
+    private static List<Message> rocketLetter(String batch, int lastLine) {
+        String tag = "xiaoji_" + batch;
+        return List.of(
+                new Message("mail.miststar.xiaoji.rocket.1", tag, SENDER_XIAOJI, true, false, false),
+                new Message("mail.miststar.xiaoji.rocket.2", tag, SENDER_XIAOJI, false, false, false),
+                new Message("mail.miststar.xiaoji.rocket." + lastLine, tag, SENDER_XIAOJI, false, false, false)
+        );
     }
 
     // 霄霁按玩家真实踏足顺序（云穹、星外天体、往世星茧）即时追加对应分支，首次抵达任意一处即在第四句揭面
@@ -930,6 +942,15 @@ final class StarMail {
                 : tag.getBoolean(KEY_XIAOJI_CLOUD) ? "cocoon_after_cloud" : "cocoon_first";
         tag.putBoolean(KEY_XIAOJI_COCOON, true);
         appendXiaoji(p, tag, batch);
+        return true;
+    }
+
+    // 驾驶员首次着陆后按实际回收去向选一句结尾，两种结尾共用一次投递
+    static boolean rocketLanded(ServerPlayer p, boolean overflow) {
+        var tag = persisted(p);
+        var times = tag.getCompound(KEY_XIAOJI_TIMES);
+        if (times.contains(ROCKET) || times.contains(ROCKET_OVERFLOW)) return false;
+        appendXiaoji(p, tag, overflow ? ROCKET_OVERFLOW : ROCKET);
         return true;
     }
 

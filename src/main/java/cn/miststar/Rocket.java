@@ -12,12 +12,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -25,8 +25,11 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -55,16 +58,16 @@ final class Rocket {
                 return RocketPlan.IDS.contains(name) || LANDER.equals(name)?new Control(props,name):new Part(props);
             });
             BLOCKS.put(name,entry);
-            Wildlife.item(name,()->new BlockItem(entry.get(),new Item.Properties()));
+            Wildlife.item(name,()->LANDER.equals(name)?new Lander.Placer(entry.get()):new BlockItem(entry.get(),new Item.Properties()));
         }
+        Lander.register();
         for (var id:RocketRecipes.ITEMS) Wildlife.item(id,()->new Item(new Item.Properties()));
         RocketRecipes.register();
         MENUS.register(bus);
         bus.addListener((RegisterCapabilitiesEvent e)->{
             var type=TYPE.get();
-            e.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,type,(core,face)->core.lander?null:core.power);
-            e.registerBlockEntity(Capabilities.FluidHandler.BLOCK,type,(core,face)->core.pad?core.fuel:null);
-            e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(core,face)->core.items);
+            e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,type,(core,face)->core.lander?core.items:null);
+            RocketPorts.register(e);
         });
         Spaceflight.register();
         if (FMLEnvironment.dist==Dist.CLIENT) {
@@ -102,6 +105,68 @@ final class Rocket {
 
     static class Part extends Block {
         Part(Properties props) { super(props); }
+
+        @Override protected void onRemove(BlockState state,Level world,BlockPos pos,BlockState next,boolean moving) {
+            if (!world.isClientSide && !next.is(this)) RocketPorts.removed(world,pos);
+            super.onRemove(state,world,pos,next,moving);
+        }
+
+        private RocketCore target(Level world,BlockPos pos) {
+            if (!VaporCloud.loaded(world,pos)) return null;
+            if (this instanceof Control)
+                return world.getBlockEntity(pos) instanceof RocketCore core?core:null;
+            return RocketPorts.controller(world,pos);
+        }
+
+        @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level world,BlockPos pos,
+                                                           Player player,InteractionHand hand,BlockHitResult hit) {
+            if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (stack.getItem() instanceof MachineWrench) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            // 主控保留直接加注，其他构件仅允许从实际开启的推进剂入口加注，管道等方块仍交给放置逻辑
+            var core=target(world,pos);
+            if (core!=null && core.pad && stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM)!=null) {
+                var inlet=RocketPorts.port(world,pos,hit.getDirection());
+                var tank=pos.equals(core.getBlockPos())?core.fuel:inlet!=null && inlet.core()==core
+                        && MachinePortState.material(inlet.mode())==1?new FactoryPorts.Fluids(inlet,core.fuel):null;
+                if (tank!=null) {
+                    if (world.isClientSide) return ItemInteractionResult.SUCCESS;
+                    var held=player.getItemInHand(hand);
+                    if (RocketMenu.reachable(player,core,pos) && ItemStack.matches(held,stack)
+                            && player.mayUseItemAt(pos,hit.getDirection(),held)) {
+                        var result=FluidUtil.tryEmptyContainer(held,tank,Integer.MAX_VALUE,player,true);
+                        if (result.isSuccess() && !player.isCreative()) {
+                            if (held.getCount()==1) player.setItemInHand(hand,result.getResult());
+                            else {
+                                held.shrink(1);
+                                player.getInventory().placeItemBackInInventory(result.getResult());
+                            }
+                        }
+                        player.displayClientMessage(text(result.isSuccess()?"fueled":"fuel_only"),true);
+                    }
+                    return ItemInteractionResult.CONSUME;
+                }
+            }
+            return stack.getItem() instanceof BlockItem?ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+                    :ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        @Override protected InteractionResult useWithoutItem(BlockState state,Level world,BlockPos pos,Player player,BlockHitResult hit) {
+            if (this instanceof Control control && LANDER.equals(control.id)) return Lander.open(world,pos,player);
+            if (player.isShiftKeyDown()) return InteractionResult.PASS;
+            var core=target(world,pos);
+            if (core==null) return InteractionResult.PASS;
+            if (player instanceof ServerPlayer p) {
+                if (!RocketMenu.reachable(p,core,pos)) return InteractionResult.FAIL;
+                core.inspect();
+                var head=core.getBlockPos();
+                if (!head.equals(pos) && !core.formed()) return InteractionResult.FAIL;
+                if (core.pad && core.formed()) Wildlife.award(p,"rocket_tower");
+                if (!core.formed()) p.displayClientMessage(core.fault(),false);
+                p.openMenu(new SimpleMenuProvider((i,inv,owner)->new RocketMenu(i,inv,core,pos),
+                        core.getBlockState().getBlock().getName()),buf->{buf.writeBlockPos(head);buf.writeVarInt(core.kind);});
+            }
+            return InteractionResult.sidedSuccess(world.isClientSide);
+        }
     }
 
     static final class Control extends Part implements EntityBlock {
@@ -114,6 +179,10 @@ final class Rocket {
         }
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b) { b.add(Machines.FACING); }
+        @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext ctx) {
+            return LANDER.equals(id)?LanderShape.CELLS.getFirst().shape(state.getValue(Machines.FACING))
+                    :super.getShape(state,level,pos,ctx);
+        }
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
             return defaultBlockState().setValue(Machines.FACING,ctx.getHorizontalDirection().getOpposite());
         }
@@ -128,48 +197,19 @@ final class Rocket {
             return !level.isClientSide && type==TYPE.get() && !LANDER.equals(id)?(w,p,s,e)->((RocketCore)e).tick():null;
         }
 
+        @Override public boolean onDestroyedByPlayer(BlockState state,Level level,BlockPos pos,Player player,
+                                                      boolean harvest,FluidState fluid) {
+            if (LANDER.equals(id) && !level.isClientSide && level.getBlockEntity(pos) instanceof RocketCore core
+                    && !Lander.mayRemove(player,core)) return false;
+            return super.onDestroyedByPlayer(state,level,pos,player,harvest,fluid);
+        }
+
         @Override protected void onRemove(BlockState state,Level world,BlockPos pos,BlockState next,boolean moving) {
-            if (!world.isClientSide && !next.is(this) && world.getBlockEntity(pos) instanceof RocketCore core) core.scatter();
+            if (!world.isClientSide && !next.is(this)) {
+                if (LANDER.equals(id)) Lander.removeShell(world,pos,state.getValue(Machines.FACING));
+                if (world.getBlockEntity(pos) instanceof RocketCore core) core.scatter();
+            }
             super.onRemove(state,world,pos,next,moving);
-        }
-
-        @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level world,BlockPos pos,
-                                                           Player player,InteractionHand hand,BlockHitResult hit) {
-            if (RocketPlan.PAD.equals(id) && world.getBlockEntity(pos) instanceof RocketCore core
-                    && stack.getCapability(Capabilities.FluidHandler.ITEM)!=null) {
-                if (world.isClientSide) return ItemInteractionResult.SUCCESS;
-                if (player.mayBuild() && !player.isSpectator() && world.mayInteract(player,pos)
-                        && player.mayUseItemAt(pos,hit.getDirection(),stack)) {
-                    var result=FluidUtil.tryEmptyContainer(stack,core.fuel,Integer.MAX_VALUE,player,true);
-                    if (result.isSuccess() && !player.isCreative()) {
-                        if (stack.getCount()==1) player.setItemInHand(hand,result.getResult());
-                        else {
-                            stack.shrink(1);
-                            player.getInventory().placeItemBackInInventory(result.getResult());
-                        }
-                    }
-                    player.displayClientMessage(text(result.isSuccess()?"fueled":"fuel_only"),true);
-                }
-                return ItemInteractionResult.CONSUME;
-            }
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-
-        @Override protected InteractionResult useWithoutItem(BlockState state,Level world,BlockPos pos,Player player,BlockHitResult hit) {
-            if (player.isShiftKeyDown()) return InteractionResult.PASS;
-            if (player instanceof ServerPlayer p && !p.isSpectator() && world.mayInteract(p,pos)
-                    && world.getBlockEntity(pos) instanceof RocketCore core) {
-                if (core.lander) {
-                    p.openMenu(new SimpleMenuProvider((i,inv,owner)->new ChestMenu(MenuType.GENERIC_9x1,i,inv,core.cargo,1),getName()));
-                } else {
-                    core.inspect();
-                    if (core.pad && core.formed()) Wildlife.award(p,"rocket_tower");
-                    if (!core.formed()) p.displayClientMessage(core.fault(),false);
-                    p.openMenu(new SimpleMenuProvider((i,inv,owner)->new RocketMenu(i,inv,core),getName()),
-                            buf->{buf.writeBlockPos(pos);buf.writeVarInt(RocketPlan.IDS.indexOf(id));});
-                }
-            }
-            return InteractionResult.sidedSuccess(world.isClientSide);
         }
     }
 }

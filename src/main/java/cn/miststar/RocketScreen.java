@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -16,30 +14,49 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import static cn.miststar.RocketMenu.*;
 
-final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
+final class RocketScreen extends MachinePanel<RocketMenu> {
+    private static final int BODY=234,CHECK_X=165;
     private static final int LIGHT=0xffe6f8fb,SOFT=0xffadc9da,
             MINT=0xff6ee7c7,INK=0xff081722,EDGE=0xff46667b;
     private Button launch;
 
     static void register(IEventBus bus) {
         bus.addListener((RegisterMenuScreensEvent event)->event.register(Rocket.MENU.get(),RocketScreen::new));
-        bus.addListener((EntityRenderersEvent.RegisterRenderers event)->event.registerEntityRenderer(Spaceflight.Seat.TYPE.get(),NoopRenderer::new));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers event)->event.registerEntityRenderer(Spaceflight.Seat.TYPE.get(),LanderView::new));
     }
 
     private RocketScreen(RocketMenu menu,Inventory inventory,Component title) {
-        super(menu,inventory,title);
-        imageWidth=234;
-        imageHeight=214;
+        super(menu,inventory,title,BODY,214,4,menu::panelValue);
     }
 
+    @Override MachinePortState portOptions() { return RocketPorts.options(menu.pad); }
+    @Override void faceControls(int x) {
+        control(9,x+17,78,22);
+        control(10,x+65,78,22);
+        control(11,x+17,55,22);
+        control(12,x+65,55,22);
+        control(13,x+41,32,22);
+    }
+    @Override Component fixedFaceLabel() { return Rocket.text("controls"); }
+    @Override Component faceLabel(int id) {
+        return id==9 || id==10?Rocket.text(id==9?"front_left":"front_right"):super.faceLabel(id);
+    }
+    @Override boolean portAvailable(int index) { return menu.value(RocketMenu.PORT+index)>=0; }
+    @Override boolean transferAvailable(int id) { return false; }
+    @Override Component portHint() {
+        return portAvailable(0)?label("passive"):Rocket.text("status."+RocketCore.INCOMPLETE);
+    }
+    @Override int demand() { return RocketCore.demand(menu.kind); }
+    @Override int received() { return menu.value(RECEIVED); }
+
     private Button button(int type,int x,int y,int width,Component label) {
-        return addRenderableWidget(Button.builder(label,b->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,type))
+        return addRenderableWidget(Button.builder(label,b->send(type))
                 .bounds(leftPos+x,topPos+y,width,17).build());
     }
 
     @Override protected void init() {
         super.init();
-        button(CHECK,175,6,51,Rocket.text("check_button"));
+        button(CHECK,CHECK_X,4,tabX()-CHECK_X-4,Rocket.text("check_button"));
         if (menu.pad) launch=button(BOARD,135,98,89,Rocket.text("launch"));
         else {
             button(PREV,29,21,18,Component.literal("<"));
@@ -96,10 +113,11 @@ final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
         g.pose().pushPose();
         g.pose().translate(leftPos,topPos,0);
-        panel(g,0,0,imageWidth,imageHeight,INK,0xff203747);
-        panel(g,2,2,imageWidth-4,imageHeight-4,EDGE,0xff132635);
+        panels(g);
+        panel(g,0,0,BODY,imageHeight,INK,0xff203747);
+        panel(g,2,2,BODY-4,imageHeight-4,EDGE,0xff132635);
         g.fill(9,8,12,17,MINT);
-        line(g,title,17,8,151,LIGHT);
+        fit(g,title,17,8,CHECK_X-21,LIGHT,false);
         g.fill(9,118,225,119,EDGE);
         MachinePanel.meter(g,12,34,menu.energy(),RocketCore.ENERGY,MachinePanel.CHARGE,MachinePanel.FE);
         if (menu.pad) {
@@ -144,13 +162,11 @@ final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
         g.pose().popPose();
     }
 
-    @Override protected void renderLabels(GuiGraphics g,int x,int y) {}
-
     @Override public void render(GuiGraphics g,int x,int y,float tick) {
         if (launch!=null) {
-            int time=menu.value(FLIGHT);
-            boolean boarding=time>=0 && time<100 && menu.value(CREW)<4;
-            launch.active=boarding || menu.value(PHASE)==RocketCore.READY && time<0;
+            boolean boarding=menu.value(PREPARED)!=0;
+            launch.active=menu.value(PHASE)==RocketCore.READY && menu.value(FLIGHT)<0
+                    && RocketCore.withinBoardingRange(minecraft.player,menu.pos);
             launch.setMessage(boarding?Rocket.text("join",menu.value(CREW)):Rocket.text("launch"));
         }
         super.render(g,x,y,tick);
@@ -158,15 +174,20 @@ final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
         int dx=x-leftPos,dy=y-topPos;
         if (launch!=null && launch.isHovered()) {
             var route=RocketCore.destination(menu.slots.get(6).getItem());
-            var tip=route.isEmpty()?Rocket.text("insert_towel"):RocketCore.safety(minecraft.player,route);
-            g.renderTooltip(font,font.split(tip,184),x,y);
+            var tip=!RocketCore.withinBoardingRange(minecraft.player,menu.pos)
+                    ?Rocket.text("boarding_range",RocketCore.BOARDING_RANGE)
+                    :route.isEmpty()?Rocket.text("insert_towel"):RocketCore.safety(minecraft.player,route);
+            g.renderTooltip(font,font.split(tip.copy().append("\n").append(Rocket.text("prepared")),184),x,y);
         } else if (hoveredSlot!=null && hoveredSlot.index<7 && !hoveredSlot.hasItem()) {
             var hint=ghost(hoveredSlot.index,bill());
             if (hoveredSlot.index==6 && menu.pad) g.renderTooltip(font,Rocket.text("insert_towel"),x,y);
             else if (!hint.isEmpty()) g.renderTooltip(font,hint,x,y);
-        } else if (dy>=34 && dy<84 && dx>=12 && dx<20) {
-            g.renderComponentTooltip(font,List.of(Rocket.text("energy",menu.energy(),RocketCore.ENERGY),
-                    Rocket.text("demand",RocketCore.draw(menu.kind),RocketCore.demand(menu.kind))),x,y);
+        } else if (portsOpen() && isHovering(BODY+30,fixedFaceY(),22,20,x,y)) {
+            g.renderTooltip(font,font.split(Rocket.text("controls_help"),180),x,y);
+        } else if (overGauge(12,34,x,y)) {
+            var tip=Rocket.text("energy",menu.energy(),RocketCore.ENERGY).copy().append("\n")
+                    .append(Rocket.text("demand",RocketCore.draw(menu.kind),demand()));
+            g.renderTooltip(font,font.split(tip,184),x,y);
         } else if (menu.pad && dy>=34 && dy<84 && dx>=179 && dx<223) {
             boolean hydrogen=dx<202;
             g.renderTooltip(font,Rocket.text(hydrogen?"hydrogen":"oxygen",menu.value(hydrogen?HYDROGEN:OXYGEN),

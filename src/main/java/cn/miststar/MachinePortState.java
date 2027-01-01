@@ -2,13 +2,14 @@ package cn.miststar;
 
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 enum MachinePortState {
     FULL(false,0,1,2,3), NO_INPUT(false,0,2,3),
-    FULL_COMPUTE(false,0,1,2,3,8), NO_INPUT_COMPUTE(false,0,2,3,8),
+    FULL_COMPUTE(false,0,1,2,3,8), NO_INPUT_COMPUTE(false,0,2,3,8), INPUT_COMPUTE(false,0,1,3,8),
     GRID_FULL(true,0,1,2,3), GRID_IN(true,0,1,2), GRID_OUT(true,0,2,3), POWER_ONLY(true,0,2),
     GRID_FULL_COMPUTE(true,0,1,2,3,8), GRID_IN_COMPUTE(true,0,1,2,8),
     GRID_OUT_COMPUTE(true,0,2,3,8), POWER_COMPUTE(true,0,2,8),
@@ -46,6 +47,20 @@ enum MachinePortState {
             case 2,OUTPUT_POWER -> 2;
             default -> 0;
         };
+    }
+
+    // 新设备缺省启用可用的收发方向。存档中的关闭值也必须保留
+    static boolean automatic(CompoundTag tag,String key) {
+        return !tag.contains(key) || tag.getBoolean(key);
+    }
+
+    // 没有配置物料面时不查询邻机，复合端口只看其中的物料通道
+    static boolean transfers(int[] sides,boolean pull,boolean push) {
+        for (int mode:sides) {
+            int role=material(mode);
+            if (role==1 && pull || role==2 && push) return true;
+        }
+        return false;
     }
 
     static boolean power(int mode) { int base=mode&7; return base>=3 && base<=5; }

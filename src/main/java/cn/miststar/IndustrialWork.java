@@ -22,6 +22,21 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 final class IndustrialWork {
+    // 熔岩可直接进地热井。单机熔岩每桶至少 5000 × 960 FE，高于能脉井满配的 3,737,600 FE。
+    // 只按正在执行的工序判定，不能因为出液仓还剩熔岩就给下一批金属加价。
+    static int peakStepCost(String kind,int base) {
+        return base>0 && kind.equals("melter")?Math.max(base,960):base;
+    }
+
+    static int stepCost(IndustrialRecipe recipe,int base) {
+        return recipe!=null && recipe.line().isEmpty() && recipe.outputFluid().is(Fluids.LAVA)
+                ?peakStepCost(recipe.kind(),base):base;
+    }
+
+    int stepCost(Job job) {
+        return stepCost(job==null?null:job.recipe,ProcessorTuning.energyPerStep(e.kind,e.tier));
+    }
+
     private final MachineEntity e;
     private final IndustrialPump pump;
     final OilWell well;
@@ -450,7 +465,7 @@ final class IndustrialWork {
         if (e.tier<2 || e.energy<=0) return false;
         var job=job();
         int saved=saving(job!=null && job.line!=null?Math.clamp(job.line.saving(),0,99):0);
-        int cost=e.energyPerStep();
+        int cost=stepCost(job);
         return e.energy>=cost-(refund+cost*saved)/100;
     }
 
@@ -460,10 +475,10 @@ final class IndustrialWork {
     }
 
     // 单机与成型机共用百分之一工步和不足一 FE 的余量，槽位只改变速率与耗电
-    int advance(int speed,int bonus,int discount,int demand) {
+    int advance(int speed,int bonus,int discount,int demand,int cost) {
         int percent=e.parts.percent(e.partLine());
         if (percent==0) return 0;
-        int saving=saving(discount),cost=e.energyPerStep();
+        int saving=saving(discount);
         int rate=(int)((long)speed*(100+bonus)*percent/100);
         if (demand>0) {
             if (e.energy<cost-(refund+cost*saving)/100) return 0;
@@ -511,8 +526,9 @@ final class IndustrialWork {
             e.changed();
         }
         if (!supplied(job) || !ready(job)) return false;
-        int step=job.line==null?advance(speed,0,0,0):advance(speed,job.line.speed(),
-                Math.clamp(job.line.saving(),0,99),ComputeLoad.demand(job.line.id(),e.tier));
+        int cost=stepCost(job);
+        int step=job.line==null?advance(speed,0,0,0,cost):advance(speed,job.line.speed(),
+                Math.clamp(job.line.saving(),0,99),ComputeLoad.demand(job.line.id(),e.tier),cost);
         if (step<=0) return step<0;
         e.progress+=step;
         e.changed();
@@ -540,7 +556,7 @@ final class IndustrialWork {
             else if (job.line.recovery()>0 && e.getLevel().random.nextInt(100)<job.line.recovery()) {
                 // 非选矿工序按原回收率回收至多四分之一的基础耗电
                 int room=Math.max(0,e.energyCapacity()-e.energy);
-                e.energy+=(int)Math.min(room,(long)job.ticks*e.energyPerStep()/4);
+                e.energy+=(int)Math.min(room,(long)job.ticks*cost/4);
             }
         }
         e.completed();

@@ -35,7 +35,13 @@ final class StoragePort extends BlockEntity {
 
     boolean cycle(boolean reverse) {
         int next=(mode()+(reverse?3:1))%4;
-        return configure(next,next==2 && owner!=null && owner.kind==Storage.Kind.POWER);
+        return select(next);
+    }
+
+    boolean select(int next) {
+        boolean automatic=tier>=3 && (next==1 || next==2) && (mode()==0 || mode()==3 || active);
+        if (tier==2 && next==2 && owner!=null && owner.kind==Storage.Kind.POWER) automatic=true;
+        return configure(next,automatic);
     }
 
     boolean configure(int mode,boolean automatic) {

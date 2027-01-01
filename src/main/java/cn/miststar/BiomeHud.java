@@ -96,7 +96,7 @@ public final class BiomeHud {
         if (Transit.lunar(mc.level) && !mc.player.isCreative() && !mc.player.isSpectator()
                 && mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof Suit)
             y=lifeSupport(mc,g,y);
-        FactoryProjection.drawHud(mc,g,y);
+        if (!RocketLaunchView.reserve(y)) FactoryProjection.drawHud(mc,g,y);
     }
 
     private static int airTick,seconds=-1;

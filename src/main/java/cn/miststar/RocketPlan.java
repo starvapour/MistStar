@@ -35,8 +35,9 @@ final class RocketPlan {
         int r=width/2,end=depth-1,top=height-1;
         for (int z=0;z<depth;z++) for (int x=-r;x<=r;x++) {
             boolean trench=pad && Math.abs(x)<=2 && Math.abs(z-8)<=2;
-            put(grid,x==0 && z==0?id:trench?"rocket_deflector":"rocket_foundation",x,0,z);
+            put(grid,trench?"rocket_deflector":"rocket_foundation",x,0,z);
         }
+        put(grid,id,0,1,0);
         if (pad) {
             for (int y=1;y<=top;y++) for (int x=6;x<=7;x++) {
                 put(grid,"rocket_girder",x,y,7);

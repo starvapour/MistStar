@@ -79,6 +79,7 @@ final class MachineJei {
         ports(registration, GridPowerScreen.class);
         ports(registration, LogisticsDriverScreen.class);
         ports(registration, ComputeServerScreen.class);
+        ports(registration, RocketScreen.class);
     }
 
     private static final class DriverMarks implements IGhostIngredientHandler<LogisticsDriverScreen> {

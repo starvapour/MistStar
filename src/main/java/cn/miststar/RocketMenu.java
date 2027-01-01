@@ -11,35 +11,42 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-final class RocketMenu extends AbstractContainerMenu {
+final class RocketMenu extends AbstractContainerMenu implements RedstoneMenu {
     static final int PHASE=0,FE_LOW=1,FE_HIGH=2,HYDROGEN=3,OXYGEN=4,PROGRESS=5,TOTAL=6,SELECTION=7,
-            STAGE=8,FLIGHT=9,CREW=10,COUNT=11;
-    static final int PREV=0,NEXT=1,BOARD=2,CHECK=3;
+            STAGE=8,FLIGHT=9,CREW=10,PORT=11,RECEIVED=PORT+5,PREPARED=RECEIVED+1,COUNT=PREPARED+1;
+    // 0～4、9～13、25～29 留给通用侧面配置的三种操作
+    static final int PREV=30,NEXT=31,BOARD=32,CHECK=33;
     final String name;
     final int kind;
     final boolean pad;
     final BlockPos pos;
-    private final RocketCore core;
+    final RocketCore core;
+    private final BlockPos access;
     private final ContainerData data;
     private final Player owner;
 
-    RocketMenu(int id,Inventory inv,BlockPos pos,int kind) { this(id,inv,pos,kind,null); }
+    RocketMenu(int id,Inventory inv,BlockPos pos,int kind) { this(id,inv,pos,kind,null,pos); }
 
-    RocketMenu(int id,Inventory inv,RocketCore controller) {
-        this(id,inv,controller.getBlockPos(),controller.kind,controller);
+    RocketMenu(int id,Inventory inv,RocketCore controller,BlockPos access) {
+        this(id,inv,controller.getBlockPos(),controller.kind,controller,access);
         controller.visit((ServerPlayer)inv.player);
     }
 
-    private RocketMenu(int id,Inventory inv,BlockPos pos,int kind,RocketCore controller) {
+    private RocketMenu(int id,Inventory inv,BlockPos pos,int kind,RocketCore controller,BlockPos access) {
         super(Rocket.MENU.get(),id);
         this.kind=kind;
         this.pos=pos;
+        this.access=access.immutable();
         name=RocketPlan.IDS.get(kind);
         pad=RocketPlan.PAD.equals(name);
         owner=inv.player;
         core=controller;
         data=core==null?new SimpleContainerData(COUNT):new ContainerData() {
-            @Override public int get(int i) { return core.data(i); }
+            @Override public int get(int i) {
+                if (i==RECEIVED) return ComputeNetwork.received(core);
+                if (i>=PORT && i<RECEIVED) return core.formed()?core.ports.mode(i-PORT):-1;
+                return core.data(i);
+            }
             @Override public void set(int i,int value) {}
             @Override public int getCount() { return COUNT; }
         };
@@ -62,11 +69,23 @@ final class RocketMenu extends AbstractContainerMenu {
     }
 
     int value(int i) { return data.get(i); }
+    int panelValue(int id) { return id>=9 && id<=13?value(PORT+id-9):0; }
+    @Override public int signalState() { return -1; }
     int energy() { return value(FE_HIGH)<<15 | value(FE_LOW); }
     int progress(int width) { return Math.min(width,value(PROGRESS)*width/Math.max(1,value(TOTAL))); }
 
+    // 距离按实际命中的构件计算，只能从主控直接查看未成型诊断，远端必须仍属同一台机器
+    static boolean reachable(Player player,RocketCore core,BlockPos access) {
+        var level=player.level();
+        var head=core.getBlockPos();
+        if (level!=core.getLevel() || core.isRemoved() || !player.isAlive() || player.isSpectator() || !player.mayBuild()
+                || !player.canInteractWithBlock(access,0) || !VaporCloud.loaded(level,access) || !VaporCloud.loaded(level,head)
+                || !level.mayInteract(player,access) || level.getBlockEntity(head)!=core) return false;
+        return access.equals(head) || level.mayInteract(player,head) && RocketPorts.controller(level,access)==core;
+    }
+
     @Override public boolean stillValid(Player player) {
-        return owner==player && (core==null?player.level().isClientSide:core.cargo.stillValid(player) && player.mayBuild());
+        return player==owner && (core==null?player.level().isClientSide:reachable(player,core,access));
     }
 
     @Override public boolean clickMenuButton(Player player,int button) {
@@ -76,7 +95,22 @@ final class RocketMenu extends AbstractContainerMenu {
             p.displayClientMessage(core.fault(),false);
             return true;
         }
-        if (pad) return button==BOARD && core.board(p);
+        boolean cycle=button>=9 && button<=13;
+        if (cycle || button>=0 && button<5 || button>=25 && button<30) {
+            core.inspect();
+            if (!core.formed()) return false;
+            int face=cycle?button-9:button%5;
+            int mode=core.ports.mode(face);
+            if (mode<0) return false;
+            var options=RocketPorts.options(pad);
+            int next=mode;
+            if (cycle) {
+                do next=options.next(next,false);
+                while (next!=mode && !core.ports.allowed(face,next));
+            } else next=options.toggle(mode,button>=25);
+            return next!=mode && core.ports.configure(face,next);
+        }
+        if (pad) return button==BOARD && core.prepare(p);
         if (button!=PREV && button!=NEXT) return false;
         core.select(button==PREV?-1:1);
         return true;

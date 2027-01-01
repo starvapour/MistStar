@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -14,6 +15,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 final class ResearchNode extends BlockEntity {
     private BlockPos origin;
+    private boolean tank;
     private Direction port;
     private final String part;
     private Energy source;
@@ -25,6 +27,8 @@ final class ResearchNode extends BlockEntity {
     }
 
     boolean belongs(BlockPos pos) { return pos.equals(origin); }
+    BlockPos origin() { return origin; }
+    boolean tank() { return tank; }
 
     ResearchCore owner() {
         if (origin==null || level==null || isRemoved() || !VaporCloud.loaded(level,origin)) return null;
@@ -40,12 +44,13 @@ final class ResearchNode extends BlockEntity {
 
     void bind(ResearchCore core,Direction side,boolean initial) {
         var current=getBlockState();
-        if (belongs(core.getBlockPos()) && port==side && current.getValue(Research.FORMED)
+        if (belongs(core.getBlockPos()) && tank==core.tank() && port==side && current.getValue(Research.FORMED)
                 && current.getValue(Research.FACING)==core.facing()) {
             if (initial) reconnect(side);
             return;
         }
         origin=core.getBlockPos();
+        tank=core.tank();
         port=side;
         update(current.setValue(Research.FORMED,true).setValue(Research.FACING,core.facing()));
     }
@@ -53,6 +58,7 @@ final class ResearchNode extends BlockEntity {
     void clear() {
         var old=port;
         origin=null;
+        tank=false;
         port=null;
         update(getBlockState().setValue(Research.FORMED,false));
         reconnect(old);
@@ -62,7 +68,8 @@ final class ResearchNode extends BlockEntity {
         source=null;
         inlet=null;
         setChanged();
-        level.setBlock(worldPosition,state,Block.UPDATE_CLIENTS);
+        if (!level.setBlock(worldPosition,state,Block.UPDATE_CLIENTS))
+            level.sendBlockUpdated(worldPosition,state,state,Block.UPDATE_CLIENTS);
         reconnect(port);
     }
 
@@ -151,13 +158,37 @@ final class ResearchNode extends BlockEntity {
 
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.saveAdditional(tag,provider);
-        if (origin!=null) tag.putLong("ResearchCore",origin.asLong());
+        saveOrigin(tag);
         if (port!=null) tag.putInt("ResearchPort",port.get3DDataValue());
     }
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.loadAdditional(tag,provider);
         origin=tag.contains("ResearchCore")?BlockPos.of(tag.getLong("ResearchCore")):null;
+        tank=origin!=null && (tag.contains("TrapPart")?tag.getBoolean("TrapPart"):matchesTrap());
         port=tag.contains("ResearchPort")?Direction.from3DDataValue(tag.getInt("ResearchPort")):null;
+    }
+
+    private boolean matchesTrap() {
+        var face=getBlockState().getValue(Research.FACING);
+        for (var entry:ResearchPlan.layout(true))
+            if (entry.id().equals(part) && ResearchPlan.pos(origin,face,true,entry).equals(worldPosition)) return true;
+        return false;
+    }
+
+    private void saveOrigin(CompoundTag tag) {
+        if (origin==null) return;
+        tag.putLong("ResearchCore",origin.asLong());
+        tag.putBoolean("TrapPart",tank);
+    }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        var tag=new CompoundTag();
+        saveOrigin(tag);
+        return tag;
+    }
+
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

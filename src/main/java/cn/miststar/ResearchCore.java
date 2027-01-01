@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.items.IItemHandler;
 
 final class ResearchCore extends BlockEntity {
     static final int STOCK_CAP=64,GAS_CAP=6_400,GAS=100,FIELD=2_048,CHARGE=48_000,CHARGE_TICKS=500,BEAM_TICKS=100;
@@ -34,7 +36,8 @@ final class ResearchCore extends BlockEntity {
     private static final int ARC=1_024;
 
     enum Status {
-        OFF,INCOMPLETE,UNLOADED,FIELD,POWER,GAS,PIPE,ALIGN,TRAP,FULL,CHARGE,BEAM,COMPUTE,COLLECT,WAIT
+        OFF,INCOMPLETE,UNLOADED,FIELD,POWER,GAS,PIPE,ALIGN,TRAP,FULL,CHARGE,BEAM,COMPUTE,COLLECT,WAIT,DATA_FULL,DISCARD;
+        Component label() { return Research.text("state."+name().toLowerCase(Locale.ROOT)); }
     }
 
     private final boolean tank;
@@ -45,22 +48,26 @@ final class ResearchCore extends BlockEntity {
     private final BlockPos[] chunkPoints;
     private final ResearchSupply supply;
     final SimpleContainer modules;
+    final ResearchOutput output;
     private boolean ready,detaching,enabled,field,working;
     private int cycle;
     private int pulseLength,pulseAge;
     private long nextCheck,lastTick=Long.MIN_VALUE,acceptedTick=Long.MIN_VALUE;
     private int accepted;
     private UUID operator;
+    private boolean collisionAwarded;
     private int missing=-1;
     private int init;
     int stock,energy,hydrogen,compute;
     Status status=Status.OFF;
+    Status lastDelivery;
     BlockPos fault;
 
     ResearchCore(BlockPos pos,BlockState state) {
         super(Research.CORE.get(),pos,state);
         tank=state.is(Research.get(Research.TRAP));
         supply=tank?new ResearchSupply():null;
+        output=tank?null:new ResearchOutput(this);
         enabled=tank;
         plan=ResearchPlan.layout(tank);
         positions=new BlockPos[plan.size()];
@@ -80,6 +87,15 @@ final class ResearchCore extends BlockEntity {
                 chunks.put(ChunkPos.asLong(outside),outside);
             }
         }
+        if (!tank) {
+            // 外形延伸到没有实际构件的格子，装配时一次合并整座方环覆盖的区块
+            int half=ResearchPlan.half(false);
+            var center=pos.relative(facing().getOpposite(),half);
+            for (int x=-half;x<=half;x+=half) for (int z=-half;z<=half;z+=half) {
+                var corner=center.offset(x,0,z);
+                chunks.putIfAbsent(ChunkPos.asLong(corner),corner);
+            }
+        }
         chunkPoints=chunks.values().toArray(BlockPos[]::new);
         modules=new SimpleContainer(tank?0:2);
         modules.addListener(c->setChanged());
@@ -95,6 +111,7 @@ final class ResearchCore extends BlockEntity {
     int progress() { return cycle; }
     int capacity() { return tank?FIELD:CHARGE; }
     int demand() { return tank?0:cycle>=CHARGE_TICKS?4*ARC:ARC; }
+    IItemHandler items(Direction face) { return !tank && face==Direction.DOWN?output.port():null; }
 
     private boolean loaded() {
         for (var point:chunkPoints) if (!VaporCloud.loaded(level,point)) return false;
@@ -123,6 +140,15 @@ final class ResearchCore extends BlockEntity {
             }
             nodes[i]=node;
         }
+        if (!tank) {
+            var blocked=ColliderShell.assemble(this);
+            if (blocked!=null) {
+                if (formed()) breakPart(null);
+                status=Status.INCOMPLETE;
+                fault=blocked;
+                return;
+            }
+        }
         boolean initial=!ready || !formed();
         ready=true;
         if (!formed()) level.setBlock(worldPosition,getBlockState().setValue(Research.FORMED,true),Block.UPDATE_CLIENTS);
@@ -131,6 +157,7 @@ final class ResearchCore extends BlockEntity {
             nodes[i].bind(this,side,initial);
         }
         if (initial) {
+            if (!tank) output.reconnect();
             init=2;
             status=enabled?Status.WAIT:Status.OFF;
             sync();
@@ -139,7 +166,9 @@ final class ResearchCore extends BlockEntity {
 
     private void suspend() {
         boolean notify=working || field;
+        boolean disconnect=ready && !tank;
         ready=false;
+        if (disconnect) output.reconnect();
         pulseLength=0;
         nextCheck=level.getGameTime()+5;
         working=false;
@@ -152,17 +181,22 @@ final class ResearchCore extends BlockEntity {
     void breakPart(BlockPos removed) {
         if (detaching || !(level instanceof ServerLevel world)) return;
         detaching=true;
+        if (!tank) ColliderShell.clear(this);
         ready=false;
         boolean burst=tank && stock>0;
         stock=0;
         pulseLength=0;
         enabled=tank;
         operator=null;
+        lastDelivery=null;
         working=field=false;
         nextCheck=0;
         fault=null;
-        if (removed!=null && worldPosition.equals(removed) && !modules.isEmpty())
-            Containers.dropContents(world,worldPosition,modules);
+        if (!tank) output.reconnect();
+        if (worldPosition.equals(removed)) {
+            if (!modules.isEmpty()) Containers.dropContents(world,worldPosition,modules);
+            if (!tank && !output.isEmpty()) Containers.dropContents(world,worldPosition,output);
+        }
         for (int i=1;i<positions.length;i++) {
             var point=positions[i];
             if (point.equals(removed) || !VaporCloud.loaded(level,point)
@@ -188,8 +222,9 @@ final class ResearchCore extends BlockEntity {
     void open(ServerPlayer player,BlockPos access) {
         if (!online()) inspect();
         if (!online()) {
-            Component problem=missing<0 || status==Status.UNLOADED?Research.text("unloaded"):Research.text("missing",
-                    Research.get(plan.get(missing).id()).getName(),positions[missing].toShortString());
+            Component problem=status==Status.UNLOADED?Research.text("unloaded")
+                    :missing>=0?Research.text("missing",Research.get(plan.get(missing).id()).getName(),positions[missing].toShortString())
+                    :fault!=null?Research.text("obstructed",fault.toShortString()):Research.text("unloaded");
             player.displayClientMessage(problem,true);
             return;
         }
@@ -201,13 +236,14 @@ final class ResearchCore extends BlockEntity {
         if (!online() || tank && stock!=0) return;
         enabled=!enabled;
         operator=enabled?player.getUUID():null;
+        collisionAwarded=false;
         working=false;
         status=enabled?Status.WAIT:Status.OFF;
         sync();
     }
 
     int receive(int max,boolean simulate,BlockPos source) {
-        if (!enabled || !tank && cycle>=CHARGE_TICKS || !(level instanceof ServerLevel world)
+        if (!enabled || !tank && (cycle>=CHARGE_TICKS || output.full()) || !(level instanceof ServerLevel world)
                 || !world.getServer().isSameThread()) return 0;
         long now=level.getGameTime();
         int n=Math.min(max,Math.min(capacity()-energy,capacity()-(acceptedTick==now?accepted:0)));
@@ -237,6 +273,8 @@ final class ResearchCore extends BlockEntity {
             if (enabled || field || stock>0) FIELDS.computeIfAbsent(level,l->new ArrayList<>()).add(this);
             return;
         }
+        output.send((ServerLevel)level,now);
+        if (!online()) return;
         if (pulseLength>0) lightPipe((ServerLevel)level);
         if (enabled && cycle==CYCLE-1) {
             DELIVERIES.computeIfAbsent(level,l->new ArrayList<>()).add(this);
@@ -247,16 +285,17 @@ final class ResearchCore extends BlockEntity {
 
     private void advance() {
         boolean wasWorking=working,wasPowered=field;
+        var previous=status;
         fault=null;
         field=energy==capacity() || cycle>=CHARGE_TICKS;
         working=false;
         compute=0;
         status=enabled?run((ServerLevel)level):Status.OFF;
-        if (wasWorking!=working || wasPowered!=field || working && (cycle%5==0 || cycle==CYCLE-1)) sync();
+        if (previous!=status || wasWorking!=working || wasPowered!=field || working && (cycle%5==0 || cycle==CYCLE-1)) sync();
     }
 
     // 电网、罐体与对撞机可能以任意顺序更新。先结算本刻的维持电力，再复核最后一刻的束流。
-    // 若空罐恰好失供，暂停在引出前，不能凭上一刻的场就绪信号把第一份反物质送进失电罐。
+    // 空罐恰好失供时，探测板仍记录本轮数据，束流不能凭上一刻的场就绪信号入罐
     static void finish(LevelTickEvent.Post event) {
         var tanks=FIELDS.remove(event.getLevel());
         if (tanks!=null) for (var core:tanks) if (core.online()) core.maintain();
@@ -295,14 +334,34 @@ final class ResearchCore extends BlockEntity {
     }
 
     private Status run(ServerLevel world) {
+        if (output.full()) return Status.DATA_FULL;
         if (hydrogen<GAS) return Status.GAS;
         if (cycle<CHARGE_TICKS && energy<CHARGE) return Status.POWER;
-        // 单入口直管天然独占目标。每刻重查到第一个非磁管的格子，管道只显示通行脉冲
+        if (!draw(world)) return Status.COMPUTE;
+        if (cycle<CHARGE_TICKS) energy-=CHARGE;
+        working=true;
+        cycle++;
+        setChanged();
+        if (cycle<CYCLE) return cycle<=CHARGE_TICKS?Status.CHARGE:Status.BEAM;
+        cycle=0;
+        hydrogen-=GAS;
+        output.record();
+        lastDelivery=deliver(world);
+        boolean collected=lastDelivery==Status.COLLECT;
+        if (operator!=null && (!collisionAwarded || collected)) {
+            ResearchAwards.complete(world,operator,collected);
+            collisionAwarded=true;
+            if (collected) operator=null;
+        }
+        return collected?Status.COLLECT:Status.DISCARD;
+    }
+
+    // 仅在对撞完成时查验一次实际通路。未入罐的粒子不在主机或管道里缓存
+    private Status deliver(ServerLevel world) {
         var front=facing();
         var cursor=worldPosition.above().mutable();
         var magnetic=Research.get(Research.MAGNETIC);
         long chunk=ChunkPos.asLong(cursor);
-        long minimum=world.getGameTime()-(cycle==CYCLE-1?0:1);
         int length=0;
         ResearchCore target;
         while (true) {
@@ -319,26 +378,13 @@ final class ResearchCore extends BlockEntity {
             if (length==0 || !(world.getBlockEntity(cursor) instanceof ResearchNode node)
                     || !node.particle(front.getOpposite())) return stop(Status.PIPE,cursor);
             target=node.owner();
-            if (target==null || !target.readyToReceive(minimum)) return stop(Status.TRAP,cursor);
+            if (target==null || !target.readyToReceive(world.getGameTime())) return stop(Status.TRAP,cursor);
             if (target.stock>=STOCK_CAP) return stop(Status.FULL,cursor);
             break;
         }
-        if (!draw(world)) return Status.COMPUTE;
-        if (!target.readyToReceive(minimum) || target.stock>=STOCK_CAP) return stop(Status.TRAP,cursor);
-        if (cycle<CHARGE_TICKS) energy-=CHARGE;
-        working=true;
-        cycle++;
-        setChanged();
-        if (cycle<CYCLE) return cycle<=CHARGE_TICKS?Status.CHARGE:Status.BEAM;
-        cycle=0;
-        hydrogen-=GAS;
         target.stock++;
         if (target.stock==1) target.supply.track(world);
         target.sync();
-        if (operator!=null) {
-            ResearchAwards.capture(world,operator);
-            operator=null;
-        }
         pulseLength=length;
         pulseAge=0;
         lightPipe(world);
@@ -387,15 +433,14 @@ final class ResearchCore extends BlockEntity {
                 var lane=pipe.lane(Conduits.Kind.COMPUTE);
                 if (lane!=null && lane.open(Conduits.Kind.COMPUTE,side))
                     supply=ComputeNetwork.pull(world,lane,side,worldPosition,need);
-            } else if (machine instanceof ComputeServer.Entity server && ComputeServer.output(server,side)
-                    && server.redstoneAllowed()) supply=ComputeServer.serve(server,worldPosition,need);
+            } else if (ComputeServer.ready(machine,side)) supply=ComputeServer.serve(machine,worldPosition,need);
             compute+=supply;
             if (supply<need && fault==null) fault=source;
         }
         return fault==null;
     }
 
-    private void sync() {
+    void sync() {
         setChanged();
         if (!isRemoved() && level!=null)
             level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),Block.UPDATE_CLIENTS);
@@ -409,24 +454,35 @@ final class ResearchCore extends BlockEntity {
         tag.putInt("Cycle",cycle);
         tag.putBoolean("Enabled",enabled);
         if (tank) supply.save(tag);
-        if (operator!=null) tag.putUUID("Operator",operator);
+        else output.save(tag,provider);
+        if (operator!=null) {
+            tag.putUUID("Operator",operator);
+            tag.putBoolean("CollisionAwarded",collisionAwarded);
+        }
         if (!modules.isEmpty()) tag.put("ResearchModules",ContainerHelper.saveAllItems(new CompoundTag(),modules.getItems(),provider));
     }
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.loadAdditional(tag,provider);
-        stock=Math.clamp(tag.getInt("Stock"),0,STOCK_CAP);
+        stock=tank?Math.clamp(tag.getInt("Stock"),0,STOCK_CAP):0;
         cycle=Math.clamp(tag.getInt("Cycle"),0,CYCLE-1);
         if (tag.contains("Visual")) {
             field=tag.getBoolean("Field");
             working=tag.getBoolean("Working");
+            status=Status.values()[Math.clamp(tag.getInt("State"),0,Status.values().length-1)];
+            if (!tank) {
+                hydrogen=Math.clamp(tag.getInt("Gas"),0,GAS_CAP);
+                output.readVisual(tag);
+            }
             return;
         }
         energy=Math.clamp(tag.getInt("Energy"),0,capacity());
         hydrogen=Math.clamp(tag.getInt("Gas"),0,GAS_CAP);
         enabled=tag.getBoolean("Enabled") || stock>0;
         if (tank) supply.load(tag);
+        else output.load(tag,provider);
         operator=tag.hasUUID("Operator")?tag.getUUID("Operator"):null;
+        collisionAwarded=tag.getBoolean("CollisionAwarded");
         if (tag.contains("ResearchModules")) ContainerHelper.loadAllItems(tag.getCompound("ResearchModules"),modules.getItems(),provider);
     }
 
@@ -435,6 +491,11 @@ final class ResearchCore extends BlockEntity {
         tag.putBoolean("Visual",true);
         tag.putBoolean("Field",field);
         tag.putBoolean("Working",working);
+        tag.putInt("State",status.ordinal());
+        if (!tank) {
+            tag.putInt("Gas",hydrogen);
+            output.writeVisual(tag);
+        }
         tag.putInt("Stock",stock);
         tag.putInt("Cycle",cycle);
         return tag;

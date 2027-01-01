@@ -86,12 +86,17 @@ final class ExpeditionPlanScreen extends Screen {
     }
 
     private void center(GuiGraphics g,Component name,int x,int y,int width,int color) {
-        float scale=Math.min(1f,(float)width/Math.max(1,font.width(name)));
+        center(g,name,x,y,width,color,true);
+    }
+
+    private void center(GuiGraphics g,Component name,int x,int y,int width,int color,boolean shadow) {
+        int length=font.width(name);
+        float scale=Math.min(1f,(float)width/Math.max(1,length));
         var pose=g.pose();
         pose.pushPose();
         pose.translate(x,y+4*(1-scale),0);
         pose.scale(scale,scale,1);
-        g.drawCenteredString(font,name,0,0,color);
+        g.drawString(font,name,-length/2,0,color,shadow);
         pose.popPose();
     }
 
@@ -123,7 +128,7 @@ final class ExpeditionPlanScreen extends Screen {
             ingredients.mark(g,part.stack,188,row,109,18);
             String n="×"+part.amount;
             int end=294-font.width(n);
-            center(g,part.stack.getHoverName(),(end+188)/2,row+5,end-191,0xff173c57);
+            center(g,part.stack.getHoverName(),(end+188)/2,row+5,end-191,0xff173c57,false);
             g.drawString(font,n,end,row+5,0xff173c57,false);
             if (hot) tip=part.stack.getHoverName();
         }
@@ -149,7 +154,7 @@ final class ExpeditionPlanScreen extends Screen {
         else {
             for (var piece:pieces) {
                 var p=piece.cell;
-                if (layer>=0 && p.y()!=layer) continue;
+                if (layer<0?p.part().equals(key):p.y()!=layer) continue;
                 pose.pushPose();
                 pose.translate(p.x()-.47,(layer<0?p.y():0)+.03,d*.5-p.z()-.97);
                 pose.scale(.94f,.94f,.94f);

@@ -10,6 +10,7 @@ import cn.miststar.AtlasTree.Node;
 
 // 星图、配方跳转和检索共用个人制作记录，附属条目不单独发送未读通知
 final class ExpeditionGuide {
+    static final String ANTIMATTER="charged_antimatter";
     private static final String FLIGHT="machine_age_vein";
     private static final Set<String> RESEARCH=Set.copyOf(Research.IDS);
     private static final Set<String> GEAR=Set.copyOf(Suit.IDS);
@@ -25,7 +26,8 @@ final class ExpeditionGuide {
 
     static String gate(String key) {
         if (key.startsWith("rocket_") || GEAR.contains(key) || key.equals("suit_systems")) return FLIGHT;
-        if (key.startsWith("research_") || key.equals(MachineGuide.RESEARCH) || RESEARCH.contains(key)) return MachineGuide.RESEARCH;
+        if (key.startsWith("research_") || key.equals(MachineGuide.RESEARCH) || RESEARCH.contains(key)
+                || key.equals(ANTIMATTER) || key.equals(Research.DATA)) return MachineGuide.RESEARCH;
         return null;
     }
 
@@ -33,9 +35,9 @@ final class ExpeditionGuide {
         return key.equals(Research.COLLIDER) || key.equals(Research.TRAP) || RocketPlan.IDS.contains(key);
     }
 
-    private static Node item(String id) {
+    private static Node item(String id,Node... children) {
         var path=RESEARCH.contains(id)?"fitter":PROCESS.get(id);
-        return new Node(id,MachineGuide.item(id),id.equals(Research.GRAVITY)?null:path==null?id:"industry/"+path+"/"+id);
+        return new Node(id,MachineGuide.item(id),id.equals(Research.GRAVITY)?null:path==null?id:"industry/"+path+"/"+id,children);
     }
 
     private static Node group(String key,List<String> ids) {
@@ -43,8 +45,10 @@ final class ExpeditionGuide {
     }
 
     static Node research() {
+        var antimatter=new Node(ANTIMATTER,null,null,item(Research.TRAP));
+        var data=new Node(Research.DATA,MachineGuide.item(Research.DATA),null);
         return new Node(MachineGuide.RESEARCH,Research.get(Research.COLLIDER),null,
-                item(Research.COLLIDER),item(Research.TRAP),
+                item(Research.COLLIDER,antimatter,data),
                 group("research_pipes",List.of(Research.MAGNETIC,Research.GRAVITY)),
                 group("research_structure",Research.IDS.subList(4,Research.IDS.size())),
                 new Node("research_modules",Research.get("beam_synchronizer"),null));

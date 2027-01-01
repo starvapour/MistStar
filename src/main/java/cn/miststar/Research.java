@@ -53,6 +53,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class Research {
+    static final String DATA="high_energy_physics_data";
     static final String COLLIDER="particle_collider",TRAP="magnetic_trap";
     static final String MAGNETIC="magnetic_particle_pipe",GRAVITY="gravity_particle_pipe";
     static final List<String> IDS=List.of(COLLIDER,TRAP,MAGNETIC,GRAVITY,"research_support","vacuum_beam_tube",
@@ -77,6 +78,8 @@ final class Research {
     static MutableComponent text(String key,Object... args) { return Component.translatable("research.miststar."+key,args); }
 
     static void register(IEventBus bus) {
+        ColliderShell.register();
+        Wildlife.item(DATA,()->new Item(new Item.Properties()));
         for (String id:IDS) {
             var holder=Miststar.BLOCKS.register(id,()->id.equals(MAGNETIC) || id.equals(GRAVITY)?new Pipe(id):new Part(id));
             BLOCKS.put(id,holder);
@@ -85,6 +88,7 @@ final class Research {
         bus.addListener((RegisterCapabilitiesEvent event)->{
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,NODE.get(),ResearchNode::energy);
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,NODE.get(),ResearchNode::gas);
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,CORE.get(),ResearchCore::items);
         });
         MENUS.register(bus);
         NeoForge.EVENT_BUS.addListener(ResearchCore::finish);
@@ -134,6 +138,7 @@ final class Research {
                 case COLLIDER -> {
                     lines.add(text("collider_load").withColor(0x92ded9));
                     lines.add(text("collider_ports").withColor(0xc5b6ea));
+                    lines.add(text("byproduct").withColor(0xffb768));
                 }
                 case TRAP -> {
                     lines.add(text("trap_load").withColor(0x92ded9));
@@ -151,7 +156,7 @@ final class Research {
         final boolean core;
 
         Part(String id) {
-            super(Properties.of().strength(4,8).noOcclusion().sound(SoundType.METAL).pushReaction(PushReaction.BLOCK));
+            super(Properties.of().strength(4,8).noOcclusion().dynamicShape().sound(SoundType.METAL).pushReaction(PushReaction.BLOCK));
             this.id=id;
             core=id.equals(COLLIDER) || id.equals(TRAP);
             registerDefaultState(defaultBlockState().setValue(FACING,Direction.NORTH).setValue(FORMED,false));
@@ -167,6 +172,14 @@ final class Research {
 
         @Override protected RenderShape getRenderShape(BlockState state) {
             return state.getValue(FORMED)?RenderShape.INVISIBLE:RenderShape.MODEL;
+        }
+
+        @Override protected VoxelShape getShape(BlockState state,BlockGetter world,BlockPos pos,CollisionContext context) {
+            if (state.getValue(FORMED)) {
+                var shape=ColliderShell.shape(world,pos,state);
+                if (shape!=null) return shape;
+            }
+            return super.getShape(state,world,pos,context);
         }
 
         @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) {
@@ -186,12 +199,17 @@ final class Research {
                 var entity=level.getBlockEntity(pos);
                 var machine=entity instanceof ResearchNode node?node.owner():entity instanceof ResearchCore c?c:null;
                 if (machine!=null) machine.breakPart(pos);
+                else if (entity instanceof ResearchNode node && !node.tank() && node.origin()!=null)
+                    ColliderShell.removed(level,node.origin(),state.getValue(FACING));
             }
             super.onRemove(state,level,pos,next,moving);
         }
 
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
+            if (state.getValue(FORMED) && (id.equals(COLLIDER) || level.getBlockEntity(pos) instanceof ResearchNode n && !n.tank()))
+                return player.isShiftKeyDown()?ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+                        :ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (stack.getItem() instanceof BlockItem)
                 return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -199,10 +217,12 @@ final class Research {
 
         @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
             if (player.isShiftKeyDown() || !core && !state.getValue(FORMED)) return InteractionResult.PASS;
-            if (player instanceof ServerPlayer sp && !sp.isSpectator()) {
+            if (player instanceof ServerPlayer sp) {
+                if (!sp.isAlive() || sp.isSpectator() || !sp.mayBuild() || !sp.canInteractWithBlock(pos,0)
+                        || !level.mayInteract(sp,pos)) return InteractionResult.FAIL;
                 var entity=level.getBlockEntity(pos);
                 var machine=entity instanceof ResearchNode node?node.owner():entity instanceof ResearchCore c?c:null;
-                if (machine!=null) machine.open(sp,pos);
+                if (machine!=null && level.mayInteract(sp,machine.getBlockPos())) machine.open(sp,pos);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

@@ -99,13 +99,20 @@ final class ResearchRenderer implements BlockEntityRenderer<ResearchCore> {
         if (facing!=Direction.SOUTH) pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         var state=new View(core,power,working,progress,time,light,overlay);
         library[(tank?2:0)+simple].render(pose.last(),out,state);
+        if (!tank && range<2) {
+            pose.pushPose();
+            pose.translate(-.5,0,ResearchPlan.half(false)-.5);
+            int local=preview?light:LevelRenderer.getLightColor(core.getLevel(),core.getBlockPos().below());
+            FactoryShell.port(pose,buffers,Direction.DOWN,2,5,false,local,overlay,simple!=0);
+            pose.popPose();
+        }
         // 碰撞时仅在诊断井内闪现束团，储罐则按库存改变投影半径
         if (tank?stock>0:working && progress>=580) {
             float radius=tank?.29f+.36f*(float)Math.cbrt(stock/64f):.25f;
             pose.translate(0,tank?3.59:4.606,tank?0:10);
             pose.mulPose(Axis.YP.rotationDegrees(time*1.5f));
             pose.scale(radius,radius,radius);
-            library[4+simple].render(pose.last(),out,state);
+            library[4+simple].render(pose.last(),buffers.getBuffer(RenderType.entitySolid(SKIN)),state);
         }
         pose.popPose();
     }

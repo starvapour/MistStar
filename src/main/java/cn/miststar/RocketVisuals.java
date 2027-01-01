@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -29,13 +30,14 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
     private static final boolean CUSTOM_PASSES=net.neoforged.fml.ModList.get().isLoaded("iris")
             || net.neoforged.fml.ModList.get().isLoaded("oculus");
     private static final Arm[] ARMS={
-            new Arm("boom5","joint5",80,3),new Arm("boom16","joint16",34,4),
-            new Arm("boom24","joint24",33,4),new Arm("boom31","joint31",33,7),
-            new Arm("boom38","joint38",22,7)};
+            new Arm("boom5","joint5",80,3,5),new Arm("boom16","joint16",34,4,16),
+            new Arm("boom24","joint24",33,4,24),new Arm("boom31","joint31",33,7,31),
+            new Arm("boom38","joint38",22,7,38)};
     private static volatile Map<String,Part> parts=Map.of();
 
     static void register(IEventBus bus) {
         RocketVisualSkin.register(bus);
+        RocketLaunchView.register();
         RocketVisualFlight.register(bus);
         bus.addListener((EntityRenderersEvent.RegisterRenderers event)->
                 event.registerBlockEntityRenderer(Rocket.TYPE.get(),context->new RocketVisuals()));
@@ -50,7 +52,11 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
             if (in.readInt()!=0x4d535231) throw new IOException("Invalid launch assembly");
             var next=new HashMap<String,Part>();
             int count=in.readUnsignedShort();
-            for (int i=0;i<count;i++) next.put(in.readUTF(),new Part(mesh(in),mesh(in)));
+            for (int i=0;i<count;i++) {
+                String id=in.readUTF();
+                boolean console=id.startsWith("console_");
+                next.put(id,new Part(mesh(in,console),mesh(in,console)));
+            }
             parts=Map.copyOf(next);
         } catch (IOException error) {
             throw new UncheckedIOException(error);
@@ -59,8 +65,8 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
 
     private record Part(Face[] detail,Face[] simple) {}
 
-    private record Arm(String boom,String joint,int reach,int stage) {
-        void draw(Frame f,float release) {
+    private record Arm(String boom,String joint,int reach,int stage,int height) {
+        void draw(Frame f,float unlock,float release) {
             float travel=(81-reach)*release;
             var p=f.pose;
             p.pushPose();
@@ -70,18 +76,31 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
             f.part(boom);
             p.popPose();
             p.pushPose();
-            p.translate(travel/16,0,0);
+            p.translate(travel/16,height+.5625,0);
+            p.mulPose(Axis.XP.rotationDegrees(90*unlock));
+            p.translate(0,-height-.5625,0);
             f.part(joint);
             p.popPose();
         }
     }
 
-    private static Face[] mesh(DataInputStream in) throws IOException {
+    // 线槽、夹扣及立面的公共端点一起避开每层积雪的顶面，基座接缝保持原位
+    private static float deckHeight(float y) {
+        return y>1 && y<2 && y*8==Math.floor(y*8)?y+1f/64:y;
+    }
+
+    private static Face[] mesh(DataInputStream in,boolean console) throws IOException {
         var faces=new Face[in.readUnsignedShort()];
         for (int i=0;i<faces.length;i++) {
             int mat=in.readUnsignedByte(),side=in.readUnsignedByte();
             float x=in.readShort()/16f,y=in.readShort()/16f,z=in.readShort()/16f;
             float w=in.readUnsignedShort()/16f,h=in.readUnsignedShort()/16f;
+            if (console) {
+                float base=deckHeight(y);
+                if (side<2) w=deckHeight(y+w)-base;
+                if (side>=4) h=deckHeight(y+h)-base;
+                y=base;
+            }
             faces[i]=new Face(x,y,z,w,h,side,(mat&7)/8f,(mat>>3)/8f,mat==19 || mat==30 || mat==31 || mat==41);
         }
         return faces;
@@ -131,14 +150,6 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
                 if (((face.side&1)==0?-distance:distance)>=-.4f) face.draw(transform,out,light,overlay);
             }
         }
-
-        void plume(float x,float y,float size,float time) {
-            pose.pushPose();
-            pose.translate(x,y,0);
-            pose.scale(size,size*(1+.08f*(float)Math.sin(2*time)),size);
-            part("plume");
-            pose.popPose();
-        }
     }
 
     @Override public boolean shouldRenderOffScreen(RocketCore core) { return !core.lander; }
@@ -160,8 +171,14 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
     @Override public AABB getRenderBoundingBox(RocketCore core) {
         if (core.lander || !core.formed()) return new AABB(core.getBlockPos());
         int d=depth(core.id()),r=core.pad?8:4;
-        return new AABB(core.getBlockPos().relative(core.facing().getOpposite(),d))
-                .inflate(r,0,r).expandTowards(0,core.pad?(core.flightTime()>=100?182:44):8,0);
+        double height=core.pad?44:8;
+        if (core.pad && core.getLevel()!=null) {
+            float tick=RocketLaunchView.time(core,1);
+            if (tick>=Spaceflight.IGNITION)
+                height=Math.max(height,41+Spaceflight.lift(tick,core.getBlockPos().getY()-1,core.getLevel().getMaxBuildHeight()));
+        }
+        return new AABB(core.getBlockPos().below().relative(core.facing().getOpposite(),d))
+                .inflate(r,0,r).expandTowards(0,height,0);
     }
 
     @Override public void render(RocketCore core,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
@@ -169,29 +186,65 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
         if (!core.formed() || level==null || core.lander) return;
         var front=core.facing();
         int d=depth(core.id()),range=MachineDetail.range(getRenderBoundingBox(core));
-        boolean reduced=ModelPreferences.simpleMachines() || range>0;
-        int flight=core.flightTime();
-        var sample=core.getBlockPos().relative(front.getOpposite(),d).above(core.pad?9:2);
+        float tick=core.pad?RocketLaunchView.time(core,partial):-1;
+        boolean reduced=ModelPreferences.simpleMachines() || range>0 && !(tick>=0 && range==1);
+        if (range<2) ports(core,front,pose,buffers,light,overlay,reduced);
+        var sample=core.getBlockPos().below().relative(front.getOpposite(),d).above(core.pad?9:2);
         if (level.hasChunkAt(sample)) light=LevelRenderer.getLightColor(level,sample);
         var frame=new Frame(pose,buffers.getBuffer(FINISH),reduced,light,overlay,true);
         pose.pushPose();
-        pose.translate(.5-d*front.getStepX(),0,.5-d*front.getStepZ());
+        pose.translate(.5-d*front.getStepX(),-1,.5-d*front.getStepZ());
         if (front!=Direction.SOUTH) pose.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
         float progress=core.active() && ModelPreferences.animated() && !reduced?core.visualProgress(partial):0;
-        if (core.pad) pad(frame,core.stages(),flight<0?-1:flight+partial,progress);
-        else machine(frame,core.id(),progress);
+        if (core.pad) {
+            double lift=Spaceflight.lift(tick,core.getBlockPos().getY()-1,level.getMaxBuildHeight());
+            pad(frame,tick>=Spaceflight.IGNITION?RocketPlan.STAGES.size():core.stages(),tick,progress,lift);
+            if (tick>=Spaceflight.EXHAUST) {
+                RocketExhaust.launch(pose,buffers,tick,lift,reduced);
+                RocketExhaust.embers(core,level,core.center().getBottomCenter().add(0,lift,0),front,
+                        false,RocketExhaust.thrust(tick),lift+.3);
+            }
+        } else machine(frame,core.id(),progress);
         pose.popPose();
+    }
+
+    // 在整机旋转、平移之前从主控定位各接口，箭体升空时包围盒很高，基座端口仍按自身距离分级
+    private static void ports(RocketCore core,Direction front,PoseStack pose,MultiBufferSource buffers,
+                              int light,int overlay,boolean reduced) {
+        var ports=core.ports;
+        int count=ports.activeCount();
+        if (count==0) return;
+        var level=core.getLevel();
+        var origin=core.getBlockPos();
+        var outside=new BlockPos.MutableBlockPos();
+        for (int i=0;i<count;i++) {
+            int channels=MachinePortRenderer.channels(core,ports.activeMode(i));
+            if (channels==0) continue;
+            var face=ports.activeFace(i);
+            var pos=face.locate(origin,front);
+            int range=MachineDetail.range(pos);
+            if (range>=2 || !level.hasChunkAt(pos)) continue;
+            var side=face.direction(front);
+            outside.setWithOffset(pos,side);
+            int local=level.hasChunkAt(outside)?LevelRenderer.getLightColor(level,outside):light;
+            pose.pushPose();
+            pose.translate(pos.getX()-origin.getX(),pos.getY()-origin.getY(),pos.getZ()-origin.getZ());
+            // 航天五种主控都以超导底座为基础，沿用超导加工线的金属承座、密封环和通道配色
+            FactoryShell.port(pose,buffers,side,channels,4,false,local,overlay,reduced || range>0);
+            pose.popPose();
+        }
     }
 
     static void preview(String key,PoseStack pose,MultiBufferSource buffers,int light) {
         var frame=new Frame(pose,buffers,ModelPreferences.simpleMachines(),light,OverlayTexture.NO_OVERLAY);
-        if (key.equals(RocketPlan.PAD)) pad(frame,7,-1,0);
+        if (key.equals(RocketPlan.PAD)) pad(frame,7,-1,0,0);
         else machine(frame,key,0);
     }
 
     private static void machine(Frame f,String id,float progress) {
         var p=f.pose;
         f.part(id);
+        f.part("console_"+id);
         float cycle=(float)Math.sin(Math.PI*progress);
         p.pushPose();
         switch (id) {
@@ -218,30 +271,31 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
         p.popPose();
     }
 
-    private static void pad(Frame f,int stages,float t,float progress) {
+    private static float smooth(float t) {
+        float u=Math.clamp(t,0f,1f);
+        return u*u*(3-2*u);
+    }
+
+    private static void pad(Frame f,int stages,float t,float progress,double lift) {
         var p=f.pose;
         f.part("tower");
+        f.part("console_rocket_launchpad");
         for (int i=0;i<ARMS.length;i++) {
             var arm=ARMS[i];
-            float v=stages<arm.stage?1:Math.clamp((t-42+i*8)/40,0f,1f);
-            arm.draw(f,v*v*(3-2*v));
+            // 由上至下拔锁转位，再沿导轨回收，最后一节在离地前收好
+            float age=stages<arm.stage?50:t-34-(ARMS.length-1-i)*27;
+            arm.draw(f,smooth(age/10),smooth((age-10)/38));
         }
         if (stages==0 && progress<=0) return;
         p.pushPose();
-        float q=Math.clamp((t-100)/200,0f,1f);
-        p.translate(0,140*q*q,0);
+        p.translate(0,lift,0);
+        if (t>=Spaceflight.EXHAUST) RocketExhaust.shake(p,t);
         for (int i=0;i<stages;i++) stage(f,i);
         if (progress>0 && stages<7 && t<0) {
             p.pushPose();
             p.translate(0,(1-progress)*(stages==0?20:5),0);
             stage(f,stages);
             p.popPose();
-        }
-        if (t>=94) {
-            float size=Math.clamp((t-94)/12,.1f,1f);
-            f.plume(0,1.4f,1.7f*size,t);
-            f.plume(-3.8f,1.6f,.8f*size,t+1);
-            f.plume(3.8f,1.6f,.8f*size,t-1);
         }
         p.popPose();
     }

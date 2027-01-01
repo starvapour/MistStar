@@ -242,16 +242,23 @@ final class ComputeServer {
     }
 
     static boolean output(BlockEntity machine,Direction side) {
+        if (machine instanceof CreativeSources.Unit source) return source.compute && !source.isRemoved() && side!=null;
         return machine instanceof Entity e && MachinePortState.compute(e.mode(side));
     }
 
+    static boolean ready(BlockEntity machine,Direction side) {
+        return output(machine,side) && (!(machine instanceof Entity server) || server.redstoneAllowed());
+    }
+
     static int produce(BlockEntity machine,int requested,boolean simulate) {
+        if (machine instanceof CreativeSources.Unit source) return source.compute(requested,simulate);
         if (requested<=0 || !(machine instanceof Entity e) || !usable(e.tier) || !e.assembled() || e.isRemoved()
                 || e.getLevel()==null || e.getLevel().isClientSide || !e.hasOutput()) return 0;
         return e.bank.produce(e.getLevel().getGameTime(),requested,simulate);
     }
 
-    static int serve(Entity server,BlockPos core,int requested) {
+    static int serve(BlockEntity machine,BlockPos core,int requested) {
+        if (!(machine instanceof Entity server)) return produce(machine,requested,false);
         var bank=server.bank;
         long now=server.getLevel().getGameTime();
         int available=bank.lastTick==now?bank.used:0;
@@ -687,6 +694,7 @@ final class ComputeServer {
             var unit=(Unit)state.getBlock();
             tier=unit.tier;
             kind=unit.kind;
+            pull=push=usable(tier);
             parts=server() && usable(tier)?new RunningParts(this,KIND,tier):null;
             origin=pos;
             bank=new Bank(Shape.SINGLE,pos,this);
@@ -915,7 +923,8 @@ final class ComputeServer {
 
         // 同一机柜的多个外露面共享本刻额度，主动传输时禁止同一阵列重入
         private void neighbors() {
-            if (!cooling() || !pull && !push || bank.transferring || !bank.intact() || !redstoneAllowed()) return;
+            if (!cooling() || bank.transferring || !MachinePortState.transfers(sides,pull,push)
+                    || !bank.intact() || !redstoneAllowed()) return;
             int first=cursor;
             var front=getBlockState().getValue(Machines.FACING);
             for (int i=0;i<sides.length;i++) {
@@ -1081,8 +1090,8 @@ final class ComputeServer {
                 tag.putIntArray("Sides",singleSides.clone());
                 if (clusterSides!=null) tag.putIntArray("ClusterSides",clusterSides.clone());
                 if (centerSides!=null) tag.putIntArray("CenterSides",centerSides.clone());
-                if (pull) tag.putBoolean("Pull",true);
-                if (push) tag.putBoolean("Push",true);
+                tag.putBoolean("Pull",pull);
+                tag.putBoolean("Push",push);
             }
         }
 
@@ -1092,8 +1101,8 @@ final class ComputeServer {
             if (tag.contains("Ports")) {
                 int ports=tag.getInt("Ports");
                 MachinePortState.decode(ports,sides);
-                pull=(ports&1024)!=0;
-                push=(ports&2048)!=0;
+                pull=usable(tier) && (ports&1024)!=0;
+                push=usable(tier) && (ports&2048)!=0;
                 lit=tag.getBoolean("Running");
                 if (parts!=null) parts.receive(tag);
                 int volume=tag.getByte("ArraySize");
@@ -1117,8 +1126,10 @@ final class ComputeServer {
                     var item=ItemStack.parseOptional(lookup,tag.getCompound("CryogenicMagnet"));
                     magnet.setItem(0,stores && item.is(MachineGuide.item("cryogenic_magnet"))?item.copyWithCount(1):ItemStack.EMPTY);
                 }
-                pull=valid && tag.getBoolean("Pull");
-                push=valid && tag.getBoolean("Push");
+                // 旧机柜只写开启的方向，已有单向设置时另一方向仍按关闭读取
+                boolean preset=valid && !tag.contains("Pull") && !tag.contains("Push");
+                pull=preset || valid && tag.getBoolean("Pull");
+                push=preset || valid && tag.getBoolean("Push");
                 var saved=tag.getIntArray("Sides");
                 for (int i=0;i<singleSides.length;i++)
                     singleSides[i]=valid && saved.length==singleSides.length?MachinePortState.FULL_COMPUTE.current(saved[i]):0;

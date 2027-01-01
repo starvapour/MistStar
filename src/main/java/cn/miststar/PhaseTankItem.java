@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -55,6 +56,19 @@ final class PhaseTankItem extends BlockItem {
         return stack.getItem() instanceof PhaseTankItem tank && tank.gas;
     }
 
+    static boolean locked(ItemStack stack) { return !stack.getOrDefault(PhaseTank.UNLOCKED.get(),false); }
+
+    static void setLocked(ItemStack stack,boolean locked) {
+        if (locked) stack.remove(PhaseTank.UNLOCKED.get());
+        else stack.set(PhaseTank.UNLOCKED.get(),true);
+    }
+
+    private static Component lockStatus(ItemStack stack) {
+        boolean locked=locked(stack);
+        return Component.translatable(locked?"hint.miststar.tank_locked":"hint.miststar.tank_unlocked")
+                .withStyle(locked?ChatFormatting.GOLD:ChatFormatting.GREEN);
+    }
+
     @Override public boolean isBarVisible(ItemStack stack) {
         return !PhaseTank.contents(stack).isEmpty();
     }
@@ -76,7 +90,7 @@ final class PhaseTankItem extends BlockItem {
         var medium=PhaseTank.contents(stack);
         lines.add(PhaseTank.reading(medium,tier).copy().withStyle(ChatFormatting.AQUA));
         if (gas && PhaseTank.valve(stack)) lines.add(Component.translatable("hint.miststar.valve_installed").withColor(0xefca87));
-        if (!gas && tier>=4) lines.add(ProcessFluids.insulation(tier,PhaseTank.jacket(stack)));
+        if (!gas && tier==4) lines.add(ProcessFluids.insulation(tier,PhaseTank.jacket(stack)));
         if (tier==0) lines.add(Component.translatable("hint.miststar.tank_cold").withStyle(ChatFormatting.GOLD));
         if (tier==1) lines.add(Component.translatable("hint.miststar.tank_manual").withStyle(ChatFormatting.GRAY));
         if (tier>=2) {
@@ -84,8 +98,9 @@ final class PhaseTankItem extends BlockItem {
             lines.add(Component.translatable(tier==2?"hint.miststar.tank_passive":"hint.miststar.tank_flow",
                     PhaseTank.rate(gas,tier)).withStyle(ChatFormatting.GRAY));
         }
-        String hint=medium.isEmpty()?"hint.miststar.tank_use":"hint.miststar.tank_filled";
-        lines.add(Component.translatable(hint).withStyle(ChatFormatting.GRAY));
+        lines.add(lockStatus(stack).copy().append(Component.translatable("hint.miststar.tank_toggle").withStyle(ChatFormatting.GRAY)));
+        if (!locked(stack)) lines.add(Component.translatable(medium.isEmpty()?"hint.miststar.tank_use":"hint.miststar.tank_filled")
+                .withStyle(ChatFormatting.GRAY));
     }
 
     private boolean canUse(Player player,ItemStack held) {
@@ -101,7 +116,7 @@ final class PhaseTankItem extends BlockItem {
     @Override public InteractionResult useOn(UseOnContext context) {
         var player=context.getPlayer();
         var held=context.getItemInHand();
-        if (!context.isSecondaryUseActive() && !PhaseTank.contents(held).isEmpty()) return InteractionResult.PASS;
+        if (!locked(held) && !context.isSecondaryUseActive() && !PhaseTank.contents(held).isEmpty()) return InteractionResult.PASS;
         if (!canUse(player,held)) return InteractionResult.FAIL;
         var level=context.getLevel();
         var clicked=context.getClickedPos();
@@ -113,7 +128,7 @@ final class PhaseTankItem extends BlockItem {
         if (hit==null || hit.getType()!=HitResult.Type.BLOCK) return InteractionResult.FAIL;
         var state=level.getBlockState(hit.getBlockPos());
         if (medium(state))
-            return canCollect(held,PhaseTank.contents(held),source(state))?InteractionResult.PASS:InteractionResult.FAIL;
+            return !locked(held) && canCollect(held,PhaseTank.contents(held),source(state))?InteractionResult.PASS:InteractionResult.FAIL;
         // 含水方块的液面方向不一定是实际点击面，放罐按原版实体轮廓复核。
         var solid=state.getFluidState().isEmpty()?hit:
                 level.clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
@@ -173,14 +188,11 @@ final class PhaseTankItem extends BlockItem {
 
     private record Target(BlockPos pos,Direction face) {}
 
-    private Target target(Player player,ItemStack stack,boolean pour) {
+    private Target target(Player player,ItemStack stack,boolean pour,BlockHitResult hit) {
         var level=player.level();
         var eye=player.getEyePosition();
         var look=player.getLookAngle();
         double reach=player.blockInteractionRange();
-        var end=eye.add(look.scale(reach));
-        var hit=trace(player,eye,end,false);
-        if (hit==null) return null;
         BlockPos pos;
         Direction face;
         if (hit.getType()==HitResult.Type.MISS) {
@@ -252,11 +264,30 @@ final class PhaseTankItem extends BlockItem {
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
         var held=player.getItemInHand(hand);
         if (!canUse(player,held)) return InteractionResultHolder.pass(held);
+        boolean sneak=player.isSecondaryUseActive();
+        if (locked(held) && !sneak) return InteractionResultHolder.pass(held);
+        var eye=player.getEyePosition();
+        var hit=trace(player,eye,eye.add(player.getLookAngle().scale(player.blockInteractionRange())),false);
+        if (hit==null) return InteractionResultHolder.fail(held);
+        // 方块或实体交互回落到 use 时不能切锁，液面和上升中的气团也要参与判定
+        if (sneak && hit.getType()==HitResult.Type.MISS) {
+            double reach=player.entityInteractionRange();
+            var ray=player.getLookAngle().scale(reach);
+            if (ProjectileUtil.getEntityHitResult(player,eye,eye.add(ray),player.getBoundingBox().expandTowards(ray).inflate(1),
+                    e->e.isPickable() && !e.isSpectator(),reach*reach)!=null) return InteractionResultHolder.pass(held);
+            if (!level.isClientSide) {
+                setLocked(held,!locked(held));
+                player.displayClientMessage(lockStatus(held),true);
+                player.getCooldowns().addCooldown(this,8);
+            }
+            return InteractionResultHolder.sidedSuccess(held,level.isClientSide);
+        }
+        if (locked(held)) return InteractionResultHolder.pass(held);
         var current=PhaseTank.contents(held);
         // 一格世界方块不携带流体组件。带组分的介质仍可在两个容器之间转移
         if (!current.isComponentsPatchEmpty()) return InteractionResultHolder.fail(held);
-        boolean pour=!player.isSecondaryUseActive() && current.getAmount()>=VOLUME;
-        var target=target(player,held,pour);
+        boolean pour=!sneak && current.getAmount()>=VOLUME;
+        var target=target(player,held,pour,hit);
         if (target==null) return pour?InteractionResultHolder.fail(held):InteractionResultHolder.pass(held);
         var state=level.getBlockState(target.pos);
         var unit=pour?current.copyWithAmount(VOLUME):source(state);
@@ -269,7 +300,7 @@ final class PhaseTankItem extends BlockItem {
             // 领地保护可否决取料，回调中被替换的源或手持罐也不能参与结算
             var event=new BlockEvent.BreakEvent(level,target.pos,state,player);
             if (NeoForge.EVENT_BUS.post(event).isCanceled() || level.getBlockState(target.pos)!=state
-                    || player.getItemInHand(hand)!=held || !canUse(player,held) || !FluidStack.matches(current,PhaseTank.contents(held)))
+                    || player.getItemInHand(hand)!=held || locked(held) || !canUse(player,held) || !FluidStack.matches(current,PhaseTank.contents(held)))
                 return InteractionResultHolder.fail(player.getItemInHand(hand));
             if (burnIfHot(player,held,unit)) return InteractionResultHolder.consume(held);
             if (!level.setBlock(target.pos,Blocks.AIR.defaultBlockState(),gas?VaporCloud.FLAGS:Block.UPDATE_ALL))

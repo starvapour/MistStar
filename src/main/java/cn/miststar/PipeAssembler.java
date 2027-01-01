@@ -89,7 +89,8 @@ final class PipeAssembler {
         if (source.getMaxStackSize()!=1 || tag.contains("Ports") || !"miststar:pipe_assembler".equals(tag.getString("id")))
             return false;
         for (var key:List.of("Wear","Progress","BurnTime","BurnDuration")) tag.remove(key);
-        if (unit.tier<2) for (var key:List.of("Sides","Energy","Pull","Push")) tag.remove(key);
+        if (unit.tier<2) for (var key:List.of("Sides","Energy")) tag.remove(key);
+        if (unit.tier<3) for (var key:List.of("Pull","Push")) tag.remove(key);
         return true;
     }
 
@@ -184,6 +185,7 @@ final class PipeAssembler {
         Entity(BlockPos pos,BlockState state) {
             super(TYPE.get(),pos,state);
             tier=((Unit)state.getBlock()).tier;
+            pull=push=tier>=3;
             inventory.addListener(container->{
                 dirty=true;
                 setChanged();
@@ -275,9 +277,9 @@ final class PipeAssembler {
                 plan=null;
                 dirty=true;
                 invalidateCapabilities();
-                updateLight(true);
             } else return false;
             setChanged();
+            updateLight(true);
             return true;
         }
 
@@ -460,7 +462,7 @@ final class PipeAssembler {
 
         private void process() {
             if (tier>=2) charge();
-            if (!isRemoved() && tier>=3 && (pull || push)) ports.transfer();
+            if (!isRemoved() && tier>=3 && MachinePortState.transfers(sides,pull && armed,push)) ports.transfer();
             if (isRemoved()) return;
             if (operator!=null && (crankUntil<workTick || !GridPowerCrank.canTurn(this,operator))) operator=null;
             if (dirty) {
@@ -528,7 +530,10 @@ final class PipeAssembler {
             if (tag.contains("Ports")) {
                 sampleTick=level==null?0:level.getGameTime();
                 clientDuration=Math.clamp(tag.getInt("Duration"),1,32000);
-                MachinePortState.decode(tag.getInt("Ports"),sides);
+                int ports=tag.getInt("Ports");
+                MachinePortState.decode(ports,sides);
+                pull=tier>=3 && (ports&1024)!=0;
+                push=tier>=3 && (ports&2048)!=0;
                 running=tag.getBoolean("Running");
                 coast=tag.getBoolean("Turning")?1:0;
             } else {
@@ -537,8 +542,8 @@ final class PipeAssembler {
                 energy=tier>=2?Math.max(0,tag.getInt("Energy")):0;
                 burnDuration=tier==1?Math.max(0,tag.getInt("BurnDuration")):0;
                 burnTime=Math.clamp(tag.getInt("BurnTime"),0,burnDuration);
-                pull=tier>=3 && tag.getBoolean("Pull");
-                push=tier>=3 && tag.getBoolean("Push");
+                pull=tier>=3 && MachinePortState.automatic(tag,"Pull");
+                push=tier>=3 && MachinePortState.automatic(tag,"Push");
                 var saved=tag.getIntArray("Sides");
                 for (int i=0;i<sides.length;i++) sides[i]=tier>=2 && saved.length==sides.length && saved[i]!=MachinePortState.REDSTONE
                         ?MachinePortState.FULL.current(saved[i]):0;

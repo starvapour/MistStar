@@ -18,6 +18,7 @@ final class MachinePortRenderer {
 
     // 储电箱蓝进橙出。其余设备的绿口按机型固定为加工机收电或发电机送电。
     static int mask(BlockEntity machine,int index) {
+        if (machine instanceof ResearchCore core) return index==1 && core.formed() && !core.tank()?2:0;
         int mode;
         if (machine instanceof GridPowerEntity grid) {
             mode=grid.shownPort(index);

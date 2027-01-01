@@ -295,7 +295,7 @@ final class IndustrialFluids {
         if (dual()) reading(lines,"out",oxygen,electrolyzer?ReactorGases.oxygen():null);
     }
     private void reading(Inspect.Rows lines,String key,FluidStack stack,Fluid expected) {
-        lines.fluid(stack);
+        lines.fluid(stack,key.equals("in"));
         var label=!stack.isEmpty()?stack.getHoverName():expected==null?Component.translatable("hint.miststar.tank_empty")
                 :new FluidStack(expected,1).getHoverName();
         lines.add(Component.translatable("machine.miststar.reservoir_"+key,label,stack.getAmount(),e.fluidCapacity()));

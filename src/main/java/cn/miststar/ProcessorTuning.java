@@ -63,7 +63,7 @@ final class ProcessorTuning {
     static int energyPerStep(String kind,int tier) { return read(settings(kind,tier).energyPerStep); }
     static int energyCapacity(String kind,int tier) {
         var s=settings(kind,tier);
-        return Math.max(read(s.energyPerStep),read(s.energyCapacity));
+        return Math.max(IndustrialWork.peakStepCost(kind,read(s.energyPerStep)),read(s.energyCapacity));
     }
     static int fluidCapacity(String kind,int tier) { return read(settings(kind,tier).fluidCapacity); }
     static int energyRate(String kind,int tier) { return read(settings(kind,tier).energyRate); }

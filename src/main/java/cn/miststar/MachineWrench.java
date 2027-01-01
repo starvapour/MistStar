@@ -149,7 +149,9 @@ final class MachineWrench extends Item {
         var level=ctx.getLevel();
         var pos=ctx.getClickedPos();
         var state=level.getBlockState(pos);
-        int grade=required(state);
+        // 航天主控和基座只接入端口配置，登月舱以及整机的拆装仍按原有交互处理
+        boolean configuring=mode(stack)==1;
+        int grade=configuring && WrenchPorts.rocket(state)?4:required(state);
         if (grade<0) return InteractionResult.PASS;
         var player=ctx.getPlayer();
         if (player==null || !player.mayBuild() || player.isSpectator() || !player.isAlive()
@@ -165,10 +167,10 @@ final class MachineWrench extends Item {
                 || entity instanceof PipeAssembler.Entity assembler && assembler.busy()
                 || entity instanceof ComputeServer.Entity server && server.busy()
                 || entity instanceof GridPowerEntity power && !power.canHandleFluid()) {
-            player.displayClientMessage(Component.translatable(mode(stack)==1?"wrench.miststar.busy":"machine.miststar.wrench_busy"),true);
+            player.displayClientMessage(Component.translatable(configuring?"wrench.miststar.busy":"machine.miststar.wrench_busy"),true);
             return InteractionResult.FAIL;
         }
-        if (mode(stack)==1) {
+        if (configuring) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
             if (!(player instanceof ServerPlayer sp) || !player.mayUseItemAt(pos,ctx.getClickedFace(),stack))
                 return InteractionResult.FAIL;
@@ -271,8 +273,13 @@ final class MachineWrench extends Item {
         var data=source.get(DataComponents.BLOCK_ENTITY_DATA);
         if (data==null) return true;
         var tag=data.copyTag();
-        if (block instanceof Machines.Processor) {
+        if (block instanceof Machines.Processor unit) {
             if (!"miststar:processor".equals(tag.getString("id"))) return false;
+            // 铁制机没有主动收发开关，升到数控后用该档的默认值
+            if (unit.tier==2) {
+                tag.remove("Pull");
+                tag.remove("Push");
+            }
             for (String key:List.of("Wear","Progress","Duration","Recipe","FractionalStep","ComputeRemainder","ComputeDivisor","HeatCredit","BurnTime","BurnDuration")) tag.remove(key);
         } else if (block instanceof PipeAssembler.Unit unit) {
             if (!PipeAssembler.upgrade(unit,source,tag)) return false;
@@ -289,6 +296,7 @@ final class MachineWrench extends Item {
             if (tag.contains(RunningParts.KEY) && Block.byItem(result.getItem()) instanceof GridPower.Unit target
                     && !unit.kind.equals(target.kind)) return false;
             if (!unit.generator) tag.remove("Energy");
+            if (unit.generator && unit.tier==2) tag.remove("Pull");
             // 铁制机没有独立的推送开关，只有开过输出面的机身才继承自动送电
             if (unit.tier==2 && java.util.Arrays.stream(tag.getIntArray("Sides")).noneMatch(side->side==2))
                 tag.remove("Push");

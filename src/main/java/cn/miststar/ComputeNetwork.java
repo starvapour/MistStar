@@ -33,13 +33,18 @@ final class ComputeNetwork {
     static boolean connects(Level level,BlockPos pos,Direction face) {
         var machine=loaded(level,pos);
         if (machine instanceof ResearchNode node) return node.compute(face);
+        if (machine==null && level.hasChunkAt(pos) && level.getBlockState(pos).is(Rocket.block("rocket_foundation"))) {
+            var link=RocketPorts.port(level,pos,face);
+            return link!=null && MachinePortState.compute(link.mode());
+        }
         if (machine==null || machine instanceof Factories.Anchor) {
             var port=ConduitPorts.factory(level,pos,face,machine);
             // 本次查询接口时刚核验过整座结构，直接使用这次绑定的装配图和档位
             return port!=null && MachinePortState.compute(port.mode())
                     && ComputeLoad.demand(port.binding().plan().id(),port.binding().head().tier)>0;
         }
-        if (machine instanceof ComputeServer.Entity) return ComputeServer.output(machine,face);
+        if (machine instanceof ComputeServer.Entity || machine instanceof CreativeSources.Unit)
+            return ComputeServer.output(machine,face);
         return MachinePorts.compute(machine,face) && requires(machine);
     }
 
@@ -50,14 +55,17 @@ final class ComputeNetwork {
         var prior=SAMPLES.get(machine);
         if (prior!=null && prior.tick==now) return 0;
         var front=machine.getBlockState().getValue(Machines.FACING);
-        var routes=FactoryPorts.routes(machine,front);
-        int count=routes==null?5:routes.count();
+        var rocket=machine instanceof RocketCore unit?unit.ports:null;
+        if (rocket!=null && !((RocketCore)machine).formed()) return 0;
+        var routes=rocket==null?FactoryPorts.routes(machine,front):null;
+        int count=rocket!=null?rocket.activeCount():routes==null?5:routes.count();
         int supplied=0;
         for (int i=0;i<count && supplied<requested;i++) {
-            boolean compute=routes==null?MachinePorts.compute(machine,MachinePorts.side(machine,front,i))
+            boolean compute=rocket!=null?MachinePortState.compute(rocket.activeMode(i))
+                    :routes==null?MachinePorts.compute(machine,MachinePorts.side(machine,front,i))
                     :MachinePortState.compute(routes.mode(i));
             if (!compute) continue;
-            var port=routes==null?FactoryPorts.neighbor(machine,front,i):routes.neighbor(i);
+            var port=rocket!=null?rocket.neighbor(i):routes==null?FactoryPorts.neighbor(machine,front,i):routes.neighbor(i);
             if (port==null) continue;
             var source=loaded(level,port.pos());
             var side=port.face().getOpposite();
@@ -65,9 +73,8 @@ final class ComputeNetwork {
                 var lane=pipe.lane(COMPUTE);
                 if (lane!=null && lane.open(COMPUTE,side))
                     supplied+=pull(level,lane,side,machine.getBlockPos(),requested-supplied);
-            } else if (source instanceof ComputeServer.Entity server && ComputeServer.output(server,side)
-                    && server.redstoneAllowed()) {
-                supplied+=ComputeServer.serve(server,machine.getBlockPos(),requested-supplied);
+            } else if (ComputeServer.ready(source,side)) {
+                supplied+=ComputeServer.serve(source,machine.getBlockPos(),requested-supplied);
             }
         }
         SAMPLES.put(machine,new Sample(now,supplied));
@@ -81,8 +88,8 @@ final class ComputeNetwork {
         int supplied=0;
         for (int i=0;i<ends.size() && supplied<requested && routes.valid();i++) {
             var end=ends.get((routes.cursor+i)%ends.size());
-            if (!(loaded(level,end.position()) instanceof ComputeServer.Entity server)
-                    || !ComputeServer.output(server,end.side().getOpposite()) || !server.redstoneAllowed()) continue;
+            var server=loaded(level,end.position());
+            if (!ComputeServer.ready(server,end.side().getOpposite())) continue;
             int limit=requested-supplied;
             for (var step=end.step();step!=null && limit>0;step=step.previous()) {
                 var lane=step.node();

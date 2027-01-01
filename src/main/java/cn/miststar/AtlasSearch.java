@@ -109,8 +109,16 @@ final class AtlasSearch {
         });
     }
 
+    private static boolean creativeEntry(String key) {
+        return key.startsWith("creative_") || key.equals("myriad_of_beyond") || key.equals("omniscient_feather");
+    }
+
     static Index title(String key,String title) {
         if (key.equals(NpcDirectory.RACES)) return bilingual(key,title+" races 四族");
+        if (creativeEntry(key)) {
+            var id=key.equals("omniscient_feather")?"admin_feather":key;
+            title+=" "+id+" "+id.replace('_',' ');
+        }
         if (NpcDirectory.AVATARS.containsKey(key)) title+=" "+key.replace('_',' ');
         return bilingual(key,title);
     }
@@ -128,6 +136,9 @@ final class AtlasSearch {
                     if (key.startsWith("block.miststar.") || key.startsWith("item.miststar.")) {
                         String item=key.substring(key.lastIndexOf('.')+1);
                         String family=item.startsWith("gas_storage_cell_") ? "gas_storage_cell" : MachineGuide.source(item);
+                        // 羽毛的物品名与图鉴标题不同，禁用时也能按两种名称查阅介绍
+                        if (item.equals("admin_feather")) family="omniscient_feather";
+                        else if (creativeEntry(item)) family=item;
                         if (!family.isEmpty()) {
                             TRANSLATIONS.computeIfAbsent(family,k->new LinkedHashSet<>()).add(reader.nextString());
                             continue;
@@ -143,7 +154,7 @@ final class AtlasSearch {
                             || MachineGuide.machine(entry) || MachineGuide.AGES.contains(entry) || MachineGuide.GROUPS.contains(entry)
                             || MachineGuide.ROOTS.contains(entry) || ExpeditionGuide.gate(entry)!=null || entry.equals("ironbark_furnace")
                             || entry.equals("tech1_cuisine") || entry.startsWith("kitchen_") || entry.startsWith("feast_")
-                            || CompatGuide.owns(entry)
+                            || CompatGuide.owns(entry) || entry.equals("tech_tier4") || creativeEntry(entry)
                             || entry.equals(Bank.ENTRY) || entry.equals(Bank.OUTPOST)
                             || entry.equals(NpcDirectory.RACES) || entry.equals("subtab4") || entry.equals("subtab5") || entry.equals("lunar_sites")
                             || LunarJournal.site(entry)

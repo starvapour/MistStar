@@ -86,6 +86,8 @@ final class PhaseTank extends Block implements EntityBlock {
             "tank_relief_valve",b->b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     private static final DeferredHolder<DataComponentType<?>,DataComponentType<Boolean>> JACKET=DATA.registerComponentType(
             "tank_vacuum_jacket",b->b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    static final DeferredHolder<DataComponentType<?>,DataComponentType<Boolean>> UNLOCKED=DATA.registerComponentType(
+            "tank_unlocked",b->b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     static boolean jacket(ItemStack stack) { return stack.getOrDefault(JACKET.get(),false); }
     static boolean valve(ItemStack stack) { return stack.getOrDefault(VALVE.get(),false); }
@@ -116,8 +118,11 @@ final class PhaseTank extends Block implements EntityBlock {
         }
     }
 
-    // 两端各占三位。保留原模式编号，显式双向的值为 0，缺少设置时两端都关闭。
+    // 两端各占三位，只有从未配置过的罐才按当前档位选择默认方向
     private static final int CLOSED_PORTS=Mode.OFF.ordinal() | Mode.OFF.ordinal()<<3;
+    private static int defaultPorts(int tier) {
+        return tier>=3?Mode.PUSH.ordinal() | Mode.PULL.ordinal()<<3:CLOSED_PORTS;
+    }
 
     final boolean gas;
     final int tier;
@@ -159,7 +164,8 @@ final class PhaseTank extends Block implements EntityBlock {
     }
 
     static Mode mode(ItemStack stack,Direction side) {
-        return mode(tier(stack),stack.getOrDefault(PORTS.get(),CLOSED_PORTS),side);
+        int tier=tier(stack);
+        return mode(tier,stack.getOrDefault(PORTS.get(),defaultPorts(tier)),side);
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
@@ -203,10 +209,10 @@ final class PhaseTank extends Block implements EntityBlock {
                 || PhaseTankItem.isGasTank(source)!=PhaseTankItem.isGasTank(result)) return false;
         var fluid=contents(source);
         if (fluid.getAmount()>capacity(tier(result))) return false;
-        // 木石罐没有可配置面，升级后仍然关闭。只保留原档位可用的设置。
-        int ports=mode(source,Direction.DOWN).ordinal() | mode(source,Direction.UP).ordinal()<<3;
-        if (ports==CLOSED_PORTS) result.remove(PORTS.get());
-        else result.set(PORTS.get(),ports);
+        if (tier(source)>=2 && source.has(PORTS.get()))
+            result.set(PORTS.get(),mode(source,Direction.DOWN).ordinal() | mode(source,Direction.UP).ordinal()<<3);
+        else result.remove(PORTS.get());
+        PhaseTankItem.setLocked(result,PhaseTankItem.locked(source));
         if (valve(source)) result.set(VALVE.get(),true);
         if (jacket(source)) result.set(JACKET.get(),true);
         setContents(result,fluid);
@@ -420,15 +426,14 @@ final class PhaseTank extends Block implements EntityBlock {
         }
 
         Mode mode(Direction side) {
-            return PhaseTank.mode(tier(),components().getOrDefault(PORTS.get(),CLOSED_PORTS),side);
+            return PhaseTank.mode(tier(),components().getOrDefault(PORTS.get(),defaultPorts(tier())),side);
         }
 
         void setMode(Direction side,Mode mode) {
             if (!end(side) || !mode.available(tier()) || mode==mode(side)) return;
             int shift=side==Direction.UP?3:0;
-            int ports=(components().getOrDefault(PORTS.get(),CLOSED_PORTS)&~(7<<shift)) | mode.ordinal()<<shift;
-            setComponents(DataComponentMap.builder().addAll(components())
-                    .set(PORTS.get(),ports==CLOSED_PORTS?null:ports).build());
+            int ports=(components().getOrDefault(PORTS.get(),defaultPorts(tier()))&~(7<<shift)) | mode.ordinal()<<shift;
+            setComponents(DataComponentMap.builder().addAll(components()).set(PORTS.get(),ports).build());
             if (level!=null) {
                 invalidateCapabilities();
                 MachinePortState.dirty(level,worldPosition.relative(side));
@@ -442,7 +447,7 @@ final class PhaseTank extends Block implements EntityBlock {
 
         // 所有主动端口共用单罐流量，下一轮从最后成功输送面的下一面开始
         void transfer() {
-            if (level==null || level.isClientSide || tier()<3 || !active() || !components().has(PORTS.get())) return;
+            if (level==null || level.isClientSide || tier()<3 || !active()) return;
             int first=cursor;
             for (int i=0;i<SIDES.length;i++) {
                 int remaining=remaining();

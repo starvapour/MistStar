@@ -37,8 +37,11 @@ public final class MistSky extends DimensionSpecialEffects.OverworldEffects {
     private static final ResourceLocation EYE=texture("eye"), STARS=texture("stars");
     private static final float[] EYE_GRID=eyeGrid();
     private static final ResourceLocation SUN=ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
+    static final ResourceLocation PLANET=Cocoon.id("textures/gui/planet.png");
     private static final ResourceLocation[] MOONS={texture("shuanglin"),texture("gangli"),texture("qingshang")};
     private static final Orbits[] ORDER={Orbits.QINGSHANG,Orbits.GANGLI,Orbits.SHUANGLIN};
+
+    static ResourceLocation moonTexture(Orbits site) { return MOONS[site.ordinal()]; }
 
     private static ResourceLocation texture(String id) {
         return ResourceLocation.fromNamespaceAndPath("miststar","textures/environment/"+id+".png");
@@ -109,7 +112,7 @@ public final class MistSky extends DimensionSpecialEffects.OverworldEffects {
         if (site!=null) {
             var parent=Planets.moon(null,site,days,sun);
             if (parent.elevation()>0) face(new Matrix4f(view).mul(Survey.orbit(parent)),
-                    ResourceLocation.fromNamespaceAndPath("miststar","textures/gui/planet.png"),
+                    PLANET,
                     parent.size(),parent.size(),clear,-1);
         }
         RenderSystem.blendFunc(770,1);
@@ -148,7 +151,7 @@ public final class MistSky extends DimensionSpecialEffects.OverworldEffects {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.defaultBlendFunc();
             float light=visible*clear*Mth.lerp(night,daylight,1);
-            face(orbit,MOONS[moon.ordinal()],p.size()*3,p.size()*3,light,p.phase());
+            face(orbit,moonTexture(moon),p.size()*3,p.size()*3,light,p.phase());
             if (moon==Orbits.QINGSHANG) fragments(orbit,r,days,light);
         }
         framed=inFrame==3;

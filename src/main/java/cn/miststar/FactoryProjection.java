@@ -270,7 +270,9 @@ final class FactoryProjection {
             else origin=state.is(parts.getFirst().block) || state.canBeReplaced()?pos:pos.relative(hit.getDirection());
         } else if (blueprint!=null) {
             boolean head=state.is(parts.getFirst().block);
-            origin=head || state.canBeReplaced()?pos:pos.relative(hit.getDirection());
+            if (head) origin=pos.below(parts.getFirst().cell.y());
+            else if (RocketPlan.IDS.contains(blueprint) && state.is(Rocket.block("rocket_foundation"))) origin=pos;
+            else origin=state.canBeReplaced()?pos:pos.relative(hit.getDirection());
             if (head && !manual) facing=state.getValue(Machines.FACING);
         } else if (state.getBlock() instanceof Machines.Housing housing && plan.accepts(state,housing.tier)) {
             origin=pos;
@@ -570,11 +572,12 @@ final class FactoryProjection {
             int color=mark.status.rgb;
             var bounds=mark.bounds.move(-eye.x,-eye.y,-eye.z);
             boolean installed=mark.status==Status.MATCH;
-            if (!installed || complete() || mark.pos.equals(origin))
+            boolean anchor=blueprint==null?mark.pos.equals(origin):mark.part==parts.getFirst();
+            if (!installed || complete() || anchor)
                 LevelRenderer.renderLineBox(pose,lines,bounds.inflate(mark.status==Status.MISSING?-.02:.005),
                         (color>>16)/255f,((color>>8)&255)/255f,(color&255)/255f,installed?.36f:mark==focus?1:.72f);
-            if (servers==null && mark.pos.equals(origin)) {
-                var center=origin.getCenter().relative(facing,.53).subtract(eye);
+            if (servers==null && anchor) {
+                var center=mark.pos.getCenter().relative(facing,.53).subtract(eye);
                 var point=center.relative(facing,.26);
                 LevelRenderer.renderLineBox(pose,lines,new AABB(center,point).inflate(.075),1,.8f,.29f,1);
                 LevelRenderer.renderLineBox(pose,lines,new AABB(point,point).inflate(.115),1,.8f,.29f,1);

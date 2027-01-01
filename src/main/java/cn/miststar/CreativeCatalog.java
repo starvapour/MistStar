@@ -10,7 +10,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 final class CreativeCatalog {
-    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, MACHINES, INDUSTRIAL_PARTS, FOOD, TOOLS, MODELS, RECORDS, EGGS }
+    enum Tab { NATURAL, BUILDING, MATERIALS, MINERALS, MACHINES, INDUSTRIAL_PARTS, FOOD, TOOLS, CREATIVE, MODELS, RECORDS, EGGS }
 
     private static final List<String> MODEL_ORDER=Figurines.KEYS.stream().map(k->"figurine_"+k).toList();
 
@@ -160,8 +160,11 @@ final class CreativeCatalog {
             "vinefruit_juice", "golden_confection", "enchanted_confection", "bubble_cap",
             "sea_chaff_bug_egg", "leaf_meal", "dried_jawreed", "dried_ribbonweed", "dried_anchorgrass");
 
+    private static final List<String> CREATIVE_ORDER=List.of("admin_feather","myriad_of_beyond",
+            CreativeSources.POWER,CreativeSources.COMPUTE,"creative_fluid_tank","creative_gas_tank");
+
     private static final List<String> TOOLS_ORDER = List.of(
-            "admin_feather", "myriad_of_beyond", "pda",
+            "pda",
             "furball_wallet", StarBook.ID,
             "stasis_jar", "iron_stasis_jar", "quartz_stasis_jar", "gold_stasis_jar", "emerald_stasis_jar", "diamond_stasis_jar", "netherite_stasis_jar",
             "spent_stasis_jar", "spent_iron_stasis_jar", "spent_quartz_stasis_jar", "spent_gold_stasis_jar", "spent_emerald_stasis_jar", "spent_diamond_stasis_jar",
@@ -340,10 +343,12 @@ final class CreativeCatalog {
         Cuisine.DISHES.forEach(dish->EXPLICIT.put(dish.id(),Tab.FOOD));
         MODEL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MODELS));
         TOOLS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
+        CREATIVE_ORDER.forEach(id -> EXPLICIT.put(id, Tab.CREATIVE));
         Suit.IDS.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         MACHINE_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MACHINES));
         IndustryGoods.IDS.forEach(id -> EXPLICIT.put(id, Tab.INDUSTRIAL_PARTS));
         RocketRecipes.ITEMS.forEach(id -> EXPLICIT.put(id, Tab.INDUSTRIAL_PARTS));
+        EXPLICIT.put(Research.DATA, Tab.INDUSTRIAL_PARTS);
         MINERAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MINERALS));
         LunarMaterials.NATURAL.forEach(id -> EXPLICIT.put(id, Tab.NATURAL));
         LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
@@ -409,6 +414,7 @@ final class CreativeCatalog {
             case INDUSTRIAL_PARTS -> {
                 var parts=new ArrayList<>(IndustryGoods.IDS);
                 parts.addAll(RocketRecipes.ITEMS);
+                parts.add(Research.DATA);
                 yield parts;
             }
             case FOOD -> {
@@ -428,6 +434,7 @@ final class CreativeCatalog {
                     for (var type:SiphonArmor.PIECES) tools.add(hide.id(type));
                 yield tools;
             }
+            case CREATIVE -> CREATIVE_ORDER;
             case MODELS -> MODEL_ORDER;
             case RECORDS -> Miststar.RECORDS.stream().map(entry -> entry.getId().getPath()).toList();
             case EGGS -> EGG_ORDER.stream().map(id -> id + "_spawn_egg").toList();
@@ -451,6 +458,13 @@ final class CreativeCatalog {
                 for (int tone=0;tone<Shore.Bloom.COLORS;tone++) output.accept(Shore.Bloom.flower(tone));
             } else {
                 output.accept(item);
+                // 可工作的储电箱空满相邻，陈列外壳、发电机和便携电池仍只展示原物品
+                if (tab==Tab.MACHINES && item instanceof BlockItem cell
+                        && cell.getBlock() instanceof GridPower.Unit unit && !unit.generator) {
+                    var full=item.getDefaultInstance();
+                    EquipmentEnergy.set(full,EquipmentEnergy.max(full));
+                    output.accept(full);
+                }
             }
         }
         if (tab==Tab.MACHINES) {
@@ -522,6 +536,11 @@ final class CreativeCatalog {
                 .title(Component.translatable("itemGroup.miststar.tools"))
                 .icon(() -> Miststar.PDA.get().getDefaultInstance())
                 .displayItems((p, out) -> fill(Tab.TOOLS, out)).build());
+        Miststar.TABS.register("creative", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.miststar.creative"))
+                .icon(() -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(Cocoon.id("admin_feather"))
+                        .orElseGet(Miststar.COMPASS).getDefaultInstance())
+                .displayItems((p, out) -> fill(Tab.CREATIVE, out)).build());
         Miststar.TABS.register("models", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.miststar.models"))
                 .icon(() -> new ItemStack(Figurines.item(Figurines.KEYS.indexOf("furball"))))

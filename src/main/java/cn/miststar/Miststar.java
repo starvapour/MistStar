@@ -287,6 +287,8 @@ public final class Miststar {
         ComputeServer.register(bus);
         PipeAssembler.register(bus);
         GridPower.register(bus);
+        CreativeSources.register(bus);
+        CreativeReservoir.register(bus);
         Storage.register(bus);
         Research.register(bus);
         Rocket.register(bus);

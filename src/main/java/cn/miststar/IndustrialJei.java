@@ -387,10 +387,12 @@ final class IndustrialJei {
             } else if (!r.outputFluid().isEmpty()) fit(g,text("output",r.outputFluid().getAmount()),87,28,79,0x205453);
             else if (!r.byproduct().isEmpty() || !r.bark().isEmpty()) fit(g,text("byproduct"),116,28,50,0x205453);
             fit(g,text("duration",r.ticks()),2,41,79,0x303030);
-            fit(g,text("cost",16*r.ticks()),87,41,79,0x303030);
+            int step=IndustrialWork.stepCost(r,16);
+            fit(g,text("cost",step*r.ticks()),87,41,79,0x303030);
             fit(g,operation.machines(r.tier()),2,54,164,0x205453);
             Component detail=null;
-            if (r.line().equals("cryo") && !r.inputFluid().isEmpty())
+            if (step>16) detail=Component.translatable("stats.miststar.lava_draw",step);
+            else if (r.line().equals("cryo") && !r.inputFluid().isEmpty())
                 detail=Component.translatable("machine.miststar.mode."+r.mode());
             else if (!r.line().isEmpty()) detail=text("line",Machines.item(Factories.id(r.line(),r.tier())).getDescription());
             else if (r.mold()) detail=retained(r);

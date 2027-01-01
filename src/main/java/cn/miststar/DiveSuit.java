@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -80,6 +81,16 @@ final class DiveSuit extends ArmorItem {
         super.appendHoverText(stack,context,lines,flag);
         if (getType()==Type.CHESTPLATE) lines.add(Component.translatable("tooltip.miststar.diving.oxygen",
                 oxygen(stack),CAPACITY).withColor(0x80e2ff));
+        if (getType()==Type.LEGGINGS) lines.add(Component.translatable("tooltip.miststar.diving.buoyancy").withColor(0x80e2ff));
+    }
+
+    static void holdDepth(Player player) {
+        if (!player.isInWater() || !piece(player.getItemBySlot(EquipmentSlot.LEGS),Type.LEGGINGS)
+                || !player.isEyeInFluid(FluidTags.WATER) || player.isSwimming() || player.isPassenger()
+                || player.getAbilities().flying || player.isSpectator() || player.hurtTime>0
+                || player.getInBlockState().is(Blocks.BUBBLE_COLUMN)) return;
+        var motion=player.getDeltaMovement();
+        player.setDeltaMovement(motion.x,0,motion.z);
     }
 
     private static boolean vessel(ItemStack stack) {

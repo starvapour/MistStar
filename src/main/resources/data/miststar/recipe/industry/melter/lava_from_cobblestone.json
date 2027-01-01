@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 2,
+  "first": {
+    "item": "minecraft:cobblestone"
+  },
+  "first_count": 1,
+  "ticks": 5000,
+  "output_fluid": {
+    "id": "minecraft:lava",
+    "amount": 1000
+  }
+}

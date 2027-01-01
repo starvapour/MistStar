@@ -20,7 +20,8 @@ final class ResearchMenu extends AbstractContainerMenu {
         boolean fits(String id,int slot);
     }
 
-    private static final int SIZE=14;
+    static final int OUTPUT=38;
+    private static final int SIZE=16;
     private final Player owner;
     private final ResearchCore core;
     private final BlockPos access;
@@ -51,6 +52,8 @@ final class ResearchMenu extends AbstractContainerMenu {
                         int coordinate=pos==null?0:i<=9?pos.getX():i<=11?pos.getY():pos.getZ();
                         yield coordinate>>>((i&1)*16)&65535;
                     }
+                    case 14 -> !tank && core.output.active()?1:0;
+                    case 15 -> core.lastDelivery==null?0:1+core.lastDelivery.ordinal();
                     default -> 0;
                 };
             }
@@ -66,6 +69,9 @@ final class ResearchMenu extends AbstractContainerMenu {
                     return stack.getItem() instanceof Module module && module.fits(Research.COLLIDER,getContainerSlot());
                 }
             });
+            addSlot(new Slot(core==null?new SimpleContainer(1):core.output,0,158,54) {
+                @Override public boolean mayPlace(ItemStack stack) { return false; }
+            });
         }
     }
 
@@ -77,6 +83,10 @@ final class ResearchMenu extends AbstractContainerMenu {
     int compute() { return state.get(5); }
     int demand() { return progress()>=ResearchCore.CHARGE_TICKS?4096:1024; }
     boolean powered() { return state.get(6)!=0; }
+    boolean push() { return state.get(14)!=0; }
+    ResearchCore.Status lastDelivery() {
+        return state.get(15)==0?null:ResearchCore.Status.values()[state.get(15)-1];
+    }
     boolean locked() { return tank && stock()>0; }
     int pulse() {
         int tick=progress();
@@ -90,9 +100,11 @@ final class ResearchMenu extends AbstractContainerMenu {
         var level=player.level();
         if (player!=owner || !player.isAlive() || player.isSpectator() || !player.mayBuild() || core.getLevel()!=level
                 || !core.online() || !player.canInteractWithBlock(access,0) || !level.mayInteract(player,access)
+                || !level.mayInteract(player,core.getBlockPos())
                 || !VaporCloud.loaded(level,access) || !VaporCloud.loaded(level,core.getBlockPos())
                 || level.getBlockEntity(core.getBlockPos())!=core) return false;
-        return access.equals(core.getBlockPos()) || level.getBlockEntity(access) instanceof ResearchNode n && n.owner()==core;
+        return access.equals(core.getBlockPos()) || level.getBlockEntity(access) instanceof ResearchNode n && n.owner()==core
+                || level.getBlockState(access).getBlock() instanceof ColliderShell && ColliderShell.owner(level,access)==core;
     }
 
     @Override public boolean clickMenuButton(Player player,int id) {
@@ -100,6 +112,10 @@ final class ResearchMenu extends AbstractContainerMenu {
         if (id==0) {
             if (tank && core.stock>0) return false;
             core.toggle(server);
+            return true;
+        }
+        if (id==2 && !tank) {
+            core.output.toggle();
             return true;
         }
         if (id!=1 || tank || core.hydrogen>=ResearchCore.GAS_CAP) return false;
@@ -125,7 +141,7 @@ final class ResearchMenu extends AbstractContainerMenu {
         var old=stack.copy();
         if (index>=36) {
             if (!moveItemStackTo(stack,0,36,true)) return ItemStack.EMPTY;
-        } else if (tank || !moveItemStackTo(stack,36,38,false)) {
+        } else if (tank || !moveItemStackTo(stack,36,OUTPUT,false)) {
             if (index<27?!moveItemStackTo(stack,27,36,false):!moveItemStackTo(stack,0,27,false)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);

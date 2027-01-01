@@ -6,18 +6,39 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 final class WrenchPorts {
     private WrenchPorts() {}
 
+    static boolean rocket(BlockState state) {
+        if (state.getBlock() instanceof Rocket.Control control) return !Rocket.LANDER.equals(control.id);
+        return state.getBlock() instanceof Rocket.Part && state.is(Rocket.block("rocket_foundation"));
+    }
+
     static boolean cycle(ServerPlayer player,BlockPos pos,Direction face,boolean reverse) {
         var level=player.serverLevel();
         if (face==null || !level.hasChunkAt(pos) || !player.isAlive() || player.isSpectator() || !player.mayBuild()
                 || !player.canInteractWithBlock(pos,0) || !level.mayInteract(player,pos)) return false;
+        var state=level.getBlockState(pos);
+        if (rocket(state)) {
+            var port=RocketPorts.port(level,pos,face);
+            if (port==null || port.core().isRemoved()) return refuse(player,"rocket_unavailable");
+            var core=port.core();
+            if (!level.mayInteract(player,core.getBlockPos())) return refuse(player,"protected");
+            var options=RocketPorts.options(core.pad);
+            int index=port.index(),current=port.mode(),mode=current;
+            do mode=options.next(mode,reverse);
+            while (mode!=0 && !core.ports.allowed(index,mode));
+            if (mode==current) return refuse(player,"factory_occupied");
+            if (!core.ports.configure(index,mode)) return refuse(player,"rocket_unavailable");
+            var side=index<2?MachinePorts.sideName(core,index):Component.translatable("conduit.miststar."+face.getName());
+            return changed(player,pos,side,MachinePortState.describe(mode));
+        }
         // 底座没有方块实体。只按实际命中面查归属，额外端口没有核心侧面编号。
         FactoryPorts.Port port=null;
-        if (level.getBlockState(pos).getBlock() instanceof Factories.Module) {
+        if (state.getBlock() instanceof Factories.Module) {
             port=FactoryPorts.port(level,pos,face);
             if (port==null) return refuse(player,"factory_unavailable");
             if (!level.mayInteract(player,port.core().getBlockPos())) return refuse(player,"protected");
@@ -74,8 +95,12 @@ final class WrenchPorts {
                 role=MachinePortState.describe(grid,line,mode);
             } else return refuse(player,"unavailable");
         }
+        return changed(player,pos,side,role);
+    }
+
+    private static boolean changed(ServerPlayer player,BlockPos pos,Component side,Component role) {
         player.displayClientMessage(Component.translatable("inspect.miststar.port",side,role),true);
-        level.gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
+        player.serverLevel().gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
         return true;
     }
 

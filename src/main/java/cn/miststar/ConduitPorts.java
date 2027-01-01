@@ -218,6 +218,8 @@ final class ConduitPorts {
                 var h=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,dir);
                 // 仅判断介质时查看内部类型，读写仍经机组包装器校验装配和端口版本
                 var inner=h instanceof FactoryPorts.Fluids proxy?proxy.inner():h;
+                if (e.pipe().kind==Kind.GAS && h instanceof FactoryPorts.Fluids proxy && proxy.port() instanceof RocketPorts.Port) yield null;
+                if (inner instanceof CreativeReservoir.Unit unit && unit.gas!=(e.pipe().kind==Kind.GAS)) yield null;
                 if (inner instanceof ComputeServer.Port port && port.inlet()!=(e.pipe().kind==Kind.LIQUID)) yield null;
                 if ((inner instanceof GridHydrogen || inner instanceof ResearchNode.Hydrogen) && e.pipe().kind!=Kind.GAS) yield null;
                 if (inner instanceof IndustrialFluids.Port port && !port.connects(e.pipe().kind==Kind.GAS)) yield null;

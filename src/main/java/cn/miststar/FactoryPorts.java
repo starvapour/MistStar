@@ -241,7 +241,8 @@ final class FactoryPorts {
     }
 
     // 手持能力的管道可能跨过整机拆装、朝向改变或单个面的关闭再开启。
-    record Port(Binding binding,int slot,int version) {
+    interface Link { boolean open(); }
+    record Port(Binding binding,int slot,int version) implements Link {
         MachineLight core() { return binding.core; }
         int index() { return binding.routes.faces.get(slot).index(); }
         int mode() { return binding.routes.effective(slot); }
@@ -249,7 +250,7 @@ final class FactoryPorts {
             return index()>=0?MachinePorts.side(binding.front,index())
                     :binding.routes.faces.get(slot).direction(binding.front);
         }
-        boolean open() {
+        @Override public boolean open() {
             var anchor=binding.anchor;
             return anchor.ports==binding && binding.routes.versions[slot]==version && refresh(anchor)==binding;
         }
@@ -513,7 +514,7 @@ final class FactoryPorts {
         }
     }
 
-    record Fluids(Port port,IFluidHandler inner) implements IFluidHandler {
+    record Fluids(Link port,IFluidHandler inner) implements IFluidHandler {
         @Override public int getTanks() { return port.open()?inner.getTanks():0; }
         @Override public int getTankCapacity(int tank) { return port.open()?inner.getTankCapacity(tank):0; }
         @Override public FluidStack getFluidInTank(int tank) {
@@ -529,7 +530,7 @@ final class FactoryPorts {
         }
     }
 
-    private record Energy(Port port,IEnergyStorage inner) implements IEnergyStorage {
+    record Energy(Link port,IEnergyStorage inner) implements IEnergyStorage {
         @Override public boolean canReceive() { return port.open() && inner.canReceive(); }
         @Override public boolean canExtract() { return port.open() && inner.canExtract(); }
         @Override public int getEnergyStored() { return port.open()?inner.getEnergyStored():0; }

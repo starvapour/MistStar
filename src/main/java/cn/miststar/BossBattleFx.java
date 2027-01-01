@@ -473,9 +473,10 @@ final class BossBattleFx {
                     softBeam(b,m,T_BEAM,fx0,fy0+1.1f,fz0,ex,ty0+.95f,ez,.26f,0xffffff,.98f*power);
                     double head=len*Math.min(1,p*1.75f);
                     float hx=(float)(from.x+dir.x*head),hz=(float)(from.z+dir.z*head);
-                    float yaw=(float)Math.atan2(dir.x,dir.z);
-                    flatDisc(b,m,T_CRESCENT,hx,ty0+.75f,hz,2.1f+p*.9f,-yaw,0xd8fbff,.95f*fade);
-                    flatDisc(b,m,T_CRESCENT,hx,ty0+.55f,hz,2.5f+p*1.1f,-yaw,0x38b8ff,.65f*fade);
+                    // 月牙凸刃指向贴图上沿，flatDisc 将这一方向映射为 (sin θ, -cos θ)
+                    float rotation=(float)Math.atan2(dir.x,-dir.z);
+                    flatDisc(b,m,T_CRESCENT,hx,ty0+.75f,hz,2.1f+p*.9f,rotation,0xd8fbff,.95f*fade);
+                    flatDisc(b,m,T_CRESCENT,hx,ty0+.55f,hz,2.5f+p*1.1f,rotation,0x38b8ff,.65f*fade);
                 }
                 case CM_SWARM -> {
                     flatDisc(b,m,T_FROST_RUNE,fx0,fy0,fz0,.4f+p*1.6f,p*3f,0x42d2ff,.88f*fade);

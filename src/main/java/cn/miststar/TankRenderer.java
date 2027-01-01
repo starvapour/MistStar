@@ -190,6 +190,30 @@ final class TankRenderer {
         }
     }
 
+    // 创造罐与能脉罐沿用相同内腔和表尺，远处直接显示常规液面和双层雾壳
+    static void creative(PoseStack pose,MultiBufferSource buffers,FluidStack fluid,boolean gas,boolean detailed,
+                         int light,int overlay,TextureAtlasSprite sprite,int tint) {
+        if (detailed && !gas) return;
+        int emission=fluid.getFluidType().getLightLevel(fluid);
+        int lit=LightTexture.pack(Math.max(LightTexture.block(light),emission),LightTexture.sky(light));
+        pose.pushPose();
+        pose.translate(.5,0,.5);
+        pose.scale(1f/32,1f/32,1f/32);
+        if (!detailed) {
+            var out=buffers.getBuffer(gas?RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS)
+                    :RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
+            var volume=new Volume(pose.last(),out,lit,overlay,sprite,tint);
+            if (gas) volume.gas(6.06f,20.94f,1,0);
+            else volume.liquid(5,1);
+        }
+        if (gas) {
+            var meter=buffers.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS));
+            var white=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WHITE);
+            new Volume(pose.last(),meter,lit,overlay,white,tint).meter(1);
+        }
+        pose.popPose();
+    }
+
     private static void fill(FluidStack fluid,PhaseTank tank,PoseStack.Pose pose,MultiBufferSource buffers,
                              int light,int overlay,float partial) {
         var style=IClientFluidTypeExtensions.of(fluid.getFluid());

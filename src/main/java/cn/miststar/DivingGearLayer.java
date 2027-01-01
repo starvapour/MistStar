@@ -34,12 +34,19 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 
 @EventBusSubscriber(modid="miststar",value=Dist.CLIENT)
 final class DivingGearLayer<T extends LivingEntity,M extends HumanoidModel<T>> extends RenderLayer<T,M> {
     private static final RenderType MATERIAL=RenderType.armorCutoutNoCull(Cocoon.id("textures/models/armor/diving_gear.png"));
     private final boolean slim;
     private final Rig rig;
+
+    // 本地移动前消除松键后的竖直惯性，上浮和下潜沿用原版输入
+    @SubscribeEvent public static void buoyancy(MovementInputUpdateEvent event) {
+        var input=event.getInput();
+        if (!input.jumping && !input.shiftKeyDown) DiveSuit.holdDepth(event.getEntity());
+    }
 
     @SubscribeEvent public static void add(EntityRenderersEvent.AddLayers event) {
         var rig=new Rig();
