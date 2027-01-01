@@ -49,9 +49,9 @@ enum MachinePortState {
         };
     }
 
-    // 新设备缺省启用可用的收发方向。存档中的关闭值也必须保留
+    // 未设置的输入面只接收邻机送来的物料，输出面默认主动送出
     static boolean automatic(CompoundTag tag,String key) {
-        return !tag.contains(key) || tag.getBoolean(key);
+        return tag.contains(key)?tag.getBoolean(key):key.equals("Push");
     }
 
     // 没有配置物料面时不查询邻机，复合端口只看其中的物料通道

@@ -93,7 +93,6 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         industry=new IndustrialWork(this);
         assembler=kind.equals("assembler")?new MachineAssembler(this):null;
         portOptions=MachinePorts.inputs(this)>0 || fluids.inlet?MachinePortState.FULL:MachinePortState.NO_INPUT;
-        pull=canPull();
         push=tier>=3;
     }
 

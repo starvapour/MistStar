@@ -119,15 +119,6 @@ final class PowerStation {
         return state.is(Blocks.WATER) && state.getFluidState().isSource();
     }
 
-    static Condition cooling(Level level,BlockPos origin,Direction face) {
-        var right=face.getCounterClockWise();
-        var first=origin.relative(right).relative(face);
-        var a=loaded(level,first);
-        var b=loaded(level,first.relative(right));
-        if (a==null || b==null) return Condition.UNLOADED;
-        return source(a) && source(b)?Condition.READY:Condition.COOLING;
-    }
-
     // 区块在方块变化时同步维护直射天空光下界，玻璃和玻璃板不计入遮挡。
     static Condition sunlight(Level level,BlockPos top) {
         var chunk=level.getChunkSource().getChunkNow(top.getX()>>4,top.getZ()>>4);

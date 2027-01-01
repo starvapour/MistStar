@@ -58,7 +58,7 @@ final class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
         Component hint=null;
         if (isHovering(10,23,8,50,mx,my)) {
             hint=menu.tank?text("supply",menu.powered()?ResearchCore.FIELD:0,ResearchCore.FIELD):
-                    text("pulse",menu.pulse(),ResearchCore.STORED);
+                    text("pulse",menu.consumption(),ResearchCore.CHARGE);
         } else if (isHovering(24,23,20,50,mx,my)) {
             hint=menu.tank?text("stock",menu.stock(),ResearchCore.STOCK_CAP).append("\n").append(text("hazard")):
                     text("hydrogen",menu.gas(),ResearchCore.GAS_CAP).append("\n").append(text("decant"));
@@ -116,9 +116,9 @@ final class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
         }
         int tick=menu.progress();
         int length=90*tick/ResearchCore.CYCLE;
-        center(g,text(tick<ResearchCore.CHARGE_TICKS?"synchronize":"accelerate"),99,27,91,WHITE);
+        center(g,text(menu.demand()==1024?"synchronize":"accelerate"),99,27,91,WHITE);
         g.fill(54,39,144,45,INK);
-        g.fill(54,39,54+length,45,tick<ResearchCore.CHARGE_TICKS?0xff448dfa:ICE);
+        g.fill(54,39,54+length,45,menu.demand()==1024?0xff448dfa:ICE);
         for (int i=1;i<6;i++) g.fill(54+15*i,39,55+15*i,45,INK);
         center(g,Component.literal(tick*100/ResearchCore.CYCLE+"%"),99,48,90,MUTED);
         int load=menu.compute()*4/menu.demand();
@@ -137,7 +137,7 @@ final class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
         g.fill(9,19,207,20,EDGE);
         g.fill(10,19,45,20,ICE);
         g.fill(9,79,143,100,INK);
-        MachinePanel.meter(g,10,23,menu.tank?(menu.powered()?1:0):menu.pulse(),menu.tank?1:ResearchCore.STORED,
+        MachinePanel.meter(g,10,23,menu.tank?(menu.powered()?1:0):menu.consumption(),menu.tank?1:ResearchCore.CHARGE,
                 MachinePanel.CHARGE,MachinePanel.FE);
         if (menu.tank) {
             MachinePanel.tank(g,24,23,FluidStack.EMPTY,menu.stock(),ResearchCore.STOCK_CAP,0xff148683,ICE);

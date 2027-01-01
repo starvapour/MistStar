@@ -77,16 +77,17 @@ final class IndustrialFluids {
             case "caster" -> e.industry.casts(stack);
             case "freezer" -> e.mode==4 && e.industry.lineFluid(stack);
             case "squeezer" -> ReactorGases.isSteam(stack) && !processOnly() || e.industry.lineFluid(stack);
-            case "melter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER) && !processOnly() || e.tier>=3 && e.industry.lineFluid(stack));
+            case "melter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER) && !processOnly()
+                    || e.tier>=3 && e.industry.lineFluid(feed(stack)));
             case "sifter" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER)
                     || e.tier>=4 && stack.is(MineralFluids.OIL.source.get()) && e.industry.casts(stack));
             default -> stack.is(Fluids.WATER) && stack.isComponentsPatchEmpty();
         };
     }
 
-    // 两种纯蒸汽合仓，带组件的介质既不改写也不当成工艺蒸汽。
+    // 两种纯蒸汽合仓，带组件的介质既不改写也不当成工艺蒸汽
     private FluidStack feed(FluidStack fluid) {
-        return e.kind.equals("squeezer") && ReactorGases.isSteam(fluid) && !fluid.is(ReactorGases.steam())
+        return (e.kind.equals("squeezer") || e.kind.equals("melter")) && ReactorGases.isSteam(fluid) && !fluid.is(ReactorGases.steam())
                 ?new FluidStack(ReactorGases.steam(),fluid.getAmount()):fluid;
     }
 

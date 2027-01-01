@@ -395,12 +395,20 @@ final class MachinePorts {
     private FluidStack pullFeed(MachineEntity machine,IFluidHandler tank,IFluidHandler source) {
         var held=machine.fluids.input;
         if (!held.isEmpty()) {
-            if (machine.kind.equals("squeezer") && ReactorGases.isSteam(held)) return pullSteam(tank,source);
+            if (ReactorGases.isSteam(held)) return pullSteam(tank,source);
             return FluidUtil.tryFluidTransfer(tank,source,held.copyWithAmount(water),true);
+        }
+        // 蒸汽耗尽后不主动吸回冷凝水占仓，铜盘管制汽和外部预灌清水照常
+        boolean evaporator=false;
+        if (machine.kind.equals("melter")) {
+            var plan=Factories.workingPlan(machine);
+            evaporator=plan!=null && plan.id().equals("evaporation");
+            if (evaporator && machine.getItem(0).is(Machines.item("copper_boiler_coil")))
+                return FluidUtil.tryFluidTransfer(tank,source,WATER.copyWithAmount(water),true);
         }
         for (int i=0;i<source.getTanks();i++) {
             var feed=source.getFluidInTank(i);
-            if (feed.isEmpty() || !tank.isFluidValid(0,feed)) continue;
+            if (feed.isEmpty() || evaporator && feed.is(Fluids.WATER) || !tank.isFluidValid(0,feed)) continue;
             var moved=FluidUtil.tryFluidTransfer(tank,source,feed.copyWithAmount(water),true);
             if (!moved.isEmpty()) return moved;
         }
@@ -419,7 +427,7 @@ final class MachinePorts {
         return FluidStack.EMPTY;
     }
 
-    // 外设可能同时存水和汽。用来源自身的流体种类取汽，进入压榨机后再归一化。
+    // 用来源自身的流体种类取汽，进入机组后再归一化
     private FluidStack pullSteam(IFluidHandler tank,IFluidHandler source) {
         var steam=new FluidStack(ReactorGases.steam(),water);
         var moved=FluidUtil.tryFluidTransfer(tank,source,steam,true);

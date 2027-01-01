@@ -19,11 +19,13 @@ final class StoragePort extends BlockEntity {
 
     final int tier;
     boolean active;
+    private boolean pull,push=true;
     StorageCore owner;
 
     StoragePort(BlockPos pos,BlockState state) {
         super(TYPE.get(),pos,state);
         tier=((Storage.Unit)state.getBlock()).tier;
+        active=automatic(mode());
     }
 
     int mode() { return getBlockState().getValue(Storage.MODE); }
@@ -38,10 +40,19 @@ final class StoragePort extends BlockEntity {
         return select(next);
     }
 
-    boolean select(int next) {
-        boolean automatic=tier>=3 && (next==1 || next==2) && (mode()==0 || mode()==3 || active);
-        if (tier==2 && next==2 && owner!=null && owner.kind==Storage.Kind.POWER) automatic=true;
-        return configure(next,automatic);
+    private boolean automatic(int mode) {
+        if (tier<2 || tier>5) return false;
+        if (mode==1) return tier>=3 && pull;
+        // 羽毛直接生成的铁制输出口在组装时核对仓型
+        return mode==2 && push && (tier>=3 || owner==null || owner.kind==Storage.Kind.POWER);
+    }
+
+    boolean select(int next) { return configure(next,automatic(next)); }
+
+    private void setActive(int mode,boolean automatic) {
+        active=automatic;
+        if (mode==1) pull=automatic;
+        if (mode==2) push=automatic;
     }
 
     boolean configure(int mode,boolean automatic) {
@@ -49,7 +60,7 @@ final class StoragePort extends BlockEntity {
         if (matrix==null || level.isClientSide || mode<0 || mode>3 || matrix.transfer.busy()) return false;
         if (automatic && (mode==0 || mode==3 || tier<3 && !(mode==2 && matrix.kind==Storage.Kind.POWER))) return false;
         if (mode==mode() && automatic==active) return true;
-        active=automatic;
+        setActive(mode,automatic);
         var before=getBlockState();
         var after=before.setValue(Storage.MODE,mode);
         if (after!=before) level.setBlock(worldPosition,after,Block.UPDATE_CLIENTS);
@@ -70,11 +81,17 @@ final class StoragePort extends BlockEntity {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.saveAdditional(tag,provider);
         tag.putBoolean("Active",active);
+        if (pull) tag.putBoolean("Pull",true);
+        if (!push) tag.putBoolean("Push",false);
     }
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.loadAdditional(tag,provider);
-        active=tag.getBoolean("Active");
+        pull=MachinePortState.automatic(tag,"Pull");
+        push=MachinePortState.automatic(tag,"Push");
+        // 旧端口的 Active 只表示当前方向，切换方向时不沿用
+        if (tag.contains("Active")) setActive(mode(),tag.getBoolean("Active"));
+        else active=automatic(mode());
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider provider) {

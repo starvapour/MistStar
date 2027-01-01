@@ -185,7 +185,7 @@ final class PipeAssembler {
         Entity(BlockPos pos,BlockState state) {
             super(TYPE.get(),pos,state);
             tier=((Unit)state.getBlock()).tier;
-            pull=push=tier>=3;
+            push=tier>=3;
             inventory.addListener(container->{
                 dirty=true;
                 setChanged();

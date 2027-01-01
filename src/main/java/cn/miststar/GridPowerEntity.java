@@ -34,6 +34,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
     final GridPowerWater tank;
     final GeothermalTank geothermal;
     final NuclearFuel nuclear;
+    private final ReactorAccident.Core fission;
     final SteamCycle steam;
     // 停机后，只有待取出的产物继续开放橙口。单独剩下的原料仍可用手持气罐取回。
     private static final int PRODUCTS=3,RESIDUE=4;
@@ -63,11 +64,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         generator=unit.generator;
         parts=new RunningParts(this,kind,tier);
         crank=kind.equals(MachineGuide.HAND)?new GridPowerCrank():null;
-        pull=canPull();
         tank=kind.equals("solar_generator") && tier>=3?new GridPowerWater(this):null;
         ambient=kind.equals("solar_generator") || crank!=null;
         geothermal=kind.equals("geothermal_generator")?new GeothermalTank(this):null;
         nuclear=NuclearFuel.supports(kind,tier)?new NuclearFuel(this):null;
+        fission=nuclear==null?null:new ReactorAccident.Core();
         steam=SteamCycle.supports(kind,tier)?new SteamCycle(this):null;
         inventory=new SimpleContainer(nuclear==null?2:tier==5?4:3);
         inventory.addListener(c->setChanged());
@@ -90,6 +91,16 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         return line.id().equals("fusion")?NuclearFuel.power(rated,nuclear.cooling()):rated;
     }
     int output() { return output; }
+    int reactionRate() { return fission==null?0:fission.rate; }
+    int coreTemperature() { return fission==null?20:(int)fission.temperature; }
+    boolean overheating() { return fission!=null && fission.rising; }
+    int coolingDemand() { return fission==null?0:fission.demand; }
+    int coolingFlow() { return fission==null?0:fission.flow; }
+    void setReactionRate(int percent) {
+        if (fission==null || level==null || level.isClientSide || !Factories.inspect(this).id().equals("fission")) return;
+        fission.rate=Math.clamp(percent,1,100);
+        setChanged();
+    }
     long initialHeat() { return heat>0?Math.max(initialHeat,heat):0; }
     int water() { return steam==null?0:steam.water(); }
     boolean towerRunning() { return towerRunning; }
@@ -122,7 +133,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
 
     MachinePortState portOptions(Factories.Line line) {
         return MachinePortState.grid(generator,!generator || GridPowerMenu.hasMaterialInput(kind,line),
-                nuclear!=null && (NuclearFuel.type(line)!=0 || products()) || steam!=null && steam.exhaust(line))
+                nuclear!=null && (NuclearFuel.type(line)!=0 || products()) || steam!=null && steam.hasOutput(line))
                 .withCompute(ComputeLoad.demand(line.id(),tier)>0);
     }
 
@@ -390,6 +401,11 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 && steam.canFillWater(Factories.inspect(this));
     }
 
+    boolean condensateOpen(Access side,boolean internal) {
+        return steam!=null && !isRemoved() && (internal?side.live():!busy) && side.configured(this)==EXHAUST
+                && steam.acceptsSteam(Factories.inspect(this));
+    }
+
     IFluidHandler gasPort(Direction face) { return gasPort(Access.at(face)); }
     IFluidHandler factoryGas(FactoryPorts.Port port) { return port==null?null:gasPort(new Access(port)); }
 
@@ -438,11 +454,12 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                 }
                 if (line.id().equals("fusion")) return SteamCycle.join(gasPort(face),nuclear.coolantPort(face));
             }
-            var water=steam==null || steam.mode()==0?null:steam.feed.port(face);
+            var water=steam==null?null:steam.feed.port(face);
             if (geothermal!=null) return SteamCycle.join(geothermal.port(face),water);
             if (water!=null) return water;
         }
-        return gasPort(face);
+        var gas=gasPort(face);
+        return access==EXHAUST && steam!=null?SteamCycle.join(steam.feed.outlet(face),gas):gas;
     }
 
     boolean hotOpen(Direction side,boolean internal) {
@@ -462,7 +479,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         boolean discarded=switch (feed) {
             case DEUTERIUM,TRITIUM,LIQUID_HELIUM -> nuclear!=null && nuclear.discardFeed(feed);
             case STEAM -> steam!=null && steam.discardSteam(line);
-            case WATER -> steam!=null && steam.discardWater();
+            case WATER -> steam!=null && !steam.acceptsSteam(line) && steam.discardWater();
             case HOT -> geothermal!=null && geothermal.discard(displayedHot);
         };
         if (!discarded) return false;
@@ -526,7 +543,6 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         }
         return switch (line.id()) {
             case "wind","hydro" -> PowerStation.rotor(level,worldPosition,getBlockState().getValue(Machines.FACING),line.id(),true);
-            case "fission" -> PowerStation.cooling(level,worldPosition,getBlockState().getValue(Machines.FACING));
             default -> PowerStation.Condition.READY;
         };
     }
@@ -571,15 +587,17 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         boolean tower=tank!=null && line.id().equals("solar");
         if (tower) tank.emptyBucket();
         boolean boiler=steam!=null && steam.boiling(line);
-        boolean useSteam=steam!=null && steam.amount()>0 && SteamCycle.accepts(line.id());
+        boolean useSteam=steam!=null && steam.amount()>0 && steam.acceptsSteam(line);
         // 单机余热仍按原有额度结算。汽轮优先用汽，锅炉则只把旧热转为蒸汽，不能借此点燃新燃料。
         boolean oldSingle=heat>0 && station.isEmpty() && !line.id().isEmpty();
+        if (oldSingle && boiler && steam.coolantIndex()!=0) boiler=false;
         if (oldSingle && !boiler && !useSteam) line=Factories.NONE;
         condition=environment(line);
         if (!condition.available() || paused(line)) return 0;
         int rated=PowerTuning.scale(PowerStation.production(line,kind,tier),percent);
         if (line.id().equals("fusion")) rated=NuclearFuel.power(rated,nuclear.cooling());
         if (condition==PowerStation.Condition.DIM) rated/=2;
+        if (line.id().equals("fission") && !oldSingle) return react(line,rated,boiler);
         // 热量只能走一条路径。外送时不要求电池有空位，也不额外收取直接发电的塔用水。
         if (boiler) {
             if (steam.amount()>=steam.capacity()) condition=PowerStation.Condition.STEAM_FULL;
@@ -638,6 +656,23 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             setChanged();
         }
         return produced;
+    }
+
+    private int react(Factories.Line line,int rated,boolean boiler) {
+        int limit=ReactorAccident.rated(rated,fission.rate);
+        if (water()<=0 || steam.amount()>=steam.capacity()) {
+            fission.blocked(steam,limit,boiler);
+            condition=water()<=0?PowerStation.Condition.COOLING:PowerStation.Condition.STEAM_FULL;
+            return 0;
+        }
+        if (!boiler) limit=(int)Math.min(limit,Math.max(0L,(long)capacity()-energy)*8/7);
+        if (limit<=0) return 0;
+        int released=burn(line,limit);
+        if (released==0) return 0;
+        int generated=fission.exchange(steam,released,boiler);
+        energy+=generated;
+        setChanged();
+        return generated;
     }
 
     private int burn(Factories.Line line,int limit) {
@@ -723,7 +758,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         int count=routes==null?sides.length:routes.count();
         if (count==0) return;
         boolean waterIn=steam!=null && steam.canFillWater(line);
-        boolean steamIn=steam!=null && SteamCycle.accepts(line.id());
+        boolean steamIn=steam!=null && steam.acceptsSteam(line);
         cursor%=count;
         int first=cursor;
         for (int i=0;i<count;i++) {
@@ -737,8 +772,9 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             boolean exhaust=mode==EXHAUST;
             boolean gasOut=exhaust && nuclear!=null && nuclear.hasGas();
             boolean steamOut=exhaust && steam!=null && steam.exhaust(line) && steam.canSend();
+            boolean waterOut=exhaust && steamIn && steam.feed.canSend();
             boolean rod=exhaust && nuclear!=null && fuelLeft>0 && !getItem(2).isEmpty();
-            if (!power && !material && !gasOut && !steamOut && !rod) continue;
+            if (!power && !material && !gasOut && !steamOut && !waterOut && !rod) continue;
             var neighbor=routes==null?FactoryPorts.neighbor(this,front,index):routes.neighbor(index);
             if (neighbor==null || !level.hasChunkAt(neighbor.pos())) continue;
             var port=routes==null?null:routes.port(index);
@@ -753,6 +789,10 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             }
             if (exhaust) {
                 boolean changed=false;
+                if (waterOut) {
+                    var to=level.getCapability(Capabilities.FluidHandler.BLOCK,neighbor.pos(),target);
+                    if (to!=null) changed=steam.feed.send(face,to);
+                }
                 if (gasOut || steamOut) {
                     var to=ReactorGases.neighbor(level,neighbor.pos(),target);
                     if (to!=null) {
@@ -841,7 +881,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         refresh();
         int visual=fuelVisual;
         var line=crank!=null?Factories.NONE:Factories.inspect(this);
-        if (line.id().equals("fission") && ReactorAccident.check(this)) return;
+        boolean reactor=line.id().equals("fission") && fission!=null;
+        if (fission!=null) fission.begin();
         boolean switched=refreshPorts(line);
         if (steam!=null) steam.begin();
         // 红石停机保留当前燃料、余热及算力余数，暂停发电、制汽、充电与主动收发
@@ -851,6 +892,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             boolean changed=turning() || switched;
             active=flow=towerRunning=false;
             output=coast=0;
+            if (reactor && fission.update(this,(ServerLevel)level)) return;
             fusionStart=-1;
             updateLight(changed);
             return;
@@ -860,6 +902,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         // 组件刚装齐时，核心可能仍在释放单机余热。仅在聚变燃料实际供电后同步一次点火时刻。
         boolean fusing=line.id().equals("fusion") && (heat==0 || !station.isEmpty());
         output=generator?generate(line):0;
+        if (reactor && fission.update(this,(ServerLevel)level)) return;
         fusing&=output>0;
         boolean ignitionChanged=fusing!=(fusionStart>=0);
         if (ignitionChanged) fusionStart=fusing?level.getGameTime():-1;
@@ -871,7 +914,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
             charge(limit);
             boolean intake=pull && !ambient && (!line.id().isEmpty() || MachinePortState.transfers(sides,true,false));
             if (intake || !generator || energy>0 || nuclear!=null && (nuclear.hasGas() || !getItem(2).isEmpty())
-                    || steam!=null && steam.exhaust(line) && steam.canSend()) neighbors(line,limit);
+                    || steam!=null && (steam.exhaust(line) && steam.canSend()
+                    || steam.acceptsSteam(line) && steam.feed.canSend())) neighbors(line,limit);
         } finally {
             busy=false;
         }
@@ -899,6 +943,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         parts.save(tag,lookup);
         tag.putInt("Energy",energy);
         if (steam!=null) steam.save(tag);
+        if (fission!=null) fission.save(tag);
         if (geothermal!=null) {
             geothermal.save(tag,lookup);
             tag.putInt("HeatRemainder",heatRemainder);
@@ -944,6 +989,7 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         parts.load(tag,lookup);
         energy=Math.max(0,tag.getInt("Energy"));
         if (steam!=null) steam.load(tag);
+        if (fission!=null) fission.load(tag);
         if (geothermal!=null) {
             inventory.getItems().set(0,ItemStack.EMPTY);
             geothermal.load(tag,lookup);

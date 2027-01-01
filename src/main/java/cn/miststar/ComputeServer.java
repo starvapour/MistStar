@@ -694,7 +694,7 @@ final class ComputeServer {
             var unit=(Unit)state.getBlock();
             tier=unit.tier;
             kind=unit.kind;
-            pull=push=usable(tier);
+            push=usable(tier);
             parts=server() && usable(tier)?new RunningParts(this,KIND,tier):null;
             origin=pos;
             bank=new Bank(Shape.SINGLE,pos,this);
@@ -1128,7 +1128,7 @@ final class ComputeServer {
                 }
                 // 旧机柜只写开启的方向，已有单向设置时另一方向仍按关闭读取
                 boolean preset=valid && !tag.contains("Pull") && !tag.contains("Push");
-                pull=preset || valid && tag.getBoolean("Pull");
+                pull=valid && tag.getBoolean("Pull");
                 push=preset || valid && tag.getBoolean("Push");
                 var saved=tag.getIntArray("Sides");
                 for (int i=0;i<singleSides.length;i++)

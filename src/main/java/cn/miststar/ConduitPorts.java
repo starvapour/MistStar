@@ -48,6 +48,8 @@ final class ConduitPorts {
             if (kind==Kind.ITEM) return sample instanceof ItemStack;
             if (kind==Kind.ENERGY) return sample==Kind.ENERGY;
             if (!kind.cargo()) return false;
+            if (filter instanceof PhaseTank.Port tank)
+                return tank.gas()==(kind==Kind.GAS) && sample instanceof FluidStack f && tank.isFluidValid(0,f);
             if (filter!=null && filter!=Kind.LIQUID && !(filter instanceof FluidStack))
                 return MEK && ConduitGas.representable(this,filter);
             if (sample instanceof FluidStack f)
@@ -116,8 +118,16 @@ final class ConduitPorts {
         return liquid==null?gas:gas==null?liquid:new Pair(liquid,gas);
     }
 
+    // 空罐先按自身介质和耐温条件筛选样品，实际抽取仍使用带组件的流体接口
+    interface Supply extends IFluidHandler {
+        FluidStack offer(PhaseTank.Port tank,int limit);
+    }
+
     // 两种介质共用 NeoForge 流体接口。无指定介质的抽取一次只交付其中一种
-    private record Pair(Fluid liquid,Fluid gas) implements IFluidHandler {
+    private record Pair(Fluid liquid,Fluid gas) implements Supply {
+        @Override public FluidStack offer(PhaseTank.Port tank,int limit) {
+            return (tank.gas()?gas:liquid).offer(tank,limit);
+        }
         @Override public int getTanks() { return 2; }
         @Override public int getTankCapacity(int tank) {
             return tank==0?liquid.getTankCapacity(0):tank==1?gas.getTankCapacity(0):0;
@@ -140,7 +150,12 @@ final class ConduitPorts {
         }
     }
 
-    private record Fluid(ConduitEntity e,Direction side) implements IFluidHandler {
+    private record Fluid(ConduitEntity e,Direction side) implements Supply {
+        @Override public FluidStack offer(PhaseTank.Port tank,int limit) {
+            if (tank.gas()!=(e.pipe().kind==Kind.GAS)) return FluidStack.EMPTY;
+            var p=ConduitRoutes.take(e,side,limit,tank,true);
+            return p==null?FluidStack.EMPTY:p.fluid();
+        }
         @Override public int getTanks() { return 1; }
         @Override public int getTankCapacity(int tank) { return tank==0?e.rate():0; }
         @Override public FluidStack getFluidInTank(int tank) {
@@ -202,7 +217,9 @@ final class ConduitPorts {
         var level=e.getLevel();
         var pos=e.getBlockPos().relative(face);
         var dir=face.getOpposite();
-        if (!level.hasChunkAt(pos) || level.getBlockEntity(pos) instanceof ConduitEntity) return null;
+        if (!level.hasChunkAt(pos)) return null;
+        var neighbor=level.getBlockEntity(pos);
+        if (neighbor instanceof ConduitEntity) return null;
         return switch (e.pipe().kind) {
             case COMPUTE, BUNDLE -> null;
             case ITEM -> {
@@ -215,16 +232,23 @@ final class ConduitPorts {
                 yield h==null?null:new Battery(h);
             }
             case GAS, LIQUID -> {
+                boolean gas=e.pipe().kind==Kind.GAS;
+                if (neighbor instanceof StoragePort port) {
+                    var core=port.core();
+                    if (core==null || core.kind!=(gas?Storage.Kind.GAS:Storage.Kind.LIQUID)) yield null;
+                }
                 var h=level.getCapability(Capabilities.FluidHandler.BLOCK,pos,dir);
                 // 仅判断介质时查看内部类型，读写仍经机组包装器校验装配和端口版本
                 var inner=h instanceof FactoryPorts.Fluids proxy?proxy.inner():h;
-                if (e.pipe().kind==Kind.GAS && h instanceof FactoryPorts.Fluids proxy && proxy.port() instanceof RocketPorts.Port) yield null;
-                if (inner instanceof CreativeReservoir.Unit unit && unit.gas!=(e.pipe().kind==Kind.GAS)) yield null;
-                if (inner instanceof ComputeServer.Port port && port.inlet()!=(e.pipe().kind==Kind.LIQUID)) yield null;
-                if ((inner instanceof GridHydrogen || inner instanceof ResearchNode.Hydrogen) && e.pipe().kind!=Kind.GAS) yield null;
-                if (inner instanceof IndustrialFluids.Port port && !port.connects(e.pipe().kind==Kind.GAS)) yield null;
+                if (gas && h instanceof FactoryPorts.Fluids proxy && proxy.port() instanceof RocketPorts.Port) yield null;
+                if (inner instanceof PhaseTank.Port tank && tank.gas()!=gas) yield null;
+                if (gas?GridPowerWater.liquidOnly(inner):SteamCycle.gasOnly(inner)) yield null;
+                if (inner instanceof CreativeReservoir.Unit unit && unit.gas!=gas) yield null;
+                if (inner instanceof ComputeServer.Port port && port.inlet()==gas) yield null;
+                if ((inner instanceof GridHydrogen || inner instanceof ResearchNode.Hydrogen) && !gas) yield null;
+                if (inner instanceof IndustrialFluids.Port port && !port.connects(gas)) yield null;
                 Terminal fluid=h==null?null:new Vessel(h);
-                yield e.pipe().kind==Kind.GAS && MEK?ConduitGas.terminal(level,pos,dir,fluid):fluid;
+                yield gas && MEK?ConduitGas.terminal(level,pos,dir,fluid):fluid;
             }
         };
     }

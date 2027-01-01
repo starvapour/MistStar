@@ -27,6 +27,8 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     private static final int FLUID=0,AMOUNT=1,CAPACITY=2,TEMPERATURE=3,YIELD=4,RATE=5;
     private static final int GAS_CAPACITY=4,PENDING=5;
     private static final int STEAM=0,STEAM_CAPACITY=1,STEAM_FLAGS=2,STEAM_OUTPUT=3;
+    static final int RATE_DOWN=50,RATE_UP=51,RATE_DOWN_TEN=52,RATE_UP_TEN=53;
+    private static final int CORE_TEMP=0,OVERHEATING=1,REACTION=2,COOLING_DEMAND=3,COOLING_FLOW=4;
     private static final PowerStation.Condition[] CONDITIONS=PowerStation.Condition.values();
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<GridPowerMenu>> TYPE=MENUS.register("grid_power",
@@ -39,7 +41,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     private final DataSlot signal;
     final ModuleReadout modules=new ModuleReadout();
     private final int[] extra;
-    private final int steamBase,computeBase;
+    private final int steamBase,computeBase,reactorBase;
     private Factories.Line inspected=Factories.NONE;
     private boolean awarded;
     final boolean generator;
@@ -78,7 +80,8 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
         int fields=geothermal?RATE+1:nuclear?PENDING+1:0;
         steamBase=SteamCycle.supports(kind,tier)?fields:-1;
         computeBase=fields+(steamBase<0?0:STEAM_OUTPUT+1);
-        extra=new int[computeBase+(nuclear && tier==5?4:2)];
+        reactorBase=computeBase+(nuclear && tier==5?4:2);
+        extra=new int[reactorBase+(nuclear?COOLING_FLOW+1:0)];
         int size=BASE_SIZE+extra.length*2;
         this.tier=tier;
         inspect();
@@ -205,6 +208,11 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             for (int i=0;i<4;i++) extra[i]=machine.nuclear.gas(i);
             extra[GAS_CAPACITY]=PowerTuning.gasCapacity();
             extra[PENDING]=machine.nuclear.pending();
+            extra[reactorBase+CORE_TEMP]=machine.coreTemperature();
+            extra[reactorBase+OVERHEATING]=machine.overheating()?1:0;
+            extra[reactorBase+REACTION]=machine.reactionRate();
+            extra[reactorBase+COOLING_DEMAND]=machine.coolingDemand();
+            extra[reactorBase+COOLING_FLOW]=machine.coolingFlow();
             if (tier==5) {
                 extra[computeBase+2]=machine.nuclear.coolant();
                 extra[computeBase+3]=machine.nuclear.cooling();
@@ -214,7 +222,8 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             extra[steamBase+STEAM]=machine.steam.amount();
             extra[steamBase+STEAM_CAPACITY]=machine.steam.capacity();
             // 进汽站有存量时仍不能开排汽口，能否排汽由服务端按实际机组判断
-            extra[steamBase+STEAM_FLAGS]=machine.steam.mode()|(machine.steam.exhaust(inspected)?2:0);
+            extra[steamBase+STEAM_FLAGS]=machine.steam.mode()|(machine.steam.exhaust(inspected)?2:0)
+                    |(machine.steam.acceptsSteam(inspected)?4:0)|(machine.steam.coolantIndex()<<3);
             extra[steamBase+STEAM_OUTPUT]=machine.steam.output();
         }
         awardTower();
@@ -256,8 +265,18 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     int production() {
         var line=line();
         int rated=PowerTuning.scale(PowerStation.production(line,kind,tier),parts.percent(line.id()));
+        if (fission()) {
+            int heat=ReactorAccident.rated(rated,reactionRate());
+            return steamMode()==1?heat:ReactorAccident.electric(heat);
+        }
         return fusion()?NuclearFuel.power(rated,cooling()):rated;
     }
+    boolean fission() { return line().id().equals("fission"); }
+    int coreTemperature() { return nuclear?extraValue(reactorBase+CORE_TEMP):0; }
+    boolean overheating() { return nuclear && extraValue(reactorBase+OVERHEATING)!=0; }
+    int reactionRate() { return nuclear?extraValue(reactorBase+REACTION):0; }
+    int coolingDemand() { return nuclear?extraValue(reactorBase+COOLING_DEMAND):0; }
+    int coolingFlow() { return nuclear?extraValue(reactorBase+COOLING_FLOW):0; }
     boolean fusion() { return line().id().equals("fusion"); }
     boolean gasTurbine() { return line().id().equals(GridHydrogen.STATION); }
     int liquidHelium() { return magnetSlot>=0?extraValue(computeBase+2):0; }
@@ -280,7 +299,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     boolean nuclearExhaust() {
         return nuclear && (NuclearFuel.type(line())!=0 || getSlot(2).hasItem() || gas(2)>0 || gas(3)>0);
     }
-    boolean exhaustPort() { return steamExhaust() || nuclearExhaust(); }
+    boolean exhaustPort() { return steamInput() || steamExhaust() || nuclearExhaust(); }
 
     private int steamValue(int field) { return steamBase<0?0:extraValue(steamBase+field); }
     int steam() { return steamValue(STEAM); }
@@ -288,7 +307,8 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
     int steamCapacity() { return steamValue(STEAM_CAPACITY); }
     int steamMode() { return steamValue(STEAM_FLAGS)&1; }
     int steamOutput() { return steamValue(STEAM_OUTPUT); }
-    boolean steamInput() { return steamBase>=0 && SteamCycle.accepts(line().id()); }
+    int coolantIndex() { return steamValue(STEAM_FLAGS)>>>3; }
+    boolean steamInput() { return (steamValue(STEAM_FLAGS)&4)!=0; }
     boolean steamProducer() { return steamBase>=0 && SteamCycle.produces(line().id()); }
     boolean steamExhaust() { return (steamValue(STEAM_FLAGS)&2)!=0; }
 
@@ -312,7 +332,7 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             case DEUTERIUM,TRITIUM -> gas(feed.tank);
             case STEAM -> steamInput()?steam():0;
             case HOT -> hotValue(AMOUNT);
-            case WATER -> water();
+            case WATER -> steamInput()?0:water();
             case LIQUID_HELIUM -> liquidHelium();
         };
     }
@@ -343,6 +363,20 @@ final class GridPowerMenu extends AbstractContainerMenu implements RedstoneMenu 
             return true;
         }
         if (id==MachineRedstone.BUTTON) return MachineRedstone.cycle(machine);
+        if (id>=RATE_DOWN && id<=RATE_UP_TEN) {
+            if (player.level().isClientSide || !nuclear || !Factories.inspect(machine).id().equals("fission")) return false;
+            int delta=switch (id) {
+                case RATE_DOWN -> -1;
+                case RATE_UP -> 1;
+                case RATE_DOWN_TEN -> -10;
+                default -> 10;
+            };
+            int next=Math.clamp(machine.reactionRate()+delta,1,100);
+            if (next==machine.reactionRate()) return false;
+            machine.setReactionRate(next);
+            broadcastChanges();
+            return true;
+        }
         // 面板打开后机组仍可能解体，提交时由机器按当前结构复核
         if (generator && tier>=2 && (id>=0 && id<5 || id>=25 && id<30)) {
             var line=Factories.inspect(machine);

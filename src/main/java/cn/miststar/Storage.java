@@ -230,7 +230,7 @@ final class Storage {
         @Override protected List<ItemStack> getDrops(BlockState state,net.minecraft.world.level.storage.loot.LootParams.Builder params) {
             var drops=super.getDrops(state,params);
             if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
-                    instanceof StorageCore unit && (unit.local.amount()>0 || unit.jacket))
+                    instanceof StorageCore unit && unit.needsPacking())
                 return drops.stream().map(stack->stack.is(asItem())?unit.pack():stack).toList();
             return drops;
         }

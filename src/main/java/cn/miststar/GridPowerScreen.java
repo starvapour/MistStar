@@ -4,7 +4,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,24 +26,38 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         return Component.translatable("menu.miststar.grid."+key,args);
     }
 
-    private Button cycle;
+    private static final int MINUS_X=92,PLUS_X=207,RATE_Y=127;
+    private Button cycle,decrease,increase;
 
     @Override protected void init() {
         super.init();
         cycle=addRenderableWidget(Button.builder(grid("electric_mode"),btn->send(20))
                 .bounds(leftPos+headerX()-50,topPos+5,47,15).build());
         cycle.visible=menu.steamProducer();
+        if (menu.nuclear) {
+            decrease=rateButton(MINUS_X,"-",GridPowerMenu.RATE_DOWN,GridPowerMenu.RATE_DOWN_TEN);
+            increase=rateButton(PLUS_X,"+",GridPowerMenu.RATE_UP,GridPowerMenu.RATE_UP_TEN);
+        }
         for (var feed:GridPowerMenu.Feed.values()) {
             discard(feed.button(),()->banks().x(feed.tank)+(TANK_W-14)/2,()->TOP+HEIGHT+2,
                     ()->banks().input(feed.tank),()->menu.available(feed),()->feedName(feed));
         }
     }
 
+    private Button rateButton(int x,String label,int step,int large) {
+        var button=addRenderableWidget(Button.builder(Component.literal(label),btn->{
+            captureControl(0);
+            send(hasShiftDown()?large:step);
+        }).bounds(leftPos+x,topPos+RATE_Y,15,13).build());
+        button.visible=menu.fission();
+        return button;
+    }
+
     private Component feedName(GridPowerMenu.Feed feed) {
         return switch (feed) {
             case DEUTERIUM,TRITIUM -> new FluidStack(NuclearFuel.fluid(feed.tank),1).getHoverName();
-            case STEAM -> new FluidStack(ReactorGases.steam(),1).getHoverName();
-            case WATER -> new FluidStack(Fluids.WATER,1).getHoverName();
+            case STEAM -> SteamCycle.gasStack(menu.coolantIndex(),1).getHoverName();
+            case WATER -> SteamCycle.liquidStack(menu.coolantIndex(),1).getHoverName();
             case LIQUID_HELIUM -> new FluidStack(NuclearFuel.liquid(),1).getHoverName();
             case HOT -> menu.hotFluid().isEmpty()?grid("hot_fluid"):menu.hotFluid().getHoverName();
         };
@@ -89,6 +102,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
 
     @Override boolean transferAvailable(int id) { return id==7 && menu.hasMaterialInput(); }
     @Override Component transferLabel(int id) {
+        if (menu.fission()) return grid("coolant_pull");
         if (menu.gasTurbine()) return grid("burner_in");
         if (menu.steamInput()) return Component.translatable("inspect.miststar.steam_pull");
         if (boiling() && !menu.tower())
@@ -97,11 +111,13 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     }
     @Override Component portLabel(int state) {
         if (state==0 || state==MachinePortState.COMPUTE || state==MachinePortState.REDSTONE) return super.portLabel(state);
-        if (state==3) return grid(!menu.steamExhaust()?"exhaust":menu.nuclearExhaust()?"steam_products":"steam_out");
+        if (state==3) return grid(menu.fission() || menu.coolantIndex()!=0?"coolant_out":
+                !menu.steamExhaust()?"exhaust":menu.nuclearExhaust()?"steam_products":"steam_out");
         if (state==2) return grid("output");
         if (!menu.generator) return grid("input");
         if (menu.gasTurbine()) return grid("burner_in");
         if (menu.fusion()) return grid("fusion_in");
+        if (menu.fission()) return grid("coolant_in");
         if (menu.steamInput()) return Component.translatable("inspect.miststar.steam_fuel");
         if (boiling() && !menu.tower())
             return grid(menu.geothermal?"hot_fluid":"fuel").copy().append(" / ").append(grid("water"));
@@ -119,7 +135,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     private boolean heatBar() {
         return menu.generator && (menu.heat()>0 || !PowerStation.renewable(menu.line(),menu.kind));
     }
-    private boolean waterBar() { return menu.tower() || boiling() || menu.gasTurbine() || menu.water()>0; }
+    private boolean waterBar() { return menu.fission() || menu.tower() || boiling() || menu.gasTurbine() || menu.water()>0; }
 
     // 换站时最多有四路进料、两路产物或三进三出。氚的两种用途始终分槽。
     private record Banks(int inputs,int outputs) {
@@ -145,12 +161,23 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         if (menu.steamInput()) in|=1<<STEAM;
         else if (menu.steamExhaust()) out|=1<<STEAM;
         if (menu.geothermal) in|=1<<HOT;
-        if (waterBar()) in|=1<<COOLANT;
+        if (menu.steamInput()) out|=1<<COOLANT;
+        else if (waterBar()) in|=1<<COOLANT;
         if (menu.fusion() || menu.liquidHelium()>0) in|=1<<HELIUM;
         return new Banks(in,out);
     }
 
     private Component waterHint() {
+        if (menu.steamInput()) return Component.translatable("machine.miststar.reservoir_out",
+                SteamCycle.liquidStack(0,1).getHoverName(),menu.water(),PowerTuning.waterCapacity());
+        if (menu.fission() || menu.coolantIndex()!=0) {
+            var tip=Component.translatable("machine.miststar.reservoir_in",
+                    SteamCycle.liquidStack(menu.coolantIndex(),1).getHoverName(),menu.water(),PowerTuning.waterCapacity());
+            if (menu.fission()) tip.append("\n").append(coolingFlow()).append("\n")
+                    .append(grid("reactor_exchange",ReactorAccident.heatPerUnit(menu.coolantIndex())))
+                    .append("\n").append(grid("reactor_media"));
+            return tip;
+        }
         if (menu.tower() && !boiling()) return fuelHint(menu.line());
         if (menu.gasTurbine()) return grid("steam_water",menu.water(),PowerTuning.waterCapacity()).copy()
                 .append("\n").append(grid("recovery",SteamCycle.RECOVERY));
@@ -170,11 +197,13 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
                 new FluidStack(NuclearFuel.liquid(),1).getHoverName(),menu.liquidHelium(),menu.gasCapacity())
                 .append("\n").append(coolingHint());
         boolean steam=index==STEAM;
-        var fluid=steam?ReactorGases.steam():NuclearFuel.fluid(index);
+        var sample=steam?SteamCycle.gasStack(menu.coolantIndex(),1):new FluidStack(NuclearFuel.fluid(index),1);
         var tip=Component.translatable((steam?menu.steamInput():index<2)?"machine.miststar.reservoir_in":"machine.miststar.reservoir_out",
-                new FluidStack(fluid,1).getHoverName(),steam?menu.steam():menu.gas(index),
+                sample.getHoverName(),steam?menu.steam():menu.gas(index),
                 steam?menu.steamCapacity():menu.gasCapacity());
         if (!steam) return tip.append("\n").append(grid("reactor_hint"));
+        if (menu.fission()) return tip.append("\n").append(coolingFlow()).append("\n").append(grid("reactor_media"));
+        if (menu.coolantIndex()!=0) return tip;
         if (menu.steamInput()) return tip.append("\n").append(grid("steam_first"));
         if (menu.gasTurbine()) return tip.append("\n").append(grid("recovery",SteamCycle.RECOVERY))
                 .append("\n").append(Component.translatable("inspect.miststar.steam_rate",
@@ -199,6 +228,22 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
 
     Component gaugeHint(int x,int y) { return gaugeHint(banks(),x,y); }
 
+    private Component coolingFlow() { return grid("coolant_flow",menu.coolingFlow(),menu.coolingDemand()); }
+
+    private Component reactionHint() {
+        return grid("reaction",menu.reactionRate()).copy().append("\n").append(grid("reaction_hint"));
+    }
+
+    private Component reactorHint() {
+        var tip=grid("core_temp",menu.coreTemperature(),ReactorAccident.MELTDOWN).copy()
+                .append("\n").append(grid("reactor_limit",ReactorAccident.MELTDOWN))
+                .append("\n").append(coolingFlow()).append("\n").append(grid("reactor_media"))
+                .append("\n").append(grid(boiling()?"reactor_steam":"reactor_direct"));
+        if (!boiling()) tip.append("\n").append(grid("station_help",station(21),menu.production(),
+                PowerStation.rate(menu.line(),menu.tier),menu.line().saving()+menu.line().recovery()));
+        return tip;
+    }
+
     private Component rotorHint() {
         var line=menu.line().id();
         int percent=menu.parts.percent(line);
@@ -207,6 +252,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     }
 
     private Component statusHint(Factories.Line line) {
+        if (menu.fission()) return reactorHint();
         if (menu.paused()) return grid("rebuild",station(17));
         if (menu.rotorSlot>=0 && menu.parts.percent(line.id())==0) return rotorHint();
         if (boiling()) return Component.translatable("inspect.miststar.steam_rate",menu.steamOutput(),
@@ -226,15 +272,25 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
         cycle.visible=menu.steamProducer();
         cycle.setMessage(grid(boiling()?"steam_mode":"electric_mode"));
+        if (menu.nuclear) {
+            increase.visible=decrease.visible=menu.fission();
+            decrease.active=menu.reactionRate()>1;
+            increase.active=menu.reactionRate()<100;
+        }
         super.render(g,mx,my,partial);
         var layout=banks();
         int x=mx-leftPos,y=my-topPos;
         boolean inputLabel=y>=21 && y<TOP && x<layout.left();
         boolean outputLabel=y>=TOP+HEIGHT && y<TOP+HEIGHT+12 && x>=layout.right();
         Component tip=gaugeHint(layout,x,inputLabel || outputLabel?TOP:y);
-        if (cycle.visible && cycle.isHovered()) tip=grid(boiling()?"switch_power":"switch_steam");
+        if (menu.fission() && y>=RATE_Y && y<RATE_Y+13 && x>=MINUS_X && x<PLUS_X+15) tip=reactionHint();
+        else if (cycle.visible && cycle.isHovered()) tip=menu.fission()
+                ?grid(boiling()?"reactor_direct":"reactor_steam").copy().append("\n").append(grid("reactor_media"))
+                :grid(boiling()?"switch_power":"switch_steam");
         else if (portsOpen() && isHovering(BODY+30,fixedFaceY(),22,20,mx,my))
             tip=label(solarPanel()?"solar_top_help":"front_help");
+        else if (menu.fission() && menu.overheating() && x>=layout.left() && x<layout.right()
+                && y>=TOP+HEIGHT && y<102) tip=reactorHint();
         else if (tip==null) {
             if (y>=21 && y<TOP && x>=8 && x<BODY-8 ||
                     y>=TOP && y<TOP+HEIGHT && x>=layout.left() && x<layout.right()) tip=statusHint(menu.line());
@@ -284,19 +340,24 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
                 color=ReactorGases.tint(sample.getFluid());
                 label=grid("liquid_helium");
             } else if (index==COOLANT) {
-                sample=new FluidStack(Fluids.WATER,1);
+                sample=SteamCycle.liquidStack(menu.coolantIndex(),1);
                 amount=menu.water();
                 capacity=PowerTuning.waterCapacity();
-                color=0xff3f76e4;
-                label=grid("water_label");
+                color=menu.coolantIndex()==0?0xff3f76e4:ReactorGases.tint(sample.getFluid());
+                label=menu.coolantIndex()==0?grid("water_label"):sample.getHoverName();
+                if (menu.fission() && menu.water()==0 && menu.steam()==0) label=grid("coolant");
+                else if (menu.coolantIndex()!=0 && font.width(label)>layout.pitch()-1)
+                    label=Component.literal(menu.coolantIndex()==1?"LN2":"LHe");
             } else {
                 boolean steam=index==STEAM;
-                var fluid=steam?ReactorGases.steam():NuclearFuel.fluid(index);
-                sample=new FluidStack(fluid,1);
+                sample=steam?SteamCycle.gasStack(menu.coolantIndex(),1):new FluidStack(NuclearFuel.fluid(index),1);
                 amount=steam?menu.steam():menu.gas(index);
                 capacity=steam?menu.steamCapacity():menu.gasCapacity();
-                color=ReactorGases.tint(fluid);
-                label=steam?grid("steam_tag"):sample.getHoverName();
+                color=ReactorGases.tint(sample.getFluid());
+                label=steam && menu.coolantIndex()==0?grid("steam_tag"):sample.getHoverName();
+                if (steam && menu.fission() && menu.water()==0 && menu.steam()==0) label=grid("vapor");
+                else if (steam && menu.coolantIndex()!=0 && font.width(label)>layout.pitch()-1)
+                    label=Component.literal(menu.coolantIndex()==1?"N2":"He");
                 if (!steam && font.width(label)>layout.pitch()-1)
                     label=Component.literal(index==0?"D":index==2?"He":"T");
             }
@@ -312,6 +373,26 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         meterIcon(g,ENERGY_X,89,false);
     }
 
+    private void reactorReadout(GuiGraphics g,Banks layout,Component heading,boolean alert) {
+        int temp=menu.coreTemperature(),limit=ReactorAccident.MELTDOWN;
+        boolean hot=menu.overheating();
+        int x=layout.left(),right=layout.right(),width=right-x-6,middle=(right+x)/2;
+        int split=x+(BODY-8-x)*3/5;
+        center(g,grid("core_temp",temp,limit),(x+split)/2,23,split-x-3,hot?0xffaa2115:0xff134151);
+        Component state=hot?grid("reactor_hot"):temp>ReactorAccident.NORMAL?grid("reactor_recover"):heading;
+        if (state==null) state=grid(menu.value(4)==0?"idle":boiling()?"steaming":"generating");
+        center(g,state,(split+BODY-8)/2,23,BODY-8-split,hot || alert?0xff9e2911:0xff00594e);
+        g.fill(x+3,TOP+3,right-3,TOP+6,0xff455461);
+        int mark=Math.clamp((long)width*temp/limit,0,width);
+        g.fill(x+3,TOP+3,x+3+mark,TOP+6,hot?0xffff7144:0xff8df8df);
+        center(g,coolingFlow(),middle,TOP+9,width,hot?0xffff9576:0xffaee4ff);
+        g.fill(x+4,TOP+21,right-4,TOP+22,0xff455461);
+        if (!boiling()) center(g,Component.literal(menu.output()+" FE/t"),middle,TOP+25,width,0xffffdc7d);
+        var vapor=grid(menu.coolantIndex()==0?"steam_tag":"vapor").copy().append(" "+menu.steamOutput()+" mB/t");
+        center(g,vapor,middle,TOP+(boiling()?30:37),width,0xff8df8df);
+        if (hot) center(g,grid("reactor_limit",limit),middle,89,width,0xffaa2115);
+    }
+
     private void readout(GuiGraphics g,Banks layout) {
         boolean run=menu.value(4)!=0;
         boolean steam=boiling();
@@ -324,7 +405,7 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         else if (alert) heading=menu.condition().label();
         else if (menu.kind.equals(MachineGuide.HAND)) heading=grid("hand");
         else if (!menu.generator) heading=grid("portable");
-        if (heading!=null) {
+        if (heading!=null && !menu.fission()) {
             int start=layout.inputs()==0?8:layout.left();
             center(g,heading,(BODY-8+start)/2,23,BODY-8-start,alert?0xff9e381a:0xff00594e);
         }
@@ -334,6 +415,10 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
         g.fill(left,TOP,right,TOP+50,0xffeeeeee);
         g.fill(left,TOP,right-1,TOP+49,DARK);
         g.fill(left+1,TOP+1,right-1,TOP+49,0xff222d36);
+        if (menu.fission()) {
+            reactorReadout(g,layout,heading,alert);
+            return;
+        }
         Component status=grid(menu.paused()?"paused":!run?"idle":!menu.generator?"flow":steam?"steaming":"generating");
         int ink=run?0xff8df8df:0xffc6cccb;
         if (!menu.generator || value<=0 || !run || menu.paused()) {
@@ -389,7 +474,10 @@ public final class GridPowerScreen extends MachinePanel<GridPowerMenu> {
             if (battery && !slot.hasItem()) bolt(g,slot.x,slot.y);
         }
         g.fill(8,126,BODY-8,127,0xff999999);
-        g.drawString(font,playerInventoryTitle,(BODY-160)/2,129,DARK,false);
+        if (menu.fission()) {
+            fit(g,playerInventoryTitle,(BODY-160)/2,129,MINUS_X-(BODY-160)/2-3,DARK,false);
+            center(g,grid("reaction",menu.reactionRate()),(MINUS_X+15+PLUS_X)/2,129,PLUS_X-MINUS_X-19,DARK);
+        } else g.drawString(font,playerInventoryTitle,(BODY-160)/2,129,DARK,false);
         g.pose().popPose();
     }
 }

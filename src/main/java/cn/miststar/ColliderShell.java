@@ -36,7 +36,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-// 外壳只存朝向和分格编号。客户端碰撞、选取与反查原构件都不依赖远处主控是否加载。
+// 外壳只存朝向和分格编号，客户端碰撞、选取与反查原构件都不依赖远处主控是否加载
 final class ColliderShell extends Block {
     private static final List<ColliderShape.Cell> RING=extensions(false),TRAP=extensions(true);
     private static final IntegerProperty CELL=IntegerProperty.create("cell",0,15);
@@ -109,7 +109,7 @@ final class ColliderShell extends Block {
         return cell==null?Shapes.empty():cell.shape(state.getValue(Research.FACING));
     }
 
-    // 一次验完再落块。重载允许已经属于这一台的同位外壳，不能借此覆盖别的机器或管道。
+    // 一次验完再落块，重载允许已经属于这一台的同位外壳，不能借此覆盖别的机器或管道
     static BlockPos assemble(ResearchCore core) {
         if (core.online() || !(core.getLevel() instanceof ServerLevel level)) return null;
         var root=core.getBlockPos();
@@ -169,7 +169,13 @@ final class ColliderShell extends Block {
         if (level.isClientSide || CLEARING.get()!=null || state==next || cell(state)==null) return;
         var core=owner(level,pos,state);
         if (core!=null) core.breakPart(null);
-        else removed(level,origin(pos,state),state.getValue(Research.FACING),cell(state).tank());
+        else {
+            var root=origin(pos,state);
+            var front=state.getValue(Research.FACING);
+            if (cell(state).tank() && level instanceof ServerLevel world)
+                ColliderCleanup.get(world).ruptureDetached(world,root,front,pos);
+            removed(level,root,front,cell(state).tank());
+        }
     }
 
     static ResearchCore owner(Level level,BlockPos hit) {
@@ -240,7 +246,7 @@ final class ColliderShell extends Block {
                 && level.getBlockEntity(pos) instanceof ResearchNode node && node.tank()==cell(state).tank() && node.belongs(root)?pos:null;
     }
 
-    // 原版对命中位置先判权限。再把原件的位置交给领地等保护模组，拒绝时还未扣工具耐久。
+    // 原版对命中位置先判权限，再把原件的位置交给领地等保护模组，拒绝时还未扣工具耐久
     private static void checkBreak(BlockEvent.BreakEvent event) {
         if (!(event.getState().getBlock() instanceof ColliderShell) || !(event.getPlayer() instanceof ServerPlayer sp)) return;
         var level=sp.serverLevel();
@@ -258,12 +264,17 @@ final class ColliderShell extends Block {
         return real!=null && level.getBlockState(real).onDestroyedByPlayer(level,real,sp,harvest,level.getFluidState(real));
     }
 
-    // 原件 onRemove 负责整机解体。原版仅在生存且成功采下时调用一次，避免二次挖掘、扣耐久或复制战利品。
+    // 原件 onRemove 负责整机解体，原版仅在生存且成功采下时调用一次，避免二次挖掘、扣耐久或复制战利品
     @Override public void playerDestroy(Level level,Player player,BlockPos pos,BlockState state,BlockEntity entity,ItemStack tool) {
         var part=component(state);
         if (part==null) return;
+        // 外壳不映射主控，装料罐的主控已湮灭，或留有等待回载的清理记录
+        var root=origin(pos,state);
         var face=state.getValue(Research.FACING);
+        if (cell(state).tank() && level instanceof ServerLevel world && (VaporCloud.loaded(level,root)
+                ? !level.getBlockState(root).is(Research.get(Research.TRAP))
+                : ColliderCleanup.get(world).pendingRupture(root,root,face))) return;
         var real=original(state);
-        real.getBlock().playerDestroy(level,player,ResearchPlan.pos(origin(pos,state),face,cell(state).tank(),part),real,null,tool);
+        real.getBlock().playerDestroy(level,player,ResearchPlan.pos(root,face,cell(state).tank(),part),real,null,tool);
     }
 }

@@ -74,13 +74,21 @@ final class StorageMekMedia implements IChemicalHandler {
     @Override public void setChemicalInTank(int tank,ChemicalStack stack) {
         // 不允许直接覆盖共享库存
     }
+
+    // 库存条目会在取空后换位，按槽写入时以该槽此刻的实际样品为准
     private FluidStack incoming(int tank,ChemicalStack stack) {
+        if (tank<0 || tank>=getChemicalTanks()) return FluidStack.EMPTY;
         var sample=fluid(stack);
-        return sample.isEmpty()?sample:new FluidStack(MekGasPort.medium(port,tank,sample.getFluid()),sample.getAmount());
+        if (sample.isEmpty()) return sample;
+        var held=port.getFluidInTank(tank);
+        if (held.isEmpty()) return sample;
+        if (!held.isComponentsPatchEmpty() || ReactorGases.canonical(held.getFluid())!=sample.getFluid())
+            return FluidStack.EMPTY;
+        // 两种蒸汽共享一种化学品，续存时保留该槽原来的流体身份
+        return held.copyWithAmount(sample.getAmount());
     }
 
     @Override public boolean isValid(int tank,ChemicalStack stack) {
-        if (tank<0 || tank>=getChemicalTanks()) return false;
         var sample=incoming(tank,stack);
         return !sample.isEmpty() && port.isFluidValid(tank,sample);
     }
@@ -92,7 +100,7 @@ final class StorageMekMedia implements IChemicalHandler {
             int tanks=getChemicalTanks();
             for (int i=0;i<tanks;i++) {
                 var existing=port.getFluidInTank(i);
-                if (ReactorGases.isSteam(existing) && existing.isComponentsPatchEmpty()) {
+                if (ReactorGases.isSteam(existing)) {
                     sample=new FluidStack(existing.getFluid(),sample.getAmount());
                     break;
                 }
@@ -101,7 +109,6 @@ final class StorageMekMedia implements IChemicalHandler {
         return insert(stack,sample,action);
     }
     @Override public ChemicalStack insertChemical(int tank,ChemicalStack stack,Action action) {
-        if (tank<0 || tank>=getChemicalTanks()) return stack;
         return insert(stack,incoming(tank,stack),action);
     }
     private ChemicalStack insert(ChemicalStack stack,FluidStack sample,Action action) {

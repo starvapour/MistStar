@@ -165,7 +165,10 @@ final class CityLoot extends LootPoolSingletonContainer {
                     && id.equals(metadata(chest).getString("region")) && --remaining==0) return;
         }
         for (var pos:shuffled) {
-            if (place(w,pos,id,1,false,seed) && --remaining==0) return;
+            if (!available(w,pos)) continue;
+            // 限额按合格候选位计算，概率落空不在备用位置重抽
+            place(w,pos,id,1,false,seed);
+            if (--remaining==0) return;
         }
     }
 

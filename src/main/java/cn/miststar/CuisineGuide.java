@@ -18,8 +18,8 @@ final class CuisineGuide {
         groups[0]=new Node(FOOD,Items.CAKE,null,
                 new Node("auk_cake",Items.CAKE,"auk_cake"),
                 new Node("honey_crisp",Wildlife.get("honey_crisp"),"honey_crisp"),
-                new Node("golden_confection",Wildlife.get("golden_confection"),"golden_confection"),
-                new Node("enchanted_confection",Wildlife.get("enchanted_confection"),"enchanted_confection"));
+                new Node("golden_confection",Wildlife.get("golden_confection"),"golden_confection",
+                        new Node("enchanted_confection",Wildlife.get("enchanted_confection"),"enchanted_confection")));
         for (int i=0;i<Kitchen.STATIONS.size();i++) {
             var station=Kitchen.STATIONS.get(i);
             var key="kitchen_"+station;

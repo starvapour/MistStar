@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "ticks": 20,
+  "line": "evaporation",
+  "input_fluid": {
+    "id": "miststar:steam",
+    "amount": 1000
+  },
+  "output_fluid": {
+    "id": "minecraft:water",
+    "amount": 1000
+  }
+}

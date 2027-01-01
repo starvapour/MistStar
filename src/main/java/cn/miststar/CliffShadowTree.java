@@ -1,7 +1,9 @@
 package cn.miststar;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.*;
@@ -10,17 +12,20 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 final class CliffShadowTree extends Block {
     static final String ID="cliff_shadow_tree",SAMPLE=ID+"_fiber_sample";
+    private static final String REGROWTH="miststar_cliff_fiber_ticks";
     private static final ResourceLocation BARRENS=ResourceLocation.parse("miststar:tianhuang_barrens");
     private static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
     private static final IntegerProperty PANEL=IntegerProperty.create("panel",0,13);
@@ -109,9 +114,13 @@ final class CliffShadowTree extends Block {
     }
 
     @Override public void setPlacedBy(Level w,BlockPos p,BlockState s,LivingEntity e,ItemStack stack) {
-        if (!w.isClientSide) structure(p,s.getValue(FACE),(q,part)->{
+        if (!(w instanceof ServerLevel server)) return;
+        structure(p,s.getValue(FACE),(q,part)->{
             if (!p.equals(q)) w.setBlock(q,part,UPDATE_CLIENTS);
         });
+        int left=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt(REGROWTH);
+        if (left>0) HarvestTempo.start(server,p,Math.min(left,HarvestTempo.Cycle.TOUGH.max));
+        else HarvestTempo.get(server).clear(p);
     }
 
     @Override protected BlockState updateShape(BlockState s,Direction d,BlockState other,LevelAccessor w,BlockPos p,BlockPos q) {
@@ -135,8 +144,15 @@ final class CliffShadowTree extends Block {
         });
     }
 
-    @Override public void playerDestroy(Level w,Player player,BlockPos p,BlockState s,BlockEntity entity,ItemStack tool) {
-        super.playerDestroy(w,player,p,s.setValue(PANEL,0),entity,tool);
+    @Override protected List<ItemStack> getDrops(BlockState s,LootParams.Builder params) {
+        // 玩家拆任一部位都按整株掉落，计时仍取该部位原先所属的树根
+        var lootState=params.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player?s.setValue(PANEL,0):s;
+        var drops=super.getDrops(lootState,params);
+        var origin=params.getParameter(LootContextParams.ORIGIN);
+        int left=HarvestTempo.ticks(params.getLevel(),root(BlockPos.containing(origin),s),this);
+        if (left>0) for (var stack:drops) if (stack.is(asItem()))
+            CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putInt(REGROWTH,left));
+        return drops;
     }
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,Player player,

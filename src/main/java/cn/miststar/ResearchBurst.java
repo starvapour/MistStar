@@ -1,6 +1,8 @@
 package cn.miststar;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
@@ -19,8 +21,12 @@ record ResearchBurst(BlockPos pos) implements CustomPacketPayload {
                 ResearchBurst::pos,ResearchBurst::new),(message,context)->ResearchBurstView.receive(message.pos));
     }
 
-    static void emit(ServerLevel level,BlockPos pos) {
+    static void detonate(ServerLevel level,BlockPos root,Direction front) {
+        var pos=root.relative(front.getOpposite(),2).above(3);
         var center=pos.getCenter();
         PacketDistributor.sendToPlayersNear(level,null,center.x,center.y,center.z,128,new ResearchBurst(pos.immutable()));
+        for (var player:List.copyOf(level.players()))
+            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && player.distanceToSqr(center)<=2500)
+                player.kill();
     }
 }

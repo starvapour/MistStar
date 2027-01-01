@@ -39,6 +39,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -194,13 +196,35 @@ final class Research {
             if (level.getBlockEntity(pos) instanceof ResearchNode node) node.check();
         }
 
+        @Override protected List<ItemStack> getDrops(BlockState state,LootParams.Builder params) {
+            var entity=params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+            if (entity instanceof ResearchCore machine && machine.chargedTrap()
+                    || entity instanceof ResearchNode node && node.chargedTrap()) return List.of();
+            return super.getDrops(state,params);
+        }
+
         @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
             if (!level.isClientSide && !next.is(this)) {
                 var entity=level.getBlockEntity(pos);
                 var machine=entity instanceof ResearchNode node?node.owner():entity instanceof ResearchCore c?c:null;
-                if (machine!=null) machine.breakPart(pos);
-                else if (entity instanceof ResearchNode node && node.origin()!=null)
-                    ColliderShell.removed(level,node.origin(),state.getValue(FACING),node.tank());
+                if (machine!=null) {
+                    if (entity instanceof ResearchNode node && machine.chargedTrap()) node.rupture();
+                    machine.breakPart(pos);
+                } else if (entity instanceof ResearchNode node && node.origin()!=null) {
+                    var root=node.origin();
+                    var face=state.getValue(FACING);
+                    if (node.tank() && level instanceof ServerLevel world
+                            && ColliderCleanup.get(world).ruptureDetached(world,root,face,pos)) node.rupture();
+                    ColliderShell.removed(level,root,face,node.tank());
+                }
+                // NeoForge 移除方块实体时会穿过相邻导体读取第二格。湮灭时在区块边沿只注销本格实体，避免拉起另一侧
+                if (entity instanceof ResearchCore core && core.chargedTrap()
+                        || entity instanceof ResearchNode node && node.chargedTrap()) {
+                    for (var side:Direction.Plane.HORIZONTAL) if (!VaporCloud.loaded(level,pos.relative(side,2))) {
+                        level.getChunkAt(pos).removeBlockEntity(pos);
+                        return;
+                    }
+                }
             }
             super.onRemove(state,level,pos,next,moving);
         }

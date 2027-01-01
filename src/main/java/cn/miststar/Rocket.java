@@ -212,7 +212,8 @@ final class Rocket {
                 if (LANDER.equals(id)) Lander.removeShell(world,pos,state.getValue(Machines.FACING));
                 else if (world instanceof ServerLevel level && RocketPorts.controller(world,pos)==null)
                     RocketShell.clear(level,pos,state.getValue(Machines.FACING),id,null);
-                if (world.getBlockEntity(pos) instanceof RocketCore core) core.scatter();
+                // 放置被取消时，快照回滚会保留原物品及其货物
+                if (!world.restoringBlockSnapshots && world.getBlockEntity(pos) instanceof RocketCore core) core.scatter();
             }
             super.onRemove(state,world,pos,next,moving);
         }

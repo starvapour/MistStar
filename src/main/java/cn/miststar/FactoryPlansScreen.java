@@ -288,7 +288,7 @@ final class FactoryPlansScreen extends Screen {
         text(g,label("front"),9,179,147,0xffc7efe7,true);
         // 屏幕上缘朝后，额外标出机头前方和水轮外侧的环境位置
         int columns=working()?siteWidth():maxX-minX+1;
-        int rows=deep+(working() && (plan.id().equals("wind") || plan.id().equals("fission"))?1:0);
+        int rows=deep+(working() && plan.id().equals("wind")?1:0);
         int side=Math.min(26,Math.min(144/columns,110/rows));
         int x0=82-columns*side/2-minX*side,y0=121-rows*side/2;
         for (int z=0;z<deep;z++) for (int x=minX;x<=maxX;x++) {
@@ -367,9 +367,6 @@ final class FactoryPlansScreen extends Screen {
                 int channel=x+(maxX+1)*side;
                 marker(g,channel,y,side,layer==0?"water":"air");
                 marker(g,channel,y-side,side,layer==0?"fall":"air");
-            }
-            case "fission" -> {
-                if (layer==0) for (int i=1;i<=2;i++) marker(g,x+i*side,y+side,side,"water");
             }
             case "solar" -> {
                 if (layer>1) for (var cell:plan.members()) if (cell.y()==1 && cell.part().equals("mast"))
@@ -554,6 +551,7 @@ final class FactoryPlansScreen extends Screen {
         g.fill(166,145,296,191,0xff354654);
         if (plan.power()) {
             int power=working()?PowerStation.production(line,plan.kind(),coreTier):0;
+            if (plan.id().equals("fission")) power=ReactorAccident.electric(power);
             text(g,label("power"),171,150,55,0xffedf6fc,false);
             text(g,Component.literal(power+" FE/t"),228,150,65,AMBER,true);
             text(g,label("speed"),171,164,84,0xffedf6fc,false);

@@ -538,7 +538,7 @@ final class Inspect {
         } else lines.add(status);
         if (core.hydrogen>0) lines.fluid(new FluidStack(ReactorGases.hydrogen(),core.hydrogen),true);
         lines.add(Research.text("hydrogen",core.hydrogen,ResearchCore.GAS_CAP));
-        if (!core.getLevel().isClientSide) lines.add(Research.text("compute",core.compute,core.demand()));
+        if (!core.getLevel().isClientSide) lines.add(Research.text("compute",core.compute,core.requested>0?core.requested:core.demand()));
         stack(lines,"output",core.output.getItem(0));
         if (dataPort) lines.add(face(core,4,MachinePortState.describe(2,false,core.output.active())));
         if (core.lastDelivery!=null && core.lastDelivery!=ResearchCore.Status.COLLECT)
@@ -654,14 +654,26 @@ final class Inspect {
         // 同一次读数只检查一次结构。已结算的余热须按原站型复工
         var line=e.generator?Factories.inspect(e):Factories.NONE;
         boolean tower=line.id().equals("solar");
+        boolean fission=line.id().equals("fission");
         boolean exhaustHeat=line.id().equals(GridHydrogen.STATION);
         if (e.generator) {
             boolean renewable=PowerStation.renewable(line,e.kind);
-            boolean steamInput=e.steam!=null && SteamCycle.accepts(line.id());
+            boolean steamInput=e.steam!=null && e.steam.acceptsSteam(line);
             boolean steaming=e.steam!=null && e.steam.boiling(line);
             var fuel=e.getItem(0);
             var hot=e.hotFluid();
             boolean station=!line.id().isEmpty();
+            if (fission) {
+                var core=Component.translatable("menu.miststar.grid.core_temp",e.coreTemperature(),ReactorAccident.MELTDOWN);
+                if (e.overheating()) core.append(" · ").append(Component.translatable("menu.miststar.grid.reactor_hot"))
+                        .withStyle(ChatFormatting.RED);
+                else if (e.coreTemperature()>ReactorAccident.NORMAL)
+                    core.append(" · ").append(Component.translatable("menu.miststar.grid.reactor_recover"))
+                            .withStyle(ChatFormatting.AQUA);
+                lines.add(core);
+                lines.add(Component.translatable("menu.miststar.grid.reaction",e.reactionRate()).append(" · ")
+                        .append(Component.translatable("menu.miststar.grid.coolant_flow",e.coolingFlow(),e.coolingDemand())));
+            }
             if (e.paused(line)) {
                 lines.add(Component.translatable("menu.miststar.grid.paused").withStyle(ChatFormatting.YELLOW));
                 lines.add(Component.translatable("menu.miststar.grid.rebuild",
@@ -687,25 +699,32 @@ final class Inspect {
             if (station) {
                 var name=Machines.item(Factories.id(line.id(),e.tier)).getDescription();
                 int rated=e.production(line);
+                if (fission) rated=ReactorAccident.rated(rated,e.reactionRate());
                 if (steaming) {
                     lines.add(name);
-                    lines.add(label("steam_rate",e.steam.output(),rated/SteamCycle.HEAT));
+                    lines.add(fission?label("vapor_rate",e.steam.output(),rated/ReactorAccident.heatPerUnit(e.steam.coolantIndex()))
+                            :label("steam_rate",e.steam.output(),rated/SteamCycle.HEAT));
                 } else {
                     lines.add(label("station",name,line.saving()+line.recovery()));
-                    lines.add(label("station_rates",rated,PowerStation.rate(line,e.tier)));
+                    lines.add(label("station_rates",fission?ReactorAccident.electric(rated):rated,PowerStation.rate(line,e.tier)));
                 }
             }
             if (e.heat>0) lines.add(Component.translatable("menu.miststar.grid.heat",e.heat));
             // 余汽与余水随核心保留，拆站后仍显示存量，但不再把旧机组视为进料端
             if (exhaustHeat) lines.add(label("steam_rate",e.steam.output(),e.production(line)/SteamCycle.RECOVERY));
-            if (e.steam!=null && (steamInput || steaming || exhaustHeat || e.steam.amount()>0)) {
+            if (e.steam!=null && (fission || steamInput || steaming || exhaustHeat || e.steam.amount()>0)) {
                 int amount=e.steam.amount();
-                var steam=new FluidStack(ReactorGases.steam(),Math.max(1,amount));
+                var steam=e.steam.gasStack(Math.max(1,amount));
                 if (amount>0) lines.fluid(steam);
                 lines.add(Component.translatable(steamInput?"machine.miststar.reservoir_in":"machine.miststar.reservoir_out",
                         steam.getHoverName(),amount,e.steam.capacity()));
             }
-            if (tower || steaming || exhaustHeat || e.water()>0) {
+            if (steamInput || fission || e.steam!=null && e.steam.coolantIndex()!=0 && e.water()>0) {
+                var coolant=e.steam.liquidStack(Math.max(1,e.water()));
+                if (e.water()>0) lines.fluid(coolant);
+                lines.add(Component.translatable(steamInput?"machine.miststar.reservoir_out":"machine.miststar.reservoir_in",
+                        coolant.getHoverName(),e.water(),PowerTuning.waterCapacity()));
+            } else if (tower || steaming || exhaustHeat || e.water()>0) {
                 if (e.water()>0) lines.fluid(new FluidStack(Fluids.WATER,e.water()));
                 lines.add(tower || steaming || exhaustHeat
                         ?label("water",Component.translatable("menu.miststar.grid.water"),e.water(),PowerTuning.waterCapacity())
@@ -750,9 +769,10 @@ final class Inspect {
 
     static Component powerInput(GridPowerEntity e,Factories.Line line,boolean pull) {
         if (!e.generator) return label("power_in");
+        if (line.id().equals("fission")) return Component.translatable(pull?"menu.miststar.grid.coolant_pull":"menu.miststar.grid.coolant_in");
         if (line.id().equals(GridHydrogen.STATION)) return Component.translatable("menu.miststar.grid.burner_in");
         if (line.id().equals("fusion")) return Component.translatable("menu.miststar.grid.fusion_in");
-        if (e.steam!=null && SteamCycle.accepts(line.id())) return label(pull?"steam_pull":"steam_fuel");
+        if (e.steam!=null && e.steam.acceptsSteam(line)) return label(pull?"steam_pull":"steam_fuel");
         var water=Component.translatable(pull?"menu.miststar.grid.pull_water":"menu.miststar.grid.water");
         if (line.id().equals("solar")) return water;
         var input=e.geothermal!=null
@@ -764,6 +784,7 @@ final class Inspect {
 
     static Component powerExhaust(GridPowerEntity e,Factories.Line line) {
         if (e.steam==null || !e.steam.exhaust(line)) return Component.translatable("menu.miststar.grid.exhaust");
+        if (line.id().equals("fission") || e.steam.coolantIndex()!=0) return Component.translatable("menu.miststar.grid.coolant_out");
         boolean products=e.nuclear!=null && (NuclearFuel.type(line)!=0 || !e.getItem(2).isEmpty()
                 || e.nuclear.gas(2)>0 || e.nuclear.gas(3)>0);
         return Component.translatable(products?"menu.miststar.grid.steam_products":"menu.miststar.grid.steam_out");

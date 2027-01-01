@@ -121,7 +121,7 @@ final class PhaseTank extends Block implements EntityBlock {
     // 两端各占三位，只有从未配置过的罐才按当前档位选择默认方向
     private static final int CLOSED_PORTS=Mode.OFF.ordinal() | Mode.OFF.ordinal()<<3;
     private static int defaultPorts(int tier) {
-        return tier>=3?Mode.PUSH.ordinal() | Mode.PULL.ordinal()<<3:CLOSED_PORTS;
+        return tier>=3?Mode.PUSH.ordinal() | Mode.INPUT.ordinal()<<3:CLOSED_PORTS;
     }
 
     final boolean gas;
@@ -393,6 +393,7 @@ final class PhaseTank extends Block implements EntityBlock {
 
     static final class Vessel extends MachineLight implements Port {
         private int cursor;
+        private int[] pullSlots;
         private long flowTick=Long.MIN_VALUE;
         private int used;
         private boolean sending;
@@ -445,6 +446,32 @@ final class PhaseTank extends Block implements EntityBlock {
             return mode(side)==Mode.OFF?null:new Face(this,side);
         }
 
+        private int pullEmpty(IFluidHandler source,int limit,int index) {
+            // 管道每路只展示一种样品，在寻路时筛选才能看见远端混仓里的其他介质
+            if (source instanceof ConduitPorts.Supply pipe) {
+                var offer=pipe.offer(this,limit);
+                return offer.isEmpty()?0:FluidUtil.tryFluidTransfer(this,source,offer,true).getAmount();
+            }
+            // 保留外部设备默认出料顺序和不展示内部样品的接口
+            int moved=FluidUtil.tryFluidTransfer(this,source,limit,true).getAmount();
+            if (moved>0) return moved;
+            int tanks=source.getTanks();
+            if (tanks<=1) return 0;
+            // 大型混仓分批探查，两端独立续查，只提交一次按样品指定的抽取
+            if (tanks>64 && pullSlots==null) pullSlots=new int[SIDES.length];
+            int next=tanks>64?pullSlots[index]:0;
+            for (int i=0;i<Math.min(tanks,64);i++) {
+                int slot=next%tanks;
+                next=slot+1;
+                var sample=source.getFluidInTank(slot);
+                if (!isFluidValid(0,sample)) continue;
+                moved=FluidUtil.tryFluidTransfer(this,source,sample.copyWithAmount(limit),true).getAmount();
+                if (moved>0) break;
+            }
+            if (tanks>64) pullSlots[index]=next;
+            return moved;
+        }
+
         // 所有主动端口共用单罐流量，下一轮从最后成功输送面的下一面开始
         void transfer() {
             if (level==null || level.isClientSide || tier()<3 || !active()) return;
@@ -471,7 +498,7 @@ final class PhaseTank extends Block implements EntityBlock {
                             var offer=drain(remaining,FluidAction.SIMULATE);
                             int accepted=target.fill(offer,FluidAction.SIMULATE);
                             moved=push(offer,accepted,stack->target.fill(stack,FluidAction.EXECUTE));
-                        } else if (sample().isEmpty()) moved=FluidUtil.tryFluidTransfer(this,target,remaining,true).getAmount();
+                        } else if (sample().isEmpty()) moved=pullEmpty(target,remaining,index);
                         else moved=FluidUtil.tryFluidTransfer(this,target,contents().copyWithAmount(remaining),true).getAmount();
                     }
                     if (moved==0 && gas() && MEK && !(target instanceof Face))

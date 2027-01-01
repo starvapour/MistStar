@@ -21,7 +21,7 @@ final class ResearchMenu extends AbstractContainerMenu {
     }
 
     static final int OUTPUT=38;
-    private static final int SIZE=16;
+    private static final int SIZE=18;
     private final Player owner;
     private final ResearchCore core;
     private final BlockPos access;
@@ -54,6 +54,8 @@ final class ResearchMenu extends AbstractContainerMenu {
                     }
                     case 14 -> !tank && core.output.active()?1:0;
                     case 15 -> core.lastDelivery==null?0:1+core.lastDelivery.ordinal();
+                    case 16 -> core.consumed;
+                    case 17 -> core.requested;
                     default -> 0;
                 };
             }
@@ -81,17 +83,14 @@ final class ResearchMenu extends AbstractContainerMenu {
     int stock() { return state.get(3); }
     int gas() { return state.get(4); }
     int compute() { return state.get(5); }
-    int demand() { return progress()>=ResearchCore.CHARGE_TICKS?4096:1024; }
+    int demand() { return state.get(17)>0?state.get(17):progress()>=ResearchCore.CHARGE_TICKS?4096:1024; }
     boolean powered() { return state.get(6)!=0; }
     boolean push() { return state.get(14)!=0; }
     ResearchCore.Status lastDelivery() {
         return state.get(15)==0?null:ResearchCore.Status.values()[state.get(15)-1];
     }
     boolean locked() { return tank && stock()>0; }
-    int pulse() {
-        int tick=progress();
-        return tick<ResearchCore.CHARGE_TICKS?tick*ResearchCore.CHARGE:(ResearchCore.CYCLE-tick)*(ResearchCore.STORED/ResearchCore.BEAM_TICKS);
-    }
+    int consumption() { return state.get(16)&65535; }
     private int coordinate(int i) { return MachineMenu.join(state.get(i),state.get(i+1)); }
     BlockPos fault() { return state.get(7)==0?null:new BlockPos(coordinate(8),coordinate(10),coordinate(12)); }
 

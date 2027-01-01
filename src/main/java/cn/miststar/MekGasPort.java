@@ -134,7 +134,7 @@ final class MekGasPort implements IChemicalHandler {
         var binding=level==null?null:FactoryLookup.binding(level,machine.getBlockPos());
         if (binding==null || binding.core()!=machine) return false;
         var id=binding.plan().id();
-        return IndustrialFluids.process(id) || id.equals("cryo");
+        return IndustrialFluids.process(id) || id.equals("cryo") || id.equals("evaporation");
     }
 
     private static boolean supports(MachineEntity machine,int access) {

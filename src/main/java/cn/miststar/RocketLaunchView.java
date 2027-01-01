@@ -238,7 +238,8 @@ public final class RocketLaunchView {
         var leave=mc.options.keyShift.getTranslatedKeyMessage();
         Component action;
         if (descending) {
-            action=Rocket.text(landed?"camera.landed":"camera.exit_hint",leave);
+            action=landed?Rocket.text("camera.landed",leave,mc.options.keyUse.getTranslatedKeyMessage())
+                    :Rocket.text("camera.exit_hint",leave);
         } else if (orbit) action=Rocket.text("camera.skip",leave);
         else if (tick>=Spaceflight.IGNITION) action=Rocket.text("camera.orbit_hint",leave);
         else if (tick>=0) action=Rocket.text(seat.pilot()?"camera.abort":"camera.leave",leave);

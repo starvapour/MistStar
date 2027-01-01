@@ -114,7 +114,7 @@ final class HarvestTempo extends SavedData {
     }
 
     // 只读提示不推进生长。采样间隔内扣去已加载的部分，卸载时只计算已保存的有效时间。
-    private static int ticks(ServerLevel w,BlockPos p,Block block) {
+    static int ticks(ServerLevel w,BlockPos p,Block block) {
         var data=get(w);
         Point point=data.find(p);
         if (point==null || point.block!=block) return 0;

@@ -1176,7 +1176,7 @@ final class AtlasTree {
         link("machine_isotope_generator","mineral_uranium","factory_fission");
         link("factory_wind","factory_hydro");
         link("factory_hydro","xun_riverwheel");
-        link("factory_fission","mineral_uranium","factory_fusion");
+        link("factory_fission","mineral_uranium","factory_fusion","factory_liquefaction","factory_turbine");
         link(AccidentGuide.PAGE,"factory_fission","radiation_protection","siphon_algae_chestplate","lead_chestplate");
         link("factory_fusion","alloy_lanthanum_nickel","factory_fraction","factory_cryo","factory_resonance");
         link("factory_etch","factory_wash","factory_flotation","factory_optics","factory_turbine");
@@ -1330,6 +1330,7 @@ final class AtlasTree {
         link(Research.TRAP,Research.MAGNETIC,Research.GRAVITY,"storage_power","research_structure","research_pipes");
         link(CuisineGuide.FARM,CuisineGuide.BOOK);
         link(CuisineGuide.BOOK,CuisineGuide.FOOD);
+        link("golden_confection","enchanted_confection");
         for (var station:Kitchen.STATIONS) {
             var key="kitchen_"+station;
             link(key,CuisineGuide.BOOK,CuisineGuide.FOOD);
@@ -1988,26 +1989,33 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutCuisine(Node root,Point origin) {
-            // 上翼居中展开烘焙与甜食，下翼并排三列展开煎锅、弧竹蒸笼与陶炖锅桌菜
+            // 上翼以中轴对称展开烘焙与甜食，下翼并排三列展开煎锅、弧竹蒸笼与陶炖锅桌菜
             var links=new java.util.HashMap<String,Point>();
             int stoveIdx=0;
             for (var branch:root.children) {
                 if (branch.key.equals(CuisineGuide.FOOD)) {
-                    int hx=0,hy=-72;
+                    int hx=0,hy=-82;
                     var hub=new Point(branch,origin,hx,hy,1,branch.key);
                     addPoint(hub);
                     int[] box={hx,hx,hy,hy};
-                    int n=branch.children.length;
-                    for (int j=0;j<n;j++) {
-                        double ang=-Math.PI/2.+(j-(n-1)*.5)*.66;
-                        int r=j%2==0?88:114;
-                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
-                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                    int leaves=0,leafIdx=0;
+                    for (var child:branch.children) if (child.children.length==0) leaves++;
+                    for (var child:branch.children) {
+                        boolean spire=child.children.length>0;
+                        int x=spire?hx:hx+(int)Math.round((leafIdx++-(leaves-1)*.5)*216);
+                        int y=spire?hy-66:hy-36;
+                        var food=new Point(child,hub,x,y,2,branch.key);
+                        addPoint(food);
                         expand(box,x,y);
+                        for (int k=0;k<child.children.length;k++) {
+                            int uy=y-66*(k+1);
+                            addPoint(new Point(child.children[k],food,x,uy,3,branch.key));
+                            expand(box,x,uy);
+                        }
                     }
                     farmingCluster(branch,box);
                 } else {
-                    int sx=(stoveIdx++-1)*268,sy=90;
+                    int sx=(stoveIdx++-1)*268,sy=88;
                     var stove=new Point(branch,origin,sx,sy,1,branch.key);
                     addPoint(stove);
                     int[] area={sx,sx,sy,sy};

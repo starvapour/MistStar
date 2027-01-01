@@ -151,12 +151,14 @@ final class StorageCore extends BlockEntity {
     }
 
     static boolean hasContents(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA,CustomData.EMPTY).contains("StorageStock");
+        return stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA,CustomData.EMPTY).contains(StorageStock.KEY);
     }
+
+    boolean needsPacking() { return local.amount()>0 || jacket || !output.isEmpty(); }
 
     ItemStack pack() {
         var stack=new ItemStack(getBlockState().getBlock());
-        if (local.amount()>0 || jacket) {
+        if (needsPacking()) {
             saveToItem(stack,level.registryAccess());
             stack.set(DataComponents.MAX_STACK_SIZE,1);
         }
@@ -167,8 +169,9 @@ final class StorageCore extends BlockEntity {
         super.saveAdditional(tag,provider);
         local.save(tag,provider);
         if (!output.isEmpty()) tag.put("OutputFilter",output.saveOptional(provider));
-        if (jacket) {
-            tag.putBoolean("VacuumJacket",true);
+        if (jacket) tag.putBoolean("VacuumJacket",true);
+        // 空仓仍保留类型供升级时核对，输出标记不计入库存
+        if (jacket || !output.isEmpty()) {
             var contents=tag.getCompound(StorageStock.KEY);
             contents.putString("Kind",kind.name());
             tag.put(StorageStock.KEY,contents);

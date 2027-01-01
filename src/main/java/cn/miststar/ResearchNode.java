@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 final class ResearchNode extends BlockEntity {
     private BlockPos origin;
-    private boolean tank;
+    private boolean tank,ruptured;
     private Direction port;
     private final String part;
     private Energy source;
@@ -31,12 +32,33 @@ final class ResearchNode extends BlockEntity {
     BlockPos origin() { return origin; }
     boolean tank() { return tank; }
 
+    private boolean pendingRupture() {
+        return tank && origin!=null && level instanceof ServerLevel world
+                && ColliderCleanup.get(world).pendingRupture(worldPosition,origin,getBlockState().getValue(Research.FACING));
+    }
+
+    boolean chargedTrap() {
+        if (ruptured) return true;
+        if (!tank) return false;
+        var core=owner();
+        return core!=null && core.chargedTrap() || pendingRupture()
+                || origin!=null && level instanceof ServerLevel world
+                && ColliderCleanup.get(world).charged(origin,getBlockState().getValue(Research.FACING));
+    }
+
+    // 仅在销毁时调用，延迟清除的旧件不再触发同位置新主控的拆卸
+    void rupture() {
+        ruptured=true;
+        origin=null;
+    }
+
     ResearchCore owner() {
         if (origin==null || level==null || isRemoved() || !VaporCloud.loaded(level,origin)) return null;
         return level.getBlockEntity(origin) instanceof ResearchCore core && !core.isRemoved()?core:null;
     }
 
     boolean free(ResearchCore core) {
+        if (!core.online() && pendingRupture()) return false;
         if (origin==null || belongs(core.getBlockPos())) return true;
         if (!VaporCloud.loaded(level,origin)) return false;
         var previous=owner();
@@ -90,6 +112,10 @@ final class ResearchNode extends BlockEntity {
 
     void check() {
         if (origin==null) return;
+        if (pendingRupture() && level instanceof ServerLevel world) {
+            ColliderCleanup.get(world).flush(world,new ChunkPos(worldPosition));
+            return;
+        }
         if (!VaporCloud.loaded(level,origin)) {
             level.scheduleTick(worldPosition,getBlockState().getBlock(),100);
             return;
