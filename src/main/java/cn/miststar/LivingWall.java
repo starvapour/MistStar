@@ -107,6 +107,13 @@ final class LivingWall {
         int caches=7;
         for(var a:ends.subList(0,caches))
             p.chest(a.x+a.radius-2,y+1,a.z+a.radius-2,1+random.nextInt(y<0?4:3),false);
+        // 与下方的墙面遗迹错开，优先走到底才找到的偏室。新增点不消耗迷宫随机序列。
+        int depth=1-y/16;
+        for(int i=0;i<3+2*depth;i++){
+            var a=ends.get(caches+1+2*i);
+            int tier=1+depth+(degree[a.id()]==1?1:0);
+            p.chest(a.x-a.radius+2,y+1,a.z+a.radius-2,tier,false);
+        }
         // 沿用已打乱的岔室顺序，略过奖励房、主轴和小室，每隔一间才布置遗迹
         int kind=y/16+1;
         for(int i=caches;i<ends.size();i+=2){
@@ -395,6 +402,7 @@ final class LivingWall {
         p.special("fire",-7,5,13);
         p.special("fire",7,6,13);
         p.chest(18,1,-10,5,false);
+        p.chest(-12,1,19,2,false);
     }
 
     private void entrance(){
@@ -445,6 +453,7 @@ final class LivingWall {
     }
 
     private void artery(int x,int y,int z){
+        p.chest(x-6,y+1,z-8,2,false);
         // 两面高浮刻高过可能出现的横向出口，残月对面是带眼眶的网纹
         for(int i=-4;i<=4;i++)for(int j=-2;j<=2;j++){
             int d=i*i+3*j*j;
@@ -474,7 +483,7 @@ final class LivingWall {
         p.fill(x-3,y,z-3,x+3,y,z+3,CALCITE);
         p.fill(x-3,y+11,z-3,x+3,y+11,z+3,CALCITE);
         tree(x,y+1,z,NeuralTree.compact(10));
-        if(y<0)p.chest(x+5,y+1,z-3,4,false);
+        p.chest(x+5,y+1,z-3,3-y/16,false);
         for(int s:SIDES){
             p.fill(x+s*3,y,z,x+s*8,y,z,nerve);
             p.fill(x,y,z+s*3,x,y,z+s*8,nerve);
@@ -503,6 +512,7 @@ final class LivingWall {
             p.fill(x,y+9-height,z+i,x,y+10-height,z+i,tissue(85,1));
         }
         p.chest(x+8,y+1,z+6,3,false);
+        p.chest(x-9,y+1,z-7,2,false);
     }
 
     private void serum(int x,int y,int z){
@@ -525,6 +535,7 @@ final class LivingWall {
         p.fill(x-2,y+9,z-2,x+2,y+10,z+2,tissue(255,1));
         p.fill(x,y+5,z,x,y+8,z,tissue(85,1));
         p.chest(x-8,y+1,z-2,4,false);
+        p.chest(x+2,y+1,z+8,3,false);
     }
 
     private void roost(int x,int y,int z){
@@ -541,6 +552,7 @@ final class LivingWall {
             if(s<0 || t<0)p.special("fire",u,y+4,v);
         }
         p.chest(x+9,y+5,z+9,3,false);
+        p.chest(x-9,y+5,z-8,3,false);
     }
 
     private void karst(int x,int y,int z){
@@ -568,6 +580,7 @@ final class LivingWall {
                     .setValue(PointedDripstoneBlock.TIP_DIRECTION,Direction.DOWN));
         }
         p.chest(x-8,y+1,z+6,4,false);
+        p.chest(x+8,y+1,z-7,4,false);
     }
 
     private void fracture(int x,int y,int z){
@@ -585,6 +598,7 @@ final class LivingWall {
             }
         }
         p.chest(x+2,y-2,z-2,4,false);
+        p.chest(x-9,y+1,z+4,2,false);
     }
 
     private void camp(int x,int y,int z){
@@ -608,5 +622,6 @@ final class LivingWall {
         p.put(x+7,y+1,z-5,wood);
         p.put(x+7,y+2,z-5,LANTERN);
         p.chest(x+5,y+1,z-6,2,false);
+        p.chest(x-7,y+1,z+8,1,false);
     }
 }

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.brute_force"
+    },
+    "description": {
+      "translate": "advancement.miststar.brute_force.desc"
+    },
+    "icon": {
+      "id": "miststar:particle_collider"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

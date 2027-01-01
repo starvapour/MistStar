@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -70,10 +71,11 @@ final class Drifter extends FlyingMob {
             alarm--;
             return;
         }
-        if (tree!=null && tickCount%40==0 && !level().getBlockState(tree).is(Shore.block("starphantom_tree_whorl"))) tree=null;
-        if (tree==null && tickCount%40==0)
-            tree=BlockPos.findClosestMatch(blockPosition(),5,4,p->level().getBlockState(p).is(Shore.block("starphantom_tree_whorl")))
-                    .map(BlockPos::immutable).orElse(null);
+        if ((tickCount+getId())%40==0 && level() instanceof ServerLevel world) {
+            var branch=Shore.block("starphantom_tree_whorl");
+            if (tree==null || !world.hasChunkAt(tree) || !world.getBlockState(tree).is(branch))
+                tree=AiSearch.nearest(world,blockPosition(),5,4,branch);
+        }
         if (tree==null) {
             if (tickCount%15==0) course=new Vec3(random.nextGaussian()*.055,random.nextGaussian()*.04,random.nextGaussian()*.055);
             return;
@@ -248,13 +250,11 @@ final class Drifter extends FlyingMob {
             prey=null;
             cooldown=150;
         }
-        if (cooldown==0 && tickCount%20==0) {
-            for (var fish:level().getEntitiesOfClass(AbstractFish.class,getBoundingBox().inflate(2,11,2),
-                    f->!(f instanceof Ridgeback) && f.isAlive() && f.isInWater() && f.getY()>=sea-1.2 && f.getY()<=sea && f.getType()!=Wildlife.CLEANER.get() && !f.fromBucket() && !f.hasCustomName())) {
-                prey=fish;
-                cooldown=45;
-                break;
-            }
+        if (cooldown==0 && tickCount%20==0 && level() instanceof ServerLevel world) {
+            prey=AiSearch.first(world,AbstractFish.class,getBoundingBox().inflate(2,11,2),
+                    f->!(f instanceof Ridgeback) && f.isAlive() && f.isInWater() && f.getY()>=sea-1.2 && f.getY()<=sea
+                            && f.getType()!=Wildlife.CLEANER.get() && !f.fromBucket() && !f.hasCustomName());
+            if (prey!=null) cooldown=45;
         }
         if (prey!=null) {
             var delta=prey.position().subtract(position());

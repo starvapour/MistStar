@@ -21,13 +21,15 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class Frostblood extends PathfinderMob {
+final class Frostblood extends PathfinderMob implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return rest; }
+
     static final String ID="frostblood_insect",SAMPLE=ID+"_specimen",CRYSTAL="frostblood_crystal";
     private static final TagKey<Item> CARRION=TagKey.create(Registries.ITEM,ResourceLocation.parse("miststar:frostblood_food"));
     private static final EntityDataAccessor<Boolean> FEEDING=SynchedEntityData.defineId(Frostblood.class,EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation PEAK=ResourceLocation.parse("miststar:tianzhu_mountain");
     private ItemEntity target;
-    private int rest,panic,search,chew,approach;
+    private int rest,panic,search,chew,approach,feedingTicks;
 
     Frostblood(EntityType<? extends Frostblood> type,Level w) { super(type,w); }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -84,7 +86,8 @@ final class Frostblood extends PathfinderMob {
     }
     private void freezeMeal(ServerLevel w) {
         abandon();
-        rest=600;
+        rest=HarvestAnimal.FROST_MEAL.duration(random);
+        feedingTicks=35;
         heal(1);
         entityData.set(FEEDING,true);
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME,.75f,1.38f);
@@ -94,7 +97,11 @@ final class Frostblood extends PathfinderMob {
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand) {
         var stack=player.getItemInHand(hand);
         if (player.isSpectator() || !isAlive()) return InteractionResult.PASS;
-        if (!stack.is(CARRION) || !hungry()) return super.mobInteract(player,hand);
+        if (!stack.is(CARRION)) return super.mobInteract(player,hand);
+        if (!hungry()) {
+            if (rest>0) HarvestAnimal.waiting(player,rest,"message.miststar.harvest.animal.frost");
+            return super.mobInteract(player,hand);
+        }
         if (level() instanceof ServerLevel w) {
             stack.consume(1,player);
             freezeMeal(w);
@@ -110,7 +117,8 @@ final class Frostblood extends PathfinderMob {
         super.customServerAiStep();
         if (panic>0) panic--;
         if (rest>0) {
-            if (--rest<=565 && feeding()) entityData.set(FEEDING,false);
+            rest--;
+            if (feedingTicks>0 && --feedingTicks==0) entityData.set(FEEDING,false);
             return;
         }
         var w=(ServerLevel)level();

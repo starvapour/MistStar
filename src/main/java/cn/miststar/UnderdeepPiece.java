@@ -176,16 +176,16 @@ final class UnderdeepPiece extends StructurePiece {
         }
         for (int i=0;i<plan.chests.size();i++) {
             var cache=plan.chests.get(i);
-            var target=absolute(cache.pos());
+            var local=cache.pos();
+            if (local.getX()<x0 || local.getX()>x1 || local.getZ()<z0 || local.getZ()>z1) continue;
+            var target=absolute(local);
             if (!clip.isInside(target) || protectedBlock(world.getBlockState(target))) continue;
             var rng=RandomSource.create(RandomSupport.mixStafford13(world.getSeed()^target.asLong()));
             if (!UnderdeepLoot.place(i,rng)) {
                 put(world,target,Blocks.CAVE_AIR.defaultBlockState());
                 continue;
             }
-            var state=plan.strip(cache.pos().getZ()).stream().filter(s->s.state().is(Blocks.CHEST) && s.start().equals(cache.pos()))
-                    .findFirst().orElseThrow().state().rotate(turn);
-            world.setBlock(target,state,2);
+            world.setBlock(target,cache.state().rotate(turn),2);
             if (world.getBlockEntity(target) instanceof ChestBlockEntity chest) {
                 UnderdeepLoot.fill(chest,id,cache.pool(),cache.rank(),rng);
             }

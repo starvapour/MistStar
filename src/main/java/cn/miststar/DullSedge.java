@@ -73,8 +73,13 @@ final class DullSedge extends ReactiveFlora implements HarvestTempo.Growth {
     @Override protected boolean hasAnalogOutputSignal(BlockState s) { return true; }
     @Override protected int getAnalogOutputSignal(BlockState s,Level w,BlockPos p) { return s.getValue(OPEN)?15:0; }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty() || !s.getValue(OPEN) || w.getBlockState(p)!=s || w.hasNeighborSignal(p)
+        if (!player.getMainHandItem().isEmpty() || w.getBlockState(p)!=s
                 || !player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return InteractionResult.PASS;
+        if (!s.getValue(OPEN)) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.sedge");
+            return InteractionResult.PASS;
+        }
+        if (w.hasNeighborSignal(p)) return InteractionResult.PASS;
         if (w instanceof ServerLevel server && w.setBlockAndUpdate(p,s.setValue(OPEN,false))) {
             HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
             spark(server,p,false);

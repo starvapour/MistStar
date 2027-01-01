@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -30,6 +31,7 @@ final class BankOutpost {
     static final int STEP=20;
     private static final int[] COLUMNS={8,6,10,4,11,7,9,5,12,3};
     private static final String MARK="miststar:bank_outpost";
+    static final String SUPPLIES="bank_outpost";
     private final BlockPos center;
     private final Direction front;
     private final NpcRole role;
@@ -263,6 +265,14 @@ final class BankOutpost {
                 .setValue(WallSignBlock.FACING,front).setValue(BlockStateProperties.WATERLOGGED,role.aquatic));
     }
 
+    // 两侧长凳靠后墙的一端各留一个位置，柜台正面和行员身后的水道保持畅通
+    private ArrayList<BlockPos> supplySlots() {
+        var slots=new ArrayList<BlockPos>(2);
+        slots.add(pos(-3,0,-2));
+        slots.add(pos(3,0,-2));
+        return slots;
+    }
+
     private boolean build(WorldGenLevel level,ServerPlayer player) {
         if (!prepare(level,player)) return false;
         layout();
@@ -272,11 +282,13 @@ final class BankOutpost {
         if (npc==null) return false;
         npc.moveTo(feet.getX()+.5,feet.getY(),feet.getZ()+.5,front.toYRot(),0);
         npc.bindBankOutpost(feet);
+        var slots=supplySlots();
         if (player!=null) {
             var world=player.serverLevel();
             var bounds=AABB.encapsulatingFullBlocks(center.offset(-3,-2,-3),center.offset(3,5,3));
             for (var e:world.getEntitiesOfClass(LivingEntity.class,bounds)) {
                 if (e.getBoundingBox().intersects(npc.getBoundingBox())) return false;
+                slots.removeIf(at->e.getBoundingBox().intersects(new AABB(at)));
                 for (var entry:blocks.entrySet()) {
                     var at=entry.getKey();
                     if (e.getBoundingBox().intersects(new AABB(at)) && !entry.getValue().getCollisionShape(world,at).isEmpty())
@@ -288,6 +300,7 @@ final class BankOutpost {
         var sign=pos(-2,2,3);
         var plaqueState=blocks.remove(sign);
         blocks.forEach((at,state)->level.setBlock(at,state,2));
+        CityLoot.candidates(level,SUPPLIES,level.getSeed()^center.asLong(),slots);
         level.setBlock(sign,plaqueState,2);
         if (level.getBlockEntity(sign) instanceof SignBlockEntity plaque) {
             var text=plaque.getFrontText().setMessage(1,Component.literal(Bank.SIGN_ZH))
@@ -314,6 +327,8 @@ final class BankOutpost {
                 var sign=booth.pos(-2,2,3);
                 booth.blocks.forEach((at,state)->BY_BLOCK.computeIfAbsent(state.getBlock(),block->new HashSet<>())
                         .add(new Marker(sign.subtract(at),BlockPos.ZERO.subtract(at))));
+                for (var at:booth.supplySlots()) BY_BLOCK.computeIfAbsent(Blocks.CHEST,block->new HashSet<>())
+                        .add(new Marker(sign.subtract(at),BlockPos.ZERO.subtract(at)));
             }
         }
     }

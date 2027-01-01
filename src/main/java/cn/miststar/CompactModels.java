@@ -71,7 +71,7 @@ final class CompactModels {
         // 烘焙时新图集还没有上传，必须从本轮事件取图
         boolean wood=block instanceof Machines.Processor e && e.tier==0;
         boolean port=block instanceof Storage.PortBlock;
-        var suffixes=wood?new String[]{"","_chipped","_damaged"}:port?new String[]{"","_in","_out"}:new String[]{""};
+        var suffixes=wood?new String[]{"","_chipped","_damaged"}:port?new String[]{"","_in","_out","_both"}:new String[]{""};
         stages=new TextureAtlasSprite[suffixes.length];
         for (int i=0;i<stages.length;i++) {
             var texture=Cocoon.id(PREFIX+id.getPath()+suffixes[i]);

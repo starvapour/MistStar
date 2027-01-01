@@ -215,11 +215,7 @@ class FissureMoss extends Block {
         }
         private void prune(ServerLevel w,Player player,ItemStack stack,InteractionHand hand) {
             if (!viable(w,player,loss(w))) return;
-            int left=HarvestTempo.get(w).remaining(worldPosition,getBlockState().getBlock());
-            if (left>0) {
-                say(player,"regrow",(left+19)/20);
-                return;
-            }
+            if (HarvestTempo.waiting(w,worldPosition,getBlockState().getBlock(),player,"message.miststar.harvest.plant.moss")) return;
             HarvestTempo.start(w,worldPosition,HarvestTempo.Cycle.SOFT);
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             popResource(w,worldPosition.above(),new ItemStack(Wildlife.get(SPRIG)));

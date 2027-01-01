@@ -18,6 +18,8 @@ final class DuskFirefly extends PathfinderMob {
     static final String ID="dusk_bark_firefly", SAMPLE=ID+"_observation";
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
     private static final EntityDataAccessor<Direction> FACE=SynchedEntityData.defineId(DuskFirefly.class,EntityDataSerializers.DIRECTION);
+    private int startled,returnTime;
+    private BlockPos roost;
 
     DuskFirefly(EntityType<? extends DuskFirefly> type,Level world) { super(type,world); }
 
@@ -84,6 +86,7 @@ final class DuskFirefly extends PathfinderMob {
     }
 
     private void attach(BlockPos log,Direction side) {
+        roost=null;
         entityData.set(FACE,side);
         align(log,side);
         setDeltaMovement(Vec3.ZERO);
@@ -107,9 +110,49 @@ final class DuskFirefly extends PathfinderMob {
         return result;
     }
 
+    @Override public boolean hurt(DamageSource source,float amount) {
+        if (!super.hurt(source,amount)) return false;
+        if (isAlive() && isEffectiveAi() && attached()) {
+            var out=face();
+            roost=blockPosition();
+            returnTime=40;
+            entityData.set(FACE,Direction.DOWN);
+            startled=14;
+            setDeltaMovement(out.getStepX()*.14,.16,out.getStepZ()*.14);
+        }
+        return true;
+    }
+
+    // 惊飞只能折返原栖位附近。原树被砍、航路受阻或位置被占时恢复自然缓降
+    private boolean returnToBark() {
+        var goal=roost;
+        if (returnTime--<=0 || !level().hasChunkAt(goal) || !level().isEmptyBlock(goal)
+                || isInWaterOrBubble() || isInLava() || isPassenger() || !isEffectiveAi()) {
+            roost=null;
+            return false;
+        }
+        if (blockPosition().equals(goal)) {
+            roost=null;
+            seek();
+            return attached();
+        }
+        var delta=Vec3.atCenterOf(goal).subtract(position());
+        var step=delta.normalize().scale(.12);
+        var next=BlockPos.containing(position().add(step));
+        if (!level().hasChunkAt(next) || !level().noCollision(this,getBoundingBox().move(step))) {
+            roost=null;
+            return false;
+        }
+        move(MoverType.SELF,step);
+        setDeltaMovement(Vec3.ZERO);
+        return true;
+    }
+
     @Override public void travel(Vec3 input) {
         if (!level().isClientSide) {
-            if (attached()) {
+            if (startled>0) startled--;
+            else if (roost!=null && returnToBark()) return;
+            else if (attached()) {
                 var host=hostPos();
                 if (level().hasChunkAt(host)) {
                     if (bark(level().getBlockState(host)) && level().isEmptyBlock(blockPosition())) align(host,face());
@@ -140,6 +183,8 @@ final class DuskFirefly extends PathfinderMob {
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        roost=null;
+        startled=returnTime=0;
         var side=Direction.byName(tag.getString("BarkFace"));
         entityData.set(FACE,side!=null && side.getAxis().isHorizontal()?side:Direction.DOWN);
     }

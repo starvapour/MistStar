@@ -158,7 +158,8 @@ Mist Star runs standalone with no required dependencies, and offers optional nat
 - **NeoForge Fluids & Energy (FE)**: Fluid- and power-capable machinery, pipes, and tanks interoperate natively with standard fluid and FE networks.
 - **Mekanism**: Chemical handlers interoperate with supported gases such as steam.
 - **Curios API**: Automatically takes over the built-in accessory panel.
-- **Applied Energistics 2 (AE2)**: Generates meteorites in new Mist Star chunks for Certus Quartz and inscriber presses.
+- **Applied Energistics 2 (AE2)**: Generates meteorites in new Mist Star chunks, unlocks 1k–256k ME gas cells and buses, and lets storage buses connect directly to blue-and-orange bidirectional warehouse ports.
+- **AppleSkin / AppleCore**: Automatically hides Mist Star’s built-in food hunger icons when either mod is installed to avoid duplicate tooltips.
 
 ## Installation
 

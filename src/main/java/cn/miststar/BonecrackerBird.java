@@ -17,12 +17,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class BonecrackerBird extends TamableAnimal {
+final class BonecrackerBird extends TamableAnimal implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return isBaby()?0:laying; }
+
     static final String ID="bonecracker_bird", DROP=ID+"_pecked_bone", EGG=ID+"_egg";
     static DeferredHolder<EntityType<?>, EntityType<BonecrackerBird>> TYPE;
     private static final EntityDataAccessor<Boolean> PECK=SynchedEntityData.defineId(BonecrackerBird.class,EntityDataSerializers.BOOLEAN);
     private int meal,alert,escape;
-    private int laying=6000+random.nextInt(6000);
+    private int laying=HarvestAnimal.BONE_EGG.duration(random);
     private Vec3 destination;
     private BlockPos perch;
 
@@ -51,7 +53,7 @@ final class BonecrackerBird extends TamableAnimal {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        laying=tag.getInt("Lay");
+        if (tag.contains("Lay")) laying=tag.getInt("Lay");
         meal=tag.getInt("Peck");
         entityData.set(PECK,meal>0);
         if (tag.contains("Perch")) perch=BlockPos.of(tag.getLong("Perch"));
@@ -99,7 +101,7 @@ final class BonecrackerBird extends TamableAnimal {
         if (!isBaby() && --laying<=0 && onGround() && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
             spawnAtLocation(Wildlife.get(EGG));
             playSound(SoundEvents.CHICKEN_EGG,.7f,.85f);
-            laying=6000+random.nextInt(6000);
+            laying=HarvestAnimal.BONE_EGG.duration(random);
         }
         if (alert>0) alert--;
         if (isTame() && alert==0 && tickCount%40==0 && getOwner() instanceof Player owner && distanceToSqr(owner)<400) {

@@ -254,6 +254,8 @@ final class ConduitEntity extends BlockEntity {
             return ConduitPorts.material(port);
         }
         if (part.kind==Kind.COMPUTE) return 3;
+        if (machine instanceof ResearchNode) return part.kind==Kind.ENERGY?3:part.kind==Kind.GAS?1:0;
+        if (machine instanceof RocketCore && part.kind==Kind.ENERGY) return 3;
         if (part.kind==Kind.ENERGY && (machine instanceof MachineEntity || machine instanceof ComputeServer.Entity
                 || machine instanceof PipeAssembler.Entity || machine instanceof GridPowerEntity grid && grid.generator)) return 3;
         if (machine instanceof PipeAssembler.Entity assembler) return MachinePortState.material(assembler.mode(face));

@@ -35,7 +35,7 @@ final class StorageMenu extends AbstractContainerMenu {
             ()->IMenuTypeExtension.create((id,inv,buf)->new StorageMenu(id,inv,null,null,buf.readBoolean(),buf.readBoolean())));
     static final int VALID=0,KIND=1,TIER=2,WIDTH=3,HEIGHT=4,DEPTH=5,CELLS=6,CAPACITY=7,AMOUNT=8,
             RATE=9,TYPES=10,LIMIT=11,MODE=12,AUTO=13,FACE=14,COUNT=15;
-    static final int OFF=0,INPUT=1,OUTPUT=2,TOGGLE=3,STORE=6,TAKE=7,ONE=8,QUICK=9,STORE_ONE=10;
+    static final int OFF=0,INPUT=1,OUTPUT=2,BOTH=3,TOGGLE=4,MARK=5,STORE=6,TAKE=7,ONE=8,QUICK=9,STORE_ONE=10;
     private static final AtomicLong SERIAL=new AtomicLong();
     private final Player owner;
     private final BlockEntity target;
@@ -99,7 +99,7 @@ final class StorageMenu extends AbstractContainerMenu {
         if (player.containerMenu!=player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()
                 || !allowed(player,target,hit)) return;
         var title=target instanceof StorageCore core?kindName(core.kind):target.getBlockState().getBlock().getName();
-        boolean warehouse=target instanceof StorageCore core && core.kind==Storage.Kind.ITEM && core.formed;
+        boolean warehouse=target instanceof StorageCore core && core.kind!=Storage.Kind.POWER && core.formed;
         player.openMenu(new SimpleMenuProvider((id,inv,p)->new StorageMenu(id,inv,target,hit,port,warehouse),
                 title),buf->{buf.writeBoolean(port);buf.writeBoolean(warehouse);});
         if (player.containerMenu instanceof StorageMenu menu && menu.target==target) menu.broadcastChanges();
@@ -126,7 +126,7 @@ final class StorageMenu extends AbstractContainerMenu {
         if (owner!=player) return false;
         if (target==null) return player.level().isClientSide;
         return allowed(player,target,hit) && (!(target instanceof StorageCore core)
-                || warehouse==(core.kind==Storage.Kind.ITEM && core.formed));
+                || warehouse==(core.kind!=Storage.Kind.POWER && core.formed));
     }
 
     private boolean usable(Player player) {
@@ -148,6 +148,8 @@ final class StorageMenu extends AbstractContainerMenu {
     long itemRevision() { return items.revision(); }
     long catalogRevision() { return items.catalog(); }
     FluidStack fluid() { return liquid; }
+    FluidStack fluid(int id) { return items.fluid(id); }
+    boolean media() { return warehouse && ready() && (kind()==Storage.Kind.LIQUID || kind()==Storage.Kind.GAS); }
     long version() { return revision; }
 
     @Override public void removed(Player player) {
@@ -182,24 +184,25 @@ final class StorageMenu extends AbstractContainerMenu {
                 data[RATE]=core.rate();
                 if (warehouse) {
                     data[TYPES]=stock.types();
-                    data[LIMIT]=core.typeLimit();
-                } else if (!port && (core.kind==Storage.Kind.LIQUID || core.kind==Storage.Kind.GAS)) fluid=stock.fluid();
+                    if (core.kind==Storage.Kind.ITEM) data[LIMIT]=core.typeLimit();
+                    else fluid=core.marked();
+                }
             }
         }
         boolean replace=revision==0 || core!=linked || formed!=valid() || reader!=null && !reader.active()
-                || data[MODE]!=values[MODE] || data[AUTO]!=values[AUTO] || data[FACE]!=values[FACE]
-                || !FluidStack.matches(fluid,liquid);
+                || data[MODE]!=values[MODE] || data[AUTO]!=values[AUTO] || data[FACE]!=values[FACE];
+        boolean selection=replace || !FluidStack.matches(fluid,liquid);
         if (replace) {
             revision=SERIAL.incrementAndGet();
             if (reader!=null) reader.close();
             reader=warehouse && formed?core.stock.watch():null;
             items.clear();
             linked=core;
-            liquid=fluid;
         }
-        if (replace || !Arrays.equals(data,values)) {
+        if (selection || !Arrays.equals(data,values)) {
+            liquid=fluid;
             values=data;
-            PacketDistributor.sendToPlayer(player,new View(containerId,revision,data,replace?liquid:null));
+            PacketDistributor.sendToPlayer(player,new View(containerId,revision,data,selection?liquid:null));
         }
         if (reader!=null && reader.pending() && sentAt!=player.level().getGameTime()) {
             var payload=items.batch(reader,player);
@@ -268,9 +271,11 @@ final class StorageMenu extends AbstractContainerMenu {
             if (msg.fluid!=null && msg.serial>menu.revision) {
                 menu.revision=msg.serial;
                 menu.items.clear();
-                menu.liquid=msg.fluid;
             }
-            if (menu.revision==msg.serial) menu.values=msg.values;
+            if (menu.revision==msg.serial) {
+                if (msg.fluid!=null) menu.liquid=msg.fluid;
+                menu.values=msg.values;
+            }
         });
         registrar.playToClient(Batch.TYPE,StreamCodec.ofMember(Batch::write,Batch::read),(msg,ctx)->{
             if (ctx.player().containerMenu instanceof StorageMenu menu && menu.warehouse
@@ -295,10 +300,10 @@ final class StorageMenu extends AbstractContainerMenu {
         if (core==null || !valid() || !core.operational() || core.transfer.busy()) return;
         if (target instanceof StoragePort p) {
             if (p.core()!=core || p.mode()!=values[MODE] || p.outward()!=face() || p.active!=(values[AUTO]!=0)) return;
-            if (action==TOGGLE && p.tier>=3 && p.mode()!=OFF) p.configure(p.mode(),!p.active);
-            else if (action>=OFF && action<=OUTPUT) {
+            if (action==TOGGLE && p.tier>=3 && (p.mode()==INPUT || p.mode()==OUTPUT)) p.configure(p.mode(),!p.active);
+            else if (action>=OFF && action<=BOTH) {
                 boolean iron=p.tier==2 && core.kind==Storage.Kind.POWER && action==OUTPUT;
-                p.configure(action,iron || p.tier>=3 && action!=OFF && p.active);
+                p.configure(action,iron || p.tier>=3 && (action==INPUT || action==OUTPUT) && p.active);
             }
             return;
         }
@@ -320,10 +325,22 @@ final class StorageMenu extends AbstractContainerMenu {
             return;
         }
         var held=getCarried();
-        if (held.isEmpty() || action!=STORE && action!=TAKE || action==STORE && core.stock.overflow()) return;
-        if (core.kind==Storage.Kind.POWER) battery(core,held,action==STORE);
-        else {
-            var result=StorageMedia.move(core,player,held,action==STORE,hit);
+        if (core.kind==Storage.Kind.POWER) {
+            if (!held.isEmpty() && (action==TAKE || action==STORE && !core.stock.overflow())) battery(core,held,action==STORE);
+        } else {
+            if (reader==null || !reader.active() || index< -1 || limited(index)) return;
+            var sample=fluid(index);
+            if (index>=0 && !core.stock.has(index,sample)) return;
+            if (action==MARK && held.isEmpty()) {
+                core.mark(sample);
+                return;
+            }
+            if (held.isEmpty() || action!=STORE && action!=TAKE || action==STORE && core.stock.overflow()) return;
+            if (index<0 && action==TAKE) {
+                if (!FluidStack.matches(core.marked(),liquid) || liquid.isEmpty() && core.stock.size()!=1) return;
+                sample=liquid;
+            }
+            var result=StorageMedia.move(core,player,held,action==STORE,hit,sample);
             if (result!=null) replaceOne(held,result.item());
         }
     }
@@ -355,7 +372,8 @@ final class StorageMenu extends AbstractContainerMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player,int index) {
-        if (index<0 || index>=slots.size() || !valid() || !usable(player) || !(target instanceof StorageCore core) || core!=linked
+        if (index<0 || index>=slots.size() || !valid() || !usable(player) || !(target instanceof StorageCore core)
+                || core.kind!=Storage.Kind.ITEM || core!=linked
                 || reader==null || !reader.active() || !core.operational() || core.stock.overflow() || !core.transfer.begin())
             return ItemStack.EMPTY;
         try {

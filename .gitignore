@@ -76,6 +76,9 @@
 !/src/main/resources/assets/miststar/figurines/clocks.dat
 !/src/main/resources/assets/miststar/figurines/index.txt
 !/src/main/resources/assets/miststar/portraits/*.bin
+!/src/main/resources/assets/miststar/geometry/
+!/src/main/resources/assets/miststar/geometry/research.bin
+!/src/main/resources/assets/miststar/geometry/rocket.bin
 /src/**/.*
 /src/**/credentials.json
 /src/**/secrets.json

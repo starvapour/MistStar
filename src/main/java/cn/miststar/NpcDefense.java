@@ -17,6 +17,11 @@ import static cn.miststar.NpcRole.*;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import static cn.miststar.weather.WeatherKind.*;
 
 final class NpcDefense extends Goal {
@@ -28,6 +33,8 @@ final class NpcDefense extends Goal {
     private boolean protecting, escaping, approaching;
     private NpcShot shot;
     private int deadline, nextMove, nextHit, nextWarning, evadeAt, nextCall;
+    private int recoilUntil;
+    private Vec3 recoil = Vec3.ZERO;
 
     NpcDefense(LanxingNpc npc) {
         this.npc = npc;
@@ -108,6 +115,11 @@ final class NpcDefense extends Goal {
     // 错开居民采样时间，已进屋时仍按屋外强度判断风暴是否过去
     void tick(ServerLevel level) {
         if (threat != null && finished()) disengage();
+        if (npc.tickCount < recoilUntil) {
+            npc.getNavigation().stop();
+            npc.setDeltaMovement(recoil.x, npc.getDeltaMovement().y, recoil.z);
+            return;
+        }
         flight.tick(threat);
         if (threat != null) {
             if (shot != null && shot.tick()) shot = null;
@@ -142,9 +154,11 @@ final class NpcDefense extends Goal {
 
     private BlockPos tree(ServerLevel level, BlockPos pos) {
         var trunk = Shore.block(Clearspace.LOG);
+        long sections = AiSearch.sections(level, pos, 14, 3, state -> state.is(trunk));
+        if (sections == 0) return null;
         // 检查树旁的实际屏蔽效果，孤立原木不提供防护
         for (BlockPos p : BlockPos.withinManhattan(pos, 14, 3, 14)) {
-            if (!level.hasChunkAt(p) || !level.getBlockState(p).is(trunk)) continue;
+            if (!AiSearch.contains(sections, p) || !level.hasChunkAt(p) || !level.getBlockState(p).is(trunk)) continue;
             for (BlockPos near : BlockPos.withinManhattan(p, 2, 1, 2))
                 if (level.hasChunkAt(near) && fits(level, near) && Clearspace.sheltered(level, near)) return near.immutable();
         }
@@ -154,7 +168,9 @@ final class NpcDefense extends Goal {
     private boolean fits(ServerLevel level, BlockPos p) {
         if (npc.aquatic() ? !level.isWaterAt(p)
                 : !level.getBlockState(p.below()).entityCanStandOn(level, p.below(), npc) || !level.getFluidState(p).isEmpty()) return false;
-        return level.noCollision(npc, npc.getBoundingBox().move(Vec3.atBottomCenterOf(p).subtract(npc.position())));
+        var step = Vec3.atBottomCenterOf(p).subtract(npc.position());
+        return !hazard(level.getBlockState(p.below())) && safe(step)
+                && level.noCollision(npc, npc.getBoundingBox().move(step));
     }
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
@@ -361,6 +377,54 @@ final class NpcDefense extends Goal {
     private void dodge() {
         Vec3 away = npc.position().subtract(threat.position()).multiply(1, 0, 1).normalize();
         double side = npc.getRandom().nextBoolean() ? .3 : -.3;
-        npc.setDeltaMovement(away.scale(.42).add(-away.z * side, npc.onGround() ? .32 : 0, away.x * side));
+        steer(away.scale(.42).add(-away.z * side, npc.onGround() ? .32 : 0, away.x * side));
+    }
+
+    static boolean thorns(BlockState state) {
+        return state.getBlock() instanceof Frontier part && part.barbed() || Needlewood.host(state);
+    }
+
+    static boolean hazard(BlockState state) {
+        if (state.isAir()) return false;
+        return thorns(state) || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH)
+                || state.is(Blocks.LAVA) || state.is(BlockTags.FIRE) || CampfireBlock.isLitCampfire(state)
+                || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.POWDER_SNOW)
+                || state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.WITHER_ROSE);
+    }
+
+    // 步行由寻路节点评估危险。急闪、滑翔和绕飞会跳过寻路，只检查前方短距离内的碰撞体积
+    private boolean safe(Vec3 step) {
+        var level = npc.level();
+        var box = npc.getBoundingBox().move(step).inflate(.08, 0, .08);
+        int x=Mth.floor(box.minX), z=Mth.floor(box.minZ), endX=Mth.floor(box.maxX), endZ=Mth.floor(box.maxZ);
+        if (!level.hasChunksAt(x,z,endX,endZ)) return false;
+        for (var p : BlockPos.betweenClosed(x,Mth.floor(box.minY),z,endX,Mth.floor(box.maxY),endZ))
+            if (hazard(level.getBlockState(p))) return false;
+        return true;
+    }
+
+    void steer(Vec3 step) {
+        if (safe(step)) {
+            npc.setDeltaMovement(step);
+            return;
+        }
+        var turn = new Vec3(-step.z, step.y, step.x);
+        if (safe(turn)) npc.setDeltaMovement(turn);
+        else {
+            turn = new Vec3(step.z, step.y, -step.x);
+            if (safe(turn)) npc.setDeltaMovement(turn);
+            else npc.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    // 被推入接触区时照常受伤，先沿树干外法线退开，随后恢复原任务
+    void backAway(BlockPos trunk) {
+        if (!npc.isEffectiveAi() || !npc.isAlive() || npc.isPassenger()) return;
+        var away = npc.position().subtract(Vec3.atCenterOf(trunk)).multiply(1, 0, 1).normalize().scale(.22);
+        if (!safe(away)) return;
+        recoil = away;
+        recoilUntil = npc.tickCount + 3;
+        npc.getNavigation().stop();
+        npc.setDeltaMovement(away.x, npc.getDeltaMovement().y, away.z);
     }
 }

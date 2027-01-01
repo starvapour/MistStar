@@ -95,7 +95,11 @@ public final class SiphonAlgae extends Block implements HarvestTempo.Growth {
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,
                                                          Player player,InteractionHand hand,BlockHitResult hit) {
-        if (!stack.is(Items.SHEARS) || s.getValue(GROWTH)!=THICK) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.is(Items.SHEARS)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (s.getValue(GROWTH)!=THICK) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.film");
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel server) {
             if (!w.getBlockState(p).equals(s) || !s.canSurvive(w,p) || !server.setBlockAndUpdate(p,s.setValue(GROWTH,0)))

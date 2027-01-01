@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-final class Roost extends WaterAnimal {
+final class Roost extends WaterAnimal implements HarvestAnimal.Target {
     static final int WIDTH=54, HEIGHT=8, DRAFT=6;
     static final float UNIT=.75f, RISE=.5f;
     static final double PAD=.16*RISE;
@@ -171,6 +172,18 @@ final class Roost extends WaterAnimal {
         return deck().add(0,RoostGeometry.bob(this,0),0).add(BLOOMS.get(index).yRot((float)Math.toRadians(-getYRot())));
     }
 
+    // 剪过的花位射线落在下方背甲。只认命中的这一丛，不借用相邻花位的计时。
+    @Override public int harvestRemaining(Vec3 hit) {
+        if (hit==null) return 0;
+        for (int i=0;i<regrow.length;i++) {
+            if (regrow[i]<=0) continue;
+            var center=flowerCenter(i);
+            if (Math.abs(hit.x-center.x)<=.75 && Math.abs(hit.z-center.z)<=.75
+                    && Math.abs(hit.y-center.y)<=1.25) return regrow[i];
+        }
+        return 0;
+    }
+
     boolean rooted(int index) { return (entityData.get(FLOWERS)&(1<<(index+BLOOMS.size())))!=0; }
 
     private void root(int index,int delay) {
@@ -194,29 +207,43 @@ final class Roost extends WaterAnimal {
         }
     }
 
-    private net.minecraft.world.InteractionResult collectSeed(net.minecraft.world.entity.player.Player player,
+    private void bloomWait(Player player,int index,BlockPos at,String key) {
+        if (!(level() instanceof ServerLevel world) || !world.hasChunkAt(at) || !world.mayInteract(player,at)) return;
+        if (rooted(index) && world.isWaterAt(at)) key="message.miststar.harvest.bloom_water";
+        HarvestAnimal.waiting(player,regrow[index],key);
+    }
+
+    private net.minecraft.world.InteractionResult collectSeed(Player player,
             net.minecraft.world.item.ItemStack tool,boolean plant) {
         var pass=net.minecraft.world.InteractionResult.PASS;
         if (!player.mayBuild() || player.isSpectator()) return pass;
         int index=aimedBloom(player);
-        if (index<0 || (plant ? blooms(index) || rooted(index) : !blooms(index))) return pass;
+        if (index<0 || plant && blooms(index)) return pass;
         var center=flowerCenter(index);
         var at=BlockPos.containing(center.add(0,.06,0));
         if (!level().hasChunkAt(at) || !level().mayInteract(player,at)) return pass;
+        if (plant ? rooted(index) : !blooms(index)) {
+            bloomWait(player,index,at,plant?"message.miststar.harvest.bloom_rooted":"message.miststar.harvest.bloom_seed");
+            return pass;
+        }
         if (level() instanceof ServerLevel world) {
             if (plant) {
                 root(index,(regrow[index]+1)/2);
                 tool.consume(1,player);
             } else {
-                if (world.isWaterAt(at) || !BloomSeed.release(world,center)) return pass;
-                root(index,6000);
+                if (world.isWaterAt(at)) {
+                    HarvestAnimal.notice(player,"message.miststar.harvest.bloom_water");
+                    return pass;
+                }
+                if (!BloomSeed.release(world,center)) return pass;
+                root(index,HarvestTempo.Cycle.SOFT.duration(world)/2);
                 player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(Wildlife.get(BloomSeed.SHELL)));
             }
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    private int aimedBloom(net.minecraft.world.entity.player.Player player) {
+    private int aimedBloom(Player player) {
         var eye=player.getEyePosition();
         var end=eye.add(player.getLookAngle().scale(player.entityInteractionRange()));
         int selected=-1;
@@ -234,16 +261,18 @@ final class Roost extends WaterAnimal {
         return selected;
     }
 
-    @Override public net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand) {
+    @Override public net.minecraft.world.InteractionResult mobInteract(Player player,net.minecraft.world.InteractionHand hand) {
         var tool=player.getItemInHand(hand);
         if (tool.is(Wildlife.get(BloomSeed.SHELL))) return collectSeed(player,tool,true);
         if (hand==net.minecraft.world.InteractionHand.MAIN_HAND && tool.isEmpty() && player.getOffhandItem().isEmpty())
             return collectSeed(player,tool,false);
         int flower=tool.is(net.minecraft.world.item.Items.SHEARS) ? aimedBloom(player) : -1;
+        if (flower>=0 && !blooms(flower) && player.mayBuild() && !player.isSpectator())
+            bloomWait(player,flower,BlockPos.containing(flowerCenter(flower).add(0,.06,0)),"message.miststar.harvest.bloom_shears");
         if (flower<0 || !blooms(flower))
             return super.mobInteract(player,hand);
-        if (!level().isClientSide) {
-            regrow[flower]=6000;
+        if (level() instanceof ServerLevel world) {
+            regrow[flower]=HarvestTempo.Cycle.SOFT.duration(world)/2;
             entityData.set(FLOWERS,entityData.get(FLOWERS)&~(1<<flower));
             tool.hurtAndBreak(1,player,hand==net.minecraft.world.InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             player.getInventory().placeItemBackInInventory(Shore.Bloom.flower(bloomTone(flower)));

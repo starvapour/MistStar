@@ -1,6 +1,7 @@
 package cn.miststar;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import net.minecraft.world.level.ItemLike;
 import org.lwjgl.glfw.GLFW;
@@ -14,13 +15,15 @@ final class AdminFeatherScreen extends Screen {
     private static final int ICE = 0xFFB3EDFF;
     private static final int[] TINTS = {
         0xFF8EE3A4, 0xFFB8E986, 0xFFFFD887, 0xFF7FD2FF,
-        0xFF9AC5FF, 0xFFE6AEFF, 0xFFFFB7D5, 0xFFFF9C6B
+        0xFF9AC5FF, 0xFFE6AEFF, 0xFFFFB7D5, 0xFF62EFDA, 0xFFFF9C6B
     };
 
-    record Entry(String key,ItemLike icon) {}
+    record Entry(String key,ItemLike icon,FeatherMachines.Plan machine) {
+        Entry(String key,ItemLike icon) { this(key,icon,null); }
+    }
     record Group(String key,Entry... entries) {}
     record Page(String key,Group... groups) {}
-    private record Point(Entry entry,int x,int y) {}
+    private record Point(Entry entry,int x,int y,Component first,Component second) {}
     private record Row(int y,int count) {}
     private record Band(String key,int top,int bottom,int rows) {}
     final Page[] pages={
@@ -404,6 +407,7 @@ final class AdminFeatherScreen extends Screen {
                         new Entry("ascending_cloud", Wildlife.get(AscendingCloud.DROP))),
                 new Group("npc_roles", npcRoles()),
                 new Group("field_settlements", settlements())),
+        new Page("machines",machines()),
         new Page("tools",
                 new Group("survey",
                         new Entry("unlock_all", Items.KNOWLEDGE_BOOK),
@@ -425,6 +429,15 @@ final class AdminFeatherScreen extends Screen {
                         new Entry("to_storm", Items.LIGHTNING_ROD),
                         new Entry("to_cocoon", Items.NETHER_STAR))),
     };
+
+    private static Group[] machines() {
+        var groups=new LinkedHashMap<String,List<Entry>>();
+        for (var plan:FeatherMachines.PLANS)
+            groups.computeIfAbsent(plan.group(),s->new ArrayList<>()).add(
+                    new Entry(plan.action(),plan.icon().apply(plan.minimum()),plan));
+        return groups.entrySet().stream().map(e->new Group("machine_"+e.getKey(),e.getValue().toArray(Entry[]::new)))
+                .toArray(Group[]::new);
+    }
 
     private static Entry[] npcRoles() {
         var entries=new ArrayList<Entry>();
@@ -460,6 +473,7 @@ final class AdminFeatherScreen extends Screen {
     private final List<Row> rows=new ArrayList<>();
     private final List<Band> bands=new ArrayList<>();
     private int page,span,tall;
+    private static int grade=FeatherMachines.AUTO;
     private double cx,cy,zoom,downX,downY;
     private boolean pressing,moved;
     private static final int TOP=47;
@@ -468,6 +482,8 @@ final class AdminFeatherScreen extends Screen {
     static void open() { Minecraft.getInstance().setScreen(new AdminFeatherScreen()); }
     @Override public boolean isPauseScreen() { return false; }
     private Component label(String key) { return Component.translatable("projection.miststar."+key); }
+    private boolean machinePage() { return pages[page].key.equals("machines"); }
+    private int top() { return machinePage()?TOP+21:TOP; }
     private int bottom() { return height-27; }
 
     @Override protected void init() {
@@ -480,7 +496,8 @@ final class AdminFeatherScreen extends Screen {
         int longest=0;
         int groupCount=pages[page].groups.length;
         for (var group:pages[page].groups) longest=Math.max(longest,group.entries.length);
-        for (int n=pages[page].key.equals("tools")?4:1;n<=longest;n++) {
+        if (machinePage()) columns=Math.clamp((width-102)/68,3,12);
+        else for (int n=pages[page].key.equals("tools")?4:1;n<=longest;n++) {
             int lines=0;
             for (var group:pages[page].groups) lines+=Math.ceilDiv(group.entries.length,columns(group,n));
             double totalH=lines*49+Math.max(0,groupCount-1)*10;
@@ -497,7 +514,7 @@ final class AdminFeatherScreen extends Screen {
             for (int i=0;i<group.entries.length;i+=perRow) {
                 int count=Math.min(perRow,group.entries.length-i);
                 rows.add(new Row(y,count));
-                for (int j=0;j<count;j++) points.add(new Point(group.entries[i+j],110+j*68,y));
+                for (int j=0;j<count;j++) points.add(point(group.entries[i+j],110+j*68,y));
                 span=Math.max(span,76+count*68);
                 y+=49;
                 lineCount++;
@@ -505,8 +522,25 @@ final class AdminFeatherScreen extends Screen {
             bands.add(new Band(group.key,startY,y-49,lineCount));
             if (g+1<groupCount) y+=10;
         }
-        tall=y;
+        tall=y+(machinePage()?4:0);
         fit();
+    }
+
+    // 换行只在建页时计算。平衡两行像素宽度，保留同一机型后面的编号。
+    private Point point(Entry entry,int x,int y) {
+        Component title=entry.machine==null?label(entry.key):entry.machine.label();
+        if (entry.machine!=null && font.width(title)>62) {
+            String text=title.getString();
+            int cut=-1,best=font.width(title);
+            for (int i=text.indexOf(' ');i>0;i=text.indexOf(' ',i+1)) {
+                if (i+1>=text.length() || Character.isDigit(text.charAt(i+1))) continue;
+                int pixels=Math.max(font.width(text.substring(0,i)),font.width(text.substring(i+1)));
+                if (pixels<best) { best=pixels; cut=i; }
+            }
+            if (cut>0) return new Point(entry,x,y,Component.literal(text.substring(0,cut)),
+                    Component.literal(text.substring(cut+1)));
+        }
+        return new Point(entry,x,y,title,null);
     }
 
     private int columns(Group group,int adaptive) {
@@ -515,16 +549,19 @@ final class AdminFeatherScreen extends Screen {
     }
 
     private void fit() {
-        zoom=Math.min(1.25,Math.min((width-26.)/span,(bottom()-TOP-6.)/tall));
+        zoom=Math.min(1.25,(width-26.)/span);
+        if (!machinePage()) zoom=Math.min(zoom,(bottom()-TOP-6.)/tall);
         cx=(width-span*zoom)/2;
-        cy=(TOP+bottom()-(tall-49)*zoom)/2-5*zoom;
+        cy=machinePage() && tall*zoom>bottom()-top()?top()+20*zoom:middle();
         pressing=false;
     }
 
-    private boolean inside(double x,double y) { return x>=9 && x<width-9 && y>=TOP && y<bottom(); }
+    private double middle() { return (top()+bottom()-(tall-49)*zoom)/2-5*zoom; }
+    private boolean inside(double x,double y) { return x>=9 && x<width-9 && y>=top() && y<bottom(); }
     private Entry hit(double x,double y) {
         if (inside(x,y)) for (var q:points)
-            if (Math.abs((x-cx)/zoom-q.x)<33 && Math.abs((y-cy)/zoom-q.y-5)<22) return q.entry;
+            if (Math.abs((x-cx)/zoom-q.x)<33 && (y-cy)/zoom-q.y>-17
+                    && (y-cy)/zoom-q.y<(q.second==null?27:32)) return q.entry;
         return null;
     }
     private void change(int index) {
@@ -546,6 +583,10 @@ final class AdminFeatherScreen extends Screen {
             change((int)((x-10)*pages.length/(width-20)));
             return true;
         }
+        if (machinePage() && y>=TOP && y<top() && x>=10 && x<width-10) {
+            grade=(int)((x-10)*(FeatherMachines.ICE+2)/(width-20))-1;
+            return true;
+        }
         pressing=inside(x,y);
         moved=false;
         downX=x;
@@ -560,10 +601,18 @@ final class AdminFeatherScreen extends Screen {
     }
     private void constrain() {
         cx=Math.clamp(cx,30-span*zoom,width-30);
-        cy=Math.clamp(cy,TOP+12-(tall-49)*zoom,bottom()-12);
+        if (machinePage()) {
+            cy=tall*zoom<=bottom()-top()?middle():Math.clamp(cy,bottom()-(tall-20)*zoom,top()+20*zoom);
+        } else cy=Math.clamp(cy,TOP+12-(tall-49)*zoom,bottom()-12);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
         if (!inside(x,y)) return false;
+        if (machinePage() && !hasControlDown()) {
+            cy+=dy*49*zoom;
+            constrain();
+            moved=true;
+            return true;
+        }
         double old=zoom;
         zoom=Math.clamp(zoom*Math.pow(1.2,dy),Math.min(.25,zoom),2.5);
         cx=x+(cx-x)*zoom/old;
@@ -577,6 +626,12 @@ final class AdminFeatherScreen extends Screen {
         pressing=false;
         var entry=hit(x,y);
         if (moved || entry==null || entry!=hit(downX,downY)) return true;
+        if (entry.machine!=null) {
+            int tier=entry.machine.grade(grade);
+            minecraft.player.connection.sendCommand(AdminFeather.COMMAND+" "+entry.key+(tier<0?"":" "+tier));
+            onClose();
+            return true;
+        }
         if (entry.key.equals("cocoon_sky")) {
             if (minecraft.level.dimension()==Cocoon.KEY) minecraft.setScreen(new CocoonSkyScreen(this));
             else minecraft.player.displayClientMessage(Component.translatable("admin.miststar.sky_unavailable"),true);
@@ -663,28 +718,59 @@ final class AdminFeatherScreen extends Screen {
             if (i==page) g.fill(l,42,r-1,44,tint);
             caption(g,label(pages[i].key),(l+r)/2,30,r-l-5,i==page ? tint : ICE);
         }
-        g.fill(9,TOP,width-9,bottom(),0xE0061725);
-        g.enableScissor(9,TOP,width-9,bottom());
+        if (machinePage()) {
+            int count=FeatherMachines.ICE+2;
+            for (int i=0;i<count;i++) {
+                int l=10+i*(width-20)/count,r=10+(i+1)*(width-20)/count;
+                boolean selected=i==grade+1;
+                g.fill(l,TOP,r-1,top()-3,selected?0xFF24506A:0xE411293C);
+                if (selected) g.fill(l,top()-5,r-1,top()-3,tint);
+                var tier=i==0 || i==count-1?FeatherMachines.gradeName(i-1)
+                        :label("build_grade_"+MachineGuide.TIERS.get(i-1));
+                caption(g,tier,(l+r)/2,TOP+5,r-l-5,selected?tint:ICE);
+            }
+        }
+        g.fill(9,top(),width-9,bottom(),0xE0061725);
+        g.enableScissor(9,top(),width-9,bottom());
         var hot=hit(x,y);
         g.pose().pushPose();
         g.pose().translate(cx,cy,0);
         g.pose().scale((float)zoom,(float)zoom,1);
         for (var band:bands) {
             int mid=(band.top+band.bottom)/2;
+            // 长产线分组滚动时，在当前可见的几行中间保留一处组名
+            if (machinePage() && band.rows>1) {
+                int first=Math.max(band.top,(int)Math.ceil((top()-cy)/zoom)+7);
+                int last=Math.min(band.bottom,(int)Math.floor((bottom()-cy)/zoom)-7);
+                if (first<=last) mid=(first+last)/2;
+            }
             caption(g,label(band.key),35,mid-4,66,tint);
             if (band.rows>1) g.vLine(73,band.top,band.bottom,0xFF376278);
         }
         for (var row:rows) g.hLine(73,110+(row.count-1)*68,row.y,0xFF376278);
         for (var q:points) {
+            if (cy+(q.y+32)*zoom<top() || cy+(q.y-16)*zoom>bottom()) continue;
             boolean active=hot==q.entry;
-            PdaScreen.hex(g,q.x,q.y,15,active ? 0xFFFFFFFF : tint);
+            var plan=q.entry.machine;
+            boolean display=plan!=null && plan.display(grade);
+            PdaScreen.hex(g,q.x,q.y,15,active ? 0xFFFFFFFF : display ? 0xFF78909F : tint);
             PdaScreen.hex(g,q.x,q.y,14,active ? 0xFF326883 : 0xFF122E40);
-            g.renderItem(q.entry.icon.asItem().getDefaultInstance(),q.x-8,q.y-8);
-            caption(g,label(q.entry.key),q.x,q.y+15,65,active ? tint : ICE);
+            var icon=plan==null?q.entry.icon:plan.icon().apply(plan.grade(grade));
+            g.renderItem(icon.asItem().getDefaultInstance(),q.x-8,q.y-8);
+            int color=active?tint:display?0xFFA4B9C6:ICE;
+            caption(g,q.first,q.x,q.y+(q.second==null?15:14),plan==null?65:62,color);
+            if (q.second!=null) caption(g,q.second,q.x,q.y+23,62,color);
         }
         g.pose().popPose();
+        if (machinePage() && tall*zoom>bottom()-top()) {
+            int h=bottom()-top();
+            int y1=top()+(int)((top()+20*zoom-cy)*h/(tall*zoom));
+            g.fill(width-13,y1,width-10,y1+Math.max(4,(int)(h*h/(tall*zoom))),tint);
+        }
         g.disableScissor();
-        var hint=hot==null ? label("navigation") : Component.translatable("admin.miststar."+hot.key);
+        var hint=hot==null ? label(machinePage()?"machine_navigation":"navigation")
+                : hot.machine==null ? Component.translatable("admin.miststar."+hot.key)
+                : Component.translatable("admin.miststar.machine_hint",hot.machine.description(grade));
         caption(g,hint,width/2,height-17,width-20,hot==null ? ICE : tint);
     }
 }

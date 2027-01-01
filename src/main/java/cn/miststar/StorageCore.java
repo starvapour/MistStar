@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 // 每个单元只持久化自己的库存。整机视图由成形时选出的单元临时维护
 final class StorageCore extends BlockEntity {
@@ -37,8 +38,20 @@ final class StorageCore extends BlockEntity {
     private BlockPos frontCenter;
     private List<BlockPos> portPositions=List.of(),cellPositions=List.of();
     long shown;
-    int tint;
+    int tint,shownTypes;
     String medium="";
+    private FluidStack output=FluidStack.EMPTY;
+
+    FluidStack marked() { return output; }
+    void mark(FluidStack sample) {
+        output=sample.isEmpty()?FluidStack.EMPTY:sample.copyWithAmount(1);
+        changed();
+    }
+
+    FluidStack displayedFluid() {
+        if (!output.isEmpty() && !stock.drain(output,1,true).isEmpty()) return output;
+        return stock.fluid();
+    }
 
     StorageCore(BlockPos pos,BlockState state) {
         super(TYPE.get(),pos,state);
@@ -153,6 +166,7 @@ final class StorageCore extends BlockEntity {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.saveAdditional(tag,provider);
         local.save(tag,provider);
+        if (!output.isEmpty()) tag.put("OutputFilter",output.saveOptional(provider));
         if (jacket) {
             tag.putBoolean("VacuumJacket",true);
             var contents=tag.getCompound(StorageStock.KEY);
@@ -172,11 +186,14 @@ final class StorageCore extends BlockEntity {
             portPositions=positions(tag,"Ports",portPositions);
             cells=tag.getInt("Cells");
             shown=tag.getLong("Amount");
+            shownTypes=tag.getInt("Types");
             medium=tag.getString("Medium");
             tint=tag.getInt("Tint");
         } else {
             jacket=kind==Storage.Kind.LIQUID && tier==4 && tag.getBoolean("VacuumJacket");
             local.load(tag,provider);
+            var filter=FluidStack.parseOptional(provider,tag.getCompound("OutputFilter"));
+            output=StorageMedia.allowed(kind,filter)?filter.copyWithAmount(1):FluidStack.EMPTY;
             dirty=true;
         }
     }
@@ -209,7 +226,8 @@ final class StorageCore extends BlockEntity {
         if (kind==Storage.Kind.ITEM && stock.size()>0)
             tag.putString("Medium",BuiltInRegistries.ITEM.getKey(stock.sample(0).getItem()).toString());
         if (kind==Storage.Kind.GAS || kind==Storage.Kind.LIQUID) {
-            var fluid=stock.fluid();
+            tag.putInt("Types",stock.types());
+            var fluid=displayedFluid();
             if (!fluid.isEmpty()) {
                 tag.putString("Medium",BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
                 var key=MaterialPhases.key(fluid.getFluid());

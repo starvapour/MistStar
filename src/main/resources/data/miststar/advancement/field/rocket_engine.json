@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:rocket_main_engine"
+    },
+    "title": {
+      "translate": "advancement.miststar.rocket_engine"
+    },
+    "description": {
+      "translate": "advancement.miststar.rocket_engine.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

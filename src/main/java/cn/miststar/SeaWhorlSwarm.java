@@ -23,6 +23,7 @@ final class SeaWhorlSwarm extends WaterAnimal {
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private boolean wheel=true;
     private Vec3 course=Vec3.ZERO;
+    private int stunned;
     static void register() {
         TYPE=Wildlife.animal(ID,SeaWhorlSwarm::new,1.84f,.82f,()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,32));
         Wildlife.item(DROP,()->new Item(new Item.Properties()));
@@ -75,28 +76,41 @@ final class SeaWhorlSwarm extends WaterAnimal {
             Wildlife.award(player,"still_the_wheel");
     }
     void sweep(ServerLevel w) {
+        if (stunned>0) return;
         for (var whale:w.getEntitiesOfClass(EchoBasinWhale.class,getBoundingBox().inflate(36,12,36),
                 e->e.isAlive() && e.isInWater() && hasLineOfSight(e))) {
             var away=whale.position().subtract(position()).multiply(1,0,1);
             whale.retreat(away.lengthSqr()<.01?course.reverse():away.normalize());
         }
-        int budget=18;
-        for (var e:w.getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(FRONT,1,FRONT),
-                other->other instanceof WaterAnimal || other instanceof Player)) {
-            if (!exposed(e)) continue;
+        var front=new java.util.ArrayList<LivingEntity>(18);
+        w.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(LivingEntity.class),
+                getBoundingBox().inflate(FRONT,1,FRONT),this::exposed,front,18);
+        for (var e:front) {
             if (e instanceof AuroraFish && e.distanceToSqr(this)<9) {
                 w.sendParticles(ParticleTypes.ELECTRIC_SPARK,e.getX(),e.getY(),e.getZ(),8,.45,.22,.45,.06);
                 hurt(damageSources().mobAttack(e),3);
-                if (!isAlive()) return;
+                if (!isAlive() || stunned>0) return;
             } else e.hurt(damageSources().mobAttack(this),2);
-            if (--budget==0) break;
         }
+    }
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        // 普通袭击不会改变整群的方向，电击会短暂打断前沿的取食
+        if (isAlive() && isEffectiveAi() && (hit.getEntity() instanceof AuroraFish
+                || hit.is(net.minecraft.world.damagesource.DamageTypes.LIGHTNING_BOLT))) {
+            stunned=30;
+            var from=hit.getSourcePosition();
+            var away=from==null?Vec3.ZERO:position().subtract(from).multiply(1,0,1);
+            course=away.lengthSqr()>.01?away.normalize():Vec3.directionFromRotation(0,getYRot()+180);
+        }
+        return true;
     }
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         var w=(ServerLevel)level();
         if (course.lengthSqr()<.01) course=Vec3.directionFromRotation(0,getYRot());
-        var v=course.scale(.27);
+        if (stunned>0) stunned--;
+        var v=course.scale(stunned>0?.08:.27);
         var next=BlockPos.containing(position().add(course.scale(2)));
         if (!wet(w,next) || !w.noCollision(this,getBoundingBox().move(v))) {
             course=course.yRot((float)(Math.PI*(.65+random.nextFloat()*.7)));

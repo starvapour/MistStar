@@ -221,13 +221,25 @@ class Ironbark extends TreePart {
             super.onRemove(s,w,p,next,moving);
         }
 
+        static int remaining(ServerLevel w,BlockPos p,BlockState s) {
+            if (s.getValue(SEAL)==0) return 0;
+            long deadline=PlantHarvest.get(w).barkDeadline(p);
+            if (deadline>0) return Math.clamp((deadline-System.currentTimeMillis()+49)/50,0,Integer.MAX_VALUE);
+            int left=HarvestTempo.scheduled(w,p,s.getBlock());
+            return left>0 && s.getValue(SEAL)==1?left+260:left;
+        }
+
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
             var tool=player.getMainHandItem();
-            if (s.getValue(SEAL)!=0) return InteractionResult.PASS;
             boolean blade=tool.getItem() instanceof SwordItem sword
                     && (sword.getTier()==BARK_TIER || !Blocks.DIAMOND_ORE.defaultBlockState().is(sword.getTier().getIncorrectBlocksForDrops()));
             if (!blade && (!tool.is(ItemTags.PICKAXES)
                     || !tool.isCorrectToolForDrops(Blocks.IRON_ORE.defaultBlockState()))) return InteractionResult.PASS;
+            if (s.getValue(SEAL)!=0) {
+                if (w instanceof ServerLevel && player.mayBuild() && w.mayInteract(player,p))
+                    HarvestAnimal.notice(player,blade && s.getValue(DRAWN)?"message.miststar.ironbark_drawn":"message.miststar.harvest.plant.bark");
+                return InteractionResult.PASS;
+            }
             // 手中的刃和镐分别取脂与取皮。两者共用真实的采口，旧命中和未完成的采口不能再次结算。
             if (player.isSpectator() || !player.mayBuild() || !w.mayInteract(player,p)
                     || !w.hasChunksAt(p.below(),p.above(3)) || w.getBlockState(p)!=s) return InteractionResult.FAIL;
@@ -238,8 +250,7 @@ class Ironbark extends TreePart {
                         || (!(next.getBlock() instanceof Forgewire) && !next.is(Shore.block(ID+"_side_fork")))
                         || player.getEyePosition().distanceToSqr(hit.getLocation())>25) return InteractionResult.FAIL;
                 if (s.getValue(DRAWN)) {
-                    if (!w.isClientSide) player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "message.miststar.ironbark_drawn"),true);
+                    HarvestAnimal.notice(player,"message.miststar.ironbark_drawn");
                     return InteractionResult.FAIL;
                 }
             }

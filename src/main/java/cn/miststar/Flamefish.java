@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +32,8 @@ final class Flamefish extends AbstractFish {
     private BlockPos home;
     private BlockPos alarm;
     private int remaining;
+    private Vec3 scatter=Vec3.ZERO;
+    private int scattering;
 
     Flamefish(EntityType<? extends Flamefish> type, Level level) {
         super(type, level);
@@ -48,9 +51,9 @@ final class Flamefish extends AbstractFish {
         // 不区分来源，离开海树后恢复自由游动。
         goalSelector.addGoal(4, new RandomSwimmingGoal(this, 0.85, 40) {
             @Override
-            public boolean canUse() { return home == null && remaining == 0 && super.canUse(); }
+            public boolean canUse() { return home == null && remaining == 0 && scattering == 0 && super.canUse(); }
             @Override public boolean canContinueToUse() {
-                return home == null && remaining == 0 && super.canContinueToUse(); }
+                return home == null && remaining == 0 && scattering == 0 && super.canContinueToUse(); }
         });
     }
 
@@ -65,7 +68,11 @@ final class Flamefish extends AbstractFish {
         if (!admin && (!PlanetEcology.nativeWorld(level) || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
                 || !level.hasNearbyAlivePlayer(branch.getX(), branch.getY(), branch.getZ(), 32))) return 0;
         // 相邻海树共享鱼群额度，按水域而非按每根枝条补群
-        int nearby = level.getEntitiesOfClass(Flamefish.class, new AABB(branch).inflate(14)).size();
+        var school=new java.util.ArrayList<Flamefish>(6);
+        level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Flamefish.class),
+                new AABB(branch).inflate(14),fish->true,school,6);
+        int nearby=school.size();
+        if (nearby>=6) return 0;
         int count = Math.min(6 - nearby, 3 + level.random.nextInt(3));
         int added = 0;
         for (int i = 0; i < 24 && added < count; i++) {
@@ -129,16 +136,39 @@ final class Flamefish extends AbstractFish {
     }
 
     static void alert(ServerLevel level, BlockPos pos) {
+        alert(level.getEntitiesOfClass(Flamefish.class, new AABB(pos).inflate(12)),pos);
+    }
+
+    private static void alert(java.util.List<Flamefish> school,BlockPos pos) {
         boolean sounded = false;
-        for (var fish : level.getEntitiesOfClass(Flamefish.class, new AABB(pos).inflate(12))) {
+        for (var fish : school) {
             if (!sounded && fish.remaining == 0 && fish.isInWater() && !fish.isSilent()) {
                 fish.playSound(WildSound.ALARM.sound(),.75F,1);
                 sounded = true;
             }
             fish.alarm = pos.immutable();
             fish.remaining = 120;
+            fish.scattering = 0;
             fish.navigation.stop();
         }
+    }
+
+    @Override public boolean hurt(DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        var from=hit.getSourcePosition();
+        if (!(level() instanceof ServerLevel world) || from==null || !isInWater() || isNoAi() || remaining>0) return true;
+        // 守林鱼群在受袭处结阵，离树个体短暂散开，避免把入侵者引到新树
+        if (home!=null && home.closerThan(blockPosition(),10) && seaTree(world,home)) {
+            var school=EcologyLink.nearby(this,Flamefish.class,12,fish->fish.isInWater() && !fish.isNoAi()
+                    && fish.home!=null && fish.home.closerThan(home,10) && fish.remaining==0,6);
+            if (isAlive()) school.add(this);
+            alert(school,blockPosition());
+        } else if (isAlive()) {
+            scatter=position().subtract(from).normalize().scale(.24);
+            scattering=15;
+            navigation.stop();
+        }
+        return true;
     }
 
     @Override
@@ -146,6 +176,12 @@ final class Flamefish extends AbstractFish {
         super.customServerAiStep();
         if (!isInWater()) return;
         var server = (ServerLevel)level();
+        if (scattering>0) {
+            scattering--;
+            if (water(server,BlockPos.containing(position().add(scatter.scale(2))))) setDeltaMovement(scatter);
+            else scattering=0;
+            return;
+        }
         if (remaining==0 && (tickCount+getId())%60==0) locateTree(server);
         // 同一棵树的鱼共享游动方向，个体相位与距离有偏差
         if (remaining > 0) {
@@ -159,7 +195,7 @@ final class Flamefish extends AbstractFish {
             }
         }
         if (remaining==0 && home==null) return;
-        if (tickCount % 24 != 0 && (!navigation.isDone() || tickCount % 8 != 0)) return;
+        if ((tickCount+getId()) % 24 != 0 && (!navigation.isDone() || (tickCount+getId()) % 8 != 0)) return;
         var center = remaining > 0 ? alarm : home;
         double phase = server.getGameTime()*0.023 + (getId()%7)*0.38;
         double radius = remaining > 0 ? 1.25 : 2.5 + random.nextDouble()*1.8;

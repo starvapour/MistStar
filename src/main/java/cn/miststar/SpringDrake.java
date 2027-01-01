@@ -19,7 +19,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-final class SpringDrake extends WaterAnimal {
+final class SpringDrake extends WaterAnimal implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return recovery; }
+
     static final String ID="spring_drake", DROP=ID+"_skin_sample";
     static DeferredHolder<EntityType<?>, EntityType<SpringDrake>> TYPE;
     private static final ResourceLocation CAVERN=ResourceLocation.parse("miststar:deep_caverns");
@@ -100,9 +102,14 @@ final class SpringDrake extends WaterAnimal {
     }
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
         var tool=player.getItemInHand(hand);
-        if (!tool.is(Items.SHEARS) || recovery>0 || !isInWater() || !isAlive()) return super.mobInteract(player,hand);
+        if (!tool.is(Items.SHEARS) || !isAlive()) return super.mobInteract(player,hand);
+        if (recovery>0) {
+            HarvestAnimal.waiting(player,recovery,"message.miststar.harvest.animal.spring");
+            return super.mobInteract(player,hand);
+        }
+        if (!isInWater()) return super.mobInteract(player,hand);
         if (!level().isClientSide) {
-            recovery=6000;
+            recovery=HarvestAnimal.SPRING_SKIN.duration(random);
             spawnAtLocation(Wildlife.get(DROP));
             tool.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
             playSound(SoundEvents.SHEEP_SHEAR,.45f,1.15f);

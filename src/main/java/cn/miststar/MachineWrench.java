@@ -140,7 +140,7 @@ final class MachineWrench extends Item {
         if (core==null || !level.mayInteract(player,core.getBlockPos()) || !port.cycle(player.isShiftKeyDown())) return false;
         player.displayClientMessage(Component.translatable("inspect.miststar.port",
                 Component.translatable("conduit.miststar."+port.outward().getName()),
-                Component.translatable("menu.miststar.machine.port."+port.mode())),true);
+                port.mode()==3?StorageMenu.label("both"):Component.translatable("menu.miststar.machine.port."+port.mode())),true);
         level.gameEvent(player,GameEvent.BLOCK_CHANGE,pos);
         return true;
     }

@@ -14,7 +14,9 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 
-final class FruitMimicBug extends PathfinderMob {
+final class FruitMimicBug extends PathfinderMob implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(net.minecraft.world.phys.Vec3 hit) { return isBaby()?0:brood; }
+
     static final String ID="fruit_mimic_bug", MEAT=ID+"_meat";
     static final String COOKED="cooked_fruit_mimic_bug";
     private static final EntityDataAccessor<Boolean> MELON=SynchedEntityData.defineId(FruitMimicBug.class,EntityDataSerializers.BOOLEAN);
@@ -76,7 +78,7 @@ final class FruitMimicBug extends PathfinderMob {
         getAttribute(Attributes.SCALE).setBaseValue(.65);
         refreshDimensions();
     }
-    private int alarm;
+    private int alarm,brood;
     private float previous,opening;
 
     FruitMimicBug(EntityType<? extends FruitMimicBug> type,Level world) { super(type,world); }
@@ -108,10 +110,12 @@ final class FruitMimicBug extends PathfinderMob {
         tag.putBoolean("YellowMelon",melonForm());
         tag.putBoolean("HollowFruit",fromHollow());
         tag.putBoolean("Larva",isBaby());
+        tag.putInt("BroodRecovery",brood);
     }
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        brood=tag.getInt("BroodRecovery");
         entityData.set(HOLLOW,false);
         entityData.set(MELON,false);
         if (tag.getBoolean("YellowMelon")){melon();return;}
@@ -137,6 +141,7 @@ final class FruitMimicBug extends PathfinderMob {
                 if (player instanceof ServerPlayer sp) {
                     held.consume(1,sp);
                     hollow();
+                    brood=HarvestAnimal.FRUIT_EGGS.duration(random);
                     reveal(50);
                 }
                 return InteractionResult.sidedSuccess(level().isClientSide);
@@ -146,6 +151,7 @@ final class FruitMimicBug extends PathfinderMob {
                 if(!level().noCollision(this,getType().getDimensions().makeBoundingBox(position())))return InteractionResult.FAIL;
                 held.consume(1,player);
                 larva(false);
+                brood=HarvestAnimal.FRUIT_EGGS.duration(random);
                 reveal(50);
                 Wildlife.award(sp,"under_rind");
             }
@@ -153,13 +159,18 @@ final class FruitMimicBug extends PathfinderMob {
         }
         if (!held.isEmpty()) return super.mobInteract(player,hand);
         if (player.isShiftKeyDown() && player.mayBuild()) {
+            if (brood>0) {
+                HarvestAnimal.waiting(player,brood,"message.miststar.harvest.animal.fruit");
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
             for (var dir:Direction.Plane.HORIZONTAL) {
                 var pos=blockPosition().relative(dir);
                 var fruit=level().getBlockState(pos);
                 if (!fruit.is(Shore.block(ReactiveFlora.FRUIT)) || fruit.getValue(ReactiveFlora.HIDDEN)
                         || fruit.getValue(ReactiveFlora.POPS)==100 || !level().mayInteract(player,pos)) continue;
                 if (level() instanceof ServerLevel server) {
-                    server.setBlockAndUpdate(pos,fruit.setValue(ReactiveFlora.HIDDEN,true));
+                    if (!server.setBlockAndUpdate(pos,fruit.setValue(ReactiveFlora.HIDDEN,true))) return InteractionResult.FAIL;
+                    brood=HarvestAnimal.FRUIT_EGGS.duration(random);
                     server.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,pos.getX()+.5,pos.getY()+.8,pos.getZ()+.5,3,.1,.1,.1,0);
                     reveal(50);
                 }
@@ -199,6 +210,7 @@ final class FruitMimicBug extends PathfinderMob {
 
     @Override public void tick() {
         super.tick();
+        if (!level().isClientSide && brood>0) brood--;
         if (level().isClientSide) {
             previous=opening;
             opening=net.minecraft.util.Mth.approach(opening,entityData.get(OPEN)?1f:0f,.14f);

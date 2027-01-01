@@ -37,7 +37,7 @@ final class StorageRenderer implements BlockEntityRenderer<StorageCore> {
     private static final ResourceLocation SHEET=Cocoon.id("textures/block/storage_materials.png");
     private static final ResourceLocation GLAZING=Cocoon.id("textures/block/storage_glazing.png");
     private static final boolean SHADERS=ModList.get().isLoaded("iris") || ModList.get().isLoaded("oculus");
-    private static final StorageMesh[][] JACKS=new StorageMesh[7][6];
+    private static final StorageMesh[][] JACKS=new StorageMesh[7][8];
     private static final WeakHashMap<StoragePlan,Assembly> PREVIEWS=new WeakHashMap<>();
     private final WeakHashMap<StorageCore,Assembly> models=new WeakHashMap<>();
 

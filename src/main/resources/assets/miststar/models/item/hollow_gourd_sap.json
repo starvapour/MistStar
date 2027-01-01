@@ -1,6 +1,1 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "miststar:item/hollow_gourd_sap"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","base":{"parent":"miststar:block/served_hollow_gourd_sap_0","display":{"ground":{"rotation":[0,0,0],"translation":[0,3,0],"scale":[0.32,0.32,0.32]},"firstperson_lefthand":{"rotation":[0,15,0],"translation":[0,1,0],"scale":[0.51,0.51,0.51]},"thirdperson_lefthand":{"rotation":[75,0,0],"translation":[0,2,0],"scale":[0.46,0.46,0.46]},"firstperson_righthand":{"rotation":[0,15,0],"translation":[0,1,0],"scale":[0.51,0.51,0.51]},"thirdperson_righthand":{"rotation":[75,0,0],"translation":[0,2,0],"scale":[0.46,0.46,0.46]}}},"perspectives":{"gui":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/hollow_gourd_sap"}},"fixed":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/hollow_gourd_sap"}},"head":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/hollow_gourd_sap"}}}}

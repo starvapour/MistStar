@@ -22,7 +22,15 @@ final class Conditions extends MobEffect {
     static Holder<MobEffect> trance() { return TRANCE; }
     static final DeferredHolder<MobEffect, MobEffect> VENOM=EFFECTS.register("abyssal_venom",AbyssalVenom::new);
     static final List<String> IDS=List.of("frostbite","electric_shock","radiation","blood_scent","hooked_roots","rainforest_outcast","plume_trance","abyssal_venom",
-            "gale_poise","carapace_ward","night_keen","polar_insulation");
+            "gale_poise","carapace_ward","night_keen","polar_insulation","lunar_vacuum","hypoxia","lunar_heat","amphibious");
+    static final DeferredHolder<MobEffect,MobEffect> AMPHIBIOUS=EFFECTS.register("amphibious",()->
+            new MobEffect(MobEffectCategory.BENEFICIAL,0x45cdbb) {}
+                .addAttributeModifier(Attributes.MOVEMENT_SPEED,Cocoon.id("trail"),.12,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                .addAttributeModifier(Attributes.WATER_MOVEMENT_EFFICIENCY,Cocoon.id("fin"),.45,AttributeModifier.Operation.ADD_VALUE)
+                .addAttributeModifier(Attributes.SAFE_FALL_DISTANCE,Cocoon.id("glide"),4,AttributeModifier.Operation.ADD_VALUE));
+    static final DeferredHolder<MobEffect,MobEffect> VACUUM=EFFECTS.register("lunar_vacuum",()->new Conditions("lunar_vacuum",0x8693cc,.16,0));
+    static final DeferredHolder<MobEffect,MobEffect> HYPOXIA=EFFECTS.register("hypoxia",()->new Conditions("hypoxia",0x81bfd7,.12,.22));
+    static final DeferredHolder<MobEffect,MobEffect> HEAT=EFFECTS.register("lunar_heat",()->new Conditions("lunar_heat",0xff773e,.18,0));
     private static final DeferredHolder<MobEffect, MobEffect> GALE=benefit("gale_poise",0x69e4e1);
     private static final DeferredHolder<MobEffect, MobEffect> WARD=benefit("carapace_ward",0xe1ab66);
     private static final DeferredHolder<MobEffect, MobEffect> KEEN=benefit("night_keen",0xb4a2ff);

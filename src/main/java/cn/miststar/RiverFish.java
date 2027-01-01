@@ -19,7 +19,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-final class RiverFish extends AbstractSchoolingFish {
+final class RiverFish extends AbstractSchoolingFish implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return striped()?roeWait:0; }
+
     RiverFish(EntityType<? extends RiverFish> type,Level world) { super(type,world); }
     boolean golden() { return getType()==Wildlife.GOLD.get(); }
     boolean striped() { return getType()==Wildlife.MUD.get(); }
@@ -77,7 +79,7 @@ final class RiverFish extends AbstractSchoolingFish {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        roeWait=Math.clamp(tag.getInt("UntilShoreRoe"),0,2400);
+        roeWait=Math.clamp(tag.getInt("UntilShoreRoe"),0,HarvestAnimal.SHORE_ROE.max);
         airTicks=0;
     }
 
@@ -122,7 +124,7 @@ final class RiverFish extends AbstractSchoolingFish {
                 || world.clip(new net.minecraft.world.level.ClipContext(from,end,net.minecraft.world.level.ClipContext.Block.COLLIDER,
                         net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getType()!=net.minecraft.world.phys.HitResult.Type.MISS
                 || !MudstripeRoe.attach(world,targetRock,bank.getOpposite())) return;
-        roeWait=1200+random.nextInt(1201);
+        roeWait=HarvestAnimal.SHORE_ROE.duration(random);
         var egg=new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(Wildlife.get(MudstripeRoe.ITEM)));
         for (int i=0;i<6;i++) {
             double f=i/6.0;

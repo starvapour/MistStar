@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:vacuum_jacket"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:aluminum_plate"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:thermal_shield",
+    "count": 1
+  },
+  "ticks": 240
+}

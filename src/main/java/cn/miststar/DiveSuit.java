@@ -82,8 +82,12 @@ final class DiveSuit extends ArmorItem {
                 oxygen(stack),CAPACITY).withColor(0x80e2ff));
     }
 
+    private static boolean vessel(ItemStack stack) {
+        return piece(stack,Type.CHESTPLATE) || stack.getCount()==1 && stack.getItem() instanceof Suit.Bottle;
+    }
+
     static int oxygen(ItemStack stack) {
-        if (!piece(stack,Type.CHESTPLATE)) return 0;
+        if (!vessel(stack)) return 0;
         var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY);
         return Math.clamp(data.copyTag().getInt(OXYGEN),0,CAPACITY);
     }
@@ -95,7 +99,7 @@ final class DiveSuit extends ArmorItem {
         });
     }
 
-    private record Cylinder(ItemStack stack) implements IFluidHandlerItem {
+    record Cylinder(ItemStack stack) implements IFluidHandlerItem {
         @Override public ItemStack getContainer() { return stack; }
         @Override public int getTanks() { return 1; }
         @Override public int getTankCapacity(int tank) { return tank==0?CAPACITY:0; }
@@ -107,7 +111,7 @@ final class DiveSuit extends ArmorItem {
             return tank==0 && fluid.is(ReactorGases.oxygen()) && fluid.isComponentsPatchEmpty();
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
-            if (!piece(stack,Type.CHESTPLATE) || fluid.isEmpty() || !isFluidValid(0,fluid)) return 0;
+            if (!vessel(stack) || fluid.isEmpty() || !isFluidValid(0,fluid)) return 0;
             int current=oxygen(stack);
             int accepted=Math.min(CAPACITY-current,fluid.getAmount());
             if (accepted>0 && action.execute()) store(stack,current+accepted);

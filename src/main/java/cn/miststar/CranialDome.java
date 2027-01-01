@@ -167,6 +167,16 @@ final class CranialDome extends PathfinderMob {
         partner=null;
         clear=waiting=away=knock=0;
     }
+    private int shy;
+    @Override public boolean hurt(DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        if (isAlive() && isEffectiveAi() && !sent()) {
+            release();
+            state(RETREAT);
+            shy=80;
+        }
+        return true;
+    }
     @Override public void tick() {
         previous=motion();
         super.tick();
@@ -174,6 +184,7 @@ final class CranialDome extends PathfinderMob {
         if (--life<=0) { discard(); return; }
         if (isNoAi()) return;
         integrate();
+        if (shy>0 && --shy==0) release();
         if (partner==null || sent()) return;
         var caller=w.getPlayerByUUID(partner);
         if (++waiting>=600) { release(); return; }
@@ -194,7 +205,7 @@ final class CranialDome extends PathfinderMob {
         }
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand) {
-        if (!isAlive() || sent() || isNoAi() || !visible(p) || p.distanceToSqr(this)>20.25) return InteractionResult.FAIL;
+        if (!isAlive() || sent() || shy>0 || isNoAi() || !visible(p) || p.distanceToSqr(this)>20.25) return InteractionResult.FAIL;
         if (!p.getItemInHand(hand).isEmpty()) {
             if (!level().isClientSide) say(p,"empty");
             return InteractionResult.FAIL;

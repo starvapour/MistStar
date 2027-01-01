@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "ticks": 380,
+  "first": {
+    "tag": "c:ingots/nickel"
+  },
+  "first_count": 5,
+  "result": {
+    "id": "miststar:rocket_hot_alloy",
+    "count": 6
+  },
+  "line": "vacuum",
+  "second": {
+    "tag": "c:ingots/nickel_aluminide"
+  },
+  "second_count": 1
+}

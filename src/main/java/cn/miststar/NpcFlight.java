@@ -35,7 +35,7 @@ final class NpcFlight {
             glide--;
             npc.getNavigation().stop();
             npc.fallDistance = 0;
-            npc.setDeltaMovement(away.scale(.32).add(0, -.085, 0));
+            npc.defense.steer(away.scale(.32).add(0, -.085, 0));
             return;
         }
         if (target == null) {
@@ -59,7 +59,7 @@ final class NpcFlight {
         double distance = npc.distanceTo(target);
         double radial = Mth.clamp((8 - distance) * .08, -.23, .26);
         double strafe = Math.sin(npc.tickCount * .07) * .12;
-        npc.setDeltaMovement(away.x * radial - away.z * strafe, lift, away.z * radial + away.x * strafe);
+        npc.defense.steer(new Vec3(away.x * radial - away.z * strafe, lift, away.z * radial + away.x * strafe));
     }
 
     void save(CompoundTag tag) {

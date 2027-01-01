@@ -117,7 +117,14 @@ abstract class ReactiveFlora extends BushBlock {
             if (n<99) w.scheduleTick(p,this,2+random.nextInt(5));
         }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-            if (s.getValue(POPS)!=100 || w.getBlockState(p)!=s) return InteractionResult.PASS;
+            if (w.getBlockState(p)!=s) return InteractionResult.PASS;
+            if (s.getValue(POPS)!=100) {
+                if (player.getMainHandItem().isEmpty() && !player.isSpectator() && player.mayBuild() && w.mayInteract(player,p)) {
+                    if (s.getValue(POPS)>0) HarvestAnimal.notice(player,"message.miststar.harvest.plant.popping");
+                    else HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.crackle");
+                }
+                return InteractionResult.PASS;
+            }
             if (w instanceof ServerLevel server) {
                 if (s.getValue(HIDDEN)) {
                     server.removeBlock(p,false);

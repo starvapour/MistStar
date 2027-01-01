@@ -202,8 +202,10 @@ final class IndustrialJei {
         var filled=new ArrayList<ItemStack>();
         if (!fluid.getFluidType().isLighterThanAir() && fluid.getBucket()!=Items.AIR)
             container(new ItemStack(Items.BUCKET),batch,empty,filled);
-        if (fluid==ReactorGases.oxygen())
+        if (fluid==ReactorGases.oxygen()) {
             container(new ItemStack(Machines.item("diving_chestplate")),batch,empty,filled);
+            container(new ItemStack(Machines.item(Suit.TANK)),batch,empty,filled);
+        }
         for (int tier=0;tier<PhaseTank.TIERS;tier++)
             container(new ItemStack(Machines.item(PhaseTank.tank(fluid.getFluidType().isLighterThanAir(),tier))),batch,empty,filled);
         if (fluid instanceof ProcessFluids.Cryogen && !ProcessFluids.accepts(fluid,4,false))

@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/radiant_sea_scorpion_shell_fragment"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","textures":{"particle":"miststar:item/radiant_sea_scorpion_shell_fragment"},"base":{"parent":"miststar:block/served_radiant_sea_scorpion_shell_fragment_0"},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"miststar:item/radiant_sea_scorpion_shell_fragment"}}}}

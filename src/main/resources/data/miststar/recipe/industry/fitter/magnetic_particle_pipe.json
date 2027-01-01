@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:vacuum_beam_tube"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:quadrupole_magnet"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:magnetic_particle_pipe",
+    "count": 4
+  },
+  "ticks": 240
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ATA",
+    "CMC",
+    "BGB"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/magnalium"
+    },
+    "T": {
+      "item": "miststar:tungsten_steel_rod"
+    },
+    "M": {
+      "item": "miststar:super_factory_lathe"
+    },
+    "C": {
+      "item": "miststar:super_compute_chip"
+    },
+    "B": {
+      "item": "miststar:super_factory_bed"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_welder",
+    "count": 1
+  }
+}

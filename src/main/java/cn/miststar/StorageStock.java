@@ -2,6 +2,8 @@ package cn.miststar;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.function.BiConsumer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +17,7 @@ final class StorageStock {
     static final String KEY="StorageStock";
     private final StorageCore core;
     private long used;
-    private FluidStack medium=FluidStack.EMPTY;
+    private LinkedHashMap<Medium,Volume> media;
     private final ArrayList<Entry> items=new ArrayList<>();
     private final HashMap<Key,Entry> index=new HashMap<>();
 
@@ -25,7 +27,7 @@ final class StorageStock {
     int localTypeLimit() { return core.kind==Storage.Kind.ITEM?StorageConfig.types(core.tier):0; }
     long amount() { return used; }
     long energy() { return core.kind==Storage.Kind.POWER?used:0; }
-    int types() { return core.kind==Storage.Kind.ITEM?items.size():used>0?1:0; }
+    int types() { return core.kind==Storage.Kind.ITEM?items.size():media!=null?media.size():used>0?1:0; }
     boolean overflow() {
         return used>localCapacity() || core.kind==Storage.Kind.ITEM && items.size()>localTypeLimit();
     }
@@ -54,30 +56,84 @@ final class StorageStock {
         return sent;
     }
 
-    FluidStack fluid() { return medium.copy(); }
+    // 介质以流体及其全部组件分仓，键中的样品从不交给外部改写
+    static final class Medium {
+        private final FluidStack sample;
+        private final int hash;
+        Medium(FluidStack sample) {
+            this.sample=sample;
+            hash=FluidStack.hashFluidAndComponents(sample);
+        }
+        FluidStack sample() { return sample; }
+        Medium snapshot() { return new Medium(sample.copyWithAmount(1)); }
+        @Override public int hashCode() { return hash; }
+        @Override public boolean equals(Object other) {
+            return other instanceof Medium key && FluidStack.isSameFluidSameComponents(sample,key.sample);
+        }
+    }
+
+    // 只有首次入仓的样品需要快照。数量原位更新，既不替换键，也不更改先入先出顺序。
+    private static final class Volume {
+        long amount;
+    }
+
+    FluidStack fluid() { return media==null || media.isEmpty()?FluidStack.EMPTY:media.firstEntry().getKey().sample.copy(); }
+
+    void eachFluid(BiConsumer<Medium,Long> visitor) {
+        if (media!=null) media.forEach((key,volume)->visitor.accept(key,volume.amount));
+    }
+
+    private void addFluid(Medium key,long count) {
+        if (media==null) media=new LinkedHashMap<>();
+        var volume=media.get(key);
+        if (volume==null) {
+            volume=new Volume();
+            media.put(key,volume);
+        }
+        volume.amount+=count;
+        used+=count;
+    }
 
     int fill(FluidStack value,boolean simulate) {
-        if (!StorageMedia.allowed(core.kind,value) || !ProcessFluids.accepts(value.getFluid(),core.tier,core.jacket) || !medium.isEmpty()
-                && !FluidStack.isSameFluidSameComponents(medium,value)) return 0;
+        if (!StorageMedia.allowed(core.kind,value) || !ProcessFluids.accepts(value.getFluid(),core.tier,core.jacket)) return 0;
         int accepted=room(value.getAmount());
         if (!simulate && accepted>0) {
-            if (medium.isEmpty()) medium=value.copyWithAmount(1);
-            used+=accepted;
+            addFluid(new Medium(value.copyWithAmount(1)),accepted);
+            core.changed();
+        }
+        return accepted;
+    }
+
+    // 总仓已检查介质和总流量，传入其私有的一毫桶快照。分摊到多个单元时仍逐个检查绝热层。
+    int fillFromPool(Medium key,int limit) {
+        if (!ProcessFluids.accepts(key.sample.getFluid(),core.tier,core.jacket)) return 0;
+        int accepted=room(limit);
+        if (accepted>0) {
+            addFluid(key,accepted);
             core.changed();
         }
         return accepted;
     }
 
     FluidStack drain(int max,boolean simulate) {
-        if (max<=0 || medium.isEmpty()) return FluidStack.EMPTY;
-        int n=(int)Math.min(max,used);
-        var sent=medium.copyWithAmount(n);
+        if (max<=0 || media==null || media.isEmpty()) return FluidStack.EMPTY;
+        var key=media.firstEntry().getKey();
+        int n=drain(key,max,simulate);
+        return key.sample.copyWithAmount(n);
+    }
+
+    int drain(Medium key,int max,boolean simulate) {
+        if (max<=0 || media==null) return 0;
+        var volume=media.get(key);
+        if (volume==null) return 0;
+        int n=(int)Math.min(max,volume.amount);
         if (!simulate) {
             used-=n;
-            if (used==0) medium=FluidStack.EMPTY;
+            volume.amount-=n;
+            if (volume.amount==0) media.remove(key);
             core.changed();
         }
-        return sent;
+        return n;
     }
 
     // 计数不参与哈希。仅把私有的一件样品写入索引，查询和出库都不暴露它。
@@ -217,16 +273,25 @@ final class StorageStock {
         var stock=new CompoundTag();
         stock.putString("Kind",core.kind.name());
         if (core.kind==Storage.Kind.ITEM) stock.put("Items",saveItems(access));
-        else {
+        else if (media!=null && media.size()>1) {
+            var list=new ListTag();
+            media.forEach((key,volume)->{
+                var row=new CompoundTag();
+                row.put("Fluid",key.sample.saveOptional(access));
+                row.putLong("Amount",volume.amount);
+                list.add(row);
+            });
+            stock.put("Fluids",list);
+        } else {
             stock.putLong("Amount",used);
-            if (!medium.isEmpty()) stock.put("Fluid",medium.saveOptional(access));
+            if (media!=null) stock.put("Fluid",fluid().saveOptional(access));
         }
         tag.put(KEY,stock);
     }
 
     void load(CompoundTag tag,HolderLookup.Provider access) {
         used=0;
-        medium=FluidStack.EMPTY;
+        media=null;
         items.clear();
         index.clear();
         var stock=tag.getCompound(KEY);
@@ -244,15 +309,17 @@ final class StorageStock {
                 if (count<=Long.MAX_VALUE-entry.count
                         && entry.stacks(entry.count+count)-entry.stacks()<=Long.MAX_VALUE-used) add(entry,count);
             }
-        } else {
-            long n=stock.getLong("Amount");
-            if (n<=0) return;
-            if (core.kind!=Storage.Kind.POWER) {
-                var sample=FluidStack.parseOptional(access,stock.getCompound("Fluid"));
-                if (!StorageMedia.allowed(core.kind,sample)) return;
-                medium=sample.copyWithAmount(1);
-            }
-            used=n;
-        }
+        } else if (core.kind==Storage.Kind.POWER) used=Math.max(0L,stock.getLong("Amount"));
+        else if (stock.contains("Fluids",Tag.TAG_LIST)) {
+            var list=stock.getList("Fluids",Tag.TAG_COMPOUND);
+            for (int i=0;i<list.size();i++) loadFluid(list.getCompound(i),access);
+        } else loadFluid(stock,access);
+    }
+
+    private void loadFluid(CompoundTag row,HolderLookup.Provider access) {
+        long n=row.getLong("Amount");
+        if (n<=0 || n>Long.MAX_VALUE-used) return;
+        var sample=FluidStack.parseOptional(access,row.getCompound("Fluid"));
+        if (StorageMedia.allowed(core.kind,sample)) addFluid(new Medium(sample.copyWithAmount(1)),n);
     }
 }

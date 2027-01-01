@@ -26,8 +26,8 @@ final class Vinefruit extends Block implements HarvestTempo.Growth {
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
     static void register() {
         Shore.parts.put(ID,Miststar.BLOCKS.register(ID,Vinefruit::new));
-        Shore.parts.put(WHOLE,Miststar.BLOCKS.register(WHOLE,()->new Table(false)));
-        Shore.parts.put(JUICE,Miststar.BLOCKS.register(JUICE,()->new Table(true)));
+        Shore.parts.put(WHOLE,Miststar.BLOCKS.register(WHOLE,Table::new));
+        Shore.parts.put(JUICE,Miststar.BLOCKS.register(JUICE,()->TableFood.create(JUICE)));
         Wildlife.item(WHOLE,Fruit::new);
         Wildlife.item(JUICE,Cup::new);
         Miststar.FEATURES.register(ID,()->new Shore(ID));
@@ -117,7 +117,11 @@ final class Vinefruit extends Block implements HarvestTempo.Growth {
             w.setBlock(p,s.cycle(AGE),UPDATE_CLIENTS);
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-        if (s.getValue(AGE)!=2 || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (s.getValue(AGE)!=2) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.vinefruit");
+            return InteractionResult.PASS;
+        }
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return InteractionResult.FAIL;
         if (w instanceof ServerLevel server && w.getBlockState(p)==s && w.setBlock(p,s.setValue(AGE,0),UPDATE_CLIENTS)) {
             HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);
@@ -143,7 +147,8 @@ final class Vinefruit extends Block implements HarvestTempo.Growth {
                     .nutrition(2).saturationModifier(.15f).alwaysEdible().usingConvertsTo(Items.BOWL).build()));
         }
         @Override public InteractionResult useOn(UseOnContext c) {
-            return c.isSecondaryUseActive()?super.useOn(c):InteractionResult.PASS;
+            // 果汁也由 TableFood 处理，避免侧放或覆盖已有食物。
+            return InteractionResult.PASS;
         }
         @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
         @Override public ItemStack finishUsingItem(ItemStack stack,Level w,LivingEntity user) {
@@ -156,13 +161,11 @@ final class Vinefruit extends Block implements HarvestTempo.Growth {
         }
     }
     static final class Table extends Block {
-        private final boolean cup;
-        Table(boolean cup) {
-            super(Properties.of().instabreak().sound(cup?SoundType.STONE:SoundType.WOOD).noOcclusion().noCollission());
-            this.cup=cup;
+        Table() {
+            super(Properties.of().instabreak().sound(SoundType.WOOD).noOcclusion().noCollission());
         }
         @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) {
-            return cup?box(2.5,0,2.5,13.5,8,13.5):box(5.5,0,5.5,11,7.5,10.5);
+            return box(5.5,0,5.5,11,7.5,10.5);
         }
         @Override protected boolean canSurvive(BlockState s,LevelReader w,BlockPos p) {
             return w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP);
@@ -172,10 +175,6 @@ final class Vinefruit extends Block implements HarvestTempo.Growth {
         }
         @Override protected BlockState updateShape(BlockState s,Direction d,BlockState other,LevelAccessor w,BlockPos p,BlockPos n) {
             return d==Direction.DOWN && !s.canSurvive(w,p)?Blocks.AIR.defaultBlockState():s;
-        }
-        @Override public void animateTick(BlockState s,Level w,BlockPos p,RandomSource r) {
-            if (cup) w.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP,
-                    p.getX()+.38+.24*r.nextDouble(),p.getY()+.51,p.getZ()+.38+.24*r.nextDouble(),0,.01,0);
         }
     }
 }

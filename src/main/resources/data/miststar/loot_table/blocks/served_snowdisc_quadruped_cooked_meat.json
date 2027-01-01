@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "miststar:snowdisc_quadruped_cooked_meat",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "miststar:served_snowdisc_quadruped_cooked_meat",
+              "properties": {
+                "bites": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

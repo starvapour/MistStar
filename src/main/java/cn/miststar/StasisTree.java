@@ -143,7 +143,11 @@ final class StasisTree extends Block implements HarvestTempo.Growth {
             w.setBlock(p,s.cycle(CURE),UPDATE_CLIENTS);
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack held,BlockState s,Level w,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit) {
-        if (s.getValue(PART)!=5 || s.getValue(CURE)!=2 || !held.is(Items.BRUSH)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (s.getValue(PART)!=5 || !held.is(Items.BRUSH)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (s.getValue(CURE)!=2) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.amber");
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel server && w.getBlockState(p)==s && w.setBlock(p,s.setValue(CURE,0),UPDATE_CLIENTS)) {
             HarvestTempo.start(server,p,HarvestTempo.Cycle.TOUGH);

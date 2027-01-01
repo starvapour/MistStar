@@ -157,6 +157,14 @@ final class PrismBeetle extends PathfinderMob {
     private void cancelAim(){
         prey=null;bearing=null;charge=0;entityData.set(FOCUS,false);
     }
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount){
+        if(!super.hurt(source,amount))return false;
+        if(isEffectiveAi() && isAlive() && focusing()){
+            cancelAim();
+            cooling=Math.max(cooling,30);
+        }
+        return true;
+    }
     private Vec3 aimAt(ServerLevel w,LivingEntity target,Vec3 start){
         var goal=target.position().add(0,target.getBbHeight()*.67,0);
         var ray=goal.subtract(start);

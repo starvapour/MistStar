@@ -85,8 +85,12 @@ final class DuskCarpet extends Block implements HarvestTempo.Growth {
         w.sendParticles(ParticleTypes.ASH,p.getX()+.5,p.getY()+.115,p.getZ()+.5,9,.22,.03,.22,.003);
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit){
-        if(s.getValue(FORM)!=RIDGE || !player.getMainHandItem().isEmpty() || !player.mayBuild()
+        if(!player.getMainHandItem().isEmpty() || !player.mayBuild()
                 || player.isSpectator() || !w.mayInteract(player,p))return InteractionResult.PASS;
+        if(s.getValue(FORM)!=RIDGE){
+            if(s.getValue(FORM)==PATCH)HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.ridge");
+            return InteractionResult.PASS;
+        }
         if(w instanceof ServerLevel server && w.getBlockState(p).equals(s)){
             if(!server.setBlockAndUpdate(p,mat(PATCH)))return InteractionResult.FAIL;
             HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);

@@ -172,7 +172,7 @@ public final class Miststar {
 
     public Miststar(IEventBus bus, ModContainer context) {
         context.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,MachineTuning.SPEC,"miststar-machines.toml");
-        // 仅为 AE2 补充母星群系及海床判定，沿用原生陨石结构、选址和罗盘登记。
+        // 陨石沿用原生结构、选址和罗盘登记，气体设备随工业设备注册
         if (ModList.get().isLoaded("ae2")) {
             bus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
                     ResourceLocation.fromNamespaceAndPath("miststar", "datapacks/ae2"), PackType.SERVER_DATA,
@@ -288,6 +288,12 @@ public final class Miststar {
         PipeAssembler.register(bus);
         GridPower.register(bus);
         Storage.register(bus);
+        Research.register(bus);
+        Rocket.register(bus);
+        FeastBlock.register();
+        TableFood.register();
+        Kitchen.register(bus);
+        if (ModList.get().isLoaded("ae2")) AeGas.register(bus);
         CreativeCatalog.register();
         ENTITIES.register(bus);
         bus.addListener(Furball::placements);

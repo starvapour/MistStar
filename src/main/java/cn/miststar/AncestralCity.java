@@ -263,7 +263,7 @@ final class AncestralCity {
                         case LODGING -> outer.sign(-1,depth+1,"行客小舍","Wayside Inn");
                         case GARDEN -> outer.sign(-1,depth+1,"盏碟花房","Bloom House");
                     }
-                } else outer.home(uses[(first+i-1)%uses.length],i==1);
+                } else outer.home(uses[(first+i-1)%uses.length],i==1 || i==4 && s<0);
                 if (i<=4) at(x,127+p.random.nextInt(4),Rotation.NONE).home(uses[(first+i+3)%uses.length],false);
             }
             fill(s*107,0,121,s*110,0,148,STONE_BRICKS);
@@ -703,6 +703,9 @@ final class AncestralCity {
         p.job("pilgrim",east(3,-3),1,south(3,-3));
         chest(7,-5,2,true);
         chest(-7,5,1,false);
+        // 二楼客房床边的行李和楼梯对面共用的茶水间分开。
+        p.chest(east(8,-4),5,south(8,-4),2,true);
+        p.chest(east(-8,0),5,south(-8,0),1,false);
     }
 
     private void statue(int x,int z,Direction face,int form) {
@@ -876,6 +879,7 @@ final class AncestralCity {
         fill(-1,6,-6,1,6,-5,LIGHT_BLUE_STAINED_GLASS);
         npc(QIYUE_PRIEST,0,-4);
         chest(7,-2,4,true);
+        chest(-8,-8,2,true);
     }
 
     private void residence() {
@@ -937,6 +941,8 @@ final class AncestralCity {
         fill(-1,3,-6,1,3,-6,timber("slab"));
         p.npc(QIYUE_PRIEST,east(0,-4),2,south(0,-4));
         p.chest(east(8,-6),2,south(8,-6),5,true);
+        p.chest(east(-9,-7),2,south(-9,-7),3,true);
+        p.chest(east(-8,6),2,south(-8,6),2,false);
     }
 
     private void watch() {
@@ -952,6 +958,7 @@ final class AncestralCity {
                 lodge.bed(3,-3,WHITE_BED);
                 lodge.fill(3,1,0,4,2,0,BOOKSHELF);
                 lodge.put(2,1,1,CARTOGRAPHY_TABLE);
+                lodge.chest(-4,-2,2,true);
             } else {
                 lodge.put(2,1,1,facing(GRINDSTONE,Direction.SOUTH)
                         .setValue(BlockStateProperties.ATTACH_FACE,AttachFace.FLOOR));
@@ -969,6 +976,7 @@ final class AncestralCity {
         npc(QIYUE_GUARD,-2,3);
         npc(QIYUE_GUARD,2,6);
         chest(10,-2,3,true);
+        chest(-7,5,2,false);
     }
 
     private void memorial() {
@@ -1030,6 +1038,9 @@ final class AncestralCity {
             }
         }
         chest(9,-5,2,false);
+        // 残墙背面的旧物资避开墓园、纪念物和玻璃陈列。
+        chest(-9,-4,3,false);
+        chest(-6,2,2,false);
     }
 
     private void tombs() {
@@ -1067,6 +1078,7 @@ final class AncestralCity {
         npc(QIYUE_FORAGER,1,-4);
         npc(QIYUE_CHILD,-1,-3);
         chest(-2,8,2,false);
+        chest(9,-6,1,false);
     }
 
     private void sanctuary() {

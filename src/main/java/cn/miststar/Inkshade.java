@@ -99,6 +99,18 @@ final class Inkshade extends PathfinderMob implements Specimen.Animated {
         left=Math.clamp(tag.getInt("InkRoll"),0,ROLL_TICKS);
         reading=Math.clamp(tag.getInt("InkLight"),0,15);
     }
+    private int wary;
+    @Override public boolean hurt(DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        if (isAlive() && isEffectiveAi() && state()!=SENT) {
+            state(WATCH);
+            wary=100;
+            left=reading=0;
+            var from=hit.getSourcePosition();
+            if (from!=null) setYRot((float)Math.toDegrees(Math.atan2(from.x-getX(),getZ()-from.z)));
+        }
+        return true;
+    }
     private void begin() {
         if (state()==WATCH) {
             state(ROLL);
@@ -115,7 +127,8 @@ final class Inkshade extends PathfinderMob implements Specimen.Animated {
         if (!(level() instanceof ServerLevel w)) return;
         if (--lifetime<=0) { discard(); return; }
         if (isNoAi()) return;
-        if (tickCount%6==0 && state()!=SENT) {
+        if (wary>0) { wary--; return; }
+        if ((tickCount+getId())%6==0 && state()!=SENT) {
             var p=w.getNearestPlayer(this,6);
             if (p!=null && !p.isSpectator() && p.isAlive() && hasLineOfSight(p)) {
                 lookAt(p,30,15);
@@ -131,7 +144,7 @@ final class Inkshade extends PathfinderMob implements Specimen.Animated {
         if (!isEffectiveAi() || !(level() instanceof ServerLevel w)) return;
         if (!onGround() || isInWaterOrBubble()) { super.travel(Vec3.ZERO); return; }
         setDeltaMovement(Vec3.ZERO);
-        int phase=(tickCount+getId())%160;
+        int phase=wary>45?1:(tickCount+getId())%160;
         if (state()!=WATCH || phase>=36) return;
         if (phase==0) setYRot(getYRot()+72+random.nextFloat()*105);
         var step=Vec3.directionFromRotation(0,getYRot()).scale(.034);
@@ -144,7 +157,7 @@ final class Inkshade extends PathfinderMob implements Specimen.Animated {
         if (room(w,box,this) && floor(w,box)) move(MoverType.SELF,step);
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand) {
-        if (!isAlive() || isNoAi() || state()==SENT || p.isSpectator() || !p.isAlive() || p.level()!=level()
+        if (!isAlive() || isNoAi() || wary>0 || state()==SENT || p.isSpectator() || !p.isAlive() || p.level()!=level()
                 || p.distanceToSqr(this)>20.25 || !p.hasLineOfSight(this)) return InteractionResult.FAIL;
         if (!p.getItemInHand(hand).isEmpty()) {
             if (!level().isClientSide) p.displayClientMessage(Component.translatable("message.miststar.inkshade.empty"),true);

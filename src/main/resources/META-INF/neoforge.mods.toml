@@ -28,3 +28,10 @@ type="required"
 versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.miststar]]
+modId="ae2"
+type="optional"
+versionRange="[19.2,20)"
+ordering="AFTER"
+side="BOTH"

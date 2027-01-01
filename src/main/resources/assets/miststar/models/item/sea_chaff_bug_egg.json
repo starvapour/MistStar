@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/sea_chaff_bug_egg"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","base":{"parent":"miststar:block/served_sea_chaff_bug_egg_0","display":{"ground":{"rotation":[0,0,0],"translation":[0,3,0],"scale":[0.32,0.32,0.32]},"firstperson_lefthand":{"rotation":[-6,-12,0],"translation":[0,2.5,0],"scale":[0.69,0.69,0.69]},"thirdperson_lefthand":{"rotation":[75,0,0],"translation":[0,2,0],"scale":[0.55,0.55,0.55]},"firstperson_righthand":{"rotation":[-6,-12,0],"translation":[0,2.5,0],"scale":[0.69,0.69,0.69]},"thirdperson_righthand":{"rotation":[75,0,0],"translation":[0,2,0],"scale":[0.55,0.55,0.55]}}},"perspectives":{"gui":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/sea_chaff_bug_egg"}},"fixed":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/sea_chaff_bug_egg"}},"head":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/sea_chaff_bug_egg"}}}}

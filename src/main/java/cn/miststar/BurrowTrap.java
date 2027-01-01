@@ -99,6 +99,18 @@ final class BurrowTrap extends PathfinderMob implements Specimen.Animated {
             playSound(SoundEvents.MUD_STEP,.56f,.58f);
         }
     }
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource hit,float amount){
+        if(!super.hurt(hit,amount)) return false;
+        // 火焰和重击会使咬合中断，闭合的陷兽只短暂缩回地下
+        if(isAlive() && isEffectiveAi() && (amount>=4 || hit.is(net.minecraft.tags.DamageTypeTags.IS_FIRE))){
+            if(open()) playSound(SoundEvents.MUD_STEP,.56f,.58f);
+            victim=null;
+            ticks=0;
+            recovery=Math.max(recovery,34);
+            entityData.set(OPEN,false);
+        }
+        return true;
+    }
     @Override public void aiStep(){
         super.aiStep();
         if(!isAlive()) return;
@@ -108,8 +120,10 @@ final class BurrowTrap extends PathfinderMob implements Specimen.Animated {
             }
             if(!isNoAi()){
                 digest();
-                if(!open() && recovery==0 && (tickCount+getId())%2==0)
-                    for(var e:w.getEntitiesOfClass(LivingEntity.class,getBoundingBox(),this::eligible)) if(spring(e)) break;
+                if(!open() && recovery==0 && (tickCount+getId())%2==0){
+                    var prey=AiSearch.first(w,LivingEntity.class,getBoundingBox(),this::eligible);
+                    if(prey!=null) spring(prey);
+                }
             }
         }
         oldGap=gap;

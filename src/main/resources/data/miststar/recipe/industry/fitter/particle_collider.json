@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:beam_synchronizer"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:beam_detector"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:particle_collider",
+    "count": 1
+  },
+  "ticks": 600
+}

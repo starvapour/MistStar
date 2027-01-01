@@ -122,16 +122,34 @@ final class SeafloorVelvet extends Block implements LiquidBlockContainer {
     @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource random) {
         if (s.getValue(FORM)==3 && s.canSurvive(w,p)) w.setBlock(p,mat(healthy(w,p)),UPDATE_CLIENTS);
     }
+    // 踏过即尝试采样。同一次潜行驻足只提示一次，成功采到后继续站着也不报冷却。
+    private static final class Step {
+        long pos;
+        int tick=Integer.MIN_VALUE;
+    }
+    private static final java.util.Map<Player,Step> STEPS=new java.util.WeakHashMap<>();
     @Override protected void entityInside(BlockState s,Level w,BlockPos p,Entity e) {
-        if (w instanceof ServerLevel server && s.getValue(FORM)!=3 && e instanceof Player player && !player.isCreative() && player.isShiftKeyDown()
-                && player.onGround() && w.isWaterAt(BlockPos.containing(player.getEyePosition()))
-                && Math.abs(player.getY()-p.getY())<=.13 && player.getMainHandItem().isEmpty())
-            collect(server,p,player,DROP);
+        if (!(w instanceof ServerLevel server) || !(e instanceof Player player) || player.isCreative() || player.isSpectator()
+                || !player.isShiftKeyDown() || !player.onGround() || !player.getMainHandItem().isEmpty()
+                || Math.abs(player.getY()-p.getY())>.13 || !w.isWaterAt(BlockPos.containing(player.getEyePosition()))) return;
+        if (p.equals(player.blockPosition())) {
+            var step=STEPS.computeIfAbsent(player,k->new Step());
+            boolean fresh=step.pos!=p.asLong() || step.tick<player.tickCount-1;
+            step.pos=p.asLong();
+            step.tick=player.tickCount;
+            if (fresh && s.getValue(FORM)==3 && player.mayBuild() && w.mayInteract(player,p))
+                HarvestAnimal.notice(player,"message.miststar.harvest.plant.velvet");
+        }
+        if (s.getValue(FORM)!=3) collect(server,p,player,DROP);
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,Player player,
                                                         InteractionHand hand,BlockHitResult hit) {
         if (!stack.is(Items.BRUSH) && !stack.is(Items.PAPER)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (s.getValue(FORM)==3 || !player.mayBuild() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
+        if (!player.mayBuild() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
+        if (s.getValue(FORM)==3) {
+            HarvestAnimal.notice(player,"message.miststar.harvest.plant.velvet");
+            return ItemInteractionResult.FAIL;
+        }
         boolean brush=stack.is(Items.BRUSH);
         if (w instanceof ServerLevel server && collect(server,p,player,brush?SECTION:FOLIO)) {
             if (brush) stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);

@@ -146,8 +146,7 @@ public final class Dragonbird extends FlyingMob {
         if(!w.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || dark || rest>0){prey=null;return;}
         if(prey!=null && !edible(prey))prey=null;
         if(prey==null && (tickCount+getId())%36==0){
-            for(var e:w.getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(14),this::edible))
-                if(hasLineOfSight(e)){prey=e;break;}
+            prey=AiSearch.first(w,LivingEntity.class,getBoundingBox().inflate(14),e->edible(e) && hasLineOfSight(e));
         }
         if(prey!=null){
             aim=prey.position().add(0,visitor?.48:0,0);
@@ -191,8 +190,9 @@ public final class Dragonbird extends FlyingMob {
     private void orbit(ServerLevel w){
         if(center==null || --roam<=0 || horizontalCollision || distanceToSqr(center)>24*24){
             center=null;
-            for(var other:w.getEntitiesOfClass(Dragonbird.class,getBoundingBox().inflate(20),b->b.isAlive() && b.getId()<getId() && b.center!=null))
-                if(distanceToSqr(other.center)<18*18){center=other.center;break;}
+            var other=AiSearch.first(w,Dragonbird.class,getBoundingBox().inflate(20),
+                    b->b.isAlive() && b.getId()<getId() && b.center!=null && distanceToSqr(b.center)<18*18);
+            if(other!=null)center=other.center;
             if(center==null){
                 int h=w.getHeight(Heightmap.Types.MOTION_BLOCKING,getBlockX(),getBlockZ());
                 center=new Vec3(getX(),Math.clamp(h+(visitor?2:4),getY()-9,getY()+9),getZ());

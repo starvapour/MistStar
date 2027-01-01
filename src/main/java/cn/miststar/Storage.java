@@ -46,7 +46,7 @@ final class Storage {
     static final BooleanProperty FORMED=BooleanProperty.create("formed");
     static final DirectionProperty FACING=Machines.FACING;
     static final DirectionProperty NORMAL=DirectionProperty.create("normal");
-    static final IntegerProperty MODE=IntegerProperty.create("mode",0,2);
+    static final IntegerProperty MODE=IntegerProperty.create("mode",0,3);
     static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"miststar");
     static final List<Supplier<? extends Block>> CORES=new ArrayList<>(),PORTS=new ArrayList<>();
     private static final List<String> IDS=new ArrayList<>();

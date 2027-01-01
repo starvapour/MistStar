@@ -9,6 +9,7 @@ import net.minecraft.world.level.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class OceanStock extends PathfinderMob {
+    final HerdAlarm alarm;
     static final String LIZARD="island_lizard", BEAST="flute_beast";
     static final String CUT="island_lizard_cut", PORTION="flute_beast_portion";
     static final DeferredHolder<EntityType<?>, EntityType<OceanStock>> ISLAND=register(LIZARD,.90f,.58f,8,.24);
@@ -27,9 +28,25 @@ final class OceanStock extends PathfinderMob {
     private OceanStock(EntityType<? extends OceanStock> type,Level world) {
         super(type,world);
         goalSelector.addGoal(0,new FloatGoal(this));
-        goalSelector.addGoal(1,new PanicGoal(this,1.55));
-        goalSelector.addGoal(2,new WaterAvoidingRandomStrollGoal(this,.8));
-        goalSelector.addGoal(3,new RandomLookAroundGoal(this));
+        if (type==FLUTE.get()) {
+            alarm=new HerdAlarm(this,1.45,11);
+            goalSelector.addGoal(1,alarm);
+        } else {
+            alarm=null;
+            // 岛蜥遭远袭先伏低不动，近身或着火则立即窜逃
+            goalSelector.addGoal(1,new Goal() {
+                { setFlags(java.util.EnumSet.of(Flag.MOVE,Flag.LOOK)); }
+                @Override public boolean canUse() {
+                    var attacker=getLastHurtByMob();
+                    return onGround() && !isInWater() && !isOnFire() && hurtTime>0 && attacker!=null
+                            && attacker.isAlive() && distanceToSqr(attacker)>16;
+                }
+                @Override public void start() { getNavigation().stop(); }
+            });
+        }
+        goalSelector.addGoal(2,new PanicGoal(this,alarm==null?1.78:1.45));
+        goalSelector.addGoal(3,new WaterAvoidingRandomStrollGoal(this,.8));
+        goalSelector.addGoal(4,new RandomLookAroundGoal(this));
     }
 
     @Override public boolean checkSpawnRules(LevelAccessor level,MobSpawnType reason) {

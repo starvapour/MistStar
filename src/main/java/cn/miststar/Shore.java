@@ -335,15 +335,23 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
             if (kind.equals("root") && world.isEmptyBlock(p.above()) && world.getBlockState(p.below()).is(BlockTags.DIRT))
                 tree(world,p,false);
         }
+        boolean harvestable() { return kind.equals("pool"); }
+        BlockPos center(Level w,BlockPos p) {
+            boolean complete=true;
+            for (var q:BlockPos.betweenClosed(p.offset(-1,-1,-1),p.offset(1,-1,1))) {
+                if (!w.hasChunkAt(q)) complete=false;
+                else if (w.getBlockState(q).is(block("rain_canopy_hub"))) return q.above();
+            }
+            return complete?p:null;
+        }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-            if (!kind.equals("pool") || !player.getMainHandItem().isEmpty() || !player.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(p)))
+            if (!harvestable() || !player.getMainHandItem().isEmpty() || !player.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(p)))
                 return InteractionResult.PASS;
             if (w instanceof ServerLevel world) {
                 // 同一朵花共用中心的采蜜间隔
-                var center=p;
-                for (var q:BlockPos.betweenClosed(p.offset(-1,-1,-1),p.offset(1,-1,1)))
-                    if (w.getBlockState(q).is(block("rain_canopy_hub"))) { center=q.above(); break; }
-                if (!w.getBlockState(center).is(this) || HarvestTempo.growing(world,center,this)) return InteractionResult.CONSUME;
+                var center=center(w,p);
+                if (center==null || !w.getBlockState(center).is(this) || HarvestTempo.waiting(world,center,this,player,
+                        "message.miststar.harvest.plant.nectar")) return InteractionResult.CONSUME;
                 popResource(w,p,new ItemStack(Wildlife.get("rain_canopy_nectar")));
                 HarvestTempo.start(world,center,HarvestTempo.Cycle.SOFT);
                 Wildlife.award((ServerPlayer)player,"canopy_pool");
@@ -515,7 +523,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
         @Override public boolean isValidBonemealTarget(LevelReader w,BlockPos p,BlockState s) { return false; }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
             if (!player.getMainHandItem().is(Items.SHEARS)) return InteractionResult.PASS;
-            if (w instanceof ServerLevel world && !HarvestTempo.growing(world,p,this)) {
+            if (w instanceof ServerLevel world && !HarvestTempo.waiting(world,p,this,player,"message.miststar.harvest.plant.resin")) {
                 HarvestTempo.start(world,p,HarvestTempo.Cycle.TOUGH);
                 popResource(w,p,new ItemStack(Wildlife.get("resin_grass_resin")));
                 player.getMainHandItem().hurtAndBreak(1,player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);

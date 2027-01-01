@@ -624,7 +624,10 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
         else if (PowerStation.renewable(line,kind)) {
             if (tower) tank.amount-=PowerTuning.waterUse();
             produced=limit;
-        } else produced=burn(line,limit);
+        } else {
+            // 刚成型的机组只能在本刻结清旧单机余热。下一批必须重查机组条件、热值和功率。
+            produced=burn(line,oldSingle?Math.min(limit,heat):limit);
+        }
         if (produced>0) {
             energy+=produced;
             if (line.id().equals(GridHydrogen.STATION)) steam.recover(produced);
@@ -663,7 +666,8 @@ final class GridPowerEntity extends MachineLight implements MenuProvider {
                     if (reactor==NuclearFuel.FUSION && previous!=nuclear.cooling()) break;
                 }
             }
-        } while (produced<limit && !line.id().isEmpty());
+        // 火力和生物质单机也可用槽中下一件燃料补足本刻缺口。恰好满额时不提前点火。
+        } while (produced<limit && (!line.id().isEmpty() || kind.equals("generator") || kind.equals("biomass_generator")));
         return produced;
     }
 

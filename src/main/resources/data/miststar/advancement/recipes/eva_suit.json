@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "miststar:rocket_sheet"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "miststar:eva_helmet",
+      "miststar:eva_chestplate",
+      "miststar:eva_leggings",
+      "miststar:eva_boots",
+      "miststar:eva_oxygen_tank"
+    ]
+  }
+}

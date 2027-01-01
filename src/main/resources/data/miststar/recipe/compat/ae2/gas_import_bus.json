@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ae2:import_bus"
+    },
+    {
+      "item": "miststar:iron_gas_pipe"
+    },
+    {
+      "item": "miststar:resin_gasket"
+    }
+  ],
+  "result": {
+    "id": "miststar:gas_import_bus",
+    "count": 1
+  }
+}

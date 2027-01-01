@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:heat_exchanger"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:vacuum_jacket"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:cryogenic_head",
+    "count": 1
+  },
+  "ticks": 240
+}

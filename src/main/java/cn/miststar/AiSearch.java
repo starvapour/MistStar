@@ -1,15 +1,26 @@
 package cn.miststar;
 
+import java.util.ArrayList;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.AABB;
 
 final class AiSearch {
     private AiSearch() {}
+
+    // 适用于选择原有枚举顺序中第一个有效对象的行为，不改变按距离或群体合计的查询
+    static <T extends Entity> T first(ServerLevel world,Class<T> kind,AABB area,Predicate<T> filter) {
+        var found=new ArrayList<T>();
+        world.getEntities(EntityTypeTest.forClass(kind),area,filter,found,1);
+        return found.isEmpty()?null:found.getFirst();
+    }
 
     // 三轴各取区段坐标最低两位。相隔四段时共用一位也只会多查，不会漏查
     private static long bit(int x,int y,int z) {

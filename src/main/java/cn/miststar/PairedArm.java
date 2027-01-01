@@ -18,7 +18,9 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
-final class PairedArm extends PathfinderMob implements Specimen.Animated {
+final class PairedArm extends PathfinderMob implements Specimen.Animated,HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return meal; }
+
     static final String ID="paired_arm_primate",DROP=ID+"_gray_hair";
     static final float WIDTH=.92f,HEIGHT=.932f;
     private static final ResourceLocation WOOD=ResourceLocation.parse("miststar:moonlight_forest");
@@ -129,9 +131,10 @@ final class PairedArm extends PathfinderMob implements Specimen.Animated {
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand){
         ItemStack stack=p.getItemInHand(hand);
+        if (meal>0 && stack.is(Wildlife.get(HollowVine.FRUIT))) HarvestAnimal.waiting(p,meal,"message.miststar.harvest.animal.arm");
         if(stack.is(Wildlife.get(HollowVine.FRUIT)) && !Husbandry.isYoung(this) && meal<=0 && alarm<=0 && level().isDay()){
             if(level() instanceof ServerLevel w){
-                stack.consume(1,p);meal=900;heal(2);
+                stack.consume(1,p);meal=HarvestAnimal.GRAY_HAIR.duration(random);heal(2);
                 playSound(SoundEvents.GENERIC_EAT,.58f,1.2f);
                 spawnAtLocation(Wildlife.get(DROP));
                 flee(w,p.position());
@@ -227,7 +230,7 @@ final class PairedArm extends PathfinderMob implements Specimen.Animated {
         if(hold!=null)t.putLong("Hold",(next!=null && motion()>=5?next:hold).asLong());
     }
     @Override public void readAdditionalSaveData(CompoundTag t){
-        super.readAdditionalSaveData(t);meal=Mth.clamp(t.getInt("Meal"),0,900);alarm=Mth.clamp(t.getInt("Alarm"),0,120);
+        super.readAdditionalSaveData(t);meal=Mth.clamp(t.getInt("Meal"),0,HarvestAnimal.GRAY_HAIR.max);alarm=Mth.clamp(t.getInt("Alarm"),0,120);
         if(t.contains("Hold")){
             // 属性已从存档恢复，挂回树枝前先按幼体高度更新碰撞箱
             refreshDimensions();

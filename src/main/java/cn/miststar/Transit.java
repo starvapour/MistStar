@@ -75,7 +75,7 @@ public final class Transit {
                 .executes(ctx -> start(ctx.getSource().getPlayerOrException())));
     }
 
-    static boolean active(ServerPlayer p) { return flights.containsKey(p.getUUID()); }
+    static boolean active(ServerPlayer p) { return flights.containsKey(p.getUUID()) || Spaceflight.active(p); }
 
     private static boolean available(ServerPlayer p) {
         return p.isAlive() && !p.isPassenger() && !p.isSleeping() && !p.isSpectator() && !StarReset.queued(p.server);
@@ -134,8 +134,8 @@ public final class Transit {
                     ?"towel.miststar.wrap":"towel.miststar.refused"),true);
             return false;
         }
-        if (p.level().dimension()==MOONS.get(route)) {
-            p.displayClientMessage(Component.translatable("towel.miststar.return"),true);
+        if (PrismaticTowel.locked(towel)) {
+            p.displayClientMessage(PrismaticTowel.navigation(towel),true);
             return false;
         }
         if (forbidden(p.level().dimension()) || p.server.getLevel(MOONS.get(route))==null) {
@@ -144,8 +144,8 @@ public final class Transit {
         }
         flights.put(p.getUUID(),new Flight(p,p.level().dimension(),p.server.getTickCount()+duration(false),
                 false,false,Vec3.ZERO,new CompoundTag(),route,null,towel));
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Signal(p.getId(),p.getLookAngle(),false));
-        p.level().playSound(null,p.blockPosition(),WildSound.WORMHOLE.sound(),SoundSource.PLAYERS,1,1);
+        p.displayClientMessage(Rocket.text("signal"),true);
+        p.level().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,1,1);
         return true;
     }
 
@@ -153,11 +153,17 @@ public final class Transit {
         return available(p) && p.isHolding(s->s==flight.towel) && flight.route.equals(towelRoute(flight.towel));
     }
 
-    private static boolean towelArrival(ServerPlayer p,Flight flight) {
-        if (!visit(p,flight.route)) return false;
+    private static boolean receiveRoute(ServerPlayer p,Flight flight) {
         PrismaticTowel.lock(flight.towel);
         p.getInventory().setChanged();
         p.inventoryMenu.broadcastChanges();
+        p.displayClientMessage(Rocket.text("reply"),false);
+        p.displayClientMessage(PrismaticTowel.navigation(flight.towel),false);
+        var record=data(p);
+        record.putBoolean("miststar:navigation/"+flight.route,true);
+        p.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG,record);
+        if (MOONS.keySet().stream().allMatch(key->record.getBoolean("miststar:navigation/"+key)))
+            Wildlife.award(p,"rocket_routes");
         Wildlife.award(p,"hitchhiker");
         return true;
     }
@@ -187,11 +193,11 @@ public final class Transit {
             } else if (p.level().dimension()!=flight.source || !(flight.towel!=null ? holdingTowel(p,flight) : ring ? available(p) : ready(p,flight.admin))) {
                 iterator.remove();
                 restore(p,flight);
-                if (!ring) PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Signal(p.getId(),Vec3.ZERO,false));
+                if (!ring && flight.towel==null) PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Signal(p.getId(),Vec3.ZERO,false));
                 message(p,"stop");
             } else if (server.getTickCount()>=flight.end) {
                 iterator.remove();
-                boolean arrived=flight.towel!=null ? towelArrival(p,flight) : ring ? ringArrival(p,flight.ringTarget) :
+                boolean arrived=flight.towel!=null ? receiveRoute(p,flight) : ring ? ringArrival(p,flight.ringTarget) :
                         flight.route==null ? travel(p,flight.truck) : visit(p,flight.route,flight.departure);
                 if (!arrived) {
                     restore(p,flight);
@@ -275,7 +281,7 @@ public final class Transit {
         motion(p,Vec3.ZERO);
     }
 
-    private static void capture(ServerPlayer p,CompoundTag departure) {
+    static void capture(ServerPlayer p,CompoundTag departure) {
         departure.putString("world",p.level().dimension().location().toString());
         departure.putDouble("x",p.getX());
         departure.putDouble("y",p.getY());
@@ -303,7 +309,14 @@ public final class Transit {
         var target=destination(p);
         if (target==null) return false;
         boolean returning=onStar(p);
-        Vec3 point=arrival(p,target);
+        Vec3 point=null;
+        if (lunar(p.level())) {
+            var origin=data(p).getCompound(LUNAR_ORIGIN);
+            // 只有从岚星出发的火箭会留下返航航标。普通世界与羽毛旅行仍沿用终端原有目的地
+            if (origin.getBoolean("FromPad") && origin.getString("world").equals(target.dimension().location().toString()))
+                point=returnPoint(origin,target);
+        }
+        if (point==null) point=arrival(p,target);
         if (point==null) return false;
         p.teleportTo(target,point.x,point.y,point.z,p.getYRot(),p.getXRot());
         if (p.level()!=target) return false;
@@ -355,7 +368,7 @@ public final class Transit {
     }
 
     // 月间跳转保留第一次出发的位置，独立于终端的返程航标
-    private static boolean visit(ServerPlayer p,String action,CompoundTag beforeImpact) {
+    static boolean visit(ServerPlayer p,String action,CompoundTag beforeImpact) {
         var record=data(p);
         var origin=record.getCompound(LUNAR_ORIGIN);
         boolean back=action.equals("moon_return");
@@ -369,11 +382,9 @@ public final class Transit {
         Vec3 point;
         float yaw=p.getYRot(),pitch=p.getXRot();
         if (back && !origin.isEmpty()) {
-            point=new Vec3(origin.getDouble("x"),origin.getDouble("y"),origin.getDouble("z"));
+            point=returnPoint(origin,target);
             yaw=origin.getFloat("yaw");
             pitch=origin.getFloat("pitch");
-            target.getChunkAt(BlockPos.containing(point));
-            if (!safe(target,point)) point=nearby(target,BlockPos.containing(point));
         } else {
             point=landing(target);
             if (!back && lunar(target)) {
@@ -427,6 +438,14 @@ public final class Transit {
             if (safe(level,point)) return point;
         }
         return null;
+    }
+
+    private static Vec3 returnPoint(CompoundTag origin,ServerLevel level) {
+        var start=new Vec3(origin.getDouble("x"),origin.getDouble("y"),origin.getDouble("z"));
+        var base=BlockPos.containing(start);
+        if (!level.getWorldBorder().isWithinBounds(base)) return null;
+        level.getChunkAt(base);
+        return safe(level,start)?start:nearby(level,base);
     }
 
     private static Vec3 nearby(ServerLevel level,BlockPos base) {

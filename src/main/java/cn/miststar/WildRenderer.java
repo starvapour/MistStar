@@ -278,6 +278,7 @@ final class WildRenderer<T extends Mob> extends MobRenderer<T, WildRenderer.Shap
         private final String kind;
         private final float scale;
         private int tint;
+        private boolean dimHooves;
 
         private void joint(String name, CubeListBuilder b,float x,float y,float z) {
             names.add(name);
@@ -346,6 +347,7 @@ final class WildRenderer<T extends Mob> extends MobRenderer<T, WildRenderer.Shap
         }
 
         private void animateDeer(Wildlife.Bellhart deer,float stride,float amount,float age,float yaw,float pitch) {
+            dimHooves=deer.dimmed();
             var dye = deer.getColor();
             tint = dye==DyeColor.WHITE ? 0xFF659EE3 : dye.getTextureDiffuseColor();
             boolean down = !deer.isSheared();
@@ -561,7 +563,7 @@ final class WildRenderer<T extends Mob> extends MobRenderer<T, WildRenderer.Shap
             for (String name : names) {
                 boolean down = name.startsWith("ruff") || name.startsWith("plume");
                 int shade = down || name.equals("collar") ? tint : color;
-                boolean glow = name.startsWith("hoof") || name.startsWith("charge");
+                boolean glow = name.startsWith("hoof") && !dimHooves || name.startsWith("charge");
                 root.getChild(name).render(pose,buffer,glow ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light,overlay,shade);
             }
             pose.popPose();

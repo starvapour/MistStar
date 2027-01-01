@@ -3,6 +3,7 @@ package cn.miststar;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -36,14 +37,54 @@ final class CityPlan {
             case WALL -> LivingWall.build(this);
             case PORT -> XunCity.build(this);
         }
-        Collections.shuffle(rewards,random);
-        var groups=new HashMap<Site,Integer>();
-        for(var pt:rewards){
-            var site=closest(pt.pos,false);
-            if(groups.merge(site,1,Integer::sum)<=CityLoot.limit(c.kind().id)) add(pt);
-        }
+        selectChests();
         rewards.clear();
         CityResidents.populate(this);
+    }
+    // 每栋建筑共用上限。先给有合格落点的各层轮流选一处，余量再用于同层的侧室。
+    private void selectChests(){
+        int limit=CityLoot.limit(city.kind().id);
+        if(limit==0 || rewards.isEmpty()) return;
+        var reserved=new HashSet<BlockPos>(dens);
+        for(var part:parts.values()) for(var pt:part.points) reserved.add(pt.pos);
+        Collections.shuffle(rewards,new Random(seed^0x5c781e422af16d19L));
+        var groups=new LinkedHashMap<Site,Map<Integer,ArrayDeque<Point>>>();
+        for(var pt:rewards){
+            if(reserved.contains(pt.pos) || BankBranch.contains(this,pt.pos) || !fitsChest(pt.pos)) continue;
+            groups.computeIfAbsent(closest(pt.pos,false),k->new LinkedHashMap<>())
+                    .computeIfAbsent(pt.pos.getY(),k->new ArrayDeque<>()).add(pt);
+        }
+        for(var floors:groups.values()){
+            int left=limit;
+            while(left>0 && !floors.isEmpty()){
+                var it=floors.values().iterator();
+                while(left>0 && it.hasNext()){
+                    var slots=it.next();
+                    var pt=slots.remove();
+                    if(slots.isEmpty()) it.remove();
+                    if(!reserved.add(pt.pos)) continue;
+                    add(pt);
+                    left--;
+                    for(var side:Direction.Plane.HORIZONTAL) reserved.add(pt.pos.relative(side));
+                }
+            }
+        }
+    }
+    // 在抽取之前检查最后覆盖的楼板和家具，生成时仍由 CityLoot 复核现场。
+    private boolean fitsChest(BlockPos pos){
+        var floor=planned(pos.below());
+        if(floor==null?pos.getY()!=city.ground(pos.getX(),pos.getZ())+1
+                :!floor.isFaceSturdy(EmptyBlockGetter.INSTANCE,pos.below(),Direction.UP)) return false;
+        if(!room(pos) || !room(pos.above())) return false;
+        for(var side:Direction.Plane.HORIZONTAL){
+            var next=pos.relative(side);
+            if(room(next) && room(next.above())) return true;
+        }
+        return false;
+    }
+    private boolean room(BlockPos pos){
+        var state=planned(pos);
+        return state==null?pos.getY()>city.ground(pos.getX(),pos.getZ()):state.isAir() || state.is(Blocks.WATER);
     }
     // 与区块写入同样的覆盖顺序，反向找到最终一层。未规划位置返回空值。
     BlockState planned(BlockPos pos){

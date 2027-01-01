@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:copper_plate"
+  },
+  "first_count": 3,
+  "second": {
+    "item": "miststar:vacuum_feedthrough"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:trap_electrode",
+    "count": 1
+  },
+  "ticks": 240
+}

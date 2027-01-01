@@ -55,7 +55,7 @@ final class CliffShadowTree extends Block {
     private static BlockPos panel(BlockPos root,Direction face,int i) {
         return root.relative(face.getCounterClockWise(),offset(i)).above((i+2)/4);
     }
-    private static BlockPos root(BlockPos p,BlockState s) {
+    static BlockPos root(BlockPos p,BlockState s) {
         int i=s.getValue(PANEL);
         return p.relative(s.getValue(FACE).getCounterClockWise(),-offset(i)).below((i+2)/4);
     }
@@ -144,7 +144,8 @@ final class CliffShadowTree extends Block {
         if (!stack.is(Items.SHEARS)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         var base=root(p,s);
         if (!player.mayBuild() || !w.mayInteract(player,p) || !w.mayInteract(player,base)) return ItemInteractionResult.FAIL;
-        if (w instanceof ServerLevel server && w.getBlockState(base).is(this) && !HarvestTempo.growing(server,base,this)) {
+        if (w instanceof ServerLevel server && w.hasChunkAt(base) && w.getBlockState(base).is(this)
+                && !HarvestTempo.waiting(server,base,this,player,"message.miststar.harvest.plant.cliff")) {
             HarvestTempo.start(server,base,HarvestTempo.Cycle.TOUGH);
             server.playSound(null,p,SoundEvents.SHEEP_SHEAR,SoundSource.BLOCKS,.7f,1.2f);
             stack.hurtAndBreak(1,player,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);

@@ -140,9 +140,10 @@ final class SaltTree extends TreePart implements SimpleWaterloggedBlock, Harvest
     @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
         return w.getBlockState(p.below()).is(Shore.block("sea_salt_root_1")) && wetRoot(w,p.below());
     }
+    boolean harvestable() { return part.equals(STEM); }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-        if (!part.equals(STEM) || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        if (w instanceof ServerLevel world && !HarvestTempo.growing(world,p,this)) {
+        if (!harvestable() || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (w instanceof ServerLevel world && !HarvestTempo.waiting(world,p,this,player,"message.miststar.harvest.plant.salt")) {
             if (!w.getBlockState(p.below()).is(Shore.block("sea_salt_root_1"))) return InteractionResult.PASS;
             if (!wetRoot(w,p.below())) return InteractionResult.PASS;
             popResource(w,p,new ItemStack(Wildlife.get("sea_salt_tree_crystals")));

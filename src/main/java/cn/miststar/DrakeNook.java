@@ -46,12 +46,27 @@ final class DrakeNook extends Block {
         return d==Direction.DOWN && !s.canSurvive(w,p)?Blocks.AIR.defaultBlockState():s;
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level w,BlockPos p,Player player,BlockHitResult hit) {
-        if (!state.getValue(STOCK) || !player.getMainHandItem().isEmpty() || !player.mayBuild() || !w.mayInteract(player,p)) return InteractionResult.PASS;
-        if (!w.isClientSide && w.setBlockAndUpdate(p,state.setValue(STOCK,false))) {
+        if (!player.getMainHandItem().isEmpty() || !player.mayBuild() || !w.mayInteract(player,p)) return InteractionResult.PASS;
+        if (!state.getValue(STOCK)) {
+            if (w instanceof ServerLevel && w.getBlockState(p)==state) {
+                if (HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.drake_empty")) return InteractionResult.PASS;
+                String need=!w.hasChunksAt(p.north(),p.east().above()) || !shelter(w,p) ? "message.miststar.harvest.drake_shelter"
+                        : !w.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? "message.miststar.harvest.drake_rule"
+                        : "message.miststar.harvest.drake_irrigation";
+                HarvestAnimal.notice(player,need);
+            }
+            return InteractionResult.PASS;
+        }
+        if (w instanceof ServerLevel server && w.getBlockState(p)==state && w.setBlockAndUpdate(p,state.setValue(STOCK,false))) {
+            HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT.duration(server)/2);
             var berries=new ItemStack(Wildlife.get(BERRY),2);
             if (!player.getInventory().add(berries)) player.drop(berries,false);
         }
         return InteractionResult.sidedSuccess(w.isClientSide);
+    }
+    @Override protected void onRemove(BlockState state,Level w,BlockPos p,BlockState next,boolean moving) {
+        if (!next.is(this) && w instanceof ServerLevel world) HarvestTempo.get(world).clear(p);
+        super.onRemove(state,w,p,next,moving);
     }
     static boolean shelter(LevelReader w,BlockPos p) {
         return w.getBlockState(p.above()).is(Shore.block(ROOF)) && w.getBlockState(p.east().above()).is(Shore.block(ROOF))

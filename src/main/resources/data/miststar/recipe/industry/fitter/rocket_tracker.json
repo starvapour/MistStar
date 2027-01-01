@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 3,
+  "ticks": 240,
+  "first": {
+    "item": "miststar:coated_lens"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rocket_tracker",
+    "count": 1
+  },
+  "second": {
+    "item": "miststar:gold_contact_substrate"
+  },
+  "second_count": 1
+}

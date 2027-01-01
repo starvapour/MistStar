@@ -84,11 +84,15 @@ final class LunarPlot {
     }
 
     void cache(int x,int y,int z,Direction facing) {
+        cache(x,y,z,facing,true);
+    }
+
+    void cache(int x,int y,int z,Direction facing,boolean surveyMarker) {
         if (!owns(x,z)) return;
         var pos=center.offset(x,y,z);
         put(x,y,z,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,facing));
         if (world.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
-            chest.applyComponents(DataComponentMap.EMPTY,DataComponentPatch.builder()
+            if (surveyMarker) chest.applyComponents(DataComponentMap.EMPTY,DataComponentPatch.builder()
                     .set(DataComponents.CUSTOM_NAME,Component.translatable("atlas.miststar."+site)).build());
             chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,Cocoon.id("chests/"+site)),
                     RandomSupport.mixStafford13(world.getSeed()^pos.asLong()^site.hashCode()));

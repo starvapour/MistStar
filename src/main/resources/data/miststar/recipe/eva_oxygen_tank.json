@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " V ",
+    "FAF",
+    "FBF"
+  ],
+  "key": {
+    "A": {
+      "item": "miststar:rocket_sheet"
+    },
+    "B": {
+      "item": "miststar:carbon_composite"
+    },
+    "F": {
+      "item": "miststar:carbon_fiber"
+    },
+    "V": {
+      "item": "miststar:rocket_valve"
+    }
+  },
+  "result": {
+    "id": "miststar:eva_oxygen_tank",
+    "count": 1
+  }
+}

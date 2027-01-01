@@ -37,6 +37,7 @@ final class PdaJei {
         register(registration,FactoryPlansScreen.class,(s,x,y)->s.ingredients.at(x,y));
         register(registration,StoragePlanScreen.class,(s,x,y)->s.ingredients.at(x,y));
         register(registration,ServerPlanScreen.class,(s,x,y)->s.ingredients.at(x,y));
+        register(registration,ExpeditionPlanScreen.class,(s,x,y)->s.ingredients.at(x,y));
     }
 
     private static <T extends Screen> void register(IGuiHandlerRegistration registration,Class<T> type,Lookup<T> lookup) {

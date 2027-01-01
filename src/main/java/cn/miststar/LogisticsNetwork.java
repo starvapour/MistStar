@@ -114,7 +114,7 @@ final class LogisticsNetwork {
             } else if (unit instanceof StoragePort port) {
                 unit=port.core();
                 if (unit==null || face!=port.outward()) return null;
-                role=port.mode()==1?Role.INPUT:port.mode()==2?Role.OUTPUT:Role.CLOSED;
+                role=port.mode()==1?Role.INPUT:port.mode()==2?Role.OUTPUT:port.mode()==3?Role.FREE:Role.CLOSED;
             } else role=Conduits.MEK?Mek.role(unit,face,pipe.pipe().kind):Role.FREE;
             return role==Role.CLOSED?null:new Port(this,unit,role);
         }

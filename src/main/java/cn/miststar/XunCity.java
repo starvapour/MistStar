@@ -467,6 +467,8 @@ final class XunCity {
             box(1 - w,7,-1,2 - w,7,-1,LIGHT_BLUE_STAINED_GLASS);
             box(-1,6,1 - d,1,7,1 - d,BOOKSHELF);
             put(1,9,-1,lamp);
+            // 双层住宅将家用储物放在二楼隔板旁，避免占用沿街工坊和楼梯口。
+            if (style!=0) p.chest(x + 1 - w,h + 6,row(0),1,true);
             box(1 - w,1,1 - d,1,1,1 - d,deck);
             put(1 - w,1,1 - d,FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,out));
             put(-1,1,1 - d,CAULDRON);
@@ -688,6 +690,8 @@ final class XunCity {
         }
         p.chest(x - 4,9,z - 6,inn ? 3 : 2,true);
         p.chest(x + 8,4,z + 6,2,false);
+        if (inn) p.chest(x + 2,9,z - 6,2,true);
+        p.chest(x - 8,4,z + 6,1,false);
         if (inn) {
             p.site("xun_inn",x,4,z + 6,17);
             p.job("innkeeper",x - 4,4,z - 5);
@@ -801,6 +805,9 @@ final class XunCity {
         p.put(-47,4,-126,SMOOTH_STONE);
         p.chest(-49,6,-126,3,false);
         p.chest(-76,9,-126,5,true);
+        p.chest(-68,4,-127,2,false);
+        p.chest(-47,9,-108,3,true);
+        p.chest(-76,4,-113,2,false);
         p.job("researcher",-74,9,-115);
         p.npc(XINYU_FIELD,-65,4,-114);
         p.npc(XINYU_CHILD,-63,4,-114);
@@ -826,6 +833,7 @@ final class XunCity {
         p.sign(-89,2,-106,SOUTH,"学院水力工坊","Waterworks");
         p.job("machinist",-88,1,-105);
         p.site("xun_riverwheel",-88,1,-108,14);
+        p.chest(-89,1,-115,2,false);
         for (int x : new int[]{-75,-49}) court(x,-94);
     }
 
@@ -878,6 +886,7 @@ final class XunCity {
         p.put(-119,5,-51,CAULDRON);
         p.fill(-107,4,-46,-107,4,-45,step(EAST));
         p.chest(-124,4,-42,3,false);
+        p.chest(-118,4,-50,2,true);
         p.npc(XINYU_FIELD,-120,4,-47);
         p.npc(QIYUE_FORAGER,-123,4,-47);
         p.npc(QIYUE_APPRENTICE,-122,4,-47);
@@ -927,6 +936,7 @@ final class XunCity {
         p.put(140,2,-66,CAULDRON);
         p.fill(139,1,-60,141,2,-58,post);
         p.chest(152,1,-59,2,false);
+        p.chest(139,1,-64,1,false);
         p.job("botanist",146,1,-63);
         p.site("xun_gardens",146,1,-57,21);
         p.sign(155,2,-55,SOUTH,"河湾菜圃","Riverside Plots");
@@ -938,6 +948,7 @@ final class XunCity {
         p.put(-153,2,-130,CRAFTING_TABLE);
         p.fill(-155,1,-124,-154,2,-122,post);
         p.chest(-151,1,-123,3,true);
+        p.chest(-145,1,-129,2,false);
         p.fill(-193,0,-117,-145,0,-115,COARSE_DIRT);
         for (int z = -104; z < -83; z += 6) {
             for (int x = -195; x < -144; x += 8) tree(x,z + p.random.nextInt(3));
@@ -1033,6 +1044,7 @@ final class XunCity {
                 }
             }
             p.chest(x + 4,1,z + 6,3,z == 3);
+            if (x == -184) p.chest(x - 4,1,z - 7,2,z == 3);
         }
         p.site("xun_warehouses",-149,1,36,18);
         p.sign(-147,2,46,SOUTH,"转运仓巷","Storehouses");
@@ -1050,6 +1062,7 @@ final class XunCity {
         p.put(194,2,65,SMITHING_TABLE);
         p.put(185,2,65,LOOM);
         p.chest(182,1,72,3,true);
+        p.chest(197,1,66,2,true);
         p.job("shipwright",188,1,67);
         // 船台上只保留未合拢的船壳、龙骨和横肋，作业桥与出海航路分隔
         for (int z = 86; z <= 115; z += 5) {
@@ -1072,6 +1085,8 @@ final class XunCity {
         p.fill(172,1,87,175,2,104,axis(log,Direction.Axis.Z));
         p.fill(202,0,104,210,1,108,deck);
         p.fill(190,1,115,190,5,116,log);
+        p.chest(186,1,99,2,false);
+        p.chest(207,2,106,3,true);
         p.site("xun_shipyard",188,1,74,24);
         p.sign(174,2,60,NORTH,"造船坞","Shipyard");
     }
@@ -1101,6 +1116,8 @@ final class XunCity {
         p.chest(147,1,89,4,true);
         p.fill(125,1,137,129,3,141,board);
         p.chest(131,1,141,3,false);
+        p.chest(124,1,113,2,false);
+        p.chest(167,1,136,2,false);
         wheel(139,113,7);
         p.fill(143,4,113,154,4,113,axis(log,Direction.Axis.X));
         shed(156,113,8,11,true);

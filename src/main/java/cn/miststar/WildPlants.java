@@ -168,8 +168,13 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
                 level.levelEvent(1505,pos,0);
                 return ItemInteractionResult.CONSUME;
             }
-            if (!bamboo || !state.getValue(TIP) || !state.getValue(RIPE) || !stack.is(Items.SHEARS))
+            if (!bamboo || !state.getValue(TIP) || !stack.is(Items.SHEARS))
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!state.getValue(RIPE)) {
+                if (level instanceof ServerLevel world)
+                    HarvestTempo.waiting(world,root(world,pos),this,player,"message.miststar.harvest.plant.bamboo");
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
             if (!player.mayBuild() || !level.mayInteract(player,pos) || player.isSpectator()) return ItemInteractionResult.FAIL;
             if (level instanceof ServerLevel world && world.getBlockState(pos)==state && world.setBlockAndUpdate(pos,state.setValue(RIPE,false))) {
                 HarvestTempo.start(world,root(world,pos),HarvestTempo.Cycle.SOFT);
@@ -191,8 +196,13 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
         }
         @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                 Player player, BlockHitResult hit) {
-            if (bamboo || !state.getValue(TIP) || !state.getValue(RIPE) || level.getBlockState(pos)!=state)
+            if (bamboo || !state.getValue(TIP) || level.getBlockState(pos)!=state)
                 return InteractionResult.PASS;
+            if (!state.getValue(RIPE)) {
+                if (player.getMainHandItem().isEmpty() && level instanceof ServerLevel world)
+                    HarvestTempo.waiting(world,root(world,pos),this,player,"message.miststar.harvest.plant.sugar");
+                return InteractionResult.PASS;
+            }
             if (level instanceof ServerLevel world) {
                 if (!world.setBlockAndUpdate(pos,state.setValue(RIPE,false))) return InteractionResult.FAIL;
                 HarvestTempo.start(world,root(world,pos),HarvestTempo.Cycle.SOFT);
@@ -205,7 +215,7 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
             if (level instanceof ServerLevel world && !old.is(this)) begin(world,pos,state);
         }
 
-        private BlockPos root(LevelReader level,BlockPos p) {
+        BlockPos root(LevelReader level,BlockPos p) {
             while (level.getBlockState(p.below()).is(this)) p=p.below();
             return p;
         }

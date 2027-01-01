@@ -6,8 +6,49 @@
       "bonus_rolls": 0,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "miststar:sevenstripe_fish"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "miststar:sevenstripe_slice",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "direct_attacker",
+                  "predicate": {
+                    "type": "minecraft:player",
+                    "equipment": {
+                      "mainhand": {
+                        "items": "minecraft:shears"
+                      }
+                    }
+                  }
+                },
+                {
+                  "condition": "minecraft:damage_source_properties",
+                  "predicate": {
+                    "tags": [
+                      {
+                        "id": "minecraft:is_player_attack",
+                        "expected": true
+                      }
+                    ]
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2,
+                  "add": false
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "miststar:sevenstripe_fish"
+            }
+          ]
         }
       ]
     }

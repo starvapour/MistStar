@@ -72,6 +72,8 @@ final class ShuanglinSites {
             p.put(x,0,z-side,SEA_LANTERN);
             p.put(2*hand,1,z,POLISHED_DIORITE_SLAB);
         }
+        // 两端标本柜各配一箱采样用品，朝环道开盖，长凳两侧各留一条过道
+        p.cache(4*side,1,z,side<0?Direction.SOUTH:Direction.NORTH);
     }
 
     private static int roof(int distanceSquared) {
@@ -162,6 +164,7 @@ final class ShuanglinSites {
         p.put(1,10,0,CHISELED_TUFF);
         p.put(1,11,0,LIGHTNING_ROD);
         p.cache(2,5,-2,Direction.WEST);
+        p.cache(-2,5,2,Direction.NORTH);
 
         // 西舱口的踏步升至舱底面，扶手留在三格通道以外
         p.clear(-3,5,-1,-3,7,1);
@@ -239,6 +242,7 @@ final class ShuanglinSites {
         p.fill(-6,3,-4,-3,3,-4,POLISHED_DIORITE_SLAB);
         receiver(p);
         p.cache(-4,1,-3,Direction.SOUTH);
+        p.cache(2,1,3,Direction.NORTH);
 
         // 门外保留平直的主道，侧缘分别接入较高和较低的冰面
         for (int x=-10;x<=-9;x++) for (int z=-2;z<=2;z++) {

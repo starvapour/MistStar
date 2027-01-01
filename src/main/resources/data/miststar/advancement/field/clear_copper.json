@@ -1,5 +1,5 @@
 {
-  "parent": "miststar:land/group_forest",
+  "parent": "miststar:ocean/group_abyss",
   "criteria": {
     "discover": {
       "trigger": "minecraft:impossible"

@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:patterned_wafer"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:etched_board"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:beam_detector",
+    "count": 2
+  },
+  "ticks": 240
+}

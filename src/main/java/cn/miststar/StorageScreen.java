@@ -10,7 +10,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -37,9 +39,10 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (menu.warehouse) { initWarehouse(); return; }
         super.init();
         if (menu.port) {
-            button(OFF,12,54,66,"off");
-            button(INPUT,83,54,66,"in");
-            button(OUTPUT,154,54,66,"out");
+            button(OFF,12,54,49,"off");
+            button(INPUT,65,54,49,"in");
+            button(OUTPUT,118,54,49,"out");
+            button(BOTH,171,54,49,"both");
             button(TOGGLE,12,80,208,"passive");
         } else {
             button(STORE,98,109,59,"store");
@@ -63,9 +66,9 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (menu.port) {
             boolean active=menu.value(AUTO)!=0;
             int mode=(int)menu.value(MODE);
-            for (int id=OFF;id<=OUTPUT;id++) controls[id].active=mode!=id;
+            for (int id=OFF;id<=BOTH;id++) controls[id].active=mode!=id;
             var toggle=controls[TOGGLE];
-            toggle.active=mode!=OFF && menu.value(TIER)>=3;
+            toggle.active=mode!=OFF && mode!=BOTH && menu.value(TIER)>=3;
             toggle.setMessage(label(mode==OFF?"closed":!active?"passive":mode==INPUT?"pull":"push"));
         } else {
             boolean held=!menu.getCarried().isEmpty();
@@ -82,16 +85,29 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }
         @Override public void onPress() { menu.request(id,-1); }
         @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
-            boolean chosen=menu.port && id<=OUTPUT && id==menu.value(MODE);
+            boolean chosen=menu.port && id<=BOTH && id==menu.value(MODE);
             int accent=switch (id) {
                 case INPUT,STORE -> BLUE;
                 case OUTPUT,TAKE -> ORANGE;
+                case BOTH -> INK;
                 case TOGGLE -> menu.value(AUTO)!=0?LIME:SOFT;
                 default -> SOFT;
             };
             int x=getX(),y=getY();
             g.fill(x,y,x+width,y+height,active && isHoveredOrFocused()?INK:chosen?accent:EDGE);
             g.fill(x+1,y+1,x+width-1,y+height-1,chosen?0xff29465a:active?0xff193446:DARK);
+            if (id==BOTH) {
+                for (int dx=0;dx<width;dx+=4) {
+                    int c=(dx&4)==0?BLUE:ORANGE;
+                    g.fill(x+dx,y,x+Math.min(dx+4,width),y+1,c);
+                    g.fill(x+dx,y+height-1,x+Math.min(dx+4,width),y+height,c);
+                }
+                for (int dy=1;dy<height-1;dy+=4) {
+                    int c=(dy&4)==0?ORANGE:BLUE;
+                    g.fill(x,y+dy,x+1,y+Math.min(dy+4,height-1),c);
+                    g.fill(x+width-1,y+dy,x+width,y+Math.min(dy+4,height-1),c);
+                }
+            }
             if (chosen) g.fill(x+4,y+height-3,x+width-4,y+height-2,accent);
             fit(g,getMessage(),x+3,y+6,width-6,active || chosen || id==TOGGLE?accent:0xff748997,true);
         }
@@ -174,6 +190,15 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return menu.warehouse && x>=0 && y>=0 && x<18*cols && y<18*lines?x/18+y/18*cols:-1;
     }
 
+    int transferX(boolean input) {
+        int inset=(imageWidth-160)/2;
+        return input?inset/2-10:imageWidth-inset/2-10;
+    }
+    int transferY() { return 51+18*lines; }
+    private boolean overTransfer(boolean input,double x,double y) {
+        return menu.media() && isHovering(transferX(input),transferY(),20,62,x,y);
+    }
+
     PdaIcons.Hit ingredientAt(double x,double y) {
         if (search==null || search.isFocused() || !menu.getCarried().isEmpty()) return null;
         int cell=index(x,y);
@@ -194,12 +219,23 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             if (cell>=0) {
                 int id=entryAt(cell);
                 if (button<=1 && menu.valid()) {
-                    if (!menu.getCarried().isEmpty()) {
+                    if (menu.media()) {
+                        if (menu.getCarried().isEmpty()) {
+                            if (button==1) menu.request(MARK,-1);
+                            else if (id>=0 && !menu.limited(id)) menu.request(MARK,marked(id)?-1:id);
+                        } else if (id>=0 && !menu.limited(id) && button==0) menu.request(TAKE,id);
+                        else if (!menu.overflow()) menu.request(STORE,-1);
+                    } else if (!menu.getCarried().isEmpty()) {
                         if (!menu.overflow()) menu.request(button==1?STORE_ONE:STORE,-1);
                     } else if (id>=0 && !menu.limited(id)) {
                         menu.request(hasShiftDown()?QUICK:button==1?ONE:TAKE,id);
                     }
                 }
+            } else if (overTransfer(true,mx,my)) {
+                if (button==0 && !menu.getCarried().isEmpty() && !menu.overflow()) menu.request(STORE,-1);
+            } else if (overTransfer(false,mx,my)) {
+                if (button==1 && menu.getCarried().isEmpty()) menu.request(MARK,-1);
+                if (button==0 && !menu.getCarried().isEmpty()) menu.request(TAKE,-1);
             } else if (isHovering(imageWidth-20,40,10,18*lines,mx,my)) {
                 if (button==0 && maxRow()>0) {
                     double local=my-topPos-thumbTop();
@@ -276,7 +312,8 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         refresh();
         super.render(g,mx,my,partial);
         if (menu.warehouse) { warehouseTip(g,mx,my); return; }
-        if (menu.ready() && menu.valid() && !menu.port && (isHovering(12,31,menu.kind()==Storage.Kind.POWER?MachinePanel.METER_W:MachinePanel.TANK_W,MachinePanel.HEIGHT,mx,my) || isHovering(38,37,182,17,mx,my))) {
+        if (menu.ready() && menu.valid() && !menu.port && (isHovering(12,31,MachinePanel.METER_W,MachinePanel.HEIGHT,mx,my)
+                || isHovering(38,37,182,17,mx,my))) {
             var quantity=number(menu.value(AMOUNT))+" / "+number(menu.value(CAPACITY))+" "+Storage.units(menu.kind());
             g.renderTooltip(font,Component.literal(quantity),mx,my);
         }
@@ -323,7 +360,10 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         var kind=kindName(menu.kind());
         var face=Component.translatable("conduit.miststar."+menu.face().getName());
         fit(g,label("side",kind,face),12,34,208,INK,false);
-        fit(g,label(menu.overflow()?"overflow":menu.value(TIER)==2?"iron":"wall"),12,107,208,menu.overflow()?ORANGE:SOFT,false);
+        boolean send=menu.value(MODE)==OUTPUT && menu.value(AUTO)!=0
+                && (menu.kind()==Storage.Kind.LIQUID || menu.kind()==Storage.Kind.GAS);
+        fit(g,label(menu.overflow()?"overflow":menu.value(MODE)==BOTH?"both_help":send?"mark_help":
+                menu.value(TIER)==2?"iron":"wall"),12,107,208,menu.overflow()?ORANGE:SOFT,false);
         fit(g,rate(),12,123,208,SOFT,false);
     }
 
@@ -334,26 +374,12 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private void contents(GuiGraphics g) {
         long stored=menu.value(AMOUNT),limit=menu.value(CAPACITY);
-        int color=menu.overflow()?0xfffd876a:switch (menu.kind()) {
-            case POWER -> LIME;
-            case LIQUID -> BLUE;
-            case GAS -> ORANGE;
-            case ITEM -> 0xfff8d47d;
-        };
-        var fluid=menu.fluid();
-        Component name=fluid.isEmpty()?label("empty"):fluid.getHoverName();
-        if (menu.kind()==Storage.Kind.POWER) {
-            MachinePanel.meter(g,12,31,stored,limit,MachinePanel.CHARGE,MachinePanel.FE);
-            g.renderItem(new ItemStack(Machines.item(Storage.id(Storage.Part.POWER,(int)menu.value(TIER)))),34,35);
-            name=label("cells",menu.value(CELLS));
-        } else {
-            int tint=fluid.isEmpty()?color:IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
-            MachinePanel.tank(g,12,31,fluid,stored,limit,tint,menu.overflow()?ORANGE:EDGE);
-        }
-        int start=menu.kind()==Storage.Kind.POWER?55:40;
-        fit(g,name,start,40,220-start,color,false);
-        fit(g,rate(),start,62,220-start,SOFT,false);
-        fit(g,label(menu.kind()==Storage.Kind.POWER?"battery":"container"),12,95,208,SOFT,false);
+        int color=menu.overflow()?0xfffd876a:LIME;
+        MachinePanel.meter(g,12,31,stored,limit,MachinePanel.CHARGE,MachinePanel.FE);
+        g.renderItem(new ItemStack(Machines.item(Storage.id(Storage.Part.POWER,(int)menu.value(TIER)))),34,35);
+        fit(g,label("cells",menu.value(CELLS)),55,40,165,color,false);
+        fit(g,rate(),55,62,165,SOFT,false);
+        fit(g,label("battery"),12,95,208,SOFT,false);
         int percent=limit<=0?0:(int)(100*Math.min(1,(double)stored/limit));
         fit(g,Component.literal(percent+"%"),12,114,80,color,true);
         fit(g,label(menu.overflow()?"overflow":"inventory"),12,132,208,menu.overflow()?ORANGE:SOFT,true);
@@ -361,9 +387,27 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private void warehouseTip(GuiGraphics g,int mx,int my) {
         int cell=index(mx,my);
-        if (cell>=0) {
+        if (overTransfer(true,mx,my)) g.renderTooltip(font,label("media_in"),mx,my);
+        else if (overTransfer(false,mx,my)) {
+            var tip=new ArrayList<Component>();
+            tip.add(menu.fluid().isEmpty()?label("unmarked"):menu.fluid().getHoverName());
+            tip.add(label("media_out"));
+            tip.add(label("mark_help"));
+            g.renderComponentTooltip(font,tip,mx,my);
+        } else if (cell>=0) {
             if (!menu.getCarried().isEmpty()) return;
             int id=entryAt(cell);
+            if (menu.media()) {
+                if (id<0 || menu.fluid(id).isEmpty()) return;
+                var tip=new ArrayList<Component>();
+                tip.add(menu.fluid(id).getHoverName());
+                tip.add(Component.literal(number(menu.count(id))+" mB").withStyle(ChatFormatting.AQUA));
+                if (marked(id)) tip.add(label("marked").copy().withStyle(ChatFormatting.GOLD));
+                tip.add(label(menu.limited(id)?"limited":"media_select").copy().withStyle(ChatFormatting.GRAY));
+                tip.add(label("container_help").copy().withStyle(ChatFormatting.GRAY));
+                g.renderComponentTooltip(font,tip,mx,my);
+                return;
+            }
             if (id<0 || menu.sample(id).isEmpty()) return;
             var tip=new ArrayList<>(getTooltipFromContainerItem(menu.sample(id)));
             tip.add(label("quantity",number(menu.count(id))).copy().withStyle(ChatFormatting.AQUA));
@@ -371,9 +415,9 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             g.renderComponentTooltip(font,tip,mx,my);
         } else if (isHovering(10,4,imageWidth-20,14,mx,my)) {
             var summary=new ArrayList<Component>();
-            summary.add(label("stacks",number(menu.value(AMOUNT))+" / "+number(menu.value(CAPACITY))));
-            summary.add(label("types",number(menu.value(TYPES)),number(menu.value(LIMIT))));
-            summary.add(label("deposit"));
+            summary.add(totals(false));
+            summary.add(types(false));
+            summary.add(label(menu.media()?"container_help":"deposit"));
             if (menu.overflow()) summary.add(label("overflow"));
             g.renderComponentTooltip(font,summary,mx,my);
         } else if (isHovering(imageWidth-91,20,60,16,mx,my))
@@ -385,10 +429,52 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         else renderTooltip(g,mx,my);
     }
 
+    private Component totals(boolean abbreviated) {
+        long n=menu.value(AMOUNT),max=menu.value(CAPACITY);
+        String value=abbreviated?shortNumber(n)+"/"+shortNumber(max):number(n)+" / "+number(max);
+        return menu.media()?Component.literal(value+" mB"):label("stacks",value);
+    }
+
+    private Component types(boolean abbreviated) {
+        long n=menu.value(TYPES),max=menu.value(LIMIT);
+        String value=abbreviated?shortNumber(n):number(n);
+        return menu.media()?label("media_types",value):label("types",value,abbreviated?shortNumber(max):number(max));
+    }
+
+    private boolean marked(int id) {
+        return !menu.fluid().isEmpty() && FluidStack.isSameFluidSameComponents(menu.fluid(),menu.fluid(id));
+    }
+
+    private void icon(GuiGraphics g,FluidStack sample,int x,int y) {
+        var style=IClientFluidTypeExtensions.of(sample.getFluid());
+        var texture=style.getStillTexture(sample);
+        if (texture==null) texture=style.getFlowingTexture(sample);
+        int tint=style.getTintColor(sample);
+        if (texture==null) g.fill(x,y,x+16,y+16,0xff000000|tint);
+        else {
+            var sprite=minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+            g.blit(x,y,0,16,16,sprite,(tint>>16&255)/255f,(tint>>8&255)/255f,(tint&255)/255f,1);
+        }
+    }
+
+    private void transfer(GuiGraphics g,boolean input,int mx,int my) {
+        int x=transferX(input),y=transferY();
+        int color=input?BLUE:ORANGE;
+        var sample=input?FluidStack.EMPTY:menu.fluid();
+        int tint=sample.isEmpty()?color:IClientFluidTypeExtensions.of(sample.getFluid()).getTintColor(sample);
+        MachinePanel.tank(g,x,y,sample,sample.isEmpty()?0:1,1,tint,overTransfer(input,mx,my)?INK:color);
+        if (sample.isEmpty()) {
+            int dy=input?1:-1,tip=y+(input?30:20);
+            g.fill(x+9,y+19,x+11,y+31,color);
+            for (int i=0;i<5;i++) g.fill(x+9-i,tip-i*dy,x+11+i,tip-i*dy+1,color);
+        }
+        fit(g,label(input?"in":"out"),x-4,y+54,28,color,true);
+    }
+
     private void warehouse(GuiGraphics g,int mx,int my) {
         boolean loading=!menu.ready() || menu.itemIds().size()<menu.value(TYPES);
-        var stacks=label("stacks",shortNumber(menu.value(AMOUNT))+"/"+shortNumber(menu.value(CAPACITY)));
-        var types=label("types",shortNumber(menu.value(TYPES)),shortNumber(menu.value(LIMIT)));
+        var stacks=totals(true);
+        var types=types(true);
         int left=imageWidth*2/5,span=(imageWidth-left-9)/2;
         fit(g,title,10,7,left-14,INK,false);
         fit(g,stacks,left,7,span-3,menu.overflow()?ORANGE:SOFT,true);
@@ -416,10 +502,21 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             g.fill(x,y,x+18,y+18,cell==hover?LIME:0xff314959);
             g.fill(x+1,y+1,x+17,y+17,cell==hover?0xff235060:DARK);
             int id=entryAt(cell);
-            if (id<0 || menu.sample(id).isEmpty()) continue;
-            g.renderItem(menu.sample(id),x+1,y+1);
+            if (id<0) continue;
+            if (menu.media()) {
+                if (menu.fluid(id).isEmpty()) continue;
+                if (marked(id)) g.fill(x,y,x+18,y+18,ORANGE);
+                icon(g,menu.fluid(id),x+1,y+1);
+                if (marked(id)) {
+                    g.fill(x+1,y+1,x+6,y+6,DARK);
+                    g.fill(x+2,y+2,x+5,y+5,ORANGE);
+                }
+            } else {
+                if (menu.sample(id).isEmpty()) continue;
+                g.renderItem(menu.sample(id),x+1,y+1);
+            }
             long n=menu.count(id);
-            if (n==1 && !menu.limited(id)) continue;
+            if (n==1 && !menu.limited(id) && !menu.media()) continue;
             String value=menu.limited(id)?"!":shortNumber(n);
             float scale=Math.min(.75f,16f/font.width(value));
             g.pose().pushPose();
@@ -430,7 +527,7 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             g.pose().popPose();
         }
         if (catalog.size()==0) {
-            var msg=label(loading?"loading":menu.itemIds().isEmpty()?"vacant":"no_match");
+            var msg=label(loading?"loading":menu.itemIds().isEmpty()?menu.media()?"media_vacant":"vacant":"no_match");
             int y=40+9*lines;
             g.fill(10,y-9,10+18*cols,y+9,0xf5102432);
             fit(g,msg,10,y-4,18*cols,SOFT,true);
@@ -439,6 +536,11 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         g.fill(right-10,40,right,bottom,DARK);
         g.fill(right-9,start+1,right-1,start+thumb()-1,maxRow()==0?0xff2f4c5d:
                 grab>=0 || isHovering(right-10,40,10,18*lines,mx,my)?INK:0xff54bdc2);
+        if (menu.media()) {
+            transfer(g,true,mx,my);
+            transfer(g,false,mx,my);
+            return;
+        }
         int inset=(imageWidth-160)/2;
         for (int i=0;i<2;i++) {
             int x=i==0?inset-12:inset+168;

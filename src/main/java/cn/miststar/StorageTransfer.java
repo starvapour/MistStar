@@ -5,7 +5,6 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -27,7 +26,7 @@ final class StorageTransfer {
     private static final int IN=1,OUT=2;
     private static final WeakHashMap<Level,Traffic> TRAFFIC=new WeakHashMap<>();
     private int cursor;
-    private WeakHashMap<StoragePort,Integer> itemCursors;
+    private WeakHashMap<StoragePort,Integer> cursors;
     private boolean busy;
 
     boolean busy() { return busy; }
@@ -97,9 +96,10 @@ final class StorageTransfer {
 
         boolean open() { return !core.transfer.busy && bound(); }
         boolean active() { return port.active && bound(); }
+        boolean permits(int role) { return (mode&role)!=0; }
 
         int begin(int want,int role) {
-            if (want<=0 || mode!=role || !open()) return 0;
+            if (want<=0 || !permits(role) || !open()) return 0;
             int n=Math.min(want,remaining(core,port));
             return n>0 && core.transfer.begin()?n:0;
         }
@@ -112,8 +112,8 @@ final class StorageTransfer {
     private static int visible(long n) { return Math.clamp(n,0,Integer.MAX_VALUE); }
 
     private record Power(Endpoint e) implements IEnergyStorage {
-        @Override public boolean canReceive() { return e.mode==IN && e.open(); }
-        @Override public boolean canExtract() { return e.mode==OUT && e.open(); }
+        @Override public boolean canReceive() { return e.permits(IN) && e.open(); }
+        @Override public boolean canExtract() { return e.permits(OUT) && e.open(); }
         @Override public int getEnergyStored() { return e.open()?visible(e.core.stock.energy()):0; }
         @Override public int getMaxEnergyStored() {
             return e.open()?visible(Math.max(e.core.capacity(),e.core.stock.energy())):0;
@@ -132,22 +132,23 @@ final class StorageTransfer {
     }
 
     private record Fluids(Endpoint e) implements IFluidHandler {
-        @Override public int getTanks() { return 1; }
+        @Override public int getTanks() { return e.open()?Math.max(1,e.core.stock.size()):1; }
         @Override public int getTankCapacity(int tank) {
-            return tank==0 && e.open()?visible(Math.max(e.core.capacity(),e.core.stock.amount())):0;
+            if (tank<0 || !e.open() || tank>=Math.max(1,e.core.stock.size())) return 0;
+            var stock=e.core.stock;
+            return visible(stock.count(tank)+Math.max(0,e.core.capacity()-stock.amount()));
         }
         @Override public FluidStack getFluidInTank(int tank) {
-            if (tank!=0 || !e.open()) return FluidStack.EMPTY;
-            return e.core.stock.fluid().copyWithAmount(visible(e.core.stock.amount()));
+            return tank>=0 && e.open()?e.core.stock.storedFluid(tank):FluidStack.EMPTY;
         }
         @Override public boolean isFluidValid(int tank,FluidStack sample) {
-            return tank==0 && e.mode==IN && e.open() && e.core.stock.accepts(sample);
+            return tank>=0 && e.permits(IN) && e.open() && tank<Math.max(1,e.core.stock.size()) && e.core.stock.accepts(sample);
         }
         @Override public int fill(FluidStack sample,FluidAction action) {
             int n=e.begin(sample.getAmount(),IN);
             if (n==0) return 0;
             try {
-                int moved=e.core.stock.fill(sample.copyWithAmount(n),action.simulate());
+                int moved=e.core.stock.fill(sample,n,action.simulate());
                 e.debit(moved,action.simulate());
                 return moved;
             } finally { e.end(); }
@@ -156,9 +157,7 @@ final class StorageTransfer {
             int n=e.begin(max,OUT);
             if (n==0) return FluidStack.EMPTY;
             try {
-                if (!filter.isEmpty() && !FluidStack.isSameFluidSameComponents(filter,e.core.stock.fluid()))
-                    return FluidStack.EMPTY;
-                var sample=e.core.stock.drain(n,action.simulate());
+                var sample=e.core.stock.drain(filter,n,action.simulate());
                 e.debit(sample.getAmount(),action.simulate());
                 return sample;
             } finally { e.end(); }
@@ -169,19 +168,29 @@ final class StorageTransfer {
         }
     }
 
-    // 输入是单一投料口，允许不同组件的物品依次进入。输出按实际品种逐槽展示至多一标准堆。
+    // 双向口逐类展示总量并在末尾保留投料位，每种物品只允许一个槽接受，避免总线模拟重复计算
     private record Items(Endpoint e) implements IItemHandler {
-        @Override public int getSlots() { return e.mode==IN || !e.open()?1:Math.max(1,e.core.stock.size()); }
-        @Override public int getSlotLimit(int slot) { return slot>=0 && slot<getSlots()?Item.ABSOLUTE_MAX_STACK_SIZE:0; }
+        @Override public int getSlots() {
+            return !e.permits(OUT) || !e.open()?1:Math.max(1,e.core.stock.size()+(e.permits(IN)?1:0));
+        }
+        @Override public int getSlotLimit(int slot) { return slot>=0 && slot<getSlots()?Integer.MAX_VALUE:0; }
         @Override public ItemStack getStackInSlot(int slot) {
-            return e.mode==OUT && e.open() && slot>=0 && slot<e.core.stock.size()
-                    ?e.core.stock.take(slot,Integer.MAX_VALUE,true):ItemStack.EMPTY;
+            return e.permits(OUT) && slot>=0 && e.open()?e.core.stock.storedItem(slot):ItemStack.EMPTY;
         }
         @Override public boolean isItemValid(int slot,ItemStack stack) {
-            return slot==0 && e.mode==IN && e.open() && StorageStock.allowed(stack);
+            return accepts(slot,stack) && StorageStock.allowed(stack);
+        }
+        private boolean accepts(int slot,ItemStack stack) {
+            if (slot<0 || !e.permits(IN) || !e.open() || stack.isEmpty()) return false;
+            return slot==destination(stack);
+        }
+        private int destination(ItemStack stack) {
+            if (!e.permits(OUT)) return 0;
+            int prior=e.core.stock.slot(stack);
+            return prior<0?e.core.stock.size():prior;
         }
         @Override public ItemStack insertItem(int slot,ItemStack stack,boolean simulate) {
-            if (slot!=0 || stack.isEmpty()) return stack;
+            if (!accepts(slot,stack)) return stack;
             int n=e.begin(stack.getCount(),IN);
             if (n==0) return stack;
             try {
@@ -241,8 +250,9 @@ final class StorageTransfer {
             for (int i=0;i<ports.size();i++) {
                 int index=(first+i)%ports.size();
                 var port=ports.get(index);
-                if (!port.active || port.isRemoved() || port.mode()==0) continue;
+                if (!port.active || port.isRemoved() || port.mode()==0 || port.mode()==3) continue;
                 boolean send=port.mode()==OUT;
+                if (send && (core.kind==Storage.Kind.LIQUID || core.kind==Storage.Kind.GAS) && core.marked().isEmpty()) continue;
                 if (core.tier<3 && !send || send && core.stock.amount()==0 || !send && core.stock.overflow()) continue;
                 int limit=remaining(core,port);
                 if (limit<=0) continue;
@@ -253,7 +263,7 @@ final class StorageTransfer {
                 if (!link.active()) continue;
                 var neighbor=level.getBlockEntity(pos);
                 if (neighbor instanceof StoragePort other && (other.outward()!=side.getOpposite()
-                        || other.mode()!=(send?IN:OUT) || other.core()==core)) continue;
+                        || (other.mode()&(send?IN:OUT))==0 || other.core()==core)) continue;
                 int moved=switch (core.kind) {
                     case POWER -> transfer.power(link,pos,side.getOpposite(),neighbor,send,limit);
                     case LIQUID,GAS -> transfer.media(link,pos,side.getOpposite(),send,limit);
@@ -301,17 +311,26 @@ final class StorageTransfer {
                 :level.getCapability(Capabilities.FluidHandler.BLOCK,pos,face);
         if (port==null || !link.active()) return 0;
         if (send) {
-            var offered=core.stock.drain(limit,true);
+            var selected=core.marked();
+            var offered=core.stock.drain(selected,limit,true);
             if (offered.isEmpty()) return 0;
             int max=offered.getAmount();
             int n=Math.clamp(port.fill(offered,EXECUTE),0,max);
-            if (n>0) core.stock.drain(n,false);
+            if (n>0) core.stock.drain(selected,n,false);
             return n;
         }
-        var stored=core.stock.fluid();
-        int tanks=stored.isEmpty()?port.getTanks():1;
-        for (int i=0;i<tanks;i++) {
-            var sample=stored.isEmpty()?port.getFluidInTank(i):stored;
+        int tanks=port.getTanks();
+        if (cursors==null) cursors=new WeakHashMap<>();
+        int next=cursors.getOrDefault(link.port,0);
+        boolean triedDefault=false;
+        for (int i=0;i<Math.min(tanks,64);i++) {
+            int slot=next%tanks;
+            next=slot+1;
+            var sample=port.getFluidInTank(slot);
+            if (sample.isEmpty()) {
+                if (triedDefault) continue;
+                triedDefault=true;
+            }
             var offer=sample.isEmpty()?port.drain(limit,SIMULATE):port.drain(sample.copyWithAmount(limit),SIMULATE);
             if (offer.isEmpty()) continue;
             int n=Math.min(limit,core.stock.fill(offer,true));
@@ -320,10 +339,12 @@ final class StorageTransfer {
             var actual=port.drain(offer.copyWithAmount(n),EXECUTE);
             if (actual.isEmpty()) continue;
             int moved=FluidStack.isSameFluidSameComponents(offer,actual)
-                    ?core.stock.fill(actual.copyWithAmount(Math.min(n,actual.getAmount())),false):0;
+                    ?core.stock.fill(actual,n,false):0;
             if (moved<actual.getAmount()) port.fill(actual.copyWithAmount(actual.getAmount()-moved),EXECUTE);
+            cursors.put(link.port,next);
             return moved;
         }
+        cursors.put(link.port,next);
         return 0;
     }
 
@@ -334,8 +355,8 @@ final class StorageTransfer {
         if (port==null) return 0;
         int slots=send?core.stock.size():port.getSlots();
         // 各端口分开轮换。限制一次探查的种类，畅通时允许连续发送多堆，阻塞时不遍历整个仓库。
-        if (itemCursors==null) itemCursors=new WeakHashMap<>();
-        int next=itemCursors.getOrDefault(link.port,0);
+        if (cursors==null) cursors=new WeakHashMap<>();
+        int next=cursors.getOrDefault(link.port,0);
         int moved=0,misses=0;
         for (int i=0;i<256 && misses<Math.min(slots,64) && moved<limit;i++) {
             int slot=next%slots;
@@ -343,11 +364,15 @@ final class StorageTransfer {
             misses++;
             int max=limit-moved;
             if (send) {
+                // 对端满种类时先查私有索引。外部能力仍拿到独立的物品栈，不共享可变样品。
+                if (port instanceof Items target && !target.e.core.stock.mayAcceptType(core.stock,slot)) continue;
                 var sample=core.stock.take(slot,max,true);
                 if (sample.isEmpty()) continue;
                 if (!link.active()) break;
                 int size=sample.getCount();
-                var rest=ItemHandlerHelper.insertItem(port,sample,false);
+                // 两座仓库直连时由目标目录定位接收位，避免每堆都扫描整张目录。
+                var rest=port instanceof Items target?target.insertItem(target.destination(sample),sample,false)
+                        :ItemHandlerHelper.insertItem(port,sample,false);
                 int n=size-Math.clamp(rest.getCount(),0,size);
                 if (n==0) continue;
                 core.stock.take(slot,n,false);
@@ -376,7 +401,7 @@ final class StorageTransfer {
                 slots=port.getSlots();
             }
         }
-        itemCursors.put(link.port,next);
+        cursors.put(link.port,next);
         return moved;
     }
 }

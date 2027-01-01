@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "P P",
+    "ISI"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:carbon_fiber"
+    },
+    "I": {
+      "item": "miststar:insulating_ceramic"
+    },
+    "P": {
+      "item": "miststar:industrial_plastic"
+    },
+    "S": {
+      "item": "miststar:resin_gasket"
+    }
+  },
+  "result": {
+    "id": "miststar:eva_boots",
+    "count": 1
+  }
+}

@@ -30,6 +30,11 @@ public final class EcologyLink {
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void wound(LivingDamageEvent.Post event) {
         var victim=event.getEntity();
+        if (victim instanceof Mob mob && !mob.level().isClientSide && event.getNewDamage()>0
+                && event.getSource().getEntity() instanceof LivingEntity attacker) {
+            var alarm=HerdAlarm.of(mob);
+            if (alarm!=null) alarm.warn(attacker.position());
+        }
         if (!(victim.level() instanceof ServerLevel world) || !DayNightEcology.active(world)
                 || event.getNewDamage()<=0 || !victim.isInWater() || victim instanceof LanxingNpc
                 || victim.isSpectator() || victim instanceof Player p && p.isCreative()) return;
@@ -53,11 +58,13 @@ public final class EcologyLink {
         // 先收齐至多八个候选，再逐个检查视线。同距时保留先遇到的目标。
         var candidates=nearby(mob,kind,radius,filter,8);
         T best=null;
+        double range=Double.POSITIVE_INFINITY;
         for (int i=0;i<candidates.size();i++) {
             var candidate=candidates.get(i);
-            if (!mob.hasLineOfSight(candidate)) continue;
-            if (best==null || Double.compare(mob.distanceToSqr(best),mob.distanceToSqr(candidate))>0)
-                best=candidate;
+            double distance=mob.distanceToSqr(candidate);
+            if (distance>=range || !mob.hasLineOfSight(candidate)) continue;
+            range=distance;
+            best=candidate;
         }
         return best;
     }
@@ -86,6 +93,7 @@ public final class EcologyLink {
         var world=(ServerLevel)mob.level();
         boolean night=DayNightEcology.night(world);
         switch (species) {
+            case "bellhart" -> { ((Wildlife.Bellhart)mob).watch(); return false; }
             case "volt_runner" -> {
                 var runner=(Wildlife.Volt)mob;
                 if (runner.ready()) {
@@ -120,6 +128,7 @@ public final class EcologyLink {
                         && prey(mob,e));
                 if (food==null) return false;
                 MiststarAggro.pursue(mob,food);
+                if (food instanceof Wildlife.Sunback grazer && grazer.alarm!=null) grazer.alarm.warn(mob.position());
                 if (food instanceof Wildlife.Volt runner) runner.herdDefense(world,mob);
                 return true;
             }
@@ -129,6 +138,8 @@ public final class EcologyLink {
                         || e.getType()==Wildlife.MOUSE.get()) && prey(mob,e));
                 if (quarry==null) return false;
                 MiststarAggro.pursue(mob,quarry);
+                var alarm=HerdAlarm.of(quarry);
+                if (alarm!=null) alarm.warn(mob.position());
                 for (var mate:nearby(mob,Wildlife.Ridge.class,12,e->!e.isTame() && !e.isBaby() && !e.isNoAi()
                         && !e.isLeashed() && e.hasLineOfSight(quarry),5)) {
                     if (mate.getTarget()!=quarry) MiststarAggro.pursue(mate,quarry);

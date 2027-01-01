@@ -197,9 +197,13 @@ final class Highforest extends Block implements HarvestTempo.Growth {
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level w,BlockPos p,
             Player player,InteractionHand hand,BlockHitResult hit) {
         if (!stack.is(Items.SHEARS)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!state.getValue(RIPE) || state.getValue(NEW) || !player.mayBuild() || player.isSpectator() || w.dimension()==Cocoon.KEY
+        if (!state.getValue(RIPE) || !player.mayBuild() || player.isSpectator() || w.dimension()==Cocoon.KEY
                 || !w.mayInteract(player,p) || hit.getDirection()!=Direction.UP || !w.isEmptyBlock(p.above()) || !connected(w,p))
             return ItemInteractionResult.FAIL;
+        if (state.getValue(NEW)) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.chitin");
+            return ItemInteractionResult.FAIL;
+        }
         if (w instanceof ServerLevel level) {
             if (!level.setBlockAndUpdate(p,state.setValue(NEW,true))) return ItemInteractionResult.FAIL;
             HarvestTempo.start(level,p,HarvestTempo.Cycle.TOUGH);

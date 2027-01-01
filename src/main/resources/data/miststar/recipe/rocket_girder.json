@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "SRS",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:rods/steel"
+    },
+    "R": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_girder",
+    "count": 12
+  }
+}

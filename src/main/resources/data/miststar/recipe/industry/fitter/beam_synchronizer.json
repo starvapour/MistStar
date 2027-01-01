@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:vein_compute_chip"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:etched_board"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:beam_synchronizer",
+    "count": 1
+  },
+  "ticks": 400
+}

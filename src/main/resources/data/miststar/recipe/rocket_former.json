@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ATA",
+    "CMC",
+    "BGB"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/magnalium"
+    },
+    "T": {
+      "item": "miststar:super_rolling_die"
+    },
+    "M": {
+      "item": "miststar:super_roller"
+    },
+    "C": {
+      "item": "miststar:super_compute_chip"
+    },
+    "B": {
+      "item": "miststar:super_factory_bed"
+    },
+    "G": {
+      "item": "miststar:superconducting_core"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_former",
+    "count": 1
+  }
+}

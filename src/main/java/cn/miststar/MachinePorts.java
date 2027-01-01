@@ -97,6 +97,7 @@ final class MachinePorts {
 
     static boolean compute(BlockEntity e,Direction face) {
         if (face==null || e==null || e.isRemoved() || e.getLevel()==null) return false;
+        if (e instanceof RocketCore) return face==Direction.DOWN;
         if (e instanceof ComputeServer.Entity server) return MachinePortState.compute(server.mode(face));
         if (e instanceof MachineEntity machine) return machine.tier>=3 && MachinePortState.compute(configured(machine,face));
         if (e instanceof GridPowerEntity grid && grid.generator && grid.tier>=3) {

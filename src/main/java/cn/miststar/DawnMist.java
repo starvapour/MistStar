@@ -76,9 +76,17 @@ final class DawnMist extends LeavesBlock {
         b.add(DRY);
     }
 
+    private static boolean living(BlockState s) {
+        return !s.getValue(PERSISTENT) && !s.getValue(WATERLOGGED) && s.getValue(DISTANCE)<7;
+    }
+
     private static boolean wet(BlockState s,Level w) {
-        return !s.getValue(PERSISTENT) && !s.getValue(WATERLOGGED)
-                && s.getValue(DISTANCE)<7 && DawnFog.time(w.getDayTime())>0;
+        return living(s) && DawnFog.time(w.getDayTime())>0;
+    }
+
+    static int remaining(ServerLevel w,BlockPos p,BlockState s) {
+        if (!living(s) || !w.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT) || !PlantHarvest.get(w).picked(w,p)) return 0;
+        return 24001-Math.floorMod(w.getDayTime()+3000,24000);
     }
 
     @Override public void animateTick(BlockState s,Level w,BlockPos p,RandomSource r) {
@@ -87,11 +95,15 @@ final class DawnMist extends LeavesBlock {
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty() || !wet(s,w)) return InteractionResult.PASS;
+        if (!player.getMainHandItem().isEmpty() || !living(s)) return InteractionResult.PASS;
         if (w instanceof ServerLevel server) {
-            if (!player.mayBuild() || !server.mayInteract(player,p)) return InteractionResult.FAIL;
+            if (!player.mayBuild() || player.isSpectator() || !server.mayInteract(player,p)) return InteractionResult.FAIL;
             var harvest=PlantHarvest.get(server);
-            if (harvest.picked(server,p)) return InteractionResult.PASS;
+            if (harvest.picked(server,p)) {
+                HarvestAnimal.notice(player,"message.miststar.harvest.plant.dew");
+                return InteractionResult.PASS;
+            }
+            if (!wet(s,w)) return InteractionResult.PASS;
             harvest.pick(server,p);
             server.setBlock(p,s.setValue(DRY,true),UPDATE_CLIENTS);
             var dew=new ItemStack(Wildlife.get(DEW));
@@ -99,7 +111,7 @@ final class DawnMist extends LeavesBlock {
             server.playSound(null,p,SoundEvents.BOTTLE_FILL,SoundSource.BLOCKS,.3f,1.4f);
             Wildlife.award(player,"first_dew");
         }
-        return InteractionResult.sidedSuccess(w.isClientSide);
+        return wet(s,w)?InteractionResult.sidedSuccess(w.isClientSide):InteractionResult.PASS;
     }
 
     @Override public boolean isRandomlyTicking(BlockState s) { return s.getValue(DRY) || super.isRandomlyTicking(s); }

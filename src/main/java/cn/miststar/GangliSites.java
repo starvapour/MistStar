@@ -42,6 +42,8 @@ final class GangliSites {
         vents(p);
         workshop(p);
         balcony(p);
+        // 靠散热片布置检修备件，主轴与台阶保持畅通
+        p.cache(-10,1,-6,Direction.SOUTH);
     }
 
     private static void rib(LunarPlot p,int x,int s) {
@@ -115,6 +117,7 @@ final class GangliSites {
         p.fill(2,4,-7,4,4,-5,GIRDER);
         p.put(3,3,-6,LIGHT);
         for (int x:new int[]{2,4}) p.put(x,5,-6,Blocks.POLISHED_BLACKSTONE_SLAB);
+        p.cache(4,1,-7,Direction.SOUTH);
     }
 
     private static void workshop(LunarPlot p) {
@@ -168,6 +171,7 @@ final class GangliSites {
         p.fill(20,6,-2,20,8,2,Blocks.GLASS);
         p.fill(20,9,-2,20,9,2,GIRDER);
         p.put(20,9,0,LIGHT);
+        p.cache(19,7,2,Direction.NORTH);
     }
 
     static void outpost(LunarPlot p) {
@@ -217,5 +221,6 @@ final class GangliSites {
         p.put(-1,1,2,LunarMaterials.block("flow_crust"));
         p.fill(6,1,-2,6,2,2,Blocks.GLASS);
         p.cache(-3,1,-2,Direction.SOUTH);
+        p.cache(4,1,-4,Direction.SOUTH);
     }
 }

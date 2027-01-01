@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "ticks": 200,
+  "first": {
+    "item": "miststar:rocket_hot_alloy"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:rocket_pump_rotor",
+    "count": 1
+  },
+  "line": "lathe",
+  "second": {
+    "item": "miststar:drive_shaft"
+  },
+  "second_count": 1
+}

@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "ticks": 160,
+  "first": {
+    "tag": "c:plates/nickel_steel"
+  },
+  "first_count": 2,
+  "result": {
+    "id": "miststar:rocket_valve",
+    "count": 2
+  },
+  "line": "lathe",
+  "second": {
+    "tag": "c:plates/silver"
+  },
+  "second_count": 1
+}

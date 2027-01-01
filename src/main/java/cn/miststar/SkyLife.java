@@ -19,7 +19,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid="miststar")
-public final class SkyLife extends FlyingMob implements cn.miststar.weather.WeatherSource {
+public final class SkyLife extends FlyingMob implements cn.miststar.weather.WeatherSource,HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return young()?recovery:storm()?laying:0; }
+
     static final float CLOUD_SCALE=3f, STORM_SCALE=2.75f;
 
     static final int INHALE_TICKS=60*20, RAIN_TICKS=60*20;
@@ -37,12 +39,13 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
     private UUID keeper;
     private BlockPos perch;
     private int recovery;
-    private int laying = 600;
+    private int laying;
     private Vec3 flight = Vec3.ZERO;
 
     SkyLife(EntityType<? extends SkyLife> type, Level level) {
         super(type,level);
         setNoGravity(true);
+        if (storm()) laying=HarvestAnimal.FIRST_MIST_EGG.duration(random);
     }
 
     boolean young() { return getType()==Wildlife.MIST.get(); }
@@ -65,7 +68,11 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
     }
     @Override public boolean isPushable() { return false; }
     @Override protected void pushEntities() {}
-    @Override public boolean removeWhenFarAway(double distance) { return keeper==null; }
+    @Override public boolean removeWhenFarAway(double distanceSquared) {
+        // 雳震出生在地面上方 34 格，地面观察者已超出原版 32 格的随机消失保护范围
+        if (storm() && distanceSquared<=64*64 && laying<=HarvestAnimal.FIRST_MIST_EGG.max) return false;
+        return keeper==null;
+    }
 
     @SubscribeEvent
     public static void weather(PlayerTickEvent.Post event) {
@@ -101,9 +108,10 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
                 level().addParticle(ParticleTypes.ELECTRIC_SPARK,xo,yo+.35,zo,0,0,0);
             return;
         }
-        if (recovery>0) recovery--;
-        if (young()) dart();
-        else {
+        if (young()) {
+            if (recovery>0) recovery--;
+            dart();
+        } else {
             double phase=(tickCount+getId()*31)*.007;
             flight=new Vec3(.042*Math.cos(phase),.009*Math.sin(phase*2),.042*Math.sin(phase));
             if (hurtTime>0) flight=flight.add(0,.12,0);
@@ -164,7 +172,7 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
         }
         if (--laying<=0) {
             if (level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) spawnAtLocation(Wildlife.get("flicker_mist_egg"));
-            laying=6000+random.nextInt(6000);
+            laying=HarvestAnimal.MIST_EGG.duration(random);
         }
     }
 
@@ -178,12 +186,16 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
 
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         var stack=player.getItemInHand(hand);
-        if (storm() || !stack.is(Items.GLASS_BOTTLE) || recovery>0) return super.mobInteract(player,hand);
+        if (storm() || !stack.is(Items.GLASS_BOTTLE)) return super.mobInteract(player,hand);
+        if (young() && recovery>0) {
+            HarvestAnimal.waiting(player,recovery,"message.miststar.harvest.animal.mist");
+            return super.mobInteract(player,hand);
+        }
         if (!level().isClientSide) {
             var sample=new ItemStack(Wildlife.get(young()?"charged_mist":"cloud_dew"));
             player.setItemInHand(hand,ItemUtils.createFilledResult(stack,player,sample));
             playSound(SoundEvents.BOTTLE_FILL,1,1);
-            recovery=600;
+            if (young()) recovery=HarvestAnimal.CHARGED_MIST.duration(random);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -193,7 +205,7 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
         if (perch!=null) tag.putLong("Perch",perch.asLong());
         if (keeper!=null) tag.putUUID("Keeper",keeper);
         tag.putInt("Laying",laying);
-        tag.putInt("Recovery",recovery);
+        if (young()) tag.putInt("Recovery",recovery);
     }
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
@@ -201,7 +213,7 @@ public final class SkyLife extends FlyingMob implements cn.miststar.weather.Weat
         if (tag.contains("Perch")) perch=BlockPos.of(tag.getLong("Perch"));
         if (tag.hasUUID("Keeper")) keeper=tag.getUUID("Keeper");
         if (tag.contains("Laying")) laying=tag.getInt("Laying");
-        recovery=tag.getInt("Recovery");
+        recovery=young()?Math.clamp(tag.getInt("Recovery"),0,HarvestAnimal.CHARGED_MIST.max):0;
     }
 
     static final class WhiteEgg extends Item {

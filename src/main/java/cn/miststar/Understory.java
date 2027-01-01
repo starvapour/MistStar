@@ -21,7 +21,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 
-final class Understory extends PathfinderMob {
+final class Understory extends PathfinderMob implements HarvestAnimal.Target {
+    HerdAlarm alarm;
+    private int hidingUntil;
     private static final EntityDataAccessor<Integer> STATE=SynchedEntityData.defineId(Understory.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> PUP=SynchedEntityData.defineId(Understory.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> READY=SynchedEntityData.defineId(Understory.class,EntityDataSerializers.BOOLEAN);
@@ -101,6 +103,7 @@ final class Understory extends PathfinderMob {
     @Override protected void registerGoals() {
         if (mouse()) {
             goalSelector.addGoal(0,new FloatGoal(this));
+            goalSelector.addGoal(1,alarm=new HerdAlarm(this,1.75,7));
             goalSelector.addGoal(1,new PanicGoal(this,1.65));
             goalSelector.addGoal(2,new AvoidEntityGoal<>(this,LivingEntity.class,e->e.getType()!=getType() && e.getBbWidth()>getBbWidth(),7,1.3,1.6,e->true));
             goalSelector.addGoal(3,new Goal() {
@@ -149,8 +152,16 @@ final class Understory extends PathfinderMob {
         }
     }
 
+    @Override public int harvestRemaining(net.minecraft.world.phys.Vec3 hit) {
+        return gourd() && state()==0?Math.max(1,6*HarvestTempo.MINUTE-delay):0;
+    }
+
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand) {
-        if (!gourd() || !player.getItemInHand(hand).isEmpty() || state()==0) return super.mobInteract(player,hand);
+        if (!gourd() || !player.getItemInHand(hand).isEmpty()) return super.mobInteract(player,hand);
+        if (state()==0) {
+            HarvestAnimal.waiting(player,harvestRemaining(null),"message.miststar.harvest.plant.sap");
+            return super.mobInteract(player,hand);
+        }
         if (!level().isClientSide) {
             entityData.set(STATE,state()-1);
             player.getInventory().placeItemBackInInventory(new ItemStack(Wildlife.get("hollow_gourd_sap")));
@@ -179,6 +190,16 @@ final class Understory extends PathfinderMob {
     }
     boolean primed() { return gourd() && entityData.get(READY); }
 
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        if (isAlive() && isEffectiveAi() && !mouse() && !spider() && !gourd()) {
+            hidingUntil=tickCount+(clam()?40:80);
+            if (clam()) entityData.set(STATE,1);
+            else getNavigation().stop();
+        }
+        return true;
+    }
+
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         var world=(ServerLevel)level();
@@ -192,14 +213,14 @@ final class Understory extends PathfinderMob {
         }
         if (tickCount%10!=0) return;
         if (clam()) {
-            boolean closed=hurtTime>0 || world.getNearestPlayer(this,2)!=null;
+            boolean closed=tickCount<hidingUntil || world.getNearestPlayer(this,2)!=null;
             entityData.set(STATE,closed?1:0);
         } else if (mouse()) {
             // 搬走一颗掉落的果实，吃完之前不再拾取
             if (delay>0) {
                 delay-=10;
                 if (delay==0) entityData.set(STATE,0);
-            } else if (getNavigation().isDone()) {
+            } else if (!alarm.alert() && getNavigation().isDone()) {
                 for (var fruit:world.getEntitiesOfClass(ItemEntity.class,getBoundingBox().inflate(3,1,3),
                         e->e.getItem().is(Wildlife.get("vapor_cloud_fruit_whole")) || !PlanetEcology.nativeWorld(world)
                                 && (e.getItem().is(Items.APPLE) || e.getItem().is(Items.SWEET_BERRIES)))) {
@@ -240,7 +261,7 @@ final class Understory extends PathfinderMob {
                 }
             }
             entityData.set(STATE,grip?1:0);
-        } else if (hurtTime>0) getNavigation().stop();
+        } else if (tickCount<hidingUntil) getNavigation().stop();
         else if (tickCount%80==0) {
             // 只朝有土壤支撑且光照更好的位置缓慢蠕行
             var here=blockPosition();
@@ -248,6 +269,7 @@ final class Understory extends PathfinderMob {
             BlockPos best=here;
             for (int n=0;n<10;n++) {
                 var q=here.offset(random.nextInt(9)-4,0,random.nextInt(9)-4);
+                if (!world.hasChunkAt(q)) continue;
                 int value=world.getMaxLocalRawBrightness(q);
                 if (value>light && world.getBlockState(q.below()).is(BlockTags.DIRT) && world.isEmptyBlock(q)) {
                     best=q;

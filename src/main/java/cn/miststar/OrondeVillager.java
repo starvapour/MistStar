@@ -26,7 +26,7 @@ final class OrondeVillager extends PathfinderMob implements Specimen.Animated {
     static DeferredHolder<EntityType<?>, EntityType<OrondeVillager>> TYPE;
     private static final EntityDataAccessor<Byte> LIFT=SynchedEntityData.defineId(OrondeVillager.class,EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> GIVEN=SynchedEntityData.defineId(OrondeVillager.class,EntityDataSerializers.BOOLEAN);
-    private int lifetime=6000,study=-1;
+    private int lifetime=6000,study=-1,retreat;
     private float previous;
     private Player observer;
     static void register() {
@@ -133,16 +133,27 @@ final class OrondeVillager extends PathfinderMob implements Specimen.Animated {
         return p!=null && p.level()==level() && !p.isRemoved() && p.isAlive() && !p.isSpectator()
                 && distanceToSqr(p)<=49 && hasLineOfSight(p);
     }
+    @Override public boolean hurt(DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        if (isAlive() && isEffectiveAi()) {
+            observer=null;
+            retreat=80;
+            var from=hit.getSourcePosition();
+            if (from!=null) setYRot((float)Math.toDegrees(Math.atan2(from.x-getX(),getZ()-from.z)));
+        }
+        return true;
+    }
     @Override public void tick() {
         previous=(float)lift()/RISE;
         super.tick();
         if (!isAlive() || !(level() instanceof ServerLevel w)) return;
         if (--lifetime<=0) { discard(); return; }
-        if (given() || isNoAi() || lifetime<=RISE) observer=null;
+        if (retreat>0) retreat--;
+        if (given() || isNoAi() || lifetime<=RISE || retreat>0) observer=null;
         else if (!visible(observer)) {
             observer=null;
-            if (tickCount%6==0) for (var player:w.players())
-                if (visible(player) && (observer==null || distanceToSqr(player)<distanceToSqr(observer))) observer=player;
+            if ((tickCount+getId())%6==0) for (var player:w.players())
+                if ((observer==null || distanceToSqr(player)<distanceToSqr(observer)) && visible(player)) observer=player;
         }
         if (observer!=null && lift()==0 && canRise()) {
             double dx=observer.getX()-getX(),dz=observer.getZ()-getZ();
@@ -160,7 +171,7 @@ final class OrondeVillager extends PathfinderMob implements Specimen.Animated {
         setDeltaMovement(Vec3.ZERO);
         if (!wet) setOnGround(true);
         if (lift()>0 || (observer!=null && !wet && canRise())) return;
-        int phase=(tickCount+getId())%120;
+        int phase=retreat>0?1:(tickCount+getId())%120;
         if (phase>=(wet?80:42)) return;
         if (phase==0) setYRot(getYRot()+66+random.nextFloat()*97);
         var step=Vec3.directionFromRotation(0,getYRot()).scale(wet?.112:phase<12?.087:.052);
@@ -176,7 +187,7 @@ final class OrondeVillager extends PathfinderMob implements Specimen.Animated {
         p.displayClientMessage(Component.translatable("message.miststar.oronde_villager."+key,args),true);
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand) {
-        if (!isAlive() || isNoAi() || given() || lifetime<=RISE || !visible(p)
+        if (!isAlive() || isNoAi() || given() || lifetime<=RISE || retreat>0 || !visible(p)
                 || p.distanceToSqr(this)>20.25 || !p.hasLineOfSight(this)) return InteractionResult.FAIL;
         if (!p.getItemInHand(hand).isEmpty()) {
             if (!level().isClientSide) say(p,"empty");

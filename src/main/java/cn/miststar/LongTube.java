@@ -19,7 +19,6 @@ import net.neoforged.neoforge.entity.PartEntity;
 final class LongTube {
     static final float WIDTH=2.9375f,HEIGHT=2.4375f,LENGTH=29.9375f;
     static final String FLUID="porous_tubeworm_exuded_fluid";
-    static final int REST=2400;
 
     static AABB box(Vec3 center,float scale){
         return EntityDimensions.scalable(WIDTH*scale,HEIGHT*scale).makeBoundingBox(center)

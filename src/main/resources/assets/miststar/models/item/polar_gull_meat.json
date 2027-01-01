@@ -1,4 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {"layer0": "miststar:item/polar_gull_meat"}
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","textures":{"particle":"miststar:item/polar_gull_meat"},"base":{"parent":"miststar:block/served_polar_gull_meat_0"},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"miststar:item/polar_gull_meat"}}}}

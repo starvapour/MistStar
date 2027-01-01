@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/leaper_chowder"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","base":{"parent":"miststar:block/served_leaper_chowder_0","display":{"ground":{"rotation":[0,0,0],"translation":[0,3,0],"scale":[0.32,0.32,0.32]},"fixed":{"rotation":[45,180,0],"translation":[0,3,0],"scale":[0.72,0.72,0.72]},"firstperson_lefthand":{"rotation":[0,0,0],"translation":[0,2,0],"scale":[0.51,0.51,0.51]},"thirdperson_lefthand":{"rotation":[70,0,0],"translation":[0,3,0],"scale":[0.46,0.46,0.46]},"firstperson_righthand":{"rotation":[0,0,0],"translation":[0,2,0],"scale":[0.51,0.51,0.51]},"thirdperson_righthand":{"rotation":[70,0,0],"translation":[0,3,0],"scale":[0.46,0.46,0.46]}}},"perspectives":{"gui":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/leaper_chowder"}}}}

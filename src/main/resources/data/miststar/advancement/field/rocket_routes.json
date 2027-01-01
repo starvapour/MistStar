@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:field/group_voyage",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:prismatic_towel"
+    },
+    "title": {
+      "translate": "advancement.miststar.rocket_routes"
+    },
+    "description": {
+      "translate": "advancement.miststar.rocket_routes.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

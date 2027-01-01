@@ -104,8 +104,14 @@ final class StorageMedia {
             if (item==null) return InteractionResult.PASS;
             // 即使介质不符也要截住本次操作，避免手中的液桶倒到槽壁外或储罐意外落地
             if (!permitted(core,player,held,hand,hit)) return InteractionResult.CONSUME;
-            boolean pour=!player.isSecondaryUseActive() && !first(item).isEmpty();
-            var moved=transfer(core,player,held,saved,one,item,pour,hand,hit);
+            var contained=first(item);
+            boolean pour=!player.isSecondaryUseActive() && !contained.isEmpty();
+            var wanted=contained.isEmpty()?core.marked():contained;
+            if (!pour && wanted.isEmpty() && core.stock.size()>1) {
+                player.displayClientMessage(StorageMenu.label("choose"),true);
+                return InteractionResult.CONSUME;
+            }
+            var moved=transfer(core,player,held,saved,one,item,pour,hand,hit,wanted);
             if (moved!=null) {
                 if (moved.item.isEmpty()) held.shrink(1);
                 else if (!pour || !player.hasInfiniteMaterials())
@@ -132,23 +138,23 @@ final class StorageMedia {
     }
 
     // 动作只发生在单件副本，复读容器验证实际变化量和组件。阵列一次扣账，调用方再替换手持或光标
-    static Result move(StorageCore core,Player player,ItemStack stack,boolean pour,BlockPos hit) {
+    static Result move(StorageCore core,Player player,ItemStack stack,boolean pour,BlockPos hit,FluidStack wanted) {
         if (core.kind!=Storage.Kind.LIQUID && core.kind!=Storage.Kind.GAS || !permitted(core,player,stack,null,hit)
                 || !core.transfer.begin()) return null;
         try {
             var saved=stack.copy();
             var one=stack.copyWithCount(1);
             var item=container(core.kind,one);
-            return item==null?null:transfer(core,player,stack,saved,one,item,pour,null,hit);
+            return item==null?null:transfer(core,player,stack,saved,one,item,pour,null,hit,wanted);
         } finally {
             core.transfer.end();
         }
     }
 
     private static Result transfer(StorageCore core,Player player,ItemStack stack,ItemStack saved,
-                                   ItemStack one,IFluidHandlerItem item,boolean pour,InteractionHand hand,BlockPos hit) {
+                                   ItemStack one,IFluidHandlerItem item,boolean pour,InteractionHand hand,BlockPos hit,FluidStack wanted) {
         var stock=core.stock;
-        var sample=pour?first(item):stock.drain(Integer.MAX_VALUE,true);
+        var sample=pour?first(item):stock.drain(wanted,Integer.MAX_VALUE,true);
         if (!allowed(core.kind,sample)) return null;
         long before=amount(item,sample);
         int moved;
@@ -178,8 +184,8 @@ final class StorageMedia {
             if (stock.fill(delta,true)!=moved) return null;
             stock.fill(delta,false);
         } else {
-            if (!FluidStack.matches(stock.drain(moved,true),delta)) return null;
-            stock.drain(moved,false);
+            if (!FluidStack.matches(stock.drain(sample,moved,true),delta)) return null;
+            stock.drain(sample,moved,false);
         }
         return new Result(result,moved);
     }

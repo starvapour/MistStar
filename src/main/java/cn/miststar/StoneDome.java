@@ -61,9 +61,11 @@ final class StoneDome {
     private static void entrance(LandmarkPlan p,int wind) {
         for (int x=-2;x<=2;x++) {
             p.floor(x,0,7,Math.abs(x)==2?Blocks.BLACKSTONE:Blocks.SMOOTH_BASALT,Blocks.STONE);
-            if (Math.abs(x)<2) p.floor(x,0,8,x==0?Blocks.STONE:Blocks.COARSE_DIRT,Blocks.STONE);
+            p.floor(x,0,8,x==0?Blocks.STONE:Blocks.COARSE_DIRT,Blocks.STONE);
         }
         p.clear(-1,1,4,1,3,8);
+        // 门外最末一排两侧各放宽一格，箱位错开，室内仍然空旷。
+        for (int x:new int[]{-2,2}) p.clear(x,1,8,x,2,8);
         // 中轴净高三格，门内顶沿可供丝足倒挂
         p.box(0,4,4,1,4,4,Blocks.DRIPSTONE_BLOCK);
         p.box(-1,4,5,1,4,5,Blocks.TUFF);

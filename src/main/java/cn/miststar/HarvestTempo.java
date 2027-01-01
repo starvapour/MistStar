@@ -13,7 +13,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,6 +51,7 @@ final class HarvestTempo extends SavedData {
         final Block block;
         final int total;
         int left,partial;
+        boolean paused;
         long last,next;
 
         Point(BlockPos pos,Block block,int total,int left) {
@@ -108,6 +111,60 @@ final class HarvestTempo extends SavedData {
     int remaining(BlockPos p,Block block) {
         Point point=find(p);
         return point!=null && point.block==block?point.left:0;
+    }
+
+    // 只读提示不推进生长。采样间隔内扣去已加载的部分，卸载时只计算已保存的有效时间。
+    private static int ticks(ServerLevel w,BlockPos p,Block block) {
+        var data=get(w);
+        Point point=data.find(p);
+        if (point==null || point.block!=block) return 0;
+        int elapsed=point.partial;
+        if (!point.paused && data.active.contains(point) && w.isPositionEntityTicking(p))
+            elapsed+=Math.clamp(w.getGameTime()-point.last,0,(int)(point.next-point.last));
+        return Math.max(1,point.left-elapsed);
+    }
+
+    static boolean waiting(Level level,BlockPos p,Block block,Player player,String key) {
+        if (!(level instanceof ServerLevel w)) return false;
+        int left=ticks(w,p,block);
+        if (left<=0) return false;
+        if (!player.isSpectator() && player.mayBuild() && w.mayInteract(player,p))
+            HarvestAnimal.waiting(player,left,key);
+        return true;
+    }
+
+    static boolean supported(Block block) {
+        if (block instanceof Frontier part) return part.index==(part.sand?7:1);
+        if (block instanceof SaltTree salt) return salt.harvestable();
+        if (block instanceof Shore.Canopy pool) return pool.harvestable();
+        return block instanceof Growth || block instanceof CliffShadowTree || block instanceof DrakeNook
+                || block instanceof FissureMoss.Heart || block instanceof SnowMembrane || block instanceof Shore.Resin
+                || block instanceof Ironbark.Base || block instanceof Forgewire || block instanceof DawnMist
+                || block instanceof SeafloorVelvet;
+    }
+
+    /** 瞄准部位指向采集计时所在的根或花心。查询不强载相邻区块。 */
+    static int remaining(ServerLevel level,BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return 0;
+        var state=level.getBlockState(pos);
+        var block=state.getBlock();
+        if (!supported(block)) return 0;
+        if (block instanceof DawnMist) return DawnMist.remaining(level,pos,state);
+        if (block instanceof Ironbark.Base) return Ironbark.Base.remaining(level,pos,state);
+        if (block instanceof Forgewire) return Forgewire.remaining(level,pos,state);
+        if (block instanceof SeafloorVelvet) return state.getValue(SeafloorVelvet.FORM)==3?scheduled(level,pos,block):0;
+        if (block instanceof CliffShadowTree) pos=CliffShadowTree.root(pos,state);
+        else if (block instanceof WildPlants.Cane cane) pos=cane.root(level,pos);
+        else if (block instanceof Shore.Canopy canopy) pos=canopy.center(level,pos);
+        return pos!=null && level.hasChunkAt(pos) && level.getBlockState(pos).is(block)?ticks(level,pos,block):0;
+    }
+
+    // 短封口与藤段沿用原版计划刻。只有瞄准这两种生长中的方块才读取所在区块的计划队列。
+    static int scheduled(ServerLevel w,BlockPos p,Block block) {
+        var chunk=w.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+        if (chunk==null || !(chunk.getBlockTicks() instanceof net.minecraft.world.ticks.LevelChunkTicks<?> queue)) return 0;
+        return queue.getAll().filter(t->t.type()==block && p.equals(t.pos())).findFirst()
+                .map(t->Math.clamp(t.triggerTick()-w.getGameTime(),1,Integer.MAX_VALUE)).orElse(0);
     }
 
     void clear(BlockPos p) {
@@ -193,7 +250,8 @@ final class HarvestTempo extends SavedData {
         }
         int left=Math.max(0,point.left-elapsed);
         int stage=left==0?2:point.left>point.total/2 && left<=point.total/2?1:0;
-        if (point.block instanceof Growth plant && !plant.growBack(w,p,state,stage)) return;
+        point.paused=point.block instanceof Growth plant && !plant.growBack(w,p,state,stage);
+        if (point.paused) return;
         if (find(p)!=point) return;
         point.left=left;
         setDirty();

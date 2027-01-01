@@ -103,23 +103,28 @@ final class SettlementBuildings {
         }
     }
 
-    // 候选点只占侧墙、舷侧或柜台后方的空位，保留工作站与居民的落脚点
-    private void rewards(Settlement site) {
-        int[][] slots=switch (site) {
-            case BERTH -> new int[][]{{-3,-3},{3,-3},{-4,2},{4,2}};
-            case WATCH -> new int[][]{{2,2},{-2,2},{-2,1},{2,1}};
-            case MEMORIAL -> new int[][]{{-3,-3},{3,-3},{-3,2},{3,2}};
-            case ALTAR -> new int[][]{{-3,-4},{3,-4},{-3,3},{3,3}};
-            case CAMP -> new int[][]{{2,-3},{3,-2},{-3,0}};
-            case OUTPOST -> new int[][]{{0,-3},{2,1},{-2,1}};
-            case LOFT -> new int[][]{{2,-2},{-2,-2},{2,0}};
-            case DOCK -> new int[][]{{-2,-2},{-3,-2},{3,-2}};
-            case TEA -> new int[][]{{3,-3},{-3,-2},{3,-2}};
-            case LAB -> new int[][]{{-3,-2},{-3,0},{3,0}};
-            case CLINIC -> new int[][]{{-4,-3},{4,-3},{4,0},{-4,0}};
-            case FERRY -> new int[][]{{-2,-2},{2,-2},{2,-1}};
-            case DYE -> new int[][]{{-3,-3},{3,-3},{3,0}};
+    // 以居民落脚点为原点。靠墙、靠舷或檐下备货，避开门口、工作站与水路
+    // 不同位置不共边，任何抽取顺序都不会合成双箱或挤掉下一个名额
+    static int[][] rewardSlots(Settlement site) {
+        return switch (site) {
+            case BERTH -> new int[][]{{-3,-3},{3,-3},{-4,-1},{4,-1},{-4,2},{4,2}};
+            case WATCH -> new int[][]{{-2,2},{2,2},{-2,0},{2,0}};
+            case MEMORIAL -> new int[][]{{-3,-3},{3,-3},{-3,2},{3,2},{-3,4},{3,4}};
+            case ALTAR -> new int[][]{{-3,-4},{3,-4},{-3,-2},{3,-2},{-3,3},{3,3}};
+            case CAMP -> new int[][]{{-2,-3},{2,-3},{3,-2},{-3,0}};
+            case OUTPOST -> new int[][]{{1,-3},{-2,-2},{2,1},{-2,1}};
+            case LOFT -> new int[][]{{2,-2},{-2,-2},{-3,2},{3,2}};
+            case DOCK -> new int[][]{{-3,-2},{3,-2},{-3,-4},{3,-4}};
+            case TEA -> new int[][]{{-3,-2},{3,-2},{-2,2},{-3,-5}};
+            case LAB -> new int[][]{{-3,-2},{-3,0},{3,0},{-3,2}};
+            case CLINIC -> new int[][]{{-4,-3},{4,-3},{-4,0},{4,0},{-3,3},{3,3}};
+            case FERRY -> new int[][]{{-2,-2},{2,-2},{-3,-4},{3,-4}};
+            case DYE -> new int[][]{{-3,-3},{3,-3},{3,0},{-2,-2}};
         };
+    }
+
+    private void rewards(Settlement site) {
+        var slots=rewardSlots(site);
         var positions=new ArrayList<BlockPos>(slots.length);
         for (var slot:slots) positions.add(at(slot[0],0,slot[1]));
         CityLoot.candidates(level,site.id,level.getSeed()^feet.asLong(),positions);

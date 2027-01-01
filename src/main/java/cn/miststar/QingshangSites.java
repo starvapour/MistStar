@@ -183,6 +183,8 @@ final class QingshangSites {
         landing(p,-12,15);
         flight(p,-16,-12,13,-1,27);
         landing(p,-39,-15);
+        // 第二处折返台的检修补给不作图鉴标记，扫描它不能代替进入档案厅
+        p.cache(-19,-38,-16,Direction.SOUTH,false);
         flight(p,-22,-39,-13,1,9);
         p.fill(-24,-48,-4,-20,-43,2,GLASS);
         p.clear(-23,-47,-4,-21,-44,1);
@@ -265,6 +267,8 @@ final class QingshangSites {
             p.put(6,-41,4*s,cladding());
             p.fill(-2,-47,3*s,2,-47,3*s,POLISHED_TUFF_SLAB);
             p.put(0,-47,3*s,CHISELED_TUFF);
+            // 藏书架两端各留一只资料箱，避开通电纹路、掌印和访客的中央通道
+            for (int x:new int[]{-4,4}) p.cache(x,-47,4*s,s<0?Direction.SOUTH:Direction.NORTH);
         }
         p.cache(5,-47,0,Direction.WEST);
         LunarSurveyArchive.stage(p);
@@ -317,6 +321,7 @@ final class QingshangSites {
         }
         gantry(p);
         p.cache(9,-6,0,Direction.WEST);
+        p.cache(5,-6,-7,Direction.NORTH);
     }
 
     private static void gantry(LunarPlot p) {
@@ -330,6 +335,7 @@ final class QingshangSites {
             p.fill(4,7,10*s,6,7,10*s,POLISHED_TUFF_SLAB);
             p.fill(-9,-6,5*s,-7,-6,5*s,cladding());
             p.put(-8,-5,5*s,s<0?SMITHING_TABLE:STONECUTTER);
+            p.cache(-6,-6,5*s,Direction.EAST);
         }
         p.fill(5,6,-8,5,6,8,POLISHED_BLACKSTONE);
         p.fill(5,7,-9,5,7,9,cladding());

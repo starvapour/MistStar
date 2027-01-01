@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 3,
+  "ticks": 240,
+  "first": {
+    "item": "miststar:rocket_pump_rotor"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rocket_turbopump",
+    "count": 1
+  },
+  "second": {
+    "item": "miststar:precision_bearing"
+  },
+  "second_count": 2
+}

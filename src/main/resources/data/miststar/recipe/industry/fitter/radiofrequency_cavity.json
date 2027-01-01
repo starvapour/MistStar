@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:copper_plate"
+  },
+  "first_count": 6,
+  "second": {
+    "item": "miststar:insulating_ceramic"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:radiofrequency_cavity",
+    "count": 1
+  },
+  "ticks": 240
+}

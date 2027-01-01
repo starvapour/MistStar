@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/flute_beast_portion"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","textures":{"particle":"miststar:item/flute_beast_portion"},"base":{"parent":"miststar:block/served_flute_beast_portion_0"},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"miststar:item/flute_beast_portion"}}}}

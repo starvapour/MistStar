@@ -21,6 +21,7 @@ final class MachineGuide {
     static final String COMPUTE_ROOT="tech1_compute";
     static final String LOGISTICS_ROOT="tech1_logistics";
     static final String STORAGE_ROOT="tech1_storage";
+    static final String RESEARCH="tech2_research";
     static final List<String> ROOTS=List.of(ROOT,LINES,POWER_ROOT,COMPUTE_ROOT,LOGISTICS_ROOT,STORAGE_ROOT);
     static final String TABLE="metal_crafting_table";
     static final String WRENCH="machine_wrench";
@@ -128,7 +129,7 @@ final class MachineGuide {
                 || page.equals("storage_shell") || page.equals("storage_port")) return "";
         int tier=models(page).indexOf(id);
         if (page.equals("machine_"+ISOTOPE)) tier+=3;
-        return tier>=0 && tier+1<AGES.size()?AGES.get(tier+1):"";
+        return tier==5?RESEARCH:tier>=0 && tier+1<AGES.size()?AGES.get(tier+1):"";
     }
 
     static void crafted(ServerPlayer player,ItemStack output,Container input) {

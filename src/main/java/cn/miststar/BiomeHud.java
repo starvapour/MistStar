@@ -9,6 +9,7 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import static cn.miststar.weather.WeatherKind.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
@@ -92,7 +93,40 @@ public final class BiomeHud {
         if (mc.level==null || mc.player==null || mc.options.hideGui) return;
         int y=ScannerView.active()?29:6;
         if (Miststar.BIOME_HUD.get() && carryingPda(mc.player)) y=environment(mc,g,y)+4;
+        if (Transit.lunar(mc.level) && !mc.player.isCreative() && !mc.player.isSpectator()
+                && mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof Suit)
+            y=lifeSupport(mc,g,y);
         FactoryProjection.drawHud(mc,g,y);
+    }
+
+    private static int airTick,seconds=-1;
+    private static java.lang.ref.WeakReference<Player> wearer=new java.lang.ref.WeakReference<>(null);
+    private static Component reserve;
+
+    // 只采样客户端已同步的气瓶余量，断开密封时读数归零。避免按帧遍历背包。
+    private static int lifeSupport(Minecraft mc,net.minecraft.client.gui.GuiGraphics g,int y) {
+        var p=mc.player;
+        if (wearer.get()!=p || airTick!=p.tickCount/5) {
+            if (wearer.get()!=p) wearer=new java.lang.ref.WeakReference<>(p);
+            airTick=p.tickCount/5;
+            int air=Suit.sealed(p)?Suit.supply(p,false):0;
+            if (seconds!=air) reserve=Component.translatable("suit.miststar.remaining",air);
+            seconds=air;
+        }
+        int ink=seconds<=60?0xffff9966:0xff84f8ee;
+        int w=Math.max(94,mc.font.width(reserve)+20);
+        float scale=Math.min(1f,g.guiWidth()*.44f/w);
+        g.pose().pushPose();
+        g.pose().translate(6,y,0);
+        g.pose().scale(scale,scale,1);
+        g.fill(0,0,w,20,0xcf081c2e);
+        g.fill(0,0,2,20,ink);
+        g.drawString(mc.font,reserve,9,4,ink,false);
+        // 一整条代表一瓶。多瓶时按总剩余秒数显示，进入最后一瓶后进度回落。
+        g.fill(9,15,w-9,17,0xff294958);
+        if (seconds>0) g.fill(9,15,9+Math.ceilDiv((w-18)*Math.min(seconds,DiveSuit.CAPACITY),DiveSuit.CAPACITY),17,ink);
+        g.pose().popPose();
+        return y+(int)Math.ceil(20*scale)+4;
     }
 
     private static Panel panel;

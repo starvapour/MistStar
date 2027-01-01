@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/cooked_forest_mouse"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","textures":{"particle":"miststar:item/cooked_forest_mouse"},"base":{"parent":"miststar:block/served_cooked_forest_mouse_0"},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"miststar:item/cooked_forest_mouse"}}}}

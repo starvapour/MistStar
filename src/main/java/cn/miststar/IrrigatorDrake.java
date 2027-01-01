@@ -214,7 +214,8 @@ final class IrrigatorDrake extends FlyingMob implements Specimen.Animated {
                 if (nursery!=null && w.hasChunksAt(nursery.offset(-1,0,-1),nursery.offset(1,1,1)) && nursery.distSqr(crop)<256 && DrakeNook.shelter(w,nursery)
                         && w.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                     var stock=w.getBlockState(nursery);
-                    if (stock.is(Shore.block(DrakeNook.CACHE))) w.setBlockAndUpdate(nursery,stock.setValue(DrakeNook.STOCK,true));
+                    if (stock.is(Shore.block(DrakeNook.CACHE)) && !stock.getValue(DrakeNook.STOCK) && !HarvestTempo.growing(w,nursery,stock.getBlock()))
+                        w.setBlockAndUpdate(nursery,stock.setValue(DrakeNook.STOCK,true));
                 }
                 rest=900;mode(FLY);
             }

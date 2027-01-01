@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PSP",
+    "FWF",
+    "S S"
+  ],
+  "key": {
+    "F": {
+      "item": "miststar:carbon_fiber"
+    },
+    "P": {
+      "item": "miststar:industrial_plastic"
+    },
+    "S": {
+      "item": "miststar:resin_gasket"
+    },
+    "W": {
+      "item": "miststar:silver_wire"
+    }
+  },
+  "result": {
+    "id": "miststar:eva_leggings",
+    "count": 1
+  }
+}

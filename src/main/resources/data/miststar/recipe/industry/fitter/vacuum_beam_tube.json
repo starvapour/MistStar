@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:aluminum_plate"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:copper_plate"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:vacuum_beam_tube",
+    "count": 4
+  },
+  "ticks": 240
+}

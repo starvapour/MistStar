@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "ticks": 280,
+  "first": {
+    "item": "miststar:rocket_liner"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rocket_chamber",
+    "count": 1
+  },
+  "line": "vacuum",
+  "second": {
+    "item": "miststar:rocket_hot_alloy"
+  },
+  "second_count": 2
+}

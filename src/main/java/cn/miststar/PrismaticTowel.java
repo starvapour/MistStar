@@ -53,12 +53,18 @@ final class PrismaticTowel extends Item {
             towel.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(List.of(item.copyWithCount(1))));
     }
 
+    static Component navigation(ItemStack towel) {
+        var key=Transit.MOONS.get(Transit.towelRoute(towel));
+        return key==null?Component.translatable("towel.miststar.locked"):
+                Rocket.text("route",Component.translatable("atlas.miststar.lunar_"+key.location().getPath()));
+    }
+
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
         lines.add(Component.translatable("towel.miststar.lore").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC));
         var item=content(stack);
         lines.add((item.isEmpty()?Component.translatable("towel.miststar.empty"):item.getHoverName().copy())
                 .withStyle(ChatFormatting.AQUA));
-        if (locked(stack)) lines.add(Component.translatable("towel.miststar.locked").withStyle(ChatFormatting.GOLD));
+        if (locked(stack)) lines.add(navigation(stack).copy().withStyle(ChatFormatting.GOLD));
         lines.add(Component.translatable("towel.miststar.use").withStyle(ChatFormatting.GRAY));
     }
 

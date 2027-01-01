@@ -1,0 +1,6 @@
+{
+  "parent": "miststar:block/kitchen_steamer",
+  "textures": {
+    "embers": "miststar:block/kitchen_embers_on"
+  }
+}

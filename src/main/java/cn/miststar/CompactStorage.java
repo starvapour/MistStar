@@ -19,7 +19,7 @@ final class CompactStorage {
     private static final int GAUGE=8,LABEL=9,METER=10,PIPE=11,PORT=12,CELL=18,BIN=19,DOOR=20;
     private static final int PRESSURE=29,FLOOR=31,PLATE=32,CORNER=35,TERMINAL=36,BUS=37,
             CLAMP=38,DUCT=39,VALVE=40,VENT=41,LOCK=42,RIB=43,BAND=44,BUCKLE=45;
-    private static final int CHARGE=49,EDGE=50,GREEN=51,RED=52,WHITE=53,LAMP=54;
+    private static final int CHARGE=49,EDGE=50,GREEN=51,RED=52,WHITE=53,LAMP=54,BOTH=55;
     private static final int WINDOW=-1,GAS=-2;
     private final Face[] faces=new Face[6];
 
@@ -155,7 +155,7 @@ final class CompactStorage {
                     var port=StorageRenderer.port(ports[i],core);
                     id=PORT;
                     if (port!=null && port.mode()!=0) {
-                        id+=2*port.mode()+(port.active?1:0);
+                        id=port.mode()==3?BOTH:PORT+2*port.mode()+(port.active?1:0);
                         lit=LightTexture.pack(Math.max(11,LightTexture.block(lit)),LightTexture.sky(lit));
                     }
                 }

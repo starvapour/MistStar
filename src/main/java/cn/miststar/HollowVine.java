@@ -122,8 +122,12 @@ final class HollowVine extends Block implements HarvestTempo.Growth {
     @Override protected ItemInteractionResult useItemOn(ItemStack held,BlockState s,Level w,BlockPos p,Player player,
                                                        InteractionHand hand,BlockHitResult hit) {
         int k=s.getValue(PART);
-        if (!held.is(Items.SHEARS) || s.getValue(SPENT) || !leaf(k) && k!=CROWN-1)
+        if (!held.is(Items.SHEARS) || !leaf(k) && k!=CROWN-1)
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (s.getValue(SPENT)) {
+            HarvestTempo.waiting(w,p,this,player,leaf(k)?"message.miststar.harvest.plant.leaf":"message.miststar.harvest.plant.fruit");
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!player.mayBuild() || player.isSpectator() || !w.mayInteract(player,p)) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel server && w.getBlockState(p)==s && w.setBlock(p,s.setValue(SPENT,true),UPDATE_CLIENTS)) {
             HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);

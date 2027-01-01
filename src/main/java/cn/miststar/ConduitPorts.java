@@ -219,7 +219,7 @@ final class ConduitPorts {
                 // 仅判断介质时查看内部类型，读写仍经机组包装器校验装配和端口版本
                 var inner=h instanceof FactoryPorts.Fluids proxy?proxy.inner():h;
                 if (inner instanceof ComputeServer.Port port && port.inlet()!=(e.pipe().kind==Kind.LIQUID)) yield null;
-                if (inner instanceof GridHydrogen && e.pipe().kind!=Kind.GAS) yield null;
+                if ((inner instanceof GridHydrogen || inner instanceof ResearchNode.Hydrogen) && e.pipe().kind!=Kind.GAS) yield null;
                 if (inner instanceof IndustrialFluids.Port port && !port.connects(e.pipe().kind==Kind.GAS)) yield null;
                 Terminal fluid=h==null?null:new Vessel(h);
                 yield e.pipe().kind==Kind.GAS && MEK?ConduitGas.terminal(level,pos,dir,fluid):fluid;

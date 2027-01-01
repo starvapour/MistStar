@@ -1,4 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {"layer0": "miststar:item/irrigator_drake_meat"}
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","textures":{"particle":"miststar:item/irrigator_drake_meat"},"base":{"parent":"miststar:block/served_irrigator_drake_meat_0"},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"miststar:item/irrigator_drake_meat"}}}}

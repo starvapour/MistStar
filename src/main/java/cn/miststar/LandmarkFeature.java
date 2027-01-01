@@ -59,11 +59,19 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
                 case HIGHLAND,STREAM -> SLOPE;
                 default -> SEARCH;
             };
-            for (var offset:offsets) for (int i=0;i<4;i++) {
-                var rotation=Rotation.values()[(i+first)&3];
+            // 悬晶范围与网塘水深只取决于中心点。试建失败前不会写入世界，换向时仍可沿用选址结果。
+            boolean fixed=site==Landmark.WALK || site==Landmark.TIDE;
+            var rotations=Rotation.values();
+            for (var offset:offsets) {
                 var center=mid.offset(offset);
-                var plot=new Plot(w,center,rotation,site);
-                if (plot.suitable() && plot.build(plan,variant)) return true;
+                for (int i=0;i<4;i++) {
+                    var plot=new Plot(w,center,rotations[(i+first)&3],site);
+                    if ((!fixed || i==0) && !plot.suitable()) {
+                        if (fixed) break;
+                        continue;
+                    }
+                    if (plot.build(plan,variant)) return true;
+                }
             }
         }
         return false;
@@ -215,9 +223,12 @@ final class LandmarkFeature extends Feature<NoneFeatureConfiguration> {
                     var tile=plan.blocks.get(new BlockPos(x,0,z));
                     if (tile==null) continue;
                     int h=rise(x,z);
-                    if (Math.abs(h)>1) continue;
+                    if (h< -1 || h>2) continue;
                     var p=at(x,h,z);
-                    if (!earth(w.getBlockState(p)) || !w.isEmptyBlock(p.above()) || !w.isEmptyBlock(p.above(2))
+                    var ground=w.getBlockState(p);
+                    // 路肩最高可抬升一格。已放的箱子会成为新的柱面，不能绕开它再铺一轮。
+                    if (ground.hasBlockEntity()) return false;
+                    if (h>1 || !earth(ground) || !w.isEmptyBlock(p.above()) || !w.isEmptyBlock(p.above(2))
                             || !site.biome.equals(region(w,p)) || !allowed(p)) continue;
                     changes.put(p,tile);
                     laid=true;

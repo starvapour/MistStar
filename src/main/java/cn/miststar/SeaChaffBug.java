@@ -19,13 +19,15 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Chapters 886–887. Haixing livestock, not an aquatic animal of Mist Star. */
-final class SeaChaffBug extends PathfinderMob {
+final class SeaChaffBug extends PathfinderMob implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return maturity; }
+
     static final String ID="sea_chaff_bug",DROP=ID+"_observation",EGG=ID+"_egg";
     static final float WIDTH=.59375f,HEIGHT=.28125f,EYE=.124f,SIZE=.5f;
     static final int BROOD=200,CLUTCH=3;
     static DeferredHolder<EntityType<?>, EntityType<SeaChaffBug>> TYPE;
     private static final EntityDataAccessor<Boolean> LAYING=SynchedEntityData.defineId(SeaChaffBug.class,EntityDataSerializers.BOOLEAN);
-    private int left;
+    private int left,maturity;
     private int preview=-1;
     static void register() {
         TYPE=Wildlife.animal(ID,SeaChaffBug::new,WIDTH,HEIGHT,()->Mob.createMobAttributes()
@@ -48,10 +50,12 @@ final class SeaChaffBug extends PathfinderMob {
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("ChaffBrood",left);
+        tag.putInt("ChaffGrowth",maturity);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         left=Math.clamp(tag.getInt("ChaffBrood"),0,BROOD);
+        maturity=tag.getInt("ChaffGrowth");
         entityData.set(LAYING,left>0);
     }
     @Override protected void registerGoals() {
@@ -71,7 +75,12 @@ final class SeaChaffBug extends PathfinderMob {
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
         var food=player.getItemInHand(hand);
         if (!food.is(Miststar.MEAT.get())) return super.mobInteract(player,hand);
-        if (!isAlive() || laying() || player.isSpectator() || !onGround() || level().containsAnyLiquid(getBoundingBox())) return InteractionResult.FAIL;
+        if (!isAlive() || laying() || player.isSpectator()) return InteractionResult.FAIL;
+        if (maturity>0) {
+            HarvestAnimal.waiting(player,maturity,"message.miststar.harvest.animal.chaff");
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (!onGround() || level().containsAnyLiquid(getBoundingBox())) return InteractionResult.FAIL;
         if (!level().isClientSide) {
             food.consume(1,player);
             left=BROOD;
@@ -84,8 +93,12 @@ final class SeaChaffBug extends PathfinderMob {
     }
     @Override public void aiStep() {
         super.aiStep();
-        if (!(level() instanceof ServerLevel w) || !isAlive() || isNoAi() || left<=0 || !onGround()
+        if (!(level() instanceof ServerLevel w) || !isAlive() || isNoAi() || (maturity==0 && left<=0) || !onGround()
                 || w.containsAnyLiquid(getBoundingBox())) return;
+        if (maturity>0) {
+            maturity--;
+            return;
+        }
         if (--left>0) return;
         entityData.set(LAYING,false);
         // Only a completed brood yields eggs. A normal death still has the species loot table.
@@ -113,6 +126,7 @@ final class SeaChaffBug extends PathfinderMob {
             var child=TYPE.get().create(w);
             if (child==null) return InteractionResult.FAIL;
             child.moveTo(Vec3.atBottomCenterOf(p),w.random.nextFloat()*360,0);
+            child.maturity=HarvestAnimal.CHAFF_MATURITY.duration(child.random);
             child.setPersistenceRequired();
             if (!w.addFreshEntity(child)) return InteractionResult.FAIL;
             ctx.getItemInHand().consume(1,player);

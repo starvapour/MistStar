@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/snowdisc_quadruped_raw_meat"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","base":{"parent":"miststar:block/served_snowdisc_quadruped_raw_meat_0","display":{"ground":{"rotation":[0,18,0],"translation":[0,4,0],"scale":[0.51,0.51,0.51]},"fixed":{"rotation":[90,180,0],"translation":[0,0,6.4],"scale":[0.8,0.8,0.8]},"head":{"rotation":[0,0,0],"translation":[0,14,0],"scale":[0.72,0.72,0.72]},"firstperson_lefthand":{"rotation":[10,-16,0],"translation":[0.5,4.56,0],"scale":[0.66,0.66,0.66]},"thirdperson_lefthand":{"rotation":[72,8,0],"translation":[0,2.6,0],"scale":[0.55,0.55,0.55]},"firstperson_righthand":{"rotation":[10,-16,0],"translation":[0.5,4.56,0],"scale":[0.66,0.66,0.66]},"thirdperson_righthand":{"rotation":[72,8,0],"translation":[0,2.6,0],"scale":[0.55,0.55,0.55]}}},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"miststar:item/snowdisc_quadruped_raw_meat"}}}}

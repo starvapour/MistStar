@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    " B ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:rods/steel"
+    },
+    "B": {
+      "item": "miststar:precision_bearing"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_rail",
+    "count": 8
+  }
+}

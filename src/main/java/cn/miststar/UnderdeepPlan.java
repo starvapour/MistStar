@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -22,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 final class UnderdeepPlan {
     static final int MAX_EXIT=24;
     record Span(BlockPos start,int length,BlockState state) {}
-    record Cache(BlockPos pos,String pool,int rank) {}
+    record Cache(BlockPos pos,String pool,int rank,BlockState state) {}
     record Trap(BlockPos floor,String kind,BlockPos source) {}
 
     private static final Map<String,UnderdeepPlan> PLANS=new ConcurrentHashMap<>();
@@ -83,7 +84,10 @@ final class UnderdeepPlan {
             bounds=new BoundingBox(x0,y0,z0,x1,y1,z1);
             for (var entry:data.getAsJsonArray("chests")) {
                 var values=entry.getAsJsonArray();
-                chests.add(new Cache(pos(values),values.get(3).getAsString(),values.get(4).getAsInt()));
+                var at=pos(values);
+                var state=rows.get(row(at)).stream().filter(s->s.start.equals(at) && s.state.is(Blocks.CHEST))
+                        .findFirst().orElseThrow().state;
+                chests.add(new Cache(at,values.get(3).getAsString(),values.get(4).getAsInt(),state));
             }
             for (var entry:data.getAsJsonArray("mobs")) {
                 var values=entry.getAsJsonArray();

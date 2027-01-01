@@ -32,6 +32,7 @@ final class ComputeNetwork {
 
     static boolean connects(Level level,BlockPos pos,Direction face) {
         var machine=loaded(level,pos);
+        if (machine instanceof ResearchNode node) return node.compute(face);
         if (machine==null || machine instanceof Factories.Anchor) {
             var port=ConduitPorts.factory(level,pos,face,machine);
             // 本次查询接口时刚核验过整座结构，直接使用这次绑定的装配图和档位
@@ -74,7 +75,7 @@ final class ComputeNetwork {
     }
 
     // 复用管路的最短路径树、区块失效监听和各段独立限额，多条线接到同一机组时由机组统一扣费
-    private static int pull(ServerLevel level,ConduitEntity root,Direction side,BlockPos core,int requested) {
+    static int pull(ServerLevel level,ConduitEntity root,Direction side,BlockPos core,int requested) {
         var routes=ConduitRoutes.routes(root);
         var ends=routes.wires(root);
         int supplied=0;

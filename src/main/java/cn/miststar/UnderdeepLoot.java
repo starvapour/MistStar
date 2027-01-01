@@ -25,7 +25,7 @@ final class UnderdeepLoot {
         }
 
         boolean place(int index,RandomSource random) {
-            return active() && index>=0 && index<Math.min(3,maxChests) && random.nextDouble()<placementMultiplier;
+            return active() && index>=0 && index<maxChests && random.nextDouble()<placementMultiplier;
         }
 
         boolean allows(Item item) {

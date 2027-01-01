@@ -309,6 +309,7 @@ final class Inspect {
             var mode=switch (port.mode()) {
                 case 1 -> port.active?"pull":"in";
                 case 2 -> port.active?"push":"out";
+                case 3 -> "both";
                 default -> "off";
             };
             lines.add(StorageMenu.label("side",StorageMenu.label(mode),
@@ -342,11 +343,13 @@ final class Inspect {
         switch (core.kind) {
             case POWER -> lines.add(label("energy",amount,capacity));
             case LIQUID,GAS -> {
-                var sample=preview?FluidStack.EMPTY:stock.fluid();
+                var sample=preview?FluidStack.EMPTY:core.displayedFluid();
                 var fluid=id!=null?BuiltInRegistries.FLUID.get(id):sample.getFluid();
                 var plain=new FluidStack(fluid,1);
                 if (!plain.isEmpty()) lines.fluid(plain);
                 lines.add(reading.append(" mB"));
+                int types=preview?core.shownTypes:stock.types();
+                if (types>1) lines.add(StorageMenu.label("media_types",types));
                 if (!plain.isEmpty()) lines.add(plain.getHoverName());
                 else if (amount==0) lines.add(StorageMenu.label("empty"));
             }

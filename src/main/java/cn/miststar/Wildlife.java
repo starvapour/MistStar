@@ -1930,6 +1930,7 @@ final class Wildlife {
     }
 
     static class Sunback extends Cow {
+        HerdAlarm alarm;
         @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
             return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
         }
@@ -1941,6 +1942,7 @@ final class Wildlife {
         @Override protected SoundEvent getDeathSound() { return WildSound.SUNBACK_DEATH.sound(); }
 
         @Override protected void registerGoals() {
+            goalSelector.addGoal(1,alarm=new HerdAlarm(this,1.65,18));
             super.registerGoals();
             goalSelector.addGoal(3,new TemptGoal(this,1.1,stack->stack.is(FORAGE),false));
             goalSelector.addGoal(2,new AvoidEntityGoal<>(this,Ridge.class,
@@ -1953,7 +1955,8 @@ final class Wildlife {
         }
     }
 
-    static final class Leafback extends Sheep {
+    static final class Leafback extends HarvestAnimal.Grazer {
+        HerdAlarm alarm;
         @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
             return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
         }
@@ -1984,6 +1987,7 @@ final class Wildlife {
 
         @Override public boolean isFood(ItemStack stack) { return stack.is(FORAGE); }
         @Override protected void registerGoals() {
+            goalSelector.addGoal(1,alarm=new HerdAlarm(this,1.32,14));
             super.registerGoals();
             goalSelector.addGoal(1,new Goal() {
                 { setFlags(java.util.EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP)); }
@@ -2003,6 +2007,8 @@ final class Wildlife {
             charge=32;
             bearing=hunter.position().subtract(position()).multiply(1,0,1).normalize();
             igniteForSeconds(14);
+            // 背火来自点燃而非一次直接伤害，被点燃者回撞，其余叶衣龙才离开
+            if (alarm!=null && isEffectiveAi()) alarm.warn(hunter.position());
         }
         @Override protected void customServerAiStep() {
             super.customServerAiStep();
@@ -2039,7 +2045,7 @@ final class Wildlife {
                 else attacker=null;
             }
         }
-        Leafback(EntityType<? extends Leafback> type, Level level) { super(type, level); }
+        Leafback(EntityType<? extends Leafback> type, Level level) { super(type,level,HarvestAnimal.CAPS); }
         @Override public int getAmbientSoundInterval() { return 240; }
         @Override protected SoundEvent getAmbientSound() { return sheltered()?null:WildSound.LEAFBACK.sound(); }
         @Override protected SoundEvent getHurtSound(DamageSource source) { return WildSound.LEAFBACK_HURT.sound(); }
@@ -2054,7 +2060,8 @@ final class Wildlife {
             return getType().getDefaultLootTable();
         }
         @Override public java.util.List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos) {
-            setSheared(true);
+            if (level.isClientSide || !readyForShearing()) return java.util.List.of();
+            harvested();
             playSound(SoundEvents.MOOSHROOM_SHEAR);
             return java.util.List.of(new ItemStack(get("bubble_cap"),5));
         }
@@ -2065,6 +2072,7 @@ final class Wildlife {
             var held = player.getItemInHand(hand);
             if (held.is(Items.BOWL) && readyForShearing()) {
                 if (!level().isClientSide) {
+                    harvested();
                     player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.MUSHROOM_STEW)));
                     playSound(SoundEvents.MOOSHROOM_MILK);
                     award(player,"soup");
@@ -2149,6 +2157,23 @@ final class Wildlife {
     }
 
     static final class Bellhart extends Sheep {
+        private static final EntityDataAccessor<Boolean> DIM=SynchedEntityData.defineId(Bellhart.class,EntityDataSerializers.BOOLEAN);
+        HerdAlarm alarm;
+
+        @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+            super.defineSynchedData(builder);
+            builder.define(DIM,false);
+        }
+
+        boolean dimmed() { return entityData.get(DIM); }
+
+        void watch() {
+            if (alarm.alert() || isLeashed() || hasCustomName() || isPersistenceRequired() || isInLove()) return;
+            var approaching=EcologyLink.nearest(this,Player.class,8,p->!p.isSpectator() && !p.isCreative()
+                    && !p.isShiftKeyDown() && !p.isHolding(this::isFood));
+            if (approaching!=null) alarm.startle(approaching.position(),48);
+        }
+
         @Override public boolean checkSpawnRules(LevelAccessor w,MobSpawnType reason) {
             return super.checkSpawnRules(w,reason) || Habitat.localHerd(this,w,reason);
         }
@@ -2162,14 +2187,17 @@ final class Wildlife {
         }
 
         @Override public boolean isFood(ItemStack stack) { return stack.is(FORAGE); }
-        Bellhart(EntityType<? extends Bellhart> type, Level level) { super(type, level); }
+        Bellhart(EntityType<? extends Bellhart> type, Level level) { super(type,level); }
         @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
             if (!isBaby() && player.getItemInHand(hand).is(Items.BUCKET)) return BeastMilk.fill(player,hand,BeastMilk.BELLHART);
+            if (!isBaby() && isSheared() && player.getItemInHand(hand).is(Items.SHEARS))
+                HarvestAnimal.notice(player,"message.miststar.harvest.animal.down");
             return super.mobInteract(player,hand);
         }
         @Override public int getAmbientSoundInterval() { return 240; }
         @Override public void aiStep() {
             super.aiStep();
+            if (!level().isClientSide && alarm!=null && dimmed()!=alarm.alert()) entityData.set(DIM,alarm.alert());
             if ((tickCount+getId())%80==0 && level() instanceof ServerLevel w) ShimmerMoteColony.dusk(w,this);
         }
         @Override protected SoundEvent getAmbientSound() { return level().isNight() ? WildSound.BELLHART.sound() : null; }
@@ -2177,7 +2205,10 @@ final class Wildlife {
         @Override protected SoundEvent getDeathSound() { return WildSound.BELLHART_DEATH.sound(); }
 
         @Override protected void registerGoals() {
+            goalSelector.addGoal(1,alarm=new HerdAlarm(this,1.8,12));
             super.registerGoals();
+            goalSelector.removeAllGoals(goal->goal instanceof EatBlockGoal);
+            goalSelector.addGoal(5,new HarvestAnimal.BellhartGrazing(this));
             goalSelector.addGoal(3,new TemptGoal(this,1.1,stack->stack.is(FORAGE),false));
             nightRoaming(this,goalSelector,6);
             goalSelector.addGoal(7,new LookAtPlayerGoal(this,Player.class,10,.12F));
@@ -2194,14 +2225,19 @@ final class Wildlife {
         }
     }
 
-    static final class Auk extends Chicken {
+    static final class Auk extends Chicken implements HarvestAnimal.Target {
+        @Override public int harvestRemaining(Vec3 hit) { return isBaby() || isChickenJockey()?0:eggTime; }
+
         private int flight;
         @Override public boolean isFood(ItemStack stack) { return stack.is(AUK_FOOD) && (!PlanetEcology.nativeWorld(level()) || nativeFood(stack)); }
         @Override protected void registerGoals() {
             super.registerGoals();
             goalSelector.addGoal(3,new TemptGoal(this,1.1,this::isFood,false));
         }
-        Auk(EntityType<? extends Auk> type, Level level) { super(type, level); }
+        Auk(EntityType<? extends Auk> type, Level level) {
+            super(type,level);
+            eggTime=HarvestAnimal.AUK_EGG.duration(random);
+        }
         @Override public int getAmbientSoundInterval() { return 180; }
         @Override protected SoundEvent getAmbientSound() { return WildSound.WHITE_AUK.sound(); }
         @Override protected SoundEvent getHurtSound(DamageSource source) { return WildSound.WHITE_AUK_HURT.sound(); }
@@ -2368,8 +2404,10 @@ final class Wildlife {
         }
 
         @Override public void aiStep() {
+            int previousEggTime=eggTime;
             super.aiStep();
             if (!(level() instanceof ServerLevel world)) return;
+            if (eggTime>previousEggTime) eggTime=HarvestAnimal.AUK_EGG.duration(random);
             if (recovery>0) recovery--;
             if (!isAlive() || isBaby() || isPassenger() || isLeashed() || isNoAi()) {
                 if (jetting()) stopJet();
@@ -2834,6 +2872,7 @@ final class Wildlife {
             super.registerGoals();
             nightRoaming(this,goalSelector,11);
             targetSelector.removeAllGoals(goal -> goal instanceof NonTameRandomTargetGoal<?>);
+            targetSelector.addGoal(1,new NightGuard(this));
             targetSelector.addGoal(1,new NonTameRandomTargetGoal<>(this,Furball.class,true,Ridge::prey) {
                 @Override public boolean canUse() { return !isBaby() && level().isNight() && super.canUse(); }
                 @Override public boolean canContinueToUse() { return !isTame() && level().isNight() && super.canContinueToUse(); }
@@ -2891,17 +2930,21 @@ final class Wildlife {
 
         Vec3 nearestWater() {
             var center=blockPosition();
+            // 岸上只枚举可能含水的区段。未加载或自定义区块回退到逐格判断，等距时保留首个落点。
+            long sections=level() instanceof ServerLevel server
+                    ?AiSearch.sections(server,center,8,3,s->s.getFluidState().is(net.minecraft.tags.FluidTags.WATER)):-1L;
+            if (sections==0) return null;
             Vec3 best=null;
             double distance=Double.MAX_VALUE;
             for (var pos : BlockPos.betweenClosed(center.offset(-8,-3,-8),center.offset(8,2,8))) {
-                if (!level().hasChunkAt(pos) || !level().isWaterAt(pos) || level().isWaterAt(pos.above())
-                        || !level().getBlockState(pos).getCollisionShape(level(),pos).isEmpty()
-                        || !level().getBlockState(pos.above()).getCollisionShape(level(),pos.above()).isEmpty()) continue;
+                if (!AiSearch.contains(sections,pos)) continue;
                 double d=pos.distToCenterSqr(position());
-                if (d<distance) {
-                    distance=d;
-                    best=pos.getCenter();
-                }
+                if (d>=distance || !level().hasChunkAt(pos) || !level().isWaterAt(pos)) continue;
+                var above=pos.above();
+                if (level().isWaterAt(above) || !level().getBlockState(pos).getCollisionShape(level(),pos).isEmpty()
+                        || !level().getBlockState(above).getCollisionShape(level(),above).isEmpty()) continue;
+                distance=d;
+                best=pos.getCenter();
             }
             return best;
         }

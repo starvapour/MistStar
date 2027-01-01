@@ -96,6 +96,8 @@ final class MachineDetail {
             if (index<0 || index>=level.getSectionsCount()) continue;
             var chunk=level.getChunkSource().getChunkNow(x,z);
             if (chunk!=null && chunk.getSection(index).maybeHas(s->s.getBlock() instanceof Machines.Housing
+                    || s.getBlock() instanceof Research.Part || s.getBlock() instanceof Research.Pipe
+                    || s.getBlock() instanceof Rocket.Part
                     || s.getBlock() instanceof Storage.Unit || s.getBlock() instanceof MetalTable))
                 mc.levelRenderer.setSectionDirty(x,y,z);
         }

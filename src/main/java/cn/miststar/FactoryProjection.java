@@ -58,7 +58,7 @@ final class FactoryProjection {
 
     private enum Status {
         MISSING(0x66e1ff), WRONG(0xff795d), TURN(0xffb366), SEPARATE(0xff795d), INCOMPATIBLE(0xff795d), OUTSIDE(0xff795d),
-        ROTOR(0xff795d), UNKNOWN(0xacb9c9), MATCH(0x71efab);
+        ROTOR(0xff795d), CLEARANCE(0xff795d), UNKNOWN(0xacb9c9), MATCH(0x71efab);
         final int rgb;
         Status(int rgb) { this.rgb=rgb; }
     }
@@ -69,12 +69,16 @@ final class FactoryProjection {
     private final ClientLevel level;
     private final Factories.Plan plan;
     private final ComputeServer.Shape servers;
+    private String blueprint;
     private final List<Factories.Cell> border;
     private final boolean ice;
     private final int tier;
     private final List<Part> parts=new ArrayList<>();
     private final List<Factories.Cell> emptySockets=new ArrayList<>();
     private final List<Mark> marks=new ArrayList<>();
+    private Mark[] previous;
+    private BlockPos lastOrigin;
+    private Direction lastFacing;
     private final List<Mark> visibleMarks=new ArrayList<>();
     private final Map<Block,ItemStack> samples=new IdentityHashMap<>();
     private final Map<Block,List<BakedQuad>> frameModels=new IdentityHashMap<>();
@@ -131,6 +135,23 @@ final class FactoryProjection {
                 add(new Factories.Cell(-x,y,z,id),id);
             } else if (outside==1) border.add(new Factories.Cell(-x,y,z,""));
         }
+    }
+
+    private FactoryProjection(Minecraft mc,String key) {
+        level=mc.level;
+        blueprint=key;
+        plan=null;
+        servers=null;
+        border=List.of();
+        facing=mc.player.getDirection().getOpposite();
+        tier=0;
+        ice=false;
+        for (var cell:ExpeditionGuide.layout(key)) add(cell,cell.part());
+    }
+
+    static void start(String key) {
+        var mc=Minecraft.getInstance();
+        if (mc.level!=null && mc.player!=null && mc.player.isAlive()) show(mc,new FactoryProjection(mc,key));
     }
 
     private boolean rotor() { return plan!=null && plan.id().equals("wind"); }
@@ -247,6 +268,10 @@ final class FactoryProjection {
                     && level.getBlockEntity(pos) instanceof ComputeServer.Entity server && server.shape==servers)
                 origin=server.origin;
             else origin=state.is(parts.getFirst().block) || state.canBeReplaced()?pos:pos.relative(hit.getDirection());
+        } else if (blueprint!=null) {
+            boolean head=state.is(parts.getFirst().block);
+            origin=head || state.canBeReplaced()?pos:pos.relative(hit.getDirection());
+            if (head && !manual) facing=state.getValue(Machines.FACING);
         } else if (state.getBlock() instanceof Machines.Housing housing && plan.accepts(state,housing.tier)) {
             origin=pos;
             if (!manual) facing=state.getValue(Machines.FACING);
@@ -274,15 +299,22 @@ final class FactoryProjection {
         focus=null;
         matches=missing=wrong=unknown=0;
         if (origin==null) return;
+        boolean moved=facing!=lastFacing || !origin.equals(lastOrigin);
+        if (previous==null) previous=new Mark[parts.size()];
+        lastOrigin=origin;
+        lastFacing=facing;
         // 大型站从后排接近时以最近的场地边界决定可见距离，不能只量到远端的核心。
-        if (plan!=null && plan.id().equals("solar")) {
+        if (moved && (blueprint!=null || plan!=null && plan.id().equals("solar"))) {
             var across=facing.getCounterClockWise();
             extent=new AABB(origin.relative(across,left)).minmax(
                     new AABB(origin.relative(across,right).relative(facing,-back).above(top)));
         }
         var cursor=new BlockPos.MutableBlockPos();
-        for (var part:parts) {
-            var pos=part.cell.locate(cursor,origin,facing).immutable();
+        // 固定投影只复用坐标、包围盒与相同的标记。每刻仍查实际方块与加载状态。
+        for (int i=0;i<parts.size();i++) {
+            var part=parts.get(i);
+            var last=previous[i];
+            var pos=moved || last==null?part.cell.locate(cursor,origin,facing).immutable():last.pos;
             Status status=level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)
                     ?Status.OUTSIDE:inspect(part,read(pos));
             switch (status) {
@@ -291,7 +323,9 @@ final class FactoryProjection {
                 case UNKNOWN -> unknown++;
                 default -> wrong++;
             }
-            marks.add(new Mark(pos,part,status));
+            if (last==null || moved) previous[i]=new Mark(pos,part,status);
+            else if (last.status!=status) previous[i]=new Mark(pos,part,status,last.bounds);
+            marks.add(previous[i]);
         }
         // 试装时未指定的插槽也检查冰制属性，不把错误模块误报成机组共用底座。
         for (var slot:emptySockets) {
@@ -319,6 +353,13 @@ final class FactoryProjection {
                 var shared=issue.locate(cursor,origin,facing).immutable();
                 if (marks.removeIf(mark->mark.pos.equals(shared))) matches--;
                 marks.add(new Mark(shared,null,Status.SEPARATE));
+                wrong++;
+            }
+        }
+        if (blueprint!=null && RocketPlan.IDS.contains(blueprint) && complete()) {
+            var obstruction=RocketPlan.clearance(level,origin,facing,blueprint);
+            if (obstruction!=null) {
+                marks.add(new Mark(obstruction,null,Status.CLEARANCE));
                 wrong++;
             }
         }
@@ -388,7 +429,7 @@ final class FactoryProjection {
 
     private void hud(Minecraft mc,GuiGraphics g,int y) {
         var font=mc.font;
-        var title=servers!=null?servers.title():Component.translatable("factory.miststar.plan."+plan.id());
+        var title=servers!=null?servers.title():blueprint!=null?parts.getFirst().block.getName():Component.translatable("factory.miststar.plan."+plan.id());
         var direction=Component.translatable("direction.miststar."+facing.getName());
         var floor=layer<0?text("all"):Component.translatable("factory.miststar.plan.layer",layer+1,top+1);
         var mode=text(locked?"fixed":"follow");
@@ -417,6 +458,7 @@ final class FactoryProjection {
                 case SEPARATE -> servers!=null?Component.translatable("server.miststar.plan.gap"):text("gap");
                 case INCOMPATIBLE -> Component.translatable("factory.miststar.plan.module_match");
                 case ROTOR -> text("rotor");
+                case CLEARANCE -> Component.translatable("pda.miststar.build_clearance");
                 case OUTSIDE -> text("outside");
                 case TURN -> text("turn",name,direction);
                 case MISSING -> text("add",name);

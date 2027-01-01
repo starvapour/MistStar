@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:steel_plate"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:steel_rod"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:research_support",
+    "count": 2
+  },
+  "ticks": 240
+}

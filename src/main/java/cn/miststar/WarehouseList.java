@@ -89,13 +89,17 @@ final class WarehouseList {
 
     private Row describe(int id) {
         ItemStack item=menu.sample(id);
-        String name=item.getHoverName().getString();
-        var key=BuiltInRegistries.ITEM.getKey(item.getItem());
+        var fluid=menu.fluid(id);
+        boolean media=!fluid.isEmpty();
+        String name=(media?fluid.getHoverName():item.getHoverName()).getString();
+        var key=media?BuiltInRegistries.FLUID.getKey(fluid.getFluid()):BuiltInRegistries.ITEM.getKey(item.getItem());
         String mod=key.getNamespace();
         String source=sources.computeIfAbsent(mod,k->k+" "+ModList.get().getModContainerById(k)
                 .map(m->m.getModInfo().getDisplayName().toLowerCase(Locale.ROOT)).orElse(""));
-        return new Row(id,names.getCollationKey(name),mod,key.toString(),new Label(name,item.getDescriptionId()),
-                source,item.getTags().map(t->t.location().toString()).collect(Collectors.joining(" ")));
+        String translation=media?fluid.getFluidType().getDescriptionId(fluid):item.getDescriptionId();
+        String tags=(media?fluid.getTags().map(t->t.location().toString()):item.getTags().map(t->t.location().toString()))
+                .collect(Collectors.joining(" "));
+        return new Row(id,names.getCollationKey(name),mod,key.toString(),new Label(name,translation),source,tags);
     }
 
     void filter(String query) {

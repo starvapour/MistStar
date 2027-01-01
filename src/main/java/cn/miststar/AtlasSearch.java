@@ -124,9 +124,10 @@ final class AtlasSearch {
                 reader.beginObject();
                 while (reader.hasNext()) {
                     String key=reader.nextName();
-                    // 同一机型只建一条索引，六档、冰雕及另一语种的完整名称均可命中。
+                    // 将不同档位和容量的双语全名归到同一词条
                     if (key.startsWith("block.miststar.") || key.startsWith("item.miststar.")) {
-                        String family=MachineGuide.source(key.substring(key.lastIndexOf('.')+1));
+                        String item=key.substring(key.lastIndexOf('.')+1);
+                        String family=item.startsWith("gas_storage_cell_") ? "gas_storage_cell" : MachineGuide.source(item);
                         if (!family.isEmpty()) {
                             TRANSLATIONS.computeIfAbsent(family,k->new LinkedHashSet<>()).add(reader.nextString());
                             continue;
@@ -140,7 +141,9 @@ final class AtlasSearch {
                     String entry=id.endsWith(".desc")?id.substring(0,id.length()-5):id;
                     if (CityAtlas.ENTRIES.containsKey(entry) || Underdeep.IDS.contains(entry) || NpcDirectory.AVATARS.containsKey(entry)
                             || MachineGuide.machine(entry) || MachineGuide.AGES.contains(entry) || MachineGuide.GROUPS.contains(entry)
-                            || MachineGuide.ROOTS.contains(entry) || entry.equals("ironbark_furnace")
+                            || MachineGuide.ROOTS.contains(entry) || ExpeditionGuide.gate(entry)!=null || entry.equals("ironbark_furnace")
+                            || entry.equals("tech1_cuisine") || entry.startsWith("kitchen_") || entry.startsWith("feast_")
+                            || CompatGuide.owns(entry)
                             || entry.equals(Bank.ENTRY) || entry.equals(Bank.OUTPOST)
                             || entry.equals(NpcDirectory.RACES) || entry.equals("subtab4") || entry.equals("subtab5") || entry.equals("lunar_sites")
                             || LunarJournal.site(entry)

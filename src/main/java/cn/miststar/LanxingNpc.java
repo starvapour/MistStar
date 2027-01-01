@@ -69,6 +69,9 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             @Override protected Vec3 getTempMobPos() { return hovering ? mob.position() : super.getTempMobPos(); }
         };
         if (role == NpcRole.QIYUE_SENTINEL) setPathfindingMalus(PathType.DANGER_POWDER_SNOW, 0);
+        // 优先留出一格侧距，若被推到刺木旁仍可沿原路脱身
+        setPathfindingMalus(PathType.DANGER_OTHER, 24);
+        setPathfindingMalus(PathType.DANGER_FIRE, 24);
         if (level.isClientSide) return;
         goalSelector.addGoal(0, defense);
         goalSelector.addGoal(1, new TradeGoal());

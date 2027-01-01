@@ -1,0 +1,14 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "ticks": 100,
+  "first": {
+    "item": "miststar:rocket_alcu"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rocket_sheet",
+    "count": 1
+  }
+}

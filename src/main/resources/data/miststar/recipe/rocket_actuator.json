@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "BDB",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "R": {
+      "item": "miststar:servo"
+    },
+    "B": {
+      "item": "miststar:precision_bearing"
+    },
+    "D": {
+      "item": "miststar:drive_shaft"
+    },
+    "C": {
+      "item": "miststar:control_unit"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_actuator",
+    "count": 2
+  }
+}

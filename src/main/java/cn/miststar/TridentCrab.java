@@ -14,7 +14,9 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.Vec3;
 
 /** Shallow-water walker. Searches only loaded sand within six blocks. */
-final class TridentCrab extends PathfinderMob {
+final class TridentCrab extends PathfinderMob implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return delay; }
+
     static final String ID="trident_crab", SHELL=ID+"_shell_fragment";
     private static final EntityDataAccessor<Byte> DIG=SynchedEntityData.defineId(TridentCrab.class,EntityDataSerializers.BYTE);
     private int delay, digging, startled;
@@ -22,7 +24,7 @@ final class TridentCrab extends PathfinderMob {
 
     TridentCrab(EntityType<? extends TridentCrab> type,Level level) {
         super(type,level);
-        delay=600+random.nextInt(1800);
+        delay=HarvestAnimal.CRAB_MOLT.duration(random);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
@@ -52,7 +54,7 @@ final class TridentCrab extends PathfinderMob {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("MoltDelay")) delay=Math.clamp(tag.getInt("MoltDelay"),0,12000);
+        if (tag.contains("MoltDelay")) delay=Math.clamp(tag.getInt("MoltDelay"),0,HarvestAnimal.CRAB_MOLT.max);
     }
     @Override public boolean hurt(DamageSource source,float amount) {
         if (!super.hurt(source,amount)) return false;
@@ -96,7 +98,7 @@ final class TridentCrab extends PathfinderMob {
             }
             if (digging>=60) {
                 stopDigging();
-                delay=7200+random.nextInt(4801);
+                delay=HarvestAnimal.CRAB_MOLT.duration(random);
                 spawnAtLocation(Wildlife.get(SHELL));
                 for (var player:server.players())
                     if (distanceToSqr(player)<=36 && player.hasLineOfSight(this)) Wildlife.award(player,"sand_cast");

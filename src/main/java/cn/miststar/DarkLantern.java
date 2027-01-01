@@ -63,6 +63,17 @@ final class DarkLantern extends PathfinderMob {
         return .5f-.5f*Mth.cos((t%8)*Mth.HALF_PI);
     }
 
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource hit,float amount) {
+        if (!super.hurt(hit,amount)) return false;
+        if (isAlive() && isEffectiveAi()) {
+            var from=hit.getSourcePosition();
+            var away=from==null?Vec3.ZERO:position().subtract(from).multiply(1,0,1);
+            heading=(away.lengthSqr()>.01?away.normalize():Vec3.directionFromRotation(0,getYRot()+180)).scale(.102);
+            course=42;
+        }
+        return true;
+    }
+
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi()) return;
         boolean island=level().dimension()==Cocoon.KEY;

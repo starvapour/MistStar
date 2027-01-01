@@ -14,6 +14,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
@@ -24,7 +25,8 @@ final class Frontier extends TreePart implements HarvestTempo.Growth {
     final boolean sand;
     final int index;
     private Frontier(boolean sand,int index) {
-        super(Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().randomTicks().strength(index>=4?.4f:2));
+        super(Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().randomTicks().strength(index>=4?.4f:2)
+                .hasPostProcess((s,w,p)->!sand && index>=4));
         this.sand=sand;
         this.index=index;
         registerDefaultState(defaultBlockState().setValue(Grove.MATURE,false));
@@ -64,6 +66,23 @@ final class Frontier extends TreePart implements HarvestTempo.Growth {
     }
     private static BlockState shoot(int n,Direction out) {
         return bark(n).setValue(BlockStateProperties.HORIZONTAL_FACING,facing(n,out));
+    }
+    private boolean blade() { return !sand && index>=4; }
+    private Direction anchor(BlockState state) {
+        return outward(index,state.getValue(BlockStateProperties.HORIZONTAL_FACING)).getOpposite();
+    }
+    private static boolean attached(BlockState other) {
+        return other.getBlock() instanceof Frontier trunk && trunk.barbed();
+    }
+    @Override protected boolean canSurvive(BlockState s,LevelReader w,BlockPos p) {
+        if (!blade()) return super.canSurvive(s,w,p);
+        var q=p.relative(anchor(s));
+        return w.hasChunkAt(q) && attached(w.getBlockState(q));
+    }
+    // 普通砍伐会通知邻格，生成阶段的替换则在区块后处理时按同一方向复核。
+    @Override protected BlockState updateShape(BlockState s,Direction d,BlockState other,LevelAccessor w,BlockPos p,BlockPos q) {
+        if (blade() && d==anchor(s) && !attached(other)) return Blocks.AIR.defaultBlockState();
+        return super.updateShape(s,d,other,w,p,q);
     }
     @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
         if (sand || index<4) return super.getStateForPlacement(context);
@@ -124,21 +143,43 @@ final class Frontier extends TreePart implements HarvestTempo.Growth {
         }
     }
     static boolean grow(LevelAccessor world,BlockPos base,boolean sand,boolean wild) {
+        if (!sand && !world.hasChunkAt(base)) return false;
         var bed=world.getBlockState(base.below());
         if (!(sand?dry(bed):bed.is(BlockTags.DIRT))) return false;
         var plan=new LinkedHashMap<BlockPos,BlockState>();
         structure(base,sand,plan::put);
+        var previous=sand?null:new LinkedHashMap<BlockPos,BlockState>();
         for (var p:plan.keySet()) {
-            if (!wild && p.equals(base)) continue;
-            if (world.isOutsideBuildHeight(p) || !world.isEmptyBlock(p) && !world.getBlockState(p).is(BlockTags.REPLACEABLE_BY_TREES)) return false;
+            if (world.isOutsideBuildHeight(p) || !sand && (!world.hasChunkAt(p) || !Shore.canWrite(world,p))) return false;
+            var old=world.getBlockState(p);
+            if ((wild || !p.equals(base)) && !old.isAir() && !old.is(BlockTags.REPLACEABLE_BY_TREES)) return false;
+            if (!sand) previous.put(p,old);
         }
-        plan.forEach((p,s)->world.setBlock(p,s,2));
+        if (sand) plan.forEach((p,s)->world.setBlock(p,s,UPDATE_CLIENTS));
+        else for (var entry:plan.entrySet()) {
+            var p=entry.getKey();
+            var state=entry.getValue();
+            if (previous.get(p)==state) continue;
+            if (!state.canSurvive(world,p) || !world.setBlock(p,state,UPDATE_CLIENTS)) {
+                // 树干先于叶柄写入。若中途被拒绝，仅撤回本次已落下且未被替换的部分。
+                for (var q:previous.reversed().keySet())
+                    if (world.getBlockState(q)==plan.get(q) && previous.get(q)!=plan.get(q))
+                        world.setBlock(q,previous.get(q),UPDATE_CLIENTS);
+                return false;
+            }
+        }
         return true;
     }
     @Override protected void tick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
         // 收获冷却结束，无需额外生长刻
     }
     @Override protected void randomTick(BlockState s,ServerLevel w,BlockPos p,RandomSource r) {
+        if (blade()) {
+            // 旧区块及跳过邻格通知的编辑只查叶柄根部，不为此加载相邻区块。
+            var q=p.relative(anchor(s));
+            if (w.hasChunkAt(q) && !attached(w.getBlockState(q))) w.removeBlock(p,false);
+            return;
+        }
         if (index==0 && w.isEmptyBlock(p.above()) && r.nextInt(4)==0) grow(w,p,sand,false);
     }
     @Override protected VoxelShape getShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) {
@@ -150,17 +191,26 @@ final class Frontier extends TreePart implements HarvestTempo.Growth {
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter w,BlockPos p,CollisionContext c) {
         return index>=4?Shapes.empty():sand?Shapes.block():box(1,0,1,15,16,15);
     }
+    boolean barbed() { return !sand && index<4; }
+
+    @Override public PathType getBlockPathType(BlockState state,BlockGetter level,BlockPos pos,Mob mob) {
+        return barbed()?PathType.DAMAGE_OTHER:super.getBlockPathType(state,level,pos,mob);
+    }
+
     @Override protected void entityInside(BlockState s,Level w,BlockPos p,Entity entity) {
-        if (!sand && index<4 && !w.isClientSide && entity instanceof LivingEntity target
-                && target.hurt(MistDamage.GLIMMER_BARBS.source(w),4))
+        if (barbed() && !w.isClientSide && entity instanceof LivingEntity target
+                && target.hurt(MistDamage.GLIMMER_BARBS.source(w),4)) {
             Conditions.shock(target,null,30);
+            if (target instanceof LanxingNpc npc) npc.defense.backAway(p);
+        }
     }
     @Override public boolean growBack(ServerLevel w,BlockPos p,BlockState s,int stage) {
         return w.getBlockState(p.below()).is(sand?Shore.block(SAND+"_leaves"):bark(0).getBlock());
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level w,BlockPos p,Player player,BlockHitResult hit) {
         if (index!=(sand?7:1) || !player.getMainHandItem().is(Items.SHEARS)) return InteractionResult.PASS;
-        if (w instanceof ServerLevel server && !HarvestTempo.growing(server,p,this)) {
+        if (w instanceof ServerLevel server && !HarvestTempo.waiting(server,p,this,player,
+                sand?"message.miststar.harvest.plant.blossom":"message.miststar.harvest.plant.glimmer")) {
             if (!w.getBlockState(p.below()).is(sand?Shore.block(SAND+"_leaves"):bark(0).getBlock()))
                 return InteractionResult.PASS;
             popResource(w,p,new ItemStack(Wildlife.get(sand?SAND+"_blossom":GLOW+"_resin")));

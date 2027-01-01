@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "roller",
+  "tier": 3,
+  "ticks": 240,
+  "first": {
+    "tag": "c:plates/copper"
+  },
+  "first_count": 4,
+  "result": {
+    "id": "miststar:rocket_liner",
+    "count": 1
+  },
+  "line": "lathe",
+  "second": {
+    "tag": "c:ingots/silver_braze"
+  },
+  "second_count": 1
+}

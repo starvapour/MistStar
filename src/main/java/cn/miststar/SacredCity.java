@@ -217,7 +217,9 @@ final class SacredCity {
         p.job("engineer",0,1,8);
         p.npc(XIHAI_PATROL,6,1,17);
         p.chest(4,1,-8,3,true);
+        p.chest(-7,8,5,2,false);
         p.chest(0,15,-6,4,false);
+        p.chest(6,21,3,3,false);
     }
 
     private static void entrance(CityPlan p) {
@@ -253,6 +255,7 @@ final class SacredCity {
         p.site("sacred_gate",0,2,136,16);
         p.npc(XIHAI_WANDERER,-5,1,136);
         p.npc(XIHAI_CHILD,-1,1,136);
+        p.chest(9,1,136,1,false);
     }
 
     private static void gear(CityPlan p,int x,int y,int z,int r) {
@@ -323,6 +326,7 @@ final class SacredCity {
         p.job("teacher",0,1,z+7);
         p.npc(XIHAI_CHILD,5,1,z+7);
         p.chest(-4,1,z-3,2,false);
+        p.chest(5,1,z+4,1,false);
     }
 
     private static void library(CityPlan p) {
@@ -362,6 +366,8 @@ final class SacredCity {
         p.site("sacred_library",0,2,z+10,14);
         p.job("scholar",0,1,z+14);
         p.chest(3,9,z-5,3,false);
+        p.chest(2,17,z+5,3,false);
+        p.chest(7,25,z-4,4,false);
     }
 
     private static int mx(int n) { return (n%9-4)*6; }
@@ -428,7 +434,7 @@ final class SacredCity {
                 p.put(j,y,i-48,box);
             }
         }
-        int[] path=new int[81],choices=new int[4];
+        int[] path=new int[81],choices=new int[4],depth=new int[81];
         boolean[] seen=new boolean[81];
         int top=0;
         path[0]=49;
@@ -443,6 +449,7 @@ final class SacredCity {
             int b=choices[p.random.nextInt(count)];
             seen[b]=true;
             path[++top]=b;
+            depth[b]=top;
             link(p,a,b);
             p.route[b]=a;
         }
@@ -451,6 +458,8 @@ final class SacredCity {
             int n=p.random.nextInt(8)*9+p.random.nextInt(8);
             link(p,n,n+(p.random.nextBoolean()?1:9));
         }
+        // 按引路书墙的回程距离，在四个角区分别留一箱，避开三口竖井和已有书室。
+        int[] farthest={-1,-1,-1,-1};
         for (int n=0;n<81;n++) {
             int x=mx(n),z=mz(n);
             p.put(x,-1,z,n%3==0?LAMP:GLASS);
@@ -460,7 +469,12 @@ final class SacredCity {
                 rim(p,x,-1,z,2,0,LAMP);
                 p.fill(x-1,-1,z-1,x+1,0,z+1,WATER);
             } else if (n%15==1) p.chest(x+1,-6,z+1,3,false);
+            else if (Math.abs(x)>=12 && Math.abs(z+48)>=12) {
+                int corner=(x>0?1:0)+(z>-48?2:0);
+                if (farthest[corner]<0 || depth[n]>depth[farthest[corner]]) farthest[corner]=n;
+            }
         }
+        for (int n:farthest) p.chest(mx(n)-2,-6,mz(n)-2,4,false);
         // 密室藏在北端书墙下，错开的石梯从开启的翻板引入第二层
         p.fill(-11,-12,-89,11,-7,-76,WHITE);
         p.fill(-10,-11,-88,10,-8,-77,WATER);
@@ -490,6 +504,8 @@ final class SacredCity {
         p.site("sacred_stacks",0,-5,-48,21);
         p.special("baisui",0,-10,-81);
         p.chest(6,-11,-86,5,false);
+        p.chest(-6,-11,-84,4,false);
+        p.chest(2,-11,-79,3,false);
     }
 
     private static void schools(CityPlan p) {
@@ -547,6 +563,7 @@ final class SacredCity {
         p.job("teacher",0,1,42);
         p.npc(XIHAI_CHILD,0,1,49);
         p.chest(-6,1,41,2,true);
+        p.chest(9,1,54,1,false);
 
         // 胶草试样罐由彩色观察带和高低两组输送管连接
         for (int s:BOTH) for (int t:BOTH) {
@@ -590,6 +607,7 @@ final class SacredCity {
         p.site("sacred_ward",-48,2,0,16);
         p.npc(XIHAI_PATROL,-47,1,1);
         p.chest(-43,1,6,3,true);
+        p.chest(-56,1,7,2,true);
     }
 
     private static void apartment(CityPlan p,int x,int z,House use,boolean cache) {
@@ -655,6 +673,8 @@ final class SacredCity {
         }
         roof(p,x,levels*6,z,hand,use,trim,variant);
         if (cache) p.chest(x-hand*3,1,z,dorm?1:2,true);
+        if (dorm || use==House.FAMILY && levels>1 && !cache)
+            p.chest(x-hand*3,1+(levels-1)*6,z,1,true);
     }
 
     private static void quarters(CityPlan p,int x,int y,int z,int hand,House use) {
@@ -890,6 +910,7 @@ final class SacredCity {
             p.sign(x+8*s,2,73,Direction.SOUTH,"深潜器泊站","Submersibles");
             p.npc(XIHAI_CONVOY,x,1,69);
             p.chest(x+6*s,1,87,2,true);
+            p.chest(x-6*s,1,68,1,false);
             p.special("ferry",x,2,78);
         }
         p.site("sacred_harbor",94,2,78,17);
@@ -994,6 +1015,7 @@ final class SacredCity {
         p.npc(XIHAI_MECHANIC,x,-4,0);
         p.chest(x+5,-4,2,2,true);
         p.chest(x-5,-4,-2,2,true);
+        p.chest(x+7,-4,-5,3,false);
     }
 
     private static void stall(CityPlan p,int x,int z,int front,House use,boolean east) {

@@ -63,37 +63,55 @@ final class StorageMekMedia implements IChemicalHandler {
         this.port=port;
     }
 
-    @Override public int getChemicalTanks() { return 1; }
+    @Override public int getChemicalTanks() { return port.getTanks(); }
     @Override public long getChemicalTankCapacity(int tank) {
-        return tank==0 && port.getTankCapacity(0)>0?Math.max(core.capacity(),core.stock.amount()):0;
+        return port.getTankCapacity(tank)>0?core.stock.count(tank)+Math.max(0,core.capacity()-core.stock.amount()):0;
     }
     @Override public ChemicalStack getChemicalInTank(int tank) {
-        if (tank!=0) return ChemicalStack.EMPTY;
-        var sample=chemical(port.getFluidInTank(0));
-        return sample.isEmpty()?ChemicalStack.EMPTY:sample.copyWithAmount(core.stock.amount());
+        var sample=chemical(port.getFluidInTank(tank));
+        return sample.isEmpty()?ChemicalStack.EMPTY:sample.copyWithAmount(core.stock.count(tank));
     }
     @Override public void setChemicalInTank(int tank,ChemicalStack stack) {
         // 不允许直接覆盖共享库存
     }
-    private FluidStack incoming(ChemicalStack stack) {
+    private FluidStack incoming(int tank,ChemicalStack stack) {
         var sample=fluid(stack);
-        return sample.isEmpty()?sample:new FluidStack(MekGasPort.medium(port,0,sample.getFluid()),sample.getAmount());
+        return sample.isEmpty()?sample:new FluidStack(MekGasPort.medium(port,tank,sample.getFluid()),sample.getAmount());
     }
 
     @Override public boolean isValid(int tank,ChemicalStack stack) {
-        var sample=incoming(stack);
-        return tank==0 && !sample.isEmpty() && port.isFluidValid(0,sample);
+        if (tank<0 || tank>=getChemicalTanks()) return false;
+        var sample=incoming(tank,stack);
+        return !sample.isEmpty() && port.isFluidValid(tank,sample);
+    }
+    @Override public ChemicalStack insertChemical(ChemicalStack stack,Action action) {
+        // Mek 的默认实现只尝试同种槽和空槽。这里的槽是库存目录，新种类与现有条目共享剩余容积。
+        var sample=fluid(stack);
+        if (sample.isEmpty()) return stack;
+        if (sample.getFluid()==ReactorGases.steam()) {
+            int tanks=getChemicalTanks();
+            for (int i=0;i<tanks;i++) {
+                var existing=port.getFluidInTank(i);
+                if (ReactorGases.isSteam(existing) && existing.isComponentsPatchEmpty()) {
+                    sample=new FluidStack(existing.getFluid(),sample.getAmount());
+                    break;
+                }
+            }
+        }
+        return insert(stack,sample,action);
     }
     @Override public ChemicalStack insertChemical(int tank,ChemicalStack stack,Action action) {
-        if (tank!=0) return stack;
-        var sample=incoming(stack);
+        if (tank<0 || tank>=getChemicalTanks()) return stack;
+        return insert(stack,incoming(tank,stack),action);
+    }
+    private ChemicalStack insert(ChemicalStack stack,FluidStack sample,Action action) {
         if (sample.isEmpty()) return stack;
         int moved=port.fill(sample,action.toFluidAction());
         return moved>0?stack.copyWithAmount(stack.getAmount()-moved):stack;
     }
     @Override public ChemicalStack extractChemical(int tank,long amount,Action action) {
-        if (tank!=0 || amount<=0) return ChemicalStack.EMPTY;
-        var sample=port.getFluidInTank(0);
+        if (tank<0 || tank>=getChemicalTanks() || amount<=0) return ChemicalStack.EMPTY;
+        var sample=port.getFluidInTank(tank);
         if (chemical(sample).isEmpty()) return ChemicalStack.EMPTY;
         var demand=sample.copyWithAmount((int)Math.min(amount,sample.getAmount()));
         return chemical(port.drain(demand,action.toFluidAction()));

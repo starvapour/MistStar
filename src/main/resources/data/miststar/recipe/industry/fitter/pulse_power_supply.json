@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:capacitor"
+  },
+  "first_count": 8,
+  "second": {
+    "item": "miststar:copper_plate"
+  },
+  "second_count": 2,
+  "result": {
+    "id": "miststar:pulse_power_supply",
+    "count": 1
+  },
+  "ticks": 240
+}

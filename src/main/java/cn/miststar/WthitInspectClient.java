@@ -10,12 +10,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IClientRegistrar;
+import mcp.mobius.waila.api.IEntityAccessor;
+import mcp.mobius.waila.api.IEntityComponentProvider;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.IWailaClientPlugin;
@@ -35,6 +40,24 @@ public final class WthitInspectClient implements IWailaClientPlugin,IBlockCompon
     @Override public void register(IClientRegistrar registry) {
         for (var target:Inspect.targets()) registry.body(this,target.block(),0);
         registry.body(this,Storage.Unit.class,0);
+        if (!ModList.get().isLoaded("jade")) {
+            registry.body(new Plant(),Block.class,0);
+            registry.body(new Animal(),Entity.class,0);
+        }
+    }
+
+    private static final class Plant implements IBlockComponentProvider {
+        @Override public void appendBody(ITooltip tooltip,IBlockAccessor access,IPluginConfig config) {
+            var line=InspectHarvest.Client.block(access.getPlayer(),access.getPosition(),access.getBlockState());
+            if (line!=null) tooltip.addLine().with(line);
+        }
+    }
+
+    private static final class Animal implements IEntityComponentProvider {
+        @Override public void appendBody(ITooltip tooltip,IEntityAccessor access,IPluginConfig config) {
+            var line=InspectHarvest.Client.entity(access.getPlayer(),access.getEntity(),access.getEntityHitResult());
+            if (line!=null) tooltip.addLine().with(line);
+        }
     }
 
     @Override public void appendBody(ITooltip tooltip,IBlockAccessor access,IPluginConfig config) {

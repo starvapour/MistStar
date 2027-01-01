@@ -27,7 +27,7 @@ final class Ruststone extends PathfinderMob {
     private static final ResourceLocation GROVE=ResourceLocation.parse("miststar:snow_grove");
     static final EntityDimensions MASS=EntityDimensions.scalable(5.6f,5.5f);
     static final EntityDimensions AVATAR_SIZE=EntityDimensions.scalable(2.65f,2.25f);
-    private int feeding,nudge;
+    private int feeding,nudge,still;
     ChangmingBoulder boulder;
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -121,8 +121,8 @@ final class Ruststone extends PathfinderMob {
     @Override protected void registerGoals() {
         goalSelector.addGoal(0,new FloatGoal(this));
         goalSelector.addGoal(2,new WaterAvoidingRandomStrollGoal(this,.75) {
-            @Override public boolean canUse() { return nudge==0 && feeding==0 && !isVehicle() && super.canUse(); }
-            @Override public boolean canContinueToUse() { return feeding==0 && !isVehicle() && super.canContinueToUse(); }
+            @Override public boolean canUse() { return still==0 && nudge==0 && feeding==0 && !isVehicle() && super.canUse(); }
+            @Override public boolean canContinueToUse() { return still==0 && feeding==0 && !isVehicle() && super.canContinueToUse(); }
         });
     }
 
@@ -154,6 +154,16 @@ final class Ruststone extends PathfinderMob {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
+        if (!super.hurt(source,amount)) return false;
+        if (isAlive() && isEffectiveAi() && !combatAvatar() && !isVehicle()) {
+            still=pebble()?80:45;
+            feeding=0;
+            getNavigation().stop();
+        }
+        return true;
+    }
+
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         if (boulder!=null) {
@@ -164,6 +174,7 @@ final class Ruststone extends PathfinderMob {
             if (--nudge==0) entityData.set(SHIFT,false);
             return;
         }
+        if (still>0) { still--; return; }
         if (isVehicle() || !onGround() || isInWater()) { feeding=0; return; }
         if (giant() && tickCount%8==0 && getDeltaMovement().horizontalDistanceSqr()>.00001) {
             var rear=position().subtract(getForward().scale(2.55));

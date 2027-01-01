@@ -17,7 +17,9 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.Vec3;
 
-final class MirageBeast extends WaterAnimal {
+final class MirageBeast extends WaterAnimal implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return skinDelay; }
+
     static final String ID="mirage_beast", SKIN=ID+"_skin_sample";
     private static final EntityDataAccessor<Boolean> HIDDEN=SynchedEntityData.defineId(MirageBeast.class,EntityDataSerializers.BOOLEAN);
     private DrapeWorm partner;
@@ -35,7 +37,7 @@ final class MirageBeast extends WaterAnimal {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        skinDelay=Math.clamp(tag.getInt("SkinDelay"),0,2400);
+        skinDelay=Math.clamp(tag.getInt("SkinDelay"),0,HarvestAnimal.MIRAGE_SKIN.max);
     }
     static boolean habitat(EntityType<MirageBeast> type,ServerLevelAccessor w,MobSpawnType reason,BlockPos p,RandomSource r) {
         if (p.getY()>=w.getSeaLevel()-3 || !w.isWaterAt(p) || !DrapeWorm.marine(w,p)) return false;
@@ -73,10 +75,11 @@ final class MirageBeast extends WaterAnimal {
     }
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
         var tool=player.getItemInHand(hand);
+        if (tool.is(Items.SHEARS) && skinDelay>0) HarvestAnimal.waiting(player,skinDelay,"message.miststar.harvest.animal.mirage");
         if (!tool.is(Items.SHEARS) || skinDelay>0 || !isAlive() || !level().mayInteract(player,blockPosition()))
             return super.mobInteract(player,hand);
         if (!level().isClientSide) {
-            skinDelay=2400;
+            skinDelay=HarvestAnimal.MIRAGE_SKIN.duration(random);
             spawnAtLocation(Wildlife.get(SKIN));
             tool.hurtAndBreak(1,player,getSlotForHand(hand));
             playSound(SoundEvents.SHEEP_SHEAR,.35f,1.45f);

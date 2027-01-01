@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "alloy",
+  "tier": 3,
+  "ticks": 700,
+  "first": {
+    "tag": "c:ingots/aluminum"
+  },
+  "first_count": 15,
+  "result": {
+    "id": "miststar:rocket_alcu",
+    "count": 16
+  },
+  "line": "vacuum",
+  "second": {
+    "tag": "c:ingots/copper"
+  },
+  "second_count": 1
+}

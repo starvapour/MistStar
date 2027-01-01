@@ -17,7 +17,9 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 import org.joml.Vector3f;
 
-final class CurrentAnimal extends WaterAnimal {
+final class CurrentAnimal extends WaterAnimal implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return tube()?regrow:0; }
+
     static final String TUBE="porous_tubeworm", SPIN="fourarm_current_spinner";
     static final String TISSUE=TUBE+"_tissue", FEED=TUBE+"_pet_feed", EDGE=SPIN+"_observation";
     static final byte DRIFT=0, STILL=1, FLEE=2, FILL=3, DIVE=4, EAT=5, SPLIT=6;
@@ -72,7 +74,7 @@ final class CurrentAnimal extends WaterAnimal {
         super.readAdditionalSaveData(t);
         if(tube()){
             fullSize(t.getBoolean("FullTube"));
-            regrow=Math.clamp(t.getInt("TubeRest"),0,LongTube.REST);
+            regrow=Math.clamp(t.getInt("TubeRest"),0,HarvestAnimal.TUBE_FLUID.max);
         }
     }
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor w,DifficultyInstance d,MobSpawnType reason,SpawnGroupData group){
@@ -107,11 +109,12 @@ final class CurrentAnimal extends WaterAnimal {
                 || b.distanceToSqr(eye)>25)return InteractionResult.FAIL;
         if(level() instanceof ServerLevel w){
             if(regrow>0 || getHealth()<=2){
-                p.displayClientMessage(Component.translatable("message.miststar.tube.rest"),true);
+                if (regrow>0) HarvestAnimal.waiting(p,regrow,"message.miststar.harvest.animal.tube");
+                else p.displayClientMessage(Component.translatable("message.miststar.tube.rest"),true);
                 return InteractionResult.CONSUME;
             }
             if(!hurt(damageSources().playerAttack(p),2))return InteractionResult.FAIL;
-            regrow=LongTube.REST;
+            regrow=HarvestAnimal.TUBE_FLUID.duration(random);
             state(FLEE,36);
             w.sendParticles(ParticleTypes.ELECTRIC_SPARK,point.x,point.y,point.z,5,.13,.11,.13,.012);
             w.sendParticles(new DustParticleOptions(new Vector3f(1,.88f,.45f),1),point.x,point.y,point.z,9,.15,.12,.16,.01);

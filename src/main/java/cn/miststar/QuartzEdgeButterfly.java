@@ -19,7 +19,9 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Tianyuan, chapters 330–331. Accessed via the Cocoon fishing pool. */
-final class QuartzEdgeButterfly extends FlyingMob {
+final class QuartzEdgeButterfly extends FlyingMob implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(Vec3 hit) { return rest; }
+
     static final String ID="quartz_edge_butterfly",DROP=ID+"_observation",EGG=ID+"_egg_observation";
     static final float WIDTH=.5625f,HEIGHT=.4375f,LIFT=.1875f,SPAN=.41f;
     static DeferredHolder<EntityType<?>, EntityType<QuartzEdgeButterfly>> TYPE;
@@ -60,7 +62,7 @@ final class QuartzEdgeButterfly extends FlyingMob {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         shell=Math.clamp(tag.getInt("QuartzShell"),0,60);
-        rest=Math.clamp(tag.getInt("QuartzRecovery"),0,1200);
+        rest=Math.clamp(tag.getInt("QuartzRecovery"),0,HarvestAnimal.CRYSTAL_EGG.max);
         digest=Math.clamp(tag.getInt("MineralMeal"),0,240);
         defence=Math.clamp(tag.getInt("AcidDelay"),0,40);
         entityData.set(LAYING,shell>0);
@@ -93,11 +95,12 @@ final class QuartzEdgeButterfly extends FlyingMob {
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
         var stack=player.getItemInHand(hand);
         if (!stack.is(Items.QUARTZ)) return super.mobInteract(player,hand);
+        if (rest>0) HarvestAnimal.waiting(player,rest,"message.miststar.harvest.animal.quartz");
         if (shell>0 || rest>0 || defence>0 || isInWater() || !isAlive()) return InteractionResult.FAIL;
         if (level() instanceof ServerLevel w) {
             stack.consume(1,player);
             shell=60;
-            rest=1200;
+            rest=HarvestAnimal.CRYSTAL_EGG.duration(random);
             entityData.set(LAYING,true);
             vein=null;
             setDeltaMovement(Vec3.ZERO);

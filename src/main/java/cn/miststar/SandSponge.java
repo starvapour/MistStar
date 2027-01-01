@@ -2,6 +2,7 @@ package cn.miststar;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.*;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -11,13 +12,25 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 
-final class SandSponge extends PathfinderMob {
+final class SandSponge extends PathfinderMob implements HarvestAnimal.Target {
+    @Override public int harvestRemaining(net.minecraft.world.phys.Vec3 hit) { return tissue; }
+
     static final String ID="sand_sponge", TISSUE=ID+"_tissue";
-    private int touches, quiet, retreat, crawl, recovery;
+    private int touches, quiet, retreat, crawl, recovery, tissue;
     private float bearing;
     int arch;
 
     SandSponge(EntityType<? extends SandSponge> type,Level level) { super(type,level); }
+
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("TissueRecovery",tissue);
+    }
+
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        tissue=tag.getInt("TissueRecovery");
+    }
 
     @Override public boolean checkSpawnObstruction(LevelReader w) {
         return w.isWaterAt(blockPosition()) ? w.isUnobstructed(this) : super.checkSpawnObstruction(w);
@@ -52,8 +65,11 @@ final class SandSponge extends PathfinderMob {
         boolean intact=getHealth()==getMaxHealth();
         if (!super.hurt(source,amount)) return false;
         if (level() instanceof ServerLevel server && isAlive()) {
-            if (!(source.getEntity() instanceof TidalHorseshoe) && intact && getHealth()<getMaxHealth() && server.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT))
-                spawnAtLocation(Wildlife.get(TISSUE));
+            if (tissue>0 && source.getDirectEntity() instanceof Player player)
+                HarvestAnimal.waiting(player,tissue,"message.miststar.harvest.animal.sponge");
+            if (tissue==0 && !(source.getEntity() instanceof TidalHorseshoe) && intact && getHealth()<getMaxHealth()
+                    && server.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) && spawnAtLocation(Wildlife.get(TISSUE))!=null)
+                tissue=HarvestAnimal.SPONGE_TISSUE.duration(random);
             server.broadcastEntityEvent(this,(byte)70);
             server.sendParticles(new DustParticleOptions(new org.joml.Vector3f(.88f,.66f,.17f),.55f),
                     getX(),getY()+.09,getZ(),5,.12,.035,.12,0);
@@ -67,6 +83,7 @@ final class SandSponge extends PathfinderMob {
 
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
+        if (tissue>0) tissue--;
         if (quiet>0 && --quiet==0) touches=0;
         if (getHealth()<getMaxHealth() && --recovery<=0) { heal(1); recovery=100; }
         if (retreat==0 && crawl==0 && random.nextInt(280)==0) {

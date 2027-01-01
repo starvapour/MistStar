@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:cryogenic_magnet"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:thermal_shield"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:trap_coil",
+    "count": 1
+  },
+  "ticks": 400
+}

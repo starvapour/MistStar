@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/dried_anchorgrass"
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","base":{"parent":"miststar:block/served_dried_anchorgrass_0","display":{"ground":{"rotation":[0,0,0],"translation":[0,3,0],"scale":[0.32,0.32,0.32]},"firstperson_lefthand":{"rotation":[10,-16,0],"translation":[0,2,0],"scale":[0.54,0.54,0.54]},"thirdperson_lefthand":{"rotation":[75,0,0],"translation":[0,2,0],"scale":[0.46,0.46,0.46]},"firstperson_righthand":{"rotation":[10,-16,0],"translation":[0,2,0],"scale":[0.54,0.54,0.54]},"thirdperson_righthand":{"rotation":[75,0,0],"translation":[0,2,0],"scale":[0.46,0.46,0.46]}}},"perspectives":{"gui":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/dried_anchorgrass"}},"fixed":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/dried_anchorgrass"}},"head":{"parent":"minecraft:item/generated","gui_light":"front","textures":{"layer0":"miststar:item/dried_anchorgrass"}}}}

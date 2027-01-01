@@ -136,7 +136,7 @@ final class CreativeCatalog {
             "moonprayer_heartwood_coin_copper", "moonprayer_heartwood_coin_silver", "moonprayer_heartwood_coin_gold",
             "blue_coin", "white_coin", "purple_coin", "red_coin");
 
-    private static final List<String> FOOD_ORDER = List.of(
+    static final List<String> FOOD_ORDER = List.of(
             "sunback_milk_bucket", "bellhart_milk_bucket",
             "fruit_mimic_bug_meat","cooked_fruit_mimic_bug",
             "hong_turtle_meat", "cooked_hong_turtle", "cavern_mantis_crab_meat", "cooked_cavern_mantis_crab",
@@ -315,6 +315,11 @@ final class CreativeCatalog {
         ids.addAll(MachineGuide.models("machine_battery"));
         ids.addAll(Factories.ids());
         ids.addAll(Storage.ids());
+        ids.addAll(Research.IDS);
+        ids.addAll(RocketPlan.IDS);
+        ids.addAll(RocketRecipes.BLOCKS);
+        for (var station:Kitchen.STATIONS) ids.add("kitchen_"+station);
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) ids.addAll(AeGas.ids());
         return List.copyOf(ids);
     }
 
@@ -332,10 +337,13 @@ final class CreativeCatalog {
         BUILDING_ORDER.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
         MATERIALS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MATERIALS));
         FOOD_ORDER.forEach(id -> EXPLICIT.put(id, Tab.FOOD));
+        Cuisine.DISHES.forEach(dish->EXPLICIT.put(dish.id(),Tab.FOOD));
         MODEL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MODELS));
         TOOLS_ORDER.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
+        Suit.IDS.forEach(id -> EXPLICIT.put(id, Tab.TOOLS));
         MACHINE_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MACHINES));
         IndustryGoods.IDS.forEach(id -> EXPLICIT.put(id, Tab.INDUSTRIAL_PARTS));
+        RocketRecipes.ITEMS.forEach(id -> EXPLICIT.put(id, Tab.INDUSTRIAL_PARTS));
         MINERAL_ORDER.forEach(id -> EXPLICIT.put(id, Tab.MINERALS));
         LunarMaterials.NATURAL.forEach(id -> EXPLICIT.put(id, Tab.NATURAL));
         LunarMaterials.BUILDING.forEach(id -> EXPLICIT.put(id, Tab.BUILDING));
@@ -398,10 +406,19 @@ final class CreativeCatalog {
             case MATERIALS -> MATERIALS_ORDER;
             case MINERALS -> MINERAL_ORDER;
             case MACHINES -> MACHINE_ORDER;
-            case INDUSTRIAL_PARTS -> IndustryGoods.IDS;
-            case FOOD -> FOOD_ORDER;
+            case INDUSTRIAL_PARTS -> {
+                var parts=new ArrayList<>(IndustryGoods.IDS);
+                parts.addAll(RocketRecipes.ITEMS);
+                yield parts;
+            }
+            case FOOD -> {
+                var food=new java.util.ArrayList<>(FOOD_ORDER);
+                Cuisine.DISHES.forEach(dish->food.add(dish.id()));
+                yield food;
+            }
             case TOOLS -> {
                 var tools=new ArrayList<>(TOOLS_ORDER);
+                tools.addAll(Suit.IDS);
                 tools.add("metal_file");
                 tools.add("geological_scanner");
                 tools.addAll(MachineGuide.WRENCHES);

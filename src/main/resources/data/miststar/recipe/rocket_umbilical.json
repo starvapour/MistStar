@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "VJV",
+    "SLS"
+  ],
+  "key": {
+    "P": {
+      "tag": "c:plates/nickel_steel"
+    },
+    "L": {
+      "item": "miststar:super_liquid_pipe"
+    },
+    "J": {
+      "item": "miststar:vacuum_jacket"
+    },
+    "V": {
+      "item": "miststar:rocket_valve"
+    },
+    "S": {
+      "item": "miststar:servo"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_umbilical",
+    "count": 2
+  }
+}

@@ -136,6 +136,7 @@ final class Survey {
         if (key.equals("stasis_jar"))
             return List.of("stasis_jar","iron_stasis_jar","quartz_stasis_jar","gold_stasis_jar",
                     "emerald_stasis_jar","diamond_stasis_jar","netherite_stasis_jar");
+        if (key.equals("gas_storage_cell")) return CompatGuide.GAS_CELL_RECIPES;
         var multi=MULTI_RECIPES.get(key);
         return multi!=null?multi:GEAR_PAGES.get(key);
     }
@@ -365,6 +366,7 @@ final class Survey {
         keys.addAll(FLIGHT.subList(1,FLIGHT.size()));
         keys.add("star_enchanting_table");
         keys.addAll(MachineGuide.AGES.subList(1,MachineGuide.AGES.size()));
+        keys.add(MachineGuide.RESEARCH);
         keys.addAll(AEROSPACE);
         for (String id:StarEnchantments.IDS) keys.add("enchantment_"+id);
         for (String id:Conditions.IDS) keys.add("status_"+id);

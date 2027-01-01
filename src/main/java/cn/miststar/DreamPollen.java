@@ -85,8 +85,12 @@ final class DreamPollen extends LeavesBlock implements HarvestTempo.Growth {
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,Player player,
                                                          InteractionHand hand,BlockHitResult hit) {
-        if (!stack.is(Items.BRUSH) || !s.getValue(READY) || !flowering(s))
+        if (!stack.is(Items.BRUSH) || !flowering(s))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!s.getValue(READY)) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.pollen");
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!player.mayBuild() || !w.mayInteract(player,p) || player.isSpectator()) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel server && server.getBlockState(p)==s && server.setBlock(p,s.setValue(READY,false),UPDATE_CLIENTS)) {
             HarvestTempo.start(server,p,HarvestTempo.Cycle.SOFT);

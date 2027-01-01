@@ -18,7 +18,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 // 索引只在已加载的世界内存在，不保存整机库存或固定主机坐标。
 final class StorageStructure {
@@ -145,7 +144,6 @@ final class StorageStructure {
 
     private boolean validate(StorageCore start) {
         var index=worlds.computeIfAbsent(level,s->new Index());
-        var medium=FluidStack.EMPTY;
         var cursor=new BlockPos.MutableBlockPos();
         boolean checking=this==start.layout;
         int cells=0,sockets=0;
@@ -166,11 +164,6 @@ final class StorageStructure {
             if (borders==0) {
                 if (!(chunk.getBlockEntity(cursor,LevelChunk.EntityCreationType.IMMEDIATE) instanceof StorageCore cell) || cell.isRemoved()
                         || cell.kind!=start.kind || cell.tier!=start.tier) return false;
-                var sample=cell.local.fluid();
-                if (!sample.isEmpty()) {
-                    if (!medium.isEmpty() && !FluidStack.isSameFluidSameComponents(medium,sample)) return false;
-                    medium=sample;
-                }
                 if (checking) {
                     if (cells>=units.size() || units.get(cells++)!=cell) return false;
                 } else units.add(cell);
@@ -201,7 +194,7 @@ final class StorageStructure {
         for (var cell:units) cell.leader=owner;
         for (var port:ports) {
             port.owner=owner;
-            if (port.active && (port.mode()==0 || port.tier<3 && !(port.mode()==2 && owner.kind==Storage.Kind.POWER))) {
+            if (port.active && (port.mode()==0 || port.mode()==3 || port.tier<3 && !(port.mode()==2 && owner.kind==Storage.Kind.POWER))) {
                 port.active=false;
                 port.setChanged();
             }

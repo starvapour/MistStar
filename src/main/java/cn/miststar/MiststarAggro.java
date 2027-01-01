@@ -98,7 +98,7 @@ final class MiststarAggro {
                 || !mob.isAlive() || !wild(mob)) return;
         String id=DayNightEcology.id(mob);
         boolean predator=NIGHT_HOSTILE.contains(id) || HOSTILE.contains(id) || TERRITORIAL.contains(id);
-        if (!predator && !id.equals("glide_ghost_mouse") && !id.equals("cleaner_suckerfish")
+        if (!predator && !id.equals("bellhart") && !id.equals("glide_ghost_mouse") && !id.equals("cleaner_suckerfish")
                 && !id.equals("dusk_bark_firefly") && !id.equals("volt_runner")) return;
         if (mob.getTarget() instanceof Player p && !eligible(mob,p)) {
             mob.setTarget(null);

@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:field_winding"
+  },
+  "first_count": 4,
+  "second": {
+    "item": "miststar:silicon_steel_plate"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:quadrupole_magnet",
+    "count": 1
+  },
+  "ticks": 240
+}

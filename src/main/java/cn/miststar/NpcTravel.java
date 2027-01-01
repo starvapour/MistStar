@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.LightLayer;
@@ -111,10 +110,7 @@ final class NpcTravel {
                     : !w.getFluidState(q).isEmpty() || !w.getBlockState(q).getCollisionShape(w,q).isEmpty())) return null;
         }
         for (var q : BlockPos.betweenClosed(p.offset(-1,-1,-1), p.offset(1,height-1,1))) {
-            var s = w.getBlockState(q);
-            if (s.is(BlockTags.FIRE) || s.is(Blocks.LAVA) || s.is(Blocks.MAGMA_BLOCK) || s.is(Blocks.POWDER_SNOW)
-                    || s.is(Blocks.POINTED_DRIPSTONE) || CampfireBlock.isLitCampfire(s) || s.getBlock() instanceof Needlewood
-                    || s.is(Blocks.CACTUS) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.WITHER_ROSE)) return null;
+            if (!w.hasChunkAt(q) || NpcDefense.hazard(w.getBlockState(q))) return null;
         }
         npc.beginEncounter();
         return npc;

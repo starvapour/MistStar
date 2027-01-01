@@ -25,6 +25,12 @@ abstract class TreePart extends Block {
             var props=context.getItemInHand().get(DataComponents.BLOCK_STATE);
             return state==null || props==null ? state : props.apply(state);
         }
+
+        @Override protected boolean placeBlock(net.minecraft.world.item.context.BlockPlaceContext context,BlockState state) {
+            // 复制来的叶柄朝向在原版落点检查之后才生效，写入前须按最终朝向确认树干。
+            if (state.getBlock() instanceof Frontier && !state.canSurvive(context.getLevel(),context.getClickedPos())) return false;
+            return super.placeBlock(context,state);
+        }
     }
 
     @Override public ItemStack getCloneItemStack(BlockState state,HitResult target,LevelReader level,BlockPos pos,Player player) {

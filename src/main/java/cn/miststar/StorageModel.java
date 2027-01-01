@@ -395,12 +395,23 @@ final class StorageModel {
         box(0,0,13,16,16,15,MID);
         box(1,1,14,15,15,16,WALL);
         box(2,2,14,14,14,16,mark);
+        if (mode==3) {
+            // 沿方框每隔三像素换色，在转角处保持与单向接口相同的厚度
+            for (int i=0;i<4;i++) {
+                int a=2+i*3,b=a+3;
+                int color=(i&1)==0?IN:OUT;
+                box(a,2,14,b,4,16,color);
+                box(16-b,12,14,16-a,14,16,color);
+                box(12,a,14,14,b,16,color);
+                box(2,16-b,14,4,16-a,16,color);
+            }
+        }
         box(4,4,14,12,12,16,0);
         box(4,4,13,12,12,14,BLACK);
         for (int x:new int[]{1,14}) for (int y:new int[]{1,14}) box(x,y,15,x+1,y+1,16,DARK);
         for (int j=0;j<3;j++) {
             int v=mode==1?6+j:8-j;
-            if (mode!=0) box(7-j,v,14,9+j,v+1,15,mark);
+            if (mode==1 || mode==2) box(7-j,v,14,9+j,v+1,15,mark);
             if (active && mode!=0) box(3+4*j,13,15,5+4*j,14,16,BRIGHT);
         }
         if (mode==0) box(5,7,14,11,9,15,GREY);

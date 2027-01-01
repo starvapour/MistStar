@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "III",
+    " F "
+  ],
+  "key": {
+    "B": {
+      "tag": "miststar:process_arcbamboo"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "miststar:kitchen_steamer",
+    "count": 1
+  }
+}

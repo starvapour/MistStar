@@ -2,7 +2,11 @@ package cn.miststar;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
 import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.EntityAccessor;
+import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.BoxStyle;
 import snownee.jade.api.ui.IElementHelper;
@@ -41,6 +45,27 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
         var client=new Client();
         for (var target:Inspect.targets()) registry.registerBlockComponent(client,target.block());
         registry.registerBlockComponent(client,Storage.Unit.class);
+        registry.registerBlockComponent(new Plant(),Block.class);
+        registry.registerEntityComponent(new Animal(),Entity.class);
+    }
+
+    private static final class Plant implements IBlockComponentProvider {
+        private static final ResourceLocation UID=Cocoon.id("harvest_plant");
+        @Override public ResourceLocation getUid() { return UID; }
+        @Override public void appendTooltip(ITooltip tooltip,BlockAccessor access,IPluginConfig config) {
+            var line=InspectHarvest.Client.block(access.getPlayer(),access.getPosition(),access.getBlockState());
+            if (line!=null) tooltip.add(line);
+        }
+    }
+
+    private static final class Animal implements IEntityComponentProvider {
+        private static final ResourceLocation UID=Cocoon.id("harvest_animal");
+        @Override public ResourceLocation getUid() { return UID; }
+        @Override public void appendTooltip(ITooltip tooltip,EntityAccessor access,IPluginConfig config) {
+            var entity=access.getRawEntity() instanceof LongTube.Segment part?part:access.getEntity();
+            var line=InspectHarvest.Client.entity(access.getPlayer(),entity,access.getHitResult());
+            if (line!=null) tooltip.add(line);
+        }
     }
 
     private static final class Client implements IBlockComponentProvider {

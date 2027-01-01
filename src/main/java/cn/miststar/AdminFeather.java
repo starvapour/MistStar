@@ -178,6 +178,7 @@ final class AdminFeather extends Item {
                 .executes(ctx->StarReset.request(ctx.getSource().getPlayerOrException(),false))
                 .then(Commands.literal("cancel").executes(ctx->StarReset.cancel(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("confirm").executes(ctx->StarReset.request(ctx.getSource().getPlayerOrException(),true))));
+        FeatherMachines.commands(command);
         event.getDispatcher().register(command);
     }
 

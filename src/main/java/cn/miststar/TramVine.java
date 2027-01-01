@@ -226,8 +226,12 @@ final class TramVine extends Block implements HarvestTempo.Growth {
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level w,BlockPos p,Player player,
                                                          InteractionHand hand,BlockHitResult hit) {
-        if (!stack.is(Items.SHEARS) || s.getValue(PART)%8!=0 || !s.getValue(RIPE))
+        if (!stack.is(Items.SHEARS) || s.getValue(PART)%8!=0)
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!s.getValue(RIPE)) {
+            HarvestTempo.waiting(w,p,this,player,"message.miststar.harvest.plant.tuft");
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!w.mayInteract(player,p) || !player.mayBuild() || player.isSpectator()) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel server) {
             if (w.getBlockState(p)!=s || !w.setBlockAndUpdate(p,s.setValue(RIPE,false))) return ItemInteractionResult.FAIL;

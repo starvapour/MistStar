@@ -25,6 +25,8 @@ final class MercuryWing extends FlyingMob implements Specimen.Animated {
     private BlockPos perch;
     private UUID observer;
     private int elapsed,still,rest;
+    private int evade;
+    private Vec3 flight;
     private boolean collected;
     private float fold,oldFold;
     static void register(){
@@ -154,10 +156,28 @@ final class MercuryWing extends FlyingMob implements Specimen.Animated {
         var target=origin.add(1.2*Math.sin(a),1.03+.5*Math.sin(a*1.4),.67*Math.sin(2*a));
         if(!flyTo(w,target))origin=position();
     }
+    @Override public boolean hurt(DamageSource source,float amount){
+        if(!super.hurt(source,amount))return false;
+        if(isAlive() && isEffectiveAi()){
+            var from=source.getSourcePosition();
+            flight=(from==null?getLookAngle():position().subtract(from)).multiply(1,0,1).normalize().scale(3).add(0,1,0);
+            observer=null;perch=null;elapsed=still=0;evade=24;rest=Math.max(60,rest);
+            entityData.set(MODE,FLIGHT);
+        }
+        return true;
+    }
+
     @Override public void travel(Vec3 input){
         setDeltaMovement(Vec3.ZERO);
         if(!isEffectiveAi() || !isAlive() || isPassenger() || !(level() instanceof ServerLevel w))return;
         if(rest>0)rest--;
+        if(evade>0){
+            evade--;
+            entityData.set(BLUR,Math.min(3,evade/3));
+            if(!flyTo(w,position().add(flight)))flight=flight.yRot(Mth.HALF_PI);
+            if(evade==0)origin=position();
+            return;
+        }
         if(mode()==DANCE){dance(w);return;}
         if(entityData.get(BLUR)>0){
             int t=rest>=232?241-rest:0;

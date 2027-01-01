@@ -175,7 +175,11 @@ final class JawreedArch extends Block implements HarvestTempo.Growth {
         return true;
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player player,BlockHitResult hit) {
-        if (!bloom(s) || !s.getValue(RIPE)) return InteractionResult.PASS;
+        if (!bloom(s)) return InteractionResult.PASS;
+        if (!s.getValue(RIPE)) {
+            if (player.getMainHandItem().isEmpty()) HarvestTempo.waiting(level,pos,this,player,"message.miststar.harvest.plant.sugar");
+            return InteractionResult.PASS;
+        }
         if (level instanceof ServerLevel world) {
             if (level.getBlockState(pos)!=s || !level.setBlockAndUpdate(pos,s.setValue(RIPE,false))) return InteractionResult.FAIL;
             HarvestTempo.start(world,pos,HarvestTempo.Cycle.SOFT);

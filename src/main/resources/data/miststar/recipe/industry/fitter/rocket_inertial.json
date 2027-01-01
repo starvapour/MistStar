@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 3,
+  "ticks": 220,
+  "first": {
+    "item": "miststar:polished_wafer"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:rocket_inertial",
+    "count": 1
+  },
+  "second": {
+    "item": "miststar:etched_board"
+  },
+  "second_count": 1
+}

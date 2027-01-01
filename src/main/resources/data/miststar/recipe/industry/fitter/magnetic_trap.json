@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:beam_synchronizer"
+  },
+  "first_count": 1,
+  "second": {
+    "item": "miststar:vacuum_feedthrough"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:magnetic_trap",
+    "count": 1
+  },
+  "ticks": 480
+}

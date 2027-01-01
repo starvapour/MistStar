@@ -13,6 +13,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
@@ -66,10 +67,16 @@ final class Needlewood extends RotatedPillarBlock {
         return Shapes.block();
     }
 
+    @Override public PathType getBlockPathType(BlockState state,BlockGetter level,BlockPos pos,Mob mob) {
+        return host(state)?PathType.DAMAGE_OTHER:super.getBlockPathType(state,level,pos,mob);
+    }
+
     @Override protected void entityInside(BlockState s,Level w,BlockPos p,Entity e) {
         if (!w.isClientSide && host(s) && e instanceof LivingEntity && !(e instanceof NeedleParasite)
-                && !e.isShiftKeyDown() && e.invulnerableTime==0)
-            e.hurt(MistDamage.NEEDLEWOOD_SPINES.source(w),e.isSprinting()?3:1);
+                && !e.isShiftKeyDown() && e.invulnerableTime==0) {
+            boolean hit=e.hurt(MistDamage.NEEDLEWOOD_SPINES.source(w),e.isSprinting()?3:1);
+            if (hit && e instanceof LanxingNpc npc) npc.defense.backAway(p);
+        }
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState s,Level w,BlockPos p,Player player,BlockHitResult hit) {

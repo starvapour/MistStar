@@ -57,8 +57,7 @@ final class Baitfish extends AbstractFish {
         return w.isWaterAt(p.below()) && w.canSeeSkyFromBelowWater(p)
                 && w.getEntitiesOfClass(Baitfish.class,new AABB(p).inflate(12),Entity::isAlive).size()<18;
     }
-    private boolean open(Vec3 next) {
-        var p=BlockPos.containing(next);
+    private boolean open(BlockPos p) {
         return level().hasChunkAt(p) && level().isWaterAt(p) && level().getBlockState(p).getCollisionShape(level(),p).isEmpty();
     }
     private Vec3 forward() {
@@ -81,37 +80,37 @@ final class Baitfish extends AbstractFish {
         return true;
     }
     private void steer() {
+        var world=(ServerLevel)level();
         var area=getBoundingBox().inflate(3);
-        for (var crab:level().getEntitiesOfClass(RiffleGrappler.class,area,Entity::isAlive)) {
-            if (distanceToSqr(crab)<2.25 && crab.getDeltaMovement().lengthSqr()>.001) {
-                scatter(crab.position());
-                return;
-            }
+        var crab=AiSearch.first(world,RiffleGrappler.class,area,
+                e->e.isAlive() && distanceToSqr(e)<2.25 && e.getDeltaMovement().lengthSqr()>.001);
+        if (crab!=null) {
+            scatter(crab.position());
+            return;
         }
-        for (var boat:level().getEntitiesOfClass(Boat.class,area,Entity::isAlive)) {
-            var v=boat.getDeltaMovement().multiply(1,0,1);
-            if (v.lengthSqr()>.001) {
-                var right=new Vec3(-v.z,0,v.x).normalize();
-                double side=position().subtract(boat.position()).dot(right);
-                course=right.scale(side<0 || side==0 && (getId()&1)==0?-1:1);
-                flee=9;
-                return;
-            }
+        var boat=AiSearch.first(world,Boat.class,area,e->e.isAlive() && e.getDeltaMovement().horizontalDistanceSqr()>.001);
+        if (boat!=null) {
+            var v=boat.getDeltaMovement();
+            var right=new Vec3(-v.z,0,v.x).normalize();
+            double side=position().subtract(boat.position()).dot(right);
+            course=right.scale(side<0 || side==0 && (getId()&1)==0?-1:1);
+            flee=9;
+            return;
         }
         // 按邻鱼原有顺序累加各轴，避免每条邻鱼都创建新的合计向量。
         double sx=0,sy=0,sz=0,hx=0,hy=0,hz=0;
         Vec3 separate=Vec3.ZERO;
         int count=0;
         for (var peer:level().getEntitiesOfClass(Baitfish.class,area.inflate(5),e->e!=this && e.isAlive())) {
-            Vec3 d=peer.position().subtract(position());
-            sx+=d.x;
-            sy+=d.y;
-            sz+=d.z;
+            double dx=peer.getX()-getX(),dy=peer.getY()-getY(),dz=peer.getZ()-getZ();
+            sx+=dx;
+            sy+=dy;
+            sz+=dz;
             var heading=peer.course;
             hx+=heading.x;
             hy+=heading.y;
             hz+=heading.z;
-            if (d.lengthSqr()<.09) separate=separate.subtract(d.normalize());
+            if (dx*dx+dy*dy+dz*dz<.09) separate=separate.subtract(new Vec3(dx,dy,dz).normalize());
             count++;
         }
         if (count>0) {
@@ -120,18 +119,30 @@ final class Baitfish extends AbstractFish {
                     .add(hx*alignment,hy*alignment,hz*alignment).add(separate).normalize();
         } else if (random.nextInt(5)==0) course=forward();
     }
+    private BlockPos ahead(Vec3 heading) {
+        return BlockPos.containing(getX()+heading.x*.3,getY()+heading.y*.3,getZ()+heading.z*.3);
+    }
+    Vec3 swimVelocity() {
+        BlockPos probe=ahead(course);
+        boolean clear=open(probe);
+        if (!clear) {
+            var left=new Vec3(-course.z,0,course.x).normalize();
+            if (left.lengthSqr()<.01) left=forward();
+            probe=ahead(left);
+            clear=open(probe);
+            course=clear?left:course.reverse();
+        }
+        var v=getDeltaMovement().lerp(course.scale(flee>0?.17:.058),flee>0?.52:.21);
+        if (flee>0) flee--;
+        // 预探与实际落点常在同格。仅在本次移动内复用，转弯和跨格仍按实际落点检测。
+        var next=BlockPos.containing(getX()+v.x,getY()+v.y,getZ()+v.z);
+        return (next.equals(probe)?clear:open(next))?v:Vec3.ZERO;
+    }
     @Override public void travel(Vec3 input) {
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (course.lengthSqr()<.01) course=forward();
         if (flee==0 && (tickCount+getId())%8==0) steer();
-        if (!open(position().add(course.scale(.3)))) {
-            var left=new Vec3(-course.z,0,course.x).normalize();
-            if (left.lengthSqr()<.01) left=forward();
-            course=open(position().add(left.scale(.3)))?left:course.reverse();
-        }
-        var v=getDeltaMovement().lerp(course.scale(flee>0?.17:.058),flee>0?.52:.21);
-        if (flee>0) flee--;
-        if (!open(position().add(v))) v=Vec3.ZERO;
+        var v=swimVelocity();
         setDeltaMovement(v);
         move(MoverType.SELF,v);
         if (v.horizontalDistanceSqr()>.00001) setYRot((float)Math.toDegrees(Math.atan2(-v.x,v.z)));

@@ -53,6 +53,7 @@ final class CrystalGear {
         SiphonArmor.register(materials);
         LeadArmor.register(materials);
         DiveSuit.register(materials,bus);
+        Suit.register(materials,bus);
         var bark=materials.register("ironbark",()->{
             var iron=ArmorMaterials.IRON.value();
             var defense=Map.of(ArmorItem.Type.HELMET,2,ArmorItem.Type.CHESTPLATE,5,ArmorItem.Type.LEGGINGS,4,ArmorItem.Type.BOOTS,2);

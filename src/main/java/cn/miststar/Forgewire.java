@@ -46,6 +46,15 @@ final class Forgewire extends Ironbark {
         return state!=null && state.hasProperty(WRAP) && state.getValue(WRAP)>0;
     }
 
+    static int remaining(ServerLevel w,BlockPos p,BlockState state) {
+        if (!covered(state)) return 0;
+        var root=p.below(state.getValue(WRAP)-1);
+        var s=w.getBlockState(root);
+        if (!s.is(state.getBlock()) || s.getValue(NEXT)==0) return 0;
+        int left=HarvestTempo.scheduled(w,root,s.getBlock());
+        return left>0?left+(3-s.getValue(NEXT))*GROWTH:0;
+    }
+
     // 三段共用宿主树干的方块位置，不覆盖分枝或挤占周围空气
     static boolean wrap(Map<BlockPos,BlockState> tree) {
         for (var base:tree.keySet()) {
@@ -144,7 +153,10 @@ final class Forgewire extends Ironbark {
         if (!w.mayInteract(player,p) || !player.mayBuild() || player.isSpectator() || w.getBlockState(p)!=s)
             return ItemInteractionResult.FAIL;
         var root=w.getBlockState(p.below(s.getValue(WRAP)-1));
-        if (root.is(this) && root.getValue(NEXT)!=0) return ItemInteractionResult.FAIL;
+        if (root.is(this) && root.getValue(NEXT)!=0) {
+            HarvestAnimal.notice(player,"message.miststar.harvest.plant.wrap");
+            return ItemInteractionResult.FAIL;
+        }
         boolean heat=stack.is(Items.TORCH);
         if (s.getValue(HOT)==heat) return ItemInteractionResult.FAIL;
         if (w instanceof ServerLevel server) {

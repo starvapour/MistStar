@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:insulating_ceramic"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:kovar_plate"
+  },
+  "second_count": 1,
+  "result": {
+    "id": "miststar:vacuum_feedthrough",
+    "count": 2
+  },
+  "ticks": 240
+}

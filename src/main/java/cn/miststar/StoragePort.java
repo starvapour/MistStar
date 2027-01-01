@@ -34,14 +34,14 @@ final class StoragePort extends BlockEntity {
     }
 
     boolean cycle(boolean reverse) {
-        int next=(mode()+(reverse?2:1))%3;
+        int next=(mode()+(reverse?3:1))%4;
         return configure(next,next==2 && owner!=null && owner.kind==Storage.Kind.POWER);
     }
 
     boolean configure(int mode,boolean automatic) {
         var matrix=core();
-        if (matrix==null || level.isClientSide || mode<0 || mode>2 || matrix.transfer.busy()) return false;
-        if (automatic && (mode==0 || tier<3 && !(mode==2 && matrix.kind==Storage.Kind.POWER))) return false;
+        if (matrix==null || level.isClientSide || mode<0 || mode>3 || matrix.transfer.busy()) return false;
+        if (automatic && (mode==0 || mode==3 || tier<3 && !(mode==2 && matrix.kind==Storage.Kind.POWER))) return false;
         if (mode==mode() && automatic==active) return true;
         active=automatic;
         var before=getBlockState();

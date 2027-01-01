@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIA",
+    "BCB",
+    "MWM"
+  ],
+  "key": {
+    "S": {
+      "item": "miststar:rocket_tracker"
+    },
+    "I": {
+      "item": "miststar:rocket_inertial"
+    },
+    "A": {
+      "item": "miststar:silver_clad_wire"
+    },
+    "B": {
+      "item": "miststar:etched_board"
+    },
+    "C": {
+      "item": "miststar:super_compute_chip"
+    },
+    "M": {
+      "tag": "c:plates/magnalium"
+    },
+    "W": {
+      "item": "miststar:capacitor"
+    }
+  },
+  "result": {
+    "id": "miststar:rocket_guidance",
+    "count": 1
+  }
+}

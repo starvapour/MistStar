@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "LGL",
+    "SPS"
+  ],
+  "key": {
+    "A": {
+      "item": "miststar:rocket_sheet"
+    },
+    "G": {
+      "item": "miststar:gold_plate"
+    },
+    "L": {
+      "item": "miststar:glass_ingot"
+    },
+    "P": {
+      "item": "miststar:industrial_plastic"
+    },
+    "S": {
+      "item": "miststar:resin_gasket"
+    }
+  },
+  "result": {
+    "id": "miststar:eva_helmet",
+    "count": 1
+  }
+}

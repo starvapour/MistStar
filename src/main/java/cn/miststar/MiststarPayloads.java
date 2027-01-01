@@ -20,6 +20,7 @@ final class MiststarPayloads {
         CocoonTide.registerPayloads(registrar);
         FigurineAlbumMenu.registerPayloads(registrar);
         FlightGear.registerPayloads(registrar);
+        Spaceflight.registerPayloads(registrar);
         PinnacleRide.registerPayloads(registrar);
         LocalWeather.registerPayloads(registrar);
         NpcBubble.registerPayloads(registrar);

@@ -1,0 +1,18 @@
+{
+  "type": "miststar:industry",
+  "kind": "fitter",
+  "tier": 5,
+  "first": {
+    "item": "miststar:cryogenic_magnet"
+  },
+  "first_count": 2,
+  "second": {
+    "item": "miststar:silicon_steel_plate"
+  },
+  "second_count": 4,
+  "result": {
+    "id": "miststar:dipole_magnet",
+    "count": 1
+  },
+  "ticks": 400
+}

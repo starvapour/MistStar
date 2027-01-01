@@ -73,6 +73,32 @@ final class CityLoot extends LootPoolSingletonContainer {
         private static boolean multiplier(double value) { return Double.isFinite(value) && value>=0; }
         private static boolean probability(double value) { return value>=0 && value<=1; }
 
+        // 只识别整份未改动的旧默认配置。保留磁盘上的设置和所有自定义限额
+        private Settings updateDefaults() throws IOException {
+            if (maxChests!=3 || regions.size()!=27 || regions.containsKey("bank_outpost")) return this;
+            Settings current;
+            try (var input=CityLoot.class.getResourceAsStream("/data/miststar/structure_rewards.json");
+                    var reader=new InputStreamReader(Objects.requireNonNull(input),java.nio.charset.StandardCharsets.UTF_8)) {
+                current=new Gson().fromJson(reader,Settings.class);
+            }
+            var legacy=new HashMap<>(current.regions);
+            legacy.remove("bank_outpost");
+            legacy.replaceAll((id,r)->{
+                double probability=switch(id) {
+                    case "sacred_city","qiyue_ancestral_land" -> .75;
+                    case "underground_great_wall" -> .78;
+                    case "xun_city" -> .72;
+                    default -> r.chance;
+                };
+                int cap=r.kind.equals("city") || id.equals("underground_great_wall")?2:1;
+                return new Region(r.pool,r.kind,r.tier,probability,r.multiplier,cap,r.maxItems);
+            });
+            var prior=new Settings(current.enabled,current.placementMultiplier,current.quantityMultiplier,
+                    current.discChance,current.tridentChance,3,current.maxItems,current.maxPerItem,current.banned,
+                    current.tiers,legacy,current.pools,current.items);
+            return equals(prior)?current:this;
+        }
+
         private static Settings load() {
             var path=FMLPaths.CONFIGDIR.get().resolve("miststar/structure_rewards.json");
             try {
@@ -106,7 +132,7 @@ final class CityLoot extends LootPoolSingletonContainer {
                                 || item.cap<0 || !probability(item.chance) || item.tier<1 || item.tier>5)
                             throw new IllegalArgumentException("Invalid structure reward "+name);
                     }
-                    return rules;
+                    return rules.updateDefaults();
                 }
             } catch (IOException|RuntimeException ex) {
                 throw new IllegalStateException("Invalid miststar/structure_rewards.json",ex);
@@ -135,9 +161,11 @@ final class CityLoot extends LootPoolSingletonContainer {
         Collections.shuffle(shuffled,new Random(RandomSupport.mixStafford13(seed)));
         int remaining=limit(id);
         for (var pos:shuffled) {
-            if (!available(w,pos)) continue;
-            place(w,pos,id,1,false,seed);
-            if (--remaining==0) return;
+            if (w.ensureCanWrite(pos) && w.getBlockEntity(pos) instanceof ChestBlockEntity chest
+                    && id.equals(metadata(chest).getString("region")) && --remaining==0) return;
+        }
+        for (var pos:shuffled) {
+            if (place(w,pos,id,1,false,seed) && --remaining==0) return;
         }
     }
 
@@ -150,19 +178,24 @@ final class CityLoot extends LootPoolSingletonContainer {
     }
 
     static boolean place(WorldGenLevel w,BlockPos pos,String city,int tier,boolean owned,long seed) {
+        return place(w,pos,city,tier,owned,seed,null);
+    }
+
+    static boolean place(WorldGenLevel w,BlockPos pos,String city,int tier,boolean owned,long seed,Direction desired) {
         if (limit(city)==0) return false;
         var config=RULES;
         var region=config.regions.get(city);
         long salt=RandomSupport.mixStafford13(seed+31L*pos.asLong()+city.hashCode());
         if (RandomSource.create(salt).nextDouble()>=region.chance*config.placementMultiplier || !available(w,pos)) return false;
         var old=w.getBlockState(pos);
-        Direction face=Direction.SOUTH;
+        Direction face=null;
         for (var side:Direction.Plane.HORIZONTAL) {
             var next=pos.relative(side);
             var state=w.getBlockState(next);
             if (state.is(Blocks.CHEST)) return false;
-            if (state.isAir() || state.is(Blocks.WATER)) face=side;
+            if ((desired==null || desired==side) && (state.isAir() || state.is(Blocks.WATER))) face=side;
         }
+        if (face==null) return false;
         var state=Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,face)
                 .setValue(ChestBlock.WATERLOGGED,old.is(Blocks.WATER));
         if (!w.setBlock(pos,state,2)) return false;

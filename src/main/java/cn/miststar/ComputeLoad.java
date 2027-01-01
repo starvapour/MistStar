@@ -68,6 +68,7 @@ final class ComputeLoad {
     }
 
     static int demand(BlockEntity tile) {
+        if (tile instanceof RocketCore rocket) return rocket.demand();
         int tier;
         if (tile instanceof MachineEntity e && e.tier>=3 && e.tier<=5) tier=e.tier;
         else if (tile instanceof GridPowerEntity e && e.tier==5 && e.kind.equals("generator")) tier=e.tier;

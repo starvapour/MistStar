@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:craft/group_industry",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.miststar.do_not_touch"
+    },
+    "description": {
+      "translate": "advancement.miststar.do_not_touch.desc"
+    },
+    "icon": {
+      "id": "miststar:magnetic_trap"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

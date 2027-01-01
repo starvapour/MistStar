@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import cn.miststar.StorageStock.Medium;
 
 // 单元持有实物，主机只维护可重建的汇总和位置索引。位号对应本次装配的单元顺序。
 final class StoragePool {
@@ -19,7 +20,7 @@ final class StoragePool {
     private long capacity;
     private int typeLimit;
     private Total used=new Total();
-    private FluidStack medium=FluidStack.EMPTY;
+    private HashMap<Medium,Row> media=new HashMap<>();
     private ArrayList<Row> rows=new ArrayList<>();
     private HashMap<Key,Row> index=new HashMap<>();
     private final HashSet<Reader> readers=new HashSet<>();
@@ -53,20 +54,23 @@ final class StoragePool {
 
     static final class Row {
         private final Key key;
+        private final Medium medium;
         private final int limit;
         private final Total count=new Total();
         private final BitSet sources=new BitSet(), tails=new BitSet();
         private int slot,id;
 
-        Row(ItemStack item,int slot,int id) {
-            key=new Key(item.copyWithCount(1));
-            limit=Math.max(1,key.sample.getMaxStackSize());
+        Row(ItemStack item,Medium medium,int slot,int id) {
+            this.medium=medium;
+            key=medium==null?new Key(item.copyWithCount(1)):null;
+            limit=key==null?1:Math.max(1,key.sample.getMaxStackSize());
             this.slot=slot;
             this.id=id;
         }
 
         int id() { return id; }
-        ItemStack sample() { return key.sample.copy(); }
+        ItemStack sample() { return key==null?ItemStack.EMPTY:key.sample.copy(); }
+        FluidStack fluid() { return medium==null?FluidStack.EMPTY:medium.sample().copy(); }
         long count() { return count.value; }
     }
 
@@ -106,6 +110,11 @@ final class StoragePool {
         return row!=null && row.id==id && row.count.value>0 && row(row.slot)==row?row.slot:-1;
     }
 
+    boolean has(int id,FluidStack sample) {
+        var row=sample.isEmpty()?null:media.get(new Medium(sample));
+        return row!=null && row.id==id && row.count.value>0 && row(row.slot)==row;
+    }
+
     void bind(List<StorageCore> members) {
         jackets=0;
         readers.clear();
@@ -114,7 +123,7 @@ final class StoragePool {
         rows=new ArrayList<>();
         index=new HashMap<>();
         used=new Total();
-        medium=FluidStack.EMPTY;
+        media=new HashMap<>();
         free.clear();
         occupied.clear();
         over.clear();
@@ -123,27 +132,24 @@ final class StoragePool {
         if (members.isEmpty()) return;
         var unique=new HashSet<StorageStock>();
         var next=new ArrayList<StorageStock>(members.size());
-        var fluid=FluidStack.EMPTY;
         for (var member:members) {
             var stock=member.local;
             if (member.jacket) jackets++;
             if (member.kind!=owner.kind || member.tier!=owner.tier || !unique.add(stock)) return;
-            if (owner.kind==Storage.Kind.LIQUID || owner.kind==Storage.Kind.GAS) {
-                var sample=stock.fluid();
-                if (!sample.isEmpty()) {
-                    if (!fluid.isEmpty() && !FluidStack.isSameFluidSameComponents(sample,fluid)) return;
-                    fluid=sample;
-                }
-            }
             next.add(stock);
         }
         units=next;
-        medium=fluid;
         capacity=units.getFirst().localCapacity();
         typeLimit=units.getFirst().localTypeLimit();
         for (int i=0;i<units.size();i++) {
             var stock=units.get(i);
             update(i,0);
+            int unit=i;
+            stock.eachFluid((key,count)->{
+                var row=findOrAdd(key);
+                row.count.add(count);
+                row.sources.set(unit);
+            });
             for (int j=0;j<stock.size();j++) {
                 var row=findOrAdd(stock.sample(j));
                 long count=stock.count(j);
@@ -177,16 +183,27 @@ final class StoragePool {
 
     long amount() { return used.value; }
     long energy() { return owner.kind==Storage.Kind.POWER?amount():0; }
-    int types() { return owner.kind==Storage.Kind.ITEM?rows.size():amount()>0?1:0; }
+    int types() { return owner.kind==Storage.Kind.POWER?(amount()>0?1:0):rows.size(); }
     boolean overflow() { limits(); return !over.isEmpty(); }
-    FluidStack fluid() { return medium.copy(); }
+    FluidStack fluid() { return fluid(0); }
+    FluidStack fluid(int slot) {
+        var row=row(slot);
+        return row==null?FluidStack.EMPTY:row.fluid();
+    }
+
+    // 总线每轮逐槽枚举时只复制一次含完整组件的样品。实际库存仍为 long。
+    FluidStack storedFluid(int slot) {
+        var row=row(slot);
+        return row==null || row.medium==null?FluidStack.EMPTY
+                :row.medium.sample().copyWithAmount((int)Math.min(Integer.MAX_VALUE,row.count()));
+    }
 
     int receive(int n,boolean simulate) {
         return owner.kind==Storage.Kind.POWER?store(n,FluidStack.EMPTY,simulate):0;
     }
 
     int extract(int n,boolean simulate) {
-        return owner.kind==Storage.Kind.POWER?remove(n,simulate):0;
+        return owner.kind==Storage.Kind.POWER?remove(null,n,simulate):0;
     }
 
     boolean accepts(FluidStack value) {
@@ -196,56 +213,74 @@ final class StoragePool {
     }
 
     int fill(FluidStack value,boolean simulate) {
-        if (!accepts(value) || !medium.isEmpty()
-                && !FluidStack.isSameFluidSameComponents(medium,value)) return 0;
-        return store(value.getAmount(),value,simulate);
+        return fill(value,Integer.MAX_VALUE,simulate);
+    }
+
+    int fill(FluidStack value,int limit,boolean simulate) {
+        if (!accepts(value)) return 0;
+        return store(Math.min(limit,value.getAmount()),value,simulate);
     }
 
     FluidStack drain(int max,boolean simulate) {
-        if (max<=0 || medium.isEmpty()) return FluidStack.EMPTY;
-        var sample=medium;
-        int sent=remove(max,simulate);
-        return sent==0?FluidStack.EMPTY:sample.copyWithAmount(sent);
+        return drain(FluidStack.EMPTY,max,simulate);
+    }
+
+    FluidStack drain(FluidStack wanted,int max,boolean simulate) {
+        if (max<=0 || media.isEmpty()) return FluidStack.EMPTY;
+        var row=wanted.isEmpty()?row(0):media.get(new Medium(wanted));
+        if (row==null) return FluidStack.EMPTY;
+        int sent=remove(row,max,simulate);
+        return sent==0?FluidStack.EMPTY:row.medium.sample().copyWithAmount(sent);
     }
 
     private int store(int n,FluidStack fluid,boolean simulate) {
         if (n<=0 || overflow()) return 0;
         int accepted=(int)Math.min(n,capacity*units.size()-amount());
-        if (simulate) return accepted;
+        if (simulate || accepted<=0) return accepted;
+        Row row=fluid.isEmpty()?null:findOrAdd(new Medium(fluid));
         int left=accepted;
         while (left>0) {
             int i=(partial.isEmpty()?free:partial).nextSetBit(0);
             if (i<0) break;
             var local=units.get(i);
             long before=local.amount();
-            int got=owner.kind==Storage.Kind.POWER?local.receive(left,false)
-                    :local.fill(fluid.copyWithAmount(left),false);
+            int got=row==null?local.receive(left,false):local.fillFromPool(row.medium,left);
             if (got<=0) break;
-            if (medium.isEmpty() && !fluid.isEmpty()) medium=fluid.copyWithAmount(1);
             update(i,before);
+            if (row!=null) row.sources.set(i);
             left-=got;
         }
+        if (row!=null) changed(row,accepted-left);
         return accepted-left;
     }
 
-    private int remove(int n,boolean simulate) {
+    private int remove(Row row,int n,boolean simulate) {
         if (n<=0) return 0;
-        int sent=(int)Math.min(n,amount());
+        int sent=(int)Math.min(n,row==null?amount():row.count.value);
         if (simulate) return sent;
         limits();
+        var sources=row==null?occupied:row.sources;
         int left=sent;
-        while (left>0) {
-            int i=(over.isEmpty()?occupied:over).nextSetBit(0);
-            if (i<0) break;
+        if (!over.isEmpty()) {
+            var excess=(BitSet)over.clone();
+            excess.and(sources);
+            left=removeFrom(row,excess,left);
+        }
+        if (left>0) left=removeFrom(row,sources,left);
+        if (row!=null && left!=sent) changed(row,left-sent);
+        return sent-left;
+    }
+
+    private int removeFrom(Row row,BitSet candidates,int left) {
+        for (int i=candidates.nextSetBit(0);i>=0 && left>0;i=candidates.nextSetBit(i+1)) {
             var local=units.get(i);
             long before=local.amount();
-            int got=owner.kind==Storage.Kind.POWER?local.extract(left,false):local.drain(left,false).getAmount();
-            if (got<=0) break;
+            int got=row==null?local.extract(left,false):local.drain(row.medium,left,false);
+            if (row!=null && local.drain(row.medium,1,true)==0) row.sources.clear(i);
             update(i,before);
             left-=got;
         }
-        if (amount()==0) medium=FluidStack.EMPTY;
-        return sent-left;
+        return left;
     }
 
     int size() { return rows.size(); }
@@ -255,9 +290,23 @@ final class StoragePool {
     }
 
     private Row row(int slot) { return slot>=0 && slot<rows.size()?rows.get(slot):null; }
+
+    // 仅供两仓直连时排除必定无法接纳的种类。保留整套物品组件，空位与超限随配置刷新。
+    boolean mayAcceptType(StoragePool source,int slot) {
+        if (overflow()) return false;
+        if (!newType.isEmpty()) return true;
+        var offer=source.row(slot);
+        return offer!=null && offer.key!=null && index.containsKey(offer.key);
+    }
+
     ItemStack sample(int slot) {
         var row=row(slot);
-        return row==null?ItemStack.EMPTY:row.key.sample.copy();
+        return row==null?ItemStack.EMPTY:row.sample();
+    }
+    ItemStack storedItem(int slot) {
+        var row=row(slot);
+        return row==null || row.key==null?ItemStack.EMPTY
+                :row.key.sample.copyWithCount((int)Math.min(Integer.MAX_VALUE,row.count()));
     }
     long count(int slot) {
         var row=row(slot);
@@ -267,15 +316,28 @@ final class StoragePool {
     private Row findOrAdd(ItemStack stack) {
         var row=index.get(new Key(stack));
         if (row!=null) return row;
+        row=new Row(stack,null,rows.size(),newId());
+        rows.add(row);
+        index.put(row.key,row);
+        return row;
+    }
+
+    private Row findOrAdd(Medium key) {
+        var row=media.get(key);
+        if (row!=null) return row;
+        row=new Row(ItemStack.EMPTY,key.snapshot(),rows.size(),newId());
+        rows.add(row);
+        media.put(row.medium,row);
+        return row;
+    }
+
+    private int newId() {
         if (nextId==Integer.MAX_VALUE) {
             readers.clear();
             nextId=0;
             for (var entry:rows) entry.id=nextId++;
         }
-        row=new Row(stack,rows.size(),nextId++);
-        rows.add(row);
-        index.put(row.key,row);
-        return row;
+        return nextId++;
     }
 
     private static void mark(Row row,int i,long count) {
@@ -285,19 +347,25 @@ final class StoragePool {
 
     private void adjust(Row row,int i,long before,int delta) {
         update(i,before);
+        changed(row,delta);
+        if (row.count.value>0) {
+            var local=units.get(i);
+            mark(row,i,local.count(local.slot(row.key.sample)));
+        }
+    }
+
+    private void changed(Row row,int delta) {
         row.count.add(delta);
         Row moved=null;
         if (row.count.value==0) {
-            index.remove(row.key);
+            if (row.medium!=null) media.remove(row.medium);
+            else index.remove(row.key);
             var last=rows.removeLast();
             if (last!=row) {
                 moved=last;
                 last.slot=row.slot;
                 rows.set(row.slot,last);
             }
-        } else {
-            var local=units.get(i);
-            mark(row,i,local.count(local.slot(row.key.sample)));
         }
         if (!readers.isEmpty()) for (var reader:readers) reader.changed(row,moved);
     }
@@ -361,7 +429,7 @@ final class StoragePool {
 
     ItemStack take(int slot,int n,boolean simulate) {
         var row=row(slot);
-        if (row==null || n<=0) return ItemStack.EMPTY;
+        if (row==null || row.key==null || n<=0) return ItemStack.EMPTY;
         int sent=(int)Math.min(row.count.value,Math.min(n,row.limit));
         if (simulate) return row.key.sample.copyWithCount(sent);
         limits();
