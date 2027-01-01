@@ -38,9 +38,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 // 外壳只存朝向和分格编号。客户端碰撞、选取与反查原构件都不依赖远处主控是否加载。
 final class ColliderShell extends Block {
-    private static final List<ColliderShape.Cell> CELLS=ColliderShape.cells().stream().filter(c->!c.real()).toList();
+    private static final List<ColliderShape.Cell> RING=extensions(false),TRAP=extensions(true);
     private static final IntegerProperty CELL=IntegerProperty.create("cell",0,15);
-    private static final IntegerProperty BAND=IntegerProperty.create("band",0,(CELLS.size()-1)>>4);
+    private static final IntegerProperty BAND=IntegerProperty.create("band",0,(RING.size()+TRAP.size()-1)>>4);
     private static final DeferredHolder<Block,ColliderShell> SHELL=Miststar.BLOCKS.register("collider_shell",ColliderShell::new);
     private static final int UPDATE=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     private static final ThreadLocal<Boolean> CLEARING=new ThreadLocal<>();
@@ -59,35 +59,45 @@ final class ColliderShell extends Block {
         builder.add(Research.FACING,BAND,CELL);
     }
 
-    private static BlockState shell(Direction front,int index) {
+    private static List<ColliderShape.Cell> extensions(boolean tank) {
+        return ColliderShape.cells(tank).stream().filter(c->!c.real()).toList();
+    }
+
+    // 保留原方环编号，磁阱的延伸段接在其后
+    private static BlockState shell(Direction front,boolean tank,int index) {
+        if (tank) index+=RING.size();
         return SHELL.get().defaultBlockState().setValue(Research.FACING,front).setValue(BAND,index>>4).setValue(CELL,index&15);
     }
 
     private static ColliderShape.Cell cell(BlockState state) {
         int index=state.getValue(BAND)*16+state.getValue(CELL);
-        return index<CELLS.size()?CELLS.get(index):null;
+        if (index<RING.size()) return RING.get(index);
+        index-=RING.size();
+        return index<TRAP.size()?TRAP.get(index):null;
     }
 
     private static BlockPos offset(Direction front,ColliderShape.Cell cell) {
-        return ResearchPlan.relative(BlockPos.ZERO,front,cell.x()-ResearchPlan.half(false),cell.y(),cell.z());
+        return ResearchPlan.relative(BlockPos.ZERO,front,cell.x()-ResearchPlan.half(cell.tank()),cell.y(),cell.z());
     }
 
     private static BlockPos origin(BlockPos hit,BlockState state) {
         return hit.subtract(offset(state.getValue(Research.FACING),cell(state)));
     }
 
-    // 原构件不改 ID、接口或方块实体。磁阱和未附接的散件沿用各自原有形状。
+    // 原构件不改 ID、接口或方块实体，未附接的散件沿用各自原有形状
     static VoxelShape shape(BlockGetter world,BlockPos pos,BlockState state) {
         if (!state.getValue(Research.FORMED)) return null;
         BlockPos root;
-        if (state.is(Research.get(Research.COLLIDER))) root=pos;
-        else if (world.getBlockEntity(pos) instanceof ResearchNode node && !node.tank() && node.origin()!=null)
+        boolean tank=state.is(Research.get(Research.TRAP));
+        if (tank || state.is(Research.get(Research.COLLIDER))) root=pos;
+        else if (world.getBlockEntity(pos) instanceof ResearchNode node && node.origin()!=null) {
             root=node.origin();
-        else return null;
+            tank=node.tank();
+        } else return null;
         var front=state.getValue(Research.FACING);
         var right=front.getClockWise();
         int dx=pos.getX()-root.getX(),dz=pos.getZ()-root.getZ();
-        var cell=ColliderShape.cell(ResearchPlan.half(false)+right.getStepX()*dx+right.getStepZ()*dz,
+        var cell=ColliderShape.of(tank).cell(ResearchPlan.half(tank)+right.getStepX()*dx+right.getStepZ()*dz,
                 pos.getY()-root.getY(),-front.getStepX()*dx-front.getStepZ()*dz);
         return cell!=null && cell.real()?cell.shape(front):null;
     }
@@ -99,59 +109,53 @@ final class ColliderShell extends Block {
         return cell==null?Shapes.empty():cell.shape(state.getValue(Research.FACING));
     }
 
-    static boolean loaded(Level level,BlockPos origin,Direction front) {
-        int half=ResearchPlan.half(false);
-        var center=origin.relative(front.getOpposite(),half);
-        for (int x=-half;x<=half;x+=half) for (int z=-half;z<=half;z+=half)
-            if (!VaporCloud.loaded(level,center.offset(x,0,z))) return false;
-        return true;
-    }
-
     // 一次验完再落块。重载允许已经属于这一台的同位外壳，不能借此覆盖别的机器或管道。
     static BlockPos assemble(ResearchCore core) {
-        if (core.tank() || core.online() || !(core.getLevel() instanceof ServerLevel level)) return null;
+        if (core.online() || !(core.getLevel() instanceof ServerLevel level)) return null;
         var root=core.getBlockPos();
         var front=core.facing();
-        if (!loaded(level,root,front)) return root;
-        for (int i=0;i<CELLS.size();i++) {
-            var pos=root.offset(offset(front,CELLS.get(i)));
+        boolean tank=core.tank();
+        var cells=tank?TRAP:RING;
+        for (int i=0;i<cells.size();i++) {
+            var pos=root.offset(offset(front,cells.get(i)));
             if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)) return pos;
             var state=level.getBlockState(pos);
-            if (!state.isAir() && state!=shell(front,i)) return pos;
+            if (!state.isAir() && state!=shell(front,tank,i)) return pos;
         }
-        for (int i=0;i<CELLS.size();i++) {
-            var pos=root.offset(offset(front,CELLS.get(i)));
+        for (int i=0;i<cells.size();i++) {
+            var pos=root.offset(offset(front,cells.get(i)));
             var state=level.getBlockState(pos);
-            var expected=shell(front,i);
+            var expected=shell(front,tank,i);
             if (state==expected) continue;
             if (!state.isAir() || !level.setBlock(pos,expected,UPDATE)) {
-                removed(level,root,front);
+                removed(level,root,front,tank);
                 return pos;
             }
         }
-        ColliderCleanup.get(level).cancel(root,front);
+        ColliderCleanup.get(level).cancel(root,front,tank?Research.TRAP:Research.COLLIDER);
         return null;
     }
 
     static void clear(ResearchCore core) {
-        if (!core.tank() && core.formed()) removed(core.getLevel(),core.getBlockPos(),core.facing());
+        if (core.formed()) removed(core.getLevel(),core.getBlockPos(),core.facing(),core.tank());
     }
 
-    static void removed(Level level,BlockPos root,Direction front) {
-        if (level instanceof ServerLevel world) clear(world,root,front,null);
+    static void removed(Level level,BlockPos root,Direction front,boolean tank) {
+        if (level instanceof ServerLevel world) clear(world,root,front,tank,null);
     }
 
-    static void clear(ServerLevel level,BlockPos root,Direction front,ChunkPos only) {
+    static void clear(ServerLevel level,BlockPos root,Direction front,boolean tank,ChunkPos only) {
+        var cells=tank?TRAP:RING;
         var deferred=new HashSet<Long>();
         CLEARING.set(true);
         try {
-            for (int i=0;i<CELLS.size();i++) {
-                var pos=root.offset(offset(front,CELLS.get(i)));
+            for (int i=0;i<cells.size();i++) {
+                var pos=root.offset(offset(front,cells.get(i)));
                 if (only!=null && ChunkPos.asLong(pos)!=only.toLong()) continue;
                 if (!VaporCloud.loaded(level,pos)) {
                     long chunk=ChunkPos.asLong(pos);
-                    if (deferred.add(chunk)) ColliderCleanup.get(level).defer(chunk,root,front);
-                } else if (level.getBlockState(pos)==shell(front,i)) {
+                    if (deferred.add(chunk)) ColliderCleanup.get(level).defer(chunk,root,front,tank?Research.TRAP:Research.COLLIDER);
+                } else if (level.getBlockState(pos)==shell(front,tank,i)) {
                     level.setBlock(pos,Blocks.AIR.defaultBlockState(),UPDATE);
                 }
             }
@@ -165,7 +169,7 @@ final class ColliderShell extends Block {
         if (level.isClientSide || CLEARING.get()!=null || state==next || cell(state)==null) return;
         var core=owner(level,pos,state);
         if (core!=null) core.breakPart(null);
-        else removed(level,origin(pos,state),state.getValue(Research.FACING));
+        else removed(level,origin(pos,state),state.getValue(Research.FACING),cell(state).tank());
     }
 
     static ResearchCore owner(Level level,BlockPos hit) {
@@ -176,12 +180,13 @@ final class ColliderShell extends Block {
         if (!(state.getBlock() instanceof ColliderShell) || cell(state)==null) return null;
         var root=origin(hit,state);
         return VaporCloud.loaded(level,root) && level.getBlockEntity(root) instanceof ResearchCore core
-                && !core.isRemoved() && core.formed() && !core.tank() && core.facing()==state.getValue(Research.FACING)?core:null;
+                && !core.isRemoved() && core.formed() && core.tank()==cell(state).tank()
+                && core.facing()==state.getValue(Research.FACING)?core:null;
     }
 
     private static ResearchPlan.Part component(BlockState state) {
         var cell=cell(state);
-        return cell==null || cell.index()<=0?null:ResearchPlan.layout(false).get(cell.index());
+        return cell==null || cell.index()<=0?null:ResearchPlan.layout(cell.tank()).get(cell.index());
     }
 
     private static BlockState original(BlockState state) {
@@ -192,7 +197,7 @@ final class ColliderShell extends Block {
         if (!VaporCloud.loaded(level,hit)) return null;
         var state=level.getBlockState(hit);
         if (!(state.getBlock() instanceof ColliderShell) || component(state)==null) return null;
-        return ResearchPlan.pos(origin(hit,state),state.getValue(Research.FACING),false,component(state));
+        return ResearchPlan.pos(origin(hit,state),state.getValue(Research.FACING),cell(state).tank(),component(state));
     }
 
     @Override public ItemStack getCloneItemStack(BlockState state,HitResult target,LevelReader level,BlockPos pos,Player player) {
@@ -232,7 +237,7 @@ final class ColliderShell extends Block {
                 || !level.mayInteract(player,hit) || !level.mayInteract(player,pos)) return null;
         var root=origin(hit,state);
         return level.mayInteract(player,root) && level.getBlockState(pos)==original(state)
-                && level.getBlockEntity(pos) instanceof ResearchNode node && !node.tank() && node.belongs(root)?pos:null;
+                && level.getBlockEntity(pos) instanceof ResearchNode node && node.tank()==cell(state).tank() && node.belongs(root)?pos:null;
     }
 
     // 原版对命中位置先判权限。再把原件的位置交给领地等保护模组，拒绝时还未扣工具耐久。
@@ -259,6 +264,6 @@ final class ColliderShell extends Block {
         if (part==null) return;
         var face=state.getValue(Research.FACING);
         var real=original(state);
-        real.getBlock().playerDestroy(level,player,ResearchPlan.pos(origin(pos,state),face,false,part),real,null,tool);
+        real.getBlock().playerDestroy(level,player,ResearchPlan.pos(origin(pos,state),face,cell(state).tank(),part),real,null,tool);
     }
 }

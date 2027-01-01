@@ -80,6 +80,7 @@
 !/src/main/resources/assets/miststar/geometry/collider.bin
 !/src/main/resources/assets/miststar/geometry/research.bin
 !/src/main/resources/assets/miststar/geometry/rocket.bin
+!/src/main/resources/assets/miststar/geometry/rocket_machine_shell.bin
 /src/**/.*
 /src/**/credentials.json
 /src/**/secrets.json

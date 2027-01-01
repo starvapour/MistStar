@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.items.IItemHandler;
 
 final class ResearchCore extends BlockEntity {
     static final int STOCK_CAP=64,GAS_CAP=6_400,GAS=100,FIELD=2_048,CHARGE=48_000,CHARGE_TICKS=500,BEAM_TICKS=100;
@@ -51,7 +50,9 @@ final class ResearchCore extends BlockEntity {
     final ResearchOutput output;
     private boolean ready,detaching,enabled,field,working;
     private int cycle;
-    private int pulseLength,pulseAge;
+    private long visualTick;
+    private List<BlockPos> pulse=List.of();
+    private int pulseAge;
     private long nextCheck,lastTick=Long.MIN_VALUE,acceptedTick=Long.MIN_VALUE;
     private int accepted;
     private UUID operator;
@@ -79,7 +80,7 @@ final class ResearchCore extends BlockEntity {
             var point=ResearchPlan.pos(pos,facing(),tank,part);
             positions[i]=point;
             chunks.put(ChunkPos.asLong(point),point);
-            if (part.port()==null) continue;
+            if (part.port()==null || part==ResearchPlan.DATA_PORT) continue;
             if (tank && part.id().equals("vacuum_feedthrough") || !tank && part.id().equals("beam_synchronizer")) {
                 var side=ResearchPlan.turn(part.port(),facing());
                 var outside=point.relative(side);
@@ -87,14 +88,12 @@ final class ResearchCore extends BlockEntity {
                 chunks.put(ChunkPos.asLong(outside),outside);
             }
         }
-        if (!tank) {
-            // 外形延伸到没有实际构件的格子，装配时一次合并整座方环覆盖的区块
-            int half=ResearchPlan.half(false);
-            var center=pos.relative(facing().getOpposite(),half);
-            for (int x=-half;x<=half;x+=half) for (int z=-half;z<=half;z+=half) {
-                var corner=center.offset(x,0,z);
-                chunks.putIfAbsent(ChunkPos.asLong(corner),corner);
-            }
+        // 延伸外壳也可能跨区块，装配前须确认整机范围已加载
+        int half=ResearchPlan.half(tank);
+        var center=pos.relative(facing().getOpposite(),half);
+        for (int x=-half;x<=half;x+=half) for (int z=-half;z<=half;z+=half) {
+            var corner=center.offset(x,0,z);
+            chunks.putIfAbsent(ChunkPos.asLong(corner),corner);
         }
         chunkPoints=chunks.values().toArray(BlockPos[]::new);
         modules=new SimpleContainer(tank?0:2);
@@ -109,9 +108,11 @@ final class ResearchCore extends BlockEntity {
     Direction facing() { return getBlockState().getValue(Research.FACING); }
     boolean powered() { return field; }
     int progress() { return cycle; }
+    float visualProgress(float partial) {
+        return cycle+Math.clamp(level.getGameTime()-visualTick+partial,0f,4.999f);
+    }
     int capacity() { return tank?FIELD:CHARGE; }
     int demand() { return tank?0:cycle>=CHARGE_TICKS?4*ARC:ARC; }
-    IItemHandler items(Direction face) { return !tank && face==Direction.DOWN?output.port():null; }
 
     private boolean loaded() {
         for (var point:chunkPoints) if (!VaporCloud.loaded(level,point)) return false;
@@ -140,14 +141,14 @@ final class ResearchCore extends BlockEntity {
             }
             nodes[i]=node;
         }
-        if (!tank) {
-            var blocked=ColliderShell.assemble(this);
-            if (blocked!=null) {
-                if (formed()) breakPart(null);
-                status=Status.INCOMPLETE;
-                fault=blocked;
-                return;
-            }
+        var blocked=ColliderShell.assemble(this);
+        if (blocked!=null) {
+            // 旧磁阱的空隙可能已有其他方块，暂停重试，不能因补外壳就引发湮灭
+            if (tank && stock>0) suspend();
+            else if (formed()) breakPart(null);
+            status=Status.INCOMPLETE;
+            fault=blocked;
+            return;
         }
         boolean initial=!ready || !formed();
         ready=true;
@@ -157,6 +158,7 @@ final class ResearchCore extends BlockEntity {
             nodes[i].bind(this,side,initial);
         }
         if (initial) {
+            fault=null;
             if (!tank) output.reconnect();
             init=2;
             status=enabled?Status.WAIT:Status.OFF;
@@ -169,7 +171,7 @@ final class ResearchCore extends BlockEntity {
         boolean disconnect=ready && !tank;
         ready=false;
         if (disconnect) output.reconnect();
-        pulseLength=0;
+        pulse=List.of();
         nextCheck=level.getGameTime()+5;
         working=false;
         field=false;
@@ -181,11 +183,11 @@ final class ResearchCore extends BlockEntity {
     void breakPart(BlockPos removed) {
         if (detaching || !(level instanceof ServerLevel world)) return;
         detaching=true;
-        if (!tank) ColliderShell.clear(this);
+        ColliderShell.clear(this);
         ready=false;
         boolean burst=tank && stock>0;
         stock=0;
-        pulseLength=0;
+        pulse=List.of();
         enabled=tank;
         operator=null;
         lastDelivery=null;
@@ -275,7 +277,7 @@ final class ResearchCore extends BlockEntity {
         }
         output.send((ServerLevel)level,now);
         if (!online()) return;
-        if (pulseLength>0) lightPipe((ServerLevel)level);
+        if (!pulse.isEmpty()) lightPipe((ServerLevel)level);
         if (enabled && cycle==CYCLE-1) {
             DELIVERIES.computeIfAbsent(level,l->new ArrayList<>()).add(this);
             return;
@@ -358,34 +360,16 @@ final class ResearchCore extends BlockEntity {
 
     // 仅在对撞完成时查验一次实际通路。未入罐的粒子不在主机或管道里缓存
     private Status deliver(ServerLevel world) {
-        var front=facing();
-        var cursor=worldPosition.above().mutable();
-        var magnetic=Research.get(Research.MAGNETIC);
-        long chunk=ChunkPos.asLong(cursor);
-        int length=0;
-        ResearchCore target;
-        while (true) {
-            cursor.move(front);
-            long next=ChunkPos.asLong(cursor);
-            if (chunk!=next && !VaporCloud.loaded(world,cursor)) return stop(Status.UNLOADED,cursor);
-            chunk=next;
-            var state=world.getBlockState(cursor);
-            if (state.is(magnetic)) {
-                if (state.getValue(Research.AXIS)!=front.getAxis()) return stop(Status.ALIGN,cursor);
-                length++;
-                continue;
-            }
-            if (length==0 || !(world.getBlockEntity(cursor) instanceof ResearchNode node)
-                    || !node.particle(front.getOpposite())) return stop(Status.PIPE,cursor);
-            target=node.owner();
-            if (target==null || !target.readyToReceive(world.getGameTime())) return stop(Status.TRAP,cursor);
-            if (target.stock>=STOCK_CAP) return stop(Status.FULL,cursor);
-            break;
+        var route=ParticleRoute.find(world,this,ParticleRoute.Medium.CHARGED_ANTIMATTER);
+        var target=route.target();
+        if (target==null) {
+            fault=route.fault();
+            return route.status();
         }
         target.stock++;
         if (target.stock==1) target.supply.track(world);
         target.sync();
-        pulseLength=length;
+        pulse=route.pipes();
         pulseAge=0;
         lightPipe(world);
         return Status.COLLECT;
@@ -393,33 +377,30 @@ final class ResearchCore extends BlockEntity {
 
     // 入罐结算已完成。按离引出口的距离逐段点亮管壁，拆管或卸载只影响这段余光
     private void lightPipe(ServerLevel world) {
-        int frames=Math.min(8,pulseLength);
-        int start=pulseLength*pulseAge/frames;
-        int end=pulseLength*++pulseAge/frames;
-        for (int i=start+1;i<=end;i++) {
-            var point=worldPosition.above().relative(facing(),i);
+        int frames=Math.min(8,pulse.size());
+        int start=pulse.size()*pulseAge/frames;
+        int end=pulse.size()*++pulseAge/frames;
+        for (int i=start;i<end;i++) {
+            var point=pulse.get(i);
             if (!VaporCloud.loaded(world,point)) {
-                pulseLength=0;
+                pulse=List.of();
                 return;
             }
             var pipe=world.getBlockState(point);
-            if (!pipe.is(Research.get(Research.MAGNETIC)) || pipe.getValue(Research.AXIS)!=facing().getAxis()) {
-                pulseLength=0;
+            if (!ParticleRoute.supports(pipe,ParticleRoute.Medium.CHARGED_ANTIMATTER)) {
+                pulse=List.of();
                 return;
             }
             world.setBlock(point,pipe.setValue(Research.LIT,true),Block.UPDATE_CLIENTS);
             world.scheduleTick(point,pipe.getBlock(),4);
         }
-        if (pulseAge>=frames) pulseLength=0;
+        if (pulseAge>=frames) pulse=List.of();
     }
 
-    private Status stop(Status reason,BlockPos pos) {
-        fault=pos.immutable();
-        return reason;
-    }
-
-    private boolean readyToReceive(long minimum) {
-        return tank && lastTick>=minimum && online() && field && enabled && loaded();
+    Status reception(long now) {
+        if (lastTick<now || !loaded()) return Status.UNLOADED;
+        if (!tank || !online() || !field || !enabled) return Status.TRAP;
+        return stock>=STOCK_CAP?Status.FULL:Status.COLLECT;
     }
 
     private boolean draw(ServerLevel world) {
@@ -467,6 +448,7 @@ final class ResearchCore extends BlockEntity {
         stock=tank?Math.clamp(tag.getInt("Stock"),0,STOCK_CAP):0;
         cycle=Math.clamp(tag.getInt("Cycle"),0,CYCLE-1);
         if (tag.contains("Visual")) {
+            if (level!=null) visualTick=level.getGameTime();
             field=tag.getBoolean("Field");
             working=tag.getBoolean("Working");
             status=Status.values()[Math.clamp(tag.getInt("State"),0,Status.values().length-1)];

@@ -7,6 +7,7 @@ import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -55,7 +56,12 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
             for (int i=0;i<count;i++) {
                 String id=in.readUTF();
                 boolean console=id.startsWith("console_");
-                next.put(id,new Part(mesh(in,console),mesh(in,console)));
+                var part=new Part(mesh(in,console),mesh(in,console));
+                if (id.equals("tower")) {
+                    next.put("cradle",tower(part,true));
+                    part=tower(part,false);
+                }
+                next.put(id,part);
             }
             parts=Map.copyOf(next);
         } catch (IOException error) {
@@ -64,6 +70,12 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
     }
 
     private record Part(Face[] detail,Face[] simple) {}
+
+    // 固定塔架与收纳式箭体托座之间留有空隙，加载时拆分，两档沿用同一边界
+    private static Part tower(Part part,boolean cradle) {
+        return new Part(Arrays.stream(part.detail).filter(f->(f.x<5)==cradle).toArray(Face[]::new),
+                Arrays.stream(part.simple).filter(f->(f.x<5)==cradle).toArray(Face[]::new));
+    }
 
     private record Arm(String boom,String joint,int reach,int stage,int height) {
         void draw(Frame f,float unlock,float release) {
@@ -279,6 +291,7 @@ final class RocketVisuals implements BlockEntityRenderer<RocketCore> {
     private static void pad(Frame f,int stages,float t,float progress,double lift) {
         var p=f.pose;
         f.part("tower");
+        if (stages>0) f.part("cradle");
         f.part("console_rocket_launchpad");
         for (int i=0;i<ARMS.length;i++) {
             var arm=ARMS[i];

@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
@@ -61,6 +62,7 @@ final class Rocket {
             Wildlife.item(name,()->LANDER.equals(name)?new Lander.Placer(entry.get()):new BlockItem(entry.get(),new Item.Properties()));
         }
         Lander.register();
+        RocketShell.register();
         for (var id:RocketRecipes.ITEMS) Wildlife.item(id,()->new Item(new Item.Properties()));
         RocketRecipes.register();
         MENUS.register(bus);
@@ -113,6 +115,7 @@ final class Rocket {
 
         private RocketCore target(Level world,BlockPos pos) {
             if (!VaporCloud.loaded(world,pos)) return null;
+            if (this instanceof RocketShell) return RocketShell.owner(world,pos);
             if (this instanceof Control)
                 return world.getBlockEntity(pos) instanceof RocketCore core?core:null;
             return RocketPorts.controller(world,pos);
@@ -207,6 +210,8 @@ final class Rocket {
         @Override protected void onRemove(BlockState state,Level world,BlockPos pos,BlockState next,boolean moving) {
             if (!world.isClientSide && !next.is(this)) {
                 if (LANDER.equals(id)) Lander.removeShell(world,pos,state.getValue(Machines.FACING));
+                else if (world instanceof ServerLevel level && RocketPorts.controller(world,pos)==null)
+                    RocketShell.clear(level,pos,state.getValue(Machines.FACING),id,null);
                 if (world.getBlockEntity(pos) instanceof RocketCore core) core.scatter();
             }
             super.onRemove(state,world,pos,next,moving);

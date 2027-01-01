@@ -47,9 +47,25 @@ final class Inspect {
                 new Target(ConduitEntity.class,Conduits.Pipe.class));
     }
 
-    // 每个图标均由注册名重建。按槽标记实际原料，不发送物品数据或流体组件。
+    static List<Class<? extends Block>> extraBlocks() {
+        return List.of(Storage.Unit.class,ColliderShell.class,Lander.Shell.class);
+    }
+
+    // 每个图标均由注册名重建，按槽标记实际原料，不发送物品数据或流体组件
     static final class Rows extends ArrayList<Component> {
         final ListTag visuals=new ListTag();
+        private Component title;
+        private ItemStack icon;
+
+        void heading(Component name,ItemStack stack) {
+            title=name;
+            icon=stack;
+        }
+
+        void heading(BlockEntity core) {
+            var block=core.getBlockState().getBlock();
+            heading(block.getName(),new ItemStack(block));
+        }
 
         void item(ItemStack stack) { item(stack,false); }
 
@@ -85,59 +101,74 @@ final class Inspect {
 
     record Visual(int row,ItemStack item,FluidStack fluid,float progress,int amount,boolean input) {}
 
-    // 只发送玩家够得着的设备读数，保留翻译键和数量，不序列化容器或物品组件
     static boolean write(CompoundTag data,Player player,BlockEntity entity,Direction side) {
-        if (!(player instanceof ServerPlayer) || entity==null || entity.isRemoved() || entity.getLevel()!=player.level()
-                || !player.canInteractWithBlock(entity.getBlockPos(),0)) return false;
-        return encode(data,lines(entity,side));
+        return entity!=null && !entity.isRemoved() && entity.getLevel()==player.level()
+                && writeAt(data,player,entity.getBlockPos(),side);
     }
 
-    // 玩家触及的是墙面，内部当选单元可能在整座仓库的另一端。
-    static boolean writeStorage(CompoundTag data,Player player,BlockPos hit) {
-        if (!(player instanceof ServerPlayer) || !player.canInteractWithBlock(hit,0)) return false;
-        return encode(data,storage(player.level(),hit));
+    // 触及距离只看实际命中格，服务端从该格反查已成型的机器，不接受客户端指定主控
+    static boolean writeAt(CompoundTag data,Player player,BlockPos hit,Direction side) {
+        var level=player.level();
+        if (!(player instanceof ServerPlayer) || !player.canInteractWithBlock(hit,0) || !VaporCloud.loaded(level,hit)) return false;
+        var state=level.getBlockState(hit);
+        var block=state.getBlock();
+        Rows rows;
+        if (block instanceof Storage.Unit) rows=storage(level,hit);
+        else if (block instanceof ColliderShell) {
+            rows=new Rows();
+            var core=ColliderShell.owner(level,hit);
+            if (core!=null) research(rows,core,false);
+        } else if (block instanceof Lander.Shell || block instanceof Rocket.Part && !(block instanceof Rocket.Control)) {
+            rows=new Rows();
+            var core=block instanceof Lander.Shell?Lander.owner(level,hit,state)
+                    :block instanceof RocketShell?RocketShell.owner(level,hit):RocketPorts.controller(level,hit);
+            if (core!=null && (core.lander || core.formed())) rocket(rows,core,hit,side);
+        } else if (block instanceof Factories.Module || block instanceof Machines.Processor || block instanceof GridPower.Unit) {
+            var plant=InspectFactory.find(level,hit);
+            if (plant==null) rows=block instanceof Factories.Module?new Rows():lines(level.getBlockEntity(hit),side);
+            else rows=factory(level,hit,side,plant);
+        } else rows=lines(level.getBlockEntity(hit),side);
+        if (!encode(data,rows)) return false;
+        var payload=data.getCompound(KEY);
+        payload.putLong("hit",hit.asLong());
+        payload.putString("world",level.dimension().location().toString());
+        payload.putInt("state",Block.getId(state));
+        payload.putByte("side",(byte)side.ordinal());
+        return true;
     }
 
-    static boolean writeFactory(CompoundTag data,Player player,BlockPos hit,Direction side) {
-        if (!(player instanceof ServerPlayer) || !player.canInteractWithBlock(hit,0)) return false;
-        return encode(data,factory(player.level(),hit,side));
+    // 移动准星、切换维度和拆机后不能复用上一个目标的标题、图标或接口
+    static boolean matches(CompoundTag data,Level level,BlockPos pos,Direction side) {
+        if (!data.contains(KEY)) return false;
+        var payload=data.getCompound(KEY);
+        return payload.getLong("hit")==pos.asLong() && payload.getByte("side")==side.ordinal()
+                && payload.getString("world").equals(level.dimension().location().toString())
+                && VaporCloud.loaded(level,pos) && payload.getInt("state")==Block.getId(level.getBlockState(pos));
     }
 
-    static boolean shell(Block block) {
-        return block instanceof ColliderShell || block instanceof Factories.Module && !(block instanceof Factories.Head)
-                || block instanceof Rocket.Part && block==Rocket.block("rocket_foundation");
+    static Component title(CompoundTag data) {
+        var name=data.getCompound(KEY).get("title");
+        return name==null?null:ComponentSerialization.CODEC.parse(NbtOps.INSTANCE,name).result().orElse(null);
     }
 
-    // 底座与机头只展示所指的实际接口，不读取远处核心的库存。
-    static Rows factory(Level level,BlockPos pos,Direction side) {
-        var rows=new Rows();
-        if (level==null || side==null || !level.hasChunkAt(pos)) return rows;
-        var block=level.getBlockState(pos).getBlock();
-        if (block instanceof ColliderShell) {
-            var part=ColliderShell.part(level,pos);
-            if (part!=null && level.hasChunkAt(part)) rows.add(level.getBlockState(part).getBlock().getName());
-            var core=ColliderShell.owner(level,pos);
-            if (core!=null) research(rows,core,null);
-            return rows;
-        }
-        if (block instanceof Rocket.Part) {
-            if (!shell(block)) return rows;
-            var port=RocketPorts.port(level,pos,side);
-            if (port!=null) rows.add(adjustable(side,MachinePortState.describe(port.mode())));
-            return rows;
-        }
-        if (!(block instanceof Factories.Module)) return rows;
+    static ItemStack icon(CompoundTag data) {
+        var payload=data.getCompound(KEY);
+        if (!payload.contains("icon")) return ItemStack.EMPTY;
+        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(payload.getString("icon"))));
+    }
+
+    private static Rows factory(Level level,BlockPos pos,Direction side,InspectFactory plant) {
+        var core=plant.core();
+        boolean main=pos.equals(core.getBlockPos());
+        var rows=lines(core,main?side:null);
+        rows.heading(plant.title(),plant.icon());
+        if (main) return rows;
         var port=FactoryPorts.port(level,pos,side);
-        if (port==null) {
-            if (FactoryPorts.member(level,pos)) rows.add(fixed(side));
-            return rows;
-        }
-        int mode=port.mode();
-        Component role;
-        if (port.core() instanceof MachineEntity machine) role=MachinePortState.describe(mode,machine.pull,machine.push);
-        else if (port.core() instanceof GridPowerEntity grid) role=MachinePortState.describe(grid,Factories.inspect(grid),mode);
-        else return rows;
-        rows.add(adjustable(side,role));
+        if (port==null) rows.add(fixed(side));
+        else if (core instanceof MachineEntity machine)
+            rows.add(adjustable(side,MachinePortState.describe(port.mode(),machine.pull,machine.push)));
+        else if (core instanceof GridPowerEntity grid)
+            rows.add(adjustable(side,MachinePortState.describe(grid,Factories.inspect(grid),port.mode())));
         return rows;
     }
 
@@ -146,8 +177,12 @@ final class Inspect {
     }
 
     static boolean encode(CompoundTag data,Rows lines) {
-        if (lines.isEmpty()) return false;
+        if (lines.isEmpty() && lines.title==null) return false;
         var payload=new CompoundTag();
+        if (lines.title!=null) {
+            payload.put("title",ComponentSerialization.CODEC.encodeStart(NbtOps.INSTANCE,lines.title).getOrThrow());
+            payload.putString("icon",BuiltInRegistries.ITEM.getKey(lines.icon.getItem()).toString());
+        }
         payload.put("lines",ROWS.encodeStart(NbtOps.INSTANCE,lines).getOrThrow());
         if (!lines.visuals.isEmpty()) payload.put("visuals",lines.visuals);
         data.put(KEY,payload);
@@ -245,22 +280,20 @@ final class Inspect {
     static Rows lines(BlockEntity entity,Direction side) {
         if (entity instanceof StorageCore || entity instanceof StoragePort)
             return storage(entity.getLevel(),entity.getBlockPos());
-        if (entity instanceof Factories.Anchor) return factory(entity.getLevel(),entity.getBlockPos(),side);
         var lines=new Rows();
         if (entity instanceof MachineEntity machine) machine(lines,machine,side);
-        else if (entity instanceof RocketCore core && !core.lander) rocket(lines,core,side);
-        else if (entity instanceof ResearchCore core) research(lines,core,side);
+        else if (entity instanceof RocketCore core) rocket(lines,core,core.getBlockPos(),side);
+        else if (entity instanceof ResearchCore core) research(lines,core,false);
         else if (entity instanceof ResearchNode node) {
             var core=node.owner();
-            if (core!=null) {
-                lines.add(core.getBlockState().getBlock().getName());
-                research(lines,core,null);
-            }
+            if (core!=null && core.formed() && node.getBlockState().getValue(Research.FORMED))
+                research(lines,core,node.dataPort(side));
         } else if (entity instanceof GridPowerEntity unit) power(lines,unit,side);
         else if (entity instanceof LogisticsDriver.Entity driver) driver(lines,driver,side);
         else if (entity instanceof ComputeServer.Entity server) {
             if (!server.assembled() || !server.intact()) return lines;
-            if (server.shape!=ComputeServer.Shape.SINGLE) lines.add(server.shape.title());
+            if (server.shape!=ComputeServer.Shape.SINGLE)
+                lines.heading(server.shape.title(),new ItemStack(Machines.item(ComputeServer.ids().get(server.tier))));
             if (!ComputeServer.usable(server.tier)) lines.add(ComputeServer.label(server.tier==6?"ice":"dummy"));
             else {
                 int flow=server.flow(),energy=server.totalStored();
@@ -375,6 +408,8 @@ final class Inspect {
             return lines;
         }
         lines=storageView(core,false);
+        var part=Storage.Part.valueOf(core.kind.name());
+        lines.heading(StorageMenu.kindName(core.kind),new ItemStack(Machines.item(Storage.id(part,core.tier))));
         if (unit.part==Storage.Part.PORT && level.getBlockEntity(pos) instanceof StoragePort port) {
             var mode=switch (port.mode()) {
                 case 1 -> port.active?"pull":"in";
@@ -401,7 +436,7 @@ final class Inspect {
     static Rows storageView(StorageCore core,boolean preview) {
         var lines=new Rows();
         var stock=core.stock;
-        lines.add(StorageMenu.kindName(core.kind).copy().append(" · "+core.width+"×"+core.depth+"×"+core.height));
+        lines.add(Component.literal(core.width+"×"+core.depth+"×"+core.height));
         if (!core.workingTier()) {
             lines.add(Storage.text("display"));
             return lines;
@@ -482,11 +517,12 @@ final class Inspect {
         lines.add(label("table",occupied,size));
     }
 
-    private static void research(Rows lines,ResearchCore core,Direction side) {
+    private static void research(Rows lines,ResearchCore core,boolean dataPort) {
         if (!core.formed()) {
             lines.add(ResearchCore.Status.INCOMPLETE.label());
             return;
         }
+        lines.heading(core);
         var status=core.status.label();
         if (core.tank()) {
             lines.add(status);
@@ -504,13 +540,15 @@ final class Inspect {
         lines.add(Research.text("hydrogen",core.hydrogen,ResearchCore.GAS_CAP));
         if (!core.getLevel().isClientSide) lines.add(Research.text("compute",core.compute,core.demand()));
         stack(lines,"output",core.output.getItem(0));
-        if (side==Direction.DOWN) lines.add(face(core,1,MachinePortState.describe(2,false,core.output.active())));
+        if (dataPort) lines.add(face(core,4,MachinePortState.describe(2,false,core.output.active())));
         if (core.lastDelivery!=null && core.lastDelivery!=ResearchCore.Status.COLLECT)
             lines.add(ResearchCore.Status.DISCARD.label().copy().append(" · ").append(core.lastDelivery.label())
                     .withStyle(ChatFormatting.GOLD));
     }
 
-    private static void rocket(Rows lines,RocketCore core,Direction side) {
+    private static void rocket(Rows lines,RocketCore core,BlockPos hit,Direction side) {
+        if (core.formed() || core.lander) lines.heading(core);
+        if (core.lander) return;
         int phase=core.formed()?core.data(RocketMenu.PHASE):RocketCore.INCOMPLETE;
         var status=Rocket.text("status."+phase).copy().withStyle(switch (phase) {
             case RocketCore.WORK,RocketCore.ALIGN,RocketCore.READY,RocketCore.FLYING -> ChatFormatting.GREEN;
@@ -533,9 +571,9 @@ final class Inspect {
         for (int i=0;i<RocketCore.OUTPUT;i++) stack(lines,"input",core.cargo.getItem(i));
         stack(lines,core.pad?"input":"output",core.cargo.getItem(RocketCore.OUTPUT));
         if (side==null || core.getLevel()==null) return;
-        var port=RocketPorts.port(core.getLevel(),core.getBlockPos(),side);
-        if (port!=null) lines.add(face(core,port.index(),label("adjustable",MachinePortState.describe(port.mode()))));
-        else lines.add(side==core.facing()?label("front"):fixed(side));
+        var port=RocketPorts.port(core.getLevel(),hit,side);
+        if (port!=null) lines.add(adjustable(side,MachinePortState.describe(port.mode())));
+        else if (hit.equals(core.getBlockPos())) lines.add(side==core.facing()?label("front"):fixed(side));
     }
 
     private static void machine(Rows lines,MachineEntity e,Direction side) {
@@ -593,6 +631,7 @@ final class Inspect {
         stack(lines,"output",e.getItem(2));
         if (e.tier<2) return;
         stack(lines,"supply",e.getItem(3));
+        if (side==null) return;
         var access=WrenchPorts.access(e,side);
         int index=MachinePorts.index(e,side);
         int mode=index<0?0:e.portOptions.withCompute(ComputeNetwork.requires(e)).current(e.shownPort(index));
@@ -703,6 +742,7 @@ final class Inspect {
         } else lines.add(label(e.active()?"transferring":"standby",e.rate()));
         lines.add(label("energy",e.energy,e.capacity()));
         stack(lines,"charge",e.getItem(1));
+        if (side==null) return;
         var access=WrenchPorts.access(e,side);
         int index=MachinePorts.index(e,side);
         machineFace(lines,e,side,access,index,MachinePortState.describe(e,line,index<0?0:e.portMode(index,line)));

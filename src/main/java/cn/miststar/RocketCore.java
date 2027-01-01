@@ -21,6 +21,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -39,7 +40,7 @@ final class RocketCore extends BlockEntity {
     static final int HYDROGEN=32000,OXYGEN=16000,ENERGY=512000,ASSEMBLY=120,GUIDANCE=100,OUTPUT=6;
     static final int BOARDING_RANGE=10;
     static final int INCOMPLETE=0,WAIT=1,NO_POWER=2,NO_COMPUTE=3,WORK=4,FULL=5,NO_FUEL=6,
-            NO_TOWEL=7,READY=8,FLYING=9,ALIGN=10,NO_ROUTE=11;
+            NO_TOWEL=7,READY=8,FLYING=9,ALIGN=10,NO_ROUTE=11,AWAITING=12;
     final boolean pad,lander;
     final int kind;
     final SimpleContainer cargo;
@@ -48,9 +49,10 @@ final class RocketCore extends BlockEntity {
     final IFluidHandler fuel=new Fuel();
     final RocketPorts ports;
     private final String name;
-    private boolean complete,running;
+    private boolean complete,running,assembling;
     private BlockPos blocked;
     private long inspectAt;
+    private boolean firstInspection=true,supportsRaised;
     private final ComputeLoad credit=new ComputeLoad();
     private int stored,hydrogen,oxygen,selection,progress,total=1,stage,phase;
     private float before;
@@ -108,6 +110,7 @@ final class RocketCore extends BlockEntity {
         return net.minecraft.util.Mth.lerp(Math.clamp((level.getGameTime()-sampledAt+partial)/10f,0f,1f),before,now);
     }
     int stages() { return flightTime()>=Spaceflight.IGNITION?RocketPlan.STAGES.size():stage; }
+    boolean assembling() { return assembling; }
     boolean prepared() { return preparedUntil>=0 && liftoff<0; }
     BlockPos center() { return RocketPlan.at(worldPosition.below(),facing(),0,0,8); }
 
@@ -210,6 +213,7 @@ final class RocketCore extends BlockEntity {
             case RocketMenu.FLIGHT -> flightTime();
             case RocketMenu.CREW -> crew.size();
             case RocketMenu.PREPARED -> prepared()?1:0;
+            case RocketMenu.ASSEMBLING -> assembling?1:0;
             default -> 0;
         };
     }
@@ -217,8 +221,17 @@ final class RocketCore extends BlockEntity {
     void inspect() {
         blocked=RocketPlan.obstruction(level,worldPosition.below(),facing(),name);
         if (blocked==null) blocked=ports.bind();
-        else ports.detach();
         boolean before=complete;
+        boolean raised=pad && stages()>0;
+        boolean update=blocked==null && (firstInspection || !before || raised!=supportsRaised);
+        if (update) blocked=RocketShell.install(this);
+        if (blocked!=null) {
+            ports.detach();
+            if ((before || firstInspection || update) && level instanceof ServerLevel server)
+                RocketShell.clear(server,worldPosition,facing(),name,null);
+        }
+        firstInspection=false;
+        supportsRaised=raised;
         complete=blocked==null;
         inspectAt=level.getGameTime()+40+Math.floorMod(worldPosition.hashCode(),11);
         if (before!=complete) {
@@ -230,6 +243,7 @@ final class RocketCore extends BlockEntity {
     void disconnected(BlockPos missing) {
         blocked=missing.immutable();
         complete=false;
+        if (level instanceof ServerLevel server) RocketShell.clear(server,worldPosition,facing(),name,null);
         if (level instanceof ServerLevel && (prepared() || !crew.isEmpty())) abort();
         inspectAt=0;
         ports.detach();
@@ -269,13 +283,13 @@ final class RocketCore extends BlockEntity {
         setChanged();
     }
 
-    private boolean has(ItemStack input) {
-        int need=input.getCount();
+    private boolean has(Item input,int need) {
         for (int i=0;i<OUTPUT;i++) {
             var stack=cargo.getItem(i);
-            if (stack.is(input.getItem()) && !protectedCargo(stack)) need-=stack.getCount();
+            if (stack.is(input) && !protectedCargo(stack)) need-=stack.getCount();
+            if (need<=0) return true;
         }
-        return need<=0;
+        return false;
     }
 
     private void take(ItemStack input) {
@@ -293,12 +307,31 @@ final class RocketCore extends BlockEntity {
     void tick() {
         if (level.getGameTime()>=inspectAt) inspect();
         int next=advance();
+        if (pad && complete && supportsRaised!=(stages()>0)) inspect();
         boolean on=next==WORK || next==ALIGN || next==FLYING;
         phase=next;
         if (on!=running || on && (level.getGameTime()+worldPosition.asLong())%10==0) {
             running=on;
             send();
         }
+    }
+
+    private Item nextStage() { return Rocket.get(RocketPlan.STAGES.get(stage)); }
+
+    // 每枚火箭只接受一次组装指令。待料、断电和区块卸载保留本次指令，回收件只进仓
+    boolean startAssembly(ServerPlayer player) {
+        if (!pad || assembling || liftoff>=0 || stage>=RocketPlan.STAGES.size() || !has(nextStage(),1)) return false;
+        String dest=destination(cargo.getItem(OUTPUT));
+        if (!dest.isEmpty() && !Transit.rocketRoute(level,dest)) return false;
+        inspect();
+        if (!complete) return false;
+        if (Lander.arriving(this)) {
+            player.displayClientMessage(Rocket.text("landing_reserved"),false);
+            return false;
+        }
+        assembling=true;
+        setChanged();
+        return true;
     }
 
     private int advance() {
@@ -325,10 +358,11 @@ final class RocketCore extends BlockEntity {
             if (progress>=total) return READY;
         } else if (pad) {
             total=ASSEMBLY;
-            if (!has(new ItemStack(Rocket.get(RocketPlan.STAGES.get(stage))))) return WAIT;
+            if (!has(nextStage(),1)) return WAIT;
+            if (!assembling) return AWAITING;
         } else {
             total=recipe.ticks();
-            for (var input:recipe.inputs()) if (!has(input)) return WAIT;
+            for (var input:recipe.inputs()) if (!has(input.getItem(),input.getCount())) return WAIT;
             var out=cargo.getItem(OUTPUT);
             if (!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out,recipe.result())
                     || out.getCount()+recipe.result().getCount()>out.getMaxStackSize())) return FULL;
@@ -350,8 +384,9 @@ final class RocketCore extends BlockEntity {
         if (guidance) return progress==total?READY:ALIGN;
         if (progress<total) return WORK;
         if (pad) {
-            take(new ItemStack(Rocket.get(RocketPlan.STAGES.get(stage))));
+            take(new ItemStack(nextStage()));
             stage++;
+            if (stage==RocketPlan.STAGES.size()) assembling=false;
             level.playSound(null,worldPosition,SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1,.65f);
         } else {
             for (var input:recipe.inputs()) take(input);
@@ -478,6 +513,7 @@ final class RocketCore extends BlockEntity {
         pilot.getInventory().placeItemBackInInventory(cargo.removeItem(OUTPUT,1));
         crew.clear();
         progress=stage=hydrogen=oxygen=0;
+        assembling=false;
         route="";
         Spaceflight.exhaust(this,time);
         setChanged();
@@ -506,6 +542,7 @@ final class RocketCore extends BlockEntity {
         Containers.dropContents(level,worldPosition,cargo);
         for (int i=0;i<stage;i++) Block.popResource(level,worldPosition,new ItemStack(Rocket.get(RocketPlan.STAGES.get(i))));
         stage=0;
+        assembling=false;
     }
 
     @Override protected void applyImplicitComponents(DataComponentInput input) {
@@ -567,6 +604,7 @@ final class RocketCore extends BlockEntity {
         tag.putInt("Hydrogen",hydrogen);
         tag.putInt("Oxygen",oxygen);
         tag.putInt("Stage",stage);
+        if (assembling) tag.putBoolean("Assembling",true);
         tag.putInt("Progress",progress);
         tag.putInt("Selection",selection);
         tag.putString("Route",route);
@@ -607,6 +645,7 @@ final class RocketCore extends BlockEntity {
         oxygen=lander?0:tag.getInt("Oxygen");
         if (lander) loadReturn(tag.getCompound(RETURN));
         stage=tag.getInt("Stage");
+        assembling=pad && stage<RocketPlan.STAGES.size() && tag.getBoolean("Assembling");
         progress=tag.getInt("Progress");
         selection=tag.getInt("Selection");
         route=tag.getString("Route");

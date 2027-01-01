@@ -941,6 +941,7 @@
     "miststar:collider_shell",
     "miststar:rocket_lander",
     "miststar:rocket_lander_shell",
+    "miststar:rocket_machine_shell",
     "miststar:gas_sandstone",
     "miststar:depleted_sandstone"
   ]

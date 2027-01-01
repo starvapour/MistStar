@@ -13,9 +13,9 @@ import net.minecraft.world.item.ItemStack;
 
 final class RocketMenu extends AbstractContainerMenu implements RedstoneMenu {
     static final int PHASE=0,FE_LOW=1,FE_HIGH=2,HYDROGEN=3,OXYGEN=4,PROGRESS=5,TOTAL=6,SELECTION=7,
-            STAGE=8,FLIGHT=9,CREW=10,PORT=11,RECEIVED=PORT+5,PREPARED=RECEIVED+1,COUNT=PREPARED+1;
+            STAGE=8,FLIGHT=9,CREW=10,PORT=11,RECEIVED=PORT+5,PREPARED=RECEIVED+1,ASSEMBLING=PREPARED+1,COUNT=ASSEMBLING+1;
     // 0～4、9～13、25～29 留给通用侧面配置的三种操作
-    static final int PREV=30,NEXT=31,BOARD=32,CHECK=33;
+    static final int PREV=30,NEXT=31,BOARD=32,CHECK=33,ASSEMBLE=34;
     final String name;
     final int kind;
     final boolean pad;
@@ -81,7 +81,8 @@ final class RocketMenu extends AbstractContainerMenu implements RedstoneMenu {
         if (level!=core.getLevel() || core.isRemoved() || !player.isAlive() || player.isSpectator() || !player.mayBuild()
                 || !player.canInteractWithBlock(access,0) || !VaporCloud.loaded(level,access) || !VaporCloud.loaded(level,head)
                 || !level.mayInteract(player,access) || level.getBlockEntity(head)!=core) return false;
-        return access.equals(head) || level.mayInteract(player,head) && RocketPorts.controller(level,access)==core;
+        return access.equals(head) || level.mayInteract(player,head)
+                && (RocketPorts.controller(level,access)==core || RocketShell.owner(level,access)==core);
     }
 
     @Override public boolean stillValid(Player player) {
@@ -110,7 +111,7 @@ final class RocketMenu extends AbstractContainerMenu implements RedstoneMenu {
             } else next=options.toggle(mode,button>=25);
             return next!=mode && core.ports.configure(face,next);
         }
-        if (pad) return button==BOARD && core.prepare(p);
+        if (pad) return button==ASSEMBLE?core.startAssembly(p):button==BOARD && core.prepare(p);
         if (button!=PREV && button!=NEXT) return false;
         core.select(button==PREV?-1:1);
         return true;

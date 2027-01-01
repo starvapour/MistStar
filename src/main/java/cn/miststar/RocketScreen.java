@@ -19,6 +19,7 @@ final class RocketScreen extends MachinePanel<RocketMenu> {
     private static final int LIGHT=0xffe6f8fb,SOFT=0xffadc9da,
             MINT=0xff6ee7c7,INK=0xff081722,EDGE=0xff46667b;
     private Button launch;
+    private int launchAction=ASSEMBLE;
 
     static void register(IEventBus bus) {
         bus.addListener((RegisterMenuScreensEvent event)->event.register(Rocket.MENU.get(),RocketScreen::new));
@@ -57,7 +58,8 @@ final class RocketScreen extends MachinePanel<RocketMenu> {
     @Override protected void init() {
         super.init();
         button(CHECK,CHECK_X,4,tabX()-CHECK_X-4,Rocket.text("check_button"));
-        if (menu.pad) launch=button(BOARD,135,98,89,Rocket.text("launch"));
+        if (menu.pad) launch=addRenderableWidget(Button.builder(Rocket.text("assemble"),b->send(launchAction))
+                .bounds(leftPos+135,topPos+98,89,17).build());
         else {
             button(PREV,29,21,18,Component.literal("<"));
             button(NEXT,203,21,18,Component.literal(">"));
@@ -163,7 +165,13 @@ final class RocketScreen extends MachinePanel<RocketMenu> {
     }
 
     @Override public void render(GuiGraphics g,int x,int y,float tick) {
-        if (launch!=null) {
+        if (launch!=null && menu.value(STAGE)<RocketPlan.STAGES.size()) {
+            launchAction=ASSEMBLE;
+            boolean assembling=menu.value(ASSEMBLING)!=0;
+            launch.active=!assembling && menu.value(PHASE)==RocketCore.AWAITING && menu.value(FLIGHT)<0;
+            launch.setMessage(Rocket.text(assembling?"assembling":"assemble"));
+        } else if (launch!=null) {
+            launchAction=BOARD;
             boolean boarding=menu.value(PREPARED)!=0;
             launch.active=menu.value(PHASE)==RocketCore.READY && menu.value(FLIGHT)<0
                     && RocketCore.withinBoardingRange(minecraft.player,menu.pos);
@@ -172,7 +180,9 @@ final class RocketScreen extends MachinePanel<RocketMenu> {
         super.render(g,x,y,tick);
         renderTooltip(g,x,y);
         int dx=x-leftPos,dy=y-topPos;
-        if (launch!=null && launch.isHovered()) {
+        if (launch!=null && launch.isHovered() && launchAction==ASSEMBLE) {
+            g.renderTooltip(font,font.split(Rocket.text("assemble_hint"),184),x,y);
+        } else if (launch!=null && launch.isHovered()) {
             var route=RocketCore.destination(menu.slots.get(6).getItem());
             var tip=!RocketCore.withinBoardingRange(minecraft.player,menu.pos)
                     ?Rocket.text("boarding_range",RocketCore.BOARDING_RANGE)

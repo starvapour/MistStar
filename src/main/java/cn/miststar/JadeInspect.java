@@ -1,18 +1,23 @@
 package cn.miststar;
 
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec2;
+import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.BoxStyle;
 import snownee.jade.api.ui.Element;
+import snownee.jade.api.ui.IBoxElement;
+import snownee.jade.api.ui.IElement;
 import snownee.jade.api.ui.IElementHelper;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -23,6 +28,8 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.JadeIds;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
+import snownee.jade.api.config.IWailaConfig;
+import snownee.jade.api.theme.IThemeHelper;
 
 @WailaPlugin
 public final class JadeInspect implements IWailaPlugin,IServerDataProvider<BlockAccessor> {
@@ -31,27 +38,25 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
     @Override public ResourceLocation getUid() { return ID; }
     @Override public int getDefaultPriority() { return 1100; }
 
+    private static Stream<Class<? extends Block>> blocks() {
+        return Stream.concat(Inspect.targets().stream().map(Inspect.Target::block),Inspect.extraBlocks().stream());
+    }
+
     @Override public void register(IWailaCommonRegistration registry) {
-        for (var target:Inspect.targets()) registry.registerBlockDataProvider(this,
-                target.block()==Factories.Module.class || target.block()==Rocket.Part.class?target.block():target.entity());
-        registry.registerBlockDataProvider(this,ResearchNode.class);
-        registry.registerBlockDataProvider(this,ColliderShell.class);
-        registry.registerBlockDataProvider(this,Storage.Unit.class);
+        blocks().forEach(block->registry.registerBlockDataProvider(this,block));
     }
 
     @Override public void appendServerData(CompoundTag data,BlockAccessor access) {
-        if (access.getBlock() instanceof Storage.Unit)
-            Inspect.writeStorage(data,access.getPlayer(),access.getPosition());
-        else if (access.getBlock() instanceof Factories.Head || Inspect.shell(access.getBlock()))
-            Inspect.writeFactory(data,access.getPlayer(),access.getPosition(),access.getSide());
-        else Inspect.write(data,access.getPlayer(),access.getBlockEntity(),access.getSide());
+        Inspect.writeAt(data,access.getPlayer(),access.getPosition(),access.getSide());
     }
 
     @Override public void registerClient(IWailaClientRegistration registry) {
         var client=new Client();
-        for (var target:Inspect.targets()) registry.registerBlockComponent(client,target.block());
-        registry.registerBlockComponent(client,Storage.Unit.class);
-        registry.registerBlockComponent(client,ColliderShell.class);
+        blocks().forEach(block->{
+            registry.registerBlockComponent(client,block);
+            registry.registerBlockIcon(client,block);
+        });
+        registry.addTooltipCollectedCallback(client::title);
         registry.registerBlockComponent(new Plant(),Block.class);
         registry.registerEntityComponent(new Animal(),Entity.class);
     }
@@ -91,7 +96,25 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
         @Override public ResourceLocation getUid() { return ID; }
         @Override public int getDefaultPriority() { return 1100; }
 
+        private static boolean matches(BlockAccessor access) {
+            return Inspect.matches(access.getServerData(),access.getLevel(),access.getPosition(),access.getSide());
+        }
+
+        // Jade 精简模式将正文放在另一个面板，等收集完成后在主面板替换标题
+        private void title(IBoxElement box,Accessor<?> target) {
+            if (!(target instanceof BlockAccessor access) || !matches(access) || !IWailaConfig.get().getPlugin().get(ID)) return;
+            var title=Inspect.title(access.getServerData());
+            if (title!=null) box.getTooltip().replace(JadeIds.CORE_OBJECT_NAME,IThemeHelper.get().title(title));
+        }
+
+        @Override public IElement getIcon(BlockAccessor access,IPluginConfig config,IElement current) {
+            if (!matches(access)) return current;
+            var icon=Inspect.icon(access.getServerData());
+            return icon.isEmpty()?current:IElementHelper.get().item(icon);
+        }
+
         @Override public void appendTooltip(ITooltip tooltip,BlockAccessor access,IPluginConfig config) {
+            if (!matches(access)) return;
             var lines=reader.read(access.getServerData(),Minecraft.getInstance().options.keyShift.isDown());
             if (lines.isEmpty()) return;
             tooltip.remove(JadeIds.UNIVERSAL_PROGRESS);
@@ -125,7 +148,13 @@ public final class JadeInspect implements IWailaPlugin,IServerDataProvider<Block
                 if (icons) {
                     tooltip.append(ui.spacer(3,0));
                     tooltip.append(lines.get(i));
-                } else tooltip.add(lines.get(i));
+                } else {
+                    // Jade 不会把算力读数中的换行符拆成两行
+                    var line=lines.get(i);
+                    var text=line.getString();
+                    if (text.indexOf('\n')<0) tooltip.add(line);
+                    else for (var part:text.split("\n")) tooltip.add(Component.literal(part).withStyle(line.getStyle()));
+                }
                 if (progress>=0) tooltip.add(ui.progress(progress,null,
                         ui.progressStyle().color(0xff63ddbf),BoxStyle.getNestedBox(),false));
             }

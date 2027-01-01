@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 final class ResearchNode extends BlockEntity {
     private BlockPos origin;
@@ -101,7 +102,22 @@ final class ResearchNode extends BlockEntity {
         return port!=null && port==face && part.equals(id) && getBlockState().getValue(Research.FORMED);
     }
 
-    boolean compute(Direction side) { return accepts(side,"beam_synchronizer"); }
+    // 对撞室背面的同步器负责送出记录盘，只有四角的同步器接入算力网络
+    boolean dataPlate() {
+        if (tank || origin==null || !part.equals(ResearchPlan.DATA_PORT.id()) || !getBlockState().getValue(Research.FORMED))
+            return false;
+        var facing=getBlockState().getValue(Research.FACING);
+        return worldPosition.equals(ResearchPlan.pos(origin,facing,false,ResearchPlan.DATA_PORT));
+    }
+
+    boolean dataPort(Direction side) { return accepts(side,ResearchPlan.DATA_PORT.id()) && dataPlate(); }
+    boolean compute(Direction side) { return accepts(side,"beam_synchronizer") && !dataPlate(); }
+
+    IItemHandler items(Direction side) {
+        if (!dataPort(side)) return null;
+        var core=owner();
+        return core==null || core.tank()?null:core.output.port(this);
+    }
 
     IEnergyStorage energy(Direction side) {
         if (!accepts(side,"vacuum_feedthrough") && !accepts(side,"pulse_power_supply")) return null;
@@ -159,7 +175,6 @@ final class ResearchNode extends BlockEntity {
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider) {
         super.saveAdditional(tag,provider);
         saveOrigin(tag);
-        if (port!=null) tag.putInt("ResearchPort",port.get3DDataValue());
     }
 
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider) {
@@ -180,6 +195,7 @@ final class ResearchNode extends BlockEntity {
         if (origin==null) return;
         tag.putLong("ResearchCore",origin.asLong());
         tag.putBoolean("TrapPart",tank);
+        if (port!=null) tag.putInt("ResearchPort",port.get3DDataValue());
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider provider) {

@@ -88,7 +88,7 @@ final class Research {
         bus.addListener((RegisterCapabilitiesEvent event)->{
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,NODE.get(),ResearchNode::energy);
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,NODE.get(),ResearchNode::gas);
-            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,CORE.get(),ResearchCore::items);
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,NODE.get(),ResearchNode::items);
         });
         MENUS.register(bus);
         NeoForge.EVENT_BUS.addListener(ResearchCore::finish);
@@ -199,15 +199,15 @@ final class Research {
                 var entity=level.getBlockEntity(pos);
                 var machine=entity instanceof ResearchNode node?node.owner():entity instanceof ResearchCore c?c:null;
                 if (machine!=null) machine.breakPart(pos);
-                else if (entity instanceof ResearchNode node && !node.tank() && node.origin()!=null)
-                    ColliderShell.removed(level,node.origin(),state.getValue(FACING));
+                else if (entity instanceof ResearchNode node && node.origin()!=null)
+                    ColliderShell.removed(level,node.origin(),state.getValue(FACING),node.tank());
             }
             super.onRemove(state,level,pos,next,moving);
         }
 
         @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
                                                             Player player,InteractionHand hand,BlockHitResult hit) {
-            if (state.getValue(FORMED) && (id.equals(COLLIDER) || level.getBlockEntity(pos) instanceof ResearchNode n && !n.tank()))
+            if (state.getValue(FORMED))
                 return player.isShiftKeyDown()?ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
                         :ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (stack.getItem() instanceof BlockItem)
@@ -230,11 +230,12 @@ final class Research {
 
     // 独立的真空输运段，不注册物流通道或任何物品、流体能力
     static final class Pipe extends RotatedPillarBlock {
-        private static final VoxelShape X=box(0,2,2,16,14,14),Y=box(2,0,2,14,16,14),Z=box(2,2,0,14,14,16);
+        private static final Direction[] SIDES=Direction.values();
+        private static final VoxelShape[] SHAPES=shapes();
         final String id;
 
         Pipe(String id) {
-            super(Properties.of().strength(3,6).noOcclusion().sound(SoundType.METAL).lightLevel(s->s.getValue(LIT)?10:0));
+            super(Properties.of().strength(3,6).noOcclusion().dynamicShape().sound(SoundType.METAL).lightLevel(s->s.getValue(LIT)?10:0));
             this.id=id;
             registerDefaultState(defaultBlockState().setValue(AXIS,Direction.Axis.Z).setValue(LIT,false));
         }
@@ -244,12 +245,46 @@ final class Research {
             builder.add(LIT);
         }
 
+        // 区块网格和碰撞共用邻接规则，介质是否能通过由输运时逐段判定
+        static int connections(BlockGetter world,BlockPos pos) {
+            int mask=0;
+            for (var side:SIDES) {
+                var next=pos.relative(side);
+                if (world instanceof Level level && !VaporCloud.loaded(level,next)) continue;
+                var state=world.getBlockState(next);
+                if (ParticleRoute.pipe(state) || state.getBlock() instanceof Part && state.getValue(FORMED)
+                        && world.getBlockEntity(next) instanceof ResearchNode node && node.particle(side.getOpposite()))
+                    mask|=1<<side.ordinal();
+            }
+            return mask;
+        }
+
+        // 孤管保留放置朝向，接上邻居后只让真正的对穿段沿用直管外壳
+        static Direction.Axis straight(int mask,BlockState state) {
+            if (mask==0) return state.getValue(AXIS);
+            var side=SIDES[Integer.numberOfTrailingZeros(mask)];
+            return mask==((1<<side.ordinal())|(1<<side.getOpposite().ordinal()))?side.getAxis():null;
+        }
+
+        private static VoxelShape[] shapes() {
+            var result=new VoxelShape[64];
+            var center=box(2,2,2,14,14,14);
+            result[0]=center;
+            for (int mask=1;mask<64;mask++) {
+                var side=SIDES[Integer.numberOfTrailingZeros(mask)];
+                var arm=center.move(side.getStepX()*.125,side.getStepY()*.125,side.getStepZ()*.125);
+                result[mask]=net.minecraft.world.phys.shapes.Shapes.or(result[mask&(mask-1)],arm);
+            }
+            return result;
+        }
+
         @Override protected VoxelShape getShape(BlockState state,BlockGetter world,BlockPos pos,CollisionContext context) {
-            return switch (state.getValue(AXIS)) {
-                case X -> X;
-                case Y -> Y;
-                case Z -> Z;
-            };
+            int mask=connections(world,pos);
+            if (mask==0) {
+                var end=Direction.get(Direction.AxisDirection.POSITIVE,state.getValue(AXIS));
+                mask=(1<<end.ordinal())|(1<<end.getOpposite().ordinal());
+            }
+            return SHAPES[mask];
         }
 
         @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {

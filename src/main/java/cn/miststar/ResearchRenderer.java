@@ -100,20 +100,26 @@ final class ResearchRenderer implements BlockEntityRenderer<ResearchCore> {
         var state=new View(core,power,working,progress,time,light,overlay);
         library[(tank?2:0)+simple].render(pose.last(),out,state);
         if (!tank && range<2) {
+            var part=ResearchPlan.DATA_PORT;
             pose.pushPose();
-            pose.translate(-.5,0,ResearchPlan.half(false)-.5);
-            int local=preview?light:LevelRenderer.getLightColor(core.getLevel(),core.getBlockPos().below());
-            FactoryShell.port(pose,buffers,Direction.DOWN,2,5,false,local,overlay,simple!=0);
+            pose.translate(-.5,part.y(),ResearchPlan.half(false)-part.z()-.5);
+            int local=state.sample(new BlockPos.MutableBlockPos(),0,part.y(),ResearchPlan.half(false)-part.z()-1);
+            ResearchOptics.mount(pose,buffers,local,overlay,simple!=0);
+            FactoryShell.port(pose,buffers,Direction.NORTH,2,5,false,local,overlay,simple!=0);
             pose.popPose();
+            if (working && !preview) ResearchOptics.beams(pose,buffers,animated?core.visualProgress(partial):progress,
+                    simple!=0,animated);
         }
-        // 碰撞时仅在诊断井内闪现束团，储罐则按库存改变投影半径
-        if (tank?stock>0:working && progress>=580) {
+        if (tank?stock>0:working && progress>=ResearchCore.CYCLE-20) {
+            pose.pushPose();
             float radius=tank?.29f+.36f*(float)Math.cbrt(stock/64f):.25f;
             pose.translate(0,tank?3.59:4.606,tank?0:10);
             pose.mulPose(Axis.YP.rotationDegrees(time*1.5f));
             pose.scale(radius,radius,radius);
             library[4+simple].render(pose.last(),buffers.getBuffer(RenderType.entitySolid(SKIN)),state);
+            pose.popPose();
         }
+        if (tank) ResearchOptics.glass(pose,buffers,light,overlay,simple!=0);
         pose.popPose();
     }
 
@@ -126,17 +132,18 @@ final class ResearchRenderer implements BlockEntityRenderer<ResearchCore> {
             return level.hasChunkAt(pos)?LevelRenderer.getLightColor(level,pos):light;
         }
 
-        // 两束在升束后沿方环相向移动，四角同步灯分别响应
+        // 充能时两侧灯组反向依次点亮，升束后加速
         int brightness(int mode,int region) {
             return switch (mode) {
                 case 0 -> 255;
                 case 1 -> power?255:103;
                 case 2,3 -> {
-                    if (!working || progress<500) yield power?132:73;
-                    double phase=time*Math.PI/20*(mode==2?1:-1)-region*Math.PI/4;
-                    yield (int)(186+69*Math.cos(phase));
+                    if (!working) yield power?132:73;
+                    boolean beam=progress>=ResearchCore.CHARGE_TICKS;
+                    double phase=time*Math.PI/(beam?15:40)*(mode==2?1:-1)-region*Math.PI/4;
+                    yield (int)((beam?207:154+progress*0.068)+46*Math.cos(phase));
                 }
-                case 4 -> working && progress>=580?255:power?122:71;
+                case 4 -> working?progress>=ResearchCore.CYCLE-20?255:155+progress/8:power?122:71;
                 default -> 255;
             };
         }

@@ -91,8 +91,9 @@ public final class BiomeHud {
         ScannerView.draw(g);
         TransitView.flash(g);
         if (mc.level==null || mc.player==null || mc.options.hideGui) return;
-        int y=ScannerView.active()?29:6;
-        if (Miststar.BIOME_HUD.get() && carryingPda(mc.player)) y=environment(mc,g,y)+4;
+        boolean orbit=RocketVisualFlight.elapsed(0)>=Spaceflight.ORBIT;
+        int y=RocketLaunchView.hudTop(orbit);
+        if (!orbit && Miststar.BIOME_HUD.get() && carryingPda(mc.player)) y=environment(mc,g,y)+4;
         if (Transit.lunar(mc.level) && !mc.player.isCreative() && !mc.player.isSpectator()
                 && mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof Suit)
             y=lifeSupport(mc,g,y);

@@ -11,16 +11,23 @@ import net.minecraft.world.item.Items;
 final class CuisineGuide {
     private CuisineGuide() {}
 
+    static final String FARM="tech1_farming", FOOD="food_craft", BOOK="tech1_cuisine";
+
     static Node page() {
-        var groups=new Node[Kitchen.STATIONS.size()];
-        for (int i=0;i<groups.length;i++) {
+        var groups=new Node[Kitchen.STATIONS.size()+1];
+        groups[0]=new Node(FOOD,Items.CAKE,null,
+                new Node("auk_cake",Items.CAKE,"auk_cake"),
+                new Node("honey_crisp",Wildlife.get("honey_crisp"),"honey_crisp"),
+                new Node("golden_confection",Wildlife.get("golden_confection"),"golden_confection"),
+                new Node("enchanted_confection",Wildlife.get("enchanted_confection"),"enchanted_confection"));
+        for (int i=0;i<Kitchen.STATIONS.size();i++) {
             var station=Kitchen.STATIONS.get(i);
             var key="kitchen_"+station;
             var dishes=KitchenBook.of(station).recipes.stream()
                     .map(r->new Node(r.dish().id(),r.plate(),r.dish().id())).toArray(Node[]::new);
-            groups[i]=new Node(key,Kitchen.block(station),key,dishes);
+            groups[i+1]=new Node(key,Kitchen.block(station),key,dishes);
         }
-        return new Node("tech1_cuisine",Wildlife.get("feast_wild_pot"),null,groups);
+        return new Node(BOOK,Wildlife.get("feast_wild_pot"),null,groups);
     }
 
     private static final class Index {

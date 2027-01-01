@@ -78,7 +78,7 @@ final class RocketPlan {
         return clearance(level,origin,front,id);
     }
 
-    // 投影已逐格核对构件，只需补查净空。每列先验证已载入，露天发射通道只读高度图
+    // 投影已逐格核对构件，只需补查净空。高度图命中台面托座时仍需检查其下方的空隙
     static BlockPos clearance(Level level,BlockPos origin,Direction front,String id) {
         var pos=new BlockPos.MutableBlockPos();
         if (id.equals(PAD)) {
@@ -86,9 +86,10 @@ final class RocketPlan {
                 locate(pos,origin,front,x,0,z);
                 if (!level.hasChunkAt(pos)) return pos.immutable();
                 int top=level.getHeight(Heightmap.Types.WORLD_SURFACE,pos.getX(),pos.getZ())-1;
-                if (top>pos.getY()) {
+                for (;top>origin.getY();top--) {
                     pos.setY(top);
-                    return pos.immutable();
+                    var state=level.getBlockState(pos);
+                    if (!state.isAir() && !RocketShell.belongs(state,pos,origin,front,id)) return pos.immutable();
                 }
             }
         } else {
@@ -98,16 +99,18 @@ final class RocketPlan {
                 if (!level.hasChunkAt(pos)) return pos.immutable();
                 for (int y=1;y<shape.height-1;y++) {
                     pos.move(Direction.UP);
-                    if (!level.getBlockState(pos).isAir()) return pos.immutable();
+                    var state=level.getBlockState(pos);
+                    if (!state.isAir() && !RocketShell.belongs(state,pos,origin,front,id)) return pos.immutable();
                 }
             }
         }
-        return null;
+        return RocketShell.obstruction(level,origin,front,id);
     }
 
     static void feather(List<FeatherMachines.Plan> plans) {
         for (var id:IDS) plans.add(new FeatherMachines.Plan("aerospace",id,Rocket.block(id),"block.miststar."+id,(out,face)->{
             var shape=SHAPES.get(id);
+            for (var cell:RocketShape.cells(id)) out.clear(cell.x(),cell.y(),cell.z());
             for (var part:shape.parts) {
                 var block=Rocket.block(part.id).defaultBlockState();
                 out.put(part.x,part.y,part.z,part.id.equals(id)?block.setValue(Machines.FACING,face):block);

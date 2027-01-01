@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
@@ -469,17 +471,33 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         return true;
     }
 
-    void onCaptured(ServerPlayer player) {
+    @Override public void setLeashedTo(Entity holder, boolean sync) {
+        boolean fresh = getLeashData() == null;
+        super.setLeashedTo(holder, sync);
+        // 原版成功系绳后才扣除手中的拴绳。围栏交接和已有绳结不重复结算。
+        if (fresh && isAlive() && holder instanceof ServerPlayer player && getLeashHolder() == player
+                && player.isHolding(Items.LEAD)) onCaptured(player, true);
+    }
+
+    void onCaptured(ServerPlayer player) { onCaptured(player, false); }
+
+    private void onCaptured(ServerPlayer player, boolean leashed) {
         if (player.isCreative() || player.isSpectator()) return;
+        if (leashed) {
+            // 本人按职业反击或躲避，不调用受伤呼援，以免惊动看不见现场的同族。
+            ledger.boycott(player);
+            defense.engage(player, position(), false);
+        }
         boolean witnessed = false;
-        // 只有同时看见收容者和被收容同族的居民才会响应，不向墙后转告
+        // 只有同时看见玩家和被带走同族的居民才算目击者。
         for (var witness : level().getEntitiesOfClass(LanxingNpc.class, getBoundingBox().inflate(32))) {
             if (witness == this || !witness.isAlive() || witness.isSleeping() || !role.race.equals(witness.role.race)
                     || distanceToSqr(witness) > 1024 || !witness.hasLineOfSight(player) || !witness.hasLineOfSight(this)) continue;
             witness.ledger.boycott(player);
             boolean protect = role.young() && !witness.role.young();
             witness.defense.engage(player, position(), protect);
-            if (!protect) NpcBubble.say(witness, Component.translatable("npc.miststar.common.capture"), null);
+            if (!protect) NpcBubble.say(witness, Component.translatable(
+                    leashed ? "npc.miststar.common.leash" : "npc.miststar.common.capture"), null);
             witnessed = true;
         }
         if (witnessed) Wildlife.award(player, "stasis_trafficker");

@@ -42,6 +42,7 @@ final class ResearchVisual extends BakedModelWrapper<BakedModel> {
 
     @SubscribeEvent public static void register(ModelEvent.RegisterAdditional event) {
         for (var id:List.of(Research.MAGNETIC,Research.GRAVITY)) {
+            ParticleJoint.register(id,event);
             for (var state:Research.get(id).getStateDefinition().getPossibleStates()) {
                 event.register(pipeModel(state,true,false));
                 if (id.equals(Research.GRAVITY)) {
@@ -63,6 +64,7 @@ final class ResearchVisual extends BakedModelWrapper<BakedModel> {
                 var model=models.get(key);
                 if (model!=null) models.put(key,new ResearchVisual(model,state,models,false));
             }
+            if (!part) ParticleJoint.install(id,models);
             var key=new ModelResourceLocation(Cocoon.id(id),"inventory");
             var model=models.get(key);
             var state=part?block.defaultBlockState().setValue(Research.FACING,Direction.SOUTH):block.defaultBlockState();
@@ -89,8 +91,10 @@ final class ResearchVisual extends BakedModelWrapper<BakedModel> {
         }:original.getOverrides();
     }
 
+    static boolean simple(ModelData data) { return data.has(SIMPLE) || ModelPreferences.simpleMachines(); }
+
     private BakedModel select(ModelData data) {
-        boolean simple=compact!=null && (data.has(SIMPLE) || ModelPreferences.simpleMachines());
+        boolean simple=compact!=null && simple(data);
         if (opaque!=null && ModelPreferences.opaquePipes()) return simple && opaqueCompact!=null?opaqueCompact:opaque;
         return simple?compact:originalModel;
     }

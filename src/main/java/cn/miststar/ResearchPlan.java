@@ -13,6 +13,7 @@ final class ResearchPlan {
         boolean core() { return id.equals(Research.COLLIDER) || id.equals(Research.TRAP); }
     }
 
+    static final Part DATA_PORT=new Part(12,1,4,"beam_synchronizer",Direction.SOUTH);
     private static final List<Part> COLLIDER=collider(),TRAP=trap();
 
     static List<Part> layout(boolean tank) { return tank?TRAP:COLLIDER; }
@@ -45,10 +46,12 @@ final class ResearchPlan {
 
     private void add(int x,int y,int z,String id) { add(x,y,z,id,null); }
 
-    private void add(int x,int y,int z,String id,Direction side) {
-        var pos=new BlockPos(x,y,z);
+    private void add(int x,int y,int z,String id,Direction side) { add(new Part(x,y,z,id,side)); }
+
+    private void add(Part part) {
+        var pos=new BlockPos(part.x,part.y,part.z);
         if (!occupied.add(pos)) throw new IllegalArgumentException("Overlapping research parts at "+pos);
-        parts.add(new Part(x,y,z,id,side));
+        parts.add(part);
     }
 
     private void straight(int side,int x,int y,int z,String id) {
@@ -90,7 +93,7 @@ final class ResearchPlan {
             p.add(x,2,3,"quadrupole_magnet");
         }
         p.add(12,4,2,"beam_detector");
-        p.add(12,1,4,"beam_synchronizer");
+        p.add(DATA_PORT);
         p.add(12,0,4,"research_support");
         // 弯区各自接入一条算力支路。外侧冷头与弧形真空管之间用冷屏相接
         for (boolean west:new boolean[]{true,false}) for (boolean north:new boolean[]{true,false}) {

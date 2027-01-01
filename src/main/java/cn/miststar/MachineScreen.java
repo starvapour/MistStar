@@ -450,13 +450,7 @@ abstract class MachinePanel<T extends AbstractContainerMenu & RedstoneMenu> exte
     Component lineTitle(int index) {
         if (index<=0 || index>Factories.PLANS.size()) return title;
         if (index!=titleIndex) {
-            var id=Factories.PLANS.get(index-1).id();
-            var name=switch (id) {
-                case "wash","sorting","etch","lathe","flotation","vacuum","optics","fraction","cryo","resonance" ->
-                        label("assembly."+id);
-                default -> Component.translatable("factory.miststar.plan."+id);
-            };
-            lineName=formedTitle(name);
+            lineName=InspectFactory.title(Factories.PLANS.get(index-1).id(),tier);
             titleIndex=index;
         }
         return lineName;

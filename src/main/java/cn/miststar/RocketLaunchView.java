@@ -23,23 +23,16 @@ public final class RocketLaunchView {
     private static final int[] ANGLES={-17,-33,-48,-160,-144,-130,14,160,36,135};
     private static int tracked=-1,angle,controlsY;
     private static long checked;
-    private static boolean released,useReleased,suppressUse;
+    private static boolean released,exitReleased;
 
     static void register() {
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post e)->input());
-        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{
-            reset();
-            suppressUse=false;
-        });
+        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e)->reset());
         bus.addListener((InputEvent.InteractionKeyMappingTriggered e)->{
-            if (!e.isUseItem()) return;
-            var seat=aboard();
-            if (seat==null && !suppressUse) return;
-            // 离舱按键也会触发原版主副手交互，松开按键后再恢复原版交互。
+            if (!e.isUseItem() || aboard()==null) return;
             e.setSwingHand(false);
             e.setCanceled(true);
-            if (seat!=null) exit(seat);
         });
         bus.addListener((RenderPlayerEvent.Pre e)->{
             if (e.getEntity().getVehicle() instanceof Spaceflight.Seat seat && !seat.hatch()) e.setCanceled(true);
@@ -73,23 +66,12 @@ public final class RocketLaunchView {
         angle=0;
         checked=0;
         released=false;
-        useReleased=false;
+        exitReleased=false;
         controlsY=0;
-    }
-
-    private static void exit(Spaceflight.Seat seat) {
-        var mc=Minecraft.getInstance();
-        if (!useReleased || suppressUse || tracked!=seat.getId() || seat.descent()<Spaceflight.DESCENT
-                || mc.screen!=null || mc.isPaused()) return;
-        useReleased=false;
-        suppressUse=true;
-        Spaceflight.exit(seat);
     }
 
     private static void input() {
         var mc=Minecraft.getInstance();
-        boolean use=mc.options.keyUse.isDown();
-        if (!use) suppressUse=false;
         var seat=aboard();
         if (seat==null) {
             if (tracked!=-1) reset();
@@ -100,17 +82,18 @@ public final class RocketLaunchView {
             tracked=seat.getId();
         }
         if (mc.screen!=null || mc.isPaused()) {
-            released=useReleased=false;
+            released=exitReleased=false;
             return;
         }
-        if (seat.descent()>=Spaceflight.DESCENT) {
+        if (seat.descent()>=0) {
             released=false;
-            if (!use) useReleased=true;
-            else exit(seat);
+            // 跳过巡航时持续按住潜行键不算落地后的出舱操作
+            boolean down=mc.options.keyShift.isDown();
+            if (seat.descent()>=Spaceflight.DESCENT && down && exitReleased) Spaceflight.exit(seat);
+            exitReleased=!down;
             return;
         }
-        useReleased=false;
-        if (seat.descent()>=0 || !seat.pilot() || !(seat.returning()?seat.returnTime()==-2:seat.waiting())) {
+        if (!seat.pilot() || !(seat.returning()?seat.returnTime()==-2:seat.waiting())) {
             released=false;
             return;
         }
@@ -234,7 +217,11 @@ public final class RocketLaunchView {
                 (float)Math.toDegrees(Math.atan2(-path.y,path.horizontalDistance())));
     }
 
-    // BiomeHud 把扫描条、环境和氧气余量面板的实际下沿传给乘员提示。
+    // 巡航时在航线栏下方依次排布供氧读数和乘员提示
+    static int hudTop(boolean orbit) {
+        return orbit?31:ScannerView.active()?29:6;
+    }
+
     static boolean reserve(int y) {
         controlsY=aboard()==null?0:y;
         return controlsY>0;
@@ -251,7 +238,7 @@ public final class RocketLaunchView {
         var leave=mc.options.keyShift.getTranslatedKeyMessage();
         Component action;
         if (descending) {
-            action=Rocket.text(landed?"camera.landed":"camera.exit_hint",mc.options.keyUse.getTranslatedKeyMessage());
+            action=Rocket.text(landed?"camera.landed":"camera.exit_hint",leave);
         } else if (orbit) action=Rocket.text("camera.skip",leave);
         else if (tick>=Spaceflight.IGNITION) action=Rocket.text("camera.orbit_hint",leave);
         else if (tick>=0) action=Rocket.text(seat.pilot()?"camera.abort":"camera.leave",leave);
@@ -261,8 +248,7 @@ public final class RocketLaunchView {
         var title=orbit?Rocket.text("camera.orbit"):descending || seat.returning()
                 ?Rocket.block(Rocket.LANDER).getName():Rocket.text("camera.rocket");
         int accent=landed?0xff71efab:!descending && tick>=0 && tick<Spaceflight.IGNITION?0xffffbe58:0xff77e1fa;
-        // 星际航段的航线栏高 25，世界中的提示沿用投影的定位、字形缩放与配色。
-        int y=Math.max(controlsY,orbit?31:ScannerView.active()?29:6);
+        int y=Math.max(controlsY,hudTop(orbit));
         int gui=(int)mc.getWindow().getGuiScale();
         float scale=gui>=3?Math.round(gui*.8f)/(float)gui:1f;
         int width=Math.clamp((int)(g.guiWidth()*.36f/scale),138,186);

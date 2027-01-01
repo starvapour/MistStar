@@ -929,15 +929,10 @@ final class AtlasTree {
                 new Node("bubblecap_farming", Wildlife.get(Bubblecap.FOOD), null),
                 new Node("cracklefruit_farming", Wildlife.get(FieldCrackle.SEEDS), null),
                 new Node("cloud_bloom_farming", Wildlife.get(BloomSeed.PARASOL), null)),
-            new Node("indigo_specialties", Wildlife.get("indigo_mat_soil"), null,
-                new Node("indigo_farming", Wildlife.get("indigo_mat_soil"), null,
-                    new Node("giant_fruit", Wildlife.get(NativeCrops.GIANT), null))),
-            new Node("food_craft", Items.CAKE, null,
-                new Node("livestock_milk", Wildlife.get(BeastMilk.SUNBACK), null),
-                new Node("auk_cake", Items.CAKE, "auk_cake"),
-                new Node("honey_crisp", Wildlife.get("honey_crisp"), "honey_crisp"),
-                new Node("golden_confection", Wildlife.get("golden_confection"), "golden_confection"),
-                new Node("enchanted_confection", Wildlife.get("enchanted_confection"), "enchanted_confection"))),
+            new Node("indigo_farming", Wildlife.get("indigo_mat_soil"), null,
+                new Node("giant_fruit", Wildlife.get(NativeCrops.GIANT), null)),
+            new Node("livestock_milk", Wildlife.get(BeastMilk.SUNBACK), null)),
+        CuisineGuide.page(),
         new Node("tech1_brewing", Items.BREWING_STAND, null,
             new Node("bottle_nectar", Items.HONEY_BOTTLE, "bottle_nectar"),
             new Node("hold_vapor", Items.DRAGON_BREATH, "hold_vapor"),
@@ -1078,21 +1073,22 @@ final class AtlasTree {
                 new Node("post_bulb", Items.COPPER_BULB, "post_bulb"),
                 new Node("petal_torch", Miststar.PETAL_TORCH.get(), "petal_torch"),
                 new Node("petal_post", Miststar.PETAL_POST.get(), "petal_post"),
-                new Node("crystal_rod", Items.END_ROD, "crystal_rod")),
-            new Node("pale_stone", Items.END_STONE, "pale_stone",
-                new Node("violet_stone", Items.PURPUR_BLOCK, "violet_stone")),
-            new Node("press_rack", Items.NETHERRACK, "press_rack",
-                new Node("red_masonry", Items.RED_NETHER_BRICKS, "red_masonry")),
-            new Node("resin_beehive", Items.BEEHIVE, "resin_beehive"),
-            new Node("resin_honeycomb_block", Items.HONEYCOMB_BLOCK, "resin_honeycomb_block"),
-            new Node("resin_waxed_copper_block", Items.WAXED_COPPER_BLOCK, "resin_waxed_copper_block")),
-        new Node("tech1_decor", Miststar.STRIPE_LAMP.get(), null,
-            new Node("sea_carved_lamp", Miststar.SEA_LAMP.get(), "sea_carved_lamp"),
-            new Node("stripe_carved_lamp", Miststar.STRIPE_LAMP.get(), "stripe_carved_lamp"),
-            new Node("petal_frame", Items.GLOW_ITEM_FRAME, "petal_frame"),
-            new Node("resin_candle", Items.CANDLE, "resin_candle"),
-            new Node("banner_art", Items.LOOM, "draw_flower"),
-            new Node("armor_trims", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_bolt"),
+                new Node("crystal_rod", Items.END_ROD, "crystal_rod"),
+                new Node("sea_carved_lamp", Miststar.SEA_LAMP.get(), "sea_carved_lamp"),
+                new Node("stripe_carved_lamp", Miststar.STRIPE_LAMP.get(), "stripe_carved_lamp"),
+                new Node("resin_candle", Items.CANDLE, "resin_candle")),
+            new Node("building_blocks", Items.END_STONE, null,
+                new Node("pale_stone", Items.END_STONE, "pale_stone",
+                    new Node("violet_stone", Items.PURPUR_BLOCK, "violet_stone")),
+                new Node("press_rack", Items.NETHERRACK, "press_rack",
+                    new Node("red_masonry", Items.RED_NETHER_BRICKS, "red_masonry")),
+                new Node("resin_beehive", Items.BEEHIVE, "resin_beehive"),
+                new Node("resin_honeycomb_block", Items.HONEYCOMB_BLOCK, "resin_honeycomb_block"),
+                new Node("resin_waxed_copper_block", Items.WAXED_COPPER_BLOCK, "resin_waxed_copper_block")),
+            new Node("decor_crafts", Items.LOOM, null,
+                new Node("petal_frame", Items.GLOW_ITEM_FRAME, "petal_frame"),
+                new Node("banner_art", Items.LOOM, "draw_flower"),
+                new Node("armor_trims", Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, "etch_bolt")),
             new Node("dye_craft", Items.RED_DYE, null,
                 new Node("dye_atlas", Items.RED_DYE, "dye_red"),
                 new Node("crystal_dyeing", Wildlife.get("tianming_crystal_iris_shard"), "crystal_dye_red"),
@@ -1110,7 +1106,6 @@ final class AtlasTree {
                     new Node("beaded_ink", Items.GLOW_INK_SAC, "beaded_ink"),
                     new Node("eyespots_ink", Items.GLOW_INK_SAC, "eyespots_ink"),
                     new Node("field_journal", Items.WRITABLE_BOOK, "field_journal")))),
-        CuisineGuide.page(),
         new Node("tech1_special", Wildlife.get("life_embryo"), null,
             new Node("life_embryo", Wildlife.get("life_embryo"), "life_embryo"),
             new Node("figurine_guide", Figurines.item(Figurines.KEYS.indexOf("furball")), null),
@@ -1236,7 +1231,6 @@ final class AtlasTree {
         link("farm_husbandry","berry_farming","vinefruit_seeds","adhesive_gourd_seeds","livestock_milk");
         link("berry_farming","irrigator_drake");
         link("vinefruit_seeds","green_vine_fruit");
-        link("indigo_specialties",Survey.INDIGO_FARMING,Survey.GIANT_FRUIT,"farm_husbandry");
         link(Survey.INDIGO_FARMING,Survey.GIANT_FRUIT,"indigo_mat_grass","indigo_mat_soil","farm_husbandry");
         link(Survey.GIANT_FRUIT,"berry_farming","vinefruit_seeds","cracklefruit_farming","adhesive_gourd_seeds");
         for (var field:Survey.CULTIVARS)
@@ -1244,7 +1238,7 @@ final class AtlasTree {
         link("cloud_bloom_farming","bloom_dyeing");
         link("bubblecap_farming","leafback");
         link("adhesive_gourd_seeds","adhesive_gourd");
-        link("livestock_milk","sunback","bellhart","auk_cake");
+        link("livestock_milk","sunback","bellhart","auk_cake",CuisineGuide.FOOD);
         link("auk_cake","white_auk","nectar_cake");
         link("life_embryo",OriginSpore.ID,"figurine_guide","flowing_crystal_fishing_rod");
         link("remote_market","furball_wallet","coins","terminal");
@@ -1329,13 +1323,18 @@ final class AtlasTree {
         link("status_lunar_heat","lunar_gangli");
         link("status_hypoxia","eva_oxygen_tank");
         link(MachineGuide.RESEARCH,"machine_age_vein",Research.COLLIDER);
-        link(Research.COLLIDER,ExpeditionGuide.ANTIMATTER,Research.DATA,Research.MAGNETIC,"machine_server",
+        link(Research.COLLIDER,ExpeditionGuide.ANTIMATTER,Research.DATA,Research.MAGNETIC,Research.GRAVITY,"machine_server",
                 "machine_electrolyzer","research_structure","research_pipes","research_modules");
-        link(ExpeditionGuide.ANTIMATTER,Research.TRAP,Research.MAGNETIC);
+        link(ExpeditionGuide.ANTIMATTER,Research.TRAP,Research.MAGNETIC,Research.GRAVITY);
         link(Research.DATA,"beam_detector");
-        link(Research.TRAP,Research.MAGNETIC,"storage_power","research_structure","research_pipes");
-        link("tech1_cuisine","food_craft","kitchen_skillet","kitchen_steamer","kitchen_stockpot");
-        link("food_craft","kitchen_skillet","kitchen_steamer","kitchen_stockpot");
+        link(Research.TRAP,Research.MAGNETIC,Research.GRAVITY,"storage_power","research_structure","research_pipes");
+        link(CuisineGuide.FARM,CuisineGuide.BOOK);
+        link(CuisineGuide.BOOK,CuisineGuide.FOOD);
+        for (var station:Kitchen.STATIONS) {
+            var key="kitchen_"+station;
+            link(key,CuisineGuide.BOOK,CuisineGuide.FOOD);
+            for (var recipe:KitchenBook.of(station).recipes) link(key,recipe.dish().id());
+        }
         link("feast_wild_pot","status_amphibious");
         link("feast_eel_club","bipolar_eel","status_electric_shock");
         link("feast_glazed_eel","bipolar_eel");
@@ -1374,7 +1373,7 @@ final class AtlasTree {
         }
         if (CompatGuide.mekanism()) link("compat_mekanism","machine_gas_pipe","storage_gas","gas_tank");
         if (CompatGuide.curios()) link("compat_curios","void_ring","diving_chestplate");
-        if (CompatGuide.foodTooltip()) link("compat_appleskin","tech1_cuisine","food_craft");
+        if (CompatGuide.foodTooltip()) link("compat_appleskin",CuisineGuide.BOOK,CuisineGuide.FOOD);
     }
 
     private static void classify(Node node,int tab) {
@@ -1493,6 +1492,18 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals("tech1_aerospace")) {
                 layoutAerospace(root,origin);
+                return;
+            }
+            if (root.key.equals(CuisineGuide.FARM)) {
+                layoutFarming(root,origin);
+                return;
+            }
+            if (root.key.equals(CuisineGuide.BOOK)) {
+                layoutCuisine(root,origin);
+                return;
+            }
+            if (root.key.equals("tech1_building")) {
+                layoutBuilding(root,origin);
                 return;
             }
             if (root.key.equals("tech1_materials")) {
@@ -1943,6 +1954,196 @@ final class PdaScreen extends Screen {
             }
         }
 
+        private void layoutFarming(Node root,Point origin) {
+            // 左翼舒展作物栽培，右翼上下分置蓝淀土种植与挤取兽奶，整体保持宽屏比例且 0 重叠
+            for (var branch:root.children) {
+                if (branch.key.equals("farm_husbandry")) {
+                    int hx=-115,hy=0;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int n=branch.children.length;
+                    for (int j=0;j<n;j++) {
+                        double ang=Math.PI+(j-(n-1)*.5)*.28;
+                        int r=j%2==0?112:168;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    farmingCluster(branch,box);
+                } else {
+                    boolean soil=branch.key.equals(Survey.INDIGO_FARMING);
+                    int hx=125,hy=soil?-58:58;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    for (int j=0;j<branch.children.length;j++) {
+                        int x=hx+90*(j+1),y=hy;
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    farmingCluster(branch,box);
+                }
+            }
+        }
+
+        private void layoutCuisine(Node root,Point origin) {
+            // 上翼居中展开烘焙与甜食，下翼并排三列展开煎锅、弧竹蒸笼与陶炖锅桌菜
+            var links=new java.util.HashMap<String,Point>();
+            int stoveIdx=0;
+            for (var branch:root.children) {
+                if (branch.key.equals(CuisineGuide.FOOD)) {
+                    int hx=0,hy=-72;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int n=branch.children.length;
+                    for (int j=0;j<n;j++) {
+                        double ang=-Math.PI/2.+(j-(n-1)*.5)*.66;
+                        int r=j%2==0?88:114;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    farmingCluster(branch,box);
+                } else {
+                    int sx=(stoveIdx++-1)*268,sy=90;
+                    var stove=new Point(branch,origin,sx,sy,1,branch.key);
+                    addPoint(stove);
+                    int[] area={sx,sx,sy,sy};
+                    var columns=new Point[]{stove,stove,stove};
+                    for (int j=0;j<branch.children.length;j++) {
+                        int col=j%columns.length;
+                        var dish=new Point(branch.children[j],stove,sx+(col-1)*82,sy+(j/3+1)*64,2,branch.key);
+                        addPoint(dish);
+                        links.put(dish.node.key,columns[col]);
+                        columns[col]=dish;
+                        expand(area,dish.x,dish.y);
+                    }
+                    farmingCluster(branch,area);
+                }
+            }
+            rowLinks=java.util.Map.copyOf(links);
+        }
+
+        private void layoutBuilding(Node root,Point origin) {
+            // 上翼三支排布移门、照明灯具与砌筑建材，下翼分置陈设纹饰与染绘制墨，宽屏均衡且 0 重叠
+            for (var branch:root.children) {
+                if (branch.key.equals("sliding_doors")) {
+                    int hx=-250,hy=-95;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int n=branch.children.length;
+                    for (int j=0;j<n;j++) {
+                        double ang=-Math.PI*.78+(j-(n-1)*.5)*.58;
+                        int r=j%2==0?86:118;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else if (branch.key.equals("lighting_craft")) {
+                    int hx=0,hy=-110;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int n=branch.children.length;
+                    for (int j=0;j<n;j++) {
+                        double ang=-Math.PI/2.+(j-(n-1)*.5)*.27;
+                        int r=j%2==0?104:156;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else if (branch.key.equals("building_blocks")) {
+                    int hx=250,hy=-95;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int n=branch.children.length;
+                    for (int j=0;j<n;j++) {
+                        var ch=branch.children[j];
+                        double ang=-Math.PI*.22+(j-(n-1)*.5)*.48;
+                        int r=j%2==0?88:116;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        var pt=new Point(ch,hub,x,y,2,branch.key);
+                        addPoint(pt);
+                        expand(box,x,y);
+                        for (int k=0;k<ch.children.length;k++) {
+                            int sx=x+(int)Math.round(Math.cos(ang)*64*(k+1)),sy=y+(int)Math.round(Math.sin(ang)*64*(k+1));
+                            addPoint(new Point(ch.children[k],pt,sx,sy,3,branch.key));
+                            expand(box,sx,sy);
+                        }
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else if (branch.key.equals("decor_crafts")) {
+                    int hx=-230,hy=105;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int n=branch.children.length;
+                    for (int j=0;j<n;j++) {
+                        double ang=Math.PI*.72+(j-(n-1)*.5)*.68;
+                        int x=hx+(int)Math.round(Math.cos(ang)*88),y=hy+(int)Math.round(Math.sin(ang)*88);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else {
+                    int hx=85,hy=105;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    int[][] offs={{-85,76},{-35,128},{25,134},{105,100},{195,25}};
+                    for (int j=0;j<branch.children.length;j++) {
+                        var ch=branch.children[j];
+                        int x=hx+(j<offs.length?offs[j][0]:j*60),y=hy+(j<offs.length?offs[j][1]:80);
+                        var pt=new Point(ch,hub,x,y,2,branch.key);
+                        addPoint(pt);
+                        expand(box,x,y);
+                        int scnt=ch.children.length;
+                        if (scnt==2) {
+                            for (int k=0;k<scnt;k++) {
+                                double ang=Math.PI*.36+(k-.5)*.82;
+                                int sx=x+(int)Math.round(Math.cos(ang)*72),sy=y+(int)Math.round(Math.sin(ang)*72);
+                                addPoint(new Point(ch.children[k],pt,sx,sy,3,branch.key));
+                                expand(box,sx,sy);
+                            }
+                        } else if (scnt>0) {
+                            for (int k=0;k<scnt;k++) {
+                                var sub=ch.children[k];
+                                double ang=Math.PI*.08+(k-(scnt-1)*.5)*.30;
+                                int rr=k%2==0?96:150;
+                                int sx=x+(int)Math.round(Math.cos(ang)*rr),sy=y+(int)Math.round(Math.sin(ang)*rr);
+                                var spt=new Point(sub,pt,sx,sy,3,branch.key);
+                                addPoint(spt);
+                                expand(box,sx,sy);
+                                for (int m=0;m<sub.children.length;m++) {
+                                    int px=sx+(int)Math.round(Math.cos(ang)*62*(m+1)),py=sy+(int)Math.round(Math.sin(ang)*62*(m+1));
+                                    addPoint(new Point(sub.children[m],spt,px,py,4,branch.key));
+                                    expand(box,px,py);
+                                }
+                            }
+                        }
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                }
+            }
+        }
+
+        private void farmingCluster(Node branch,int[] bounds) {
+            var section=new Cluster(branch,bounds[0]-38,bounds[1]+38,bounds[2]-24,bounds[3]+30);
+            clusters.add(section);
+            byGroup.put(branch.key,section);
+        }
+
         private void layoutAerospace(Node root,Point origin) {
             // 上翼以舒展三拱排布三颗卫星，下左双列展开火箭工业，下右扇展舱外生存，避免跨区重叠并压平纵高
             var voyage=root.children[0];
@@ -2386,9 +2587,11 @@ final class PdaScreen extends Screen {
                 branch.key.equals(CityAtlas.PEOPLE) ? java.util.stream.Stream.of(branch)
                         : java.util.stream.Stream.concat(java.util.stream.Stream.of(branch),java.util.Arrays.stream(branch.children)))
                 .toArray(Node[]::new);
-        static final Node[] machineMenu=java.util.Arrays.stream(layouts)
-                .filter(c->c.byKey.containsKey(MachineGuide.ROOT))
-                .flatMap(c->c.clusters.stream()).map(Cluster::branch).toArray(Node[]::new);
+        static final Node[] machineMenu=groups(MachineGuide.ROOT);
+        private static Node[] groups(String key) {
+            return java.util.Arrays.stream(layouts).filter(c->c.byKey.containsKey(key))
+                    .flatMap(c->c.clusters.stream()).map(Cluster::branch).toArray(Node[]::new);
+        }
         static final java.util.Map<String,Link> links=destinations(layouts);
     }
 
@@ -2483,7 +2686,7 @@ final class PdaScreen extends Screen {
         var c=chart();
         int left=c.low,right=c.high,top=c.minY,bottom=c.maxY;
         double scale=fitZoom(c);
-        // 航天纵向工单很长，初次打开先读导航、制造和舱外三支。「全图」仍按整棵树缩放。
+        // 航天工单向下展开，初次打开先读入口。「全图」仍按整棵树缩放。
         if (maps[page].key.equals("tech1_aerospace")) {
             left=right=top=bottom=0;
             for (var branch:maps[page].children) {
@@ -2516,7 +2719,8 @@ final class PdaScreen extends Screen {
         double cw=Math.max(96,cl.maxX-cl.minX+24);
         double ch=Math.max(80,cl.maxY-cl.minY+24);
         var pt=c.byKey.get(cl.branch.key);
-        boolean wideHub=cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
+        boolean wideHub=maps[page].key.equals(CuisineGuide.BOOK)
+                || cl.branch.key.equals(NpcDirectory.RACES) || NpcDirectory.isRace(cl.branch.key)
                 || cl.branch.key.equals("minerals") || AlloyGuide.category(cl.branch.key) || MachineGuide.GROUPS.contains(cl.branch.key);
         double min=wideHub ? .18 : .78;
         c.tzoom=Math.clamp(Math.min((graphW()-18.)/cw,(185.+extra-viewTop()-18.)/ch),min,1.15);
@@ -3195,6 +3399,7 @@ final class PdaScreen extends Screen {
     }
 
     private int pageIndex(String key,int first,int end) {
+        if (key.equals("tech1_decor")) key="tech1_building";
         for (int i=first;i<end;i++) if (maps[i].key.equals(key)) return i;
         return first;
     }
@@ -3218,8 +3423,13 @@ final class PdaScreen extends Screen {
         var c=chart();
         if (c.byGroup.containsKey(data.getString("group"))) activeGroup=data.getString("group");
         if (c.byKey.containsKey(data.getString("focus"))) highlightKey=data.getString("focus");
+        var pt=c.byKey.get(data.getString("entry"));
         double x=data.getDouble("x"),y=data.getDouble("y"),zoom=data.getDouble("zoom");
-        if (Double.isFinite(x) && Double.isFinite(y) && zoom>=.05 && zoom<=1.8) {
+        if (data.getString("page").equals("tech1_decor")) {
+            var focus=pt!=null?pt:c.byKey.get(highlightKey);
+            if (focus!=null && !locked(focus.node)) focusNode(focus);
+            else fit();
+        } else if (Double.isFinite(x) && Double.isFinite(y) && zoom>=.05 && zoom<=1.8) {
             c.x=x;
             c.y=y;
             c.zoom=zoom;
@@ -3230,7 +3440,6 @@ final class PdaScreen extends Screen {
             c.tzoom=c.zoom;
         } else if (c.byGroup.containsKey(activeGroup)) focusCluster(c.byGroup.get(activeGroup));
         else fit();
-        var pt=c.byKey.get(data.getString("entry"));
         if (pt==null || locked(pt.node)) return;
         String key=data.getString("sheet");
         for (int i=0;i<pt.node.sheets.size();i++) if (pt.node.sheets.get(i).key.equals(key)) {
@@ -4291,8 +4500,9 @@ final class PdaScreen extends Screen {
             var title=text(node.key);
             var visual=title.getVisualOrderText();
             // 背景按组件宽度，居中按排版后的宽度，保留从右到左的文字处理。
-            if (maps[page].key.equals("tech_tier4")) {
-                var lines=font.split(title,104);
+            boolean dish=node.key.startsWith("feast_");
+            if (dish || maps[page].key.equals("tech_tier4")) {
+                var lines=font.split(title,dish?76:104);
                 var rows=new BadgeRow[lines.size()];
                 int width=0;
                 for (int i=0;i<lines.size();i++) {
@@ -4319,21 +4529,23 @@ final class PdaScreen extends Screen {
         } else if (Wildlife.SPECIES.containsKey(node.key))
             g.blit(speciesIcon(node),-8,-8,0,0,16,16,16,16);
         else icon(g,node,-8,-8);
-        boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key);
+        boolean cuisine=maps[page].key.equals(CuisineGuide.BOOK);
+        boolean major=pt.depth<=1 || NpcDirectory.isRace(node.key) || cuisine && pt.node.key.equals(pt.group);
         boolean showLabel=major || hot || target || chart().zoom>=.52
-                || MachineGuide.ROOTS.contains(maps[page].key) && pt.group.equals(activeGroup);
+                || (cuisine || MachineGuide.ROOTS.contains(maps[page].key)) && pt.group.equals(activeGroup);
         if (!showLabel) return;
         var label=badgeLabel(node);
         // 一级群系与选中节点保持清晰屏幕字号，低缩放时也能直接认出群系
         float maxW=major ? 82f : 62f;
         float base=Math.min(1f,maxW/Math.max(1,label.width));
         float scale=major ? Math.max(base,.82f/Math.max(.35f,nodeScale)) : base;
+        if (major && cuisine) scale=Math.min(scale,(float)chart().zoom/nodeScale*156f/(label.width+6));
         int h=9;
         // 按图谱坐标限制标题范围，缩小全图时也不盖住中心节点或相邻器物
         if (label.rows!=null) {
             h=10*label.rows.length-1;
             float room=(float)chart().zoom/nodeScale;
-            scale=Math.min(1f,room*Math.min(104f/(label.width+6),22f/(h+1)));
+            scale=Math.min(1f,room*Math.min((cuisine?78f:104f)/(label.width+6),22f/(h+1)));
         }
         g.pose().pushPose();
         g.pose().translate(0,r+1,0);
@@ -4426,7 +4638,8 @@ final class PdaScreen extends Screen {
                     g.pose().scale(s1,s1,1);
                     g.drawString(font,mainLabel,0,0,locked(e.node) ? 0xff88939d : active ? rowAccent : WHITE,false);
                     g.pose().popPose();
-                    var loc=e.page==4 ? hierarchyPath(e.page,charts[e.page].byKey.get(e.node.key))
+                    var loc=e.page==4 || maps[e.page].key.equals(CuisineGuide.FARM)
+                            ? hierarchyPath(e.page,charts[e.page].byKey.get(e.node.key))
                             : e.groupKey.equals(e.node.key) ? pagePath(e.page)
                             : pagePath(e.page).append(" · ").append(text(e.groupKey));
                     float s2=Math.min(.75f,(sw-24f)/Math.max(1,font.width(loc)));
@@ -4464,7 +4677,8 @@ final class PdaScreen extends Screen {
                     boolean active=branch.key.equals(activeGroup);
                     if (active || hot) g.fill(sx+1,y,se-3,y+18,active ? 0xFF214A5E : 0xFF143142);
                     if (active) g.fill(sx+1,y,sx+3,y+18,accent);
-                    int indent=page==4 && chart().byKey.get(branch.key).depth==2 ? 8 : 0;
+                    int indent=page==4 || maps[page].key.equals(CuisineGuide.FARM)
+                            ? (chart().byKey.get(branch.key).depth-1)*8 : 0;
                     miniIcon(g,branch,sx+4+indent,y+3,.75f);
                     if (unreadBranches.contains(branch)) atlasDot(g,sx+12+indent,y+1,false);
                     var cnt=countBranch(branch);
@@ -4504,6 +4718,16 @@ final class PdaScreen extends Screen {
     }
 
     private Component hierarchyPath(int tab,Point point) {
+        if (maps[tab].key.equals(CuisineGuide.FARM)) {
+            var path=text(CuisineGuide.FARM);
+            if (point.depth>1) {
+                var group=point.parent;
+                while (group.depth>1) group=group.parent;
+                path.append(" · ").append(text(group.node.key));
+                if (point.depth>2) path.append(" · ").append(text(point.parent.node.key));
+            }
+            return path;
+        }
         var path=pagePath(tab);
         Point d1=null,d2=null;
         for (Point cur=point.parent;cur!=null;cur=cur.parent) {
@@ -4520,7 +4744,7 @@ final class PdaScreen extends Screen {
         int accent=pageColor(page);
         var titleComp=text(node.key);
         var subComp=pt.depth==0 ? (page>=TERMINAL_PAGE && page<CRAFT_END && techTierOf(page).pageCount>1 ? text("craft_subtab"+techTierIndex(page)) : text("all_map"))
-                : page==4 ? hierarchyPath(page,pt)
+                : page==4 || maps[page].key.equals(CuisineGuide.FARM) ? hierarchyPath(page,pt)
                 : pt.depth==1 ? pagePath(page)
                 : pagePath(page).append(" · ").append(text(pt.group));
         Component hintComp;

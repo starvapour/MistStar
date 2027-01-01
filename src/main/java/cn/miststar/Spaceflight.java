@@ -388,6 +388,8 @@ final class Spaceflight {
             return false;
         }
         seat.home=point;
+        // 乘坐时的潜行输入不会在离座后自动清除，避免下一次登舱误开货仓。
+        p.setShiftKeyDown(false);
         finish(p);
         p.connection.teleport(point.x,point.y,point.z,180,0);
         p.setDeltaMovement(Vec3.ZERO);

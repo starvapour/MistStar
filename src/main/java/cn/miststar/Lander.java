@@ -92,25 +92,36 @@ final class Lander {
 
     static BlockPos returnSite(ServerLevel level,BlockPos launchCenter) {
         if (launchCenter==null || !level.getWorldBorder().isWithinBounds(launchCenter)) return null;
-        return site(level,launchCenter.above(),false,assembly(level,launchCenter));
+        return site(level,launchCenter.above(),false,assembly(level,launchCenter,true));
     }
 
-    // 发射台的下一枚火箭由主控绘制，未开放登舱时没有方块或实体碰撞可查。
-    private static AABB assembly(ServerLevel level,BlockPos center) {
+    // 下降中的舱还没有放下方块，在接受组装指令时核对发射通道及两侧支脚
+    static boolean arriving(RocketCore pad) {
+        var level=(ServerLevel)pad.getLevel();
+        var center=pad.center();
+        for (int x:FEET) for (int z:FEET)
+            if (Spaceflight.occupied(level,center.offset(x,0,z))) return true;
+        return false;
+    }
+
+    // 第一段尚未固定、旧存档中断在半途时，也要避开整箭和助推器的上升通道
+    private static AABB assembly(ServerLevel level,BlockPos center,boolean loadPad) {
         if (!level.getBlockState(center).is(Rocket.block("rocket_deflector"))) return null;
         var core=RocketPorts.controller(level,center);
         if (core==null) {
             // 返程可能先于该区块首次结构扫描，按四种朝向核对前沿主控。
             for (var front:Direction.Plane.HORIZONTAL) {
                 var head=center.relative(front,8).above();
-                if (level.getWorldBorder().isWithinBounds(head) && level.getBlockEntity(head) instanceof RocketCore pad
+                if (level.getWorldBorder().isWithinBounds(head) && (loadPad || level.hasChunkAt(head))
+                        && level.getBlockEntity(head) instanceof RocketCore pad
                         && pad.pad && pad.center().equals(center)) {
                     core=pad;
                     break;
                 }
             }
         }
-        if (core==null || !core.pad || !core.center().equals(center) || core.stages()==0 && core.progress()<=0) return null;
+        if (core==null || !core.pad || !core.center().equals(center)
+                || !core.assembling() && core.stages()==0 && core.progress()<=0) return null;
         boolean alongZ=core.facing().getAxis()==Direction.Axis.Z;
         int x=alongZ?5:3,z=alongZ?3:5;
         return AABB.encapsulatingFullBlocks(center.offset(-x,1,-z),center.offset(x,41,z));
@@ -128,11 +139,16 @@ final class Lander {
 
     private static BlockPos site(ServerLevel level,BlockPos start,boolean moon,AABB assembly) {
         var border=level.getWorldBorder();
+        BlockPos fallback=null;
         // 跨维前目标区块可能还没有玩家。按需读取候选地面及南侧出口，不维持常加载区块。
         for (var column:BlockPos.spiralAround(start,11,Direction.WEST,Direction.NORTH)) {
             var min=column.offset(-RADIUS,0,-RADIUS);
             var max=column.offset(RADIUS,0,RADIUS+1);
             if (!border.isWithinBounds(min) || !border.isWithinBounds(max)) continue;
+            // 另一枚火箭已占台时优先让开整个发射通道。仅有悬空平台时保留避开箭体的角落
+            boolean onPad=assembly!=null && Math.abs(column.getX()-start.getX())<=5+RADIUS
+                    && Math.abs(column.getZ()-start.getZ())<=5+RADIUS;
+            if (fallback!=null && (onPad || !level.hasChunksAt(min,max))) continue;
             if (!level.hasChunkAt(column)) level.getChunkAt(column);
             int y=level.getHeight(Heightmap.Types.WORLD_SURFACE,column.getX(),column.getZ());
             if (Math.abs(y-start.getY())>5) continue;
@@ -146,9 +162,11 @@ final class Lander {
             if (!surface(level,pos,moon)) continue;
             var airspace=approach(level,pos);
             if (overlaps(assembly,pos,airspace)) continue;
-            if (!Spaceflight.occupied(level,pos) && level.getEntities((Entity)null,airspace).isEmpty()) return pos;
+            if (Spaceflight.occupied(level,pos) || !level.getEntities((Entity)null,airspace).isEmpty()) continue;
+            if (!onPad) return pos;
+            fallback=pos;
         }
-        return null;
+        return fallback;
     }
 
     // 每列最高非空气方块必须正好是承载面。同时检查从高空下降到触地的整条通道。
@@ -257,7 +275,8 @@ final class Lander {
 
     private static boolean freeOfRocket(ServerLevel level,BlockPos pos) {
         var pad=RocketPorts.controller(level,pos.below());
-        return pad==null || !pad.pad || !overlaps(assembly(level,pad.center()),pos,approach(level,pos));
+        var center=pad!=null && pad.pad?pad.center():pos.below();
+        return !overlaps(assembly(level,center,false),pos,approach(level,pos));
     }
 
     private static boolean acceptable(ItemStack folded) {
@@ -297,6 +316,7 @@ final class Lander {
         if (player==null || player.level()!=level || !player.isAlive() || !player.mayBuild() || player.isSpectator()
                 || level.isOutsideBuildHeight(min.below()) || level.isOutsideBuildHeight(max) || !level.hasChunksAt(min,max)
                 || !level.getWorldBorder().isWithinBounds(min) || !level.getWorldBorder().isWithinBounds(max)) return false;
+        if (manual!=null && level instanceof ServerLevel world && !freeOfRocket(world,pos)) return false;
         for (int x:FEET) for (int z:FEET) {
             var foot=pos.offset(x,-1,z);
             var ground=level.getBlockState(foot);
@@ -402,7 +422,7 @@ final class Lander {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static RocketCore owner(Level level,BlockPos pos,BlockState state) {
+    static RocketCore owner(Level level,BlockPos pos,BlockState state) {
         if (!state.is(SHELL.get()) && !state.is(Rocket.block(Rocket.LANDER))) return null;
         var front=state.getValue(FACING);
         var root=state.is(SHELL.get())?pos.subtract(CELLS.get(state.getValue(PART)).offset(front)):pos;
@@ -410,7 +430,7 @@ final class Lander {
                 && core.lander && core.facing()==front?core:null;
     }
 
-    private static final class Shell extends Block {
+    static final class Shell extends Block {
         Shell() {
             super(Properties.of().strength(4f,8f).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK)
                     .isSuffocating((state,world,pos)->false).isViewBlocking((state,world,pos)->false)
