@@ -101,7 +101,7 @@ final class Factories {
             plan("micronizer","mill",3,"@sifter","+AXH*","+DDD*"),
             plan("coating","squeezer",3,"@pump","AXH","+D*","+D*"),
             plan("lithography","fitter",3,"@wiremill","+AXH*","+DDD*"),
-            plan("annealing","melter",4,"@freezer","+AXH*","DCCCD","+DDD*"),
+            plan("annealing","melter",3,"@freezer","+AXH*","DCCCD","+DDD*"),
             plan("deposition","squeezer",5,"@alloy","+AXH*","DCPCD","+DDD*"),
             plan("distillation","squeezer",3,"@pump","+AXH*","DDTDD","+DDD*"),
             plan("cracking","melter",3,"@pump","+AXH*","DDDDD","+DDD*"),
@@ -128,8 +128,7 @@ final class Factories {
         var grades=new LinkedHashMap<String,Integer>();
         for (var plan:PLANS) grades.put(plan.id,plan.tier);
         for (String part:COLUMN) grades.put(part,switch (part) {
-            case "duct" -> 3;
-            case "coil" -> 4;
+            case "duct","coil" -> 3;
             case "prism" -> 5;
             default -> 2;
         });
@@ -155,7 +154,9 @@ final class Factories {
     static String id(String part,int tier) {
         if (part.startsWith("@")) return machineId(part.substring(1),tier);
         String grade=tier==6?"ice":MachineGuide.TIERS.get(tier);
-        return (tier==minimum(part)?"":grade+"_")+"factory_"+part;
+        // 两款原有超导部件沿用无前缀注册名，数控档启用后仍使用 cnc_ 前缀。
+        int base=part.equals("annealing") || part.equals("coil") ? 4 : minimum(part);
+        return (tier==base?"":grade+"_")+"factory_"+part;
     }
 
     static List<String> variants(String part) {

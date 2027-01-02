@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "annealing",
+  "ticks": 160,
+  "first": {
+    "item": "miststar:ancient_debris_concentrate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:netherite_scrap",
+    "count": 1
+  }
+}

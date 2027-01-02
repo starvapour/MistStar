@@ -26,7 +26,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     static final DeferredHolder<MenuType<?>,MenuType<MachineMenu>> TYPE=MENUS.register("machine",
             ()->IMenuTypeExtension.create((id,inv,buf)->new MachineMenu(id,inv,
                     inv.player.level().getBlockEntity(buf.readBlockPos()) instanceof MachineEntity e?e:null)));
-    static final int DISCARD=16, DISCARD_WATER=17;
+    static final int DISCARD=16, DISCARD_EXTRA=17;
     static final int CLEAR=31, MARK=32, SECONDARY=40, TERTIARY=41, PART=42;
     static final int WATER_HIGH=22, INPUT_HIGH=23, OUTPUT_HIGH=24, ENERGY_CAP=25, FLUID_CAP=27, RATE_HIGH=29, STEP_COST=30;
     static final int BURN_TIME=31, BURN_DURATION=33, COMPUTE_DEMAND=35, COMPUTE_RECEIVED=37, OXYGEN=39;
@@ -41,7 +41,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     final String kind;
     final int tier,inputs,bodyWidth,height;
     final MachinePortState portOptions;
-    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,lineHead,stoneFuel,electrolyzer;
+    final boolean freezer,alloy,sawmill,secondary,fluidIn,fluidOut,lineHead,stoneFuel,electrolyzer,rockFormer;
 
     static void register(IEventBus bus) { MENUS.register(bus); }
 
@@ -61,6 +61,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         freezer=kind.equals("freezer");
         alloy=kind.equals("alloy");
         sawmill=kind.equals("sawmill");
+        rockFormer=e!=null && e.fluids.rockFormer;
         electrolyzer=e!=null && e.fluids.electrolyzer;
         stoneFuel=stoneFuel(e);
         inputs=e==null?0:MachinePorts.inputs(e);
@@ -90,7 +91,7 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
         partCount=parts==null?0:parts.getContainerSize();
         for (int i=0;i<2;i++) {
             boolean active=i<partCount;
-            addSlot(new Slot(active?parts:spare,active?i:i+1,(fluidIn?48:39)+25*i,78) {
+            addSlot(new Slot(active?parts:spare,active?i:i+1,(rockFormer?100:fluidIn?48:39)+25*i,78) {
                 @Override public boolean isActive() { return active; }
                 @Override public boolean mayPickup(Player player) { return active; }
                 @Override public boolean mayPlace(ItemStack stack) {
@@ -122,6 +123,15 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     @Override public int signalState() { return signal.get(); }
 
     private void machineSlot(Container inventory,int position,int x,int y,boolean active) {
+        // 原造石机的投桶和退桶格只在有旧物品时显示，取空后关闭。
+        if (rockFormer && (position<2 || position==4)) {
+            addSlot(new Slot(inventory,position,188,24+24*(position==4?2:position)) {
+                @Override public boolean isActive() { return hasItem(); }
+                @Override public boolean mayPickup(Player player) { return hasItem(); }
+                @Override public boolean mayPlace(ItemStack stack) { return false; }
+            });
+            return;
+        }
         addSlot(new Slot(inventory,position,x,y) {
             @Override public boolean isActive() { return active; }
             @Override public boolean mayPickup(Player player) { return active; }
@@ -187,10 +197,10 @@ final class MachineMenu extends AbstractContainerMenu implements RedstoneMenu {
     @Override public boolean clickMenuButton(Player player,int id) {
         if (player.containerMenu!=this || !stillValid(player) || player.isSpectator()
                 || !player.mayBuild() || !player.level().mayInteract(player,machine.getBlockPos())) return false;
-        if (id==DISCARD || id==DISCARD_WATER) {
-            boolean water=id==DISCARD_WATER;
-            if (water?(!freezer || cooling()):(!fluidIn || freezer && !cooling())) return false;
-            if (!machine.discardInput(water)) return false;
+        if (id==DISCARD || id==DISCARD_EXTRA) {
+            boolean alternate=id==DISCARD_EXTRA;
+            if (alternate?(!rockFormer && (!freezer || cooling())):(!fluidIn || freezer && !cooling())) return false;
+            if (!machine.discardInput(alternate)) return false;
             broadcastChanges();
             return true;
         }

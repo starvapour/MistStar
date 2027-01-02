@@ -52,6 +52,7 @@ final class MachinePorts {
     private static IItemHandler items(MachineEntity e,Direction side,FactoryPorts.Port port) {
         if (e.kind.equals("pump") || e.fluids.electrolyzer) return null;
         int access=MachinePortState.material(port==null?configured(e,side):port.mode());
+        if (e.fluids.rockFormer && access==INPUT) return null;
         return access==INPUT || access==OUTPUT?new Cargo(e,side,access,false,port):null;
     }
 
@@ -157,8 +158,8 @@ final class MachinePorts {
     static int inputs(MachineEntity e) {
         if (e.assembler!=null) return MachineAssembler.SIZE;
         return switch (e.kind) {
-            case "alloy","freezer","squeezer","roller","wiremill","sifter","mill","molder","fitter","melter","rock_former" -> 2;
-            case "pump","electrolyzer" -> 0;
+            case "alloy","freezer","squeezer","roller","wiremill","sifter","mill","molder","fitter","melter" -> 2;
+            case "pump","electrolyzer","rock_former" -> 0;
             default -> 1;
         };
     }
@@ -342,7 +343,8 @@ final class MachinePorts {
             boolean freezer=e.kind.equals("freezer");
             boolean cold=freezer && routes!=null && e.mode==4;
             boolean fill=pull && freezer && !cold && water>0 && e.water<e.fluidCapacity();
-            boolean fluid=water>0 && (pull?(!freezer || cold) && e.fluids.inlet && e.fluids.input.getAmount()<e.fluidCapacity():
+            boolean fluid=water>0 && (pull?(!freezer || cold) && e.fluids.inlet && (e.fluids.input.getAmount()<e.fluidCapacity()
+                    || e.fluids.rockFormer && e.fluids.output.getAmount()<e.fluidCapacity()):
                     e.fluids.outlet && (!e.fluids.output.isEmpty() || !e.fluids.oxygen.isEmpty()));
             boolean cargo=items>0 && (pull?hasRoom(e):!e.getItem(2).isEmpty() || !e.getItem(4).isEmpty()
                     || e.kind.equals("sawmill") && !e.getItem(5).isEmpty() || spentBucket(e) || e.assembler!=null);
@@ -368,6 +370,7 @@ final class MachinePorts {
                 boolean sent=false;
                 if (target!=null) {
                     var moved=!pull?pushFluid(tank,target)
+                            :e.fluids.rockFormer?pullRockFeed(e,tank,target)
                             :routes!=null && (e.kind.equals("squeezer") || e.kind.equals("melter") || cold)?pullFeed(e,tank,target)
                             :e.kind.equals("squeezer")?pullSteam(tank,target)
                             :e.kind.equals("melter") || e.fluids.electrolyzer?FluidUtil.tryFluidTransfer(tank,target,WATER.copyWithAmount(water),true)
@@ -389,6 +392,21 @@ final class MachinePorts {
             else move(e,here,handler);
             if (items<before) cursor=(index+1)%count;
         }
+    }
+
+    // 同一管网同时供给两种介质时先补足开工所需的一桶熔岩，避免清水占满每刻流量。
+    private FluidStack pullRockFeed(MachineEntity machine,IFluidHandler tank,IFluidHandler source) {
+        int lava=machine.fluids.output.getAmount();
+        if (lava<1000) {
+            var moved=FluidUtil.tryFluidTransfer(tank,source,new FluidStack(Fluids.LAVA,Math.min(water,1000-lava)),true);
+            if (!moved.isEmpty()) return moved;
+        }
+        if (machine.fluids.input.getAmount()<machine.fluidCapacity()) {
+            var moved=FluidUtil.tryFluidTransfer(tank,source,WATER.copyWithAmount(water),true);
+            if (!moved.isEmpty()) return moved;
+        }
+        return lava>=1000 && lava<machine.fluidCapacity()
+                ?FluidUtil.tryFluidTransfer(tank,source,new FluidStack(Fluids.LAVA,water),true):FluidStack.EMPTY;
     }
 
     // 多仓上游按介质试取，避免第一仓的液体挡住相邻的气体

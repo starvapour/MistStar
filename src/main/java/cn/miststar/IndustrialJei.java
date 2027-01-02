@@ -151,11 +151,7 @@ final class IndustrialJei {
     static void catalysts(IRecipeCatalystRegistration registration) {
         for (int tier=2;tier<MachineGuide.TIERS.size();tier++)
             registration.addRecipeCatalysts(RecipeTypes.CRAFTING,Machines.item(MachineGuide.TIERS.get(tier)+"_assembler"));
-        for (var operation:OPERATIONS.values()) if (!operation.line.isEmpty()
-                && operation.minimum==Factories.minimum(operation.line)) {
-            for (int tier=0;tier<=6;tier++)
-                registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,Machines.item(Factories.id(operation.line,tier)));
-        }
+        // 装配用途由各图纸的输入槽索引。注册为整个装配类别的催化剂会让专件命中全部图纸。
         pages((key,op)->{
             for (int tier=op.minimum;tier<=op.maximum;tier++) {
                 if (!op.line.isEmpty())
@@ -268,7 +264,15 @@ final class IndustrialJei {
         private static Component retained(IndustrialRecipe recipe) {
             if (recipe.line().equals("lithography")) return text("photomask");
             if (recipe.kind().equals("melter") && ReactorGases.isSteam(recipe.outputFluid())) return text("steam_coil");
-            return text(recipe.kind().equals("rock_former")?"lava":"kept");
+            return text("kept");
+        }
+
+        private static Component lavaUse(IndustrialRecipe recipe) {
+            return text(recipe.mode()==2?"lava_consumed":"lava");
+        }
+
+        private static Component amount(FluidStack stack) {
+            return stack.getHoverName().copy().append(" "+stack.getAmount()+" mB");
         }
 
         private static void fluid(IRecipeSlotBuilder slot,FluidStack stack) {
@@ -319,7 +323,8 @@ final class IndustrialJei {
 
         @Override public void setRecipe(IRecipeLayoutBuilder layout,Entry entry,IFocusGroup focuses) {
             var recipe=entry.recipe;
-            int inputs=recipe.getIngredients().size()+(recipe.inputFluid().isEmpty()?0:1);
+            var lava=recipe.lavaInput();
+            int inputs=recipe.getIngredients().size()+(recipe.inputFluid().isEmpty()?0:1)+(lava.isEmpty()?0:1);
             int outputs=(recipe.output().isEmpty()?0:1)+(recipe.byproduct().isEmpty()?0:1)
                     +(recipe.bark().isEmpty()?0:1)+(recipe.outputFluid().isEmpty()?0:1)+(entry.secondary.isEmpty()?0:1);
             int x=26-(inputs-1)*11;
@@ -337,7 +342,15 @@ final class IndustrialJei {
                 layout.addInputSlot(x,5).setStandardSlotBackground().addItemStacks(samples(recipe.second(),recipe.secondCount()));
                 x+=22;
             }
-            if (!recipe.inputFluid().isEmpty()) fluid(layout.addInputSlot(x,5),recipe.inputFluid());
+            if (!recipe.inputFluid().isEmpty()) {
+                fluid(layout.addInputSlot(x,5),recipe.inputFluid());
+                x+=22;
+            }
+            if (!lava.isEmpty()) {
+                var slot=layout.addInputSlot(x,5);
+                fluid(slot,lava);
+                slot.addRichTooltipCallback((view,tip)->tip.add(lavaUse(recipe)));
+            }
             int gap=outputs==4?18:22;
             x=outputs==4?97:127-(outputs-1)*11;
             if (!recipe.output().isEmpty()) {
@@ -374,6 +387,8 @@ final class IndustrialJei {
             var r=entry.recipe;
             arrow.draw(g,84-arrow.getWidth()/2,13-arrow.getHeight()/2);
             if (r.kind().equals("pump")) fit(g,text(r.firstCount()>0?"gas_layer":"source"),2,28,79,0x214e83);
+            else if (r.kind().equals("rock_former"))
+                fit(g,amount(r.inputFluid()).copy().append(" + ").append(amount(r.lavaInput())),2,28,164,0x214e83);
             else if (!r.inputFluid().isEmpty()) fit(g,text("input",r.inputFluid().getAmount()),2,28,79,0x214e83);
             else if (r.kind().equals("freezer") && r.mode()>=0)
                 fit(g,Component.translatable("machine.miststar.mode."+r.mode()),2,28,164,0x214e83);
@@ -392,7 +407,7 @@ final class IndustrialJei {
                 detail=Component.translatable("machine.miststar.mode."+r.mode());
             else if (!r.line().isEmpty()) detail=text("line",Machines.item(Factories.id(r.line(),r.tier())).getDescription());
             else if (r.mold()) detail=retained(r);
-            else if (r.kind().equals("rock_former")) detail=text("bucket");
+            else if (r.kind().equals("rock_former")) detail=lavaUse(r);
             else if (r.kind().equals("filler")) detail=text(r.mode()==0?"fill":"empty");
             else if (r.kind().equals("electrolyzer")) detail=Component.translatable("machine.miststar.electrolyzer_ports");
             if (detail!=null) fit(g,detail,2,67,r.line().isEmpty()?164:111,0x214e83);

@@ -93,6 +93,11 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
         industry=new IndustrialWork(this);
         assembler=kind.equals("assembler")?new MachineAssembler(this):null;
         portOptions=MachinePorts.inputs(this)>0 || fluids.inlet?MachinePortState.FULL:MachinePortState.NO_INPUT;
+        if (fluids.rockFormer && tier>=2) {
+            sides[1]=2; // 底部出料
+            sides[2]=sides[3]=1; // 左右均可接水或熔岩
+            sides[4]=3; // 背面供电
+        }
         push=tier>=3;
     }
 
@@ -291,9 +296,12 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
     }
 
     // 进料仓按当前界面分开清空，取消尚未结算的工序，保留物品、其他仓和已扣电量
-    boolean discardInput(boolean waterTank) {
+    boolean discardInput(boolean extraTank) {
         if (tier<2 || fluids.busy || level==null || level.isClientSide) return false;
-        if (waterTank) {
+        if (extraTank && fluids.rockFormer) {
+            if (fluids.output.isEmpty()) return false;
+            fluids.output=FluidStack.EMPTY;
+        } else if (extraTank) {
             if (!kind.equals("freezer") || water<=0) return false;
             water=0;
         } else {
@@ -438,7 +446,7 @@ final class MachineEntity extends MachineLight implements WorldlyContainer, Menu
 
     static boolean hasSecondary(String kind) {
         return switch (kind) {
-            case "sawmill","squeezer","mill","sifter","filler","rock_former" -> true;
+            case "sawmill","squeezer","mill","sifter","filler" -> true;
             default -> false;
         };
     }

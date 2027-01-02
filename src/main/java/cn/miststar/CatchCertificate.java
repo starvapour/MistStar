@@ -157,7 +157,7 @@ final class CatchCertificate extends BlockItem {
     }
 
     private static void deliver(ServerPlayer p,ItemStack stack) {
-        if (!CertificateBag.store(p,stack) && !p.addItem(stack)) p.drop(stack,false);
+        if (!CertificateBag.store(p,stack)) LandingLoot.deliver(p,stack);
     }
 
     private static String biome(ServerPlayer p,BlockPos pos) {
@@ -181,7 +181,12 @@ final class CatchCertificate extends BlockItem {
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void caught(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Mob fish) || !(event.getSource().getEntity() instanceof ServerPlayer p)
+        if (!(event.getEntity() instanceof Mob fish)) return;
+        if (event.getSource() instanceof LandingLoot hit && hit.landed(fish)) {
+            clear(fish);
+            return;
+        }
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p)
                 || !fish.getPersistentData().contains(MARK)) return;
         var tag=fish.getPersistentData().getCompound(MARK);
         clear(fish);

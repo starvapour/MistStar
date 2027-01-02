@@ -56,6 +56,7 @@ final class FigurineDrops {
 
     static int looting(DamageSource source,boolean credited) {
         if (!credited || !(source.getEntity() instanceof ServerPlayer player)) return 0;
+        if (source instanceof LandingLoot) return LandingLoot.LOOTING;
         // 弹射物自带发射武器记录，不能按箭命中时玩家手里的物品计算
         if (!source.is(DamageTypes.PLAYER_ATTACK) && !(source.getDirectEntity() instanceof Projectile)) return 0;
         return level(player.registryAccess(),source.getWeaponItem(),Enchantments.LOOTING);

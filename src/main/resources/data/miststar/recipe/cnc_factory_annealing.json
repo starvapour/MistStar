@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "FFF",
-    "JGJ",
-    "FJF"
+    "FXF",
+    "YGY",
+    " F "
   ],
   "key": {
     "F": {
@@ -13,8 +13,11 @@
     "G": {
       "item": "miststar:control_unit"
     },
-    "J": {
-      "tag": "c:wires/copper"
+    "X": {
+      "item": "miststar:heat_exchanger"
+    },
+    "Y": {
+      "tag": "c:wires/constantan"
     }
   },
   "result": {

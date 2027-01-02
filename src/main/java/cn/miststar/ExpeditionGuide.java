@@ -15,7 +15,7 @@ final class ExpeditionGuide {
     private static final Set<String> RESEARCH=Set.copyOf(Research.IDS);
     private static final Set<String> GEAR=Set.copyOf(Suit.IDS);
     private static final Map<String,String> PROCESS=Map.ofEntries(
-        Map.entry("rocket_alcu","alloy/vacuum"),Map.entry("rocket_hot_alloy","alloy/vacuum"),
+        Map.entry("rocket_alcu","melter/annealing"),Map.entry("rocket_hot_alloy","alloy/vacuum"),
         Map.entry("rocket_chamber","alloy/vacuum"),Map.entry("rocket_sheet","roller"),
         Map.entry("rocket_liner","roller/lathe"),Map.entry("rocket_pump_rotor","roller/lathe"),
         Map.entry("rocket_valve","roller/lathe"),Map.entry("rocket_nozzle","molder"),

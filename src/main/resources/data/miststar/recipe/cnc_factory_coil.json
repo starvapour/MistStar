@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "FJF",
-    "JGJ",
-    "FJF"
+    "FXF",
+    "YGY",
+    " F "
   ],
   "key": {
     "F": {
@@ -13,7 +13,10 @@
     "G": {
       "item": "miststar:control_unit"
     },
-    "J": {
+    "X": {
+      "item": "miststar:field_winding"
+    },
+    "Y": {
       "tag": "c:wires/copper"
     }
   },

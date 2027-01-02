@@ -2,10 +2,6 @@
   "type": "miststar:industry",
   "kind": "rock_former",
   "tier": 2,
-  "first": {
-    "item": "minecraft:lava_bucket"
-  },
-  "first_count": 1,
   "result": {
     "id": "minecraft:cobblestone",
     "count": 1
@@ -15,6 +11,5 @@
     "id": "minecraft:water",
     "amount": 50
   },
-  "mode": 0,
-  "mold": true
+  "mode": 0
 }

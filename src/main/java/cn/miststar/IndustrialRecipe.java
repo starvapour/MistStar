@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -78,10 +79,26 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
         String line();
         int mode();
         FluidStack fluid();
+        default FluidStack lava() { return FluidStack.EMPTY; }
+    }
+
+    // 造石机的第二进料仓常驻一桶熔岩，仅黑曜石在完工时消耗。
+    static final int LAVA_MB=1000;
+
+    FluidStack lavaInput() {
+        return kind.equals("rock_former") ? new FluidStack(Fluids.LAVA,LAVA_MB) : FluidStack.EMPTY;
+    }
+
+    boolean hasLava(FluidStack lava) {
+        return !kind.equals("rock_former") || lava.is(Fluids.LAVA) && lava.getAmount()>=LAVA_MB;
     }
 
     boolean complete(ItemStack a,ItemStack b,FluidStack fluid) {
-        return first.test(a) && a.getCount()>=firstCount && second.test(b) && b.getCount()>=secondCount
+        return complete(a,b,fluid,FluidStack.EMPTY);
+    }
+
+    boolean complete(ItemStack a,ItemStack b,FluidStack fluid,FluidStack lava) {
+        return hasLava(lava) && first.test(a) && a.getCount()>=firstCount && second.test(b) && b.getCount()>=secondCount
                 && (inputFluid.isEmpty() || FluidStack.isSameFluidSameComponents(inputFluid,fluid)
                 && fluid.getAmount()>=inputFluid.getAmount());
     }
@@ -95,7 +112,7 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
     @Override public boolean matches(RecipeInput in,Level level) {
         return in instanceof Input machine && machine.kind().equals(kind) && acceptsTier(machine.tier())
                 && (line.isEmpty() || line.equals(machine.line())) && (mode<0 || mode==machine.mode())
-                && complete(in.size()>0?in.getItem(0):ItemStack.EMPTY,in.size()>1?in.getItem(1):ItemStack.EMPTY,machine.fluid());
+                && complete(in.size()>0?in.getItem(0):ItemStack.EMPTY,in.size()>1?in.getItem(1):ItemStack.EMPTY,machine.fluid(),machine.lava());
     }
 
     @Override public boolean canCraftInDimensions(int width, int height) {
@@ -124,6 +141,9 @@ record IndustrialRecipe(String kind,int tier,String line,Ingredient first,int fi
             return DataResult.error(()->"Missing ingredient or incorrect count");
         if (firstCount==0 && inputFluid.isEmpty() || mold && (firstCount==0 || secondCount==0 && inputFluid.isEmpty()))
             return DataResult.error(()->"An operation must consume an input");
+        if (kind.equals("rock_former") && (mode<0 || mode>2 || firstCount!=0 || !inputFluid.is(Fluids.WATER)
+                || !byproduct.isEmpty() || !outputFluid.isEmpty()))
+            return DataResult.error(()->"Rock forming requires water and a lava reservoir");
         if (!bark.isEmpty() && !kind.equals("sawmill")) return DataResult.error(()->"Bark needs a sawmill");
         if (!byproduct.isEmpty() && !MachineEntity.hasSecondary(kind))
             return DataResult.error(()->"No secondary output for "+kind);

@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "annealing",
+  "ticks": 120,
+  "first": {
+    "item": "miststar:alnico_billet"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:alnico_ingot",
+    "count": 1
+  }
+}

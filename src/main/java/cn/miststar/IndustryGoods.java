@@ -26,6 +26,7 @@ final class IndustryGoods {
             "field_winding","servo","etchant","polished_wafer","etched_board","capacitor",
             "control_unit","vacuum_substrate","superconducting_core","flux_crystal","resonant_matrix","vein_core",
             "manganese_tin_charge","manganese_iron_charge","aluminum_copper_charge",
+            "spring_steel_billet","alnico_billet","rocket_alcu_billet","ancient_debris_concentrate",
             "nickel_contact_board","tinned_copper_wire","galvanized_rotor","silver_clad_wire",
             "gold_contact_substrate","ceramic_coated_winding","nickel_sealed_magnet","iridium_contact_plate",
             "drive_shaft","heat_exchanger","laminated_stator","flux_coupler",

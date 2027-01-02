@@ -1,25 +1,20 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "FXF",
-    "YGY",
-    " F "
-  ],
-  "key": {
-    "F": {
+  "ingredients": [
+    {
+      "item": "miststar:cnc_factory_annealing"
+    },
+    {
       "tag": "c:plates/magnalium"
     },
-    "G": {
-      "item": "miststar:superconducting_core"
-    },
-    "X": {
+    {
       "item": "miststar:heat_exchanger"
     },
-    "Y": {
-      "tag": "c:wires/constantan"
+    {
+      "item": "miststar:superconducting_core"
     }
-  },
+  ],
   "result": {
     "id": "miststar:factory_annealing",
     "count": 1

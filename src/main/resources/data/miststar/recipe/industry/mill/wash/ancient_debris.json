@@ -1,0 +1,19 @@
+{
+  "type": "miststar:industry",
+  "kind": "mill",
+  "tier": 3,
+  "first": {
+    "item": "minecraft:ancient_debris"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:ancient_debris_concentrate",
+    "count": 3
+  },
+  "ticks": 160,
+  "input_fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "line": "wash"
+}

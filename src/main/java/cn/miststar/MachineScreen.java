@@ -61,10 +61,13 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         if (menu.hasMarker()) control(15,103,85,126);
         if (menu.freezer) {
             for (int i=0;i<ICE.length;i++) mode(i,56+25*i,85,ICE[i],Component.translatable("machine.miststar.mode."+i));
-            discard(MachineMenu.DISCARD_WATER,()->30,()->78,()->!menu.cooling(),()->menu.value(4),
+            discard(MachineMenu.DISCARD_EXTRA,()->30,()->78,()->!menu.cooling(),()->menu.value(4),
                     ()->new FluidStack(Fluids.WATER,1).getHoverName());
         }
-        if (menu.fluidIn) discard(MachineMenu.DISCARD,()->menu.electrolyzer?51:30,()->menu.electrolyzer?89:78,
+        if (menu.rockFormer) {
+            discard(MachineMenu.DISCARD,()->ROCK_X[0]+3,()->90,()->true,()->menu.value(18),()->cellMedium(0).getHoverName());
+            discard(MachineMenu.DISCARD_EXTRA,()->ROCK_X[1]+3,()->90,()->true,()->menu.value(20),()->cellMedium(1).getHoverName());
+        } else if (menu.fluidIn) discard(MachineMenu.DISCARD,()->menu.electrolyzer?51:30,()->menu.electrolyzer?89:78,
                 ()->menu.electrolyzer || fluidVisible(true),()->menu.value(18),()->menu.fluid(true).getHoverName());
         if (menu.kind.equals("rock_former") || menu.kind.equals("filler")) {
             var icons=menu.kind.equals("filler")?FILL:ROCK;
@@ -149,7 +152,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
                 if (!preview.isEmpty()) tip=label("quantity",preview.getHoverName(),preview.getCount());
             }
         }
-        if (tip==null && menu.electrolyzer) tip=electrolysisTip(mx,my);
+        if (tip==null && (menu.electrolyzer || menu.rockFormer)) tip=cellTip(mx,my);
         if (tip==null) renderTooltip(g,mx,my);
         else g.renderTooltip(font,font.split(tip,184),mx,my);
     }
@@ -172,7 +175,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         }
         if (!menu.electrolyzer) {
             if (menu.inputs>0) fit(g,label("input"),wide()?67:63,29,48,0xff00567a,true);
-            else fit(g,label("intake"),67,46,50,0xff00567a,true);
+            else if (!menu.rockFormer) fit(g,label("intake"),67,46,50,0xff00567a,true);
             fit(g,label("output"),menu.sawmill?165:wide()?161:142,29,46,0xff803600,true);
         }
         int supply=menu.stoneFuel?IN:FE;
@@ -187,7 +190,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
                 }
                 continue;
             }
-            well(g,slot.x,slot.y,i<2?IN:i==2 || i>=MachineMenu.SECONDARY?OUT:i==3?supply:0);
+            well(g,slot.x,slot.y,i<2?(menu.rockFormer?OUT:IN):i==2 || i>=MachineMenu.SECONDARY?OUT:i==3?supply:0);
             if (slot.hasItem()) continue;
             if (i==3 && !menu.stoneFuel) bolt(g,slot.x,slot.y);
             if (i<3 && recipe!=null) {
@@ -202,7 +205,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         if (menu.tier>=2) electric(g);
         else if (menu.stoneFuel) fuel(g);
         else manual(g);
-        if (menu.electrolyzer) electrolysis(g);
+        if (menu.electrolyzer || menu.rockFormer) cells(g);
         else {
             if (fluidVisible(true)) fluid(g,true);
             if (menu.paired()) {
@@ -227,7 +230,7 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         return menu.getSlot(MachineMenu.PART+menu.partCount-1).x+24;
     }
 
-    private int partLabelWidth() { return (menu.paired()?185:menu.bodyWidth)-partLabelX()-8; }
+    private int partLabelWidth() { return (menu.paired() || menu.rockFormer?185:menu.bodyWidth)-partLabelX()-8; }
 
     private Component partsTip() {
         var tip=label("part_help").copy();
@@ -269,10 +272,11 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
     private int arrow() { return menu.electrolyzer?85:wide()?99:91; }
 
     private static final int[] CELL_X={48,130,174};
+    private static final int[] ROCK_X={35,71};
     private FluidStack cellMedium(int i) {
         return new FluidStack(switch (i) {
             case 0 -> Fluids.WATER;
-            case 1 -> ReactorGases.hydrogen();
+            case 1 -> menu.rockFormer?Fluids.LAVA:ReactorGases.hydrogen();
             default -> ReactorGases.oxygen();
         },1);
     }
@@ -281,29 +285,34 @@ public final class MachineScreen extends MachinePanel<MachineMenu> {
         return menu.value(i==0?18:i==1?20:MachineMenu.OXYGEN);
     }
 
-    private Component electrolysisTip(int mx,int my) {
-        for (int i=0;i<CELL_X.length;i++) {
-            int x=CELL_X[i];
-            if (isHovering(x,23,TANK_W,HEIGHT,mx,my) || isHovering(x-10,78,40,10,mx,my))
-                return mediumTip(i==0,cellMedium(i),cellAmount(i));
+    private Component cellTip(int mx,int my) {
+        int[] positions=menu.rockFormer?ROCK_X:CELL_X;
+        int width=menu.rockFormer?32:42;
+        for (int i=0;i<positions.length;i++) {
+            int x=positions[i];
+            if (isHovering(x,23,TANK_W,HEIGHT,mx,my) || isHovering(x+(TANK_W-width)/2,78,width,10,mx,my))
+                return mediumTip(i==0 || menu.rockFormer,cellMedium(i),cellAmount(i));
         }
         return null;
     }
 
-    private void electrolysis(GuiGraphics g) {
-        for (int i=0;i<CELL_X.length;i++) {
-            int x=CELL_X[i];
+    private void cells(GuiGraphics g) {
+        int[] positions=menu.rockFormer?ROCK_X:CELL_X;
+        for (int i=0;i<positions.length;i++) {
+            int x=positions[i];
             var medium=cellMedium(i);
-            int color=i==0?0xff3f76e4:ReactorGases.tint(medium.getFluid());
-            tank(g,x,23,medium,cellAmount(i),menu.fluidCapacity(),color,i==0?IN:OUT);
-            fit(g,medium.getHoverName(),x+TANK_W/2,79,42,i==0?0xff00567a:0xff803600,true);
+            boolean input=i==0 || menu.rockFormer;
+            int color=i==0?0xff3f76e4:menu.rockFormer?0xffffffff:ReactorGases.tint(medium.getFluid());
+            tank(g,x,23,medium,cellAmount(i),menu.fluidCapacity(),color,input?IN:OUT);
+            fit(g,medium.getHoverName(),x+TANK_W/2,79,menu.rockFormer?32:42,input?0xff00567a:0xff803600,true);
         }
-        fit(g,Component.translatable("machine.miststar.electrolyzer_ports"),menu.bodyWidth/2,104,menu.bodyWidth-24,DARK,true);
+        if (menu.electrolyzer)
+            fit(g,Component.translatable("machine.miststar.electrolyzer_ports"),menu.bodyWidth/2,104,menu.bodyWidth-24,DARK,true);
     }
 
     private boolean fluidVisible(boolean input) {
         if (menu.freezer) return input?menu.cooling():menu.recovery();
-        return !menu.electrolyzer && (input?menu.fluidIn:menu.fluidOut);
+        return !menu.electrolyzer && !menu.rockFormer && (input?menu.fluidIn:menu.fluidOut);
     }
 
     private static int pairX(int slot) { return 185+slot*(TANK_W+2); }

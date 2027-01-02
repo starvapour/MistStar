@@ -1194,7 +1194,7 @@ final class AtlasTree {
         link("factory_micronizer","machine_mill","ore_gems_crystals","factory_sorting","factory_coating");
         link("factory_coating","factory_lathe","factory_annealing","factory_lithography");
         link("factory_lithography","factory_etch","factory_evaporation","factory_deposition","machine_server");
-        link("factory_annealing","factory_cryo");
+        link("factory_annealing","factory_vacuum","factory_cryo","mineral_ancient_debris","alloy_spring_steel","alloy_alnico","rocket_alcu");
         link("mineral_natural_gas","mineral_crude_oil","factory_drilling","factory_distillation");
         link("factory_drilling","mineral_crude_oil","factory_distillation","machine_pump");
         link("factory_distillation","factory_evaporation","factory_cracking","factory_gas_turbine","factory_compression");
@@ -1288,7 +1288,7 @@ final class AtlasTree {
         link("ironbark_ingot","ironbark_sword","ironbark_pickaxe","ironbark_chestplate","ironbark_furnace");
         link("ironbark_furnace",Ironbark.ID,"ironbark_ingot");
         link("mineral_quartz_sand","mineral_quartz","inland_shards","quartz_edge_butterfly");
-        link("mineral_ancient_debris","deep_strata","first_upgrade");
+        link("mineral_ancient_debris","deep_strata","first_upgrade","factory_wash","factory_flotation","factory_fraction","factory_annealing");
         link("mineral_silicate_bloom","mineral_uranium","nuclear_wasteland","pinnacle_bird");
         link("mineral_banded_ore","mineral_copper","mineral_iron","mineral_zinc","mineral_lead","mineral_silver","mineral_cobalt");
         link("mineral_oil_sand","mineral_crude_oil");

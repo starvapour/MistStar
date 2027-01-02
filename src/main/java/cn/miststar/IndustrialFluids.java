@@ -21,13 +21,15 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 final class IndustrialFluids {
     private final MachineEntity e;
-    final boolean inlet,outlet,electrolyzer,pairedOutlets;
+    final boolean inlet,outlet,electrolyzer,pairedOutlets,rockFormer;
+    // 造石机的第二仓沿用 output 的存档与菜单通道，只作熔岩输入，不开放流体出口。
     FluidStack input=FluidStack.EMPTY,output=FluidStack.EMPTY,oxygen=FluidStack.EMPTY;
     boolean busy;
 
     IndustrialFluids(MachineEntity e) {
         this.e=e;
         electrolyzer=e.kind.equals("electrolyzer");
+        rockFormer=e.kind.equals("rock_former");
         inlet=inlet(e.kind,e.tier);
         outlet=outlet(e.kind) && (!e.kind.equals("freezer") || e.tier>=4);
         pairedOutlets=e.tier>=3 && (e.kind.equals("squeezer") || e.kind.equals("melter") || e.kind.equals("pump"));
@@ -73,6 +75,7 @@ final class IndustrialFluids {
         if (!inlet || stack.isEmpty() || stack.getFluidType()==Cocoon.TYPE.get()
                 || !PhaseTank.allowsTemperature(e.tier,stack.getFluidType().getTemperature(stack))) return false;
         return switch (e.kind) {
+            case "rock_former" -> stack.isComponentsPatchEmpty() && (stack.is(Fluids.WATER) || stack.is(Fluids.LAVA));
             case "filler" -> true;
             case "caster" -> e.industry.casts(stack);
             case "freezer" -> e.mode==4 && e.industry.lineFluid(stack);
@@ -164,7 +167,7 @@ final class IndustrialFluids {
             oxygenSlot=firstOxygen?0:1;
         }
 
-        boolean connects(boolean gas) { return !electrolyzer || gas==(access==2); }
+        boolean connects(boolean gas) { return rockFormer?!gas:!electrolyzer || gas==(access==2); }
 
         private boolean open() { return open(false); }
         private boolean open(boolean confirmed) {
@@ -179,13 +182,14 @@ final class IndustrialFluids {
             return lane<0?tank==oxygenSlot:lane==1;
         }
         private FluidStack contents(int tank) {
+            if (rockFormer) return tank==0?input:output;
             return access!=2?input:secondary(tank)?oxygen:output;
         }
         private int limit(int amount,FluidAction action) {
             if (amount<=0 || action.execute() && e.getLevel().isClientSide) return 0;
             return face==null?amount:e.ports.flow(e,amount,action.execute());
         }
-        @Override public int getTanks() { return access==2 && lane()<0 && dual()?2:1; }
+        @Override public int getTanks() { return rockFormer || access==2 && lane()<0 && dual()?2:1; }
         @Override public FluidStack getFluidInTank(int tank) {
             return tank>=0 && tank<getTanks() && open()?contents(tank).copy():FluidStack.EMPTY;
         }
@@ -193,17 +197,21 @@ final class IndustrialFluids {
             return tank>=0 && tank<getTanks() && open()?Math.max(e.fluidCapacity(),contents(tank).getAmount()):0;
         }
         @Override public boolean isFluidValid(int tank,FluidStack fluid) {
-            return tank==0 && access==1 && open() && accepts(fluid);
+            return access==1 && tank==(rockFormer && fluid.is(Fluids.LAVA)?1:0) && open() && accepts(fluid);
         }
         @Override public int fill(FluidStack fluid,FluidAction action) {
             boolean confirmed=intake!=null && intake.confirm(fluid,action);
             if (access!=1 || !open(confirmed) || !confirmed && !accepts(fluid)) return 0;
             var offered=fluid;
             fluid=feed(fluid);
-            if (!input.isEmpty() && !FluidStack.isSameFluidSameComponents(fluid,input)) return 0;
-            int n=limit(Math.min(e.fluidCapacity()-input.getAmount(),fluid.getAmount()),action);
+            boolean lava=rockFormer && fluid.is(Fluids.LAVA);
+            var held=lava?output:input;
+            if (!held.isEmpty() && !FluidStack.isSameFluidSameComponents(fluid,held)) return 0;
+            int n=limit(Math.min(e.fluidCapacity()-held.getAmount(),fluid.getAmount()),action);
             if (n>0 && action.execute()) {
-                input=fluid.copyWithAmount(input.getAmount()+n);
+                var filled=fluid.copyWithAmount(held.getAmount()+n);
+                if (lava) output=filled;
+                else input=filled;
                 e.changed();
             } else if (n>0 && intake!=null) intake.reserve(offered,n);
             return n;
@@ -240,7 +248,7 @@ final class IndustrialFluids {
 
     ItemInteractionResult interact(ItemStack stack,Player player,InteractionHand hand,Direction face,FactoryPorts.Port port) {
         boolean vertical=port==null && face.getAxis().isVertical();
-        if ((!inlet && !outlet) || port==null && face==e.getBlockState().getValue(Machines.FACING)
+        if (rockFormer || (!inlet && !outlet) || port==null && face==e.getBlockState().getValue(Machines.FACING)
                 || vertical && (!pairedOutlets || MachinePortState.material(e.sides[face==Direction.UP?0:1])!=2
                         || !FactoryPorts.paired(e))
                 || e.kind.equals("freezer") && input.isEmpty() && output.isEmpty() && (e.mode!=4 || e.standaloneSides==null)
@@ -290,7 +298,8 @@ final class IndustrialFluids {
     void inspect(Inspect.Rows lines) {
         boolean cryo=e.kind.equals("freezer");
         if (inlet && (!cryo || !input.isEmpty() || e.mode==4 && e.standaloneSides!=null))
-            reading(lines,"in",input,electrolyzer?Fluids.WATER:null);
+            reading(lines,"in",input,electrolyzer || rockFormer?Fluids.WATER:null);
+        if (rockFormer) reading(lines,"in",output,Fluids.LAVA);
         if (outlet && (!cryo || !output.isEmpty() || e.mode==4 && e.standaloneSides!=null))
             reading(lines,"out",output,electrolyzer?ReactorGases.hydrogen():null);
         if (dual()) reading(lines,"out",oxygen,electrolyzer?ReactorGases.oxygen():null);

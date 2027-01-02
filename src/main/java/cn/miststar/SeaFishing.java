@@ -319,29 +319,12 @@ final class SeaFishing {
             if (age%2==0) SpinningPackets.send(p,(int)tension,(int)Math.ceil(line),(int)Math.max(0,stamina),
                     Math.abs(side)<.15?0:side>0?1:-1,payout);
             if (line<=2 && stamina<=0 && distance<3.75 && input==1) {
-                String product=switch(species) {
-                    case "ridgeback_fish" -> "ridgeback_fish_raw";
-                    case "bipolar_eel" -> "bipolar_eel_meat";
-                    case "mudstripe_fish" -> "raw_mudstripe_fillet";
-                    case "silver_bream","leaper","sevenstripe_fish" -> species;
-                    default -> "";
-                };
-                if (!product.isEmpty()) {
-                    var item=BuiltInRegistries.ITEM.get(Cocoon.id(product));
-                    var drop=new net.minecraft.world.entity.item.ItemEntity(p.level(),m.getX(),m.getY(),m.getZ(),new ItemStack(item));
-                    drop.setDeltaMovement(inward.scale(.22).add(0,.25,0));
-                    if (item!=Items.AIR && p.serverLevel().addFreshEntity(drop)) {
-                        m.discard();
-                        p.awardStat(net.minecraft.stats.Stats.FISH_CAUGHT);
-                        CatchCertificate.award(p,species,catchBait,origin);
-                        FishSnatch.offer(p,drop);
-                        net.minecraft.world.entity.ExperienceOrb.award(p.serverLevel(),p.position(),3);
-                    }
-                } else {
-                    CatchCertificate.clear(m);
-                    CatchCertificate.award(p,species,catchBait,origin);
-                    m.setDeltaMovement(inward.scale(.38).add(0,.35,0));
+                if (!LandingLoot.land(p,m)) {
+                    finish(p,h,"lost");
+                    return;
                 }
+                p.awardStat(net.minecraft.stats.Stats.FISH_CAUGHT);
+                CatchCertificate.award(p,species,catchBait,origin);
                 finish(p,h,"landed");
             }
         }

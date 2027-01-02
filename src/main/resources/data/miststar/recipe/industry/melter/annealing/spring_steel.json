@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "annealing",
+  "ticks": 80,
+  "first": {
+    "item": "miststar:spring_steel_billet"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:spring_steel_ingot",
+    "count": 1
+  }
+}

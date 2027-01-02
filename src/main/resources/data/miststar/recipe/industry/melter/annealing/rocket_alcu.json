@@ -1,0 +1,15 @@
+{
+  "type": "miststar:industry",
+  "kind": "melter",
+  "tier": 3,
+  "line": "annealing",
+  "ticks": 100,
+  "first": {
+    "item": "miststar:rocket_alcu_billet"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:rocket_alcu",
+    "count": 1
+  }
+}

@@ -134,10 +134,9 @@ public final class GridPowerJei implements IModPlugin {
     @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         for (var source:SOURCES) {
             if (source.station()) {
-                for (int tier=0;tier<=6;tier++) {
+                for (int tier=source.minimum;tier<MachineGuide.TIERS.size();tier++) {
                     var head=Machines.item(Factories.id(source.id(),tier));
-                    if (tier>=source.minimum && tier<6) registration.addRecipeCatalysts(source.type,head);
-                    registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
+                    registration.addRecipeCatalysts(source.type,head);
                 }
             }
             for (int tier=source.minimum;tier<MachineGuide.TIERS.size();tier++)

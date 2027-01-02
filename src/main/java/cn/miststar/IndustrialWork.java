@@ -196,6 +196,7 @@ final class IndustrialWork {
     }
 
     boolean accepts(int slot,ItemStack stack) {
+        if (e.fluids.rockFormer) return false;
         if (e.kind.equals("filler")) return slot==0 && packable(stack);
         var a=slot==0?stack:e.getItem(0);
         var b=slot==1?stack:e.getItem(1);
@@ -355,7 +356,7 @@ final class IndustrialWork {
         if (e.kind.equals("filler")) return container();
         var a=e.getItem(0);
         var b=e.getItem(1);
-        if (a.isEmpty() && b.isEmpty() && e.fluids.input.isEmpty()) return null;
+        if (a.isEmpty() && b.isEmpty() && e.fluids.input.isEmpty() && !e.fluids.rockFormer) return null;
         Factories.Line line=null;
         boolean reserved=false;
         var selection=candidates(a,b);
@@ -400,6 +401,7 @@ final class IndustrialWork {
     }
 
     private boolean supplied(Job job) {
+        if (job.recipe!=null && !job.recipe.hasLava(e.fluids.output)) return false;
         return job.consumed.isEmpty() || FluidStack.isSameFluidSameComponents(job.consumed,e.fluids.input)
                 && e.fluids.input.getAmount()>=job.consumed.getAmount();
     }
@@ -433,6 +435,7 @@ final class IndustrialWork {
         var job=job();
         if (job==null) return 0;
         if (job==WAITING) return -3;
+        if (job.recipe!=null && !job.recipe.hasLava(e.fluids.output)) return -3;
         if (!supplied(job)) return job.consumed.is(Fluids.WATER)?-2:-3;
         return ready(job)?job.ticks:-1;
     }
@@ -545,6 +548,10 @@ final class IndustrialWork {
         }
         e.getItem(0).shrink(job.a);
         e.getItem(1).shrink(job.b);
+        if (e.kind.equals("rock_former") && job.recipe.mode()==2) {
+            e.fluids.output.shrink(IndustrialRecipe.LAVA_MB);
+            if (e.fluids.output.isEmpty()) e.fluids.output=FluidStack.EMPTY;
+        }
         if (gasWell(job)) e.fluids.finish(FluidStack.EMPTY,FluidStack.EMPTY,job.produced);
         else e.fluids.finish(job.consumed,job.produced,job.secondary());
         put(2,job.result);
