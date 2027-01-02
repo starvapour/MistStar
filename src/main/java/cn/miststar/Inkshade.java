@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Anonymous visitor. The commander's mask and orders are not species traits (ch.1512). */
 final class Inkshade extends PathfinderMob implements Specimen.Animated {
-    static final String ID="inkshade", DROP=ID+"_observation";
+    static final String ID="inkshade", DROP=ID+"_message_bead";
     static final float WIDTH=1.0625f, HEIGHT=1.9375f, EYE=1.594f;
     static final int WATCH=0, ROLL=1, OFFER=2, SENT=3, ROLL_TICKS=40;
     static DeferredHolder<EntityType<?>, EntityType<Inkshade>> TYPE;

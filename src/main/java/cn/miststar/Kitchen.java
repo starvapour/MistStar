@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -85,7 +87,8 @@ final class Kitchen {
         private final Map<Direction,VoxelShape> shapes=new EnumMap<>(Direction.class);
 
         private Stove(String station) {
-            super(Properties.ofFullCopy(Blocks.FURNACE).noOcclusion().pushReaction(PushReaction.BLOCK)
+            super(Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(3.5F)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK)
                     .lightLevel(state->state.getValue(BlockStateProperties.LIT)?12:0));
             this.station=station;
             registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH)

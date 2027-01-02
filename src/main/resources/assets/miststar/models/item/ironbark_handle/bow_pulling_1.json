@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "minecraft:item/bow_pulling_1",
+    "layer1": "miststar:item/ironbark_handle/bow_pulling_1"
+  }
+}

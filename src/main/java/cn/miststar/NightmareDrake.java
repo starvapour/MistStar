@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class NightmareDrake extends FlyingMob implements Specimen.Animated {
-    static final String ID="nightmare_drake",DROP=ID+"_observation";
+    static final String ID="nightmare_drake",DROP=ID+"_scute";
     static final double RADIUS=18.46875,HEIGHT=18.9375,BASE=9;
     static final int FIRST=88,STEP=26,SLOTS=3;
     static final NightmareDrakeGeometry RIG=new NightmareDrakeGeometry();

@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 @net.neoforged.fml.common.EventBusSubscriber(modid="miststar")
 public final class Dragonbird extends FlyingMob {
-    static final String ID="crimson_ring_dragonbird",DROP=ID+"_feather_observation";
+    static final String ID="crimson_ring_dragonbird",DROP=ID+"_feather";
     static final float WIDTH=.9375f,HEIGHT=.9375f;
     static DeferredHolder<EntityType<?>, EntityType<Dragonbird>> TYPE;
     private static final ResourceLocation SEA=ResourceLocation.parse("miststar:rainbow_shelf");

@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:magnet_grass_observation"
+      "item": "miststar:magnet_grass_fibers"
     },
     {
-      "item": "miststar:magnet_grass_observation"
+      "item": "miststar:magnet_grass_fibers"
     }
   ],
   "result": {

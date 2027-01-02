@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.*;
 
 final class DeadThunderwood extends RotatedPillarBlock {
     static final String ID="thunderwood_mottled_standing_remains",LOG=ID+"_log",NEEDLES=ID+"_needles",END=ID+"_chipped_end";
-    static final String CHIP="thunderwood_hollow_relic_chip",LEAF="prismatic_deadthorn_leaf";
+    static final String CHIP="thunderwood_hollow_relic_chip",LEAF="forked_thunderwood_needle";
     static final IntegerProperty MOTTLE=IntegerProperty.create("mottle",0,3);
     static final BooleanProperty BORE=BooleanProperty.create("bore");
     static final DirectionProperty TIP=BlockStateProperties.HORIZONTAL_FACING;

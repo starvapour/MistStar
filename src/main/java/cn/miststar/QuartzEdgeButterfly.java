@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class QuartzEdgeButterfly extends FlyingMob implements HarvestAnimal.Target {
     @Override public int harvestRemaining(Vec3 hit) { return rest; }
 
-    static final String ID="quartz_edge_butterfly",DROP=ID+"_observation",EGG=ID+"_egg_observation";
+    static final String ID="quartz_edge_butterfly",DROP=ID+"_wing_blade",EGG=ID+"_egg";
     static final float WIDTH=.5625f,HEIGHT=.4375f,LIFT=.1875f,SPAN=.41f;
     static DeferredHolder<EntityType<?>, EntityType<QuartzEdgeButterfly>> TYPE;
     private static final EntityDataAccessor<Boolean> LAYING=SynchedEntityData.defineId(QuartzEdgeButterfly.class,EntityDataSerializers.BOOLEAN);

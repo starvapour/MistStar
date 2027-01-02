@@ -42,7 +42,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:hostwood_tree_branch_sample",
+              "name": "miststar:hostwood_tree_branch_segment",
               "conditions": [
                 {
                   "condition": "minecraft:survives_explosion"

@@ -120,6 +120,17 @@ public final class PlanetEcology {
                 || item instanceof BlockItem block && foreignPlant(block.getBlock());
     }
 
+    // 图鉴过滤外来素材，实际使用只拦截动物引入。外带种苗按原版规则种植和生长。
+    private static boolean animalBlock(Block block) {
+        return block==Blocks.BEE_NEST || block==Blocks.TURTLE_EGG || block==Blocks.FROGSPAWN || block==Blocks.SNIFFER_EGG;
+    }
+
+    private static boolean animalItem(Item item) {
+        return item==Items.EGG || item instanceof BlockItem block && animalBlock(block.getBlock())
+                || (item instanceof MobBucketItem || item instanceof SpawnEggItem)
+                && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft");
+    }
+
     private static void deny(PlayerInteractEvent.RightClickItem event) {
         event.setCancellationResult(InteractionResult.FAIL);
         event.setCanceled(true);
@@ -127,30 +138,27 @@ public final class PlanetEcology {
 
     @SubscribeEvent
     public static void use(PlayerInteractEvent.RightClickItem event) {
-        if (nativeWorld(event.getLevel()) && foreignItem(event.getItemStack().getItem())) deny(event);
+        if (nativeWorld(event.getLevel()) && animalItem(event.getItemStack().getItem())) deny(event);
     }
 
     @SubscribeEvent
     public static void placing(BlockEvent.EntityPlaceEvent event) {
         if (event.getLevel() instanceof Level level && nativeWorld(level)
-                && foreignPlant(event.getPlacedBlock().getBlock())) event.setCanceled(true);
+                && animalBlock(event.getPlacedBlock().getBlock())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void interact(PlayerInteractEvent.RightClickBlock event) {
         var level=event.getLevel();
         if (!nativeWorld(level)) return;
-        if (foreignItem(event.getItemStack().getItem())) {
+        if (animalItem(event.getItemStack().getItem())) {
             event.setUseItem(TriState.FALSE);
             return;
         }
         if (!event.getItemStack().is(Items.BONE_MEAL)) return;
         var pos=event.getPos();
         var state=level.getBlockState(pos);
-        if (foreignPlant(state.getBlock())) {
-            event.setUseItem(TriState.FALSE);
-            return;
-        }
+        // 保留已有植株的催熟，只阻止向空水域撒骨粉凭空取得海草或珊瑚。
         if (state.getBlock() instanceof BonemealableBlock plant && plant.isValidBonemealTarget(level,pos,state)) return;
         if (level.getBlockState(pos.relative(event.getFace())).is(Blocks.WATER)) event.setUseItem(TriState.FALSE);
     }
@@ -158,21 +166,16 @@ public final class PlanetEcology {
     static void dispensers() {
         // 只包装已有特殊行为。岚星鱼桶复用原版行为，因此运行时还需检查实际物品。
         for (var item:BuiltInRegistries.ITEM) {
-            if (!(item==Items.CARVED_PUMPKIN || item==Items.JACK_O_LANTERN || item instanceof SpawnEggItem || item instanceof MobBucketItem || item==Items.EGG
-                || item==Items.DRIED_KELP || item==Items.DRIED_KELP_BLOCK
-                || item==Items.APPLE || item==Items.GOLDEN_APPLE || item==Items.ENCHANTED_GOLDEN_APPLE
-                || item==Items.GOLDEN_CARROT || item==Items.GLISTERING_MELON_SLICE || item==Items.MELON_SLICE
-                || item==Items.BEETROOT || item==Items.WHEAT || item==Items.BAKED_POTATO || item==Items.POISONOUS_POTATO)
-                    || !foreignItem(item)) continue;
+            if (!animalItem(item) || !DispenserBlock.DISPENSER_REGISTRY.containsKey(item)) continue;
             var behavior=DispenserBlock.DISPENSER_REGISTRY.get(item);
             DispenserBlock.registerBehavior(item,(source,stack) ->
-                    nativeWorld(source.level()) && foreignItem(stack.getItem()) ? stack : behavior.dispense(source,stack));
+                    nativeWorld(source.level()) && animalItem(stack.getItem()) ? stack : behavior.dispense(source,stack));
         }
         var original=DispenserBlock.DISPENSER_REGISTRY.get(Items.BONE_MEAL);
         DispenserBlock.registerBehavior(Items.BONE_MEAL,(source,stack) -> {
             var pos=source.pos().relative(source.state().getValue(DispenserBlock.FACING));
             var target=source.level().getBlockState(pos);
-            if (nativeWorld(source.level()) && (target.is(Blocks.WATER) || foreignPlant(target.getBlock()))) return stack;
+            if (nativeWorld(source.level()) && target.is(Blocks.WATER)) return stack;
             return original.dispense(source,stack);
         });
     }

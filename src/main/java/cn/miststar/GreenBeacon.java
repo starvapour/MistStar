@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Chapter 558. A single stationary point of light represents a whole colony. */
 final class GreenBeacon extends WaterAnimal {
-    static final String ID="green_beacon_colony", DROP=ID+"_observation", FOLIO="green_beacon_individual_study_folio";
+    static final String ID="green_beacon_colony", DROP=ID+"_light_cluster", FOLIO="green_beacon_individual_study_folio";
     static DeferredHolder<EntityType<?>, EntityType<GreenBeacon>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");

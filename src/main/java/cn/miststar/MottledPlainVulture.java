@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class MottledPlainVulture extends FlyingMob {
-    static final String ID="mottled_plain_vulture", DROP=ID+"_feather_observation";
+    static final String ID="mottled_plain_vulture", DROP=ID+"_feather";
     static final float WIDTH=1.76f, HEIGHT=.66f;
     static DeferredHolder<EntityType<?>, EntityType<MottledPlainVulture>> TYPE;
     private static final EntityDataAccessor<Boolean> EATING=SynchedEntityData.defineId(MottledPlainVulture.class,EntityDataSerializers.BOOLEAN);

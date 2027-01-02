@@ -14,7 +14,7 @@
           "children": [
             {
               "type": "minecraft:item",
-              "name": "miststar:canyon_sideways_sapling_observation",
+              "name": "miststar:canyon_sideways_sapling_cutting",
               "conditions": [
                 {
                   "condition": "minecraft:any_of",
@@ -46,7 +46,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:canyon_sideways_sapling_harvest"
+              "name": "miststar:canyon_sideways_sapling_twig"
             }
           ]
         }

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:longbody_twistworm_tissue_sample"
+      "item": "miststar:longbody_twistworm_luminous_skin"
     },
     {
       "tag": "miststar:process_luminous_colony"

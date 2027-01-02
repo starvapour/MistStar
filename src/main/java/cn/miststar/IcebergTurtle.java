@@ -18,7 +18,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
 final class IcebergTurtle extends WaterAnimal {
-    static final String ID="iceberg_turtle",DROP=ID+"_shell_sample";
+    static final String ID="iceberg_turtle",DROP=ID+"_scute";
     static final DeferredHolder<EntityType<?>, EntityType<IcebergTurtle>> TYPE=Wildlife.animal(ID,IcebergTurtle::new,2.1f,1.08f,
             ()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,32).add(Attributes.ARMOR,12));
     private Vec3 shelter,course=Vec3.ZERO;

@@ -89,7 +89,7 @@ final class TritubeNozzle extends Item {
     }
 
     @Override public boolean isValidRepairItem(ItemStack stack,ItemStack material) {
-        return material.is(Wildlife.get("triple_tube_fish_specimen"));
+        return material.is(Wildlife.get("triple_tube_fish_sensory_tubes"));
     }
 
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {

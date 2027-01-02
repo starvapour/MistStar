@@ -14,7 +14,7 @@
           "children": [
             {
               "type": "minecraft:item",
-              "name": "miststar:cliff_crack_seedling_observation",
+              "name": "miststar:sea_cliff_sprout",
               "conditions": [
                 {
                   "condition": "minecraft:any_of",
@@ -46,7 +46,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:cliff_crack_seedling_harvest"
+              "name": "miststar:cliff_crack_seedling_leaf"
             }
           ]
         }

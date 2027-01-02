@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class CrookedTubeGnat extends PathfinderMob {
-    static final String ID="crooked_tube_gnat", DROP=ID+"_specimen";
+    static final String ID="crooked_tube_gnat", DROP=ID+"_proboscis";
     static final float WIDTH=.175f,HEIGHT=.10f,LIFT=HEIGHT*.5f;
     static DeferredHolder<EntityType<?>, EntityType<CrookedTubeGnat>> TYPE;
     private static final DustParticleOptions FLECK=new DustParticleOptions(new Vector3f(.15f,.14f,.15f),.27f);

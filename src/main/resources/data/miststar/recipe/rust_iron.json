@@ -2,7 +2,7 @@
   "type": "minecraft:smelting",
   "category": "misc",
   "ingredient": {
-    "item": "miststar:ruststone_creature_shell_sample"
+    "item": "miststar:ruststone_creature_streaked_shell"
   },
   "result": {
     "id": "minecraft:iron_nugget",

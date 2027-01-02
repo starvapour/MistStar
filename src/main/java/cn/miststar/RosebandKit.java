@@ -26,7 +26,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class RosebandKit extends PathfinderMob {
-    static final String ID="roseband_kit",DROP=ID+"_observation";
+    static final String ID="roseband_kit",DROP=ID+"_cheek_fur";
     static final int WATCH=0,HOP=1,BEG=2;
     static final float WIDTH=.933f,HEIGHT=.444f;
     static DeferredHolder<EntityType<?>, EntityType<RosebandKit>> TYPE;

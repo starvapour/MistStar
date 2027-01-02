@@ -21,7 +21,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class OriginSpore extends FlyingMob implements Specimen.Animated {
-    static final String ID="origin_spore_drifting_cloud", DROP="origin_spore_filament";
+    static final String ID="origin_spore_drifting_cloud", DROP="origin_spore";
     static final int LOOSE=0,TANGLED=1,COMBED=2,THIN=3;
     static final float WIDTH=.91f,HEIGHT=.64f;
     static final int MIN_SECONDS=18*60, MAX_SECONDS=30*60;
@@ -38,7 +38,7 @@ final class OriginSpore extends FlyingMob implements Specimen.Animated {
                 .add(Attributes.MAX_HEALTH,6).add(Attributes.MOVEMENT_SPEED,.15));
         Wildlife.item(DROP,()->new Item(new Item.Properties()){
             @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
-                lines.add(Component.translatable("tooltip.miststar.origin_spore_filament").withStyle(ChatFormatting.AQUA));
+                lines.add(Component.translatable("tooltip.miststar.origin_spore").withStyle(ChatFormatting.AQUA));
             }
         });
     }

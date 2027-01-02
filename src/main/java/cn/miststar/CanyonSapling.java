@@ -17,7 +17,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.*;
 
 final class CanyonSapling extends Block implements BonemealableBlock {
-    static final String ID="canyon_sideways_sapling", SAMPLE=ID+"_observation";
+    static final String ID="canyon_sideways_sapling", SAMPLE=ID+"_cutting";
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
     private static final ResourceLocation HOME=ResourceLocation.parse("miststar:xundi_rift");
     static void register() {

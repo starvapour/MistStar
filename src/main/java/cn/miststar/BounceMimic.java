@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 
 final class BounceMimic extends PathfinderMob {
-    static final String ID="black_bounce_mimic", SAMPLE=ID+"_observation";
+    static final String ID="black_bounce_mimic", SAMPLE=ID+"_tissue";
     private static final EntityDataAccessor<Byte> PHASE=SynchedEntityData.defineId(BounceMimic.class,EntityDataSerializers.BYTE);
     private static final byte PERCHED=1, WIND=2, SPRING=3;
     private BlockPos anchor;

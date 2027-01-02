@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 
 /** 第 666 章：常年吸附在千针树侧面的木刺上，腐肉拟态使动物避让。 */
 final class NeedleParasite extends PathfinderMob {
-    static final String ID="needle_tree_parasite", SPECIMEN=ID+"_specimen";
+    static final String ID="needle_tree_parasite", SPECIMEN=ID+"_pigment";
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
     // 只有水平面可以附着，DOWN 仅表示游离。
     private static final EntityDataAccessor<Direction> SIDE=SynchedEntityData.defineId(NeedleParasite.class,EntityDataSerializers.DIRECTION);

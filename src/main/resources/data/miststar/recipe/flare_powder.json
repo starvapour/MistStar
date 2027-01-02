@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:darkeye_vault_runner_observation"
+      "item": "miststar:darkeye_vault_runner_flare_powder"
     }
   ],
   "result": {

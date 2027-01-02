@@ -11,7 +11,7 @@
       "item": "miststar:thornfruit_jet_pack"
     },
     "W": {
-      "item": "miststar:canopy_fanback_giant_observation"
+      "item": "miststar:canopy_fanback_giant_wing_membrane"
     },
     "S": {
       "item": "miststar:servo_wing"
@@ -21,7 +21,7 @@
         "item": "miststar:sky_light_filter_gas_disk"
       },
       {
-        "item": "miststar:pale_hover_orb_observation"
+        "item": "miststar:pale_hover_orb_magnetic_core"
       }
     ],
     "C": {
@@ -35,16 +35,16 @@
         "item": "miststar:pinnacle_bird_feather"
       },
       {
-        "item": "miststar:gilded_cliff_bird_feather_observation"
+        "item": "miststar:gilded_cliff_bird_feather"
       },
       {
         "item": "miststar:sea_jet_hunter_feather"
       },
       {
-        "item": "miststar:flutebeak_crane_observation"
+        "item": "miststar:flutebeak_crane_flight_feather"
       },
       {
-        "item": "miststar:taiji_bird_wing_observation"
+        "item": "miststar:taiji_bird_feather_pair"
       }
     ]
   },

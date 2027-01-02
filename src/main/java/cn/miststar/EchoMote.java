@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class EchoMote extends FlyingMob implements Specimen.Animated {
-    static final String ID="stellar_echo_mote",DROP=ID+"_observation";
+    static final String ID="stellar_echo_mote",DROP=ID+"_fold";
     static final int DELAY=20;
     static final float WIDTH=.625f,HEIGHT=.3125f;
     static DeferredHolder<EntityType<?>, EntityType<EchoMote>> TYPE;

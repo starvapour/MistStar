@@ -21,7 +21,7 @@ final class CurrentAnimal extends WaterAnimal implements HarvestAnimal.Target {
     @Override public int harvestRemaining(Vec3 hit) { return tube()?regrow:0; }
 
     static final String TUBE="porous_tubeworm", SPIN="fourarm_current_spinner";
-    static final String TISSUE=TUBE+"_tissue", FEED=TUBE+"_pet_feed", EDGE=SPIN+"_observation";
+    static final String TISSUE=TUBE+"_tissue", FEED=TUBE+"_pet_feed", EDGE=SPIN+"_arm_bone";
     static final byte DRIFT=0, STILL=1, FLEE=2, FILL=3, DIVE=4, EAT=5, SPLIT=6;
     private static final EntityDataAccessor<Byte> STATE=SynchedEntityData.defineId(CurrentAnimal.class,EntityDataSerializers.BYTE);
     private int timer,rest,search;

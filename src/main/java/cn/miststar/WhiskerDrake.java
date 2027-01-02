@@ -23,7 +23,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class WhiskerDrake extends PathfinderMob implements Specimen.Animated {
-    static final String ID="starlit_whisker_drake",DROP=ID+"_observation";
+    static final String ID="starlit_whisker_drake",DROP=ID+"_whisker";
     static final float WIDTH=1.92f, HEIGHT=2.48f;
     static DeferredHolder<EntityType<?>, EntityType<WhiskerDrake>> TYPE;
     static final int WALK=0,REST=1,STRAIN=2;

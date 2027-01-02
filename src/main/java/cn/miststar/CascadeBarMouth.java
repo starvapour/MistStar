@@ -20,7 +20,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class CascadeBarMouth extends WaterAnimal {
-    static final String ID="cascade_bar_mouth", DROP=ID+"_observation";
+    static final String ID="cascade_bar_mouth", DROP=ID+"_palate";
     static DeferredHolder<EntityType<?>, EntityType<CascadeBarMouth>> TYPE;
     private static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(CascadeBarMouth.class,EntityDataSerializers.BYTE);

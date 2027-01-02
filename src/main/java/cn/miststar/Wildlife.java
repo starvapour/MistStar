@@ -553,18 +553,18 @@ final class Wildlife {
         ShadowFox.register();
         BoatLotus.register();
         Shore.register();
-        item("abyssal_lantern_squid_sucker_sample",()->new Item(new Item.Properties()));
-        item("cave_scavenger_beetle_specimen",()->new Item(new Item.Properties().food(
+        item("abyssal_lantern_squid_sucker",()->new Item(new Item.Properties()));
+        item("whole_cave_scavenger_beetle",()->new Item(new Item.Properties().food(
                 new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(.1f).build())));
         item("gilded_crown_turtle_shell",()->new Item(new Item.Properties()));
-        item("aurora_fish_specimen",()->new Item(new Item.Properties()));
+        item("aurora_fish_prism_film",()->new Item(new Item.Properties()));
         item("aggregate_jellyfish_colony_fragment",()->new Item(new Item.Properties()));
-        item("sigh_whale_observation",()->new Item(new Item.Properties()));
+        item("sigh_whale_filaments",()->new Item(new Item.Properties()));
         item("shatterbone_squid_bone_fragment",()->new Item(new Item.Properties()));
         item("giant_sphere_alga",SphereAlga.Live::new);
-        item("giant_sphere_alga_specimen",()->new Item(new Item.Properties()));
-        item("geothermal_drake_observation",()->new Item(new Item.Properties().fireResistant()));
-        item("taiji_bird_wing_observation",()->new Item(new Item.Properties()));
+        item("giant_sphere_alga_root_net",()->new Item(new Item.Properties()));
+        item("geothermal_drake_claw",()->new Item(new Item.Properties().fireResistant()));
+        item("taiji_bird_feather_pair",()->new Item(new Item.Properties()));
         item("syrup_pie",()->new Item(new Item.Properties().food(Foods.PUMPKIN_PIE)));
         item("leaf_soup",()->new Item(new Item.Properties().stacksTo(1).food(Foods.BEETROOT_SOUP)));
         item("leaper_chowder",()->new Item(new Item.Properties().stacksTo(1).food(Foods.RABBIT_STEW)));
@@ -672,7 +672,7 @@ final class Wildlife {
         item(Ridgeback.COOKED,()->new Item(new Item.Properties().food(Foods.COOKED_SALMON)));
         item("sevenstripe_fish",()->new Item(new Item.Properties().food(Foods.COD)));
         item("sevenstripe_slice",()->new Item(new Item.Properties().food(Foods.SALMON)));
-        for (String key:java.util.List.of("triple_tube_fish_specimen","bipolar_eel_small_bones","longbody_twistworm_tissue_sample","rockbed_disc_starfish_observation","cleaner_suckerfish_observation"))
+        for (String key:java.util.List.of("triple_tube_fish_sensory_tubes","bipolar_eel_small_bones","longbody_twistworm_luminous_skin","rockbed_disc_starfish_lobe","cleaner_suckerfish_mouth_disc"))
             item(key,()->new Item(new Item.Properties()));
         item(RoamingReef.FRAGMENT,RoamingReef.Fragment::new);
         for (var fish:java.util.List.of(RIDGEBACK,STRIPE_FISH,CLEANER,Baitfish.TYPE,Knotfish.TYPE,ShoalSandfish.TYPE,ThermocolorFish.TYPE))
@@ -685,7 +685,7 @@ final class Wildlife {
         item("whitestone_clam_meat",()->new Item(new Item.Properties().food(Foods.COD)));
         item("canopy_fish_bucket", () -> new MobBucketItem(GOLD.get(),Fluids.WATER,
                     SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties().stacksTo(1)));
-        for (String id : java.util.List.of("canopy_fish_raw","silver_bream_meat","raw_mudstripe_fish_sample"))
+        for (String id : java.util.List.of("canopy_fish_raw","silver_bream_meat","raw_mudstripe_fillet"))
             item(id,()->new Item(new Item.Properties().food(Foods.COD)));
         item("mudstripe_fish_roe_strand",()->new Item(new Item.Properties()));
         for (String id : java.util.List.of("cooked_canopy_fish","cooked_silver_bream","cooked_mudstripe_fish","cooked_whitestone_clam"))
@@ -987,7 +987,7 @@ final class Wildlife {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent event)->{
                     var builder=event.getBuilder();
-                    for (String id:java.util.List.of(CoastalFlora.TUFT,LuminousColony.DUST,LuminousColony.ID+"_harvest"))
+                    for (String id:java.util.List.of(CoastalFlora.TUFT,LuminousColony.DUST,PlantMaterials.material(LuminousColony.ID)))
                         builder.addMix(Potions.WATER,get(id),Potions.AWKWARD);
                     for (String id:java.util.List.of("snow_crystal_rabbit_snow_mucus","leaper"))
                         builder.addStartMix(get(id),Potions.LEAPING);

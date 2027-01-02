@@ -2,27 +2,36 @@ package cn.miststar;
 
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.List;
+import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 import net.neoforged.bus.api.*;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -40,6 +49,54 @@ public final class CampGear {
     // 床在检查时间和敌人之前就会尝试写重生点，只在这次原版调用中拦截对应床头
     private record Rest(ServerPlayer guest,BlockPos head) {}
     private static Rest rest;
+    private record CampSite(BlockPos pos,AABB support) {}
+    private static final WeakHashMap<ServerPlayer,CampSite> camping=new WeakHashMap<>();
+
+    public static int sleepPercentage(ServerLevel world,int original) {
+        if (PlanetEcology.nativeWorld(world)) return 50;
+        if (!camping.isEmpty()) {
+            for (var player:world.players()) {
+                if (!player.isSpectator() && player.isSleeping() && camping.containsKey(player)) return 50;
+            }
+        }
+        return original;
+    }
+
+    // 独立维度只读主世界的时钟，原版在 DerivedLevelData 上写入清晨时间不会生效。
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void dawn(SleepFinishedTimeEvent event) {
+        if (event.getLevel() instanceof ServerLevel world && world.dimension()==Transit.STAR)
+            world.getServer().overworld().setDayTime(event.getNewTime());
+    }
+
+    @SubscribeEvent
+    public static void camp(CanContinueSleepingEvent event) {
+        if (event.getProblem()!=Player.BedSleepingProblem.NOT_POSSIBLE_HERE
+                || !(event.getEntity() instanceof ServerPlayer p)) return;
+        var site=camping.get(p);
+        if (site!=null && site.support!=null && p.getSleepingPos().filter(site.pos::equals).isPresent()
+                && p.level().isEmptyBlock(site.pos) && p.level().getBlockCollisions(p,site.support).iterator().hasNext())
+            event.setContinueSleeping(true);
+    }
+
+    @SubscribeEvent
+    public static void wake(PlayerWakeUpEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) camping.remove(p);
+    }
+
+    // 原版主手的床交互先于副手物品，须在此确定实际持枕的手。
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void pillowBed(PlayerInteractEvent.RightClickBlock event) {
+        var player=event.getEntity();
+        if (event.getHand()!=InteractionHand.MAIN_HAND || player.isSpectator() || !player.isAlive()
+                || event.getUseBlock()==TriState.FALSE || event.getUseItem()==TriState.FALSE
+                || !player.isHolding(Wildlife.get("bellhart_pillow"))) return;
+        var world=player.level();
+        if (!(world.getBlockState(event.getPos()).getBlock() instanceof BedBlock) || !BedBlock.canSetSpawn(world)) return;
+        var hand=player.getMainHandItem().getItem() instanceof Pillow?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND;
+        event.setCanceled(true);
+        event.setCancellationResult(Pillow.bed(player,hand,event));
+    }
 
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public static void preserve(PlayerSetSpawnEvent event) {
@@ -55,15 +112,59 @@ public final class CampGear {
             return material.is(Wildlife.get("bellhart_leather"));
         }
 
-        @Override public InteractionResult onItemUseFirst(ItemStack stack,UseOnContext ctx) {
-            Level world=ctx.getLevel();
-            BlockPos pos=ctx.getClickedPos();
+        @Override public InteractionResultHolder<ItemStack> use(Level world,Player player,InteractionHand hand) {
+            var stack=player.getItemInHand(hand);
+            if (player.isSpectator() || player.isSleeping() || !player.isAlive()
+                    || player.pick(player.blockInteractionRange(),1,false).getType()!=HitResult.Type.MISS)
+                return InteractionResultHolder.pass(stack);
+            if (!(player instanceof ServerPlayer p)) return InteractionResultHolder.success(stack);
+            var pos=p.blockPosition();
+            var problem=checkSite(p,pos);
+            if (problem==null) {
+                var start=p.position();
+                var feet=p.getBoundingBox();
+                var support=new AABB(feet.minX,feet.minY-0.05,feet.minZ,feet.maxX,feet.minY,feet.maxZ);
+                // 原版会在 startSleepInBed 返回前播报所需人数。
+                camping.put(p,new CampSite(pos,support));
+                try {
+                    problem=p.startSleepInBed(pos).left().orElse(null);
+                } finally {
+                    if (!p.isSleeping()) camping.remove(p);
+                }
+                if (problem==null) {
+                    // 原版会移至床面高度，露营应留在玩家原来的地面上。
+                    p.setPos(start);
+                    stack.hurtAndBreak(1,p,LivingEntity.getSlotForHand(hand));
+                    return InteractionResultHolder.consume(stack);
+                }
+            }
+            if (problem.getMessage()!=null) p.displayClientMessage(problem.getMessage(),true);
+            return InteractionResultHolder.fail(stack);
+        }
+
+        // 对无 FACING 属性的方块，NeoForge 会跳过原版的时间、障碍和敌怪判定。
+        private static Player.BedSleepingProblem checkSite(ServerPlayer p,BlockPos pos) {
+            var world=p.level();
+            if (!BedBlock.canSetSpawn(world) || !world.dimensionType().natural())
+                return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
+            if (world.isDay()) return Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
+            if (!p.onGround() || p.isPassenger() || p.isInWaterOrBubble() || p.isInLava()
+                    || !world.isEmptyBlock(pos) || !world.noCollision(p,p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(p.position())))
+                return Player.BedSleepingProblem.OBSTRUCTED;
+            if (!p.isCreative() && !world.getEntitiesOfClass(Monster.class,
+                    AABB.ofSize(Vec3.atBottomCenterOf(pos),16,10,16),m->m.isPreventingPlayerRest(p)).isEmpty())
+                return Player.BedSleepingProblem.NOT_SAFE;
+            return null;
+        }
+
+        private static InteractionResult bed(Player player,InteractionHand hand,PlayerInteractEvent.RightClickBlock event) {
+            Level world=player.level();
+            BlockPos pos=event.getPos();
             var bed=world.getBlockState(pos);
-            if (!(bed.getBlock() instanceof BedBlock) || ctx.getHand()!=InteractionHand.MAIN_HAND
-                    || !BedBlock.canSetSpawn(world) || !PlanetEcology.nativeWorld(world)) return InteractionResult.PASS;
             if (world.isClientSide) return InteractionResult.SUCCESS;
-            if (!(ctx.getPlayer() instanceof ServerPlayer p) || p.getMainHandItem()!=stack || p.isSleeping()
-                    || p.isSpectator() || !p.canInteractWithBlock(pos,0) || !world.mayInteract(p,pos)) return InteractionResult.FAIL;
+            if (!(player instanceof ServerPlayer p) || p.isSleeping()
+                    || !p.canInteractWithBlock(pos,0) || !world.mayInteract(p,pos)) return InteractionResult.FAIL;
+            var stack=p.getItemInHand(hand);
             var facing=bed.getValue(BedBlock.FACING);
             var head=bed.getValue(BedBlock.PART)==BedPart.HEAD?pos:pos.relative(facing);
             var foot=head.relative(facing.getOpposite());
@@ -75,12 +176,13 @@ public final class CampGear {
                     || world.getBlockState(head).getValue(BedBlock.OCCUPIED)) return InteractionResult.FAIL;
             var previous=rest;
             rest=new Rest(p,head);
+            camping.put(p,new CampSite(head,null));
             try {
-                var hit=new BlockHitResult(ctx.getClickLocation(),ctx.getClickedFace(),pos,ctx.isInside());
-                var result=bed.useWithoutItem(world,p,hit);
-                if (p.isSleeping()) stack.hurtAndBreak(1,p,EquipmentSlot.MAINHAND);
+                var result=bed.useWithoutItem(world,p,event.getHitVec());
+                if (p.isSleeping()) stack.hurtAndBreak(1,p,LivingEntity.getSlotForHand(hand));
                 return result.consumesAction()?result:InteractionResult.FAIL;
             } finally {
+                if (!p.isSleeping()) camping.remove(p);
                 rest=previous;
             }
         }

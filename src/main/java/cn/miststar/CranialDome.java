@@ -25,7 +25,7 @@ import org.joml.Vector3f;
 
 /** Ch. 1533 and 1546. An anonymous crew member meets visitors across a sealed window. */
 final class CranialDome extends PathfinderMob {
-    static final String ID="cranial_dome_folk", DROP=ID+"_observation";
+    static final String ID="cranial_dome_folk", DROP=ID+"_gravity_plate";
     static final float WIDTH=1.9375f, HEIGHT=2.875f, EYE=1.56f;
     static final double CABIN_G=.0008, IMPULSE=.029;
     static final int WATCH=0,TAP=1,RETREAT=2,OFFER=3,SENT=4;

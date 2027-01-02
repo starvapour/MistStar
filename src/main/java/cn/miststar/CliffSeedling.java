@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.*;
 
 final class CliffSeedling extends Block {
-    static final String ID="cliff_crack_seedling", SAMPLE=ID+"_observation";
+    static final String ID="cliff_crack_seedling", SAMPLE="sea_cliff_sprout";
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
     static void register() {
         Shore.parts.put(ID,Miststar.BLOCKS.register(ID,CliffSeedling::new));

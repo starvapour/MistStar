@@ -18,29 +18,29 @@
         "item": "miststar:stellar_migrant_feather"
       },
       {
-        "item": "miststar:hakun_sky_drifter_observation"
+        "item": "miststar:hakun_sky_drifter_fin"
       },
       {
-        "item": "miststar:jixing_glider_observation"
+        "item": "miststar:jixing_glider_steering_fin"
       }
     ],
     "D": [
       {
-        "item": "miststar:celestial_demon_observation"
+        "item": "miststar:celestial_demon_carapace_strip"
       },
       {
-        "item": "miststar:quartz_edge_butterfly_observation"
+        "item": "miststar:quartz_edge_butterfly_wing_blade"
       }
     ],
     "V": [
       {
-        "item": "miststar:silver_crystal_vortex_observation"
+        "item": "miststar:silver_crystal_vortex_cracked_crystal"
       },
       {
-        "item": "miststar:mercury_wing_butterfly_observation"
+        "item": "miststar:mercury_wing_butterfly_imprint"
       },
       {
-        "item": "miststar:quasar_gel_folk_observation"
+        "item": "miststar:quasar_gel_folk_beacon_chip"
       }
     ]
   },

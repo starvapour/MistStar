@@ -17,7 +17,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class ShimmerMoteColony extends FlyingMob implements Specimen.Animated {
-    static final String ID="shimmer_mote_colony",DROP=ID+"_observation";
+    static final String ID="shimmer_mote_colony",DROP=ID+"_light_sac";
     static final float WIDTH=.8125f,HEIGHT=.6875f;
     static final int LOOSE=0,RING=1,DOWN=2;
     private static final String OWNER="miststar:shimmer_colony",RETURN="miststar:shimmer_return";

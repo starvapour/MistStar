@@ -15,7 +15,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class MarineFurball extends WaterAnimal {
-    static final String ID="marine_furball", DROP=ID+"_observation", FLESH=ID+"_flesh";
+    static final String ID="marine_furball", DROP=ID+"_down", FLESH=ID+"_flesh";
     static DeferredHolder<EntityType<?>, EntityType<MarineFurball>> TYPE;
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");
     private Vec3 course=Vec3.ZERO;

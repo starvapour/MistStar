@@ -27,8 +27,8 @@ import net.neoforged.neoforge.common.Tags;
 
 @EventBusSubscriber(modid="miststar")
 public final class SpireSkein extends Block {
-    static final String ID="spire_skein_tree", WHOLE="spire_skein_whole_specimen_study",
-            ROOT="spire_skein_rooted_landmark_study", CUT="spire_skein_tree_section_observation";
+    static final String ID="spire_skein_tree", WHOLE="spire_skein_sketch",
+            ROOT="spire_skein_root_rubbing", CUT="spire_skein_tree_stem_rubbing";
     static final IntegerProperty PART=IntegerProperty.create("part",0,463);
     private record Layout(int[][][] templates,int[][][] boxes) {}
     private static final Layout DATA=load();

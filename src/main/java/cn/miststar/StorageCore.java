@@ -8,6 +8,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +30,8 @@ final class StorageCore extends BlockEntity {
     final int tier;
     final StorageStock local;
     final StoragePool stock;
+    final MetalTable.Inputs grid;
+    ResourceLocation craftRecipe;
     final StorageTransfer transfer=new StorageTransfer();
     int width,depth,height,cells;
     boolean formed,dirty=true,jacket;
@@ -58,6 +62,11 @@ final class StorageCore extends BlockEntity {
         var unit=(Storage.Unit)state.getBlock();
         tier=unit.tier;
         kind=Storage.Kind.valueOf(unit.part.name());
+        grid=kind==Storage.Kind.ITEM?new MetalTable.Inputs():null;
+        if (grid!=null) grid.addListener(c->{
+            if (grid.isEmpty()) craftRecipe=null;
+            setChanged();
+        });
         local=new StorageStock(this);
         stock=new StoragePool(this);
         frontCenter=pos;
@@ -126,6 +135,19 @@ final class StorageCore extends BlockEntity {
         portPositions=structure.ports.stream().map(BlockEntity::getBlockPos).toList();
         cellPositions=structure.units.stream().map(BlockEntity::getBlockPos).toList();
         stock.bind(structure.units);
+        if (grid!=null) for (var unit:structure.units) {
+            if (unit==this || unit.grid.isEmpty()) continue;
+            // 扩建或合并后主单元可能改变。保留第一份摆法，多余材料入库，满仓时随原单元保留。
+            boolean move=grid.isEmpty();
+            if (move) craftRecipe=unit.craftRecipe;
+            for (int i=0;i<9;i++) {
+                var item=unit.grid.getItem(i);
+                if (item.isEmpty()) continue;
+                if (move) grid.setItem(i,unit.grid.removeItemNoUpdate(i));
+                else unit.grid.setItem(i,stock.insert(item,false));
+            }
+            unit.grid.setChanged();
+        }
     }
 
     void release() {
@@ -154,7 +176,7 @@ final class StorageCore extends BlockEntity {
         return stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA,CustomData.EMPTY).contains(StorageStock.KEY);
     }
 
-    boolean needsPacking() { return local.amount()>0 || jacket || !output.isEmpty(); }
+    boolean needsPacking() { return local.amount()>0 || jacket || !output.isEmpty() || grid!=null && !grid.isEmpty(); }
 
     ItemStack pack() {
         var stack=new ItemStack(getBlockState().getBlock());
@@ -171,9 +193,15 @@ final class StorageCore extends BlockEntity {
         if (!output.isEmpty()) tag.put("OutputFilter",output.saveOptional(provider));
         if (jacket) tag.putBoolean("VacuumJacket",true);
         // 空仓仍保留类型供升级时核对，输出标记不计入库存
-        if (jacket || !output.isEmpty()) {
+        if (jacket || !output.isEmpty() || grid!=null && !grid.isEmpty()) {
             var contents=tag.getCompound(StorageStock.KEY);
             contents.putString("Kind",kind.name());
+            if (grid!=null && !grid.isEmpty()) {
+                var craft=new CompoundTag();
+                ContainerHelper.saveAllItems(craft,grid.getItems(),provider);
+                if (craftRecipe!=null) craft.putString("Recipe",craftRecipe.toString());
+                contents.put("Craft",craft);
+            }
             tag.put(StorageStock.KEY,contents);
         }
     }
@@ -195,6 +223,12 @@ final class StorageCore extends BlockEntity {
         } else {
             jacket=kind==Storage.Kind.LIQUID && tier==4 && tag.getBoolean("VacuumJacket");
             local.load(tag,provider);
+            if (grid!=null) {
+                var craft=tag.getCompound(StorageStock.KEY).getCompound("Craft");
+                grid.getItems().clear();
+                ContainerHelper.loadAllItems(craft,grid.getItems(),provider);
+                craftRecipe=craft.contains("Recipe")?ResourceLocation.tryParse(craft.getString("Recipe")):null;
+            }
             var filter=FluidStack.parseOptional(provider,tag.getCompound("OutputFilter"));
             output=StorageMedia.allowed(kind,filter)?filter.copyWithAmount(1):FluidStack.EMPTY;
             dirty=true;

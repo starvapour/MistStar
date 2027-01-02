@@ -161,7 +161,7 @@
         "maxCount": 1
       },
       {
-        "type": "miststar:roundback_lure_insect",
+        "type": "miststar:lure_beetle",
         "weight": 2,
         "minCount": 1,
         "maxCount": 1

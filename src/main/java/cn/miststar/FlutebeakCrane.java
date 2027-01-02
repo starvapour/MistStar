@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class FlutebeakCrane extends FlyingMob implements Specimen.Animated {
-    static final String ID="flutebeak_crane",DROP=ID+"_observation";
+    static final String ID="flutebeak_crane",DROP=ID+"_flight_feather";
     static final float WIDTH=.75f,HEIGHT=1.1875f,SPAN=2.5f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:moonlight_forest");
     private static final ResourceLocation GLADE=ResourceLocation.parse("miststar:indigo_glade");

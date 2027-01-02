@@ -20,7 +20,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class Ironwing extends PathfinderMob implements Specimen.Animated {
-    static final String ID="groundshield_wing_beast",DROP=ID+"_wing_observation";
+    static final String ID="groundshield_wing_beast",DROP=ID+"_plate";
     static final float WIDTH=1.68f,HEIGHT=1.93f;
     private static final ResourceLocation RIFT=ResourceLocation.parse("miststar:xundi_rift");
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");

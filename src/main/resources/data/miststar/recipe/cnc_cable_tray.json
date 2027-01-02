@@ -1,9 +1,9 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     "F F",
-    "YUY",
+    "YCY",
     "XGX"
   ],
   "key": {
@@ -19,8 +19,8 @@
     "Y": {
       "item": "miststar:tinned_copper_wire"
     },
-    "U": {
-      "item": "miststar:iron_cable_tray"
+    "C": {
+      "tag": "c:plates/steel"
     }
   },
   "result": {

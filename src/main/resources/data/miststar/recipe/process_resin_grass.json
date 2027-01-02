@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:resin_grass_harvest"
+      "item": "miststar:resin_grass_leaf"
     },
     {
-      "item": "miststar:resin_grass_harvest"
+      "item": "miststar:resin_grass_leaf"
     }
   ],
   "result": {

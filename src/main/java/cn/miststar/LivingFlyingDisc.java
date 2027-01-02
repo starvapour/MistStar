@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
 public final class LivingFlyingDisc extends FlyingMob {
-    static final String ID="living_flying_disc",DROP=ID+"_tissue_fragment";
+    static final String ID="living_flying_disc",DROP=ID+"_membrane";
     static final float WIDTH=.8125f,HEIGHT=.3125f,LIFT=.17f;
     static DeferredHolder<EntityType<?>, EntityType<LivingFlyingDisc>> TYPE;
     private Vec3 course=Vec3.ZERO;

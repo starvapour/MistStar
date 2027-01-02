@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 final class CliffShadowTree extends Block {
-    static final String ID="cliff_shadow_tree",SAMPLE=ID+"_fiber_sample";
+    static final String ID="cliff_shadow_tree",SAMPLE=ID+"_fiber";
     private static final String REGROWTH="miststar_cliff_fiber_ticks";
     private static final ResourceLocation BARRENS=ResourceLocation.parse("miststar:tianhuang_barrens");
     private static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;

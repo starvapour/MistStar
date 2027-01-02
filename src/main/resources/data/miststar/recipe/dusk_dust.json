@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:dusk_bark_firefly_observation"
+      "item": "miststar:dusk_bark_firefly_lantern"
     }
   ],
   "result": {

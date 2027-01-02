@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
 final class PrismWisp extends FlyingMob {
-    static final String ID="wandering_prism_wisp",DROP=ID+"_observation";
+    static final String ID="wandering_prism_wisp",DROP=ID+"_condensed_light";
     static final DeferredHolder<EntityType<?>, EntityType<PrismWisp>> TYPE=Wildlife.animal(ID,PrismWisp::new,1.1f,1.65f,
             ()->Mob.createMobAttributes().add(Attributes.MAX_HEALTH,18).add(Attributes.FLYING_SPEED,.058)
                     .add(Attributes.STEP_HEIGHT,0).add(Attributes.JUMP_STRENGTH,0));

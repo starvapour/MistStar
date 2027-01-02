@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 
 final class HandInsect extends PathfinderMob {
-    static final String ID="skeletal_hand_insect",DROP=ID+"_adhesion_trace";
+    static final String ID="skeletal_hand_insect",DROP=ID+"_slime";
     static final float WIDTH=.36f,HEIGHT=.118f;
     private static final EntityDimensions CLASP=EntityDimensions.scalable(.222f,.319f).withEyeHeight(.17f);
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");

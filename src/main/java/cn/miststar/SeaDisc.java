@@ -22,7 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid="miststar")
 final class SeaDisc extends WaterAnimal {
-    static final String ID="silt_disc_animal", LINING=ID+"_observation";
+    static final String ID="silt_disc_animal", LINING=ID+"_digestive_lining";
     static final float WIDTH=14.8f;
     private static final EntityDataAccessor<Integer> VICTIM=SynchedEntityData.defineId(SeaDisc.class,EntityDataSerializers.INT);
     private LivingEntity meal;

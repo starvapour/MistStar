@@ -23,7 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Ch. 935, 982. The field is a short-lived optical contact with one traveller. */
 final class Lingting extends FlyingMob implements Specimen.Animated {
-    static final String ID="lingting", DROP=ID+"_observation";
+    static final String ID="lingting", DROP=ID+"_signal_plate";
     static final float WIDTH=1.875f, HEIGHT=1.875f, EYE=.96f;
     static final int MIST=0,ANSWER=1,LEAVE=2,EXPOSURE=28,FADE=32;
     static DeferredHolder<EntityType<?>, EntityType<Lingting>> TYPE;

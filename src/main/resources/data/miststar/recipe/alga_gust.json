@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:giant_sphere_alga_specimen"
+      "item": "miststar:giant_sphere_alga_root_net"
     },
     {
       "item": "miststar:charged_mist"

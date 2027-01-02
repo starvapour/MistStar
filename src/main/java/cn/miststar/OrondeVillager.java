@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Ch. 1197–1199. One resident in a shore shell, not the messenger or the celestial framework. */
 final class OrondeVillager extends PathfinderMob implements Specimen.Animated {
-    static final String ID="oronde_villager", DROP=ID+"_observation";
+    static final String ID="oronde_villager", DROP=ID+"_screw_gauge";
     static final float WIDTH=1.9375f, HEIGHT=1.75f, EYE=1.465f, TRAVEL=.5625f;
     static final int RISE=24;
     static DeferredHolder<EntityType<?>, EntityType<OrondeVillager>> TYPE;

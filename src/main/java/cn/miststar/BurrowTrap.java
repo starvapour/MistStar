@@ -16,7 +16,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class BurrowTrap extends PathfinderMob implements Specimen.Animated {
-    static final String ID="burrow_trap_beast",DROP=ID+"_observation";
+    static final String ID="burrow_trap_beast",DROP=ID+"_hide";
     static final float WIDTH=.92f,HEIGHT=.17f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
     private static final ResourceLocation PLAIN=ResourceLocation.parse("miststar:prairie");

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class CryogenicBeast extends PathfinderMob {
-    static final String ID="cryogenic_beast",FUR=ID+"_observation";
+    static final String ID="cryogenic_beast",FUR=ID+"_fleece";
     static final float WIDTH=4.6875f,HEIGHT=3.625f;
     static DeferredHolder<EntityType<?>, EntityType<CryogenicBeast>> TYPE;
     private float heading;

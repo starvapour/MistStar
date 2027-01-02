@@ -24,7 +24,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class SilkSpider extends PathfinderMob {
-    static final String ID="silk_spider",DROP=ID+"_silk_sample";
+    static final String ID="silk_spider",DROP=ID+"_dry_silk";
     static final float WIDTH=.43f,HEIGHT=.17f;
     static final int FADE=16;
     static DeferredHolder<EntityType<?>, EntityType<SilkSpider>> TYPE;

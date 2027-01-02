@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class FractalDust extends FlyingMob implements Specimen.Animated {
-    static final String ID="fractal_veil_dust",SILK=ID+"_observation";
+    static final String ID="fractal_veil_dust",SILK=ID+"_silverblue_filament";
     static final float WIDTH=2.8125f,HEIGHT=1.875f;
     static DeferredHolder<EntityType<?>, EntityType<FractalDust>> TYPE;
     private static final ResourceKey<DamageType> SEA=ResourceKey.create(

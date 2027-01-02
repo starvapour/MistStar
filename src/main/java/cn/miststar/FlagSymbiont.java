@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class FlagSymbiont extends PathfinderMob implements Specimen.Animated {
-    static final String ID="cryogenic_flag_symbiont",VEIL=ID+"_observation";
+    static final String ID="cryogenic_flag_symbiont",VEIL=ID+"_sail";
     static DeferredHolder<EntityType<?>, EntityType<FlagSymbiont>> TYPE;
     static final float WIDTH=.8125f,HEIGHT=.5625f;
     private static final EntityDataAccessor<Integer> CLIMB=SynchedEntityData.defineId(FlagSymbiont.class,EntityDataSerializers.INT);

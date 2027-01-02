@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.*;
 
 abstract class ReactiveFlora extends BushBlock {
     static final String FRUIT="cracklefruit", SPICE=FRUIT+"_spice";
-    static final String GRASS="magnet_grass", SILK=GRASS+"_observation";
+    static final String GRASS="magnet_grass", SILK=GRASS+"_fibers";
     static final IntegerProperty POPS=IntegerProperty.create("pops",0,100);
     static final BooleanProperty HANGING=BooleanProperty.create("hanging");
     static final BooleanProperty HIDDEN=BooleanProperty.create("hidden_bug");

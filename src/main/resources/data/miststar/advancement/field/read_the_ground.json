@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "miststar:burrow_trap_beast_observation"
+      "id": "miststar:burrow_trap_beast_hide"
     },
     "title": {
       "translate": "advancement.miststar.read_the_ground"

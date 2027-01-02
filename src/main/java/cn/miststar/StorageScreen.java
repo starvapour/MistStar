@@ -149,10 +149,11 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int anchor=first*cols;
         cols=Math.clamp((width-92)/18,12,16);
         cols=Math.min(cols,Math.max(9,(width-42)/18));
+        if (menu.crafting) cols=Math.max(14,cols);
         lines=Math.clamp((height-130)/18,6,16);
         imageWidth=32+18*cols;
         imageHeight=126+18*lines;
-        menu.moveInventory((imageWidth-160)/2,46+18*lines);
+        menu.moveInventory((imageWidth-(menu.crafting?264:160))/2,46+18*lines);
         super.init();
         String old=search==null?"":search.getValue();
         boolean editing=search!=null && search.isFocused();
@@ -197,6 +198,15 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     int transferY() { return 51+18*lines; }
     private boolean overTransfer(boolean input,double x,double y) {
         return menu.media() && isHovering(transferX(input),transferY(),20,62,x,y);
+    }
+
+    Rect2i craftArea() {
+        var slot=menu.getSlot(RESULT);
+        return new Rect2i(leftPos+slot.x-1,topPos+slot.y-1,18,18);
+    }
+
+    boolean canRequestCraft() {
+        return menu.crafting && menu.valid() && menu.getCarried().isEmpty() && minecraft.screen==this;
     }
 
     PdaIcons.Hit ingredientAt(double x,double y) {
@@ -426,6 +436,14 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             g.renderTooltip(font,label(catalog.descending()?"descending":"ascending"),mx,my);
         else if (search.isMouseOver(mx,my) && !search.isFocused())
             g.renderTooltip(font,label("search_help"),mx,my);
+        else if (menu.crafting && menu.getCarried().isEmpty()
+                && (isHovering(menu.getSlot(CRAFT).x,menu.getSlot(CRAFT).y-19,88,16,mx,my)
+                    || !menu.getSlot(RESULT).hasItem() && craftArea().contains(mx,my))) {
+            var tip=new ArrayList<Component>();
+            tip.add(label("craft_help"));
+            if (PdaIcons.enabled) tip.add(label("craft_jei").copy().withStyle(ChatFormatting.AQUA));
+            g.renderComponentTooltip(font,tip,mx,my);
+        }
         else renderTooltip(g,mx,my);
     }
 
@@ -541,13 +559,27 @@ final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             transfer(g,false,mx,my);
             return;
         }
-        int inset=(imageWidth-160)/2;
+        if (!menu.crafting) return;
+        var grid=menu.getSlot(CRAFT);
+        var result=menu.getSlot(RESULT);
+        int divider=grid.x-8;
+        g.fill(divider,bottom+6,divider+1,bottom+80,EDGE);
+        fit(g,Component.translatable("container.crafting"),grid.x,grid.y-15,86,LIME,false);
+        for (int i=CRAFT;i<RESULT;i++) {
+            var slot=menu.getSlot(i);
+            g.renderOutline(slot.x-1,slot.y-1,18,18,0xff3887ae);
+        }
+        int x0=result.x-16,mid=result.y+8;
+        g.fill(x0,mid-1,x0+8,mid+1,SOFT);
+        for (int i=0;i<5;i++) g.fill(x0+7+i,mid-5+i,x0+8+i,mid+5-i,SOFT);
+        g.renderOutline(result.x-2,result.y-2,20,20,ORANGE);
+        g.renderOutline(result.x-1,result.y-1,18,18,ORANGE);
         for (int i=0;i<2;i++) {
-            int x=i==0?inset-12:inset+168;
-            g.fill(x,bottom+6,x+4,bottom+80,0xff091822);
+            int x=left+i*span+3;
+            g.fill(x,16,x+span-6,18,DARK);
             long used=menu.value(i==0?AMOUNT:TYPES),total=menu.value(i==0?CAPACITY:LIMIT);
-            int fill=total>0?(int)Math.ceil(74*Math.min(1d,(double)used/total)):0;
-            if (fill>0) g.fill(x,bottom+80-fill,x+4,bottom+80,menu.overflow()?ORANGE:i==0?BLUE:LIME);
+            int fill=total>0?(int)Math.ceil((span-6)*Math.min(1d,(double)used/total)):0;
+            if (fill>0) g.fill(x,16,x+fill,18,menu.overflow()?ORANGE:i==0?BLUE:LIME);
         }
     }
 }

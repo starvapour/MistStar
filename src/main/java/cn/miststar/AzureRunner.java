@@ -15,7 +15,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class AzureRunner extends PathfinderMob {
-    static final String ID="azure_crown_runner",DROP=ID+"_observation";
+    static final String ID="azure_crown_runner",DROP=ID+"_tuft";
     static final float WIDTH=.66f,HEIGHT=.30f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
     private static final EntityDataAccessor<Boolean> YOUNG=SynchedEntityData.defineId(AzureRunner.class,EntityDataSerializers.BOOLEAN);

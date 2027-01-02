@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:geothermal_drake_observation"
+      "item": "miststar:geothermal_drake_claw"
     },
     {
       "item": "minecraft:redstone"

@@ -1,8 +1,8 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "FUG"
+    "FCG"
   ],
   "key": {
     "F": {
@@ -11,8 +11,8 @@
     "G": {
       "item": "miststar:insulating_ceramic"
     },
-    "U": {
-      "item": "miststar:stone_energy_pipe"
+    "C": {
+      "tag": "c:ingots/copper"
     }
   },
   "result": {

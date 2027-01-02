@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class PrismaticReefShark extends WaterAnimal {
-    static final String ID="prismatic_reef_shark", DROP=ID+"_observation";
+    static final String ID="prismatic_reef_shark", DROP=ID+"_signal_hide";
     static DeferredHolder<EntityType<?>, EntityType<PrismaticReefShark>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(PrismaticReefShark.class,EntityDataSerializers.BYTE);

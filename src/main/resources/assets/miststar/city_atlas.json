@@ -361,7 +361,7 @@
   {
     "id": "wall_helix",
     "parent": "underground_great_wall",
-    "icon": "miststar:neural_helix_tree_observation",
+    "icon": "miststar:neural_helix_tree_shell_fragment",
     "related": [
       "neural_helix_tree",
       "changming"

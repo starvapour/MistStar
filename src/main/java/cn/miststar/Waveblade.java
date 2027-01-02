@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class Waveblade extends PathfinderMob {
-    static final String ID="waveblade_insect",DROP="woolly_mantid_pile_observation";
+    static final String ID="waveblade_insect",DROP="woolly_mantid_wool";
     static final float WIDTH=2.85f, HEIGHT=1.87f;
     static DeferredHolder<EntityType<?>, EntityType<Waveblade>> TYPE;
     private static final ResourceLocation NORTH=ResourceLocation.parse("miststar:snow_grove");

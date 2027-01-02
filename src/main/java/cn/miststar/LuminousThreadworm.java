@@ -14,7 +14,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class LuminousThreadworm extends FlyingMob {
-    static final String ID="luminous_threadworm", DROP=ID+"_observation";
+    static final String ID="luminous_threadworm", DROP=ID+"_filaments";
     static DeferredHolder<EntityType<?>, EntityType<LuminousThreadworm>> TYPE;
     private LivingEntity contact;
     private int remaining=-1;

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class AmbushAnimal extends WaterAnimal {
     static final String GEL="deep_gel_creature", NEEDLE="abyssal_needle_swimmer";
-    static final String FILM=GEL+"_observation", REMAINS=NEEDLE+"_observation";
+    static final String FILM=GEL+"_film", REMAINS=NEEDLE+"_venom_spine";
     private static final EntityDataAccessor<Boolean> HOLDING=SynchedEntityData.defineId(AmbushAnimal.class,EntityDataSerializers.BOOLEAN);
     private static final EquipmentSlot[] SLOTS={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
     private LivingEntity caught;

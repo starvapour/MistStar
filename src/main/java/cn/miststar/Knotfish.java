@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class Knotfish extends AbstractFish implements Specimen.Animated {
-    static final String ID="knotfish", DROP=ID+"_specimen", BUCKET=ID+"_bucket";
+    static final String ID="knotfish", DROP=ID+"_loop", BUCKET=ID+"_bucket";
     static DeferredHolder<EntityType<?>, EntityType<Knotfish>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");

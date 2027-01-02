@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:phantom_plume_qiyi_feather_observation",
+          "name": "miststar:phantom_plume_qiyi_feather",
           "functions": [
             {
               "function": "minecraft:set_count",

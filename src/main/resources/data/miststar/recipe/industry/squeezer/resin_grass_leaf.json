@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:resin_grass_leaf"
+  },
+  "first_count": 3,
+  "result": {
+    "id": "miststar:resin_grass_resin",
+    "count": 2
+  },
+  "ticks": 80
+}

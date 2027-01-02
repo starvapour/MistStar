@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.*;
 
 /** 第 670 章客树，宿主独立着地，客树的木质枝干从树皮侧面向外生长。 */
 final class Hostwood {
-    static final String ID="hostwood_tree", SAMPLE=ID+"_branch_sample", CUT=ID+"_cutting";
+    static final String ID="hostwood_tree", SAMPLE=ID+"_branch_segment", CUT=ID+"_cutting";
     private static final String PAIR="hostwood_host_canopy_pair";
     static final String LOG=PAIR+"_log", BOARD=PAIR+"_planks", HOST=PAIR+"_host_leaf", GUEST=PAIR+"_guest_leaf";
 

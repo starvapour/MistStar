@@ -17,7 +17,7 @@ import net.minecraft.world.phys.*;
 import java.util.Optional;
 
 final class SpearBeast extends PathfinderMob implements Specimen.Animated {
-    static final String ID="prismcoat_beast", TUFT=ID+"_observation";
+    static final String ID="prismcoat_beast", TUFT=ID+"_tuft";
     static final float WIDTH=.934f,HEIGHT=.65f;
     static final int WATCH=0,READY=1,FLY=2,CLAIM=3,RETURN=4;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");

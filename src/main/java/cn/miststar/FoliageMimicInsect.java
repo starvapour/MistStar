@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class FoliageMimicInsect extends FlyingMob implements Specimen.Animated {
-    static final String ID="foliage_mimic_insect",DROP=ID+"_specimen";
+    static final String ID="foliage_mimic_insect",DROP=ID+"_mimetic_wing";
     static final int LEAF=0,SWARM=1,ESCAPE=2,RETURN=3;
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");
     private static final EntityDataAccessor<Integer> MODE=SynchedEntityData.defineId(FoliageMimicInsect.class,EntityDataSerializers.INT);

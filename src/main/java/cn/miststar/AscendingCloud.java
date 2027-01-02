@@ -21,7 +21,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
 final class AscendingCloud extends FlyingMob implements FlyingAnimal {
-    static final String ID="ascending_cloud",DROP=ID+"_observation";
+    static final String ID="ascending_cloud",DROP=ID+"_tendril";
     static final float WIDTH=6.9375f,HEIGHT=3.875f;
     static DeferredHolder<EntityType<?>, EntityType<AscendingCloud>> TYPE;
     private static final EntityDataAccessor<Boolean> REVERSE=SynchedEntityData.defineId(AscendingCloud.class,EntityDataSerializers.BOOLEAN);

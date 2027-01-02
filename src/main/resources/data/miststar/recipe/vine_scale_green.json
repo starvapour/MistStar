@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:living_vine_octopod_scale_sample"
+      "item": "miststar:living_vine_octopod_scale"
     }
   ],
   "result": {

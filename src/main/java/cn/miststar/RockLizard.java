@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class RockLizard extends PathfinderMob {
-    static final String ID="rock_lizard", DROP="rock_lizard_specimen";
+    static final String ID="rock_lizard", DROP="rock_lizard_claws";
     static DeferredHolder<EntityType<?>, EntityType<RockLizard>> TYPE;
     private static final EntityDataAccessor<Byte> WALL=SynchedEntityData.defineId(RockLizard.class,EntityDataSerializers.BYTE);
     private int chase,cooldown;

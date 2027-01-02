@@ -1,15 +1,12 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     "FXF",
-    "JUY",
+    "JXY",
     " G "
   ],
   "key": {
-    "U": {
-      "item": "miststar:stone_storage_item"
-    },
     "F": {
       "tag": "c:ingots/iron"
     },

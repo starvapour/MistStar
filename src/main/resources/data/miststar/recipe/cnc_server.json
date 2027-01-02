@@ -1,9 +1,9 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     " X ",
-    "FUF",
+    "FCF",
     "YGB"
   ],
   "key": {
@@ -16,14 +16,14 @@
     "B": {
       "tag": "c:wires/copper"
     },
-    "U": {
-      "item": "miststar:iron_server"
-    },
     "X": {
       "item": "miststar:nickel_contact_board"
     },
     "Y": {
       "item": "miststar:tinned_copper_wire"
+    },
+    "C": {
+      "item": "miststar:nickel_contact_board"
     }
   },
   "result": {

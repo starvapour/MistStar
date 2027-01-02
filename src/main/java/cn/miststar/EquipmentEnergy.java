@@ -28,11 +28,11 @@ public final class EquipmentEnergy {
     private static final Map<String,Integer> SOURCES=Map.of(
             "thunderwood_tree_branch",1200,
             "thunderwood_hollow_relic_chip",600,
-            "prismatic_deadthorn_leaf",800,
+            "forked_thunderwood_needle",800,
             "volt_runner_leather",2000,
             "bipolar_eel_meat",2500,
             "charged_mist",3000,
-            "bell_crown_drifter_observation",4000,
+            "bell_crown_drifter_filaments",4000,
             "thunder_shock_condensate",6000,
             "magnet_melt_folk_pulse",8000);
 

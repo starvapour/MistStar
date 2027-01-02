@@ -16,7 +16,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class Bladefin extends WaterAnimal {
-    static final String ID="bladefin_pelagic_fish", FINS=ID+"_observation";
+    static final String ID="bladefin_pelagic_fish", FINS=ID+"_pectoral_fins";
     // 75 刻恰好是两个完整摆尾周期
     final GiantBody.Motion swim=new GiantBody.Motion(75);
     private Entity quarry;

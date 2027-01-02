@@ -53,7 +53,17 @@ final class Visitor extends PathfinderMob {
         TYPES.put(id,Wildlife.animal(id,(type,w)->new Visitor(type,w,id),width,height,()->Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH,health).add(Attributes.ATTACK_DAMAGE,damage)
                 .add(Attributes.ARMOR,id.equals(DEMON)?8:0).add(Attributes.MOVEMENT_SPEED,speed)));
-        Wildlife.item(id+"_observation",()->new Item(new Item.Properties()));
+        Wildlife.item(material(id),()->new Item(new Item.Properties()));
+    }
+
+    static String material(String id) {
+        return switch (id) {
+            case HAKUN -> "hakun_sky_drifter_fin";
+            case CHAKA -> "chaka_creature_ear_plume";
+            case HOUND -> "shifting_hound_photoscale";
+            case DEMON -> "celestial_demon_carapace_strip";
+            default -> throw new IllegalArgumentException(id);
+        };
     }
 
     private Visitor(EntityType<? extends Visitor> type,Level w,String id) {

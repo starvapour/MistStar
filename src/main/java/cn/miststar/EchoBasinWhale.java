@@ -20,7 +20,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class EchoBasinWhale extends WaterAnimal {
-    static final String ID="echo_basin_whale", DROP=ID+"_observation";
+    static final String ID="echo_basin_whale", DROP=ID+"_resonant_membrane";
     static DeferredHolder<EntityType<?>, EntityType<EchoBasinWhale>> TYPE;
     private static final ResourceLocation SEA=ResourceLocation.parse("miststar:polar_sea");
     private Vec3 course=Vec3.ZERO;

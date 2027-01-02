@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 
 final class StormBell extends WaterAnimal {
-    static final String ID="bell_crown_drifter",THREAD=ID+"_observation";
+    static final String ID="bell_crown_drifter",THREAD=ID+"_filaments";
     static final int QUIET=0,WARNING=1,PULSE=2,CHARGING=3;
     static final int REACH=12;
     private static final ResourceLocation MOUNTAIN=ResourceLocation.parse("miststar:xiankong_mountain");

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class SilverCrystalVortex extends PathfinderMob {
-    static final String ID="silver_crystal_vortex",DROP=ID+"_observation";
+    static final String ID="silver_crystal_vortex",DROP=ID+"_cracked_crystal";
     static DeferredHolder<EntityType<?>, EntityType<SilverCrystalVortex>> TYPE;
     private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(SilverCrystalVortex.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> COILED=SynchedEntityData.defineId(SilverCrystalVortex.class,EntityDataSerializers.BOOLEAN);

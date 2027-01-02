@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/dusk_carpet_colony_harvest"
-  }
-}

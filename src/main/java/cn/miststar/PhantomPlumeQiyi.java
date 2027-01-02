@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class PhantomPlumeQiyi extends FlyingMob implements Specimen.Animated {
-    static final String ID="phantom_plume_qiyi",DROP=ID+"_feather_observation";
+    static final String ID="phantom_plume_qiyi",DROP=ID+"_feather";
     static final int HOLD=60,FADE=40,WINDOW=HOLD+FADE;
     static DeferredHolder<EntityType<?>, EntityType<PhantomPlumeQiyi>> TYPE;
     private static final EntityDataAccessor<Integer> LIFT=SynchedEntityData.defineId(PhantomPlumeQiyi.class,EntityDataSerializers.INT);

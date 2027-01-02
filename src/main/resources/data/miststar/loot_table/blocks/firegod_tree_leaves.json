@@ -42,7 +42,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:firegod_tree_rooted_seedling_observation",
+              "name": "miststar:firegod_tree_seedling",
               "conditions": [
                 {
                   "condition": "minecraft:survives_explosion"

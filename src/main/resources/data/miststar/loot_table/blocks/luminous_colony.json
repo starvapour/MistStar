@@ -61,7 +61,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:luminous_colony_harvest",
+              "name": "miststar:luminous_colony_granules",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",

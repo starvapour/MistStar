@@ -74,12 +74,29 @@ final class MachineJei {
     static void handlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(MachineScreen.class, new AlloyMark());
         registration.addGhostIngredientHandler(LogisticsDriverScreen.class,new DriverMarks());
+        registration.addGhostIngredientHandler(StorageScreen.class,new WarehouseCraft());
         ports(registration, MachineScreen.class);
         ports(registration, AssemblerScreen.class);
         ports(registration, GridPowerScreen.class);
         ports(registration, LogisticsDriverScreen.class);
         ports(registration, ComputeServerScreen.class);
         ports(registration, RocketScreen.class);
+    }
+
+    private static final class WarehouseCraft implements IGhostIngredientHandler<StorageScreen> {
+        @Override public <I> List<Target<I>> getTargetsTyped(StorageScreen screen, ITypedIngredient<I> ingredient,
+                                                              boolean doStart) {
+            if (!(ingredient.getIngredient() instanceof ItemStack item) || item.isEmpty() || !screen.canRequestCraft())
+                return List.of();
+            return List.of(new Target<I>() {
+                @Override public Rect2i getArea() { return screen.craftArea(); }
+                @Override public void accept(I value) {
+                    if (value instanceof ItemStack stack && !stack.isEmpty() && screen.canRequestCraft())
+                        screen.getMenu().requestCraft(stack.copyWithCount(1));
+                }
+            });
+        }
+        @Override public void onComplete() {}
     }
 
     private static final class DriverMarks implements IGhostIngredientHandler<LogisticsDriverScreen> {

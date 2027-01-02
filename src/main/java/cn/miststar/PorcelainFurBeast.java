@@ -21,7 +21,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class PorcelainFurBeast extends PathfinderMob implements Specimen.Animated {
-    static final String ID="porcelain_fur_beast",DROP=ID+"_observation";
+    static final String ID="porcelain_fur_beast",DROP=ID+"_crystal";
     static final float WIDTH=2.5f,HEIGHT=3.5625f;
     static DeferredHolder<EntityType<?>, EntityType<PorcelainFurBeast>> TYPE;
     static final int DARK_LIMIT=72000;

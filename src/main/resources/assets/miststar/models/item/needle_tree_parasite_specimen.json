@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/needle_tree_parasite_specimen"
-  }
-}

@@ -23,7 +23,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.*;
 
 final class SkyReaper extends FlyingMob {
-    static final String ID="pale_hover_orb", REMAINS=ID+"_observation";
+    static final String ID="pale_hover_orb", REMAINS=ID+"_magnetic_core";
     private static final DeferredRegister<MobEffect> EFFECTS=DeferredRegister.create(net.minecraft.core.registries.Registries.MOB_EFFECT,"miststar");
     private static final DeferredHolder<MobEffect, MobEffect> SCENT=EFFECTS.register("blood_scent",Scent::new);
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(SkyReaper.class,EntityDataSerializers.BYTE);

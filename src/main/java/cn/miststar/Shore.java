@@ -149,7 +149,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
                 continue;
             }
             if (key.equals("floating_trileaf") || key.equals("vapor_cloud_fruit")) {
-                String material=key+(key.equals("floating_trileaf")?"_specimen":"_whole");
+                String material=key+(key.equals("floating_trileaf")?"_plant":"_whole");
                 Wildlife.item(material,()->key.equals("floating_trileaf") ? new Trileaf.Specimen() : new BlockItem(block(key),new Item.Properties()));
             } else if (key.equals("dish_bloom")) Wildlife.item(key,()->new PlaceOnWaterBlockItem(block(key),new Item.Properties()));
             else if (key.equals("cloud_bloom_flower")) Wildlife.item(key,()->new Bloom.FlowerItem(block(key)));
@@ -162,7 +162,7 @@ final class Shore extends Feature<NoneFeatureConfiguration> {
         Hostwood.register();
         WritingDesk.register();
         Wildlife.item("resin_grass_resin",()->new HoneycombItem(new Item.Properties()));
-        for (String key : List.of("starphantom_silver_leaf_sample","nightglow_butterfly_wing","sea_salt_tree_crystals","rain_canopy_nectar","dish_bloom_disc","cloud_bloom_pollen","adhesive_gourd_slurry"))
+        for (String key : List.of("starphantom_silver_leaf","nightglow_butterfly_wing","sea_salt_tree_crystals","rain_canopy_nectar","dish_bloom_disc","cloud_bloom_pollen","adhesive_gourd_slurry"))
             Wildlife.item(key,()->new Item(new Item.Properties()));
         parts.put(TramVine.ID,Miststar.BLOCKS.register(TramVine.ID,TramVine::new));
         Wildlife.item(TramVine.TUFT,TramVine.Tuft::new);

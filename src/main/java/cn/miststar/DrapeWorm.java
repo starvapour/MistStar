@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 
 final class DrapeWorm extends WaterAnimal {
-    static final String ID="cave_drape_worm", SAMPLE=ID+"_observation";
+    static final String ID="cave_drape_worm", SAMPLE=ID+"_filter_ribbon";
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");
     static final ResourceLocation ABYSS=ResourceLocation.parse("miststar:abyss");
     private static final EntityDataAccessor<Direction> WALL=SynchedEntityData.defineId(DrapeWorm.class,EntityDataSerializers.DIRECTION);

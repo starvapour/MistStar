@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** One sealed population. Light is the observable trace of many microscopic jumps. */
 final class StringFlash extends Mob {
-    static final String ID="string_flash_swarm",DROP="string_flash_individual_specimen_folio",CHART="string_flash_field_note";
+    static final String ID="string_flash_swarm",DROP="string_flash_individual_dust",CHART="string_flash_gravity_chart";
     static final float WIDTH=1.5625f,HEIGHT=.9375f;
     static final int VEIL=1,THREAD=41,RELEASE=161,END=201;
     static DeferredHolder<EntityType<?>, EntityType<StringFlash>> TYPE;

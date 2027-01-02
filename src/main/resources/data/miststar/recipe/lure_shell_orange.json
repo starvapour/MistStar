@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:roundback_lure_insect_observation"
+      "item": "miststar:lure_beetle_shell"
     }
   ],
   "result": {

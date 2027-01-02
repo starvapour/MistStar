@@ -33,7 +33,7 @@ public final class ProbeHud {
         if (map==null) return;
         var mc=Minecraft.getInstance();
         var p=mc.player;
-        if (p==null || world.get()!=p.level() || p.tickCount>=expires || !p.getItemInHand(map.hand()).is(Wildlife.get("sky_meter"))
+        if (p==null || world.get()!=p.level() || p.tickCount>=expires || !p.getItemInHand(map.hand()).is(Wildlife.get("skyprint_slate"))
                 || map.hand()==net.minecraft.world.InteractionHand.MAIN_HAND && p.getInventory().selected!=slot) {
             map=null;
             return;
@@ -41,7 +41,7 @@ public final class ProbeHud {
         if (mc.options.hideGui) return;
         int x=g.guiWidth()-64,y=g.guiHeight()/2-45;
         g.fill(x-60,y-23,x+60,y+82,0xDE101B28);
-        g.drawCenteredString(mc.font,Component.translatable("hud.miststar.sky_meter"),x,y-19,0xFFE4F6FF);
+        g.drawCenteredString(mc.font,Component.translatable("hud.miststar.skyprint_slate"),x,y-19,0xFFE4F6FF);
         g.drawCenteredString(mc.font,Component.translatable("direction.miststar."+map.facing().getName()),x,y-9,0xFF99DCF4);
         for (int i=0;i<9;i++) {
             int u=x-45+i%3*30,v=y+1+i/3*26,light=map.light()[i];

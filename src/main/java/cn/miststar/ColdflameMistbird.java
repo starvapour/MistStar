@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 
 /** 403–404, 410. A living extension of Changming, not an independent wild species. */
 final class ColdflameMistbird extends FlyingMob {
-    static final String ID="coldflame_mistbird", DROP=ID+"_feather", TRACE=ID+"_observation";
+    static final String ID="coldflame_mistbird", DROP=ID+"_feather", TRACE=ID+"_wingprint";
     static final float WIDTH=.875f,HEIGHT=.5f;
     static final int CALM=0,GREET=1,FLEE=2,COMBAT=3;
     static DeferredHolder<EntityType<?>, EntityType<ColdflameMistbird>> TYPE;

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miststar:item/shifting_hound_observation"
-  }
-}

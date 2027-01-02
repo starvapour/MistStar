@@ -1,10 +1,10 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     " J ",
     "XGX",
-    "FUF"
+    "FCF"
   ],
   "key": {
     "J": {
@@ -19,8 +19,8 @@
     "F": {
       "tag": "c:ingots/iron"
     },
-    "U": {
-      "item": "miststar:stone_battery"
+    "C": {
+      "item": "miststar:resin_gasket"
     }
   },
   "result": {

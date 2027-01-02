@@ -22,7 +22,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class FishingBeast extends PathfinderMob {
-    static final String ID="fishing_beast", DROP=ID+"_tail_tip_sample";
+    static final String ID="fishing_beast", DROP=ID+"_tail_hook";
     static DeferredHolder<EntityType<?>, EntityType<FishingBeast>> TYPE;
     private static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");
     private static final ResourceLocation PRAIRIE=Cocoon.id("prairie"), FOREST=Cocoon.id("moonlight_forest"),

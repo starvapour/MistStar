@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class AuroraDrifter extends PathfinderMob {
-    static final String ID="stellar_aurora_drifter", DROP=ID+"_observation";
+    static final String ID="stellar_aurora_drifter", DROP=ID+"_magnetic_sail";
     static DeferredHolder<EntityType<?>, EntityType<AuroraDrifter>> TYPE;
     private static final EntityDataAccessor<Boolean> YOUNG=SynchedEntityData.defineId(AuroraDrifter.class,EntityDataSerializers.BOOLEAN);
     private boolean densePreview;

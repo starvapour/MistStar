@@ -23,7 +23,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
 final class GhostfireAnt extends PathfinderMob {
-    static final String ID="emerald_glint_ant", DROP=ID+"_observation", NEST=ID+"_nest";
+    static final String ID="emerald_glint_ant", DROP=ID+"_tail_crystal", NEST=ID+"_nest";
     private static final EntityDataAccessor<Integer> FUSE=SynchedEntityData.defineId(GhostfireAnt.class,EntityDataSerializers.INT);
     private Vec3 destination=Vec3.ZERO;
     private BlockPos home;

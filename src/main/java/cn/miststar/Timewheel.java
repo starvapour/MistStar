@@ -11,7 +11,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.Vec3;
 
 final class Timewheel extends PathfinderMob {
-    static final String ID="timewheel_colony", SAMPLE=ID+"_observation", LIVE="living_timewheel";
+    static final String ID="timewheel_colony", SAMPLE=ID+"_disc", LIVE="living_timewheel";
     Timewheel(EntityType<? extends Timewheel> type,Level level) {
         super(type,level);
         setPersistenceRequired();

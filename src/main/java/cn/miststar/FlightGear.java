@@ -75,7 +75,7 @@ final class FlightGear extends ElytraItem {
             "eclipse_bee_hive_fragment",new Refill(350,140),
             "eclipse_bee_sky_hive_plate",new Refill(550,220),
             "floating_thornfruit_seed_spine",new Refill(300,120),
-            "living_flying_disc_tissue_fragment",new Refill(350,140),
+            "living_flying_disc_membrane",new Refill(350,140),
             "sky_light_filter_gas_disk",new Refill(500,200),
             "wind_tube_knot_tube",new Refill(300,120));
 
@@ -138,8 +138,8 @@ final class FlightGear extends ElytraItem {
         return switch (id) {
             case GLIDER -> material.is(Wildlife.get(MEMBRANE));
             case JET -> refill(material)!=null;
-            case PULSE -> material.is(Wildlife.get("canopy_fanback_giant_observation"))
-                    || material.is(Wildlife.get("strata_wing_drake_wing_observation"));
+            case PULSE -> material.is(Wildlife.get("canopy_fanback_giant_wing_membrane"))
+                    || material.is(Wildlife.get("strata_wing_drake_double_membrane"));
             default -> false;
         };
     }

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class SiltMimic extends WaterAnimal {
-    static final String ID="silt_mimic", DROP=ID+"_tissue";
+    static final String ID="silt_mimic", DROP=ID+"_tentacle";
     static DeferredHolder<EntityType<?>, EntityType<SiltMimic>> TYPE;
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(SiltMimic.class,EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> HALF=SynchedEntityData.defineId(SiltMimic.class,EntityDataSerializers.BYTE);

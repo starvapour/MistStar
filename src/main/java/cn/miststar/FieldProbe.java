@@ -26,7 +26,7 @@ final class FieldProbe extends Item {
     private final boolean slate;
 
     static void register() {
-        Wildlife.item("sky_meter",()->new FieldProbe(true));
+        Wildlife.item("skyprint_slate",()->new FieldProbe(true));
         Wildlife.item("tail_feeler",()->new FieldProbe(false));
     }
 

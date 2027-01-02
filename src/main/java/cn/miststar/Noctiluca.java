@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Chapters 43 and 51. A mobile volume of plankton, not a human-sized cell. */
 final class Noctiluca extends WaterAnimal {
-    static final String ID="noctiluca_microbe",DROP=ID+"_observation",FOLIO=ID+"_littoral_waterscape_observation";
+    static final String ID="noctiluca_microbe",DROP=ID+"_clump",FOLIO=ID+"_seascape";
     static DeferredHolder<EntityType<?>, EntityType<Noctiluca>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private boolean study;

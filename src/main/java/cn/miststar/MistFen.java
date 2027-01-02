@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** One locally cohesive sample. The expendable bodies are not separate species or people. */
 final class MistFen extends PathfinderMob {
-    static final String ID="living_mist_fen",DROP=ID+"_observation";
+    static final String ID="living_mist_fen",DROP=ID+"_loose_cells";
     static final float WIDTH=1.4375f,LOW=1.875f,HIGH=2.6875f,FLOOR=.75f;
     static final int IDLE=0,WALK=1,CLASH=2,PAUSE=3,LOOSE=4,STOP_AT=32,STRIKE=122,END=132;
     static DeferredHolder<EntityType<?>, EntityType<MistFen>> TYPE;

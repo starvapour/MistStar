@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 final class LureInsectRenderer extends EntityRenderer<LureInsect> {
-    private static final ResourceLocation SKIN=ResourceLocation.parse("miststar:textures/entity/roundback_lure_insect.png");
+    private static final ResourceLocation SKIN=ResourceLocation.parse("miststar:textures/entity/lure_beetle.png");
     private static final LureInsectRig[] RIG=new LureInsectRig[56];
     static {for(int i=0;i<RIG.length;i++)RIG[i]=LureInsectRig.sample(i);}
     LureInsectRenderer(EntityRendererProvider.Context ctx){super(ctx);shadowRadius=.68f;}

@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:giant_sphere_alga_root_net"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:green_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

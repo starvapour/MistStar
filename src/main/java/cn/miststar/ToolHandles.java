@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -41,6 +42,7 @@ public final class ToolHandles {
             items.add(Wildlife.get("flowing_crystal_"+kind));
         }
         for (String id:MineralTools.ids()) items.add(Wildlife.get(id));
+        items.add(Items.BOW);
         return List.copyOf(items);
     }
 }

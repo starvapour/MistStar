@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import static cn.miststar.HoverSeedShape.*;
 
 final class HoverSeed extends PathfinderMob {
-    static final String ID="hover_seed",DROP="hover_seed_observation",GRAIN="hover_seed_mature",LUCKY="hover_seed_lucky";
+    static final String ID="hover_seed",DROP="hover_seed_magnetic_base",GRAIN="hover_seed_mature",LUCKY="hover_seed_lucky";
     static final float WIDTH=.8125f,HEIGHT=.9375f;
     static DeferredHolder<EntityType<?>, EntityType<HoverSeed>> TYPE;
     private static final EntityDataAccessor<Integer> STAGE=SynchedEntityData.defineId(HoverSeed.class,EntityDataSerializers.INT);

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.*;
 
 /** Chapters 92, 189, 419: a water-filled mat, carried passively on feet. */
 final class SeafloorVelvet extends Block implements LiquidBlockContainer {
-    static final String ID="seafloor_velvet_colony",DROP=ID+"_droplet_observation",
+    static final String ID="seafloor_velvet_colony",DROP=ID+"_droplet",
             SECTION=ID+"_eroded_reef_section",FOLIO="seafloor_velvet_individual_exhibit_folio";
     static final IntegerProperty FORM=IntegerProperty.create("form",0,3);
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");

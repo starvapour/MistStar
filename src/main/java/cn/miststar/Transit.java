@@ -121,7 +121,7 @@ public final class Transit {
     static String towelRoute(ItemStack towel) {
         var cargo=PrismaticTowel.content(towel);
         if (cargo.is(Wildlife.get(FrostShade.SCUTE))) return "to_ice";
-        if (cargo.is(Wildlife.get("geothermal_drake_observation"))) return "to_fire";
+        if (cargo.is(Wildlife.get("geothermal_drake_claw"))) return "to_fire";
         if (cargo.is(Wildlife.get("thunder_shock_condensate"))) return "to_storm";
         return "";
     }

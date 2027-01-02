@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:cliff_shadow_tree_harvest"
+      "item": "miststar:cliff_shadow_tree_bark_strip"
     }
   ],
   "result": {
-    "id": "miststar:cliff_shadow_tree_fiber_sample",
+    "id": "miststar:cliff_shadow_tree_fiber",
     "count": 1
   }
 }

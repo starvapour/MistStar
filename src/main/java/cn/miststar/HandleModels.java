@@ -46,11 +46,11 @@ public final class HandleModels {
 
         ToolModel(BakedModel base,BakedModel variant) {
             super(base);
-            // 普通木柄继续走原模型的覆写规则
+            // 两种弓身分别解析自己的拉弓帧
             variants=new ItemOverrides() {
                 @Override public BakedModel resolve(BakedModel model,ItemStack stack,ClientLevel level,LivingEntity user,int seed) {
-                    if (ToolHandles.reinforced(stack)) return variant;
-                    return base.getOverrides().resolve(base,stack,level,user,seed);
+                    var selected=ToolHandles.reinforced(stack)?variant:base;
+                    return selected.getOverrides().resolve(selected,stack,level,user,seed);
                 }
             };
         }

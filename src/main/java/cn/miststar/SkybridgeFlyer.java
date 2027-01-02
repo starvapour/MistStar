@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class SkybridgeFlyer extends FlyingMob {
-    static final String WEAVER="cloud_weaver",GLIDER="jixing_glider",FILM=WEAVER+"_observation",VANE=GLIDER+"_observation";
+    static final String WEAVER="cloud_weaver",GLIDER="jixing_glider",FILM=WEAVER+"_refractive_film",VANE=GLIDER+"_steering_fin";
     static final int TRAVEL=0,SPIRAL=1,SWERVE=2,SLOWED=3;
     static final double MEMBRANE=6,AVOID=11;
     static DeferredHolder<EntityType<?>, EntityType<SkybridgeFlyer>> CLOUD,STAR;

@@ -41,7 +41,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:siphon_algae_harvest"
+              "name": "miststar:siphon_algae_flakes"
             }
           ]
         }

@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:strata_wing_drake_wing_observation",
+          "name": "miststar:strata_wing_drake_double_membrane",
           "functions": [
             {
               "function": "minecraft:set_count",

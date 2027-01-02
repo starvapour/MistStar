@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:roseband_kit_observation"
+      "item": "miststar:roseband_kit_cheek_fur"
     }
   ],
   "result": {

@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class LacquerBorer extends PathfinderMob {
-    static final String ID="lacquer_borer", DROP=ID+"_specimen";
+    static final String ID="lacquer_borer", DROP=ID+"_plates";
     static final float WIDTH=.34f,HEIGHT=.30f;
     static DeferredHolder<EntityType<?>, EntityType<LacquerBorer>> TYPE;
     private static final EntityDataAccessor<Byte> FACE=SynchedEntityData.defineId(LacquerBorer.class,EntityDataSerializers.BYTE);

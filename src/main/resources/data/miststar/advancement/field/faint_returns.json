@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "miststar:lingting_observation"
+      "id": "miststar:lingting_signal_plate"
     },
     "title": {
       "translate": "advancement.miststar.faint_returns"

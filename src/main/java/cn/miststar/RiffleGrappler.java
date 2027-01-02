@@ -21,7 +21,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class RiffleGrappler extends PathfinderMob {
-    static final String ID="riffle_grappler", DROP=ID+"_secretion";
+    static final String ID="riffle_grappler", DROP=ID+"_adhesive";
     static DeferredHolder<EntityType<?>, EntityType<RiffleGrappler>> TYPE;
     private static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");
     private static final ResourceLocation BAIT=ResourceLocation.parse("miststar:baitfish");

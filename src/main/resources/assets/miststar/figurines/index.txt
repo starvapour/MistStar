@@ -238,7 +238,7 @@ paired_arm_primate
 living_vine_octopod
 prism_dancer
 wheelface_beast
-roundback_lure_insect
+lure_beetle
 strata_wing_drake
 pulse_beast
 mistwing_luan

@@ -74,7 +74,7 @@ final class Survey {
             "thorn_blowpipe", "thorn_dart", "venom_dart", "frost_dart",
             "bounce_sling", "spinner_boomerang", "ghost_mouse_glider", "thornfruit_jet_pack",
             "canopy_pulse_wings", "canopy_star_wings", "bellhart_pillow", "thaw_caddy", "remedy_case",
-            "sky_meter", "wake_fins", "brachiation_grips", "snow_skim",
+            "skyprint_slate", "wake_fins", "brachiation_grips", "snow_skim",
             "stone_mooring", "needle_lanyard", "tail_feeler", "stasis_jar",
             "lacquer_line", "bone_compass", "spire_divider", "shoal_gauge", "sifting_frame", "beak_ewer",
             "wing_spanner", "tritube_nozzle",
@@ -640,7 +640,7 @@ final class Survey {
                     && bird.showing()) Wildlife.award(p,"false_eyes");
             if (start.key.equals(SpearBeast.ID) && p.serverLevel().getEntity(start.entity) instanceof SpearBeast drake
                     && drake.action()!=SpearBeast.WATCH) Wildlife.award(p,"living_javelin");
-            if (start.key.equals(CanopyFanbackGiant.ID) && p.serverLevel().getEntity(start.entity) instanceof CanopyFanbackGiant giant && giant.isFlying()) Wildlife.award(p,"a_hundred_pairs");
+            if (start.key.equals(CanopyFanbackGiant.ID) && p.serverLevel().getEntity(start.entity) instanceof CanopyFanbackGiant giant && giant.isFlying()) Wildlife.award(p,"a_thousand_wings");
             if (start.key.equals(AscendingCloud.ID) && p.serverLevel().getEntity(start.entity) instanceof AscendingCloud body && body.reversing()) Wildlife.award(p,"back_from_the_vortex");
             if (start.key.equals(BurrowTrap.ID) && p.serverLevel().getEntity(start.entity) instanceof BurrowTrap drake
                     && !drake.open() && p.isShiftKeyDown()) Wildlife.award(p,"read_the_ground");
@@ -998,7 +998,7 @@ final class Survey {
         if (name.equals("vinefruit_crop") || name.equals("vinefruit_seeds")) return Vinefruit.ID;
         if (name.equals("adhesive_gourd_seeds") || name.equals("adhesive_gourd_stem") || name.equals("adhesive_gourd_mound")) return Geocarp.ID;
         if (name.endsWith("_leather")) name=name.substring(0,name.length()-8);
-        if (name.equals("hakun_sky_drifter") || name.equals("hakun_sky_drifter_observation")) return "hakun_sky_drifter";
+        if (name.equals("hakun_sky_drifter") || name.equals("hakun_sky_drifter_fin")) return "hakun_sky_drifter";
         if (name.equals(RockLizard.ID) || name.equals(RockLizard.DROP)) return RockLizard.ID;
         if (name.equals(IrrigatorDrake.ID) || name.equals(IrrigatorDrake.MEAT) || name.equals(DrakeNook.BERRY)
                 || name.startsWith(DrakeNook.ID) || name.equals(DrakeNook.CACHE)) return IrrigatorDrake.ID;
@@ -1140,11 +1140,11 @@ final class Survey {
         if (name.equals(AuroraDrifter.ID) || name.equals(AuroraDrifter.DROP)) return AuroraDrifter.ID;
         if (name.equals(OceanStock.LIZARD) || name.equals(OceanStock.CUT)) return OceanStock.LIZARD;
         if (name.equals(OceanStock.BEAST) || name.equals(OceanStock.PORTION)) return OceanStock.BEAST;
-        if (name.equals("chaka_creature") || name.equals("chaka_creature_observation")) return "chaka_creature";
-        if (name.equals("shifting_hound") || name.equals("shifting_hound_observation")) return "shifting_hound";
-        if (name.equals("celestial_demon") || name.equals("celestial_demon_observation")) return "celestial_demon";
-        if (name.equals("iceberg_turtle") || name.equals("iceberg_turtle_shell_sample")) return "iceberg_turtle";
-        if (name.equals("snow_membrane") || name.equals("snow_membrane_mucilage_sample")) return "snow_membrane";
+        if (name.equals("chaka_creature") || name.equals("chaka_creature_ear_plume")) return "chaka_creature";
+        if (name.equals("shifting_hound") || name.equals("shifting_hound_photoscale")) return "shifting_hound";
+        if (name.equals("celestial_demon") || name.equals("celestial_demon_carapace_strip")) return "celestial_demon";
+        if (name.equals("iceberg_turtle") || name.equals("iceberg_turtle_scute")) return "iceberg_turtle";
+        if (name.equals("snow_membrane") || name.equals("snow_membrane_mucilage")) return "snow_membrane";
         if (name.equals(PrismWisp.DROP)) return PrismWisp.ID;
         if (name.equals(PinnacleBird.DROP) || name.equals(PinnacleBird.ID)) return PinnacleBird.ID;
         if (name.startsWith(DeadThunderwood.ID+"_") || name.equals(DeadThunderwood.CHIP) || name.equals(DeadThunderwood.LEAF)) return Thunderwood.ID;
@@ -1217,21 +1217,21 @@ final class Survey {
             case "cloud_bloom_pollen",BloomPlanter.ID,BloomSeed.PARASOL,BloomSeed.SHELL -> "cloud_bloom_flower";
             case "adhesive_gourd_slurry" -> "adhesive_gourd";
             case "white_tower_coral_fragment" -> "white_tower_coral";
-            case "beach_edge_shrub_observation" -> "beach_edge_shrub";
+            case "beach_edge_shrub_cutting" -> "beach_edge_shrub";
             case "meadow_seagrass_dry_leaf" -> "meadow_seagrass";
             case "cracklefruit_spice" -> "cracklefruit";
             case DullSedge.FRESH,DullSedge.LEAF,DullSedge.CLEAR,DullSedge.SOUP -> DullSedge.ID;
             case SiphonAlgae.FILM,SiphonAlgae.LAMINATE -> SiphonAlgae.ID;
-            case "magnet_grass_observation" -> "magnet_grass";
+            case "magnet_grass_fibers" -> "magnet_grass";
             case "volcanic_sulfur_grass_leaf" -> "volcanic_sulfur_grass";
-            case "abyssal_lantern_squid_sucker_sample" -> "abyssal_lantern_squid";
+            case "abyssal_lantern_squid_sucker" -> "abyssal_lantern_squid";
             case "shatterbone_squid_bone_fragment" -> "shatterbone_squid";
             case "snow_crystal_rabbit_snow_mucus" -> "snow_crystal_rabbit";
             case "wind_tube_knot_tube" -> "wind_tube_knot";
             case "gilded_crown_turtle_shell" -> "gilded_crown_turtle";
             case "glide_ghost_mouse_membrane" -> "glide_ghost_mouse";
-            case "cave_scavenger_beetle_specimen" -> "cave_scavenger_beetle";
-            case "taiji_bird_wing_observation" -> "taiji_bird";
+            case "whole_cave_scavenger_beetle" -> "cave_scavenger_beetle";
+            case "taiji_bird_feather_pair" -> "taiji_bird";
             case TridentCrab.SHELL -> TridentCrab.ID;
             case TidalHorseshoe.SHELL -> TidalHorseshoe.ID;
             case SandSponge.TISSUE -> SandSponge.ID;
@@ -1289,24 +1289,24 @@ final class Survey {
             case CurrentAnimal.EDGE -> CurrentAnimal.SPIN;
             case RadiantScorpion.SHELL -> RadiantScorpion.ID;
             case Timewheel.LIVE,Timewheel.SAMPLE -> Timewheel.ID;
-            case "triple_tube_fish_specimen","triple_tube_fish_bucket" -> AbyssFish.TUBE;
+            case "triple_tube_fish_sensory_tubes","triple_tube_fish_bucket" -> AbyssFish.TUBE;
             case "bipolar_eel_meat","bipolar_eel_small_bones","bipolar_eel_bucket","bipolar_eel" -> AbyssFish.EEL;
-            case "longbody_twistworm_tissue_sample" -> RockbedAnimal.WORM;
-            case "rockbed_disc_starfish_observation" -> RockbedAnimal.DISC;
+            case "longbody_twistworm_luminous_skin" -> RockbedAnimal.WORM;
+            case "rockbed_disc_starfish_lobe" -> RockbedAnimal.DISC;
             case "sevenstripe_fish","sevenstripe_fish_bucket","sevenstripe_slice" -> "sevenstripe_fish";
             case "roaming_reef_fragment" -> "roaming_reef";
-            case "cleaner_suckerfish_observation","cleaner_suckerfish_bucket" -> "cleaner_suckerfish";
-            case "aurora_fish_specimen" -> "aurora_fish";
+            case "cleaner_suckerfish_mouth_disc","cleaner_suckerfish_bucket" -> "cleaner_suckerfish";
+            case "aurora_fish_prism_film" -> "aurora_fish";
             case "aggregate_jellyfish_colony_fragment" -> "aggregate_jellyfish";
-            case "sigh_whale_observation" -> "sigh_whale";
-            case "geothermal_drake_observation" -> "geothermal_drake";
+            case "sigh_whale_filaments" -> "sigh_whale";
+            case "geothermal_drake_claw" -> "geothermal_drake";
             case "ember_roller_scute" -> "ember_roller";
-            case "giant_sphere_alga_specimen" -> "giant_sphere_alga";
-            case "floating_trileaf_specimen" -> "floating_trileaf";
+            case "giant_sphere_alga_root_net" -> "giant_sphere_alga";
+            case "floating_trileaf_plant" -> "floating_trileaf";
             case "vapor_cloud_fruit_whole",Shore.HUSK -> "vapor_cloud_fruit";
             case "canopy_fish_raw","canopy_fish_bucket","canopy_fish" -> "canopy_fish";
             case "silver_bream_meat","silver_bream" -> "silver_bream";
-            case "raw_mudstripe_fish_sample","mudstripe_fish_roe_strand","mudstripe_fish" -> "mudstripe_fish";
+            case "raw_mudstripe_fillet","mudstripe_fish_roe_strand","mudstripe_fish" -> "mudstripe_fish";
             case "resin_grass_resin","resin_grass" -> "resin_grass";
             case WritingDesk.MOULD -> "resin_grass";
             case WritingDesk.INK -> "line_leaf_grass";

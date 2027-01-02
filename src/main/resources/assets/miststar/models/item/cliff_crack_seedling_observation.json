@@ -1,4 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {"layer0": "miststar:item/cliff_crack_seedling_observation"}
-}

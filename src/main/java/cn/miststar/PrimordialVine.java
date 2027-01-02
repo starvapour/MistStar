@@ -19,7 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 final class PrimordialVine extends Block {
-    static final String ID="primordial_vine", DRY="buried_"+ID, CHIP=ID+"_dried_fragment", NOTE=ID+"_braided_trunk_reach_field_note";
+    static final String ID="primordial_vine", DRY="buried_"+ID, CHIP=ID+"_dried_fragment", NOTE=ID+"_rubbing";
     static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river"), SAND=ResourceLocation.parse("miststar:qiumo_desert");
     static final IntegerProperty PART=IntegerProperty.create("part",0,21);
     static final BooleanProperty ACROSS=BooleanProperty.create("across");

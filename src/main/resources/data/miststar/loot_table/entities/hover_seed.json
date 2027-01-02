@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:hover_seed_observation"
+          "name": "miststar:hover_seed_magnetic_base"
         }
       ]
     }

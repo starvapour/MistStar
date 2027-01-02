@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class AstralEyestalk extends PathfinderMob implements Specimen.Animated {
-    static final String ID="astral_eyestalk",DROP=ID+"_observation";
+    static final String ID="astral_eyestalk",DROP=ID+"_mirror_scale";
     static final float WIDTH=.6875f,HEIGHT=.625f;
     static DeferredHolder<EntityType<?>, EntityType<AstralEyestalk>> TYPE;
     static final int CRAWL=0,UNFURL=1,FOCUS=2;

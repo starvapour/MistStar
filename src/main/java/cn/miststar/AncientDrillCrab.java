@@ -17,7 +17,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class AncientDrillCrab extends WaterAnimal {
-    static final String ID="ancient_drill_crab", DROP=ID+"_carapace_observation";
+    static final String ID="ancient_drill_crab", DROP=ID+"_dorsal_spine";
     static DeferredHolder<EntityType<?>, EntityType<AncientDrillCrab>> TYPE;
     private static final EntityDataAccessor<Byte> DEPTH=SynchedEntityData.defineId(AncientDrillCrab.class,EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> ACTIVE=SynchedEntityData.defineId(AncientDrillCrab.class,EntityDataSerializers.BOOLEAN);

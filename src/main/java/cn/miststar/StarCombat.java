@@ -55,7 +55,7 @@ final class StarCombat {
     public static void mercy(LivingDamageEvent.Pre event) {
         var target=event.getEntity();
         if (target.level() instanceof ServerLevel && direct(event.getSource())
-                && StarEnchantments.level(event.getSource(),"mercy_edge")>0)
+                && StarEnchantments.level(event.getSource(),"mercy")>0)
             event.setNewDamage(Math.min(event.getNewDamage(),target.getAbsorptionAmount()+Math.max(0,target.getHealth()-1)));
     }
 }

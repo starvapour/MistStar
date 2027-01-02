@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:mistwing_luan_observation",
+          "name": "miststar:mistwing_luan_tail_feather",
           "functions": [
             {
               "function": "minecraft:set_count",

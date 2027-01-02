@@ -12,7 +12,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class SaltGrinder extends PathfinderMob {
-    static final String ID="salt_grinder_bug", CLAW=ID+"_observation";
+    static final String ID="salt_grinder_bug", CLAW=ID+"_claw";
     static final byte WALK=0,CRUSH=1,CLUSTER=2;
     private static final EntityDataAccessor<Byte> STATE=SynchedEntityData.defineId(SaltGrinder.class,EntityDataSerializers.BYTE);
     private int wait,fright;

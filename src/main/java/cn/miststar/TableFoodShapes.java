@@ -196,11 +196,11 @@ final class TableFoodShapes {
             case "cooked_canopy_fish" -> COOKED_CANOPY_FISH;
             case "silver_bream_meat" -> SILVER_BREAM_MEAT;
             case "cooked_silver_bream" -> COOKED_SILVER_BREAM;
-            case "raw_mudstripe_fish_sample" -> RAW_MUDSTRIPE_FISH_SAMPLE;
+            case "raw_mudstripe_fillet" -> RAW_MUDSTRIPE_FISH_SAMPLE;
             case "cooked_mudstripe_fish" -> COOKED_MUDSTRIPE_FISH;
             case "whitestone_clam_meat" -> WHITESTONE_CLAM_MEAT;
             case "cooked_whitestone_clam" -> COOKED_WHITESTONE_CLAM;
-            case "cave_scavenger_beetle_specimen" -> CAVE_SCAVENGER_BEETLE_SPECIMEN;
+            case "whole_cave_scavenger_beetle" -> CAVE_SCAVENGER_BEETLE_SPECIMEN;
             case "dull_sedge_soup","leaf_soup","leaper_chowder" -> DULL_SEDGE_SOUP;
             case "syrup_pie" -> SYRUP_PIE;
             case "honey_crisp" -> HONEY_CRISP;

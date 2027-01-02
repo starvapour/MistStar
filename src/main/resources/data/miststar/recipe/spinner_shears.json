@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:fourarm_current_spinner_observation"
+      "item": "miststar:fourarm_current_spinner_arm_bone"
     },
     {
       "item": "minecraft:iron_ingot"

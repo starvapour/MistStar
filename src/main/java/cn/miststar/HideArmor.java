@@ -27,9 +27,9 @@ public final class HideArmor extends ArmorItem {
         WHITE_RIDGE("white_ridge_leather",false),
         ROOST("roost_leather",true),
         HONG_TURTLE("hong_turtle_hide",true),
-        SWELLBACK_WHALE("swellback_whale_observation",true),
+        SWELLBACK_WHALE("swellback_whale_hide",true),
         STONEHIDE("stonehide_molt",true),
-        BURROW_TRAP("burrow_trap_beast_observation",true),
+        BURROW_TRAP("burrow_trap_beast_hide",true),
         FURBALL("furball_hide",false);
 
         private final ResourceLocation source;

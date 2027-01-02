@@ -47,7 +47,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:anchorgrass_harvest",
+              "name": "miststar:anchorgrass_stalk",
               "functions": [
                 {
                   "function": "minecraft:explosion_decay"

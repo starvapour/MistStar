@@ -24,7 +24,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class LureInsect extends PathfinderMob implements Specimen.Animated {
-    static final String ID="roundback_lure_insect",DROP=ID+"_observation";
+    static final String ID="lure_beetle",DROP="lure_beetle_shell";
     static final float WIDTH=1.88f,HEIGHT=1.63f;
     private static final ResourceLocation HOME=ResourceLocation.parse("miststar:moonlight_forest");
     private static final EntityDataAccessor<Integer> SHELL=SynchedEntityData.defineId(LureInsect.class,EntityDataSerializers.INT);

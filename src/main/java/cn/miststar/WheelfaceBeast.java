@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class WheelfaceBeast extends PathfinderMob {
-    static final String ID="wheelface_beast",DROP=ID+"_observation";
+    static final String ID="wheelface_beast",DROP=ID+"_eye_disc_fragment";
     static final float WIDTH=2.75f,HEIGHT=2.9375f;
     static DeferredHolder<EntityType<?>, EntityType<WheelfaceBeast>> TYPE;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");

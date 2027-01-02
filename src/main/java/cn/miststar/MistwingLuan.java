@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class MistwingLuan extends FlyingMob {
-    static final String ID="mistwing_luan",DROP=ID+"_observation";
+    static final String ID="mistwing_luan",DROP=ID+"_tail_feather";
     static final int FLYING=0,BRUSH=1,TEND=2;
     private static final String CREDIT="miststar:luan_credit";
     private static final EntityDataAccessor<Integer> MODE=SynchedEntityData.defineId(MistwingLuan.class,EntityDataSerializers.INT);

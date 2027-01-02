@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:canopy_fanback_giant_observation",
+          "name": "miststar:canopy_fanback_giant_wing_membrane",
           "functions": [
             {
               "function": "minecraft:set_count",

@@ -75,7 +75,7 @@ public final class FieldArchery extends BowItem {
 
     @Override public boolean isValidRepairItem(ItemStack stack,ItemStack material) {
         return switch (id) {
-            case SHORT -> material.is(Wildlife.get("arcbamboo")) || material.is(Wildlife.get("arcbamboo_harvest"));
+            case SHORT -> material.is(Wildlife.get("arcbamboo")) || material.is(Wildlife.get("arcbamboo_culm"));
             case SEA -> material.is(Miststar.FIBER.get());
             default -> material.is(Wildlife.get("forgewire_vine_segment"));
         };

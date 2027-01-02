@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "miststar:fourarm_current_spinner_observation"
+            "items": "miststar:fourarm_current_spinner_arm_bone"
           }
         ]
       }

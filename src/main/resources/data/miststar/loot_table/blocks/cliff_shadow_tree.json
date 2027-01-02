@@ -42,7 +42,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:cliff_shadow_tree_harvest"
+              "name": "miststar:cliff_shadow_tree_bark_strip"
             }
           ]
         }

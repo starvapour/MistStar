@@ -24,7 +24,7 @@ import net.minecraft.world.phys.*;
 final class Frostblood extends PathfinderMob implements HarvestAnimal.Target {
     @Override public int harvestRemaining(Vec3 hit) { return rest; }
 
-    static final String ID="frostblood_insect",SAMPLE=ID+"_specimen",CRYSTAL="frostblood_crystal";
+    static final String ID="frostblood_insect",SAMPLE=ID+"_chitin",CRYSTAL="frostblood_crystal";
     private static final TagKey<Item> CARRION=TagKey.create(Registries.ITEM,ResourceLocation.parse("miststar:frostblood_food"));
     private static final EntityDataAccessor<Boolean> FEEDING=SynchedEntityData.defineId(Frostblood.class,EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation PEAK=ResourceLocation.parse("miststar:tianzhu_mountain");

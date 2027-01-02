@@ -21,7 +21,7 @@ final class TaijiDyeRecipe extends CustomRecipe {
     }
 
     private static Item wing() {
-        return Wildlife.get("taiji_bird_wing_observation");
+        return Wildlife.get("taiji_bird_feather_pair");
     }
 
     @Override

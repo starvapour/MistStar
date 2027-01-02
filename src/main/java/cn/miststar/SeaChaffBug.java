@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class SeaChaffBug extends PathfinderMob implements HarvestAnimal.Target {
     @Override public int harvestRemaining(Vec3 hit) { return maturity; }
 
-    static final String ID="sea_chaff_bug",DROP=ID+"_observation",EGG=ID+"_egg";
+    static final String ID="sea_chaff_bug",DROP=ID+"_venom_abdomen",EGG=ID+"_egg";
     static final float WIDTH=.59375f,HEIGHT=.28125f,EYE=.124f,SIZE=.5f;
     static final int BROOD=200,CLUTCH=3;
     static DeferredHolder<EntityType<?>, EntityType<SeaChaffBug>> TYPE;

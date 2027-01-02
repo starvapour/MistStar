@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:living_cavern_spire_observation"
+      "item": "miststar:living_cavern_spire_cleansing_film"
     }
   ],
   "result": {

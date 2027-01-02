@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:steppe_carapace_runner_armor_observation",
+          "name": "miststar:steppe_carapace_runner_carapace_fragment",
           "functions": [
             {
               "function": "minecraft:enchanted_count_increase",

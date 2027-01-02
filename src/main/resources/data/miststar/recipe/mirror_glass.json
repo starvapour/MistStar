@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:mirror_snake_specimen"
+      "item": "miststar:mirror_snake_back_film"
     },
     {
       "item": "minecraft:glass"

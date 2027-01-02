@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "miststar:living_mist_fen_observation"
+      "id": "miststar:living_mist_fen_loose_cells"
     },
     "title": {
       "translate": "advancement.miststar.fen_standstill"

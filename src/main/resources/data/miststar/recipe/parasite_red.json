@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:needle_tree_parasite_specimen"
+      "item": "miststar:needle_tree_parasite_pigment"
     }
   ],
   "result": {

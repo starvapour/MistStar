@@ -32,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 // The core tracks the midpoint, not the skull. Never load chunks on behalf of a distant segment.
 @EventBusSubscriber(modid="miststar")
 final class CanopyFanbackGiant extends FlyingMob implements FlyingAnimal {
-    static final String ID="canopy_fanback_giant",DROP=ID+"_observation";
+    static final String ID="canopy_fanback_giant",DROP=ID+"_wing_membrane";
     static final float RADIUS=6.2f,HEIGHT=7.5f,HALF=29.5625f;
     static DeferredHolder<EntityType<?>, EntityType<CanopyFanbackGiant>> TYPE;
     private static final EntityDataAccessor<Byte> MOTION=SynchedEntityData.defineId(CanopyFanbackGiant.class,EntityDataSerializers.BYTE);

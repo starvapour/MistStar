@@ -23,7 +23,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class Darkeye extends PathfinderMob {
-    static final String ID="darkeye_vault_runner",DROP=ID+"_observation";
+    static final String ID="darkeye_vault_runner",DROP=ID+"_flare_powder";
     static final float WIDTH=.9375f,HEIGHT=.53f;
     private static final ResourceLocation HOME=ResourceLocation.parse("miststar:tianhuang_barrens");
     private static final EntityDataAccessor<Integer> FRAME=SynchedEntityData.defineId(Darkeye.class,EntityDataSerializers.INT);

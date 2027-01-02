@@ -1,9 +1,9 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     " X ",
-    "FUF",
+    "FCF",
     "YGB"
   ],
   "key": {
@@ -22,8 +22,8 @@
     "Y": {
       "tag": "c:nuggets/iron"
     },
-    "U": {
-      "item": "miststar:stone_electrolyzer"
+    "C": {
+      "item": "minecraft:charcoal"
     }
   },
   "result": {

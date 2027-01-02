@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class Branchstreamer extends PathfinderMob {
-    static final String ID="branchstreamer", DROP=ID+"_observation";
+    static final String ID="branchstreamer", DROP=ID+"_membrane";
     static DeferredHolder<EntityType<?>, EntityType<Branchstreamer>> TYPE;
     private static final EntityDataAccessor<Boolean> HELD=SynchedEntityData.defineId(Branchstreamer.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RAIN=SynchedEntityData.defineId(Branchstreamer.class,EntityDataSerializers.BOOLEAN);

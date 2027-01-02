@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Chapter 89. One mobile patch of intertwined rootless seaweeds. */
 final class AlgaRaft extends WaterAnimal {
-    static final String ID="alga_raft_patch", DROP=ID+"_observation", STUDY="ridgeback_fish_algae_nursery_juvenile";
+    static final String ID="alga_raft_patch", DROP="raft_algae", STUDY="ridgeback_fish_algae_nursery_juvenile";
     static DeferredHolder<EntityType<?>, EntityType<AlgaRaft>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     static void register() {

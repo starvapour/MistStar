@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "miststar:magnet_grass_observation"
+      "id": "miststar:magnet_grass_fibers"
     },
     "title": {
       "translate": "advancement.miststar.static_cling"

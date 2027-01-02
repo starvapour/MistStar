@@ -17,7 +17,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class LivingVine extends PathfinderMob {
-    static final String ID="living_vine_octopod",DROP=ID+"_scale_sample",FOLIO=ID+"_branch_swing_folio";
+    static final String ID="living_vine_octopod",DROP=ID+"_scale",FOLIO=ID+"_branch_swing_folio";
     static final float WIDTH=.92f,HEIGHT=.33f,HIGH=.9f;
     static final int GROUND=0,FLAT=1,CLIMB=2,HANG=3;
     private static final ResourceLocation RAIN=ResourceLocation.parse("miststar:gulong_rainforest");

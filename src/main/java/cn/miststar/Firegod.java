@@ -25,8 +25,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class Firegod extends RotatedPillarBlock {
     static final String ID="firegod_tree", LOG=ID+"_log", LEAVES=ID+"_leaves", BOARD=ID+"_planks";
-    static final String SEED=ID+"_rooted_seedling", SHOOT=SEED+"_observation", SAP=ID+"_sap_pigment";
-    static final String SAMPLE=ID+"_observation", FRUIT=ID+"_fruit";
+    static final String SEED=ID+"_rooted_seedling", SHOOT=ID+"_seedling", SAP=ID+"_sap_pigment";
+    static final String SAMPLE=ID+"_sprig", FRUIT=ID+"_fruit";
     static final BooleanProperty BUD=BooleanProperty.create("bud"), WET=BooleanProperty.create("sap");
     private static final TreeForms FORMS=new TreeForms(ID,"shelter","spire","caldera");
     private static final BlockPos[] SPURS={new BlockPos(-2,2,0),new BlockPos(-1,5,0),new BlockPos(-2,3,0)};

@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 final class MirageBeast extends WaterAnimal implements HarvestAnimal.Target {
     @Override public int harvestRemaining(Vec3 hit) { return skinDelay; }
 
-    static final String ID="mirage_beast", SKIN=ID+"_skin_sample";
+    static final String ID="mirage_beast", SKIN=ID+"_film";
     private static final EntityDataAccessor<Boolean> HIDDEN=SynchedEntityData.defineId(MirageBeast.class,EntityDataSerializers.BOOLEAN);
     private DrapeWorm partner;
     private int frightened,skinDelay,meal;

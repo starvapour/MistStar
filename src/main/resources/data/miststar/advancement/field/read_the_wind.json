@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "miststar:jixing_glider_observation"
+      "id": "miststar:jixing_glider_steering_fin"
     },
     "title": {
       "translate": "advancement.miststar.read_the_wind"

@@ -20,7 +20,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.phys.*;
 
 final class PlainsHunter extends PathfinderMob {
-    static final String ID="steppe_carapace_runner",PLATE=ID+"_armor_observation";
+    static final String ID="steppe_carapace_runner",PLATE=ID+"_carapace_fragment";
     static final byte IDLE=0,BRACE=1,RUN=2,SLASH=3,DAZED=4,HALT=5;
     private static final EntityDataAccessor<Byte> STATE=SynchedEntityData.defineId(PlainsHunter.class,EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> SADDLE=SynchedEntityData.defineId(PlainsHunter.class,EntityDataSerializers.BOOLEAN);

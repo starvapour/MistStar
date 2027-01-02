@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.joml.Vector3f;
 
 final class CannonLobeFish extends WaterAnimal {
-    static final String ID="cannon_lobe_fish", DROP=ID+"_observation";
+    static final String ID="cannon_lobe_fish", DROP=ID+"_sac";
     static DeferredHolder<EntityType<?>, EntityType<CannonLobeFish>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private static final EntityDataAccessor<Integer> LOBE=SynchedEntityData.defineId(CannonLobeFish.class,EntityDataSerializers.INT);

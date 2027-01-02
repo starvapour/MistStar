@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class RotorwingGnat extends PathfinderMob {
-    static final String ID="rotorwing_gnat",DROP="rotorwing_gnat_observation";
+    static final String ID="rotorwing_gnat",DROP="rotorwing_gnat_rotor";
     static final float WIDTH=.17f,HEIGHT=.08f,LIFT=HEIGHT*.5f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
     static DeferredHolder<EntityType<?>, EntityType<RotorwingGnat>> TYPE;

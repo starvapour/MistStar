@@ -17,7 +17,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class ShoalSandfish extends AbstractSchoolingFish {
-    static final String ID="shoal_sandfish", DROP=ID+"_observation", BUCKET=ID+"_bucket";
+    static final String ID="shoal_sandfish", DROP=ID+"_fine_scales", BUCKET=ID+"_bucket";
     static DeferredHolder<EntityType<?>, EntityType<ShoalSandfish>> TYPE;
     private static final ResourceLocation ISLES=ResourceLocation.parse("miststar:star_isles");
     static final byte SWIM=0, BURIED=1, RISE=2, FLEE=3;

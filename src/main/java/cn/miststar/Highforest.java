@@ -24,7 +24,7 @@ import net.minecraft.world.phys.*;
 
 /** Xi, chapters 908–911. A single sessile plant and a living upper deck. */
 final class Highforest extends Block implements HarvestTempo.Growth {
-    static final String ID="highforest_shell_grove",BUD=ID+"_observation",PLATE=ID+"_chitin";
+    static final String ID="highforest_shell_grove",BUD=ID+"_root_bud",PLATE=ID+"_chitin";
     static final String ROOT=ID+"_root",SEAM=ID+"_suture",CORE=ID+"_core";
     static final BooleanProperty HEART=BooleanProperty.create("heart"),NEW=BooleanProperty.create("new_shell"),RIPE=BooleanProperty.create("ripe");
     private static final List<String> PARTS=List.of("root","basal","core","flange","lamina","face","rim","fresh","suture");

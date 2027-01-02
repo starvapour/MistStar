@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class Conetooth extends WaterAnimal {
-    static final String ID="conetooth_cave_fish", DROP=ID+"_observation";
+    static final String ID="conetooth_cave_fish", DROP=ID+"_fang";
     static DeferredHolder<EntityType<?>, EntityType<Conetooth>> TYPE;
     private BlockPos den;
     private int flee,rest,hunt;

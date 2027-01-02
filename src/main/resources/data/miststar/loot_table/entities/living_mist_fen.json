@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:living_mist_fen_observation"
+          "name": "miststar:living_mist_fen_loose_cells"
         }
       ]
     }

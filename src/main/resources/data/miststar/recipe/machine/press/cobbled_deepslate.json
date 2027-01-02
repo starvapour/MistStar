@@ -1,0 +1,13 @@
+{
+  "type": "miststar:machine",
+  "kind": "press",
+  "ticks": 100,
+  "first": {
+    "item": "minecraft:cobbled_deepslate"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "miststar:stone_ingot",
+    "count": 1
+  }
+}

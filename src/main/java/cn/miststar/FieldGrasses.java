@@ -44,7 +44,7 @@ final class FieldGrasses {
     private enum Kind {
         LINE("line_leaf_grass", "line_leaf_grass"),
         DUNE("dune_pattern_grass", "dune_pattern_grass_specimen"),
-        RESIN("resin_grass", "resin_grass_harvest");
+        RESIN("resin_grass", "resin_grass_leaf");
 
         final String crop, seeds, tall, harvest;
 

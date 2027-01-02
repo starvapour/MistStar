@@ -15,7 +15,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class GoldscaleButterfly extends FlyingMob {
-    static final String ID="goldscale_butterfly",DROP=ID+"_observation";
+    static final String ID="goldscale_butterfly",DROP=ID+"_wing";
     static final float WIDTH=.875f,HEIGHT=.5f,LIFT=.1f;
     private static final ResourceLocation GLADE=ResourceLocation.parse("miststar:indigo_glade");
     private static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");

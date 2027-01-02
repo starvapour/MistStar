@@ -15,7 +15,7 @@ import net.minecraft.world.phys.*;
 
 /** 第 178 章：一个实体代表树皮上首尾相连的一小群夕光虫。 */
 final class DuskFirefly extends PathfinderMob {
-    static final String ID="dusk_bark_firefly", SAMPLE=ID+"_observation";
+    static final String ID="dusk_bark_firefly", SAMPLE=ID+"_lantern";
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");
     private static final EntityDataAccessor<Direction> FACE=SynchedEntityData.defineId(DuskFirefly.class,EntityDataSerializers.DIRECTION);
     private int startled,returnTime;

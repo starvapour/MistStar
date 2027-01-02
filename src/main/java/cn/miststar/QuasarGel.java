@@ -20,7 +20,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class QuasarGel extends FlyingMob implements Specimen.Animated {
-    static final String ID="quasar_gel_folk",DROP=ID+"_observation";
+    static final String ID="quasar_gel_folk",DROP=ID+"_beacon_chip";
     static final float WIDTH=1.875f,HEIGHT=1.125f,CENTER=.5625f;
     private static final String GIFT="miststar:quasar_gift_time";
     private static final EntityDataAccessor<Integer> MODE=SynchedEntityData.defineId(QuasarGel.class,EntityDataSerializers.INT);

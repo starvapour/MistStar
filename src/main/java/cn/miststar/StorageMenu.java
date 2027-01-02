@@ -15,6 +15,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -28,11 +29,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-// 只有玩家背包是真实槽位。柜内样品只发给当前查看者，不能参与拖放、数字键交换或双击归堆。
+// 柜内样品只发给当前查看者，不占用玩家背包和合成槽的槽位编号。
 final class StorageMenu extends AbstractContainerMenu {
     private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"miststar");
     static final DeferredHolder<MenuType<?>,MenuType<StorageMenu>> TYPE=MENUS.register("storage",
-            ()->IMenuTypeExtension.create((id,inv,buf)->new StorageMenu(id,inv,null,null,buf.readBoolean(),buf.readBoolean())));
+            ()->IMenuTypeExtension.create((id,inv,buf)->new StorageMenu(id,inv,null,null,buf.readBoolean(),buf.readBoolean(),buf.readBoolean())));
+    static final int CRAFT=36,RESULT=45;
     static final int VALID=0,KIND=1,TIER=2,WIDTH=3,HEIGHT=4,DEPTH=5,CELLS=6,CAPACITY=7,AMOUNT=8,
             RATE=9,TYPES=10,LIMIT=11,MODE=12,AUTO=13,FACE=14,COUNT=15;
     static final int OFF=0,INPUT=1,OUTPUT=2,BOTH=3,TOGGLE=4,MARK=5,STORE=6,TAKE=7,ONE=8,QUICK=9,STORE_ONE=10;
@@ -40,7 +42,9 @@ final class StorageMenu extends AbstractContainerMenu {
     private final Player owner;
     private final BlockEntity target;
     private final BlockPos hit;
-    final boolean port,warehouse;
+    final boolean port,warehouse,crafting;
+    private final WarehouseCraft craft;
+    private long lastRequest=Long.MIN_VALUE;
     private long revision;
     private long[] values=new long[COUNT];
     private final StorageItems items=new StorageItems();
@@ -56,29 +60,38 @@ final class StorageMenu extends AbstractContainerMenu {
 
     static void registerClient(IEventBus bus) { StorageScreen.register(bus); }
 
-    private StorageMenu(int id,Inventory inventory,BlockEntity block,BlockPos hit,boolean port,boolean warehouse) {
+    private StorageMenu(int id,Inventory inventory,BlockEntity block,BlockPos hit,boolean port,boolean warehouse,boolean crafting) {
         super(TYPE.get(),id);
         owner=inventory.player;
         target=block;
         this.hit=hit;
         this.port=port;
         this.warehouse=warehouse;
+        this.crafting=crafting;
         if (!port) {
             for (int y=0;y<3;y++) for (int x=0;x<9;x++)
                 addSlot(new Slot(inventory,9+9*y+x,35+18*x,144+18*y));
             for (int x=0;x<9;x++) addSlot(new Slot(inventory,x,35+18*x,202));
         }
+        craft=crafting?new WarehouseCraft(owner,(StorageCore)block):null;
+        if (crafting) for (int i=0;i<=9;i++) addSlot(craft.slot(i,35,144));
     }
 
     void moveInventory(int left,int top) {
         if (!warehouse || !owner.level().isClientSide) return;
-        for (int i=0;i<slots.size();i++) {
+        if (getSlot(0).x==left && getSlot(0).y==top) return;
+        for (int i=0;i<CRAFT;i++) {
             var old=slots.get(i);
             int x=left+18*(i%9),y=top+(i>=27?58:18*(i/9));
             if (old.x==x && old.y==y) continue;
             var slot=new Slot(old.container,old.getSlotIndex(),x,y);
             slot.index=i;
             slots.set(i,slot);
+        }
+        if (crafting) for (int i=0;i<=9;i++) {
+            var slot=craft.slot(i,left,top);
+            slot.index=CRAFT+i;
+            slots.set(slot.index,slot);
         }
     }
 
@@ -100,8 +113,9 @@ final class StorageMenu extends AbstractContainerMenu {
                 || !allowed(player,target,hit)) return;
         var title=target instanceof StorageCore core?kindName(core.kind):target.getBlockState().getBlock().getName();
         boolean warehouse=target instanceof StorageCore core && core.kind!=Storage.Kind.POWER && core.formed;
-        player.openMenu(new SimpleMenuProvider((id,inv,p)->new StorageMenu(id,inv,target,hit,port,warehouse),
-                title),buf->{buf.writeBoolean(port);buf.writeBoolean(warehouse);});
+        boolean crafting=warehouse && ((StorageCore)target).kind==Storage.Kind.ITEM;
+        player.openMenu(new SimpleMenuProvider((id,inv,p)->new StorageMenu(id,inv,target,hit,port,warehouse,crafting),
+                title),buf->{buf.writeBoolean(port);buf.writeBoolean(warehouse);buf.writeBoolean(crafting);});
         if (player.containerMenu instanceof StorageMenu menu && menu.target==target) menu.broadcastChanges();
     }
 
@@ -153,6 +167,7 @@ final class StorageMenu extends AbstractContainerMenu {
     long version() { return revision; }
 
     @Override public void removed(Player player) {
+        if (crafting) craft.close();
         if (reader!=null) reader.close();
         reader=null;
         super.removed(player);
@@ -214,6 +229,7 @@ final class StorageMenu extends AbstractContainerMenu {
     }
 
     @Override public void broadcastChanges() {
+        if (crafting) craft.checkRecipes();
         super.broadcastChanges();
         if (owner instanceof ServerPlayer player && player.containerMenu==this && stillValid(player)) sync(player);
     }
@@ -264,8 +280,30 @@ final class StorageMenu extends AbstractContainerMenu {
         }
     }
 
+    private record Craft(int window,long serial,ItemStack target) implements CustomPacketPayload {
+        private static final Type<Craft> TYPE=MiststarPayloads.type("storage_craft");
+        @Override public Type<Craft> type() { return TYPE; }
+        private void write(RegistryFriendlyByteBuf buf) {
+            buf.writeVarInt(window);
+            buf.writeLong(serial);
+            ItemStack.STREAM_CODEC.encode(buf,target);
+        }
+        private static Craft read(RegistryFriendlyByteBuf buf) {
+            return new Craft(buf.readVarInt(),buf.readLong(),ItemStack.STREAM_CODEC.decode(buf));
+        }
+    }
+
     private static void packets(RegisterPayloadHandlersEvent event) {
         var registrar=event.registrar("1");
+        registrar.playToServer(Craft.TYPE,StreamCodec.ofMember(Craft::write,Craft::read),(msg,ctx)->{
+            if (ctx.player() instanceof ServerPlayer player && player.containerMenu instanceof StorageMenu menu
+                    && menu.crafting && msg.window==menu.containerId && msg.serial==menu.revision
+                    && menu.lastRequest!=player.level().getGameTime()) {
+                menu.lastRequest=player.level().getGameTime();
+                menu.fillCraft(player,msg.target);
+                menu.broadcastChanges();
+            }
+        });
         registrar.playToClient(View.TYPE,StreamCodec.ofMember(View::write,View::read),(msg,ctx)->{
             if (!(ctx.player().containerMenu instanceof StorageMenu menu) || menu.containerId!=msg.window) return;
             if (msg.fluid!=null && msg.serial>menu.revision) {
@@ -293,6 +331,34 @@ final class StorageMenu extends AbstractContainerMenu {
 
     void request(int action,int index) {
         if (ready() && owner.level().isClientSide) PacketDistributor.sendToServer(new Action(containerId,revision,action,index));
+    }
+
+    void requestCraft(ItemStack stack) {
+        if (crafting && ready() && owner.level().isClientSide && !stack.isEmpty())
+            PacketDistributor.sendToServer(new Craft(containerId,revision,stack.copyWithCount(1)));
+    }
+
+    private boolean canCraft(Player player) {
+        return crafting && valid() && usable(player) && linked==target && reader!=null && reader.active()
+                && linked.operational() && !linked.transfer.busy() && !linked.grid.editing();
+    }
+
+    boolean fillCraft(ServerPlayer player,ItemStack stack) {
+        return canCraft(player) && getCarried().isEmpty() && craft.fill(stack);
+    }
+
+    @Override public boolean canTakeItemForPickAll(ItemStack stack,Slot slot) {
+        return slot.index!=RESULT && super.canTakeItemForPickAll(stack,slot);
+    }
+
+    @Override public void clicked(int index,int button,ClickType type,Player player) {
+        if (crafting && target!=null && !canCraft(player)) return;
+        if (crafting && index==RESULT) {
+            if (target!=null && (type==ClickType.PICKUP || type==ClickType.QUICK_MOVE))
+                craft.take(this,type==ClickType.QUICK_MOVE);
+            return;
+        }
+        super.clicked(index,button,type,player);
     }
 
     private void apply(ServerPlayer player,int action,int index) {
@@ -347,7 +413,7 @@ final class StorageMenu extends AbstractContainerMenu {
         var held=getCarried();
         if (action==QUICK) {
             int room=0;
-            for (var s:slots) {
+            for (var s:slots.subList(0,CRAFT)) {
                 var stack=s.getItem();
                 if (s.mayPlace(sample) && (stack.isEmpty() || ItemStack.isSameItemSameComponents(sample,stack)))
                     room+=Math.max(0,s.getMaxStackSize(sample)-stack.getCount());
@@ -363,12 +429,13 @@ final class StorageMenu extends AbstractContainerMenu {
         var stack=core.stock.take(slot,limit,false);
         if (stack.isEmpty()) return;
         if (action==QUICK) {
-            moveItemStackTo(stack,0,slots.size(),false);
+            moveItemStackTo(stack,0,CRAFT,false);
             if (!stack.isEmpty()) owner.getInventory().placeItemBackInInventory(stack);
         } else setCarried(stack.copyWithCount(held.getCount()+stack.getCount()));
     }
 
     @Override public ItemStack quickMoveStack(Player player,int index) {
+        if (index==RESULT) return canCraft(player)?craft.take(this,true):ItemStack.EMPTY;
         if (index<0 || index>=slots.size() || !valid() || !usable(player) || !(target instanceof StorageCore core)
                 || core.kind!=Storage.Kind.ITEM || core!=linked
                 || reader==null || !reader.active() || !core.operational() || core.stock.overflow() || !core.transfer.begin())

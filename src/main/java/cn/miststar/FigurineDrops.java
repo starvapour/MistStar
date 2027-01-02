@@ -111,7 +111,7 @@ final class FigurineDrops {
         if (key==null || state.getBlock() instanceof SpireSkein && !SpireSkein.modelAnchor(level,pos)) return;
         // 只在特色材料实际掉落时抽取。剪刀、精准采集或休眠无产物均跳过。
         if (PlantMaterials.SPECIES.contains(key)
-                && drops.stream().noneMatch(s->s.is(Wildlife.get(key+"_harvest")))) return;
+                && drops.stream().noneMatch(s->s.is(Wildlife.get(PlantMaterials.material(key))))) return;
         for (var stack:drops) {
             if (key.equals(Forgewire.ID) && stack.is(Wildlife.get(Forgewire.SEGMENT))) return;
             if (key.equals(Stormlink.ID) && stack.is(Wildlife.get(Stormlink.SAMPLE))) return;

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class ThermocolorFish extends AbstractSchoolingFish {
-    static final String ID="thermocolor_fish", DROP=ID+"_specimen", BUCKET=ID+"_bucket";
+    static final String ID="thermocolor_fish", DROP=ID+"_skin", BUCKET=ID+"_bucket";
     static DeferredHolder<EntityType<?>, EntityType<ThermocolorFish>> TYPE;
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
     private static final EntityDataAccessor<Integer> SHADE=SynchedEntityData.defineId(ThermocolorFish.class,EntityDataSerializers.INT);

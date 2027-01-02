@@ -27,8 +27,8 @@ final class XinglanTrade extends NamedTrade {
         Item white = Miststar.WHITE_COIN.get(), purple = Miststar.PURPLE_COIN.get();
         switch (tier) {
             case 1 -> {
-                add("Indigo", item("indigo_mat_grass_harvest"), 8, new ItemStack(white, 2), 12, 2);
-                add("Anchorgrass", item("anchorgrass_harvest"), 8, new ItemStack(white, 2), 12, 2);
+                add("Indigo", item("indigo_mat_grass_rosette"), 8, new ItemStack(white, 2), 12, 2);
+                add("Anchorgrass", item("anchorgrass_stalk"), 8, new ItemStack(white, 2), 12, 2);
                 add("Sedge", white, 5, new ItemStack(item(DullSedge.ID)), 6, 2);
                 add("Dusk", white, 6, new ItemStack(item(DuskCarpet.ID)), 6, 2);
             }

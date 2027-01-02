@@ -1,9 +1,9 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     "FXF",
-    "JUJ",
+    "JCJ",
     "YGY"
   ],
   "key": {
@@ -22,8 +22,8 @@
     "J": {
       "tag": "c:wires/copper"
     },
-    "U": {
-      "item": "miststar:iron_server_rack"
+    "C": {
+      "item": "miststar:insulating_ceramic"
     }
   },
   "result": {

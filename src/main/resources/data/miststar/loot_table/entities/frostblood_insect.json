@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:frostblood_insect_specimen",
+          "name": "miststar:frostblood_insect_chitin",
           "functions": [
             {
               "function": "minecraft:enchanted_count_increase",

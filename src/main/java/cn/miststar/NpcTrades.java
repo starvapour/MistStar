@@ -58,7 +58,7 @@ final class NpcTrades {
         switch (job) {
             case "teacher" -> {
                 switch (tier) {
-                    case 1 -> { buy(local("anchorgrass_harvest"), 8, 2); sell(3, Items.PAPER, 6); }
+                    case 1 -> { buy(local("anchorgrass_stalk"), 8, 2); sell(3, Items.PAPER, 6); }
                     case 2 -> sell(5, Items.BOOK, 2);
                     case 3 -> sell(8, Items.WRITABLE_BOOK, 1);
                     case 4 -> sell(16, Items.LECTERN, 1);
@@ -77,7 +77,7 @@ final class NpcTrades {
             case "scholar" -> {
                 switch (tier) {
                     case 1 -> { buy(local("white_tower_coral_fragment"), 4, 3); sell(3, local("luminous_colony_powder"), 4); }
-                    case 2 -> sell(5, local("luminous_colony_harvest"), 3);
+                    case 2 -> sell(5, local("luminous_colony_granules"), 3);
                     case 3 -> sell(10, local("sea_carved_lamp"), 1);
                     case 4 -> sell(16, Items.SPYGLASS, 1);
                     case 5 -> sell(22, PotionContents.createItemStack(Items.POTION, Potions.LONG_NIGHT_VISION));
@@ -112,7 +112,7 @@ final class NpcTrades {
             }
             case "shipwright" -> {
                 switch (tier) {
-                    case 1 -> { buy(local("arcbamboo_harvest"), 8, 2); sell(4, local("silver_fiber"), 3); }
+                    case 1 -> { buy(local("arcbamboo_culm"), 8, 2); sell(4, local("silver_fiber"), 3); }
                     case 2 -> sell(6, local("resin_grass_resin"), 3);
                     case 3 -> sell(10, local("stripe_boat"), 1);
                     case 4 -> sell(16, local("sea_boat"), 1);
@@ -260,12 +260,12 @@ final class NpcTrades {
     private void inscriptions(NpcRole role) {
         // 五阶职员各增加一格主题书，沿用书本加货币的交易方式
         switch (role) {
-            case QIYUE_PRIEST -> book(PURPLE, 1, inscription("night_ward"), 2, inscription("mercy_edge"), 1);
+            case QIYUE_PRIEST -> book(PURPLE, 1, inscription("night_ward"), 2, inscription("mercy"), 1);
             case QIYUE_SENTINEL -> book(WHITE, 36, inscription("warm_vein"), 1, inscription("land_bane"), 3);
             case XIHAI_MECHANIC -> book(BLUE, 42, inscription("arc_grounding"), 1, inscription("sea_bane"), 3);
             case XINYU_VOYAGER -> book(WHITE, 36, inscription("wind_glide"), 2, inscription("sky_bane"), 3);
             case XINYU_FIELD -> book(WHITE, 36, inscription("swift_volley"), 2, inscription("shell_breaker"), 2);
-            case HENGGUANG_GUIDE -> book(WHITE, 36, inscription("cosmos_bane"), 3, inscription("mercy_edge"), 1);
+            case HENGGUANG_GUIDE -> book(WHITE, 36, inscription("cosmos_bane"), 3, inscription("mercy"), 1);
         }
     }
 
@@ -278,10 +278,10 @@ final class NpcTrades {
                         buy(local("silver_fiber"), 6, 2);
                         buy(local("flamefish"), 8, 2);
                         sell(2, local("glow_torch"), 4);
-                        if (landmark == Landmark.TIDE) sell(3, local("anchorgrass_harvest"), 4);
+                        if (landmark == Landmark.TIDE) sell(3, local("anchorgrass_stalk"), 4);
                     }
                     case 2 -> {
-                        buy(local("ribbonweed_harvest"), 10, 2);
+                        buy(local("ribbonweed_strands"), 10, 2);
                         sell(4, local("sea_sapling"), 2);
                         sell(4, local("glow_post"), 2);
                         if (landmark == Landmark.TIDE) sell(5, local("bipolar_eel_small_bones"), 2);
@@ -304,8 +304,8 @@ final class NpcTrades {
                 switch (tier) {
                     case 1 -> {
                         buy(local("resin_grass_resin"), 4, 2);
-                        buy(local("anchorgrass_harvest"), 8, 2);
-                        sell(4, local("resin_grass_harvest"), 4);
+                        buy(local("anchorgrass_stalk"), 8, 2);
+                        sell(4, local("resin_grass_leaf"), 4);
                     }
                     case 2 -> {
                         buy(local("roost_leather"), 3, 4);
@@ -333,7 +333,7 @@ final class NpcTrades {
                     }
                     case 2 -> {
                         buy(local("porous_tubeworm_tissue"), 4, 4);
-                        sell(4, local("luminous_colony_harvest"), 3);
+                        sell(4, local("luminous_colony_granules"), 3);
                         sell(4, local("glow_torch"), 6);
                     }
                     case 3 -> {
@@ -381,7 +381,7 @@ final class NpcTrades {
                         sell(6, local("moonprayer_tree_cured_resin"), 2);
                     }
                     case 3 -> {
-                        sell(10, local("starphantom_silver_leaf_sample"), 3);
+                        sell(10, local("starphantom_silver_leaf"), 3);
                         sell(12, local("line_leaf_ink_bottle"), 3);
                     }
                     case 4 -> {
@@ -500,7 +500,7 @@ final class NpcTrades {
                 switch (tier) {
                     case 1 -> {
                         buy(local("thunderwood_hollow_relic_chip"), 6, 2);
-                        buy(local("stormlink_vine_segment_sample"), 5, 2);
+                        buy(local("stormlink_vine_segment"), 5, 2);
                         sell(2, local("thunderwood_whiteclam_wood_treat"), 4);
                         if (landmark == Landmark.HIGHLAND) sell(4, local("moss_crawler_turf"), 2);
                     }
@@ -534,7 +534,7 @@ final class NpcTrades {
                     }
                     case 2 -> {
                         buy(local("flamefish_rift_fossil"), 1, 8);
-                        buy(local("mirror_snake_specimen"), 1, 8);
+                        buy(local("mirror_snake_back_film"), 1, 8);
                         sell(6, Items.WRITABLE_BOOK, 2);
                     }
                     case 3 -> {
@@ -605,7 +605,7 @@ final class NpcTrades {
             case HENGGUANG_TRAVELER -> {
                 switch (tier) {
                     case 1 -> {
-                        buy(local("indigo_mat_grass_harvest"), 8, 2);
+                        buy(local("indigo_mat_grass_rosette"), 8, 2);
                         buy(local("cloud_bloom_pollen"), 5, 2);
                         sell(4, local("indigo_mat_soil"), 6);
                     }
@@ -660,7 +660,7 @@ final class NpcTrades {
             case HENGGUANG_GUIDE -> {
                 switch (tier) {
                     case 1 -> {
-                        buy(local("arcbamboo_harvest"), 8, 2);
+                        buy(local("arcbamboo_culm"), 8, 2);
                         buy(local("vapor_cloud_fruit_whole"), 5, 2);
                         sell(4, local("boat_lotus_pad"), 4);
                     }

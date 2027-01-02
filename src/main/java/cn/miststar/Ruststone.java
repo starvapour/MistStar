@@ -19,7 +19,7 @@ import net.minecraft.world.level.*;
 
 final class Ruststone extends PathfinderMob {
     static final String ID="ruststone_creature";
-    static final String SHELL=ID+"_shell_sample";
+    static final String SHELL=ID+"_streaked_shell";
     private static final EntityDataAccessor<Boolean> PEBBLE=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SHIFT=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GIANT=SynchedEntityData.defineId(Ruststone.class,EntityDataSerializers.BOOLEAN);

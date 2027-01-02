@@ -20,7 +20,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class GreenVineSnake extends PathfinderMob {
-    static final String ID="green_vine_snake", DROP=ID+"_specimen";
+    static final String ID="green_vine_snake", DROP=ID+"_venom_fang";
     static DeferredHolder<EntityType<?>, EntityType<GreenVineSnake>> TYPE;
     private static final EntityDimensions HANGING=EntityDimensions.scalable(.76f,1.70f);
     private static final EntityDataAccessor<Byte> WALL=SynchedEntityData.defineId(GreenVineSnake.class,EntityDataSerializers.BYTE);

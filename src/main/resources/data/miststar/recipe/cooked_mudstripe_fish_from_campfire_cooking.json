@@ -4,7 +4,7 @@
   "cookingtime": 600,
   "experience": 0.35,
   "ingredient": {
-    "item": "miststar:raw_mudstripe_fish_sample"
+    "item": "miststar:raw_mudstripe_fillet"
   },
   "result": {
     "id": "miststar:cooked_mudstripe_fish"

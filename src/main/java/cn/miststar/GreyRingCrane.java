@@ -16,7 +16,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class GreyRingCrane extends PathfinderMob {
-    static final String ID="grey_ring_crane", DROP=ID+"_observation";
+    static final String ID="grey_ring_crane", DROP=ID+"_plume";
     static final float WIDTH=.9375f, HEIGHT=.9375f;
     static final Vec3 NEST=new Vec3(.375,.75,9.75);
     static DeferredHolder<EntityType<?>, EntityType<GreyRingCrane>> TYPE;

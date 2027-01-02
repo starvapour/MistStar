@@ -20,7 +20,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.entity.PartEntity;
 
 final class GiantCentipede extends PathfinderMob implements Specimen.Animated {
-    static final String ID="giant_centipede",DROP=ID+"_green_ichor_sample";
+    static final String ID="giant_centipede",DROP=ID+"_green_ichor";
     static final float WIDTH=.9f,LOW=.42f,HIGH=2.72f;
     static final int SEEK=0,RISE=1,STRIKE=2,FEINT=3,HIDE=4,FLEE=5;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:gulong_rainforest");

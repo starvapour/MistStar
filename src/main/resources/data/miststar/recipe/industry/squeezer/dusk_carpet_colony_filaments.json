@@ -1,0 +1,13 @@
+{
+  "type": "miststar:industry",
+  "kind": "squeezer",
+  "first": {
+    "item": "miststar:dusk_carpet_colony_filaments"
+  },
+  "first_count": 1,
+  "result": {
+    "id": "minecraft:blue_dye",
+    "count": 2
+  },
+  "ticks": 60
+}

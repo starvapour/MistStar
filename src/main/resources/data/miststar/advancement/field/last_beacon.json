@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "miststar:quasar_gel_folk_observation"
+      "id": "miststar:quasar_gel_folk_beacon_chip"
     },
     "title": {
       "translate": "advancement.miststar.last_beacon"

@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.phys.shapes.*;
 
 final class Stormlink extends Block {
-    static final String ID="stormlink_vine", SAMPLE=ID+"_segment_sample";
+    static final String ID="stormlink_vine", SAMPLE=ID+"_segment";
     static final IntegerProperty PART=IntegerProperty.create("part",0,2);
     static final DirectionProperty FACE=BlockStateProperties.HORIZONTAL_FACING;
     static final BooleanProperty ATTACHED=BlockStateProperties.ATTACHED;

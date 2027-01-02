@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** 原著第604、607、610章。半格双股活组织，不覆写石面。 */
 final class NeuralTree extends Block {
-    static final String ID="neural_helix_tree",PIECE=ID+"_shell",SAMPLE=ID+"_observation";
+    static final String ID="neural_helix_tree",PIECE=ID+"_shell",SAMPLE=ID+"_shell_fragment";
     static final int MIN=4,MAX=40;
     static final IntegerProperty MASK=IntegerProperty.create("mask",1,255);
     static final IntegerProperty TISSUE=IntegerProperty.create("tissue",0,2);

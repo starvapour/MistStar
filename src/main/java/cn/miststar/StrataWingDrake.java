@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid="miststar")
 final class StrataWingDrake extends FlyingMob implements FlyingAnimal {
-    static final String ID="strata_wing_drake",DROP=ID+"_wing_observation";
+    static final String ID="strata_wing_drake",DROP=ID+"_double_membrane";
     static final float LIFT=.25f;
     static final int CRUISE=0,CHASE=1,DIVE=2;
     static DeferredHolder<EntityType<?>, EntityType<StrataWingDrake>> TYPE;

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class CliffBubble extends WaterAnimal {
-    static final String ID="cliff_bubble", DROP=ID+"_specimen";
+    static final String ID="cliff_bubble", DROP=ID+"_membrane";
     static DeferredHolder<EntityType<?>, EntityType<CliffBubble>> TYPE;
     static final ResourceLocation RIVER=ResourceLocation.parse("miststar:river");
     static final ResourceLocation PEAK=ResourceLocation.parse("miststar:xiankong_mountain");

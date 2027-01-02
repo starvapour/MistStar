@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class SpringDrake extends WaterAnimal implements HarvestAnimal.Target {
     @Override public int harvestRemaining(Vec3 hit) { return recovery; }
 
-    static final String ID="spring_drake", DROP=ID+"_skin_sample";
+    static final String ID="spring_drake", DROP=ID+"_hide";
     static DeferredHolder<EntityType<?>, EntityType<SpringDrake>> TYPE;
     private static final ResourceLocation CAVERN=ResourceLocation.parse("miststar:deep_caverns");
     private BlockPos vent;

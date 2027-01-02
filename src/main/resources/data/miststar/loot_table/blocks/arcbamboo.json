@@ -47,7 +47,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:arcbamboo_harvest",
+              "name": "miststar:arcbamboo_culm",
               "functions": [
                 {
                   "function": "minecraft:explosion_decay"

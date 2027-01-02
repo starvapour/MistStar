@@ -25,8 +25,8 @@ import org.joml.Vector3f;
 
 @EventBusSubscriber(modid="miststar")
 final class LivingSpire extends PathfinderMob {
-    static final String ID="living_cavern_spire", SAMPLE=ID+"_observation";
-    static final String BEETLE="cave_scavenger_beetle_specimen";
+    static final String ID="living_cavern_spire", SAMPLE=ID+"_cleansing_film";
+    static final String BEETLE="whole_cave_scavenger_beetle";
     private static final EntityDataAccessor<Byte> POSE=SynchedEntityData.defineId(LivingSpire.class,EntityDataSerializers.BYTE);
     static final byte STONE=0, DENT=1, CRUSH=2, CLEAN=3, OFFERED=4;
     private int remaining,cooldown;

@@ -36,7 +36,7 @@ final class CaveBeetle extends WaterAnimal {
         if (!player.getItemInHand(hand).isEmpty()) return super.mobInteract(player,hand);
         if (!isAlive()) return InteractionResult.PASS;
         if (!level().isClientSide) {
-            player.setItemInHand(hand,new ItemStack(Wildlife.get("cave_scavenger_beetle_specimen")));
+            player.setItemInHand(hand,new ItemStack(Wildlife.get("whole_cave_scavenger_beetle")));
             discard();
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

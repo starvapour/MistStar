@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:quartz_edge_butterfly_observation"
+      "item": "miststar:quartz_edge_butterfly_wing_blade"
     },
     {
       "item": "minecraft:iron_ingot"

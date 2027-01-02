@@ -47,7 +47,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "miststar:light_platform_harvest",
+              "name": "miststar:light_platform_solar_wafer",
               "functions": [
                 {
                   "function": "minecraft:explosion_decay"

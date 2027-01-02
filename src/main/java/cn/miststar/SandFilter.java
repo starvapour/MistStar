@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 
 final class SandFilter extends WaterAnimal {
-    static final String ID="sand_filter_mollusk", MEMBRANE=ID+"_observation";
+    static final String ID="sand_filter_mollusk", MEMBRANE=ID+"_membrane";
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(SandFilter.class,EntityDataSerializers.BYTE);
     static final byte CRUISE=0, SIFT=1, LIGHT=2, BRAKE=3;
     private int escape,full,over,turnAge;
@@ -65,7 +65,7 @@ final class SandFilter extends WaterAnimal {
     static boolean edible(ItemStack stack) {
         var key=BuiltInRegistries.ITEM.getKey(stack.getItem());
         return key.getNamespace().equals("miststar") && (key.getPath().endsWith("_leaves")
-                || key.getPath().equals("ribbonweed") || key.getPath().equals("giant_sphere_alga_specimen"));
+                || key.getPath().equals("ribbonweed") || key.getPath().equals("giant_sphere_alga_root_net"));
     }
     private void eat() {
         full=300;
@@ -98,7 +98,7 @@ final class SandFilter extends WaterAnimal {
     }
     private boolean light(Player p) {
         return p.isAlive() && !p.isSpectator() && p.isInWater() && Math.abs(p.getY()-getY())<3
-                && (p.isHolding(Wildlife.get(LuminousColony.DUST)) || p.isHolding(Wildlife.get(LuminousColony.ID+"_harvest")))
+                && (p.isHolding(Wildlife.get(LuminousColony.DUST)) || p.isHolding(Wildlife.get(PlantMaterials.material(LuminousColony.ID))))
                 && hasLineOfSight(p);
     }
     private void steer() {

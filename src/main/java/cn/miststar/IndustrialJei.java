@@ -120,41 +120,48 @@ final class IndustrialJei {
         return recipe.line().isEmpty()?recipe.kind():recipe.line();
     }
 
-    // JEI 会把分类工具关联到所有配方，只有整页都能用的机型才放进侧栏
-    private static Map<String,Integer> commonTiers() {
-        var tiers=new LinkedHashMap<String,Integer>();
-        OPERATIONS.forEach((key,op)->tiers.put(key,op.minimum));
+    // JEI 将侧栏的每台机器关联到整页。按配方实际起步档位分页，低档机既能出现在侧栏，也不会查出高档工艺。
+    private static void pages(java.util.function.BiConsumer<String,Operation> register) {
+        var tiers=new LinkedHashMap<String,java.util.SortedSet<Integer>>();
+        OPERATIONS.forEach((key,op)->tiers.put(key,new java.util.TreeSet<>()));
         for (var holder:IndustrialRecipe.all(Minecraft.getInstance().level)) {
             var recipe=holder.value();
-            if (!recipe.isIncomplete()) tiers.merge(key(recipe),recipe.tier(),Math::max);
+            var key=key(recipe);
+            var op=OPERATIONS.get(key);
+            if (op!=null && !recipe.isIncomplete()) tiers.get(key).add(Math.max(op.minimum,recipe.tier()));
         }
-        for (String cold:ProcessFluids.COLD)
-            tiers.merge("pump",pumpTier(ProcessFluids.get(cold)),Math::max);
-        return tiers;
+        tiers.get("pump").add(pumpTier(Fluids.WATER));
+        for (String cold:ProcessFluids.COLD) tiers.get("pump").add(pumpTier(ProcessFluids.get(cold)));
+        OPERATIONS.forEach((key,op)->{
+            var levels=tiers.get(key);
+            if (levels.isEmpty()) levels.add(op.minimum);
+            for (int tier:levels) {
+                var type=tier==levels.first()?op.type:new RecipeType<>(
+                        op.type.getUid().withSuffix("/"+MachineGuide.TIERS.get(tier)),Entry.class);
+                register.accept(key,new Operation(op.kind,op.line,tier,op.maximum,type));
+            }
+        });
     }
 
     static void categories(IRecipeCategoryRegistration registration,IGuiHelper gui) {
         registration.addRecipeCategories(new IndustrialJeiAssembly(gui));
-        var common=commonTiers();
-        OPERATIONS.forEach((key,op)->registration.addRecipeCategories(new Category(gui,op,common.get(key))));
+        pages((key,op)->registration.addRecipeCategories(new Category(gui,op)));
     }
 
     static void catalysts(IRecipeCatalystRegistration registration) {
         for (int tier=2;tier<MachineGuide.TIERS.size();tier++)
             registration.addRecipeCatalysts(RecipeTypes.CRAFTING,Machines.item(MachineGuide.TIERS.get(tier)+"_assembler"));
-        var common=commonTiers();
-        OPERATIONS.forEach((key,operation)->{
-            int first=common.get(key);
-            if (!operation.line.isEmpty()) {
-                for (int tier=0;tier<=6;tier++) {
-                    var head=Machines.item(Factories.id(operation.line,tier));
-                    if (tier>=first && tier<=operation.maximum) registration.addRecipeCatalysts(operation.type,head);
-                    if (operation.minimum==Factories.minimum(operation.line))
-                        registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,head);
-                }
+        for (var operation:OPERATIONS.values()) if (!operation.line.isEmpty()
+                && operation.minimum==Factories.minimum(operation.line)) {
+            for (int tier=0;tier<=6;tier++)
+                registration.addRecipeCatalysts(IndustrialJeiAssembly.TYPE,Machines.item(Factories.id(operation.line,tier)));
+        }
+        pages((key,op)->{
+            for (int tier=op.minimum;tier<=op.maximum;tier++) {
+                if (!op.line.isEmpty())
+                    registration.addRecipeCatalysts(op.type,Machines.item(Factories.id(op.line,tier)));
+                registration.addRecipeCatalysts(op.type,Machines.item(op.controller(tier)));
             }
-            for (int tier=first;tier<=operation.maximum;tier++)
-                registration.addRecipeCatalysts(operation.type,Machines.item(operation.controller(tier)));
         });
     }
 
@@ -181,7 +188,8 @@ final class IndustrialJei {
             fluids(entries,BuiltInRegistries.FLUID.getKey(gas).getPath(),gas,false);
         for (String key:ProcessFluids.OILS) fluids(entries,key,ProcessFluids.get(key),true);
         for (String key:ProcessFluids.COLD) fluids(entries,key,ProcessFluids.get(key),true);
-        OPERATIONS.forEach((key,operation)->registration.addRecipes(operation.type,entries.get(key)));
+        pages((key,op)->registration.addRecipes(op.type,entries.get(key).stream()
+                .filter(entry->Math.max(OPERATIONS.get(key).minimum,entry.recipe.tier())==op.minimum).toList()));
     }
 
     // 抽液示例按无夹层泵体的绝热等级显示最低档位
@@ -235,13 +243,11 @@ final class IndustrialJei {
 
     private static final class Category implements IRecipeCategory<Entry> {
         private final Operation operation;
-        private final int commonTier;
         private final IDrawable icon,arrow;
         private final boolean minerals;
 
-        Category(IGuiHelper gui,Operation operation,int commonTier) {
+        Category(IGuiHelper gui,Operation operation) {
             this.operation=operation;
-            this.commonTier=commonTier;
             minerals=OreRecovery.supports(operation.line);
             icon=gui.createDrawableItemStack(new ItemStack(Machines.item(operation.icon())));
             arrow=gui.getRecipeArrow();
@@ -313,16 +319,6 @@ final class IndustrialJei {
 
         @Override public void setRecipe(IRecipeLayoutBuilder layout,Entry entry,IFocusGroup focuses) {
             var recipe=entry.recipe;
-            // 低档核心和专件只索引能够实际执行的工艺
-            int first=Math.max(recipe.tier(),operation.minimum);
-            if (first<commonTier) {
-                var tools=layout.addInvisibleIngredients(RecipeIngredientRole.CATALYST);
-                for (int tier=first;tier<commonTier;tier++) {
-                    tools.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(operation.controller(tier))));
-                    if (!operation.line.isEmpty())
-                        tools.addIngredient(VanillaTypes.ITEM_STACK,new ItemStack(Machines.item(Factories.id(operation.line,tier))));
-                }
-            }
             int inputs=recipe.getIngredients().size()+(recipe.inputFluid().isEmpty()?0:1);
             int outputs=(recipe.output().isEmpty()?0:1)+(recipe.byproduct().isEmpty()?0:1)
                     +(recipe.bark().isEmpty()?0:1)+(recipe.outputFluid().isEmpty()?0:1)+(entry.secondary.isEmpty()?0:1);

@@ -73,7 +73,7 @@ public final class RangedGear extends Item {
             case PIPE -> material.is(Items.STICK);
             case SLING -> material.is(Items.LEATHER);
             default -> material.is(Items.COPPER_INGOT) || material.is(Items.BONE)
-                    || material.is(Wildlife.get("fourarm_current_spinner_observation"))
+                    || material.is(Wildlife.get("fourarm_current_spinner_arm_bone"))
                     || material.is(Wildlife.get("bonecracker_bird_pecked_bone"));
         };
     }

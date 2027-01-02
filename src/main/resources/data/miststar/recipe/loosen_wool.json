@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:silt_disc_animal_observation"
+      "item": "miststar:silt_disc_animal_digestive_lining"
     },
     {
       "tag": "minecraft:wool"

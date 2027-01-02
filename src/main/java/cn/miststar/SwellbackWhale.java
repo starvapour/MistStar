@@ -24,7 +24,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class SwellbackWhale extends WaterAnimal {
-    static final String ID="swellback_whale",DROP=ID+"_observation",DRESSING="aggregate_jellyfish_colony_fragment";
+    static final String ID="swellback_whale",DROP=ID+"_hide",DRESSING="aggregate_jellyfish_colony_fragment";
     static final float WIDTH=4.5f,HEIGHT=3.69f;
     static final int SWIM=0,BEAT=1,WEAK=2;
     private static final ResourceLocation SEA=ResourceLocation.parse("miststar:abyss");

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class GildedCliffBird extends FlyingMob implements Specimen.Animated {
-    static final String ID="gilded_cliff_bird",DROP=ID+"_feather_observation";
+    static final String ID="gilded_cliff_bird",DROP=ID+"_feather";
     static final float WIDTH=.9375f,HEIGHT=.9375f;
     static DeferredHolder<EntityType<?>, EntityType<GildedCliffBird>> TYPE;
     private static final ResourceLocation GROVE=ResourceLocation.parse("miststar:gulong_rainforest");

@@ -23,7 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid="miststar")
 public final class Trileaf extends FlyingMob {
-    static final String ID="floating_trileaf",SPECIMEN=ID+"_specimen";
+    static final String ID="floating_trileaf",SPECIMEN=ID+"_plant";
     private static final EntityDataAccessor<Optional<BlockPos>> TREE=SynchedEntityData.defineId(Trileaf.class,EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Direction> SIDE=SynchedEntityData.defineId(Trileaf.class,EntityDataSerializers.DIRECTION);
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(Trileaf.class,EntityDataSerializers.BYTE);

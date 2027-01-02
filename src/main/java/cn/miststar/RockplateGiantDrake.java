@@ -18,7 +18,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class RockplateGiantDrake extends PathfinderMob {
-    static final String ID="rockplate_giant_drake", DROP=ID+"_armor_observation";
+    static final String ID="rockplate_giant_drake", DROP=ID+"_armor";
     static final float WIDTH=2.92f, REST=4.92f, TALL=6.75f;
     static DeferredHolder<EntityType<?>, EntityType<RockplateGiantDrake>> TYPE;
     private static final ResourceLocation RIFT=ResourceLocation.parse("miststar:xundi_rift");

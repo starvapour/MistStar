@@ -1,9 +1,9 @@
 {
-  "type": "miststar:machine_upgrade",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
     "YJY",
-    "FUF",
+    "FCF",
     "XGX"
   ],
   "key": {
@@ -22,8 +22,8 @@
     "J": {
       "tag": "c:wires/copper"
     },
-    "U": {
-      "item": "miststar:iron_cooling_unit"
+    "C": {
+      "item": "miststar:resin_gasket"
     }
   },
   "result": {

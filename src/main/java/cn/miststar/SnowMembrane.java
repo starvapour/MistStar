@@ -17,7 +17,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
 
 final class SnowMembrane extends Block {
-    static final String ID="snow_membrane",SAMPLE="snow_membrane_mucilage_sample";
+    static final String ID="snow_membrane",SAMPLE="snow_membrane_mucilage";
     private static final BooleanProperty OPEN=BlockStateProperties.OPEN;
     private static final VoxelShape LEAF=box(0,12,0,16,14,16);
     private static final VoxelShape ROOT=box(3,0,3,13,13,13);

@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:sky/group_vault",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:canopy_fanback_giant_wing_membrane"
+    },
+    "title": {
+      "translate": "advancement.miststar.a_thousand_wings"
+    },
+    "description": {
+      "translate": "advancement.miststar.a_thousand_wings.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

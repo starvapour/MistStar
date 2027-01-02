@@ -15,7 +15,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class MercuryWing extends FlyingMob implements Specimen.Animated {
-    static final String ID="mercury_wing_butterfly",DROP=ID+"_observation";
+    static final String ID="mercury_wing_butterfly",DROP=ID+"_imprint";
     static final int FLIGHT=0,FOLDED=1,DANCE=2;
     static final float WIDTH=.39f,HEIGHT=.188f;
     static DeferredHolder<EntityType<?>, EntityType<MercuryWing>> TYPE;

@@ -21,8 +21,8 @@ enum NpcSpecialty {
             buy("cloud_bloom_pollen", 6, 2), buy("silkbind_spider_silk", 6, 2)),
     QIYUE_FORAGER(
             new Shelf(sell(3, "honey_crisp", 4), sell(8, "hollow_vine_flower_fruit", 2), sell(20, "golden_nectar", 2)),
-            new Shelf(sell(2, "line_leaf_grass", 8), sell(7, "cliff_shadow_tree_fiber_sample", 3), enchanted(26, Items.IRON_AXE, Enchantments.EFFICIENCY, 4)),
-            buy("indigo_mat_grass_harvest", 8, 2), buy("stone_fissure_moss_sprig", 6, 2)),
+            new Shelf(sell(2, "line_leaf_grass", 8), sell(7, "cliff_shadow_tree_fiber", 3), enchanted(26, Items.IRON_AXE, Enchantments.EFFICIENCY, 4)),
+            buy("indigo_mat_grass_rosette", 8, 2), buy("stone_fissure_moss_sprig", 6, 2)),
     QIYUE_SCOUT(
             new Shelf(sell(3, Items.PAPER, 8), sell(8, Items.COMPASS, 1), sell(16, Items.CLOCK, 1)),
             new Shelf(sell(3, Items.TORCH, 12), sell(10, "glowdance_resin_lamp", 2), sell(15, "bellhart_pillow", 1)),
@@ -44,9 +44,9 @@ enum NpcSpecialty {
             new Shelf(sell(3, "glow_torch", 6), sell(8, "glow_post", 3), sell(22, "sea_carved_lamp", 3)),
             buy("silver_fiber", 6, 2), buy("sea_tree_silver_sac_fragment", 4, 2)),
     XIHAI_CONVOY(
-            new Shelf(sell(3, "anchorgrass_harvest", 4), sell(8, "stone_mooring", 2), sell(14, "sea_boat", 1)),
+            new Shelf(sell(3, "anchorgrass_stalk", 4), sell(8, "stone_mooring", 2), sell(14, "sea_boat", 1)),
             new Shelf(sell(3, "cooked_flamefish", 4), sell(6, "sea_tree", 6), potion(16, Potions.WATER_BREATHING)),
-            buy("ribbonweed_harvest", 10, 2), buy("flamefish", 8, 2)),
+            buy("ribbonweed_strands", 10, 2), buy("flamefish", 8, 2)),
     XIHAI_ATTENDANT(
             new Shelf(sell(3, "auk_feather", 3), sell(8, Items.WRITABLE_BOOK, 1), sell(16, Items.LECTERN, 1)),
             new Shelf(sell(3, "glow_torch", 6), sell(7, "sea_carved_lamp", 1), sell(18, "thunderwood_inverted_chime", 1)),
@@ -54,23 +54,23 @@ enum NpcSpecialty {
     XINYU_RESIDENT(
             new Shelf(sell(3, Items.PAPER, 8), sell(7, "wind_tube_knot_tube", 2), sell(12, Items.NOTE_BLOCK, 2)),
             new Shelf(sell(4, Items.REDSTONE, 6), sell(7, Items.COPPER_INGOT, 6), sell(15, Items.REDSTONE_LAMP, 2)),
-            buy("arcbamboo_harvest", 8, 2), buy("indigo_mat_grass_harvest", 8, 2)),
+            buy("arcbamboo_culm", 8, 2), buy("indigo_mat_grass_rosette", 8, 2)),
     XINYU_FIELD(
             new Shelf(sell(3, Items.PAPER, 8), sell(6, Items.BOOK, 2), sell(16, Items.SPYGLASS, 1)),
             new Shelf(sell(3, Items.TORCH, 12), sell(8, Items.IRON_PICKAXE, 1), enchanted(24, Items.IRON_PICKAXE, Enchantments.UNBREAKING, 3)),
-            buy("stone_fissure_moss_sprig", 6, 2), buy("cliff_shadow_tree_fiber_sample", 6, 2)),
+            buy("stone_fissure_moss_sprig", 6, 2), buy("cliff_shadow_tree_fiber", 6, 2)),
     XINYU_HOST(
             new Shelf(sell(2, "line_leaf_grass", 8), sell(4, "leaf_soup", 2), sell(15, "bellhart_pillow", 1)),
             new Shelf(sell(4, Items.STRING, 6), sell(6, Items.SHEARS, 1), enchanted(18, Items.SHEARS, Enchantments.UNBREAKING, 3)),
-            buy("indigo_mat_grass_harvest", 8, 2), buy("silkbind_spider_silk", 6, 2)),
+            buy("indigo_mat_grass_rosette", 8, 2), buy("silkbind_spider_silk", 6, 2)),
     XINYU_VOYAGER(
             new Shelf(sell(4, "cooked_white_auk", 4), sell(8, Items.COMPASS, 1), sell(16, "sea_salt_tree_boat", 1)),
             new Shelf(sell(3, Items.LADDER, 8), sell(8, Items.LEAD, 3), enchanted(24, Items.IRON_BOOTS, Enchantments.FEATHER_FALLING, 3)),
-            buy("silver_bream_meat", 7, 2), buy("arcbamboo_harvest", 8, 2)),
+            buy("silver_bream_meat", 7, 2), buy("arcbamboo_culm", 8, 2)),
     HENGGUANG_TRAVELER(
             new Shelf(sell(2, "line_leaf_grass", 8), sell(6, "stripe_sapling", 3), sell(17, "petal_torch", 2)),
             new Shelf(sell(3, "honey_crisp", 4), sell(4, "leaf_soup", 2), sell(15, "bellhart_pillow", 1)),
-            buy("arcbamboo_harvest", 8, 2), buy("cracklefruit", 6, 2)),
+            buy("arcbamboo_culm", 8, 2), buy("cracklefruit", 6, 2)),
     HENGGUANG_PHYSICIAN(
             new Shelf(sell(3, Items.GLASS_BOTTLE, 6), sell(4, "leaf_soup", 2), sell(24, "remedy_case", 1)),
             new Shelf(sell(3, "honey_crisp", 4), sell(8, "hollow_vine_flower_leaf_sap", 2), potion(18, Potions.LONG_REGENERATION)),
@@ -82,11 +82,11 @@ enum NpcSpecialty {
     CITY_TEACHER(
             new Shelf(sell(3, "auk_feather", 3), sell(8, "line_leaf_ink_bottle", 2), sell(14, Items.BOOKSHELF, 2)),
             new Shelf(sell(4, "sea_tree", 4), sell(8, Items.COMPASS, 1), sell(16, Items.SPYGLASS, 1)),
-            buy("silver_fiber", 6, 2), buy("ribbonweed_harvest", 10, 2)),
+            buy("silver_fiber", 6, 2), buy("ribbonweed_strands", 10, 2)),
     CITY_ENGINEER(
             new Shelf(sell(4, Items.REDSTONE, 6), sell(12, Items.STICKY_PISTON, 1), sell(16, Items.DROPPER, 3)),
             new Shelf(sell(3, Items.REDSTONE_TORCH, 4), sell(7, Items.REPEATER, 2), sell(15, Items.COMPARATOR, 3)),
-            buy("anchorgrass_harvest", 8, 2), buy("sea_tree_silver_sac_fragment", 4, 2)),
+            buy("anchorgrass_stalk", 8, 2), buy("sea_tree_silver_sac_fragment", 4, 2)),
     CITY_SCHOLAR(
             new Shelf(sell(3, Items.GLASS_BOTTLE, 6), sell(8, Items.WRITABLE_BOOK, 1), potion(16, Potions.WATER_BREATHING)),
             new Shelf(sell(3, Items.PAPER, 8), sell(8, "glow_post", 3), sell(20, Items.SEA_LANTERN, 2)),
@@ -98,7 +98,7 @@ enum NpcSpecialty {
     CITY_TAILOR(
             new Shelf(sell(4, "furball_hide", 2), sell(9, "furball_hide_helmet", 1), sell(16, "furball_hide_chestplate", 1)),
             new Shelf(sell(3, "snowfield_furball_tuft", 4), sell(10, "snowdisc_hide_helmet", 1), sell(16, "sunback_winter_cloak", 1)),
-            buy("cliff_shadow_tree_fiber_sample", 6, 2), buy("silkbind_spider_silk", 6, 2)),
+            buy("cliff_shadow_tree_fiber", 6, 2), buy("silkbind_spider_silk", 6, 2)),
     CITY_INNKEEPER(
             new Shelf(sell(3, "honey_crisp", 4), sell(8, "cooked_sunback", 5), sell(14, Items.CAKE, 1)),
             new Shelf(sell(3, "cooked_leaper", 4), sell(7, "leaper_chowder", 3), sell(20, "golden_nectar", 2)),
@@ -106,15 +106,15 @@ enum NpcSpecialty {
     CITY_SHIPWRIGHT(
             new Shelf(sell(4, "sea_tree", 4), sell(8, "stone_mooring", 2), sell(16, "sea_salt_tree_boat", 1)),
             new Shelf(sell(4, "stripe_log", 4), sell(8, Items.LEAD, 3), sell(16, "common_moonprayer_tree_boat", 1)),
-            buy("anchorgrass_harvest", 8, 2), buy("sea_salt_tree_crystals", 8, 2)),
+            buy("anchorgrass_stalk", 8, 2), buy("sea_salt_tree_crystals", 8, 2)),
     CITY_TRADER(
             new Shelf(sell(3, "honey_crisp", 4), sell(8, Items.COMPASS, 1), sell(16, Items.SPYGLASS, 1)),
             new Shelf(sell(3, "dried_anchorgrass", 6), sell(6, "cooked_silver_bream", 4), sell(14, "sea_boat", 1)),
-            buy("arcbamboo_harvest", 8, 2), buy("white_tower_coral_fragment", 4, 3)),
+            buy("arcbamboo_culm", 8, 2), buy("white_tower_coral_fragment", 4, 3)),
     CITY_FISHER(
             new Shelf(sell(3, "cooked_leaper", 4), sell(8, "leaper_bucket", 1), enchanted(24, Items.FISHING_ROD, Enchantments.LUCK_OF_THE_SEA, 2)),
             new Shelf(sell(3, "cooked_whitestone_clam", 4), sell(9, "ridgeback_fish_bucket", 1), sell(16, "bipolar_eel_bucket", 1)),
-            buy("anchorgrass_harvest", 8, 2), buy("silver_fiber", 6, 2)),
+            buy("anchorgrass_stalk", 8, 2), buy("silver_fiber", 6, 2)),
     CITY_RESEARCHER(
             new Shelf(sell(3, Items.PAPER, 8), sell(8, "line_leaf_ink_bottle", 2), sell(16, Items.CLOCK, 1)),
             new Shelf(sell(3, Items.TORCH, 12), sell(8, Items.IRON_PICKAXE, 1), enchanted(26, Items.IRON_PICKAXE, Enchantments.EFFICIENCY, 4)),
@@ -126,11 +126,11 @@ enum NpcSpecialty {
     CITY_MACHINIST(
             new Shelf(sell(4, Items.RAIL, 12), sell(10, Items.HOPPER, 1), sell(18, Items.POWERED_RAIL, 6)),
             new Shelf(sell(2, Items.LEVER, 4), sell(7, Items.TRIPWIRE_HOOK, 6), sell(16, Items.DISPENSER, 2)),
-            buy("arcbamboo_harvest", 8, 2), buy("glimmerstripe_tree_resin", 4, 2)),
+            buy("arcbamboo_culm", 8, 2), buy("glimmerstripe_tree_resin", 4, 2)),
     CITY_BOTANIST(
             new Shelf(sell(3, "stripe_sapling", 2), sell(8, "dawn_mist_tree_sapling", 2), sell(16, "dream_pollen_tree_sapling", 1)),
             new Shelf(sell(2, "line_leaf_grass", 8), sell(6, "indigo_mat_grass", 4), sell(17, "petal_torch", 2)),
-            buy("indigo_mat_grass_harvest", 8, 2), buy("stone_fissure_moss_sprig", 6, 2)),
+            buy("indigo_mat_grass_rosette", 8, 2), buy("stone_fissure_moss_sprig", 6, 2)),
     QIYUE_APPRENTICE(
             new Shelf(sell(3, Items.PAPER, 8), sell(8, Items.WRITABLE_BOOK, 1), null),
             new Shelf(sell(3, Items.TORCH, 12), sell(8, Items.COMPASS, 1), null)),

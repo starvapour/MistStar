@@ -13,10 +13,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.shapes.*;
 
 final class CoastalFlora extends BushBlock implements BonemealableBlock {
-    static final String FELT="cinder_red_mycelial_felt", TUFT=FELT+"_tuft_observation";
+    static final String FELT="cinder_red_mycelial_felt", TUFT=FELT+"_tuft";
     private final boolean felt;
     private static final String SHRUB="beach_edge_shrub", GRASS="volcanic_sulfur_grass", BED="meadow_seagrass";
-    static final Map<String,String> SAMPLES=Map.of(SHRUB,SHRUB+"_observation",GRASS,GRASS+"_leaf",BED,BED+"_dry_leaf");
+    static final Map<String,String> SAMPLES=Map.of(SHRUB,SHRUB+"_cutting",GRASS,GRASS+"_leaf",BED,BED+"_dry_leaf");
     private final boolean shrub;
 
     static void register() {

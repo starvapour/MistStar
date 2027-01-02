@@ -22,7 +22,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class WoodlandPlatedBeast extends PathfinderMob implements Specimen.Animated {
-    static final String ID="woodland_plated_beast",DROP=ID+"_observation";
+    static final String ID="woodland_plated_beast",DROP=ID+"_heavy_plate";
     static final float WIDTH=2.4375f,HEIGHT=3.875f,TURN=6.625f;
     private static final ResourceLocation FOREST=ResourceLocation.parse("miststar:moonlight_forest");
     private static final ResourceLocation RAIN=ResourceLocation.parse("miststar:gulong_rainforest");

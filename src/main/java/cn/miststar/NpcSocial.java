@@ -25,6 +25,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import static cn.miststar.NpcRole.*;
 
 final class NpcSocial {
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> FIELD_SPECIMENS =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Cocoon.id("field_specimens"));
     private static final Set<String> NORTHERN = Set.of("snowdisc_quadruped", "glacier_shadow_beast", "jointclaw_monkey");
     private static final Set<String> HUNTERS = Set.of("night_cat", "steppe_carapace_runner", "mirror_snake",
             "green_vine_snake", "prismatic_reef_shark", "fishing_beast", "cavitation_eel", "sea_jet_hunter",
@@ -145,7 +147,7 @@ final class NpcSocial {
             case XINYU_FIELD -> {
                 var stack = p.getMainHandItem();
                 String id = item(stack);
-                if (!id.endsWith("_observation") && !id.endsWith("_specimen") && !id.contains("fossil")
+                if (!stack.is(FIELD_SPECIMENS) && !id.endsWith("_observation") && !id.endsWith("_specimen") && !id.contains("fossil")
                         && !id.endsWith("_feather")) tell(p, "service_empty");
                 else {
                     tell(p, "service_appraise", stack.getHoverName());

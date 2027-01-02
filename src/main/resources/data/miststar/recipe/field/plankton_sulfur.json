@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:noctiluca_microbe_observation"
+      "item": "miststar:noctiluca_microbe_clump"
     },
     {
-      "item": "miststar:noctiluca_microbe_observation"
+      "item": "miststar:noctiluca_microbe_clump"
     },
     {
-      "item": "miststar:noctiluca_microbe_observation"
+      "item": "miststar:noctiluca_microbe_clump"
     }
   ],
   "result": {

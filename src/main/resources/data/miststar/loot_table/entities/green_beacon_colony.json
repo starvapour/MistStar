@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:green_beacon_colony_observation"
+          "name": "miststar:green_beacon_colony_light_cluster"
         }
       ]
     }

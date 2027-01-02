@@ -15,7 +15,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "miststar:resin_grass_harvest"
+          "name": "miststar:resin_grass_leaf"
         }
       ],
       "conditions": [

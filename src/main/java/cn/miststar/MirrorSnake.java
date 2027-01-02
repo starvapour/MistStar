@@ -21,7 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid="miststar")
 public final class MirrorSnake extends PathfinderMob {
-    static final String ID="mirror_snake", SAMPLE=ID+"_specimen", FRESH="miststar:snake_remains";
+    static final String ID="mirror_snake", SAMPLE=ID+"_back_film", FRESH="miststar:snake_remains";
     static final byte REST=0,BURIED=1,RAISE=2,SPIN=3,LEAP=4,DAZED=5,FAN=6,RETREAT=7,CLIMB=8;
     private static final EntityDataAccessor<Byte> MODE=SynchedEntityData.defineId(MirrorSnake.class,EntityDataSerializers.BYTE);
     private UUID prey;

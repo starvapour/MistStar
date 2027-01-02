@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "miststar:salt_grinder_bug_observation"
+      "item": "miststar:salt_grinder_bug_claw"
     },
     {
       "item": "miststar:salt_crust"

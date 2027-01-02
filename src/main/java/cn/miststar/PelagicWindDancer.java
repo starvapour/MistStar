@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 final class PelagicWindDancer extends FlyingMob {
-    static final String ID="pelagic_wind_dancer",DROP=ID+"_observation";
+    static final String ID="pelagic_wind_dancer",DROP=ID+"_wing_fan";
     static DeferredHolder<EntityType<?>, EntityType<PelagicWindDancer>> TYPE;
     private static final ResourceLocation ABYSS=ResourceLocation.parse("miststar:abyss");
     private static final ResourceLocation SHELF=ResourceLocation.parse("miststar:rainbow_shelf");
