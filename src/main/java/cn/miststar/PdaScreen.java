@@ -2740,10 +2740,14 @@ final class PdaScreen extends Screen {
     private double pressX,pressY;
     private boolean recentOpen,settingsOpen,restoreSearchFocus;
     private int settingFocus=-1;
-    private boolean mailOpen,merchantTab;
+    private enum MailTab { CONTACTS, MERCHANTS, PLAYERS }
+    private MailTab mailTab=MailTab.CONTACTS;
+    private final int[] senderOffsets=new int[MailTab.values().length];
+    private final PlayerInbox players=new PlayerInbox();
+    private boolean mailOpen;
     private final MerchantMail merchants=new MerchantMail();
     private StarMail.Sender mailSender;
-    private int mailShown,mailScroll,mailContentH,mailSenderScroll,otherMailScroll;
+    private int mailShown,mailScroll,mailContentH,mailSenderScroll;
     private long mailNextAt,mailLastPopAt;
     private int claimBtnX,claimBtnY,claimBtnW,claimBtnH;
     private int claimSlotX,claimSlotY;
@@ -3459,6 +3463,15 @@ final class PdaScreen extends Screen {
         }
     }
 
+    static void returnToPlayerMail(java.util.UUID id) {
+        open();
+        if (Minecraft.getInstance().screen instanceof PdaScreen panel) {
+            panel.openMail(true);
+            panel.switchMailTab(MailTab.PLAYERS);
+            panel.players.select(id);
+        }
+    }
+
     @Override public void removed() {
         if (session!=null && session==connection() && session.isConnected()) {
             var bookmark=new Survey.Bookmark(location());
@@ -3607,6 +3620,7 @@ final class PdaScreen extends Screen {
         searchBox.setValue(query);
         searchBox.setResponder(this::updateSearch);
         addWidget(searchBox);
+        players.init(()->mailSenderScroll=0);
         syncSearchBox();
     }
 
@@ -3821,10 +3835,16 @@ final class PdaScreen extends Screen {
             mailSender=null;
             merchants.reset();
             var senders=StarMail.senders();
-            merchantTab=!RemoteTrade.contacts().isEmpty() && (senders.isEmpty()
-                    || RemoteTrade.hasUnread() && senders.stream().noneMatch(StarMail::hasUnread));
-            mailScroll=0;
-            mailSenderScroll=otherMailScroll=0;
+            players.reset();
+            java.util.Arrays.fill(senderOffsets,0);
+            mailTab=MailTab.CONTACTS;
+            if (senders.stream().noneMatch(StarMail::hasUnread)) {
+                if (RemoteTrade.hasUnread()) mailTab=MailTab.MERCHANTS;
+                else if (PlayerMail.hasUnread()) mailTab=MailTab.PLAYERS;
+                else if (senders.isEmpty() && !RemoteTrade.contacts().isEmpty()) mailTab=MailTab.MERCHANTS;
+            }
+            if (mailTab==MailTab.PLAYERS) PlayerMail.refresh();
+            mailScroll=mailSenderScroll=0;
             mailShown=0;
             mailNextAt=0;
             claimVisible=false;
@@ -3832,9 +3852,11 @@ final class PdaScreen extends Screen {
         syncSearchBox();
     }
 
-    private record MailList(int left,int right,int top,int bottom,int rows) {
-        int middle() { return (left+right)/2; }
-        int start() { return top+38; }
+    private record MailList(int left,int right,int top,int bottom,int rows,int start) {
+        int tabX(int i) { return left+2+(right-left-4)*i/3; }
+        MailTab tab(double x) {
+            return x<tabX(1)?MailTab.CONTACTS:x<tabX(2)?MailTab.MERCHANTS:MailTab.PLAYERS;
+        }
         int height() { return Math.max(1,bottom-start()); }
         int maxScroll() { return Math.max(0,rows*MAIL_CARD_H-height()); }
         int cardRight() { return right-(maxScroll()>0?6:2); }
@@ -3844,16 +3866,21 @@ final class PdaScreen extends Screen {
 
     private MailList mailList(int senders) {
         int x=8-edge,width=Math.clamp((292+2*edge)/3,98,128);
-        return new MailList(x,x+width,mailTop(),185+extra-2,merchantTab?RemoteTrade.contacts().size():senders);
+        int rows=switch (mailTab) {
+            case CONTACTS -> senders;
+            case MERCHANTS -> RemoteTrade.contacts().size();
+            case PLAYERS -> players.contacts().size();
+        };
+        return new MailList(x,x+width,mailTop(),185+extra-2,rows,mailTop()+(mailTab==MailTab.PLAYERS?56:38));
     }
 
-    private void switchMailTab(boolean traders) {
-        if (merchantTab==traders) return;
+    private void switchMailTab(MailTab tab) {
+        if (mailTab==tab) return;
         // 各页保留自己的选中项和滚动位置，回到通讯录后再计时展开下一封信
-        merchantTab=traders;
-        int current=mailSenderScroll;
-        mailSenderScroll=otherMailScroll;
-        otherMailScroll=current;
+        senderOffsets[mailTab.ordinal()]=mailSenderScroll;
+        mailTab=tab;
+        mailSenderScroll=senderOffsets[tab.ordinal()];
+        if (tab==MailTab.PLAYERS) PlayerMail.refresh();
         claimVisible=false;
         mailNextAt=0;
         playMailTick();
@@ -3904,7 +3931,7 @@ final class PdaScreen extends Screen {
     }
 
     private void stepMail() {
-        if (!mailOpen || merchantTab || mailSender==null) return;
+        if (!mailOpen || mailTab!=MailTab.CONTACTS || mailSender==null) return;
         var all=StarMail.visibleMessages(mailSender);
         if (mailShown>=all.size()) {
             mailNextAt=0;
@@ -4062,29 +4089,36 @@ final class PdaScreen extends Screen {
             var list=mailList(senders.size());
             int mx2=300+edge,my1=list.top,my2=185+extra,rx1=list.right+4;
             if (button==0 && list.overTabs(rx,ry)) {
-                switchMailTab(rx>=list.middle());
+                switchMailTab(list.tab(rx));
+                return true;
+            }
+            if (mailTab==MailTab.PLAYERS && players.click(rx,ry,button,list.left,list.right,my1)) {
+                if (!players.searching()) playMailTick();
                 return true;
             }
             mailSenderScroll=Math.clamp(mailSenderScroll,0,list.maxScroll());
             if (button==0 && list.overRows(rx,ry) && rx>=list.left+2 && rx<list.cardRight()) {
                 int row=(int)((ry-list.start()+mailSenderScroll)/MAIL_CARD_H);
                 if (row>=list.rows) return true;
-                if (merchantTab) {
+                if (mailTab==MailTab.PLAYERS) {
+                    players.select(players.contacts().get(row).profile().getId());
+                    playMailTick();
+                } else if (mailTab==MailTab.MERCHANTS) {
                     merchants.select(RemoteTrade.contacts().get(row));
                     playMailTick();
                 } else selectMailSender(senders.get(row));
                 return true;
             }
-            if (button==0 && merchantTab && merchants.click(rx,ry,mx2,my1)) {
+            if (button==0 && mailTab==MailTab.MERCHANTS && merchants.click(rx,ry,mx2,my1)) {
                 playMailTick();
                 return true;
             }
-            if (button==0 && !merchantTab && claimVisible && rx>=claimBtnX && rx<claimBtnX+claimBtnW && ry>=claimBtnY && ry<claimBtnY+claimBtnH) {
+            if (button==0 && mailTab==MailTab.CONTACTS && claimVisible && rx>=claimBtnX && rx<claimBtnX+claimBtnW && ry>=claimBtnY && ry<claimBtnY+claimBtnH) {
                 StarMail.claimRing();
                 playMailTick();
                 return true;
             }
-            if (button==0 && !merchantTab && mailSender!=null && rx>=rx1 && rx<mx2 && ry>=my1+22 && ry<my2) {
+            if (button==0 && mailTab==MailTab.CONTACTS && mailSender!=null && rx>=rx1 && rx<mx2 && ry>=my1+22 && ry<my2) {
                 advanceMailMessage();
                 return true;
             }
@@ -4322,7 +4356,11 @@ final class PdaScreen extends Screen {
                     return true;
                 }
                 if (rx<list.right+4 || rx>=300+edge || ry<list.top+22 || ry>=185+extra) return true;
-                if (merchantTab) {
+                if (mailTab==MailTab.PLAYERS) {
+                    players.scroll(dy);
+                    return true;
+                }
+                if (mailTab==MailTab.MERCHANTS) {
                     if (merchants.active()!=null) merchants.scroll(dy);
                     return true;
                 }
@@ -4366,6 +4404,7 @@ final class PdaScreen extends Screen {
 
     @Override public boolean charTyped(char codePoint,int modifiers) {
         if (settingsOpen) return true;
+        if (mailOpen && mailTab==MailTab.PLAYERS && players.searching()) return players.type(codePoint,modifiers);
         if (selected==null && sidebarOpen && searchBox!=null && searchBox.isFocused())
             return searchBox.charTyped(codePoint,modifiers);
         return super.charTyped(codePoint,modifiers);
@@ -4384,6 +4423,10 @@ final class PdaScreen extends Screen {
                     if (settingFocus>=0) chooseSetting(settingFocus);
                 }
             }
+            return true;
+        }
+        if (mailOpen && mailTab==MailTab.PLAYERS && players.searching()) {
+            players.key(key,scan,modifiers);
             return true;
         }
         if (selected==null && mailOpen && key==GLFW.GLFW_KEY_ESCAPE) {
@@ -5046,15 +5089,23 @@ final class PdaScreen extends Screen {
         };
     }
 
-    private void drawMailTab(GuiGraphics g,MailList list,boolean traders,boolean unread,int mx,int my) {
-        int x=traders?list.middle()+1:list.left+2,end=traders?list.right-2:list.middle();
+    private void drawMailTab(GuiGraphics g,MailList list,MailTab tab,boolean unread,int mx,int my) {
+        int x=list.tabX(tab.ordinal()),end=list.tabX(tab.ordinal()+1)-1;
         int y=list.top+20;
-        boolean selected=merchantTab==traders;
-        boolean hot=list.overTabs(mx,my) && (mx>=list.middle())==traders;
-        int tint=traders?0xFFFFD596:MAIL_HEADER;
+        boolean selected=mailTab==tab;
+        boolean hot=list.overTabs(mx,my) && list.tab(mx)==tab;
+        int tint=switch (tab) {
+            case CONTACTS -> MAIL_HEADER;
+            case MERCHANTS -> 0xFFFFD596;
+            case PLAYERS -> PlayerInbox.TINT;
+        };
         g.fill(x,y,end,y+17,selected?0xFF234254:hot?0xFF1C3848:0xFF132835);
         if (selected) g.fill(x,y+15,end,y+17,tint);
-        var title=Component.translatable(traders?"mail.miststar.merchant.group":"mail.miststar.contacts");
+        var title=Component.translatable("mail.miststar."+switch (tab) {
+            case CONTACTS -> "contacts";
+            case MERCHANTS -> "merchant.group";
+            case PLAYERS -> "player.group";
+        });
         int room=end-x-(unread?13:5);
         float scale=Math.min(1f,(float)room/font.width(title));
         g.pose().pushPose();
@@ -5084,8 +5135,10 @@ final class PdaScreen extends Screen {
         g.hLine(mx1+1,sx2-2,my1+18,0xFF234254);
         g.drawString(font,Component.translatable("mail.miststar.inbox"),mx1+6,my1+5,MAIL_HEADER,false);
 
-        drawMailTab(g,list,false,senders.stream().anyMatch(StarMail::hasUnread),mx,my);
-        drawMailTab(g,list,true,RemoteTrade.hasUnread(),mx,my);
+        drawMailTab(g,list,MailTab.CONTACTS,senders.stream().anyMatch(StarMail::hasUnread),mx,my);
+        drawMailTab(g,list,MailTab.MERCHANTS,RemoteTrade.hasUnread(),mx,my);
+        drawMailTab(g,list,MailTab.PLAYERS,PlayerMail.hasUnread(),mx,my);
+        if (mailTab==MailTab.PLAYERS) players.drawSearch(g,mx1,sx2,my1,mx,my);
         int sTop=list.start(),sBot=list.bottom,sViewH=list.height();
         int sTotalH=list.rows*MAIL_CARD_H,sMax=list.maxScroll();
         mailSenderScroll=Math.clamp(mailSenderScroll,0,sMax);
@@ -5095,7 +5148,11 @@ final class PdaScreen extends Screen {
             int cy=sTop+row*MAIL_CARD_H-mailSenderScroll;
             if (cy+MAIL_CARD_H<=sTop || cy>=sBot) continue;
             boolean hot=mx>=mx1+2 && mx<cardRight && my>=Math.max(sTop,cy) && my<Math.min(sBot,cy+MAIL_CARD_H);
-            if (merchantTab) {
+            if (mailTab==MailTab.PLAYERS) {
+                players.drawContact(g,players.contacts().get(row),mx1+2,cy,cardRight,hot);
+                continue;
+            }
+            if (mailTab==MailTab.MERCHANTS) {
                 merchants.drawContact(g,this,RemoteTrade.contacts().get(row),mx1+2,cy,cardRight,hot);
                 continue;
             }
@@ -5137,7 +5194,11 @@ final class PdaScreen extends Screen {
             g.fill(barX,thumbY,barX+2,thumbY+thumbH,MAIL_HEADER);
         }
         if (list.rows==0) {
-            var empty=Component.translatable(merchantTab?"mail.miststar.merchant.empty":"mail.miststar.empty");
+            var empty=switch (mailTab) {
+                case CONTACTS -> Component.translatable("mail.miststar.empty");
+                case MERCHANTS -> Component.translatable("mail.miststar.merchant.empty");
+                case PLAYERS -> players.empty();
+            };
             g.drawWordWrap(font,empty,mx1+6,sTop+6,sx2-mx1-12,DIM);
         }
 
@@ -5151,11 +5212,13 @@ final class PdaScreen extends Screen {
         g.hLine(rx1+1,mx2-2,my1+21,0xFF234254);
 
         ItemStack hoverItem=ItemStack.EMPTY;
-        var contact=merchantTab?merchants.active():null;
-        if (contact!=null) {
+        var contact=mailTab==MailTab.MERCHANTS?merchants.active():null;
+        if (mailTab==MailTab.PLAYERS) {
+            hoverItem=players.drawConversation(g,mx,my,left,panelTop(),rx1,my1,mx2,my2);
+        } else if (contact!=null) {
             hoverItem=merchants.drawConversation(g,this,contact,mx,my,left,panelTop(),rx1,my1,mx2,my2);
-        } else if (merchantTab || mailSender==null) {
-            String key=merchantTab ? list.rows==0?"merchant.guide":"merchant.pick"
+        } else if (mailTab==MailTab.MERCHANTS || mailSender==null) {
+            String key=mailTab==MailTab.MERCHANTS ? list.rows==0?"merchant.guide":"merchant.pick"
                     : list.rows==0?"empty":"pick_sender";
             var lines=font.split(Component.translatable("mail.miststar."+key),mx2-rx1-20);
             int y=(my1+22+my2-lines.size()*11)/2;
@@ -5314,7 +5377,7 @@ final class PdaScreen extends Screen {
         boolean bhot=mx>=10-edge && mx<106-edge && my>=188+extra && my<212+extra;
         g.fill(10-edge,line-6,101-edge,line+12,bhot ? 0xFF28616C : 0xFF244254);
         g.drawCenteredString(font,text("back"),55-edge,line,accent);
-        Component tip=contact!=null ? merchants.hint(contact)
+        Component tip=mailTab==MailTab.PLAYERS?players.hint():contact!=null ? merchants.hint(contact)
                 : Component.translatable("mail.miststar.footer_hint");
         g.drawString(font,tip,112-edge,line,DIM,false);
         if (!hoverItem.isEmpty()) {

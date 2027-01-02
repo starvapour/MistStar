@@ -505,6 +505,7 @@ final class StarMail {
 
     static void registerPayloads(PayloadRegistrar registrar) {
         RemoteTrade.registerPayloads(registrar);
+        PlayerMail.registerPayloads(registrar);
         registrar.playToClient(State.TYPE, StreamCodec.ofMember(State::encode, State::decode),
                 (s, ctx) -> receive(s));
         registrar.playToClient(NewMail.TYPE, StreamCodec.unit(new NewMail()),
@@ -575,7 +576,7 @@ final class StarMail {
     }
 
     static boolean hasUnread() {
-        return clientState.hasUnread() || RemoteTrade.hasUnread();
+        return clientState.hasUnread() || RemoteTrade.hasUnread() || PlayerMail.hasUnread();
     }
 
     static boolean hasUnread(Sender sender) { return clientState.hasUnread(sender); }
@@ -678,6 +679,7 @@ final class StarMail {
 
     static void resetClient() {
         RemoteTrade.resetClient();
+        PlayerMail.resetClient();
         clientState = State.EMPTY;
     }
 
@@ -1031,6 +1033,7 @@ final class StarMail {
         recordDimension(p, p.level().dimension());
         sync(p);
         RemoteTrade.sync(p);
+        PlayerMail.login(p);
     }
 
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
