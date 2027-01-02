@@ -19,10 +19,9 @@ import org.lwjgl.glfw.GLFW;
 // 服务端战斗判定与客户端星图读取同一棵目录树，目录本身不加载屏幕类
 final class AtlasTree {
     static final java.util.List<String> FISHING_ITEMS=java.util.List.of(
-            "ironbark_spinning_rod","catch_certificate","angler_wallet","shoal_bait","reef_bait","trophy_bait",
-            "leviathan_bait","river_fly_bait","sandworm_bait","kelp_bait","glow_bait","polar_bait","spinner_bait");
+            "ironbark_spinning_rod","catch_certificate","angler_wallet");
     private static final java.util.Set<String> FOLDED = java.util.Set.of(
-        "banner_art", "armor_trims", "crystal_dyeing", "dye_blending", "ink_making",
+        "fishing_bait", "banner_art", "armor_trims", "crystal_dyeing", "dye_blending", "ink_making",
         "lighting_craft", "brewing_craft",
         "dye_red", "dye_orange", "dye_yellow", "dye_lime", "dye_green", "dye_cyan",
         "dye_light_blue", "dye_blue", "dye_purple", "dye_magenta", "dye_pink",
@@ -898,6 +897,8 @@ final class AtlasTree {
                 new Node("ironbark_pickaxe", Wildlife.get("ironbark_pickaxe"), "ironbark_pickaxe"),
                 new Node("flowing_crystal_pickaxe", Wildlife.get("flowing_crystal_pickaxe"), "flowing_crystal_pickaxe")),
             new Node("fishing", Wildlife.get("ironbark_spinning_rod"), "ironbark_spinning_rod",
+                new Node("fishing_bait", Wildlife.get("spinner_bait"), null,
+                        SeaFishing.BAITS.stream().map(id->new Node(id,Wildlife.get(id),null)).toArray(Node[]::new)),
                 new Node("flowing_crystal_fishing_rod", Wildlife.get("flowing_crystal_fishing_rod"), "flowing_crystal_fishing_rod")),
             new Node("storage_tools", StasisJar.READY.get(), null,
                 new Node("stasis_jar", StasisJar.READY.get(), "stasis_jar"),
@@ -1268,7 +1269,8 @@ final class AtlasTree {
         link("enchantment_arc_grounding","bipolar_eel","status_electric_shock","status_polar_insulation");
         link("bipolar_eel","status_electric_shock","status_polar_insulation");
         link("enchantment_swift_volley","thorn_blowpipe","bounce_sling","spinner_boomerang");
-        link("fishing","enchantment_heavy_lure","enchantment_rare_lure");
+        link("fishing_bait","fishing","angler_qiyue","angler_xinyu","angler_hengguang");
+        link("fishing","fishing_bait","enchantment_heavy_lure","enchantment_rare_lure");
         link("enchantment_heavy_lure","enchantment_rare_lure");
         link("stasis_jar","enchantment_mercy","stasis_tree");
         link("enchantment_mercy","thorn_blowpipe","bounce_sling","spinner_boomerang","flowing_crystal_sword");
@@ -5892,6 +5894,10 @@ final class PdaScreen extends Screen {
     private RecipeTarget itemDestination(ItemStack stack) {
         var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id.getNamespace().equals("miststar")) {
+            if (SeaFishing.BAITS.contains(id.getPath())) {
+                var destination=destinations.get(id.getPath());
+                if (destination!=null) return new RecipeTarget(destination,-1,0);
+            }
             if (AtlasTree.FISHING_ITEMS.contains(id.getPath())) {
                 var destination=destinations.get("fishing");
                 if (destination!=null) return new RecipeTarget(destination,-1,0);

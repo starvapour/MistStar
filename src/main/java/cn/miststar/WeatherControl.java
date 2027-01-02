@@ -44,14 +44,14 @@ public final class WeatherControl {
         if (areas==null) return false;
         if (w.getGameTime()%5==0) {
             areas.entrySet().removeIf(e->e.getValue().expires<=w.getGameTime()
-                    || !(w.getPlayerByUUID(e.getKey()) instanceof ServerPlayer owner) || !owner.isCreative());
+                    || !(w.getPlayerByUUID(e.getKey()) instanceof ServerPlayer owner) || !owner.isCreative() || !AdminFeather.operator(owner));
             if (areas.isEmpty()) AREAS.remove(w);
         }
         return !areas.isEmpty();
     }
     static int select(ServerPlayer p,String option) {
         var w=p.serverLevel();
-        if (!p.isCreative() || !p.isHolding(stack->stack.getItem() instanceof AdminFeather)
+        if (!AdminFeather.managing(p)
                 || !options(w).contains(option)) return 0;
         var kind=Arrays.stream(values()).filter(k->k.key.equals(option)).findFirst().orElse(null);
         if (kind!=null && kind.strength()==0) return AdminFeather.fail(p,"weather_disabled");

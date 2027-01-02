@@ -4,10 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -51,23 +47,34 @@ final class AdminFeather extends Item {
     static final String[] ACTIONS = {"seed", "shoot", "tree", "restore", "fish", "forest", "stripe", "furball", "giant", "prism", "giant_prism", "sunback", "leafback", "stonehide", "bellhart", "volt_runner", "white_ridge", "night_cat", "white_auk", "roost", "leaper", "jawreed", "arcbamboo", "ribbonweed", "anchorgrass", "wormhole","to_ice","to_fire","to_storm","to_cocoon","moon_return", "truck", "unlock_all", "lock_all", "fill_10_figurines", "fill_100_figurines", "fill_figurines", "clear_figurines", "flowing_crystal", "crystal_fall", "giant_crystal_fall", "cloud_swallow", "thunder_shock", "flicker_mist", "seafloor_velvet_colony","luminous_colony", "sandcastle_tree", "glimmerstripe_tree", "dune_pattern_grass", "line_leaf_grass", "starphantom_tree", "nightglow_butterfly", "celestial_songbird", "air_sac_jellyfish", "forest_mouse", "ember_roller", "whitestone_clam", "moss_crawler", "silkbind_spider", "hollow_gourd", "sea_salt_tree", "cloud_bloom_flower", "adhesive_gourd", "white_tower_coral", "floating_trileaf", "vapor_cloud_fruit", "rain_canopy_tree", "canopy_fish", "silver_bream", "mudstripe_fish", "resin_grass", "indigo_mat_grass", "neural_helix_tree", "stone_fissure_moss", "canyon_sideways_sapling","cliff_crack_seedling", "beach_edge_shrub", "meadow_seagrass", "cracklefruit","dull_sedge","highforest_shell_grove","dusk_carpet_colony","watermoon_surface_mat","siphon_algae","magnet_grass","volcanic_sulfur_grass", "dish_bloom","cinder_red_mycelial_felt","shatterbone_squid","abyssal_lantern_squid","giant_sphere_alga","geothermal_drake","sigh_whale","steppe_carapace_runner","heartbind_vine","ice_burrower","frostblood_insect","glacier_shadow_beast","snowfield_furball","snowdisc_quadruped","snow_crystal_rabbit","common_moonprayer_tree","longlight_tree_living","moonprayer_ancestor","ironbark_tree","thawgrove_tree","aggregate_jellyfish","ridgeback_fish","bell_crown_drifter","bladefin_pelagic_fish","silt_disc_animal","sand_filter_mollusk","cave_drape_worm","mirage_beast","deep_gel_creature","abyssal_needle_swimmer","porous_tubeworm","fourarm_current_spinner","radiant_sea_scorpion","timewheel_colony","triple_tube_fish","bipolar_eel","longbody_twistworm","rockbed_disc_starfish","sevenstripe_fish","cleaner_suckerfish","roaming_reef","aurora_fish","wind_tube_knot","gilded_crown_turtle","glide_ghost_mouse","cave_scavenger_beetle","polar_gull","taiji_bird","living_cavern_spire","tripod_mantid","silkfoot","ember_mouse","starplate_plant","light_platform","clearspace_tree","dawn_mist_tree","chimepipe_tree","dream_pollen_tree","needlewood_tree","dusk_bark_firefly","needle_tree_parasite","black_bounce_mimic","pale_hover_orb","eclipse_bee","eclipse_colony","dune_hookvine","mirror_snake","salt_grinder_bug","glow_eye_vulture","spirit_tendril_butterfly","fruit_mimic_bug","ringfish","rock_lizard","blue_spine_drake","bonecracker_bird","conetooth_cave_fish","cannon_lobe_fish","spiral_horn_drake","riffle_grappler","green_vine_snake","thermocolor_fish","crooked_tube_gnat","glowdance_insect","shoal_sandfish","fishing_beast","twin_saw_serpent","sea_glow_swarm","sea_crow","pelagic_wind_dancer","rockplate_giant_drake","hong_turtle","drumwing_butterfly","crimson_ring_dragonbird","longneck_raptor","gilded_cliff_bird","foliage_mimic_insect","living_flying_disc","prism_dancer","wheelface_beast","strata_wing_drake","pulse_beast","mistwing_luan","flutebeak_crane","canopy_fanback_giant","porcelain_fur_beast","silk_spider","shimmer_mote_colony","sky_light_filter_volume","woodland_plated_beast","astral_eyestalk","darkeye_vault_runner","phantom_plume_qiyi","footmaw_drake","ascending_cloud","silver_crystal_vortex","quartz_edge_butterfly","cloud_weaver","jixing_glider","hover_seed","star_gatherer","inkshade","oronde_villager","cranial_dome_folk","lingting","ancient_tianyuan_crystal_folk","sea_chaff_bug","cryogenic_beast","cryogenic_flag_symbiont","nightmare_drake","stellar_echo_mote","fractal_veil_dust","living_mist_fen","stasis_decomposer_colony_dome","quasar_gel_folk","glimmer_sheet_folk","tianyuan_common_abyssfolk","vinefolk","millennium_bi","tianyuan_ringeye_folk","yixing_civilian_species","moonclack_species","crowned_refuge_folk","magnet_melt_folk","stellar_plasma_folk","string_flash_swarm","eraser_construct_neutral","light_excavator","watermoon_cloud_folk","horizon_579","imitation_vessel","endseer","tianyuan_sightwright","trifocal_folk","ocean_star_folk","ironspine","tianyuan_star_envoy","iridescent_star_folk","ringworld_orb","driftform_soft_ripple_specimen","clan_wake_record","black_mountain_folk","youhai_folk","eversleeper","star_elf","coldflame_mistbird","primordial_origin","goldscale_butterfly","prism_beetle","mottled_plain_vulture","lacquer_borer","borderland_wisp","waveblade_insect","rotorwing_gnat","cavern_mantis_crab","grey_ring_crane","ice_littoral_gel","jointclaw_monkey","library_spirit","echo_basin_whale","ancient_drill_crab","spring_drake","cliff_bubble","marine_furball","green_beacon_colony","noctiluca_microbe","baitfish","alga_raft_patch","knotfish","cascade_bar_mouth","prismatic_reef_shark","sluicefish","vine_anemone","silt_mimic","sea_whorl_swarm","cavitation_eel","spiral_snail","branchstreamer","parachute_ant","bone_ant","ruststone_creature","sand_sponge","trident_crab","hostwood_tree","tidal_horseshoe","inverted_root_tree","ancient_inverted_root_tree","wandering_prism_wisp","sky_cone_snail","sea_jet_hunter","pinnacle_bird","thunderwood_tree_living","shadow_fox","boat_lotus","cliff_shadow_tree","hakun_sky_drifter","chaka_creature","stellar_aurora_drifter","island_lizard","flute_beast","shifting_hound","celestial_demon","iceberg_turtle","snow_membrane","stellar_migrant_avian","floating_thornfruit","forgewire_vine","tram_vine","glass_thread_vine","firegod_tree","stormlink_vine","ghostface_tree_living","mountain_bristle","spire_tree","curtain_anemone","luminous_threadworm","primordial_vine","hollow_vine_flower","tall_grass","stasis_tree","spire_skein_tree","bubblecap_mushroom_patch","green_vine_fruit","emerald_glint_ant","iridescent_armored_drake","mistjaw_drake","prismcoat_beast","irrigator_drake","giant_centipede","azure_crown_runner","burrow_trap_beast","groundshield_wing_beast","paired_arm_primate","living_vine_octopod","lure_beetle","skeletal_hand_insect","starlit_whisker_drake","swellback_whale","roseband_kit","xiankong_halo","mercury_wing_butterfly","origin_spore_drifting_cloud","crystal_whisperer_folk","dark_lantern"};
 
     AdminFeather() {
-        // 玩家基础攻击为一，主手持羽时达到攻击属性上限
-        super(new Properties().stacksTo(1).attributes(ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(BASE_ATTACK_DAMAGE_ID,2047,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
-                .build()));
+        super(new Properties().stacksTo(1));
+    }
+
+    static boolean operator(Player p) {
+        return p.isAlive() && !p.isRemoved() && !p.isSpectator() && p.hasPermissions(2)
+                && !(p instanceof net.neoforged.neoforge.common.util.FakePlayer);
+    }
+
+    static boolean managing(Player p) {
+        return operator(p) && p.isCreative() && p.isHolding(stack -> stack.getItem() instanceof AdminFeather);
+    }
+
+    @Override
+    public float getAttackDamageBonus(net.minecraft.world.entity.Entity target, float damage,
+                                      net.minecraft.world.damagesource.DamageSource source) {
+        return source.getEntity() instanceof ServerPlayer p && source.getDirectEntity()==p
+                && p.getMainHandItem().is(this) && operator(p) ? 2047F : 0F;
     }
 
     static boolean shielded(ServerPlayer p) {
-        return p.isAlive() && !p.isSpectator()
-                && p.getOffhandItem().getItem() instanceof AdminFeather
-                && p.hasPermissions(2);
+        return operator(p) && p.getOffhandItem().getItem() instanceof AdminFeather;
     }
 
     static void registerEvents() {
         var bus = NeoForge.EVENT_BUS;
         // 实际右击手持羽毛时让物品打开调试页，避免商人抢先打开交易窗口。
         bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
-            if (e.getEntity().isCreative() && e.getItemStack().getItem() instanceof AdminFeather && e.getTarget() instanceof Merchant) {
+            if (managing(e.getEntity()) && e.getItemStack().getItem() instanceof AdminFeather && e.getTarget() instanceof Merchant) {
                 e.setCancellationResult(InteractionResult.PASS);
                 e.setCanceled(true);
             }
@@ -98,14 +105,14 @@ final class AdminFeather extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable("tooltip.miststar.admin_feather").withStyle(ChatFormatting.AQUA));
+        lines.add(Component.translatable("tooltip.miststar.feather_access").withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("tooltip.miststar.authority").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
-        if (!player.isCreative()) {
+        if (!managing(player)) {
             if (level.isClientSide)
                 player.displayClientMessage(Component.translatable("admin.miststar.creative_required"), true);
             return InteractionResultHolder.fail(stack);
@@ -116,7 +123,7 @@ final class AdminFeather extends Item {
 
     static void commands(RegisterCommandsEvent event) {
         var command = Commands.literal(COMMAND).requires(source -> source.getEntity() instanceof ServerPlayer player
-                && player.isCreative() && player.isHolding(stack -> stack.getItem() instanceof AdminFeather));
+                && managing(player));
         for (String action : ACTIONS) {
             var option=Commands.literal(action);
             switch (action) {
@@ -183,8 +190,7 @@ final class AdminFeather extends Item {
     }
 
     private static int maxMerchant(ServerPlayer player) {
-        if (!player.isCreative() || !player.isAlive() || player.isRemoved() || player.isSpectator()
-                || !player.isHolding(stack -> stack.getItem() instanceof AdminFeather)) return 0;
+        if (!managing(player)) return 0;
         if (player.containerMenu!=player.inventoryMenu || Transit.active(player)) return fail(player,"merchant_max_fail");
         var eye=player.getEyePosition();
         var end=player.pick(player.entityInteractionRange(),1,false).getLocation();
@@ -278,8 +284,7 @@ final class AdminFeather extends Item {
 
     static int figurines(ServerPlayer player,int count) {
         // 只操作执行者自己的手办册，独立于调查词条和背包；打开中的槽位不可被旁路修改。
-        if (count<0 || count>FigurineAlbumMenu.SIZE || !player.isCreative() || !player.isAlive() || player.isRemoved() || player.isSpectator()
-                || !player.isHolding(stack -> stack.getItem() instanceof AdminFeather)) return 0;
+        if (count<0 || count>FigurineAlbumMenu.SIZE || !managing(player)) return 0;
         if (player.containerMenu!=player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()
                 || Transit.active(player)) return fail(player,"figurines_busy");
         FigurineAlbumMenu.admin(player,count);

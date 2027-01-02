@@ -89,8 +89,10 @@ public final class StartupTest {
         System.out.println("Roost geometry: "+pieces+" cuboids");
         Path dir = Files.createTempDirectory(Path.of(args[0]), "startup-");
         Path file = dir.resolve("miststar-startup.properties");
-        if (StartupSettings.adminFeatherEnabled(dir)) throw new AssertionError("Default must be off");
-        if (!Files.readString(file).trim().equals("enableAdminFeather=false")) throw new AssertionError("Missing default");
+        if (!StartupSettings.adminFeatherEnabled(dir)) throw new AssertionError("Default must be on");
+        if (!Files.readString(file).trim().equals("enableAdminFeather=true")) throw new AssertionError("Missing default");
+        Files.writeString(file, "");
+        if (!StartupSettings.adminFeatherEnabled(dir)) throw new AssertionError("Missing key must default to on");
         Files.writeString(file, "enableAdminFeather=true\n");
         if (!StartupSettings.adminFeatherEnabled(dir)) throw new AssertionError("Cannot enable admin feather");
         Files.writeString(file, "enableAdminFeather=false\n");

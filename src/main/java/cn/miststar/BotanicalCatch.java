@@ -12,6 +12,20 @@ import net.minecraft.world.item.ItemStack;
 final class BotanicalCatch {
     private BotanicalCatch() {}
 
+    // 仅计这种饵确有加成的副渔获，通用漂浮物不代表鱼饵适合此处
+    static boolean boosted(ServerLevel w,BlockPos pos,String bait,int depth) {
+        var zone=w.getBiome(pos);
+        return switch (bait) {
+            case "reef_bait" -> depth>=6 && (zone.is(Cocoon.id("rainbow_shelf")) || zone.is(Cocoon.id("abyss")));
+            case "glow_bait" -> depth>=8 && (zone.is(Cocoon.id("polar_sea")) || zone.is(Cocoon.id("abyss")))
+                    || depth>=2 && zone.is(Cocoon.id("deep_caverns")) && pos.getY()<w.getSeaLevel()
+                    && !w.canSeeSkyFromBelowWater(pos);
+            case "sandworm_bait" -> depth<=4 && (zone.is(Cocoon.id("indigo_glade")) || zone.is(Cocoon.id("river")))
+                    && bank(w,pos);
+            default -> false;
+        };
+    }
+
     static ItemStack pick(ServerPlayer player,FishingHook hook,String bait) {
         var level=player.serverLevel();
         var pos=hook.blockPosition();

@@ -48,7 +48,7 @@ final class StarReset {
         var server=p.server;
         var star=server.getLevel(Transit.STAR);
         Integer deadline=prompts.remove(p);
-        if (!p.isCreative() || !p.isHolding(s->s.getItem() instanceof AdminFeather)
+        if (!AdminFeather.managing(p)
                 || !(server.isSingleplayerOwner(p.getGameProfile()) || p.hasPermissions(4))) return message(p,"denied");
         if (star==null || Transit.home(server.overworld()) || p.level()==star) return message(p,"outside");
         if (!star.players().isEmpty()) return message(p,"occupied");

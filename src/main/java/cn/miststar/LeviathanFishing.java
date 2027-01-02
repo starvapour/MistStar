@@ -85,15 +85,22 @@ final class LeviathanFishing {
             AncientDrillCrab.TYPE.get(),CavernMantisCrab.TYPE.get(),Wildlife.GEL.get());
     }
 
-    private static boolean basin(ServerLevel w,BlockPos top,EntityType<?> type) {
-        if (type==CascadeBarMouth.TYPE.get()) return pool(w,top,1,3);
-        if (type==PrismaticReefShark.TYPE.get() || type==Wildlife.SHATTER.get()) return pool(w,top,2,6);
-        if (type==CavitationEel.TYPE.get()) return pool(w,top,3,4);
-        if (type==Conetooth.TYPE.get()) return pool(w,top,3,11);
-        if (type==Wildlife.GEL.get()) return pool(w,top,2,9);
-        if (type==AncientDrillCrab.TYPE.get()) return pool(w,top,3,12);
-        if (type==CavernMantisCrab.TYPE.get()) return pool(w,top,6,12);
-        return pool(w,top);
+    static int depth(EntityType<?> type) {
+        if (type==CascadeBarMouth.TYPE.get()) return 3;
+        if (type==PrismaticReefShark.TYPE.get() || type==Wildlife.SHATTER.get()) return 6;
+        if (type==CavitationEel.TYPE.get()) return 4;
+        if (type==Conetooth.TYPE.get()) return 11;
+        if (type==AncientDrillCrab.TYPE.get() || type==CavernMantisCrab.TYPE.get()) return 12;
+        return 9;
+    }
+
+    static boolean basin(ServerLevel w,BlockPos top,EntityType<?> type) {
+        int radius=5;
+        if (type==CascadeBarMouth.TYPE.get()) radius=1;
+        else if (type==PrismaticReefShark.TYPE.get() || type==Wildlife.SHATTER.get() || type==Wildlife.GEL.get()) radius=2;
+        else if (type==CavitationEel.TYPE.get() || type==Conetooth.TYPE.get() || type==AncientDrillCrab.TYPE.get()) radius=3;
+        else if (type==CavernMantisCrab.TYPE.get()) radius=6;
+        return pool(w,top,radius,depth(type));
     }
 
     // 珊瑚浅滩和瀑潭按浅水生物的活动深度放饵，穴虫和巨蟹则须在海床附近找到支撑

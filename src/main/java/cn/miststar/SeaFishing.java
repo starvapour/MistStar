@@ -1,5 +1,6 @@
 package cn.miststar;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -28,15 +29,15 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 @EventBusSubscriber(modid="miststar")
 final class SeaFishing {
     static final String ROD="ironbark_spinning_rod";
-    private static final String[] BAIT={"shoal_bait","reef_bait","trophy_bait","leviathan_bait",
-            "river_fly_bait","sandworm_bait","kelp_bait","glow_bait","polar_bait","spinner_bait"};
+    static final List<String> BAITS=List.of("shoal_bait","reef_bait","trophy_bait","leviathan_bait",
+            "river_fly_bait","sandworm_bait","kelp_bait","glow_bait","polar_bait","spinner_bait");
     // 只在逻辑服务端保存一竿的状态。换竿、切维度或收钩时随钩清掉。
     private static final Map<FishingHook,Cast> CASTS=new WeakHashMap<>();
 
     static void register() {
         CatchCertificate.register();
         Wildlife.item(ROD,SpinningRod::new);
-        for (String id:BAIT) Wildlife.item(id,()->new Item(new Item.Properties()));
+        for (String id:BAITS) Wildlife.item(id,()->new Item(new Item.Properties()));
     }
 
     static boolean rod(ItemStack stack) { return stack.getItem() instanceof SpinningRod; }
@@ -59,7 +60,7 @@ final class SeaFishing {
     }
 
     static String bait(Player p) {
-        for (String id:BAIT) if (p.getOffhandItem().is(Wildlife.get(id))) return id;
+        for (String id:BAITS) if (p.getOffhandItem().is(Wildlife.get(id))) return id;
         return "";
     }
 
@@ -84,6 +85,15 @@ final class SeaFishing {
                 return extra;
             }
         }
+        String pick=baitCatch(p,hook,id);
+        cast.catchBait="";
+        if (pick==null || !spend(p,id)) return basic;
+        cast.catchBait=id;
+        cast.spent=true;
+        return new ItemStack(BuiltInRegistries.ITEM.get(Cocoon.id(pick)),count);
+    }
+
+    static String baitCatch(ServerPlayer p,FishingHook hook,String id) {
         var zone=p.serverLevel().getBiome(hook.blockPosition());
         String pick=null;
         if (id.equals("shoal_bait")) {
@@ -98,11 +108,7 @@ final class SeaFishing {
         if (id.equals("river_fly_bait") && zone.is(Cocoon.id("river"))) pick="raw_mudstripe_fillet";
         if (id.equals("sandworm_bait") && (zone.is(Cocoon.id("star_isles")) || zone.is(Cocoon.id("rainbow_shelf"))))
             pick="sevenstripe_fish";
-        cast.catchBait="";
-        if (pick==null || !spend(p,id)) return basic;
-        cast.catchBait=id;
-        cast.spent=true;
-        return new ItemStack(BuiltInRegistries.ITEM.get(Cocoon.id(pick)),count);
+        return pick;
     }
 
     static ItemStack flotsam(ServerPlayer p,FishingHook h) {
@@ -138,7 +144,7 @@ final class SeaFishing {
         var h=p.fishing;
         if (h==null || h.getPlayerOwner()!=p || !rod(p.getMainHandItem()) || !p.isAlive() || p.isSpectator()) return;
         var c=CASTS.get(h);
-        if (c==null || mode< -1 || mode>2) return;
+        if (c==null || mode<0 || mode>2) return;
         if (mode==2) {
             h.discard();
             return;
@@ -196,7 +202,19 @@ final class SeaFishing {
         String species,catchBait="";
         int input(ServerPlayer p) { return p.tickCount-lastInput>9?0:mode; }
 
-        boolean sky;
+        boolean sky,advised;
+        Vec3 cloudCenter;
+        private int payout;
+        private double previousDistance;
+
+        void clouds(ServerPlayer p,FishingHook hook,Mob target) {
+            var center=cloudCenter;
+            if (center==null) return;
+            var packet=new SpinningPackets.Bank(hook.getId(),center.x,center.y,center.z,
+                    skyTicks,fish==null?0:age+1,target==null?0:target.getId());
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(
+                    p.serverLevel(),null,center.x,center.y,center.z,80,packet);
+        }
         boolean bite(ServerPlayer p,FishingHook h,Mob m,String id) {
             if (fish!=null || busy(m) || !id.isEmpty() && !spend(p,id)) return false;
             catchBait=id;
@@ -205,7 +223,9 @@ final class SeaFishing {
             fish=m.getUUID();
             CatchCertificate.mark(p,m,id,origin);
             species=BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath();
-            line=Math.max(5,p.distanceTo(m));
+            previousDistance=p.distanceTo(m);
+            line=Math.max(5,previousDistance);
+            if (sky) clouds(p,h,m);
             yaw=p.getYRot();
             spent=true;
             if (!sky) splash(p,h);
@@ -219,9 +239,19 @@ final class SeaFishing {
                 return;
             }
             boolean local=PlanetEcology.nativeWorld(p.level()) && h.getHookedIn()==null;
-            if (local && !giant && !h.isInWater() && SkyAngling.tick(p,h,this)) return;
+            if (local && !giant && !h.isInWater() && SkyAngling.tick(p,h,this)) {
+                if (!advised && cloudCenter!=null) {
+                    advised=true;
+                    BaitAdvice.sky(p,h,bait(p));
+                }
+                return;
+            }
             if (local && (giant || h.isInWater())) {
                 String id=bait(p);
+                if (!advised) {
+                    advised=true;
+                    BaitAdvice.water(p,h,id);
+                }
                 if (giant || id.equals("leviathan_bait")) {
                     giant=LeviathanFishing.tick(p,h);
                     if (giant || h.isRemoved()) return;
@@ -252,11 +282,14 @@ final class SeaFishing {
             double side=side(age);
             double pull=pull(age);
             boolean counter=turn*side<-.18;
-            wind(input,turn,side,pull,counter);
+            double distance=p.distanceTo(m);
+            double outward=distance-previousDistance;
+            previousDistance=distance;
+            wind(input,turn,side,pull,counter,Math.min(outward,distance-line));
+            if (cloudCenter!=null && age%10==0) clouds(p,h,m);
             if (tension>=100 || slack>24) {
                 finish(p,h,tension>=100?"snap":"lost"); return;
             }
-            double distance=p.distanceTo(m);
             var inward=p.position().subtract(m.position()).multiply(1,0,1).normalize();
             var lateral=new Vec3(inward.z,0,-inward.x);
             double reach=distance-line;
@@ -284,7 +317,7 @@ final class SeaFishing {
             h.setDeltaMovement(Vec3.ZERO);
             if (age%6==0) p.serverLevel().sendParticles(sky?ParticleTypes.CLOUD:ParticleTypes.SPLASH,h.getX(),h.getY(),h.getZ(),5,.2,.1,.2,.05);
             if (age%2==0) SpinningPackets.send(p,(int)tension,(int)Math.ceil(line),(int)Math.max(0,stamina),
-                    Math.abs(side)<.15?0:side>0?1:-1);
+                    Math.abs(side)<.15?0:side>0?1:-1,payout);
             if (line<=2 && stamina<=0 && distance<3.75 && input==1) {
                 String product=switch(species) {
                     case "ridgeback_fish" -> "ridgeback_fish_raw";
@@ -313,16 +346,22 @@ final class SeaFishing {
             }
         }
 
-        void wind(int input,double turn,double side,double pull,boolean counter) {
+        void wind(int input,double turn,double side,double pull,boolean counter,double outward) {
             // 鱼耗尽体力后，不再用满力把刚收的线拖回去。
             pull*=.35+.65*stamina/100;
             double strain=counter?-.8:turn*side>.2?.85:0;
-            tension=Mth.clamp(tension+pull+strain+(input==1?1.2:input==-1?-2.6:-.8),0,100);
+            tension=Mth.clamp(tension+pull+strain+(input==1?1.2:-2.6),0,100);
+            payout=0;
             slack=tension<6?slack+1:0;
             if (input==1) {
                 if (tension>8 && tension<88) stamina=Math.max(0,stamina-(counter?1.8:1));
                 line-=counter?.19:.13;
-            } else if (input<0) line+=.08+pull*.04;
+            } else if (outward>0 && line<28) {
+                // 松手后泄力器随鱼向外拉出的实际长度转动，回游时不再送线
+                double paid=Math.min(28-line,Math.min(outward,.08+pull*.04));
+                line+=paid;
+                payout=Math.clamp((int)Math.round(paid*500),1,100);
+            }
             line=Mth.clamp(line,1.5,28);
         }
 

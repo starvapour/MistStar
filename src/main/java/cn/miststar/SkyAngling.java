@@ -64,6 +64,19 @@ final class SkyAngling {
                 || find(p,h,bait)==null)) return false;
         // 云层托住拟饵，抵消原版鱼钩在空气中每刻增加的向下速度
         int age=++c.skyTicks;
+        if (high) {
+            if (c.cloudCenter==null) c.cloudCenter=h.position();
+            if (age==1 || age%10==0) {
+                // 临近咬钩窗口时按真实候选者的位置卷云，不预先掷出渔获
+                Mob near=null;
+                if (age%80>=60 && !bait.isEmpty()) {
+                    near=w.getEntitiesOfClass(Mob.class,h.getBoundingBox().inflate(15),
+                            m->eligible(m,bait) && reachable(p,h,m)).stream()
+                            .min(java.util.Comparator.comparingDouble(h::distanceToSqr)).orElse(null);
+                }
+                c.clouds(p,h,near);
+            }
+        } else c.cloudCenter=null;
         if (!high && age>20) {
             c.skyTicks=0;
             return false;
@@ -81,9 +94,13 @@ final class SkyAngling {
         return true;
     }
 
-    private static Mob find(ServerPlayer p,FishingHook h,String bait) {
-        var nearby=p.serverLevel().getEntitiesOfClass(Mob.class,h.getBoundingBox().inflate(15),
+    private static List<Mob> nearby(ServerPlayer p,FishingHook h,String bait) {
+        return p.serverLevel().getEntitiesOfClass(Mob.class,h.getBoundingBox().inflate(15),
                 m->eligible(m,bait) && reachable(p,h,m));
+    }
+
+    private static Mob find(ServerPlayer p,FishingHook h,String bait) {
+        var nearby=nearby(p,h,bait);
         if (nearby.isEmpty()) return null;
         int rarity=SeaFishing.rare(p);
         if (rarity>0 && p.getRandom().nextInt(4)<rarity && nearby.stream().anyMatch(m->RARE.contains(id(m))))
@@ -139,16 +156,29 @@ final class SkyAngling {
             if (vault(w,patrol) && w.getWorldBorder().isWithinBounds(patrol) && w.mayInteract(p,patrol))
                 m=DayNightEcology.tryVault(w,patrol);
         }
-        if (m==null && takes(SkyConeSnail.ID,bait) && Math.abs(pos.getY()-Math.max(216,floor.getY()+120)-8)<=16
-                && w.getBiome(floor).is(PlanetEcology.NUCLEAR_WASTELAND)) m=SkyConeSnail.trySpawn(w,pos);
+        if (m==null && snailHabitat(w,pos,floor,bait)) m=SkyConeSnail.trySpawn(w,pos);
         if (m==null) m=passage(p,h,bait,pos,floor,rare);
         if (m==null) return null;
         p.getPersistentData().putLong(NEXT,w.getGameTime()+2400);
         return eligible(m,bait) && reachable(p,h,m)?m:null;
     }
 
-    private static Mob passage(ServerPlayer p,FishingHook h,String bait,BlockPos pos,BlockPos floor,int rare) {
+    private static boolean snailHabitat(ServerLevel w,BlockPos pos,BlockPos floor,String bait) {
+        return takes(SkyConeSnail.ID,bait) && Math.abs(pos.getY()-Math.max(216,floor.getY()+120)-8)<=16
+                && w.getBiome(floor).is(PlanetEcology.NUCLEAR_WASTELAND);
+    }
+
+    static boolean suitable(ServerPlayer p,FishingHook h,String bait) {
+        if (!nearby(p,h,bait).isEmpty()) return true;
         var w=p.serverLevel();
+        var pos=h.blockPosition().above(2);
+        if (!vault(w,pos) || !w.hasChunksAt(pos.offset(-2,0,-2),pos.offset(2,0,2))) return false;
+        var floor=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,pos);
+        return pos.getY()>=floor.getY()+120 && (takes(SkyReaper.ID,bait) && DayNightEcology.night(w)
+                || snailHabitat(w,pos,floor,bait) || !passagePool(w,bait,pos,floor).isEmpty());
+    }
+
+    private static List<EntityType<? extends Mob>> passagePool(ServerLevel w,String bait,BlockPos pos,BlockPos floor) {
         var pool=new java.util.ArrayList<EntityType<? extends Mob>>();
         if (takes(SeaJetHunter.ID,bait) && SeaJetHunter.habitat(SeaJetHunter.TYPE.get(),w,MobSpawnType.NATURAL,pos,w.random))
             pool.add(SeaJetHunter.TYPE.get());
@@ -163,6 +193,12 @@ final class SkyAngling {
             if (type==GoldscaleButterfly.TYPE.get() && w.getRawBrightness(pos,0)<7) continue;
             pool.add(type);
         }
+        return pool;
+    }
+
+    private static Mob passage(ServerPlayer p,FishingHook h,String bait,BlockPos pos,BlockPos floor,int rare) {
+        var w=p.serverLevel();
+        var pool=passagePool(w,bait,pos,floor);
         if (pool.isEmpty()) return null;
         if (rare>0 && w.random.nextInt(4)<rare && pool.stream().anyMatch(t->RARE.contains(BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath())))
             pool.removeIf(t->!RARE.contains(BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()));

@@ -16,9 +16,14 @@ final class SpinningPackets {
         @Override public Type<Control> type() { return TYPE; }
     }
 
-    record Gauge(int hook,int tension,int line,int stamina,int side,double x,double y,double z) implements CustomPacketPayload {
+    record Gauge(int hook,int tension,int line,int stamina,int side,int payout,double x,double y,double z) implements CustomPacketPayload {
         static final Type<Gauge> TYPE=MiststarPayloads.type("spinning_gauge");
         @Override public Type<Gauge> type() { return TYPE; }
+    }
+
+    record Bank(int hook, double x,double y,double z, int ticks,int fight,int quarry) implements CustomPacketPayload {
+        static final Type<Bank> TYPE=MiststarPayloads.type("cloud_angling");
+        @Override public Type<Bank> type() { return TYPE; }
     }
 
     private record Plunge() implements CustomPacketPayload {
@@ -39,19 +44,34 @@ final class SpinningPackets {
             b.writeVarInt(s.line);
             b.writeByte(s.stamina);
             b.writeByte(s.side);
+            b.writeByte(s.payout);
             b.writeDouble(s.x);
             b.writeDouble(s.y);
             b.writeDouble(s.z);
-        },b->new Gauge(b.readVarInt(),b.readByte(),b.readVarInt(),b.readByte(),b.readByte(),
+        },b->new Gauge(b.readVarInt(),b.readByte(),b.readVarInt(),b.readByte(),b.readByte(),b.readUnsignedByte(),
                 b.readDouble(),b.readDouble(),b.readDouble())),(msg,ctx)->SpinningClient.receive(msg));
+        bus.playToClient(Bank.TYPE,StreamCodec.ofMember((s,b)->{
+            b.writeVarInt(s.hook);
+            b.writeDouble(s.x);
+            b.writeDouble(s.y);
+            b.writeDouble(s.z);
+            b.writeVarInt(s.ticks);
+            b.writeVarInt(s.fight);
+            b.writeVarInt(s.quarry);
+        },b->new Bank(b.readVarInt(),b.readDouble(),b.readDouble(),b.readDouble(),
+                b.readVarInt(),b.readVarInt(),b.readVarInt())),(msg,ctx)->AnglingClouds.receive(msg));
         bus.playToClient(Plunge.TYPE,StreamCodec.unit(new Plunge()),(msg,ctx)->SpinningClient.plunge());
     }
 
     static void control(int hook,int mode) { PacketDistributor.sendToServer(new Control(hook,mode)); }
 
     static void send(ServerPlayer p,int tension,int line,int stamina,int side) {
+        send(p,tension,line,stamina,side,0);
+    }
+
+    static void send(ServerPlayer p,int tension,int line,int stamina,int side,int payout) {
         var h=p.fishing;
-        if (h!=null) PacketDistributor.sendToPlayer(p,new Gauge(h.getId(),tension,line,stamina,side,h.getX(),h.getY(),h.getZ()));
+        if (h!=null) PacketDistributor.sendToPlayer(p,new Gauge(h.getId(),tension,line,stamina,side,payout,h.getX(),h.getY(),h.getZ()));
     }
 
     static void plunge(ServerPlayer p) { PacketDistributor.sendToPlayer(p,new Plunge()); }

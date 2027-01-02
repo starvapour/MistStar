@@ -46,11 +46,10 @@ final class BossAdmin {
         if(fight==null)return true;
         var p=fight.player;
         return source.getEntity()==p && !source.is(DamageTypes.THORNS) && !p.isCreative() && !p.isSpectator()
-                && fight.present() && !(p.getMainHandItem().getItem() instanceof AdminFeather);
+                && fight.present() && !(p.getMainHandItem().getItem() instanceof AdminFeather && AdminFeather.operator(p));
     }
     private static boolean available(ServerPlayer p){
-        return p.isAlive() && !p.isRemoved() && !p.isSleeping() && !p.isPassenger() && p.isCreative()
-                && p.isHolding(s->s.getItem() instanceof AdminFeather) && !StarReset.queued(p.server) && !Transit.active(p)
+        return p.isAlive() && !p.isRemoved() && !p.isSleeping() && !p.isPassenger() && AdminFeather.managing(p) && !StarReset.queued(p.server) && !Transit.active(p)
                 && p.level().dimension()!=Level.NETHER && p.level().dimension()!=Level.END;
     }
     private static void tell(ServerPlayer p,String key,Object... args){

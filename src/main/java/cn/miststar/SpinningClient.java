@@ -35,21 +35,19 @@ final class SpinningClient implements IClientItemExtensions {
         }
         @Override public boolean conflicts(IKeyConflictContext other) { return other==this; }
     };
-    private static KeyMapping reel,release;
+    private static KeyMapping reel;
+    private static final SpinningSound sound=new SpinningSound();
     private static SpinningPackets.Gauge gauge;
     private static int mode,hook=-1,refresh;
     private static float sway,lastSway,lastYaw;
-    private static boolean blockUse,blockAttack,staySeated;
+    private static boolean blockUse,blockAttack,staySeated,exitRequested;
     private static LocalPlayer pulled;
     private static int start;
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) {
         reel=new KeyMapping("key.miststar.spinning.reel",FISHING,InputConstants.Type.MOUSE,
                 GLFW.GLFW_MOUSE_BUTTON_LEFT,"key.categories.gameplay");
-        release=new KeyMapping("key.miststar.spinning.release",FISHING,InputConstants.Type.MOUSE,
-                GLFW.GLFW_MOUSE_BUTTON_RIGHT,"key.categories.gameplay");
         event.register(reel);
-        event.register(release);
     }
 
     @SubscribeEvent public static void model(RegisterClientExtensionsEvent event) {
@@ -78,6 +76,7 @@ final class SpinningClient implements IClientItemExtensions {
         if (event.isPickBlock() || !held(mc)) return;
         // 线收尽后仍按着鼠标时不立即抛第二竿或砸碎面前的方块
         if (!active(mc) && !(event.isAttack()?blockAttack:blockUse)) return;
+        if (active(mc) && event.isUseItem() && mc.options.keyShift.isDown()) exitRequested=true;
         event.setSwingHand(false);
         event.setCanceled(true);
     }
@@ -94,7 +93,8 @@ final class SpinningClient implements IClientItemExtensions {
         hook=-1;
         pulled=null;
         mode=0;
-        blockAttack=blockUse=staySeated=false;
+        blockAttack=blockUse=staySeated=exitRequested=false;
+        sound.reset();
         lastSway=sway=0;
     }
 
@@ -106,15 +106,13 @@ final class SpinningClient implements IClientItemExtensions {
         blockAttack=held(mc) && (cast || blockAttack) && mc.options.keyAttack.isDown();
         blockUse=held(mc) && (cast || blockUse) && mc.options.keyUse.isDown();
         // 兼顾两次客户端刻之间完成的短按
-        boolean wind=reel.isDown(),pay=release.isDown();
+        boolean wind=reel.isDown(),exit=exitRequested;
+        exitRequested=false;
         while (reel.consumeClick()) wind=true;
-        while (release.consumeClick()) pay=true;
         // 退竿后按键上下文会失效，鼠标松开事件可能晚于退竿
-        if (!cast || !ready) {
-            reel.setDown(false);
-            release.setDown(false);
-        }
+        if (!cast || !ready) reel.setDown(false);
         if (!cast) {
+            sound.reset();
             hook=-1;
             gauge=null;
             mode=0;
@@ -124,16 +122,19 @@ final class SpinningClient implements IClientItemExtensions {
         var p=mc.player;
         if (hook!=p.fishing.getId()) {
             hook=p.fishing.getId();
+            sound.reset();
             mode=0;
             lastYaw=p.getYRot();
             if (gauge!=null && gauge.hook()!=hook) gauge=null;
         }
-        int next=!ready?0:pay && mc.options.keyShift.isDown()?2:wind==pay?0:wind?1:-1;
+        int next=!ready?0:(exit || mode==2)?2:wind?1:0;
         if (mode!=next || next!=0 && --refresh<=0) {
             mode=next;
             refresh=5;
             SpinningPackets.control(hook,mode);
         }
+        if (ready && mode!=2) sound.tick(p,mode==1,gauge,pulled==p);
+        else sound.reset();
         lastSway=sway;
         float turn=Mth.wrapDegrees(p.getYRot()-lastYaw);
         lastYaw=p.getYRot();
@@ -147,7 +148,8 @@ final class SpinningClient implements IClientItemExtensions {
         float t=player.tickCount+partial;
         float force=gauge==null?0:gauge.tension()*.01f;
         float drift=Mth.lerp(partial,lastSway,sway)+(gauge==null?0:gauge.side()*.28f*force);
-        float lift=(mode==1?7+Mth.sin(t*.96f)*3:mode==-1?-6:0)-force*(11+Mth.sin(t*1.7f)*3);
+        float payout=gauge==null?0:gauge.payout()*.01f;
+        float lift=(mode==1?7+Mth.sin(t*.96f)*3:0)-payout*(7+Mth.sin(t*2.3f)*2)-force*(11+Mth.sin(t*1.7f)*3);
         float x=sign*.56f,y=-.52f-.6f*equip;
         pose.translate(x+.052f*drift,y,-.72f);
         pose.mulPose(Axis.YP.rotationDegrees(-drift*16));
@@ -194,8 +196,8 @@ final class SpinningClient implements IClientItemExtensions {
         int width=Math.clamp((int)(g.guiWidth()*.4f/scale),150,196);
         var title=cast?text("line",gauge==null?(int)mc.player.distanceTo(mc.player.fishing):gauge.line())
                 :mc.player.getMainHandItem().getHoverName();
-        var hint=cast?text("actions",reel.getTranslatedKeyMessage(),release.getTranslatedKeyMessage(),
-                mc.options.keyShift.getTranslatedKeyMessage(),release.getTranslatedKeyMessage())
+        var hint=cast?text("actions",reel.getTranslatedKeyMessage(),
+                mc.options.keyShift.getTranslatedKeyMessage(),mc.options.keyUse.getTranslatedKeyMessage())
                 :text("cast",mc.options.keyUse.getTranslatedKeyMessage());
         var names=font.split(title,width-16);
         var keys=font.split(hint,width-16);

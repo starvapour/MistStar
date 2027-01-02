@@ -227,6 +227,9 @@ final class XunCity {
             for (int side : new int[]{-1,1}) {
                 p.fill(x + dx * side, y + k, z - dz, x + dx * side, y + k, z + dz, edge);
                 p.fill(x - dx, y + k, z + dz * side, x + dx, y + k, z + dz * side, edge);
+            }
+            // 四边铺完再垫实翘角，避免后铺的半砖覆盖角下的整瓦。
+            for (int side : new int[]{-1,1}) {
                 for (int other : new int[]{-1,1}) {
                     p.put(x + side * dx, y + k, z + other * dz, tile);
                     p.put(x + side * dx, y + k + 1, z + other * dz, edge);
@@ -500,9 +503,15 @@ final class XunCity {
     private void tree(int x, int z) {
         int height = 4 + p.random.nextInt(3);
         var leaf = Miststar.STRIPE_LEAVES.get().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        p.fill(x - 2, height - 1, z - 2, x + 2, height, z + 2, leaf.setValue(StripeCrown.TIER, 1));
-        p.fill(x - 1, height, z - 3, x + 1, height, z + 3, leaf.setValue(StripeCrown.TIER, 2));
-        p.fill(x - 1, height + 1, z - 1, x + 1, height + 1, z + 1, leaf);
+        for (int dx = -2; dx <= 2; dx++) {
+            int reach = 3 - Math.abs(dx);
+            int lower = Math.min(2, reach);
+            p.fill(x + dx, height - 1, z - lower, x + dx, height - 1, z + lower, leaf);
+            p.fill(x + dx, height, z - reach, x + dx, height, z + reach, leaf);
+        }
+        p.fill(x - 1, height + 1, z, x + 1, height + 1, z, leaf);
+        p.put(x, height + 1, z - 1, leaf);
+        p.put(x, height + 1, z + 1, leaf);
         p.fill(x, 1, z, x, height, z, log);
         p.put(x - 1, height - 1, z, axis(log, Direction.Axis.X));
         p.put(x + 1, height - 1, z, axis(log, Direction.Axis.X));

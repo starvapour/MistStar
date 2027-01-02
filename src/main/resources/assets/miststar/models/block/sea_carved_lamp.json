@@ -1,8 +1,12 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "front": "miststar:block/sea_carved_lamp",
-    "side": "miststar:block/sea_stripped_log",
-    "top": "miststar:block/heartwood"
+    "particle": "miststar:block/sea_carved_lamp",
+    "north": "miststar:block/sea_carved_lamp",
+    "east": "miststar:block/sea_carved_lamp_wave",
+    "south": "miststar:block/sea_carved_lamp_shell",
+    "west": "miststar:block/sea_carved_lamp_fish",
+    "up": "miststar:block/sea_carved_lamp_top",
+    "down": "miststar:block/sea_carved_lamp_bottom"
   }
 }

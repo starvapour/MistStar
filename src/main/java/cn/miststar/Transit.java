@@ -83,7 +83,7 @@ public final class Transit {
 
     private static boolean ready(ServerPlayer p,boolean admin) {
         return available(p) && (admin
-                ? p.isCreative() && p.isHolding(stack -> stack.getItem() instanceof AdminFeather)
+                ? AdminFeather.managing(p)
                 : p.isHolding(Miststar.PDA.get()));
     }
 

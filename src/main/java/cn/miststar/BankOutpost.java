@@ -88,7 +88,7 @@ final class BankOutpost {
 
     static boolean admin(ServerPlayer player,BlockPos feet) {
         var w=player.serverLevel();
-        if (!player.isCreative() || !player.isAlive() || !player.isHolding(s->s.getItem() instanceof AdminFeather)
+        if (!AdminFeather.managing(player)
                 || !w.hasChunkAt(feet) || PlanetEcology.nativeWorld(w) && CityFringe.overlaps(w,feet,6)) return false;
         String job=job(region(w,feet));
         if (w.isWaterAt(feet)) job="banker_xihai";

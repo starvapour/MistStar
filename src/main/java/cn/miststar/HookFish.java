@@ -18,7 +18,7 @@ import net.neoforged.neoforge.event.EventHooks;
 
 final class HookFish {
     static final String NEXT="miststar:next_lure_spawn";
-    private static final List<EntityType<? extends Mob>> TYPES=List.of(
+    static final List<EntityType<? extends Mob>> TYPES=List.of(
             Wildlife.SILVER.get(),Wildlife.FISH.get(),Wildlife.STRIPE_FISH.get(),
             Wildlife.RIDGEBACK.get(),Wildlife.EEL.get(),Wildlife.LANTERN.get(),
             Wildlife.MUD.get(),ShoalSandfish.TYPE.get(),Knotfish.TYPE.get(),
@@ -68,7 +68,7 @@ final class HookFish {
     }
 
     // 深水种按实际连续水柱判定，不能在低海拔的浅池内诱出
-    private static int depth(ServerLevel w,EntityType<?> type) {
+    static int depth(ServerLevel w,EntityType<?> type) {
         if (type==Wildlife.EEL.get() || type==Wildlife.FILTER.get()) return 12;
         if (type==Wildlife.WORM.get() || type==Wildlife.DISC.get() || type==Wildlife.SCORPION.get()) return 8;
         if (type==Wildlife.NEEDLE.get()) return 9;
@@ -81,7 +81,7 @@ final class HookFish {
         return 2;
     }
 
-    private static boolean room(ServerLevel w,BlockPos surface,EntityType<?> type) {
+    static boolean room(ServerLevel w,BlockPos surface,EntityType<?> type) {
         int radius=(int)Math.ceil(type.getWidth()/2);
         for (var cell:BlockPos.betweenClosed(surface.offset(-radius,1-depth(w,type),-radius),surface.offset(radius,0,radius)))
             if (!water(w,cell)) return false;

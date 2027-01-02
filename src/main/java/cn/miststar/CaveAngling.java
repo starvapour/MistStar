@@ -16,12 +16,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
 final class CaveAngling {
-    private static boolean dark(ServerLevel w,BlockPos p) {
+    static boolean dark(ServerLevel w,BlockPos p) {
         return w.getBiome(p).is(Cocoon.id("deep_caverns")) && p.getY()<w.getSeaLevel()
                 && !w.canSeeSkyFromBelowWater(p) && w.getBrightness(LightLayer.SKY,p)<=4;
     }
 
-    private static List<EntityType<? extends Mob>> targets(String bait) {
+    static List<EntityType<? extends Mob>> targets(String bait) {
         return switch (bait) {
             case "sandworm_bait" -> List.of(Wildlife.BEETLE.get());
             case "glow_bait" -> List.of(SpringDrake.TYPE.get());
