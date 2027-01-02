@@ -1111,6 +1111,7 @@ final class SacredCity {
     }
 
     private static void reefDiner(CityPlan p,int x,int z) {
+        p.diner("sacred_reef_diner",x,1,z,6);
         // 海底冷食铺的贝顶向海市敞开，东侧备餐间留三格宽的回游空间
         p.fill(x-5,0,z-5,x+5,0,z+5,DARK);
         p.fill(x-4,0,z-4,x+4,0,z+4,Miststar.PLANKS.get());

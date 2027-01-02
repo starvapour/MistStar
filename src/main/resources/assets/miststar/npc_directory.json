@@ -35,6 +35,10 @@
         {
           "id": "banker_xihai",
           "avatar": "textures/gui/npc_avatar/banker_xihai.png"
+        },
+        {
+          "id": "chef_xihai",
+          "avatar": "textures/gui/npc_avatar/chef_xihai.png"
         }
       ]
     },
@@ -73,6 +77,14 @@
         {
           "id": "banker_qiyue",
           "avatar": "textures/gui/npc_avatar/banker_qiyue.png"
+        },
+        {
+          "id": "angler_qiyue",
+          "avatar": "textures/gui/npc_avatar/angler_qiyue.png"
+        },
+        {
+          "id": "chef_qiyue",
+          "avatar": "textures/gui/npc_avatar/chef_qiyue.png"
         }
       ]
     },
@@ -103,6 +115,14 @@
         {
           "id": "banker_xinyu",
           "avatar": "textures/gui/npc_avatar/banker_xinyu.png"
+        },
+        {
+          "id": "angler_xinyu",
+          "avatar": "textures/gui/npc_avatar/angler_xinyu.png"
+        },
+        {
+          "id": "chef_xinyu",
+          "avatar": "textures/gui/npc_avatar/chef_xinyu.png"
         }
       ]
     },
@@ -129,6 +149,14 @@
         {
           "id": "banker_hengguang",
           "avatar": "textures/gui/npc_avatar/banker_hengguang.png"
+        },
+        {
+          "id": "angler_hengguang",
+          "avatar": "textures/gui/npc_avatar/angler_hengguang.png"
+        },
+        {
+          "id": "chef_hengguang",
+          "avatar": "textures/gui/npc_avatar/chef_hengguang.png"
         }
       ]
     }
@@ -333,6 +361,48 @@
       "union_bank",
       "bank_outpost",
       "xun_market"
+    ],
+    "angler_qiyue": [
+      "race_qiyue",
+      "fishing",
+      "leaper",
+      "enchantment_rare_lure"
+    ],
+    "angler_xinyu": [
+      "race_xinyu",
+      "fishing",
+      "sevenstripe_fish",
+      "enchantment_heavy_lure"
+    ],
+    "angler_hengguang": [
+      "race_hengguang",
+      "fishing",
+      "enchantment_heavy_lure",
+      "enchantment_rare_lure"
+    ],
+    "chef_qiyue": [
+      "race_qiyue",
+      "ancestral_moon_court",
+      "feast_cream_caps",
+      "feast_cap_buns"
+    ],
+    "chef_xihai": [
+      "race_xihai",
+      "sacred_reef_diner",
+      "feast_shore_broth",
+      "feast_eel_clam_pot"
+    ],
+    "chef_xinyu": [
+      "race_xinyu",
+      "xun_tavern",
+      "feast_bream_pillows",
+      "feast_river_chowder"
+    ],
+    "chef_hengguang": [
+      "race_hengguang",
+      "xun_sea_diner",
+      "feast_honey_gourd",
+      "feast_berry_blossoms"
     ]
   }
 }

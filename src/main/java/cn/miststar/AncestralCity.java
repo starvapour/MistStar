@@ -646,6 +646,7 @@ final class AncestralCity {
 
     private void inn() {
         site("inn",0,4,12);
+        p.diner("ancestral_moon_court",east(-5,1),1,south(-5,1),4);
         shell(9,8,7);
         sign(-1,9,"朝圣客舍","Pilgrims' Inn");
         sign(1,9,"月庭食堂","Moon Court");

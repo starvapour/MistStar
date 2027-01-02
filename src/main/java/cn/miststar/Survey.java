@@ -874,7 +874,8 @@ final class Survey {
     }
 
     private static String identity(LanxingNpc npc) {
-        return Bank.isClerk(npc) ? npc.cityJob() : npc.role().id;
+        String job=npc.cityJob();
+        return Bank.isClerk(npc) || NpcDirectory.JOBS.get(job)==npc.role() ? job : npc.role().id;
     }
 
     static void discoverNpc(ServerPlayer player,LanxingNpc npc) {

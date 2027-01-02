@@ -14,6 +14,14 @@ final class NpcDirectory {
     record Child(String id,String avatar) {}
     record Branch(String id,String avatar,List<Child> children) {}
     record Directory(String subtab_key,String races_key,List<Branch> branches,Map<String,List<String>> related) {}
+    static final Map<String,NpcRole> JOBS=Map.of(
+            "chef_qiyue",NpcRole.QIYUE_PRIEST,
+            "chef_xihai",NpcRole.XIHAI_WANDERER,
+            "chef_xinyu",NpcRole.XINYU_RESIDENT,
+            "chef_hengguang",NpcRole.HENGGUANG_TRAVELER,
+            "angler_qiyue",NpcRole.QIYUE_PRIEST,
+            "angler_xinyu",NpcRole.XINYU_VOYAGER,
+            "angler_hengguang",NpcRole.HENGGUANG_TRAVELER);
     static final Directory DATA;
     static final String RACES;
     static final Map<String,String> PARENTS=new LinkedHashMap<>();

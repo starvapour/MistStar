@@ -158,6 +158,15 @@
     ]
   },
   {
+    "id": "sacred_reef_diner",
+    "parent": "sacred_city",
+    "icon": "miststar:whitestone_clam_meat",
+    "related": [
+      "sacred_market",
+      "chef_xihai"
+    ]
+  },
+  {
     "id": "sacred_homes",
     "parent": "sacred_city",
     "icon": "miststar:sea_door",
@@ -218,6 +227,15 @@
     "icon": "minecraft:lantern",
     "related": [
       "ancestral_wishes"
+    ]
+  },
+  {
+    "id": "ancestral_moon_court",
+    "parent": "qiyue_ancestral_land",
+    "icon": "miststar:kitchen_steamer",
+    "related": [
+      "ancestral_inn",
+      "chef_qiyue"
     ]
   },
   {
@@ -543,7 +561,17 @@
     "parent": "xun_city",
     "icon": "minecraft:bowl",
     "related": [
-      "xun_market"
+      "xun_market",
+      "chef_xinyu"
+    ]
+  },
+  {
+    "id": "xun_sea_diner",
+    "parent": "xun_city",
+    "icon": "miststar:feast_leaper_cutlet",
+    "related": [
+      "xun_fishmarket",
+      "chef_hengguang"
     ]
   },
   {

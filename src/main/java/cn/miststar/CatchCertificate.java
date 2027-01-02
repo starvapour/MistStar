@@ -14,6 +14,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Mob;
@@ -135,7 +138,12 @@ final class CatchCertificate extends BlockItem {
     }
 
     static ItemStack create(ServerPlayer p,String species,String bait,String biome) {
+        return create(p,species,bait,biome,null);
+    }
+
+    private static ItemStack create(ServerPlayer p,String species,String bait,String biome,DamageSource source) {
         var tag=new CompoundTag();
+        tag.putString("Method",source==null?"landed":cause(source,p,tag));
         tag.putString("Species",species);
         tag.putString("Bait",bait);
         tag.putString("Biome",biome);
@@ -179,10 +187,40 @@ final class CatchCertificate extends BlockItem {
         clear(fish);
         if (tag.getLong("Until")<=p.level().getGameTime() || !tag.getUUID("Owner").equals(p.getUUID())) return;
         String species=BuiltInRegistries.ENTITY_TYPE.getKey(fish.getType()).getPath();
-        deliver(p,create(p,species,tag.getString("Bait"),tag.getString("Biome")));
+        deliver(p,create(p,species,tag.getString("Bait"),tag.getString("Biome"),event.getSource()));
     }
 
-    private static Component baitName(String bait) {
+    private static String cause(DamageSource source,ServerPlayer player,CompoundTag tag) {
+        if (source.is(DamageTypes.THORNS)) return "thorns";
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) return "blast";
+        if (source.is(DamageTypes.TRIDENT)) return "trident";
+        if (source.is(DamageTypes.ARROW)) return "arrow";
+        if (source.is(DamageTypeTags.IS_FIRE)) return "fire";
+        if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) return "magic";
+        // 弹射物落地时玩家可能已换手，只有直接近战才读取主手。
+        if (source.getDirectEntity() instanceof RangedGear.Shot shot) return weapon(tag,shot.weapon());
+        if (source.is(DamageTypeTags.IS_PROJECTILE)) return "projectile";
+        if (source.getDirectEntity()==player && source.is(DamageTypes.PLAYER_ATTACK)) {
+            var held=player.getMainHandItem();
+            return held.isEmpty()?"fist":weapon(tag,held);
+        }
+        return "other";
+    }
+
+    private static String weapon(CompoundTag tag,ItemStack stack) {
+        if (stack.isEmpty()) return "other";
+        tag.putString("Weapon",stack.getDescriptionId());
+        return "weapon";
+    }
+
+    static Component method(CompoundTag tag) {
+        String id=tag.getString("Method");
+        if (id.equals("weapon")) return Component.translatable("catch.miststar.method.melee",
+                Component.translatable(tag.getString("Weapon")));
+        return Component.translatable("catch.miststar.method."+(id.isEmpty()?"unknown":id));
+    }
+
+    static Component baitName(String bait) {
         return bait.isEmpty()?Component.translatable("catch.miststar.unbaited"):Component.translatable("item.miststar."+bait);
     }
 
@@ -202,6 +240,7 @@ final class CatchCertificate extends BlockItem {
         lines.add(field("angler",Component.literal(tag.getString("Player"))));
         lines.add(field("biome",BiomeCompass.name(tag.getString("Biome"))));
         lines.add(field("bait",baitName(tag.getString("Bait"))));
+        lines.add(field("method",method(tag)));
         lines.add(field("date",date(tag)));
         lines.add(Component.translatable("catch.miststar.hint"));
     }
@@ -272,9 +311,10 @@ final class CatchCertificate extends BlockItem {
             g.blit(Cocoon.id("textures/figurines_album/"+id+".png"),26,53,86,86,0,0,64,64,256,256);
             text(g,species(id),127,48,152,1.35F,INK,false);
             text(g,weight(data.getInt("Weight")),127,67,152,1.5F,0xFF9D432A,false);
-            row(g,"angler",Component.literal(data.getString("Player")),90);
-            row(g,"biome",BiomeCompass.name(data.getString("Biome")),111);
-            row(g,"bait",baitName(data.getString("Bait")),132);
+            row(g,"angler",Component.literal(data.getString("Player")),85);
+            row(g,"biome",BiomeCompass.name(data.getString("Biome")),101);
+            row(g,"bait",baitName(data.getString("Bait")),117);
+            row(g,"method",method(data),133);
             text(g,Component.translatable("catch.miststar.date"),20,155,96,1,INK,true);
             text(g,date(data),126,155,151,1,INK,false);
             g.fill(20,170,280,171,GOLD);

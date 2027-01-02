@@ -40,9 +40,11 @@ public final class CertificateWallRenderer implements BlockEntityRenderer<Certif
             out.addVertex(p,-4,42,0).setColor(-1).setUv(.25F,.25F).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
             out.addVertex(p,-4,-26,0).setColor(-1).setUv(.25F,0).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
             out.addVertex(p,-72,-26,0).setColor(-1).setUv(0,0).setOverlay(overlay).setLight(light).setNormal(p,0,0,1);
-            text(pose,buffers,light,CatchCertificate.species(id),35,-18,70,1.31F,0xff174857);
-            text(pose,buffers,light,CatchCertificate.weight(tag.getInt("Weight")),35,4,70,1.14F,0xff6e3826);
-            text(pose,buffers,light,Component.literal(tag.getString("Player")),35,26,70,1,0xff283643);
+            text(pose,buffers,light,CatchCertificate.species(id),35,-25,70,1.17F,0xff174857);
+            text(pose,buffers,light,CatchCertificate.weight(tag.getInt("Weight")),35,-10,70,1.08F,0xff6e3826);
+            text(pose,buffers,light,Component.literal(tag.getString("Player")),35,4,70,1,0xff283643);
+            text(pose,buffers,light,CatchCertificate.baitName(tag.getString("Bait")),35,18,70,1,0xff283643);
+            text(pose,buffers,light,CatchCertificate.method(tag),35,32,70,1,0xff174857);
         }
         pose.popPose();
     }

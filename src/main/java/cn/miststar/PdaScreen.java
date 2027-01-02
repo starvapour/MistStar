@@ -1834,15 +1834,15 @@ final class PdaScreen extends Screen {
         }
 
         private void layoutCivilization(Node root,Point origin) {
-            // 建筑与银行迁出后重新按宽屏比例紧凑排布：上方四族呈舒展宽拱，下方人物居中对称
+            // 建筑与银行迁出后按宽屏比例舒展排布，上方四族宽拱留足间距避免重框，下方人物居中对称
             var races=root.children[0];
             var characters=root.children[1];
-            var charHub=new Point(characters,origin,0,64,1,characters.key);
+            var charHub=new Point(characters,origin,0,68,1,characters.key);
             addPoint(charHub);
             int[] charBox={charHub.x,charHub.x,charHub.y,charHub.y};
             int chCount=characters.children.length;
             for (int i=0;i<chCount;i++) {
-                double a=Math.PI/2+(i-(chCount-1)*.5)*.62;
+                double a=Math.PI/2+(i-(chCount-1)*.5)*.76;
                 int cx=(int)Math.round(Math.cos(a)*82),cy=charHub.y+(int)Math.round(Math.sin(a)*76);
                 addPoint(new Point(characters.children[i],charHub,cx,cy,2,characters.key));
                 expand(charBox,cx,cy);
@@ -1851,11 +1851,11 @@ final class PdaScreen extends Screen {
             clusters.add(charCluster);
             byGroup.put(characters.key,charCluster);
 
-            var racesHub=new Point(races,origin,0,-58,1,races.key);
+            var racesHub=new Point(races,origin,0,-62,1,races.key);
             addPoint(racesHub);
             int[] allRaceBox={racesHub.x,racesHub.x,racesHub.y,racesHub.y};
-            int[][] offsets={{-285,-18},{-112,-148},{112,-148},{285,-18}};
-            double[] dirs={Math.PI,-Math.PI*.63,-Math.PI*.37,0.};
+            int[][] offsets={{-410,-14},{-178,-196},{178,-196},{410,-14}};
+            double[] dirs={Math.PI,-Math.PI*.58,-Math.PI*.42,0.};
             for (int i=0;i<races.children.length;i++) {
                 var race=races.children[i];
                 int rx,ry;
@@ -1873,13 +1873,14 @@ final class PdaScreen extends Screen {
                 addPoint(racePt);
                 int[] box={rx,rx,ry,ry};
                 int cnt=race.children.length;
-                double span=Math.min(2.35,Math.max(1.65,(cnt-1)*.30));
+                double span=Math.min(2.55,Math.max(1.85,(cnt-1)*.29));
                 double step=cnt>1?span/(cnt-1):0.;
                 double start=fdir-span/2.;
+                double rIn=cnt>=8?104.:96.,rOut=cnt>=8?166.:152.;
                 for (int j=0;j<cnt;j++) {
                     var ch=race.children[j];
                     double ang=start+j*step;
-                    double rr=ch.children.length>0?144.:(j%2==0?84.:134.);
+                    double rr=ch.children.length>0?156.:(j%2==0?rIn:rOut);
                     int cx=rx+(int)Math.round(Math.cos(ang)*rr);
                     int cy=ry+(int)Math.round(Math.sin(ang)*rr);
                     var chPt=new Point(ch,racePt,cx,cy,3,race.key);

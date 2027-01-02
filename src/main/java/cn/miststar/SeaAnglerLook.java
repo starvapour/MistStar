@@ -80,6 +80,12 @@ final class SeaAnglerLook extends RenderLayer<LanxingNpc, LanxingNpcRenderer.Bod
             right.yRot = -left.yRot;
             leftKnee.xRot = rightKnee.xRot = small ? 1.26F : .82F;
         }
+        if (!npc.isAddedToLevel()) {
+            // 图鉴站姿与海上垂钓动作分开，手边只挂收起的浮漂。
+            arm.setRotation(-.37F + .035F*Mth.sin(time*.08F),0,0);
+            elbow.setRotation(-.72F,0,0);
+            return;
+        }
         if (!SeaAngler.fishing(npc)) return;
         // 间歇收线、提竿再甩出，各船错开节奏。
         float cycle = time % 236F;
@@ -104,7 +110,8 @@ final class SeaAnglerLook extends RenderLayer<LanxingNpc, LanxingNpcRenderer.Bod
         head.translateAndRotate(pose);
         draw.hat(small,crest);
         pose.popPose();
-        if (!SeaAngler.fishing(npc)) return;
+        boolean preview = !npc.isAddedToLevel();
+        if (!preview && !SeaAngler.fishing(npc)) return;
 
         // 求模型坐标内的握点，竿梢不会随手腕的闲置旋转脱离钓线。
         var grip = new PoseStack();
@@ -116,14 +123,19 @@ final class SeaAnglerLook extends RenderLayer<LanxingNpc, LanxingNpcRenderer.Bod
         hand.translateAndRotate(grip);
         var at = grip.last().pose().transformPosition(0,(small ? .55F : .95F)/16F,0,new Vector3f()).mul(16);
         float time = age + (npc.getId() & 127);
-        float angle = .35F + reel*.77F + .018F*Mth.sin(.13F*time);
+        float angle = (preview ? .84F : .35F + reel*.77F) + .018F*Mth.sin(.13F*time);
         float length = small ? 19 : 24;
+        if (preview) length *= .66F;
         pose.pushPose();
         pose.translate(at.x/16,at.y/16,at.z/16);
         pose.mulPose(Axis.XN.rotation(angle));
         draw.rod(length,crest ? 0x459fbc : small ? 0xe17737 : 0x639b47);
         pose.popPose();
         at.add(0,-length*Mth.sin(angle),-length*Mth.cos(angle));
+        if (preview) {
+            draw.line(at,new Vector3f(at.x+.45F*Mth.sin(.09F*time),at.y+6,at.z-.45F));
+            return;
+        }
         float surface = 24F + .38F*Mth.sin(time*.18F);
         var boat = npc.getVehicle();
         if (boat != null) surface += (float)(npc.getY()-(boat instanceof AscendingCloud

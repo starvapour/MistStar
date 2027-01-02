@@ -94,6 +94,7 @@ final class Specimen {
     static {
         for (var role:NpcRole.values()) NPC_PREVIEW.put(role.id,role);
         for (var job:Bank.CLERKS) NPC_PREVIEW.put(job,CityResidents.role(job));
+        NPC_PREVIEW.putAll(NpcDirectory.JOBS);
         NPC_PREVIEW.put("race_xihai",NpcRole.XIHAI_WANDERER);
         NPC_PREVIEW.put("race_qiyue",NpcRole.QIYUE_PRIEST);
         NPC_PREVIEW.put("race_xinyu",NpcRole.XINYU_RESIDENT);
@@ -105,7 +106,8 @@ final class Specimen {
     private void drawNpc(GuiGraphics g,String key,NpcRole role,float time) {
         if (mob==null) {
             var npc=role.type.get().create(Minecraft.getInstance().level);
-            if (Bank.CLERKS.contains(key)) npc.bindCity(key,net.minecraft.core.BlockPos.ZERO);
+            if (key.startsWith("angler_")) npc.bindAngler();
+            else if (Bank.CLERKS.contains(key) || NpcDirectory.JOBS.containsKey(key)) npc.bindCity(key,BlockPos.ZERO);
             mob=npc;
             mob.setNoAi(true);
             mob.setSilent(true);
@@ -138,6 +140,15 @@ final class Specimen {
                     size=25;
                 }
             }
+        }
+        if (key.startsWith("chef_")) {
+            center+=.07f;
+            size*=.92f;
+        } else if (key.startsWith("angler_")) {
+            // 独立站姿只展示钓者与收拢的钓具，保留后发和竿梢的旋转余量。
+            if (!manual) yaw=role.race.equals("hengguang") ? 150 : 210;
+            center+=.06f;
+            size*=.84f;
         }
         var rotation=new Quaternionf().rotateZ((float)Math.PI).rotateX((float)Math.toRadians(pitch))
                 .rotateY((float)Math.toRadians(yaw));

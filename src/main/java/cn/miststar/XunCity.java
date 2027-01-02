@@ -1040,6 +1040,7 @@ final class XunCity {
     }
 
     private void seaDiner(int x,int z) {
+        p.diner("xun_sea_diner",x,1,z+2,11);
         // 从鱼市西缘登上桩基，东侧留出网围作业桥，南侧餐台直接临海
         wharf(x-8,z-7,x+8,z+11);
         wall(x,0,z,7,5,WHITE_TERRACOTTA,-1);

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 // 计划仅存长方体及少量交互点，按落入的区块索引，不保存整个城市的体素
 final class CityPlan {
     record Box(int x0,int y0,int z0,int x1,int y1,int z1,BlockState state){}
-    record Site(String id,BlockPos pos,int radius){}
+    record Site(String id,BlockPos pos,int radius,boolean discoveryOnly){}
     record Point(BlockPos pos,String action,NpcRole role,String key,String other,int tier,boolean owned){}
     static final class Part {
         final List<Box> blocks=new ArrayList<>();
@@ -115,11 +115,14 @@ final class CityPlan {
         var box=new Box(loX,base+Math.min(y,h),loZ,hiX,base+Math.max(y,h),hiZ,state);
         for(int cx=loX>>4;cx<=hiX>>4;cx++) for(int cz=loZ>>4;cz<=hiZ>>4;cz++) part(cx,cz).blocks.add(box);
     }
-    void site(String id,int x,int y,int z,int r){sites.add(new Site(id,city.pos(x,y,z),r));}
+    void site(String id,int x,int y,int z,int r){sites.add(new Site(id,city.pos(x,y,z),r,false));}
+    // 餐厅可在集市、客舍中独立发现，不拆分原建筑的宝箱配额
+    void diner(String id,int x,int y,int z,int r){sites.add(new Site(id,city.pos(x,y,z),r,true));}
     Site closest(BlockPos pos,boolean within){
         double best=Double.POSITIVE_INFINITY;
         Site result=null;
         for(var site:sites){
+            if(!within && site.discoveryOnly) continue;
             double d=site.pos.distSqr(pos);
             if(d<best && (!within || d<=site.radius*site.radius)){best=d;result=site;}
         }
