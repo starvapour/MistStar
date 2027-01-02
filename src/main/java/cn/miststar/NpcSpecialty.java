@@ -79,6 +79,22 @@ enum NpcSpecialty {
             new Shelf(sell(3, "cooked_leaper", 4), sell(8, "stone_mooring", 2), sell(16, "rain_canopy_tree_boat", 1)),
             new Shelf(sell(3, "honey_crisp", 4), sell(8, Items.COMPASS, 1), sell(16, Items.SPYGLASS, 1)),
             buy("hollow_vine_flower_leaf", 6, 2), buy("cracklefruit_spice", 5, 3)),
+    CITY_CHEF_XIHAI(
+            new Shelf(sell(6, "feast_shore_broth", 1), sell(13, "feast_eel_clam_pot", 1), sell(21, "feast_glazed_eel", 1)),
+            new Shelf(sell(6, "feast_reef_fritters", 1), sell(11, "feast_striped_parcels", 1), sell(21, "feast_chaff_dumplings", 1)),
+            buy("whitestone_clam_meat", 6, 2), buy("bipolar_eel_meat", 6, 2)),
+    CITY_CHEF_QIYUE(
+            new Shelf(sell(6, "feast_cream_caps", 1), sell(12, "feast_violet_braise", 1), sell(22, "feast_violet_venison", 1)),
+            new Shelf(sell(6, "feast_cap_buns", 1), sell(12, "feast_stonehide_patties", 1), sell(21, "feast_snow_clouds", 1)),
+            buy("bellhart", 6, 2), buy("snowfield_furball_meat", 6, 2)),
+    CITY_CHEF_XINYU(
+            new Shelf(sell(6, "feast_striped_parcels", 1), sell(11, "feast_bream_pillows", 1), sell(21, "feast_river_chowder", 1)),
+            new Shelf(sell(6, "feast_auk_roll", 1), sell(12, "feast_auk_stew", 1), sell(21, "feast_snow_clouds", 1)),
+            buy("silver_bream_meat", 7, 2), buy("white_auk", 6, 2)),
+    CITY_CHEF_HENGGUANG(
+            new Shelf(sell(6, "feast_honey_gourd", 1), sell(11, "feast_berry_blossoms", 1), sell(21, "feast_snow_clouds", 1)),
+            new Shelf(sell(6, "feast_cream_caps", 1), sell(12, "feast_violet_braise", 1), sell(22, "feast_violet_venison", 1)),
+            buy("rain_canopy_nectar", 6, 2), buy("irrigator_violet_berry", 6, 2)),
     CITY_TEACHER(
             new Shelf(sell(3, "auk_feather", 3), sell(8, "line_leaf_ink_bottle", 2), sell(14, Items.BOOKSHELF, 2)),
             new Shelf(sell(4, "sea_tree", 4), sell(8, Items.COMPASS, 1), sell(16, Items.SPYGLASS, 1)),
@@ -165,7 +181,7 @@ enum NpcSpecialty {
     }
 
     static Component heading(LanxingNpc npc) {
-        if (Bank.isClerk(npc)) return npc.getDisplayName();
+        if (Bank.isClerk(npc) || SeaAngler.is(npc)) return npc.getDisplayName();
         String prefix = "npc.miststar.specialty." + key(npc) + ".";
         Component name = npc.hasCustomName() ? npc.getDisplayName() : Component.translatable(prefix + "title");
         return Component.translatable("npc.miststar.specialty.shop", name, Component.translatable(prefix + npc.ledger.branch));

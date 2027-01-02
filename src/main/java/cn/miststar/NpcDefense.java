@@ -53,6 +53,10 @@ final class NpcDefense extends Goal {
         if (!(source.getEntity() instanceof Player player) || player.isCreative() || player.isSpectator()
                 || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return false;
         var role = npc.role();
+        if (SeaAngler.is(npc)) {
+            SeaAngler.attacked(npc, player);
+            return true;
+        }
         if (npc.distanceToSqr(player) >= 576) return false;
         engage(player, npc.position(), false);
         if (npc.tickCount < nextCall && !role.young() && role != QIYUE_FORAGER) return true;
@@ -100,7 +104,10 @@ final class NpcDefense extends Goal {
         origin = site;
         approaching = npc.distanceToSqr(player) >= 576;
         deadline = npc.tickCount + (npc.role().young() ? 100 : 260);
-        if (protecting) say("protect_young");
+        if (SeaAngler.is(npc)) {
+            SeaAngler.reelIn(npc, 260);
+            if (fresh) NpcBubble.say(npc, Component.translatable("npc.miststar.city." + npc.cityJob() + ".counter"), null);
+        } else if (protecting) say("protect_young");
         else if (fresh && !flight.empty()) say("counter");
     }
 
@@ -118,6 +125,17 @@ final class NpcDefense extends Goal {
         if (npc.tickCount < recoilUntil) {
             npc.getNavigation().stop();
             npc.setDeltaMovement(recoil.x, npc.getDeltaMovement().y, recoil.z);
+            return;
+        }
+        if (SeaAngler.is(npc)) {
+            if (npc.isInWater() && !npc.isPassenger()) SeaAngler.rescue(npc, level);
+            else if (threat != null) {
+                npc.getLookControl().setLookAt(threat, 30, 30);
+                if (npc.tickCount >= nextHit && npc.distanceToSqr(threat) < 256 && npc.hasLineOfSight(threat)) {
+                    SeaAngler.hook(npc, level, threat);
+                    nextHit = npc.tickCount + 40;
+                }
+            }
             return;
         }
         flight.tick(threat);
@@ -196,6 +214,10 @@ final class NpcDefense extends Goal {
     private void disengage() {
         npc.getNavigation().stop();
         if (npc.role().cityGuard()) npc.aimGun(0);
+        if (SeaAngler.is(npc)) {
+            post = null;
+            npc.getEntityData().set(LanxingNpc.REELED_UNTIL, 0L);
+        }
         threat = null;
         shot = null;
         protecting = escaping = approaching = false;

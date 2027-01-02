@@ -221,17 +221,17 @@ final class CityResidents {
 
     static NpcRole role(String job) {
         return switch (job) {
-            case "teacher", "banker_xihai" -> XIHAI_WANDERER;
+            case "teacher", "banker_xihai", "chef_xihai" -> XIHAI_WANDERER;
             case "engineer" -> XIHAI_MECHANIC;
             case "scholar" -> XIHAI_CONVOY;
-            case "pilgrim" -> QIYUE_PRIEST;
+            case "pilgrim", "chef_qiyue" -> QIYUE_PRIEST;
             case "tailor", "trader", "banker_qiyue" -> QIYUE_FORAGER;
             case "innkeeper", "fisher" -> QIYUE_SCOUT;
             case "shipwright" -> XINYU_VOYAGER;
             case "researcher" -> XINYU_FIELD;
             case "hunter" -> QIYUE_SENTINEL;
-            case "machinist", "banker_xinyu" -> XINYU_RESIDENT;
-            case "botanist", "banker_hengguang" -> HENGGUANG_TRAVELER;
+            case "machinist", "banker_xinyu", "chef_xinyu" -> XINYU_RESIDENT;
+            case "botanist", "banker_hengguang", "chef_hengguang" -> HENGGUANG_TRAVELER;
             default -> throw new IllegalArgumentException(job);
         };
     }
@@ -381,7 +381,7 @@ final class CityResidents {
             nextPath = npc.tickCount + 60 + npc.getRandom().nextInt(41);
             BlockPos base = working ? npc.workstation() : npc.homePos();
             if (!npc.level().hasChunkAt(base)) return;
-            if (resting || working || Bank.isClerk(npc) || base.distSqr(npc.blockPosition()) > 144) {
+            if (resting || working || Bank.isClerk(npc) || npc.isChef() || base.distSqr(npc.blockPosition()) > 144) {
                 if (base.distSqr(npc.blockPosition()) > 2.25) {
                     npc.getNavigation().moveTo(base.getX() + .5, base.getY(), base.getZ() + .5, 1);
                 } else {

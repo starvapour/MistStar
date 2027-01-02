@@ -131,6 +131,7 @@ public final class GlowEyeVulture extends FlyingMob {
         return drift.add(0,!w.isEmptyBlock(blockPosition().below())?.075:w.isEmptyBlock(blockPosition().below(4))?-.054:0,0);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
         if (alert>0) alert--;

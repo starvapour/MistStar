@@ -101,6 +101,7 @@ final class GoldscaleButterfly extends FlyingMob {
         setDeltaMovement(v);move(MoverType.SELF,v);
     }
     @Override public void travel(Vec3 input){
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!isEffectiveAi() || !(level() instanceof ServerLevel w))return;
         if(panic>0){panic--;glide(destination,.24);return;}
         int phase=tickCount+getId();

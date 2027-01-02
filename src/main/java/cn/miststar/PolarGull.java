@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 final class PolarGull extends FlyingMob {
     static final String ID="polar_gull";
     private Vec3 course=Vec3.ZERO;
+    final FishSnatch snatch = new FishSnatch();
     private LivingEntity fish;
     private int meal,escape,rest,flight,turn;
     private float spread,oldSpread,bank,oldBank;
@@ -79,6 +80,7 @@ final class PolarGull extends FlyingMob {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!(level() instanceof ServerLevel world) || !isEffectiveAi()) return;
         if (meal>0) meal--;
         if (isInWater() || horizontalCollision || verticalCollision && !onGround()) {
@@ -86,6 +88,13 @@ final class PolarGull extends FlyingMob {
             escape=12;
             fish=null;
             course=new Vec3(-course.x,isInWater() || horizontalCollision ? .25 : -.1,-course.z);
+        }
+        Vec3 dive=snatch.approach(this);
+        if (dive!=null) {
+            course=dive;
+            fish=null;
+            rest=0;
+            escape=1;
         }
         if (rest>0 && onGround()) {
             rest--;

@@ -189,6 +189,7 @@ final class PrismDancer extends FlyingMob {
         return true;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         setDeltaMovement(Vec3.ZERO);
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();

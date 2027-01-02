@@ -103,9 +103,10 @@ final class SeaJetHunter extends FlyingMob implements Specimen.Animated {
         if (y>=w.getMaxBuildHeight()-8 || !habitat(TYPE.get(),w,MobSpawnType.NATURAL,p.atY(y),w.random)) return;
         var bird=TYPE.get().create(w);
         bird.moveTo(Vec3.atBottomCenterOf(p.atY(y)),w.random.nextFloat()*360,0);
-        bird.aloft=480;
+        bird.cruise();
         w.addFreshEntity(bird);
     }
+    void cruise() { aloft=480; }
     static boolean storm(WeatherSample s) {
         return s.get(WeatherKind.STAR_THUNDER)>0 || s.get(WeatherKind.THUNDERHEAD)>0 || s.get(WeatherKind.OCEAN_STORM)>0;
     }
@@ -138,6 +139,7 @@ final class SeaJetHunter extends FlyingMob implements Specimen.Animated {
     }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return SoundEvents.PARROT_DEATH; }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         setDeltaMovement(Vec3.ZERO);
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();

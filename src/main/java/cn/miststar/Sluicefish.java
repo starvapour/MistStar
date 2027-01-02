@@ -167,6 +167,7 @@ final class Sluicefish extends WaterAnimal {
         if (volley>0 && --volley==0) opponent=null;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater() || !(level() instanceof ServerLevel w)) {
             if (!level().isClientSide && !isInWater()) stopVolley();
             super.travel(input);

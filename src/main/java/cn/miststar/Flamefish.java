@@ -208,6 +208,7 @@ final class Flamefish extends AbstractFish {
 
     @Override
     public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (isEffectiveAi() && isInWater()) {
             moveRelative(getSpeed(), input);
             move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());

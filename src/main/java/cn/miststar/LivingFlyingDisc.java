@@ -119,6 +119,7 @@ public final class LivingFlyingDisc extends FlyingMob {
                 && !level().getBlockCollisions(this,box).iterator().hasNext();
     }
     @Override public void travel(Vec3 input){
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!(level() instanceof ServerLevel w) || !isEffectiveAi())return;
         if(course.lengthSqr()<.01)course=Vec3.directionFromRotation(0,getYRot());
         if(escape>0)escape--;

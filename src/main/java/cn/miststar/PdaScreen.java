@@ -18,6 +18,9 @@ import org.lwjgl.glfw.GLFW;
 
 // 服务端战斗判定与客户端星图读取同一棵目录树，目录本身不加载屏幕类
 final class AtlasTree {
+    static final java.util.List<String> FISHING_ITEMS=java.util.List.of(
+            "ironbark_spinning_rod","catch_certificate","angler_wallet","shoal_bait","reef_bait","trophy_bait",
+            "leviathan_bait","river_fly_bait","sandworm_bait","kelp_bait","glow_bait","polar_bait","spinner_bait");
     private static final java.util.Set<String> FOLDED = java.util.Set.of(
         "banner_art", "armor_trims", "crystal_dyeing", "dye_blending", "ink_making",
         "lighting_craft", "brewing_craft",
@@ -798,7 +801,9 @@ final class AtlasTree {
                 new Node("enchantment_warm_vein", null, null),
                 new Node("enchantment_arc_grounding", null, null),
                 new Node("enchantment_swift_volley", null, null),
-                new Node("enchantment_mercy", null, null))),
+                new Node("enchantment_mercy", null, null),
+                new Node("enchantment_heavy_lure", null, null),
+                new Node("enchantment_rare_lure", null, null))),
         new Node("weather", Items.WIND_CHARGE, null,
             new Node("weather_regional", Items.COMPASS, null,
                 new Node("weather_blizzard", Items.POWDER_SNOW_BUCKET, null),
@@ -891,7 +896,8 @@ final class AtlasTree {
         new Node("tech1_tools", Wildlife.get("ironbark_pickaxe"), null,
             new Node("standard_tools", Wildlife.get("flowing_crystal_pickaxe"), null,
                 new Node("ironbark_pickaxe", Wildlife.get("ironbark_pickaxe"), "ironbark_pickaxe"),
-                new Node("flowing_crystal_pickaxe", Wildlife.get("flowing_crystal_pickaxe"), "flowing_crystal_pickaxe"),
+                new Node("flowing_crystal_pickaxe", Wildlife.get("flowing_crystal_pickaxe"), "flowing_crystal_pickaxe")),
+            new Node("fishing", Wildlife.get("ironbark_spinning_rod"), "ironbark_spinning_rod",
                 new Node("flowing_crystal_fishing_rod", Wildlife.get("flowing_crystal_fishing_rod"), "flowing_crystal_fishing_rod")),
             new Node("storage_tools", StasisJar.READY.get(), null,
                 new Node("stasis_jar", StasisJar.READY.get(), "stasis_jar"),
@@ -1262,6 +1268,8 @@ final class AtlasTree {
         link("enchantment_arc_grounding","bipolar_eel","status_electric_shock","status_polar_insulation");
         link("bipolar_eel","status_electric_shock","status_polar_insulation");
         link("enchantment_swift_volley","thorn_blowpipe","bounce_sling","spinner_boomerang");
+        link("fishing","enchantment_heavy_lure","enchantment_rare_lure");
+        link("enchantment_heavy_lure","enchantment_rare_lure");
         link("stasis_jar","enchantment_mercy","stasis_tree");
         link("enchantment_mercy","thorn_blowpipe","bounce_sling","spinner_boomerang","flowing_crystal_sword");
         link("sunback_winter_cloak","sunback");
@@ -1270,6 +1278,7 @@ final class AtlasTree {
         link("crown_helmet","gilded_crown_turtle");
         link("saddle","volt_runner");
         link(PinnacleBird.DROP,"pinnacle_bird");
+        link("fishing","flowing_crystal_fishing_rod",Ironbark.ID,"leaper","baitfish","sevenstripe_fish");
         link("ironbark_sword",Ironbark.ID,"ironbark_pickaxe","ironbark_chestplate","ironbark_ingot");
         link("ironbark_pickaxe",Ironbark.ID,"ironbark_chestplate","ironbark_ingot");
         link("ironbark_chestplate",Ironbark.ID);
@@ -1501,6 +1510,10 @@ final class PdaScreen extends Screen {
             }
             if (root.key.equals(CuisineGuide.BOOK)) {
                 layoutCuisine(root,origin);
+                return;
+            }
+            if (root.key.equals("tech1_tools")) {
+                layoutTools(root,origin);
                 return;
             }
             if (root.key.equals("tech1_building")) {
@@ -2032,6 +2045,83 @@ final class PdaScreen extends Screen {
                 }
             }
             rowLinks=java.util.Map.copyOf(links);
+        }
+
+        private void layoutTools(Node root,Point origin) {
+            // 上翼以中轴对称排布收纳器具、探测与辅助、营建量具，下翼对应排布制式工具、位移器具与钓鱼
+            for (var branch:root.children) {
+                int n=branch.children.length;
+                if (branch.key.equals("utility_tools")) {
+                    int hx=0,hy=-92;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    for (int j=0;j<n;j++) {
+                        double ang=-Math.PI/2.+(j-(n-1)*.5)*.27;
+                        int r=j%2==0?128:196;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else if (branch.key.equals("storage_tools") || branch.key.equals("layout_tools")) {
+                    boolean left=branch.key.equals("storage_tools");
+                    int hx=left?-330:330,hy=-86;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    double base=left?-Math.PI*.55:-Math.PI*.45;
+                    for (int j=0;j<n;j++) {
+                        double ang=base+(j-(n-1)*.5)*.64;
+                        int r=j==1?108:88;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else if (branch.key.equals("mobility_tools")) {
+                    int hx=0,hy=94;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    for (int j=0;j<n;j++) {
+                        double ang=Math.PI/2.+(j-(n-1)*.5)*.50;
+                        int r=j%2==0?90:124;
+                        int x=hx+(int)Math.round(Math.cos(ang)*r),y=hy+(int)Math.round(Math.sin(ang)*r);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else if (branch.key.equals("standard_tools")) {
+                    int hx=-330,hy=86;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    for (int j=0;j<n;j++) {
+                        double ang=Math.PI*.52+(j-(n-1)*.5)*.78;
+                        int x=hx+(int)Math.round(Math.cos(ang)*90),y=hy+(int)Math.round(Math.sin(ang)*90);
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                } else {
+                    int hx=330,hy=86;
+                    var hub=new Point(branch,origin,hx,hy,1,branch.key);
+                    addPoint(hub);
+                    int[] box={hx,hx,hy,hy};
+                    for (int j=0;j<n;j++) {
+                        int x=hx+(int)Math.round((j-(n-1)*.5)*76),y=hy+86;
+                        addPoint(new Point(branch.children[j],hub,x,y,2,branch.key));
+                        expand(box,x,y);
+                    }
+                    var cl=new Cluster(branch,box[0]-34,box[1]+34,box[2]-26,box[3]+28);
+                    clusters.add(cl); byGroup.put(branch.key,cl);
+                }
+            }
         }
 
         private void layoutBuilding(Node root,Point origin) {
@@ -2875,6 +2965,8 @@ final class PdaScreen extends Screen {
     // 单件名称仍可检索，但同一套装备只返回一条记录
     private String searchTitle(Node node) {
         var title=new StringBuilder(text(node.key).getString());
+        if (node.key.equals("fishing")) for (String id:AtlasTree.FISHING_ITEMS)
+            title.append(' ').append(Wildlife.get(id).getDescription().getString()).append(' ').append(id.replace('_',' '));
         for (var id:Specimen.farmSamples(node.key))
             title.append(' ').append(Wildlife.get(id.getPath()).getDescription().getString());
         for (String id:MachineGuide.models(node.key)) {
@@ -5736,6 +5828,10 @@ final class PdaScreen extends Screen {
     private RecipeTarget itemDestination(ItemStack stack) {
         var id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id.getNamespace().equals("miststar")) {
+            if (AtlasTree.FISHING_ITEMS.contains(id.getPath())) {
+                var destination=destinations.get("fishing");
+                if (destination!=null) return new RecipeTarget(destination,-1,0);
+            }
             if (ExpeditionGuide.gate(id.getPath())!=null || id.getPath().startsWith("feast_") || id.getPath().startsWith("kitchen_")) {
                 var direct=destinations.get(id.getPath());
                 if (direct!=null) return new RecipeTarget(direct,-1,0);

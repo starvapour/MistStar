@@ -138,6 +138,7 @@ final class LongneckRaptor extends FlyingMob {
         return true;
     }
     @Override public void travel(Vec3 input){
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!isEffectiveAi() || !(level() instanceof ServerLevel w))return;
         if(rest>0)rest--;
         if(mode()==ESCAPE || mode()==FEED){

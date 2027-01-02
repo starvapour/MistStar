@@ -203,6 +203,7 @@ final class OceanSquid extends WaterAnimal {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isInWater()) {
             if (isEffectiveAi() && remaining>0) release();
             super.travel(input);

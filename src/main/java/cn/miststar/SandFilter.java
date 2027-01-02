@@ -153,6 +153,7 @@ final class SandFilter extends WaterAnimal {
                 e->e.tube() && e.isAlive()).isEmpty()) over=26;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isInWater()) {
             if (isEffectiveAi()) { escape=0; mode(CRUISE); }
             super.travel(input);

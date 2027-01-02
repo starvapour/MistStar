@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  I",
+    " IS",
+    "IGS"
+  ],
+  "key": {
+    "I": {
+      "item": "miststar:ironbark_stick"
+    },
+    "G": {
+      "item": "miststar:copper_gear"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "miststar:ironbark_spinning_rod",
+    "count": 1
+  }
+}

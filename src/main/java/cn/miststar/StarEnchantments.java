@@ -11,7 +11,8 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 final class StarEnchantments {
     static final List<String> IDS=List.of("land_bane","sea_bane","sky_bane","cosmos_bane",
-            "wind_glide","night_ward","shell_breaker","warm_vein","arc_grounding","swift_volley","mercy");
+            "wind_glide","night_ward","shell_breaker","warm_vein","arc_grounding","swift_volley","mercy",
+            "heavy_lure","rare_lure");
 
     static ItemEnchantments recorded(ItemStack stack) {
         return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS,stack.getEnchantments());

@@ -36,12 +36,35 @@ final class NpcTrades {
     static void append(LanxingNpc npc, int tier, MerchantOffers offers, ServerLevel level, boolean unlock) {
         if (Bank.isClerk(npc)) return;
         NpcTrades table = new NpcTrades(npc.role(), tier, offers, level);
+        if (SeaAngler.is(npc)) {
+            if (unlock) SeaAngler.trade(npc, table, tier);
+            return;
+        }
         if (unlock) table.regular(npc);
         NpcSpecialty.append(table, npc, tier);
     }
 
     private void regular(LanxingNpc npc) {
         NpcRole role = npc.role();
+        if (npc.isChef()) {
+            switch (tier) {
+                case 1 -> {
+                    if (npc.cityJob().equals("chef_hengguang")) sell(11, local("feast_leaper_cutlet"), 1);
+                    else dish(npc, 6, "cap_griddle", "gourd_custard");
+                }
+                case 2 -> buy(local("bubble_cap"), 6, 2);
+                case 3, 4 -> dish(npc, 11, "leaper_cutlet", "sunback_hash", "honey_folds");
+                case 5 -> dish(npc, 26, "wild_pot", "eel_club");
+            }
+            return;
+        }
+        if (tier == 3) {
+            switch (NpcSpecialty.key(npc)) {
+                case "city_fisher", "xihai_wanderer", "xihai_convoy" -> dish(npc, 8, "shore_broth", "reef_fritters", "striped_parcels");
+                case "city_trader", "city_innkeeper", "qiyue_forager", "xinyu_host", "hengguang_traveler" ->
+                        dish(npc, 8, "cap_griddle", "cap_buns", "gourd_custard", "auk_roll", "cream_caps", "honey_gourd");
+            }
+        }
         if (!npc.cityJob().isEmpty()) {
             city(npc.cityJob());
             return;
@@ -51,6 +74,13 @@ final class NpcTrades {
             appendMasterExtras(role, offers, level);
             inscriptions(role);
         }
+    }
+
+    // 升级时从未上架的整盘菜中抽选，日常补货沿用账本中的原菜品
+    private void dish(LanxingNpc npc, int price, String... choices) {
+        var menu = java.util.Arrays.stream(choices).map(id -> local("feast_" + id))
+                .filter(item -> offers.stream().noneMatch(offer -> offer.getResult().is(item))).toList();
+        sell(price, menu.get(npc.getRandom().nextInt(menu.size())), 1);
     }
 
     // 城内职业共用账本、货币与等级库存，按职业独立配货以免叠入野外同族的专属商品
@@ -253,7 +283,7 @@ final class NpcTrades {
         add(new ItemCost(coin, price), Optional.of(new ItemCost(Items.BOOK)), book, 2);
     }
 
-    private static ResourceKey<Enchantment> inscription(String id) {
+    static ResourceKey<Enchantment> inscription(String id) {
         return ResourceKey.create(Registries.ENCHANTMENT, Cocoon.id(id));
     }
 

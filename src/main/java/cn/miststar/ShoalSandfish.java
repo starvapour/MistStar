@@ -80,6 +80,7 @@ final class ShoalSandfish extends AbstractSchoolingFish {
         return level().hasChunkAt(pos) && level().isWaterAt(pos) && level().getBlockState(pos).getCollisionShape(level(),pos).isEmpty();
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) {
             if (!level().isClientSide) entityData.set(MODE,SWIM);
             super.travel(input);

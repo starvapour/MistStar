@@ -235,6 +235,7 @@ final class AmbushAnimal extends WaterAnimal {
         }
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isInWater()) {
             if (isEffectiveAi()) release(20);
             super.travel(input);

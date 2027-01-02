@@ -59,6 +59,7 @@ final class TaijiBird extends PathfinderMob {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         if (DiveCombat.travel(this)) {
             entityData.set(POSTURE,(byte)(DiveCombat.stunned(this)?0:DiveCombat.diving(this)?3:2));

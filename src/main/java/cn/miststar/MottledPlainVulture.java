@@ -159,6 +159,7 @@ final class MottledPlainVulture extends FlyingMob {
         goal=position().add(escape);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         if (goal==null) return;
         var motion=goal.subtract(position());

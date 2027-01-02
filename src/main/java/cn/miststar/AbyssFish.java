@@ -139,6 +139,7 @@ final class AbyssFish extends AbstractFish {
         impulse=16;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (eel()) {
             if (flipCooldown>0) flipCooldown--;

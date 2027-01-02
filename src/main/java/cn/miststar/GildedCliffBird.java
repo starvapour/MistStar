@@ -148,6 +148,7 @@ final class GildedCliffBird extends FlyingMob implements Specimen.Animated {
         setDeltaMovement(v);move(MoverType.SELF,v);
     }
     @Override public void travel(Vec3 input){
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!isEffectiveAi() || !(level() instanceof ServerLevel w))return;
         int phase=tickCount+getId();
         if(rest>0)rest--;

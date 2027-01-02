@@ -1,0 +1,23 @@
+{
+  "parent": "miststar:ocean/group_shore",
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "miststar:sevenstripe_fish"
+    },
+    "title": {
+      "translate": "advancement.miststar.fish_snatch"
+    },
+    "description": {
+      "translate": "advancement.miststar.fish_snatch.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

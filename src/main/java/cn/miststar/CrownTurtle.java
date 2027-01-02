@@ -111,6 +111,7 @@ final class CrownTurtle extends AgeableMob {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isInWater()) {
             if (!level().isClientSide && (closeSchool() || spacing.lengthSqr()>0)) scatter();
             super.travel(input);

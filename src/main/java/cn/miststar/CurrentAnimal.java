@@ -248,6 +248,7 @@ final class CurrentAnimal extends WaterAnimal implements HarvestAnimal.Target {
         } else if (--timer<=0) stopHunting();
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isInWater()) {
             if (isEffectiveAi() && !tube() && state()!=DRIFT) stopHunting();
             super.travel(input);

@@ -678,6 +678,18 @@ final class XunCity {
             p.fill(x - 5,6,z - 8,x,6,z - 8,axis(post,Direction.Axis.X));
             for (int dx : new int[]{-5,-3,-1}) p.put(x + dx,5,z - 8,hatch(SOUTH));
             p.put(x - 4,7,z - 5,lamp);
+            p.put(x - 2,4,z - 8,Kitchen.block("skillet").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+            p.put(x - 1,4,z - 8,Kitchen.block("stockpot").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+            p.job("chef_xinyu",x - 1,4,z - 4);
+            // 二层向港湾一侧的临窗座，两侧通向中间的外廊
+            for (int side : new int[]{-1,1}) {
+                int a=x+side*4;
+                p.fill(a-1,10,z+9,a+1,11,z+9,LIGHT_BLUE_STAINED_GLASS);
+                p.fill(a-1,9,z+8,a+1,9,z+8,deck);
+                p.put(a-1,9,z+7,step(NORTH));
+                p.put(a+1,9,z+7,step(NORTH));
+                p.put(a,12,z+8,portLight);
+            }
             p.fill(x - 9,9,z - 7,x - 9,10,z + 5,board);
             for (int dz : new int[]{-3,3}) {
                 p.fill(x - 6,9,z + dz - 1,x + 2,9,z + dz - 1,step(NORTH));
@@ -1024,6 +1036,43 @@ final class XunCity {
         p.job("fisher",-163,1,86);
         p.chest(-175,1,89,2,true);
         p.sign(-167,2,83,NORTH,"洄鱼市","Fish Market");
+        seaDiner(-196,99);
+    }
+
+    private void seaDiner(int x,int z) {
+        // 从鱼市西缘登上桩基，东侧留出网围作业桥，南侧餐台直接临海
+        wharf(x-8,z-7,x+8,z+11);
+        wall(x,0,z,7,5,WHITE_TERRACOTTA,-1);
+        roof(x,5,z,8,6,0);
+        p.air(x-1,1,z+5,x+1,3,z+5);
+        p.sign(x-2,2,z-6,NORTH,"海景餐厅","Sea View");
+        for (int side : new int[]{-1,1}) {
+            int a=x+side*4;
+            p.fill(a-1,2,z+5,a+1,3,z+5,LIGHT_BLUE_STAINED_GLASS);
+            p.fill(x+side*8,1,z+5,x+side*8,1,z+10,railZ);
+            p.put(x+side*8,1,z+11,pile);
+            p.put(x+side*8,2,z+11,portLight);
+            p.fill(a-2,1,z+10,a+2,1,z+10,deck);
+            for (int i=-2;i<=2;i+=2) p.put(a+i,1,z+9,step(NORTH));
+            p.put(a,2,z+10,CYAN_CARPET);
+        }
+        p.fill(x-7,1,z+11,x+7,1,z+11,railX);
+        // 靠墙明厨，吧台两头可通行，另一侧是带顶的双排长桌
+        p.fill(x-6,1,z-4,x-6,1,z+4,POLISHED_ANDESITE);
+        for (int i=0;i<3;i++)
+            p.put(x-6,1,z-2+i,Kitchen.block(Kitchen.STATIONS.get(i)).defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING,EAST));
+        p.put(x-6,1,z+2,CAULDRON);
+        p.fill(x-3,1,z-2,x-3,1,z+2,board);
+        p.put(x-3,2,z-2,WHITE_CARPET);
+        p.put(x-3,4,z,portLight);
+        p.job("chef_hengguang",x-4,1,z);
+        for (int dz : new int[]{-2,2}) {
+            p.fill(x+2,1,z+dz,x+6,1,z+dz,deck);
+            p.fill(x+2,1,z+dz-1,x+6,1,z+dz-1,step(NORTH));
+            p.fill(x+2,1,z+dz+1,x+6,1,z+dz+1,step(SOUTH));
+            p.put(x+4,4,z+dz,lamp);
+        }
     }
 
     private void warehouses() {

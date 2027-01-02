@@ -71,6 +71,75 @@ final class CityYouthWear {
                     coat.leaves(.49F, -1.86F, -1.49F, .63F);
                 }
             }
+            case "city_chef_qiyue" -> {
+                // 矮檐褶帽让开长耳，木匙插在藤叶纹围裙的侧袋里
+                crown.box(3, 0, -4.95F, .32F, 5.62F, 1.31F, 5.42F, 0);
+                crown.box(0, 0, -4.56F, .31F, 5.74F, .39F, 5.56F, 0);
+                crown.box(7, 0, -6.07F, .27F, 5.89F, 1.52F, 5.46F, 0);
+                crown.box(7, 0, -6.74F, .34F, 4.64F, .78F, 4.95F, 0);
+                for (int i = -2; i <= 2; i++)
+                    crown.box(7, i*1.2F, -6.04F, -.25F, 1.09F, 1.64F, 4.71F, i*.065F);
+                crown.leaves(1.96F, -4.54F, -2.53F, .75F);
+                coat.bib(1, -1.75F, -2.66F);
+                coat.box(4, -1.48F, .63F, -3.02F, .26F, 2.55F, .24F, -.16F);
+                coat.box(4, -1.76F, -.75F, -3.03F, .83F, 1.17F, .29F, -.16F);
+                coat.box(2, -1.77F, -.79F, -3.19F, .55F, .77F, .11F, -.16F);
+                coat.box(0, -1.19F, 2.13F, -3.12F, 1.37F, 1.39F, .38F, 0);
+                coat.leaves(.56F, 2.24F, -3.02F, .86F);
+            }
+            case "city_chef_xihai" -> {
+                // 防水软帽贴合额甲，两翼避开颊鳃，围兜侧面挂长柄捞勺
+                crown.box(3, 0, -8.37F, -.26F, 9.89F, 2.22F, 10.64F, 0);
+                crown.box(1, 0, -7.85F, -.3F, 10.12F, .67F, 10.89F, 0);
+                crown.box(7, 0, -9.61F, -.19F, 8.72F, 1.65F, 8.54F, 0);
+                crown.box(7, 0, -10.46F, -.08F, 5.42F, .9F, 6.14F, 0);
+                for (int s : new int[]{-1, 1}) {
+                    crown.box(5, s*2.28F, -8.16F, -5.81F, 3.24F, .64F, .54F, s*.12F);
+                    coat.box(3, s*3.65F, -8.66F, -5.68F, 1.36F, 6.31F, 2.35F, s*.25F);
+                }
+                crown.box(2, 0, -8.14F, -5.94F, 1.64F, 1.64F, .66F, .78F);
+                coat.box(0, 0, -5.67F, -6.44F, 7.38F, 5.53F, 1.18F, 0);
+                coat.box(3, 0, -5.08F, -7.03F, 6.01F, 5.93F, .51F, 0);
+                coat.box(1, 0, -2.38F, -5.75F, 9.55F, 1.15F, 3.63F, 0);
+                coat.box(0, 0, .53F, -5.09F, 7.88F, 5.32F, .93F, 0);
+                coat.box(5, 0, 2.54F, -5.62F, 7.97F, .72F, .31F, 0);
+                coat.loop(-3.98F, .47F, -6.24F, 1.46F);
+                coat.box(3, -3.98F, .47F, -6.26F, 2.47F, 2.47F, .34F, 0);
+                coat.box(4, -4.56F, -3.6F, -7.28F, .62F, 6.5F, .66F, -.15F);
+                coat.box(2, -4.18F, -1.23F, -6.81F, .8F, 1.09F, 1.68F, -.15F);
+                coat.box(2, 0, -2.35F, -7.61F, 1.17F, 1.17F, .31F, .78F);
+            }
+            case "city_chef_xinyu" -> {
+                // 圆绒帽和绒球扣呼应主题餐厅，短围裙随悬停躯干前倾
+                crown.box(0, 0, -5.22F, .09F, 4.96F, .82F, 4.98F, 0);
+                crown.box(3, 0, -6.04F, .19F, 5.34F, 1.13F, 4.97F, 0);
+                crown.box(7, 0, -6.73F, .18F, 4.54F, 1.14F, 4.56F, 0);
+                crown.box(7, 0, -7.31F, .19F, 2.92F, .68F, 3.45F, 0);
+                crown.bow(-1.74F, -5.49F, -2.57F, .74F);
+                coat.bib(.77F, -1.53F, -2.3F);
+                coat.box(7, .13F, 1.45F, -2.65F, 1.47F, 1.34F, .55F, 0);
+                for (int s : new int[]{-1, 1})
+                    coat.box(6, .13F+s*.33F, 1.39F, -2.94F, .15F, .32F, .1F, 0);
+                coat.box(4, -1.49F, .66F, -2.48F, .24F, 2.67F, .22F, -.23F);
+                coat.box(2, -1.95F, -1.19F, -2.46F, .86F, 1.44F, .37F, -.23F);
+                coat.box(0, -1.43F, 1.04F, -2.66F, .67F, .38F, .44F, 0);
+            }
+            case "city_chef_hengguang" -> {
+                // 发冠上斜系软巾，交叠围腰束住两根长筷
+                crown.box(3, -.25F, -6.49F, .09F, 5.72F, 1.35F, 5.83F, -.14F);
+                crown.box(7, -.51F, -7.28F, .07F, 5.27F, 1.31F, 5.08F, -.2F);
+                crown.box(7, -.96F, -7.89F, .16F, 3.94F, .91F, 4.42F, -.19F);
+                crown.box(0, -.14F, -6.14F, -.06F, 5.92F, .47F, 5.98F, -.14F);
+                crown.bow(2.51F, -6.46F, -2.84F, .9F);
+                coat.bib(.92F, -1.76F, -2.56F);
+                coat.box(5, 0, -2.33F, -2.11F, .44F, 3.57F, .21F, .71F);
+                coat.box(0, -.3F, 1.42F, -2.91F, 3.02F, .52F, .21F, -.37F);
+                for (int s : new int[]{-1, 1}) {
+                    coat.box(4, 1.34F+s*.19F, .72F, -2.99F, .16F, 3.19F, .19F, .17F);
+                    coat.box(2, 1.56F+s*.19F, -.51F, -3.02F, .21F, .41F, .24F, .17F);
+                }
+                coat.box(5, 1.16F, 1.92F, -3.12F, .96F, 1.38F, .36F, .17F);
+            }
             case "city_teacher" -> coat.book(-3.55F, -5.44F, -6.72F, 1.63F);
             case "city_scholar" -> {
                 coat.scroll(-4.18F, -4.44F, -6.41F, 1.32F);
@@ -149,6 +218,16 @@ final class CityYouthWear {
                 piece.zScale = scale[2];
             }
             return part;
+        }
+
+        private void bib(float r, float chest, float waist) {
+            for (int side : new int[]{-1, 1})
+                box(3, side*1.14F*r, -3.76F*r, chest+.28F, .46F*r, 1.96F*r, .98F, side*.23F);
+            box(7, 0, -1.9F*r, chest, 2.58F*r, 3.01F*r, .35F, 0);
+            box(0, 0, -.32F*r, (waist+chest)/2, 3.67F*r, .85F*r, chest-waist+.51F, 0);
+            box(3, 0, 1.65F*r, waist, 3.78F*r, 3.42F*r, .51F, 0);
+            box(0, 0, 3.18F*r, waist-.23F, 3.8F*r, .33F*r, .18F, 0);
+            box(2, 0, -.31F*r, waist-.32F, .57F*r, .58F*r, .21F, .77F);
         }
 
         private void bow(float x, float y, float z, float r) {

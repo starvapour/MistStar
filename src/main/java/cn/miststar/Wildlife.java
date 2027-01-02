@@ -403,6 +403,8 @@ final class Wildlife {
     }
 
     static void register(IEventBus bus) {
+        SeaFishing.register();
+        CertificateBag.register(bus);
         PlantMaterials.register();
         SailRaft.register();
         StellarMigrant.register();
@@ -2228,6 +2230,7 @@ final class Wildlife {
     static final class Auk extends Chicken implements HarvestAnimal.Target {
         @Override public int harvestRemaining(Vec3 hit) { return isBaby() || isChickenJockey()?0:eggTime; }
 
+        final FishSnatch snatch = new FishSnatch();
         private int flight;
         @Override public boolean isFood(ItemStack stack) { return stack.is(AUK_FOOD) && (!PlanetEcology.nativeWorld(level()) || nativeFood(stack)); }
         @Override protected void registerGoals() {
@@ -2403,15 +2406,28 @@ final class Wildlife {
             entityData.set(JET,false);
         }
 
+        @Override public void travel(Vec3 input) {
+            if (level().isClientSide || !SeaFishing.busy(this)) super.travel(input);
+        }
+
         @Override public void aiStep() {
             int previousEggTime=eggTime;
             super.aiStep();
             if (!(level() instanceof ServerLevel world)) return;
             if (eggTime>previousEggTime) eggTime=HarvestAnimal.AUK_EGG.duration(random);
+            if (!level().isClientSide && SeaFishing.busy(this)) return;
             if (recovery>0) recovery--;
             if (!isAlive() || isBaby() || isPassenger() || isLeashed() || isNoAi()) {
                 if (jetting()) stopJet();
                 flight=0;
+                return;
+            }
+            Vec3 dive = snatch.approach(this);
+            if (dive != null) {
+                getNavigation().stop();
+                faceFlight(dive);
+                setDeltaMovement(dive);
+                hasImpulse=true;
                 return;
             }
             if (returnHome(world) || patrol(world)) return;

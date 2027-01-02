@@ -198,6 +198,7 @@ final class Ridgeback extends AbstractSchoolingFish {
         }
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) { super.travel(input); return; }
         var w=(ServerLevel)level();
         if (broodRest>0) broodRest--;

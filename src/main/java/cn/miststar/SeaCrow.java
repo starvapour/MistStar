@@ -25,6 +25,7 @@ final class SeaCrow extends FlyingMob {
     private int fuel=3,rest,thrust,fear,refill,fishDelay;
     private Vec3 course=new Vec3(0,0,1);
     private Roost home;
+    final FishSnatch snatch = new FishSnatch();
     private Baitfish prey;
     static void register() {
         TYPE=Wildlife.animal(ID,SeaCrow::new,.925f,.5625f,()->Mob.createMobAttributes()
@@ -162,6 +163,7 @@ final class SeaCrow extends FlyingMob {
         return true;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         setDeltaMovement(Vec3.ZERO);
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
@@ -173,6 +175,12 @@ final class SeaCrow extends FlyingMob {
                 if (hasLineOfSight(boat)) { avoid(boat.position()); break; }
         entityData.set(MODE,thrust>0?JET:FLIGHT);
         if (fear>0 || thrust>0 || isInWater()) refill=0;
+        Vec3 dive=snatch.approach(this);
+        if (dive!=null) {
+            prey=null;
+            moveBird(dive);
+            return;
+        }
         if (thrust>0) { thrust--; moveBird(course.scale(1.12)); return; }
         if (isInWater()) { moveBird(new Vec3(0,.3,0)); return; }
         if (fear>0) { moveBird(course.multiply(.35,0,.35).add(0,.06,0)); return; }

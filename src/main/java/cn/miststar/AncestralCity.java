@@ -648,6 +648,7 @@ final class AncestralCity {
         site("inn",0,4,12);
         shell(9,8,7);
         sign(-1,9,"朝圣客舍","Pilgrims' Inn");
+        sign(1,9,"月庭食堂","Moon Court");
         fill(-3,6,-2,3,7,3,AIR);
         fill(-3,0,-2,3,0,3,POLISHED_DIORITE);
         fill(-1,0,4,1,0,7,POLISHED_DIORITE);
@@ -656,6 +657,13 @@ final class AncestralCity {
         put(-2,2,-2,WHITE_CARPET);
         put(-8,1,-4,facing(SMOKER,Direction.EAST));
         put(-8,1,-3,waterTub());
+        // 西厢的蒸笼和汤锅共用石案，出餐窗与客舍柜台分居廊柱两边
+        put(-8,1,-2,facing(Kitchen.block("steamer"),Direction.EAST));
+        put(-8,1,-1,facing(Kitchen.block("stockpot"),Direction.EAST));
+        fill(-8,1,0,-6,1,0,counter());
+        fill(-8,3,0,-6,3,0,beam());
+        put(-7,3,0,lamp());
+        p.job("chef_qiyue",east(-7,-1),1,south(-7,-1));
         put(8,1,-3,CRAFTING_TABLE);
         fill(-1,1,-7,-1,4,-3,POLISHED_TUFF);
         // 后廊连通两翼卧房，天井边有栏杆，挑檐下的长桌供旅客共餐

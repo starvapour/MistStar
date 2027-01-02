@@ -149,6 +149,7 @@ final class PelagicWindDancer extends FlyingMob {
         move(MoverType.SELF,motion);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!(level() instanceof ServerLevel w) || !isEffectiveAi()) return;
         listen(w);
         if (pass>0) pass--;

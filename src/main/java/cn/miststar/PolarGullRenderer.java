@@ -28,6 +28,14 @@ final class PolarGullRenderer extends EntityRenderer<PolarGull> {
         pose.mulPose(Axis.XP.rotationDegrees(-mob.getViewXRot(partial)*spread));
         pose.scale(-scale,-scale,scale);
         model.root.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN)),light,LivingEntityRenderer.getOverlayCoords(mob,0));
+        if (FishSnatch.small(mob.getMainHandItem())) {
+            var body=model.root.getChild("body");
+            body.translateAndRotate(pose);
+            body.getChild("head").translateAndRotate(pose);
+            pose.translate(0,1.64/16,-7.45/16);
+            pose.scale(-1,-1,1);
+            FishInBeak.draw(mob,pose,buffers,light,1.13F);
+        }
         pose.popPose();
         super.render(mob,yaw,partial,pose,buffers,light);
     }

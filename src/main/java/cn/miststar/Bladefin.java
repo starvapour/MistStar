@@ -144,6 +144,7 @@ final class Bladefin extends WaterAnimal {
         return course.scale(anger>0?.32:.14).add(0,(depth-5)*.063,0);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
         if (rest>0) rest--;

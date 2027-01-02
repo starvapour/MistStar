@@ -123,6 +123,60 @@ Beyond exploration and wildlife, Mist Star features a complete six-tier industri
 
 ---
 
+## Spaceflight: Rockets & Lunar Landings
+
+Haul boosters, rocket stages, and a lander to the launch pad, assemble the full vehicle beside the tower, lock in your destination, and climb aboard. As the ten-second countdown hits zero, the clamps spring clear and the rocket punches through the atmosphere, shedding its fairing en route to Mist Star’s three moons—Shuanglin, Gangli, and Qingshang. On arrival, ride the lander down as alien terrain unfolds below, with enough fuel kept in reserve for a single flight home.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/rocket_assembly.jpg" alt="Rocket under assembly beside the launch tower" width="100%">
+      <br>
+      <b>On the Launch Pad</b><br><sub>Assemble the stacked vehicle beside the tower and verify clear skies overhead before boarding</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/rocket_separation.jpg" alt="Rocket shedding its payload fairing in space" width="100%">
+      <br>
+      <b>Fairing Separation</b><br><sub>Twin fairing halves peel away in orbit, revealing the moon-bound lander</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Angling: From Riverbanks to the Sea of Clouds
+
+Craft an Ironbark Spinning Rod—or pick one up alongside specialty baits from anglers sailing the open sea—and cast anywhere from riverbanks and cavern hot springs to the open air of the Cloud Vault. Smaller catches reel straight in, while heavy fighters demand working the rod against their pull and balancing line tension with stamina—and if your boat starts moving on its own, brace for a swim. Landing a living creature also earns a Catch Certificate recording species, weight, and waters, ready to file in an Angler’s Certificate Wallet or hang on your wall.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_angler.jpg" alt="An angler fishing from a boat at sea" width="100%">
+      <br>
+      <b>Anglers at Sea</b><br><sub>Pull alongside offshore boats to trade fresh fish, specialty baits, tackle, and angling books</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_reel.jpg" alt="Playing a hooked fish with the Ironbark Spinning Rod" width="100%">
+      <br>
+      <b>Playing a Fish</b><br><sub>Balance line tension against the fish’s stamina as you work the rod side to side</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_plunge.jpg" alt="A Sigh Whale pulls an angler off the pier" width="100%">
+      <br>
+      <b>Who Caught Whom?</b><br><sub>When a leviathan strikes, a taut line can tow your boat and drag you straight overboard</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_astral.jpg" alt="A glowing bobber on the sea in the Cocoon of Ages" width="100%">
+      <br>
+      <b>Fishing in the Sea of Stars</b><br><sub>Cast a Flowing Crystal Fishing Rod in the Cocoon of Ages and wait for a distant visitor</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Highlights
 
 ### 🌌 Multiple Worlds & Thirty-Plus Layered Biomes

@@ -187,6 +187,7 @@ final class CannonLobeFish extends WaterAnimal {
         course=new Vec3(Math.cos(a),random.nextDouble()*.44-.22,Math.sin(a));
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (volley.swimming(this)) return;
         boolean turn=false;

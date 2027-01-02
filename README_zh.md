@@ -123,6 +123,60 @@
 
 ---
 
+## 航天与登月：驶向岚星的三颗卫星
+
+将助推器、各级箭体与登月舱运抵发射台，在塔旁完成整箭装配并选定航向，便可登舱启程。十秒倒计时归零，固定臂应声弹开，尾焰推举箭体冲破大气、抛离整流罩，载你驶向霜霖、罡离与擎殇三颗各具奇观的卫星；抵达轨道后，登月舱将带你自高空缓缓降落，舱内亦常备一次返航所需的燃料。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/rocket_assembly.jpg" alt="发射塔旁正在组装的火箭" width="100%">
+      <br>
+      <b>发射台整箭装配</b><br><sub>备齐部件后于塔旁启动组装，登舱前记得留出头顶净空</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/rocket_separation.jpg" alt="太空中飞行的火箭与分离的整流罩" width="100%">
+      <br>
+      <b>轨外整流罩分离</b><br><sub>两瓣整流罩于深空向外展开，露出奔赴卫星的登月舱</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 垂钓体系：从河岸到云海的路亚之旅
+
+打造或向海上钓鱼佬购入一把峋铁路亚竿，备上各色鱼饵，从河湾浅滩到幽窟热泉、甚至悬浮高空的云穹，处处皆可下钩。寻常小鱼可直接起竿，遇上性烈的大物则须看准拉向左右摆竿、交替收放鱼线与它周旋——若连脚下的小船都跟着晃动起来，可要当心被水下巨兽连人带竿拖进海里。成功钓获生物后，还会获得一张记录鱼种、重量与钓场的渔获证书，既可收入证件袋整理翻阅，也能挂上墙面留念。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_angler.jpg" alt="在海面上垂钓的海上钓鱼佬" width="100%">
+      <br>
+      <b>海上偶遇钓鱼佬</b><br><sub>靠船搭话，交易鲜鱼、各色鱼饵、渔具与高阶垂钓附魔书</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_reel.jpg" alt="手持峋铁路亚竿与咬钩的鱼拉扯" width="100%">
+      <br>
+      <b>路亚搏斗</b><br><sub>盯紧鱼线张力与鱼儿体力，借摆竿与收放线稳稳起鱼</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_plunge.jpg" alt="钓手被息鲸从码头拽进海里" width="100%">
+      <br>
+      <b>钓鱼还是被鱼钓？</b><br><sub>巨兽咬钩时鱼线骤紧，连人带船都可能被拖入水中</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/screenshots/fishing_astral.jpg" alt="流晶钓竿的浮标在往世星茧的海面泛起星光" width="100%">
+      <br>
+      <b>星海垂钓</b><br><sub>在往世星茧抛下流晶鱼钩，静候远方来客踏浪登岛</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 模组亮点
 
 ### 🌌 多重异界与三十余种立体群系

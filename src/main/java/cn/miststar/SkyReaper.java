@@ -199,6 +199,7 @@ final class SkyReaper extends FlyingMob {
         }
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
         if (shoreTrap!=null && !shoreTrap.holds(this)) shoreTrap=null;

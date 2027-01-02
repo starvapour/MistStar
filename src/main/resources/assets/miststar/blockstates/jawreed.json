@@ -1,13 +1,52 @@
 {
   "variants": {
-    "tip=false": {
-      "model": "miststar:block/jawreed"
+    "facing=north,tip=false": {
+      "model": "miststar:block/jawreed",
+      "y": 0
     },
-    "tip=true,ripe=false": {
-      "model": "miststar:block/jawreed_tip"
+    "facing=east,tip=false": {
+      "model": "miststar:block/jawreed",
+      "y": 90
     },
-    "tip=true,ripe=true": {
-      "model": "miststar:block/jawreed_honey"
+    "facing=south,tip=false": {
+      "model": "miststar:block/jawreed",
+      "y": 180
+    },
+    "facing=west,tip=false": {
+      "model": "miststar:block/jawreed",
+      "y": 270
+    },
+    "facing=north,tip=true,ripe=false": {
+      "model": "miststar:block/jawreed_tip",
+      "y": 0
+    },
+    "facing=east,tip=true,ripe=false": {
+      "model": "miststar:block/jawreed_tip",
+      "y": 90
+    },
+    "facing=south,tip=true,ripe=false": {
+      "model": "miststar:block/jawreed_tip",
+      "y": 180
+    },
+    "facing=west,tip=true,ripe=false": {
+      "model": "miststar:block/jawreed_tip",
+      "y": 270
+    },
+    "facing=north,tip=true,ripe=true": {
+      "model": "miststar:block/jawreed_honey",
+      "y": 0
+    },
+    "facing=east,tip=true,ripe=true": {
+      "model": "miststar:block/jawreed_honey",
+      "y": 90
+    },
+    "facing=south,tip=true,ripe=true": {
+      "model": "miststar:block/jawreed_honey",
+      "y": 180
+    },
+    "facing=west,tip=true,ripe=true": {
+      "model": "miststar:block/jawreed_honey",
+      "y": 270
     }
   }
 }

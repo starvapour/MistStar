@@ -202,6 +202,7 @@ final class FlutebeakCrane extends FlyingMob implements Specimen.Animated {
         move(MoverType.SELF,change);
     }
     @Override public void travel(Vec3 input){
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!(level() instanceof ServerLevel w) || !isEffectiveAi())return;
         if(mode()==FLY)glide(w);else roost(w);
     }

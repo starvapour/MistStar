@@ -244,6 +244,7 @@ public final class Dragonbird extends FlyingMob {
     }
     void flyTo(Vec3 goal){aim=goal;}
     @Override public void travel(Vec3 input){
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!isEffectiveAi())return;
         if(DiveCombat.travel(this)){
             entityData.set(OPEN,!DiveCombat.stunned(this) && level().noCollision(this,getBoundingBox().inflate(1.43,.005,1.43)));

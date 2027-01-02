@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {
+    "layer0": "miststar:item/ironbark_spinning_rod_cast"
+  }
+}

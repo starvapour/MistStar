@@ -48,7 +48,11 @@ final class PlanetLoot extends LootModifier {
             }
             if (fishing && stack.is(Items.NAUTILUS_SHELL))
                 return new ItemStack(Wildlife.get("gilded_crown_turtle_shell"),stack.getCount());
-            if (stack.is(ItemTags.FISHES)) return new ItemStack(Wildlife.get("leaper"),stack.getCount());
+            if (stack.is(ItemTags.FISHES)) {
+                if (fishing && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.projectile.FishingHook hook)
+                    return SeaFishing.catchItem(hook,stack.getCount());
+                return new ItemStack(Wildlife.get("leaper"),stack.getCount());
+            }
             // 保留杂物抽取次数，水面漂来的断杆和线头不能用来引种森林或沙床植物。
             if (fishing && stack.is(Items.BAMBOO)) return new ItemStack(Items.STICK,stack.getCount());
             if (fishing && stack.is(Items.LILY_PAD)) return new ItemStack(Items.STRING,stack.getCount());

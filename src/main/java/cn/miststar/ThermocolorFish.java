@@ -93,6 +93,7 @@ final class ThermocolorFish extends AbstractSchoolingFish {
         }
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (rest>0) rest--;
         // 用所在水域群系的基准温度近似水温，装桶后保留原色再逐档适应

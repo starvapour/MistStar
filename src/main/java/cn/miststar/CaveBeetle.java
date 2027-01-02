@@ -70,6 +70,7 @@ final class CaveBeetle extends WaterAnimal {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (grip>0) { grip--; setDeltaMovement(Vec3.ZERO); return; }
         if (!isInWater()) {
             super.travel(input);

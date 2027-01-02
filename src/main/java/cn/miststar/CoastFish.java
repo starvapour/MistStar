@@ -69,6 +69,7 @@ final class CoastFish extends AbstractSchoolingFish {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!cleaner() || !isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (pause>0) pause--;
         if (hurtTime>0) { pause=95; clientWhale=null; }

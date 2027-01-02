@@ -195,6 +195,7 @@ final class StrataWingDrake extends FlyingMob implements FlyingAnimal {
         return true;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !(level() instanceof ServerLevel w)) return;
         setDeltaMovement(Vec3.ZERO);
         if (course.lengthSqr()<.01) course=Vec3.directionFromRotation(0,getYRot());

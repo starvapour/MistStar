@@ -99,6 +99,10 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
     private LanxingNpcRenderer(EntityRendererProvider.Context context, NpcRole role) {
         super(context, new Body(rig(role).bind().apply(context.bakeLayer(layer(role))), role, false), role.width * 0.55F);
         regular = model;
+        if (role == NpcRole.QIYUE_PRIEST || role == NpcRole.XINYU_VOYAGER || role == NpcRole.HENGGUANG_TRAVELER) {
+            regular.angler = new SeaAnglerLook(this, regular.motion, role);
+            addLayer(regular.angler);
+        }
         var clerk = bankerRig(role);
         banker = clerk == null ? null : new Body(clerk.bind().apply(context.bakeLayer(bankerLayer(role))), role, true);
         bankerTexture = clerk == null ? null : Cocoon.id("textures/entity/npc/banker_" + role.race + ".png");
@@ -147,6 +151,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
 
     static final class Body extends EntityModel<LanxingNpc> {
         private final NpcMotion motion;
+        private SeaAnglerLook angler;
         private final boolean xihai, qiyue, xinyu;
         private float lift;
         private final ModelPart torso;
@@ -174,6 +179,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
 
         @Override
         public void setupAnim(LanxingNpc npc, float walk, float speed, float age, float yaw, float pitch) {
+            if (angler != null) angler.reset();
             int light = -1;
             if (qiyue && npc.isAddedToLevel()) {
                 BlockPos eyes = BlockPos.containing(npc.getEyePosition());
@@ -184,7 +190,8 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
             int lids = xihai || blink >= 4 ? 0 : blink == 0 || blink == 3 ? 1 : 2;
             int remaining = npc.expressionTicks();
             // 拟态解除时从当地植被色逐渐恢复
-            if (outfit != null && (npc.role() == NpcRole.QIYUE_PRIEST || npc.role() == NpcRole.QIYUE_FORAGER)) {
+            skinTint = -1;
+            if (outfit != null && !SeaAngler.is(npc) && (npc.role() == NpcRole.QIYUE_PRIEST || npc.role() == NpcRole.QIYUE_FORAGER)) {
                 skinTint = remaining > 0 && remaining <= 40
                         ? net.minecraft.util.FastColor.ARGB32.lerp(remaining / 50F, -1,
                             0xff000000 | net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(npc.level(), npc.blockPosition()))
@@ -227,6 +234,7 @@ public final class LanxingNpcRenderer extends MobRenderer<LanxingNpc, LanxingNpc
                     swing, npc.role() == NpcRole.HENGGUANG_PHYSICIAN);
             if (npc.role() == NpcRole.QIYUE_PRIEST) head.xRot += .45F * swing;
             if (outfit != null) outfit.pose(npc, time, walk, speed, still);
+            if (angler != null && SeaAngler.is(npc)) angler.pose(npc, time);
         }
 
         @Override

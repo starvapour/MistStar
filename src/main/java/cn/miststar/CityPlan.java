@@ -141,6 +141,14 @@ final class CityPlan {
         branch.build();
     }
     float jobYaw(String job){
+        if(job.startsWith("chef_")){
+            Direction front=switch(job){
+                case "chef_hengguang" -> Direction.EAST;
+                case "chef_xinyu" -> Direction.SOUTH;
+                default -> Direction.NORTH;
+            };
+            return city.rotation().rotate(front).toYRot();
+        }
         for(var branch:branches)
             if(branch.profession().equals(job)) return city.rotation().rotate(branch.facing()).toYRot();
         return 0;

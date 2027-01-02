@@ -34,16 +34,16 @@ final class CityYouth {
             case XINYU_CHILD -> youth("xinyu_child", 256);
             case QIYUE_CHILD -> youth("qiyue_child", 256);
             case HENGGUANG_CHILD -> youth("hengguang_young", 512);
-            case XIHAI_WANDERER -> jobs(1024, "teacher");
+            case XIHAI_WANDERER -> jobs(1024, "teacher", "chef_xihai");
             case XIHAI_MECHANIC -> jobs(512, "engineer");
             case XIHAI_CONVOY -> jobs(1024, "scholar");
-            case QIYUE_PRIEST -> jobs(512, "pilgrim");
+            case QIYUE_PRIEST -> jobs(512, "pilgrim", "chef_qiyue");
             case QIYUE_FORAGER -> jobs(512, "tailor", "trader");
             case QIYUE_SCOUT -> jobs(512, "innkeeper", "fisher");
             case XINYU_VOYAGER -> jobs(256, "shipwright");
             case XINYU_FIELD -> jobs(256, "researcher");
-            case XINYU_RESIDENT -> jobs(256, "machinist");
-            case HENGGUANG_TRAVELER -> jobs(512, "botanist");
+            case XINYU_RESIDENT -> jobs(256, "machinist", "chef_xinyu");
+            case HENGGUANG_TRAVELER -> jobs(512, "botanist", "chef_hengguang");
         }
     }
 

@@ -142,6 +142,14 @@ final class Timber {
                     @Override public Item getDropItem() { return items.get(key).get(); }
                     @Override public ItemEntity spawnAtLocation(ItemLike item) { return super.spawnAtLocation(item==Blocks.OAK_PLANKS ? planks.get() : item); }
                 } : new Boat(entity,level) {
+                    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
+                        // 致命一击会先弹出乘客，结算成功后再通知原船主
+                        var rider=getFirstPassenger();
+                        boolean hit=super.hurt(source,amount);
+                        if (hit && amount>0 && rider instanceof LanxingNpc npc && SeaAngler.is(npc)
+                                && source.getEntity() instanceof ServerPlayer player) SeaAngler.attacked(npc,player);
+                        return hit;
+                    }
                     @Override public Item getDropItem() { return items.get(key).get(); }
                     @Override public ItemEntity spawnAtLocation(ItemLike item) { return super.spawnAtLocation(item==Blocks.OAK_PLANKS ? planks.get() : item); }
                 },MobCategory.MISC).sized(1.375f,.5625f).eyeHeight(.5625f).clientTrackingRange(10).build("miststar:"+id)));

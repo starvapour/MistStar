@@ -90,6 +90,7 @@ final class BlueSpineDrake extends FlyingMob {
         attackTicks=80;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         if (quillTicks>0) {
             if (SpearBeast.falling(this,quillTicks)) {

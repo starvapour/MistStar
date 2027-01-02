@@ -128,6 +128,7 @@ final class MirageBeast extends WaterAnimal implements HarvestAnimal.Target {
         if (meal==0 && (tickCount+getId())%20==0) feed();
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isInWater()) { super.travel(input); return; }
         if (!isEffectiveAi()) return;
         if (horizontalCollision || verticalCollision || !level().isWaterAt(BlockPos.containing(position().add(drift.scale(.2)))))

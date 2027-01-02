@@ -1088,12 +1088,12 @@ final class SacredCity {
         int x=-115;
         p.fill(x-19,0,-18,x+19,0,18,GREY);
         House[] north={House.REPAIR,House.WEAVER,House.CHARTS};
-        House[] south={House.PACKING,House.RESIN};
         for (int i=-1;i<=1;i++) for (int s:BOTH) {
             int a=x+13*i,z=s*11;
             boolean east=p.random.nextBoolean();
             if (s>0 && i==1) continue;
-            stall(p,a,z,-s,s<0?north[i+1]:south[i+1],east);
+            if (s>0 && i==-1) reefDiner(p,a,z);
+            else stall(p,a,z,-s,s<0?north[i+1]:House.RESIN,east);
             if (i==0) p.chest(a,1,z-3,2,true);
         }
         for (int s:BOTH) {
@@ -1108,6 +1108,35 @@ final class SacredCity {
         p.npc(XIHAI_WANDERER,x,1,-11);
         p.npc(XIHAI_WANDERER,x,1,2);
         p.npc(XIHAI_CONVOY,x+10,1,-2);
+    }
+
+    private static void reefDiner(CityPlan p,int x,int z) {
+        // 海底冷食铺的贝顶向海市敞开，东侧备餐间留三格宽的回游空间
+        p.fill(x-5,0,z-5,x+5,0,z+5,DARK);
+        p.fill(x-4,0,z-4,x+4,0,z+4,Miststar.PLANKS.get());
+        for (int s:BOTH) {
+            for (int t:BOTH) {
+                p.fill(x+4*s,1,z+4*t,x+4*s,6,z+4*t,IVORY);
+                p.put(x+4*s,5,z+4*t,LAMP);
+            }
+            p.fill(x+4*s,6,z-4,x+4*s,6,z+4,RIB);
+            p.fill(x-3,6,z+4*s,x+3,6,z+4*s,AQUA);
+        }
+        for (int i=-5;i<=5;i++) {
+            int h=9-Math.abs(i)/2;
+            p.fill(x+i,h,z-5,x+i,h,z+5,i%2==0?GLASS:WHITE);
+            if (h>7) p.fill(x+i,7,z+4,x+i,h-1,z+4,WINDOW);
+        }
+        p.fill(x-3,1,z+4,x+3,2,z+4,RIB);
+        p.fill(x-3,3,z+4,x+3,5,z+4,WINDOW);
+        p.put(x,4,z+4,LAMP);
+        p.fill(x+1,1,z-1,x+4,1,z-1,Miststar.PANEL.get());
+        p.fill(x+1,1,z+3,x+4,1,z+3,WHITE);
+        p.put(x+4,2,z+3,hatch(Direction.NORTH));
+        p.job("chef_xihai",x+3,1,z+1);
+        p.sign(x+4,3,z-5,Direction.NORTH,"海市鲜切","Reef Cuts");
+        p.fill(x-3,1,z-2,x-3,1,z+2,AQUA);
+        for (int i:new int[]{-2,0,2}) p.put(x-4,1,z+i,step(Blocks.PRISMARINE_STAIRS,Direction.WEST));
     }
 
     private static void wayfinding(CityPlan p) {

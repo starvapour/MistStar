@@ -45,6 +45,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     private static final EntityDataAccessor<String> SITE = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> CITY_JOB = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Long> AIM_END = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.LONG);
+    static final EntityDataAccessor<Long> REELED_UNTIL = SynchedEntityData.defineId(LanxingNpc.class, EntityDataSerializers.LONG);
     private NpcRole role;
     private UUID companion;
     private net.minecraft.resources.ResourceKey<Level> cityLevel;
@@ -156,7 +157,11 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
 
     boolean bankOutpost() { return entityData.get(CITY_JOB).startsWith(FIELD_BANK); }
 
-    public boolean cityResident() { return !entityData.get(CITY_JOB).isEmpty() && !bankOutpost(); }
+    void bindAngler() { entityData.set(CITY_JOB, "angler_" + role.race); }
+
+    public boolean cityResident() { return !entityData.get(CITY_JOB).isEmpty() && !bankOutpost() && !SeaAngler.is(this); }
+
+    public boolean isChef() { return cityJob().startsWith("chef_"); }
 
     public String cityJob() {
         String name = entityData.get(CITY_JOB);
@@ -250,7 +255,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
                     || distanceToSqr(customer) > 64)) setTradingPlayer(null);
             if (routine != null) routine.update(world);
             defense.tick(world);
-            if (routine == null || routine.social()) social.tick(world);
+            if (!SeaAngler.busy(this) && (routine == null || routine.social())) social.tick(world);
             ledger.restock(world.getDayTime());
         }
         if (!wildEncounter || retained || !(level() instanceof ServerLevel server) || tickCount % 20 != 0) return;
@@ -263,6 +268,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
                 p.isAlive() && !p.isSpectator() && (distanceToSqr(p) <= 128 * 128
                         || other != null && other.distanceToSqr(p) <= 128 * 128))) return;
         if (other != null) other.discard();
+        SeaAnglerSpawn.depart(this);
         discard();
     }
 
@@ -373,6 +379,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
             tag.putLong("HomePos", homePos.asLong());
             tag.putLong("Workstation", workstation.asLong());
         }
+        if (SeaAngler.is(this)) tag.putBoolean("SeaAngler", true);
         tag.putBoolean("WildEncounter", wildEncounter);
         tag.putLong("Arrival", arrival);
         tag.putBoolean("Traded", traded);
@@ -407,6 +414,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         }
         else if (tag.contains("Landmark")) bindSite(Landmark.valueOf(tag.getString("Landmark")),
                 BlockPos.of(tag.getLong("HomePos")),BlockPos.of(tag.getLong("Workstation")));
+        if (tag.getBoolean("SeaAngler")) SeaAngler.bind(this);
         wildEncounter = tag.getBoolean("WildEncounter");
         arrival = tag.getLong("Arrival");
         traded = tag.getBoolean("Traded");
@@ -423,6 +431,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         builder.define(BUBBLE_TEXT, Component.empty());
         builder.define(SITE,"");
         builder.define(CITY_JOB,"");
+        builder.define(REELED_UNTIL,0L);
         builder.define(BUBBLE_LISTENER, 0);
         builder.define(BUBBLE_END, 0L);
     }
@@ -448,7 +457,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
     void bellBonus(ServerPlayer player) { ledger.bonus(player); }
 
     private Component line(String key) {
-        if (!cityJob().isEmpty() && (key.startsWith("trade_") || Bank.isClerk(this)))
+        if (!cityJob().isEmpty() && (key.startsWith("trade_") || Bank.isClerk(this) || SeaAngler.is(this)))
             return Component.translatable("npc.miststar.city."+cityJob()+"."+key);
         if (landmark()==Landmark.LODGE) return Component.translatable("npc.miststar.hunter."+key);
         return Component.translatable("npc.miststar." + role.id + "." + key);
@@ -459,6 +468,7 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         if (!damaged || !(level() instanceof ServerLevel server)) return damaged;
         if (!role.id.startsWith("xinyu_")) triggerExpression();
         if (!defense.hurt(source)) NpcBubble.say(this, line("hurt"), null);
+        if (SeaAngler.is(this)) return true;
         LanxingNpc other = companion();
         if (source.getEntity() instanceof ServerPlayer player) {
             if (homePos != null && !player.isCreative() && !player.isSpectator()
@@ -518,7 +528,8 @@ public class LanxingNpc extends PathfinderMob implements Merchant {
         if (player instanceof ServerPlayer server) {
             navigation.stop();
             triggerExpression();
-            if (cityChild() || role.cityGuard() || player.isShiftKeyDown()) social.service(server);
+            if (SeaAngler.busy(this)) NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.refuse"));
+            else if (cityChild() || role.cityGuard() || player.isShiftKeyDown()) social.service(server);
             else if (refuses(server)) NpcBubble.tell(this, server, Component.translatable("npc.miststar.common.refuse"));
             else {
                 setTradingPlayer(server);

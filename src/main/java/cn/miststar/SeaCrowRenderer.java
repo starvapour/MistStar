@@ -47,6 +47,10 @@ final class SeaCrowRenderer extends EntityRenderer<SeaCrow> {
             }
             pose.popPose();
         }
+        if (FishSnatch.small(e.getMainHandItem())) {
+            pose.translate(0,5.28,-6.64);
+            FishInBeak.draw(e,pose,draw,light,6.4F);
+        }
         pose.popPose();
         super.render(e,yaw,partial,pose,draw,light);
     }

@@ -131,6 +131,7 @@ final class TendrilButterfly extends FlyingMob {
         playSound(SoundEvents.AMETHYST_BLOCK_RESONATE,1,.62f);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
         if (age<90) age++;

@@ -324,6 +324,7 @@ final class RiffleGrappler extends PathfinderMob {
         }
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || motion==null) {
             super.travel(input);
             return;

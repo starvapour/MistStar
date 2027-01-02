@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
@@ -261,6 +263,21 @@ final class WildRenderer<T extends Mob> extends MobRenderer<T, WildRenderer.Shap
 
     private WildRenderer(EntityRendererProvider.Context ctx, String name) {
         super(ctx,new Shape<>(name),name.equals("white_auk") ? .23F : .4F);
+        if (name.equals("white_auk")) addLayer(new RenderLayer<T, Shape<T>>(this) {
+            @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T bird,
+                    float stride, float amount, float partial, float age, float yaw, float pitch) {
+                if (bird.isInvisible() || !FishSnatch.small(bird.getMainHandItem())) return;
+                pose.pushPose();
+                var shape=getParentModel();
+                pose.translate(0,1.5F*(1-shape.scale),0);
+                pose.scale(shape.scale,shape.scale,shape.scale);
+                shape.root.getChild("head").translateAndRotate(pose);
+                pose.translate(0,1.3/16,-4.37/16);
+                pose.scale(-1,-1,1);
+                FishInBeak.draw(bird,pose,buffers,light,.48F);
+                pose.popPose();
+            }
+        });
         texture = ResourceLocation.fromNamespaceAndPath("miststar","textures/entity/"+name+".png");
     }
 

@@ -168,6 +168,7 @@ final class SpringDrake extends WaterAnimal implements HarvestAnimal.Target {
         return Vec3.atCenterOf(vent.above(2)).add(.63*Math.cos(angle),.18*Math.cos(angle*2),.63*Math.sin(angle));
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         var w=(ServerLevel)level();
         if (rest>0) rest--;

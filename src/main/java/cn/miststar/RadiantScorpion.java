@@ -90,6 +90,7 @@ final class RadiantScorpion extends WaterAnimal {
         choice=safe?100:28+random.nextInt(15);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (escape>0) {
             escape--;

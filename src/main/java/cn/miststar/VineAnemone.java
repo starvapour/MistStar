@@ -98,6 +98,7 @@ final class VineAnemone extends WaterAnimal {
         return supported(level(),BlockPos.containing(p));
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (recovery>0) recovery--;
         var p=blockPosition();

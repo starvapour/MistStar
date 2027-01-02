@@ -185,6 +185,8 @@ final class CreativeCatalog {
             "pinnacle_bird_feather", "ironbark_sword", "ironbark_pickaxe", "ironbark_axe", "ironbark_shovel", "ironbark_hoe",
             "ironbark_helmet", "ironbark_chestplate", "ironbark_leggings", "ironbark_boots",
             "siphon_algae_laminate", "quasar_gel_folk_beacon_chip","ironspine_report","black_mountain_mask","primordial_trace","whisperer_signal_crystal", "yixing_greeting_chip","imitation_duet","trifocal_ruler","landing_glint","eversleeper_signal_strip","coldflame_mistbird_wingprint","refuge_moon_dial","cloud_folk_oxygen_lens","horizon_fin_dust","endseer_chimes","ocean_star_gesture_sheet","star_envoy_sampler","star_elf_palette","flowing_crystal_fishing_rod",
+            "ironbark_spinning_rod","catch_certificate","angler_wallet","shoal_bait","reef_bait","trophy_bait","leviathan_bait",
+            "river_fly_bait","sandworm_bait","kelp_bait","glow_bait","polar_bait","spinner_bait",
             "flowing_crystal_sword", "flowing_crystal_pickaxe", "flowing_crystal_axe",
             "flowing_crystal_shovel", "flowing_crystal_hoe",
             "heartbind_inner_vine_garment", "shadow_fox_ceremonial_garment",

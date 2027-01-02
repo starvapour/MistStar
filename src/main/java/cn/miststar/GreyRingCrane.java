@@ -177,6 +177,7 @@ final class GreyRingCrane extends PathfinderMob {
     }
     void flyTo(Vec3 point){ aim=point; }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if(!isEffectiveAi())return;
         var delta=isInWater()?new Vec3(0,.13,0):aim==null?Vec3.ZERO:aim.subtract(position());
         double max=isBaby()?.105:alarm>0?.31:.255;

@@ -116,7 +116,7 @@ final class NpcTravel {
         return npc;
     }
 
-    private static boolean capacity(ServerLevel w, LanxingNpc a, LanxingNpc b) {
+    static boolean capacity(ServerLevel w, LanxingNpc a, LanxingNpc b) {
         // 同时核对受影响的其他玩家，跨半径边界时仍按组内较近成员计数
         for (var p : w.players()) {
             if (p.isSpectator() || !p.isAlive()) continue;

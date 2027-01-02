@@ -146,6 +146,7 @@ final class RockbedAnimal extends WaterAnimal {
         return Vec3.ZERO;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (rest>0) rest--;
         if (clamp>0) clamp--;

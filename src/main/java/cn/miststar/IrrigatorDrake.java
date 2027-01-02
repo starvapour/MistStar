@@ -247,6 +247,7 @@ final class IrrigatorDrake extends FlyingMob implements Specimen.Animated {
         glide(anchor.add(4*Math.cos(a),1+Math.sin(a*.61),4*Math.sin(a)),.162);
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !(level() instanceof ServerLevel w)) return;
         if (young()) brood(w); else fly(w);
     }

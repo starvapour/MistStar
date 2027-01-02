@@ -243,6 +243,7 @@ final class SkyConeSnail extends FlyingMob implements Specimen.Animated {
     }
 
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi()) return;
         var w=(ServerLevel)level();
         if (perch==null) {

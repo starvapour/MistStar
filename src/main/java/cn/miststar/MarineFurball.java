@@ -54,6 +54,7 @@ final class MarineFurball extends WaterAnimal {
         return true;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (course.lengthSqr()<.01 || horizontalCollision || verticalCollision || flee==0 && (tickCount+getId())%52==0)
             course=Vec3.directionFromRotation(random.nextFloat()*58-29,random.nextFloat()*360);

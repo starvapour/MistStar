@@ -139,6 +139,7 @@ final class Baitfish extends AbstractFish {
         return (next.equals(probe)?clear:open(next))?v:Vec3.ZERO;
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) { super.travel(input); return; }
         if (course.lengthSqr()<.01) course=forward();
         if (flee==0 && (tickCount+getId())%8==0) steer();

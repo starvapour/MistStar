@@ -40,7 +40,7 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
         Wildlife.item("arcbamboo_flower",()->new Item(new Item.Properties()));
         for (String id : new String[]{"jawreed","arcbamboo","ribbonweed","anchorgrass"}) {
             if (id.equals("jawreed") || id.equals("arcbamboo")) {
-                PLANTS.put(id,Miststar.BLOCKS.register(id, () -> new Cane(id.equals("arcbamboo"))));
+                PLANTS.put(id,Miststar.BLOCKS.register(id, () -> id.equals("jawreed") ? new Jawreed() : new Cane(true)));
             } else if (id.equals("anchorgrass")) {
                 PLANTS.put(id,Miststar.BLOCKS.register(id,()->new Anchorgrass(()->STEMS.get(id).get())));
                 STEMS.put(id,Miststar.BLOCKS.register(id+"_stem",()->new KelpPlantBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(Blocks.KELP_PLANT)) {
@@ -103,6 +103,7 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
             height++;
         }
         if (height < 2) return false;
+        if (head.getBlock() instanceof Jawreed reed) head=reed.orient(level,base);
         if (id.equals("arcbamboo") && height>=4) head=head.setValue(Cane.RIPE,true);
         var stem = wet ? STEMS.get(id).get().defaultBlockState() : head.setValue(Cane.TIP,false);
         for (int i=0; i<height; i++) level.setBlock(base.above(i),i==height-1 ? head : stem,3);
@@ -126,7 +127,49 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    static final class Cane extends SugarCaneBlock implements BonemealableBlock, HarvestTempo.Growth {
+    static final class Jawreed extends Cane {
+        static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING=
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+
+        Jawreed() {
+            super(false);
+            registerDefaultState(defaultBlockState().setValue(FACING,Direction.NORTH));
+        }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(FACING);
+        }
+
+        BlockState orient(BlockGetter world,BlockPos base) {
+            var soil=base.below();
+            var below=world.getBlockState(soil);
+            if (below.is(this)) return defaultBlockState().setValue(FACING,below.getValue(FACING));
+            // 与甘蔗的存活条件一致，多处临水时按固定次序择一，优先开水面。
+            Direction fallback=Direction.NORTH;
+            for (var side:Direction.Plane.HORIZONTAL) {
+                var bank=soil.relative(side);
+                if (world.getFluidState(bank).is(net.minecraft.tags.FluidTags.WATER))
+                    return defaultBlockState().setValue(FACING,side);
+                if (world.getBlockState(bank).is(Blocks.FROSTED_ICE)) fallback=side;
+            }
+            return defaultBlockState().setValue(FACING,fallback);
+        }
+
+        @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+            return orient(context.getLevel(),context.getClickedPos());
+        }
+
+        @Override protected BlockState rotate(BlockState state,Rotation rotation) {
+            return state.setValue(FACING,rotation.rotate(state.getValue(FACING)));
+        }
+
+        @Override protected BlockState mirror(BlockState state,Mirror mirror) {
+            return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        }
+    }
+
+    static class Cane extends SugarCaneBlock implements BonemealableBlock, HarvestTempo.Growth {
         static final BooleanProperty TIP = BooleanProperty.create("tip");
         static final BooleanProperty RIPE = BooleanProperty.create("ripe");
         private static final VoxelShape STEM=box(3,0,5,7,16,11);
@@ -250,7 +293,8 @@ final class WildPlants extends Feature<NoneFeatureConfiguration> {
                 var stem=level.getBlockState(pos);
                 if (free && tip.is(this) && stem.is(this)) {
                     level.setBlockAndUpdate(pos,stem.setValue(TIP,false).setValue(RIPE,false));
-                    if (ripe) level.setBlockAndUpdate(pos.above(),tip.setValue(RIPE,true));
+                    level.setBlockAndUpdate(pos.above(),tip.setValue(RIPE,ripe)
+                            .setValue(Jawreed.FACING,state.getValue(Jawreed.FACING)));
                 }
             }
         }

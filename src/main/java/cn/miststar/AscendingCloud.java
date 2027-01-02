@@ -7,7 +7,11 @@ import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.item.Item;
@@ -155,9 +159,40 @@ final class AscendingCloud extends FlyingMob implements FlyingAnimal {
         float yaw=(float)Math.toDegrees(Math.atan2(-v.x,v.z));
         setYRot(yaw);setYBodyRot(yaw);setYHeadRot(yaw);
     }
+    private LanxingNpc passenger(){
+        return getFirstPassenger() instanceof LanxingNpc npc && SeaAngler.is(npc)?npc:null;
+    }
+    @Override protected Vec3 getPassengerAttachmentPoint(Entity rider,EntityDimensions size,float scale){
+        // 坐在云首的额部，钓线从前沿垂下
+        if(rider instanceof LanxingNpc npc && SeaAngler.is(npc))
+            return Vec3.directionFromRotation(0,getYRot()).scale(2.33*scale).add(0,2.69*scale,0);
+        return super.getPassengerAttachmentPoint(rider,size,scale);
+    }
+    @Override protected InteractionResult mobInteract(Player player,InteractionHand hand){
+        var npc=passenger();
+        if(npc!=null && !player.isShiftKeyDown())return npc.mobInteract(player,hand);
+        return super.mobInteract(player,hand);
+    }
+    @Override public boolean hurt(DamageSource source,float amount){
+        var npc=passenger();
+        boolean hit=super.hurt(source,amount);
+        if(hit && npc!=null && level() instanceof ServerLevel && source.getEntity() instanceof Player player)
+            SeaAngler.attacked(npc,player);
+        return hit;
+    }
     @Override public void travel(Vec3 input){
         if(!isEffectiveAi() || !(level() instanceof ServerLevel w))return;
         setDeltaMovement(Vec3.ZERO);
+        if(passenger()!=null){
+            fly(new Vec3(0,.007*Math.sin(tickCount*.08),0));
+            return;
+        }
+        // 失去乘员后返回高空，乘员与载具同时结束巡旅时走原有清理流程
+        if(getPersistentData().hasUUID(SeaAnglerSpawn.OWNER)){
+            wild=true;
+            if(getY()<w.getSeaLevel()+32 && fly(new Vec3(0,.18,0)))return;
+            getPersistentData().remove(SeaAnglerSpawn.OWNER);
+        }
         if(cooldown>0)cooldown--;
         if(reverse==0 && cooldown==0 && tickCount%10==0){
             for(var cloud:w.getEntitiesOfClass(SkyLife.class,getBoundingBox().inflate(52,32,40),

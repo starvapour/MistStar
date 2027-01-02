@@ -33,11 +33,14 @@ public final class PlantRemains {
         // 枯叶仍能入染料配方，生死状态独立于铁砧可改的显示名
         for (var drop:event.getDrops()) {
             if (!drop.getItem().is(Wildlife.get(id))) continue;
-            var dry=drop.getItem().copy();
-            CustomData.update(DataComponents.CUSTOM_DATA,dry,tag->tag.putBoolean(DRIED,true));
-            dry.set(DataComponents.ITEM_NAME,Component.translatable("item.miststar."+id+".dried"));
-            drop.setItem(dry);
+            drop.setItem(wither(drop.getItem().copy(),id));
         }
+    }
+
+    static ItemStack wither(ItemStack stack,String id) {
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putBoolean(DRIED,true));
+        stack.set(DataComponents.ITEM_NAME,Component.translatable("item.miststar."+id+".dried"));
+        return stack;
     }
 
     static void limitFragments(Collection<ItemEntity> drops) {

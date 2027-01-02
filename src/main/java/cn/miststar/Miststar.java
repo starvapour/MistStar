@@ -233,6 +233,7 @@ public final class Miststar {
         }
         PlanetLoot.register(bus);
         Wildlife.register(bus);
+        CertificateWall.register();
         NativeCrops.register(bus);
         BeastMilk.register();
         LifeEmbryo.register();

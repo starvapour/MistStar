@@ -103,8 +103,13 @@ final class Drifter extends FlyingMob {
                 || level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.LEAVES);
     }
 
+    @Override public void travel(Vec3 input) {
+        if (level().isClientSide || !SeaFishing.busy(this)) super.travel(input);
+    }
+
     @Override public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (level().isClientSide || isNoAi() || !isAlive()) return;
         if (cooldown>0) cooldown--;
         if (quillTicks>0) {

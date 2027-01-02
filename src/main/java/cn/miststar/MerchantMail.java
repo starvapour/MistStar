@@ -92,6 +92,10 @@ final class MerchantMail {
             case "hengguang_physician" -> Items.BREWING_STAND;
             case "hengguang_guide" -> local("forgewire_arcbamboo_raft");
             case "hengguang_child" -> local("honey_crisp");
+            case "city_chef_xihai" -> local("feast_shore_broth");
+            case "city_chef_qiyue" -> local("feast_cream_caps");
+            case "city_chef_xinyu" -> local("feast_striped_parcels");
+            case "city_chef_hengguang" -> local("feast_honey_gourd");
             case "city_teacher" -> Items.WRITABLE_BOOK;
             case "city_engineer" -> Items.COPPER_BULB;
             case "city_scholar" -> Miststar.SEA_LAMP.get().asItem();
@@ -99,7 +103,7 @@ final class MerchantMail {
             case "city_tailor" -> Items.SHEARS;
             case "city_innkeeper" -> local("leaf_soup");
             case "city_shipwright" -> local("stripe_boat");
-            case "city_fisher" -> Items.FISHING_ROD;
+            case "city_fisher", "city_angler_qiyue", "city_angler_xinyu", "city_angler_hengguang" -> Items.FISHING_ROD;
             case "city_researcher" -> Items.BOOK;
             case "city_hunter" -> local("qiyue_longbow");
             case "city_machinist" -> Items.REPEATER;

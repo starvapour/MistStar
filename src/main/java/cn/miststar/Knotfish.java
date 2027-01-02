@@ -133,6 +133,7 @@ final class Knotfish extends AbstractFish implements Specimen.Animated {
         yHeadRot=yBodyRot=getYRot();
     }
     @Override public void travel(Vec3 input) {
+        if (!level().isClientSide && SeaFishing.busy(this)) return;
         if (!isEffectiveAi() || !isInWater()) {
             if (!isInWater() && !level().isClientSide) entityData.set(WRAP,(byte)0);
             super.travel(input);
